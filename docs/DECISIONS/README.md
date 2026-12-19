@@ -1,0 +1,13 @@
+# Architectural decision records
+
+One file per decision: `NNNN-short-title.md` with Status, Context, Decision, Consequences,
+Alternatives. Superseded records stay, marked `Superseded by NNNN`.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-keep-stack-extend-cli.md) | Keep Next.js + stdlib Python CLI; core lives in the backend | Accepted |
+| [0002](0002-cross-platform-any-hardware.md) | Windows, Linux, macOS on any hardware; M1 16 GB is a reference, not the target | Accepted |
+| [0003](0003-file-based-asset-library.md) | File-based asset library with JSON manifests, no database | Accepted |
+| [0004](0004-licence-records-and-blocking.md) | Licences recorded per component; worst-of combination; EU/commercial blocking | Accepted |
+| [0005](0005-first-vertical-slice-prop3d.md) | First vertical slice: `prop-3d` for Godot | Accepted |
+| [0006](0006-providers-as-processes.md) | Heavy providers run as separate processes in their own environments; MCP only for agents | Accepted |

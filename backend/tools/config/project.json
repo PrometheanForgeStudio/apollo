@@ -1,0 +1,32 @@
+{
+  "name": "Apollo",
+  "paths": {
+    "godot_game": "godot/game",
+    "unreal_game": "unreal/game",
+    "source_assets": "~/apollo/source-assets",
+    "generated": "~/apollo/source-assets/generated",
+    "blender_world_map": "~/apollo/source-assets/blender/world-map",
+    "blender_kit": "~/apollo/source-assets/blender/kit",
+    "models": "~/apollo/source-assets/models",
+    "textures": "~/apollo/source-assets/textures",
+    "audio": "~/apollo/source-assets/audio",
+    "dialogue_scripts": "~/apollo/source-assets/dialogue_scripts",
+    "manifests": "tools/manifests",
+    "asset_register": "docs/07-production/asset-register.md",
+    "metahumans": "~/apollo/source-assets/metahumans",
+    "rigs": "~/apollo/source-assets/rigs",
+    "level_templates": "~/apollo/source-assets/level_templates",
+    "pictures": "~/apollo/source-assets/generated/pictures",
+    "images": "~/apollo/source-assets/generated/images",
+    "optimized": "~/apollo/source-assets/generated/optimized",
+    "animations": "~/apollo/source-assets/generated/animations",
+    "levels": "~/apollo/source-assets/generated/levels",
+    "dialogue": "~/apollo/source-assets/generated/dialogue",
+    "localization": "~/apollo/source-assets/generated/localization",
+    "physics": "~/apollo/source-assets/generated/physics",
+    "shaders": "~/apollo/source-assets/generated/shaders",
+    "builds": "builds",
+    "version_file": "VERSION",
+    "godot_prototypes": "godot/prototypes"
+  }
+}

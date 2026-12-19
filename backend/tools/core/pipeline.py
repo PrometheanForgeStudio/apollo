@@ -1,0 +1,322 @@
+"""The pipeline engine: an explicit stage DAG, run with persistent state. See docs/PIPELINES.md.
+
+A run belongs to one asset version. The resolved plan is written before anything runs; every
+stage transition is saved atomically; a cancelled or failed version can be resumed, and stages
+whose recorded outputs still match their checksums are not run again.
+"""
+
+from __future__ import annotations
+
+import shutil
+import time
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+from tools.core import procs
+from tools.core.assets import LEVELS, Library
+from tools.core.hardware import probe
+from tools.core.licensing import LicenceRecord, combine
+from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Registry,
+                                  StageContext, StageOutput, assess)
+from tools.core.storage import FileLock, now, sha256
+
+Builtin = Callable[["RunState", StageContext], StageOutput]
+
+
+@dataclass
+class Stage:
+    id: str
+    capability: str | None = None          # provider stage: the capability it needs
+    provider: str | None = None            # default provider id (overridable: params["provider.<id>"])
+    builtin: Builtin | None = None         # engine-internal stage (validate, package)
+    inputs: dict[str, str] = field(default_factory=dict)   # name -> "<stage>:<artifact>"
+    params: dict[str, Any] = field(default_factory=dict)   # resolved params for this stage
+    marks: str | None = None               # completion level reached when this stage passes
+    idempotent: bool = True
+    retries: int = 0
+    timeout_s: float | None = None
+    optional: bool = False                 # failure / unavailability recorded, run continues
+    title: str = ""
+
+
+@dataclass
+class ParamSpec:
+    name: str
+    label: str
+    kind: str = "text"            # text | number | choice | file | bool | textarea
+    default: Any = None
+    choices: list[str] | None = None
+    help: str = ""
+    required: bool = False
+    show_when: dict[str, list[str]] | None = None   # {"source": ["image"]}
+
+
+@dataclass
+class Pipeline:
+    id: str
+    title: str
+    category: str
+    description: str
+    params: list[ParamSpec]
+    build: Callable[[dict], list[Stage]]
+    main_artifact: str                     # "<stage>:<artifact>"
+
+    def describe(self) -> dict:
+        from dataclasses import asdict
+        return {"id": self.id, "title": self.title, "category": self.category, "description": self.description,
+                "params": [asdict(p) for p in self.params], "main_artifact": self.main_artifact}
+
+
+class PlanError(ValueError):
+    pass
+
+
+class StageFailed(RuntimeError):
+    pass
+
+
+@dataclass
+class RunState:
+    library: Library
+    record: dict
+    version_dir: Path
+
+    def artifact_path(self, ref: str) -> Path:
+        art = self.record["artifacts"].get(ref)
+        if not art:
+            raise StageFailed(f"input {ref} was not produced")
+        return self.version_dir / art["path"]
+
+    def save(self) -> None:
+        self.library.save_version(self.record)
+
+
+def validate_dag(stages: list[Stage]) -> None:
+    seen: set[str] = set()
+    for s in stages:
+        if s.id in seen:
+            raise PlanError(f"stage id {s.id!r} used twice")
+        if (s.capability is None) == (s.builtin is None):
+            raise PlanError(f"stage {s.id}: needs exactly one of capability or builtin")
+        for ref in s.inputs.values():
+            src = ref.split(":", 1)[0]
+            if src not in seen:
+                raise PlanError(f"stage {s.id}: input {ref} does not come from an earlier stage")
+        seen.add(s.id)
+
+
+def plan(pipeline: Pipeline, params: dict, registry: Registry, allow_remote: bool = False) -> tuple[list[Stage], list[dict]]:
+    """Resolve stages and providers. Raises PlanError with every problem found."""
+    stages = pipeline.build(params)
+    validate_dag(stages)
+    hw = probe()
+    problems, rows = [], []
+    for s in stages:
+        row: dict[str, Any] = {"id": s.id, "title": s.title or s.id, "capability": s.capability,
+                               "params": s.params, "inputs": s.inputs, "optional": s.optional, "marks": s.marks}
+        if s.capability:
+            pid = params.get(f"provider.{s.id}") or s.provider
+            candidates = registry.for_capability(s.capability)
+            if not pid and candidates:
+                pid = candidates[0].id
+            try:
+                prov = registry.get(pid) if pid else None
+            except KeyError as e:
+                prov = None
+                problems.append(f"{s.id}: {e}")
+            if prov and not prov.capability(s.capability):
+                problems.append(f"{s.id}: provider {pid} cannot do {s.capability}")
+                prov = None
+            if prov:
+                status = prov.detect()
+                a = assess(prov, hw, status)
+                row.update(provider=prov.id, provider_name=prov.name, provider_version=status.version,
+                           assessment={"level": a.level, "reasons": a.reasons},
+                           licences=[lic.to_dict() for lic in prov.licences], remote=prov.remote)
+                usable = a.level in (SUITABLE, REDUCED) or (a.level == EXTERNAL and allow_remote)
+                if not usable:
+                    msg = f"{s.id}: {prov.name} is {a.level}" + (f" ({'; '.join(a.reasons)})" if a.reasons else "")
+                    if a.level == EXTERNAL:
+                        msg += "; remote providers need --allow-remote for this run"
+                    if s.optional and a.level in (NOT_INSTALLED, OTHER_MACHINE):
+                        row["skip_reason"] = msg
+                    else:
+                        problems.append(msg)
+            elif s.capability and not candidates:
+                problems.append(f"{s.id}: no provider offers {s.capability}")
+        else:
+            row["provider"] = "apollo"
+        rows.append(row)
+    if problems:
+        raise PlanError("; ".join(problems))
+    return stages, rows
+
+
+def _record_outputs(state: RunState, stage: Stage, prov_id: str, prov_version: str | None,
+                    prov_licences: list[LicenceRecord], out: StageOutput) -> None:
+    parents = list(stage.inputs.values())
+    parent_components: list[LicenceRecord] = []
+    for ref in parents:
+        art = state.record["artifacts"].get(ref)
+        if art and art.get("licence"):
+            parent_components += [LicenceRecord.from_dict(c) for c in art["licence"]["components"]]
+    own = list(prov_licences) + list(out.licences)
+    seen, components = set(), []
+    for lic in own + parent_components:
+        key = (lic.component, lic.classification)
+        if key not in seen:
+            seen.add(key)
+            components.append(lic)
+    lic_summary = combine(components)
+    for name, path in out.artifacts.items():
+        path = Path(path)
+        if not path.exists():
+            raise StageFailed(f"{stage.id}: provider said it made {name} but {path} does not exist")
+        if state.version_dir.resolve() not in path.resolve().parents:
+            raise StageFailed(f"{stage.id}: {name} was written outside the stage folder")
+        state.record["artifacts"][f"{stage.id}:{name}"] = {
+            "name": name, "kind": out.kinds.get(name, "file"), "path": path.resolve().relative_to(state.version_dir.resolve()).as_posix(),
+            "sha256": sha256(path), "bytes": path.stat().st_size, "stage": stage.id,
+            "provider": prov_id, "provider_version": prov_version, "model": out.model, "seed": out.seed,
+            "parents": parents, "licence": lic_summary, "created_at": now()}
+
+
+def _outputs_intact(state: RunState, stage_id: str) -> bool:
+    arts = [a for k, a in state.record["artifacts"].items() if k.startswith(stage_id + ":")]
+    if not arts:
+        return state.record["stages"].get(stage_id, {}).get("status") == "skipped"
+    for a in arts:
+        p = state.version_dir / a["path"]
+        if not p.exists() or sha256(p) != a["sha256"]:
+            return False
+    return True
+
+
+def _level(stages: list[Stage], record: dict) -> str:
+    """Highest level reached without a gap. A skipped stage (e.g. no Godot here) ends the ladder:
+    the asset is not called engine-verified, and 'exported' is then reported by its own flag."""
+    level = "draft"
+    for s in stages:
+        if s.marks is None:
+            continue
+        if record["stages"].get(s.id, {}).get("status") != "completed":
+            break
+        if LEVELS.index(s.marks) > LEVELS.index(level):
+            level = s.marks
+    return level
+
+
+def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, registry: Registry,
+        cancelled: Callable[[], bool] = lambda: False, allow_remote: bool = False,
+        log: Callable[[str], None] = print) -> dict:
+    vdir = library.version_dir(asset_id, version)
+    with FileLock(vdir / ".lock"):
+        record = library.get_version(asset_id, version)
+        state = RunState(library, record, vdir)
+        params = record["params"]
+        try:
+            stages, rows = plan(pipeline, params, registry, allow_remote)
+        except PlanError as e:
+            record.update(status="failed", error=f"plan: {e}", ended_at=now())
+            state.save()
+            log(f"✗ cannot run: {e}")
+            return record
+        record["plan"] = rows
+        record["main_artifact"] = pipeline.main_artifact
+        record["status"] = "running"
+        record["started_at"] = record.get("started_at") or now()
+        record["error"] = None
+        if allow_remote:
+            record["approvals"].append({"what": "remote providers allowed for this run", "at": now()})
+        state.save()
+        rows_by_id = {r["id"]: r for r in rows}
+        failed = None
+        for stage in stages:
+            st = record["stages"].setdefault(stage.id, {"status": "pending"})
+            if st.get("status") in ("completed", "skipped") and _outputs_intact(state, stage.id):
+                log(f"• {stage.id}: already done, outputs unchanged")
+                continue
+            if cancelled():
+                failed = "cancelled"
+                break
+            row = rows_by_id[stage.id]
+            if row.get("skip_reason"):
+                st.update(status="skipped", reason=row["skip_reason"], ended_at=now())
+                state.save()
+                log(f"• {stage.id}: skipped ({row['skip_reason']})")
+                continue
+            work = vdir / "stages" / stage.id
+            if work.exists():
+                shutil.rmtree(work)
+            work.mkdir(parents=True)
+            for k in [k for k in record["artifacts"] if k.startswith(stage.id + ":")]:
+                del record["artifacts"][k]
+            stage_log = work / "log.txt"
+            attempts = 1 + (stage.retries if stage.idempotent else 0)
+            st.update(status="running", started_at=now(), attempts=0, error=None,
+                      log=stage_log.relative_to(vdir).as_posix(), provider=row.get("provider"))
+            state.save()
+            log(f"▶ {stage.id}: {row.get('provider_name') or row.get('provider')}")
+            t0 = time.monotonic()
+            for attempt in range(1, attempts + 1):
+                st["attempts"] = attempt
+                try:
+                    inputs = {name: state.artifact_path(ref) for name, ref in stage.inputs.items()}
+                    ctx = StageContext(stage.id, stage.capability or "builtin", work, inputs, stage.params,
+                                       stage_log, cancelled, stage.timeout_s)
+                    if stage.builtin:
+                        out = stage.builtin(state, ctx)
+                        _record_outputs(state, stage, "apollo", None, [], out)
+                    else:
+                        prov = registry.get(row["provider"])
+                        out = prov.run(ctx)
+                        _record_outputs(state, stage, prov.id, row.get("provider_version"), prov.licences, out)
+                    st.update(status="completed", ended_at=now(), seconds=round(time.monotonic() - t0, 2),
+                              metadata=_small(out.metadata))
+                    break
+                except procs.Cancelled:
+                    st.update(status="cancelled", ended_at=now())
+                    failed = "cancelled"
+                    break
+                except Exception as e:  # noqa: BLE001 — every failure is recorded, then reported
+                    with open(stage_log, "a", encoding="utf-8") as f:
+                        f.write("\n" + traceback.format_exc())
+                    st.update(status="failed", ended_at=now(), error=str(e), seconds=round(time.monotonic() - t0, 2))
+                    if attempt < attempts and not cancelled():
+                        log(f"  retrying {stage.id} ({attempt}/{attempts - 1}): {e}")
+                        continue
+                    log(f"✗ {stage.id}: {e}")
+                    if not stage.optional:
+                        failed = f"{stage.id}: {e}"
+            state.save()
+            if st["status"] == "completed":
+                log(f"✓ {stage.id} ({st['seconds']}s)")
+            if failed:
+                break
+        record["level"] = _level(stages, record)
+        record["ended_at"] = now()
+        if failed == "cancelled":
+            record["status"] = "cancelled"
+        elif failed:
+            record["status"], record["error"] = "failed", failed
+        else:
+            record["status"] = "completed"
+        main = record["artifacts"].get(pipeline.main_artifact)
+        record["licence"] = main["licence"] if main else None
+        record["exported"] = any(s.marks == "exported" and record["stages"].get(s.id, {}).get("status") == "completed" for s in stages)
+        state.save()
+        log(f"{'✓' if record['status'] == 'completed' else '✗'} {asset_id} {version}: {record['status']}, level {record['level']}")
+        return record
+
+
+def _small(meta: dict | None) -> dict:
+    """Keep stage metadata readable in version.json: drop big nested blobs."""
+    if not meta:
+        return {}
+    out = {}
+    for k, v in meta.items():
+        text = repr(v)
+        out[k] = v if len(text) <= 4000 else f"<{len(text)} chars; see the stage folder>"
+    return out

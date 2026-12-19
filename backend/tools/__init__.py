@@ -1,0 +1,22 @@
+"""
+Unified CLI for Apollo's asset pipelines.
+
+Usage:
+    python -m tools asset <command> [args]
+    python -m tools audio <command> [args]
+    python -m tools blender <command> [args]
+    python -m tools validate <command> [args]
+    python -m tools manifest <command> [args]
+"""
+
+import sys
+from pathlib import Path
+
+# Add tools to path for submodule imports
+TOOLS_ROOT = Path(__file__).parent
+sys.path.insert(0, str(TOOLS_ROOT))
+
+from tools.lib.cli import main
+
+if __name__ == "__main__":
+    main()

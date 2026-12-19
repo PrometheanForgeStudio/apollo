@@ -1,0 +1,74 @@
+# Plugin SDK: adding a provider
+
+Read `docs/INTEGRATION_CONTRACT.md` first. Status: **[in progress]**.
+
+## 1. Built-in or plugin?
+
+- **Built-in** (`backend/tools/core/providers/`): general-purpose tools most users will want
+  (Blender, Godot, ComfyUI, AssetFurnace). Reviewed with the rest of the code.
+- **Plugin**: anything else, including private studio tools. Loaded only when listed in
+  `APOLLO_PLUGINS`, because plugin code runs with your permissions.
+
+## 2. Minimal provider
+
+```python
+# my_studio_tools/upscaler.py
+from pathlib import Path
+from tools.core import procs
+from tools.core.licensing import LicenceRecord
+from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
+
+class MyUpscaler(Provider):
+    id = "my-upscaler"
+    name = "My upscaler"
+    kind = "local-process"
+    homepage = "https://example.com/my-upscaler"
+    capabilities = [Capability("image.upscale", "4x upscale", inputs={"image": "image.png"}, outputs={"image": "image.png"})]
+    requirements = Requirements(accelerators=("cuda", "metal", "cpu"), min_memory_gb=4,
+                                evidence="measured on M1 Pro 16 GB, 2026-12-18: 3.1 GB peak")
+    licences = [LicenceRecord("my-upscaler weights", "commercial-clear", weights_licence="Apache-2.0",
+                              source_url="https://example.com/my-upscaler/LICENSE", verified_on="2026-12-18")]
+
+    def detect(self):
+        exe = Path("~/my-upscaler/bin/upscale").expanduser()
+        return ProviderStatus(exe.exists(), version="1.2", location=str(exe),
+                              missing=[] if exe.exists() else [f"{exe} not found"])
+
+    def run(self, ctx: StageContext):
+        out = ctx.work_dir / "upscaled.png"
+        procs.run([self.detect().location, ctx.inputs["image"], out], ctx.log,
+                  timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
+        return StageOutput({"image": out}, kinds={"image": "image.png"}, model="my-upscaler-x4")
+```
+
+Enable it:
+
+```bash
+# macOS / Linux
+export APOLLO_PLUGINS="my_studio_tools.upscaler:MyUpscaler"
+# Windows (PowerShell)
+$env:APOLLO_PLUGINS = "my_studio_tools.upscaler:MyUpscaler"
+```
+
+The module must be importable by the backend's Python (installed, or on `PYTHONPATH`).
+
+## 3. Rules a provider must follow
+
+1. Write only inside `ctx.work_dir`; never modify inputs.
+2. Use `tools.core.procs.run` for subprocesses (cancel, timeout, tree-kill, log). Never `shell=True`.
+3. `detect()` is quick and side-effect free. No downloads, ever, from `detect()` or `run()`.
+4. Licence records: one per component. `commercial-clear` requires `source_url` and `verified_on`;
+   if you have not read the licence, use `unknown`.
+5. Requirements cite evidence. Say "unverified" rather than guess.
+6. Remote providers set `remote = True`, `network = True`, `uploads_user_data` truthfully, and `cost`.
+   Credentials come from environment variables or the OS keychain, never from manifests or logs.
+7. Cross-platform: `pathlib`, argv lists, no POSIX-only calls without a Windows branch. Declare the
+   OSes you actually support in `Requirements.os`.
+8. Deterministic when possible: accept and return `seed`.
+
+## 4. Testing a provider
+
+- Contract test: `python -m unittest tools.tests.test_provider_contract` checks every registered
+  provider (ids, kinds, licence fields, `detect()` returns quickly). *(designed)*
+- A mock run is fine in CI; a real run is required before the provider is called "verified" in
+  `docs/RESEARCH/HARDWARE.md`, with machine, version, time and output recorded.
