@@ -52,12 +52,21 @@ function FileField({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-/** A form drawn from a pipeline's parameter list; fields appear only when their condition holds. */
-export function ParamForm({ params, values, onChange }: { params: ParamSpec[]; values: ParamValues; onChange: (v: ParamValues) => void }) {
+/** A form drawn from a pipeline's parameter list; fields appear only when their condition holds.
+ *
+ * `providerByStage` maps a stage id to the provider chosen for it (e.g. { source: "meshy" }).
+ * A param scoped to a stage+provider only shows when that stage's chosen provider matches —
+ * the same "only options the selected model supports" behavior Meshy's panel has. */
+export function ParamForm({ params, values, onChange, providerByStage }: { params: ParamSpec[]; values: ParamValues; onChange: (v: ParamValues) => void; providerByStage?: Record<string, string> }) {
   const set = (name: string, value: string) => onChange({ ...values, [name]: value });
+  const applicable = (p: ParamSpec) => {
+    if (!visible(p, values)) return false;
+    if (p.stage && providerByStage && p.provider != null && providerByStage[p.stage] !== undefined && providerByStage[p.stage] !== p.provider) return false;
+    return true;
+  };
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {params.filter((p) => visible(p, values)).map((p) => (
+      {params.filter(applicable).map((p) => (
         <div key={p.name} className={p.kind === "textarea" || p.kind === "file" || p.name === "source" ? "grid gap-1.5 sm:col-span-2" : "grid gap-1.5"}>
           <Label htmlFor={`p-${p.name}`}>{p.label}{p.required && " *"}</Label>
           {p.kind === "choice" && p.choices ? (

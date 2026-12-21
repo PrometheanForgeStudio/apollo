@@ -31,17 +31,13 @@ function Browser() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={`/library${project ? `?project=${project}` : ""}`}>Library</Link>
-              </BreadcrumbLink>
+              <BreadcrumbLink render={<Link href={`/library${project ? `?project=${project}` : ""}`}>Library</Link>} />
             </BreadcrumbItem>
             {parts.map((p, i) => (
               <span key={i} className="contents">
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link href={`/library?dir=${encodeURIComponent(parts.slice(0, i + 1).join("/"))}${proj}`}>{p}</Link>
-                  </BreadcrumbLink>
+                  <BreadcrumbLink render={<Link href={`/library?dir=${encodeURIComponent(parts.slice(0, i + 1).join("/"))}${proj}`}>{p}</Link>} />
                 </BreadcrumbItem>
               </span>
             ))}

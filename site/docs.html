@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apollo documentation — setup, configuration and pipelines</title>
+<meta name="description" content="Apollo documentation: install, configure, run pipelines, manage assets and agents, multi-project, security and troubleshooting for the local-first game-asset studio.">
+<meta name="theme-color" content="#0284c7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">Apollo</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="#setup">Setup</a>
+  <a class="l" href="#configure">Configure</a>
+  <a class="l" href="#pipelines">Pipelines</a>
+  <a class="l" href="#agents">Agents</a>
+  <a class="l" href="#multi">Multi-project</a>
+  <a class="l" href="https://github.com/Promethean-Works/apollo">GitHub</a>
+</div></header>
+
+<main>
+<div class="wrap docs">
+<nav class="docnav" aria-label="Documentation">
+<a class="top" href="#overview">Overview</a>
+<a class="top" href="#setup">Setup</a><a class="s" href="#setup-requirements">Requirements</a><a class="s" href="#setup-install">Install and run</a><a class="s" href="#setup-backend">Python backend</a>
+<a class="top" href="#configure">Configure</a><a class="s" href="#configure-vars">Environment variables</a><a class="s" href="#configure-providers">Optional providers</a>
+<a class="top" href="#pipelines">Pipelines and assets</a><a class="s" href="#pipelines-cli">CLI and schema</a><a class="s" href="#pipelines-jobs">Jobs</a><a class="s" href="#pipelines-levels">Completion levels</a>
+<a class="top" href="#agents">Agents</a>
+<a class="top" href="#multi">Multi-project</a>
+<a class="top" href="#security">Security</a>
+<a class="top" href="#troubleshooting">Troubleshooting</a>
+</nav>
+
+<article class="doc">
+<section id="overview">
+<h2>Overview</h2>
+<p>Apollo is a local-first game-asset studio: you describe an asset or a package of assets, and it plans, runs, checks, versions and packages the work across Blender, Godot, AssetFurnace, ACE-Step and coding agents — telling you truthfully what ran where, under which licence, and whether the result is game-ready.</p>
+<div class="shot"><img src="assets/apollo-dashboard.png" alt="Apollo dashboard: asset library and job list" loading="lazy" width="1360" height="840"></div>
+<div class="note">Apollo is single-user and runs only on localhost. It refuses requests from other sites because it runs commands on this machine. Remote providers (cloud models, remote agents) are explicit opt-in per run, with cost and data flow shown first.</div>
+</section>
+
+<section id="setup">
+<h2>Setup</h2>
+<h3 id="setup-requirements">Requirements</h3>
+<table>
+<tr><th></th><th>Minimum</th><th>Notes</th></tr>
+<tr><td>OS</td><td>Windows 10/11, Linux (glibc), macOS 13+</td><td>Core is OS-neutral; providers declare their own OS support.</td></tr>
+<tr><td>Node.js</td><td>20 LTS+ (tested on 26.14)</td><td>Frontend is Next.js 16 with shadcn/ui, pnpm + Turborepo.</td></tr>
+<tr><td>Python</td><td>3.11+ (tested on 3.15.3)</td><td>Backend is stdlib-only: no <code>pip install</code> needed for the core.</td></tr>
+<tr><td>Optional tools</td><td>Blender 4.2+ (tested 5.3.0), Godot 4.3+ (tested 4.7.2), ffmpeg</td><td>Found automatically, or via <code>APOLLO_BLENDER</code>, <code>APOLLO_GODOT</code>.</td></tr>
+</table>
+
+<h3 id="setup-install">Install and run</h3>
+<div class="tabs">
+<div><h3>Frontend</h3><div class="cmd"><code>git clone <span>https://github.com/Promethean-Works/apollo.git</span> apollo<br>cd apollo<br>npm install<br>echo 'STUDIO_REPO_ROOT=/path/to/game-repo' &gt; .env.local<br>npm run dev</code></div><p>Open <code>http://127.0.0.1:4851</code> (<code>PORT</code> overrides). First visit opens <code>/setup</code>: it scans the machine (hardware + provider readiness), lets you point at your game repository root, creates the project, then links to the assets library.</p></div>
+<div><h3>Python backend</h3><div class="cmd"><code>cd backend<br>PYTHONPATH=. python3 -m tools --help<br>PYTHONPATH=. python3 -m tools hardware<br>PYTHONPATH=. python3 -m tools provider list</code></div><p>Windows: <code>$env:PYTHONPATH="."</code> then <code>py -3 -m tools --help</code>.</p></div>
+</div>
+
+<h3 id="setup-backend">First run checklist</h3>
+<ul>
+<li><code>npm run dev</code> starts the dev server at <code>http://127.0.0.1:4851</code>.</li>
+<li><code>/setup</code> scans your machine and writes <code>.env.local</code>.</li>
+<li><code>STUDIO_REPO_ROOT</code> must point at an existing directory (your game repository).</li>
+<li>Jobs run detached and outlive the web server; output lives under <code>.data/jobs/&lt;id&gt;/</code>.</li>
+</ul>
+</section>
+
+<section id="configure">
+<h2>Configure</h2>
+<h3 id="configure-vars">Environment variables</h3>
+<table>
+<tr><th>Variable</th><th>Purpose</th><th>Default</th></tr>
+<tr><td><code>STUDIO_REPO_ROOT</td><td>Game repository root for the default project</td><td>none (set in <code>.env.local</code>)</td></tr>
+<tr><td><code>STUDIO_PYTHON</td><td>Python used for <code>python -m tools</code></td><td><code>python3</code> (<code>python</code> on Windows, planned)</td></tr>
+<tr><td><code>PORT</td><td>Web server port</td><td><code>4851</code></td></tr>
+<tr><td><code>APOLLO_LIBRARY</td><td>Asset library folder</td><td><code>&lt;source_assets&gt;/library</code> from <code>backend/tools/config/project.json</code> (<code>~/apollo/source-assets/library</code>)</td></tr>
+<tr><td><code>APOLLO_BLENDER</td><td><code>APOLLO_GODOT</code></td><td>Explicit program paths</td><td>Auto-detected</td></tr>
+<tr><td><code>APOLLO_ASSETFURNACE_DIR</td><td><code>APOLLO_ACESTEP_DIR</td><td>Provider checkouts</td><td><code>~/assetfurnace</code>, <code>~/ACE-Step-1.5</code></td></tr>
+<tr><td><code>APOLLO_PLUGINS</td><td>Extra providers, <code>module:Class,...</code></td><td>none</td></tr>
+<tr><td><code>STUDIO_TOKEN</td><td><code>STUDIO_HOSTS</td><td>Remote access over a private network</td><td>off</td></tr>
+</table>
+<p class="note">Apollo only listens on localhost. <code>STUDIO_TOKEN</code>/<code>STUDIO_HOSTS</code> are opt-in for private-network remote access only.</p>
+
+<h3 id="configure-providers">Optional providers</h3>
+<p>Providers are detected automatically. Set <code>APOLLO_BLENDER</code> and <code>APOLLO_GODOT</code> to explicit paths if they are not on <code>PATH</code>. Add third-party providers via <code>APOLLO_PLUGINS</code> as <code>module:Class</code> pairs.</p>
+<div class="shot"><img src="assets/apollo-asset-grid.png" alt="Apollo asset grid: provider runs and artefacts" loading="lazy" width="1360" height="840"></div>
+</section>
+
+<section id="pipelines">
+<h2>Pipelines and assets</h2>
+<h3 id="pipelines-cli">CLI and schema</h3>
+<p>Every command and option is read from <code>python -m tools.lib.schema</code>, printed as JSON. New commands and options show up in the Apollo forms with no change to the frontend — the server builds arguments from that schema (<code>lib/argv.ts</code>) and never runs a command line sent by the browser.</p>
+<div class="cmd"><code>PYTHONPATH=. python3 -m tools.lib.schema</code></div>
+<div class="cmd"><code>PYTHONPATH=. python3 -m tools asset new "Oak crate" --category prop --engine godot<br>PYTHONPATH=. python3 -m tools asset run &lt;id&gt; --pipeline prop-3d --param recipe=crate<br>PYTHONPATH=. python3 -m tools asset show &lt;id&gt;<br>PYTHONPATH=. python3 -m tools asset export &lt;id&gt; --to ~/game/assets/props</code></div>
+
+<h3 id="pipelines-jobs">Jobs</h3>
+<p>Each job runs detached in its own process group, with its output in <code>.data/jobs/&lt;id&gt;/log</code> and its exit code in <code>.data/jobs/&lt;id&gt;/exit</code>. There is no time limit (the project's no-<code>timeout</code> rule). Stop only asks the process to end, and the page asks first. What a job made is every file under <code>source-assets/</code>, <code>tools/manifests/</code> and <code>docs/07-production/</code> written while it ran, plus files its log names.</p>
+
+<h3 id="pipelines-levels">Completion levels</h3>
+<table>
+<tr><th>Level</th><th>Meaning</th></tr>
+<tr><td><code>draft</code></td><td>Asset exists; nothing produced yet.</td></tr>
+<tr><td><code>generated</code></td><td>A provider produced a source artifact.</td></tr>
+<tr><td><code>processed</code></td><td>Post-processing stages ran (cleanup, scale, UVs, budget…).</td></tr>
+<tr><td><code>validated</code></td><td>Passed every <em>error</em>-severity check of its validation profile.</td></tr>
+<tr><td><code>engine-verified</code></td><td>The target engine imported it and the import check passed.</td></tr>
+<tr><td><code>exported</code></td><td>A package with manifest, licences and report was written.</td></tr>
+<tr><td><code>failed</code></td><td>The latest run stopped on an error; the previous good version is untouched.</td></tr>
+</table>
+</section>
+
+<section id="agents">
+<h2>Agents</h3>
+<p>Apollo drives headless coding agents through one adapter each: Claude Code, OpenCode, Hermes and oh-my-pi. One turn at a time, with permission modes you control. Agents load their own MCP servers (assetfurnace, blender-kiln, unreal, ngensprite…), so they can drive those tools.</p>
+<ul>
+<li>Claude Code and oh-my-pi take a session id we choose.</li>
+<li>OpenCode and Hermes print theirs and it is read back from the first turn's log.</li>
+<li>Tool calls fold open; pictures and models agents name show inline. Each conversation keeps its session, so the agent remembers it.</li>
+</ul>
+</section>
+
+<section id="multi">
+<h2>Multi-project</h3>
+<p>Scope every page with <code>?project=&lt;name&gt;</code>. Each named project keeps its own jobs, threads and decisions isolated under <code>userdata/projects/&lt;name&gt;/</code>:</p>
+<table>
+<tr><th>File</th><th>What it holds</th></tr>
+<tr><td><code>project.json</code></td><td>name, repo_root, paths</td></tr>
+<tr><td><code>.data/</code></td><td>jobs, threads, decisions for this project only</td></tr>
+</table>
+<p>Jobs run with <code>cwd</code> = the project's repo root, and <code>PROJECT_CONFIG</code> points the Python backend at <code>userdata/projects/&lt;name&gt;/project.json</code>.</p>
+</section>
+
+<section id="security">
+<h2>Security</h2>
+<p>Apollo only listens on localhost and refuses requests from other sites (<code>proxy.ts</code>), because it runs commands on this machine. Remote providers are explicit opt-in per run, with cost and data flow shown first. Blocked models are refused, not hidden. See <code>docs/SECURITY.md</code>.</p>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td><code>npm run dev</code> won't start</td><td>Node 20 LTS+ and pnpm required. Check <code>.next/dev/logs/</code> or <code>curl http://127.0.0.1:4851/library</code> for a stale dev server.</td></tr>
+<tr><td>Provider shows MISSING</td><td>Install Blender/Godot/ffmpeg, or set <code>APOLLO_BLENDER</code>/<code>APOLLO_GODOT</code>. The registry says what runs on this machine.</td></tr>
+<tr><td>A job won't stop</td><td>Stop asks the process to end first; there is no time limit.</td></tr>
+<tr><td>Licence blocked</td><td>Blocked models are refused, not hidden — check the licence deny-list in <code>backend/tools/lib/</code>.</td></tr>
+<tr><td>Where are my jobs?</td><td><code>.data/jobs/&lt;id&gt;/</code> with <code>log</code> and <code>exit</code>; named projects under <code>userdata/projects/&lt;name&gt;/.data/</code>.</td></tr>
+</table>
+<p>More reading: <code>docs/AGENT_HANDOFF.md</code> (where work stands), <code>docs/ROADMAP.md</code>, <code>docs/KNOWN_ISSUES.md</code>, <code>docs/TESTING.md</code>, <code>docs/ARCHITECTURE.md</code>.</p>
+</section>
+</article>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>Apollo, by <a href="https://promethean-works.github.io/website/">Promethean Works</a>. MIT License.</span>
+  <span><a href="index.html">Home</a> · <a href="https://github.com/Promethean-Works/apollo">GitHub</a> · <a href="https://github.com/Promethean-Works/apollo/issues">Issues</a></span>
+</div></footer>
+<script src="star.js" defer></script>
+<script src="copy.js" defer></script>
+</body>
+</html>

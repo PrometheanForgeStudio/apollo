@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${sans.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" data-radius="default" data-font="geist" data-font-heading="inherit" className={`dark ${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <TooltipProvider>
           <SidebarProvider>

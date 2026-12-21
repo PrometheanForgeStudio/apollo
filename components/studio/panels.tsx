@@ -80,6 +80,10 @@ export function StageTimeline({
               )}
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              {!st && row.timeout_s !== undefined && row.timeout_s !== null && (
+                <span title="Upper bound">{Math.round(row.timeout_s / 60)} min max</span>
+              )}
+              {!st && row.cost && row.cost !== "free" && <span title="Cost">{row.cost}</span>}
               {st?.seconds !== undefined && <span>{st.seconds}s</span>}
               {(st?.attempts ?? 0) > 1 && <span>{st?.attempts} tries</span>}
               {st?.log && onOpenLog && <button type="button" className="underline-offset-2 hover:underline" onClick={() => onOpenLog(row.id)}>log</button>}

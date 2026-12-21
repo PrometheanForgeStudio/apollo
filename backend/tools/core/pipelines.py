@@ -223,8 +223,9 @@ def _prop3d_stages(p: dict) -> list[Stage]:
     elif source == "import":
         src_params = {"path": p.get("path"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
     mesh_name = "source" if source == "import" else "mesh"
+    src_provider = p.get("provider.source") or provider
     stages += [
-        Stage("source", capability=cap, provider=provider, title="Make the mesh", params=src_params,
+        Stage("source", capability=cap, provider=src_provider, title="Make the mesh", params=src_params,
               inputs=src_inputs, marks="generated"),
     ]
     stages += _prop3d_tail_stages(p, mesh_name=mesh_name)
@@ -273,6 +274,10 @@ PROP_3D = Pipeline(
                   show_when={"source": ["image"]}),
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
+                  show_when={"source": ["image"]}),
+        ParamSpec("provider.source", "Image-to-3D provider", "choice", "assetfurnace-pixal3d",
+                  ["assetfurnace-pixal3d", "meshy"],
+                  help="Pixal3D runs locally via AssetFurnace; Meshy is a remote paid service that uploads your image",
                   show_when={"source": ["image"]}),
         ParamSpec("path", "GLB file", "file", None, show_when={"source": ["import"]}),
         ParamSpec("licence", "File's licence", "choice", "unknown",

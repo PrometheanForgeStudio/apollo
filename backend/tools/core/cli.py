@@ -267,6 +267,7 @@ def handle(args: argparse.Namespace) -> int:
                     entry = {k: v.get(k) for k in ("version", "parent", "pipeline", "status", "level",
                                                    "created_at", "ended_at", "error", "exported")}
                     entry["interrupted"] = lib.interrupted(args.id, ver)
+                    entry["thumbnail"] = v["artifacts"].get("preview:png")
                     s["versions_detail"].append(entry)
                 except KeyError:
                     pass

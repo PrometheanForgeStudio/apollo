@@ -67,11 +67,13 @@ export function AppSidebar() {
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton asChild isActive={active(item.href)} tooltip={item.label}>
-                <Link href={item.href} {...(project ? { search: `project=${project}` } : {})}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
+              <SidebarMenuButton
+                render={<Link href={item.href} {...(project ? { search: `project=${project}` } : {})} />}
+                isActive={active(item.href)}
+                tooltip={item.label}
+              >
+                <item.icon />
+                <span>{item.label}</span>
               </SidebarMenuButton>
               {badge(item.href) > 0 && <SidebarMenuBadge className="text-primary">{badge(item.href)}</SidebarMenuBadge>}
             </SidebarMenuItem>

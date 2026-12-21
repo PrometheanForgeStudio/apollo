@@ -11,18 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePoll } from "@/hooks/use-poll";
 import { useProjectUrl } from "@/hooks/use-project-url";
-import type { AssessmentLevel, Classification, Hardware, Provider } from "@/lib/studio-types";
-import { cn } from "@/lib/utils";
+import type { AssessmentLevel, Hardware, Provider } from "@/lib/studio-types";
+import { cn, worstLicenceClassification } from "@/lib/utils";
 
 const ORDER: AssessmentLevel[] = ["suitable", "reduced", "not-installed", "external", "other-machine", "unsupported"];
-const WORST: Classification[] = ["not-applicable", "commercial-clear", "conditional", "unknown", "non-commercial", "territory-restricted"];
-
-function worst(p: Provider): Classification {
-  const meaningful = p.licences.filter((l) => l.classification !== "not-applicable");
-  if (!p.licences.length) return "unknown";
-  if (!meaningful.length) return "not-applicable";
-  return meaningful.reduce((w, l) => (WORST.indexOf(l.classification) > WORST.indexOf(w) ? l.classification : w), "commercial-clear" as Classification);
-}
 
 export default function ProvidersPage() {
   const url = useProjectUrl();
@@ -81,7 +73,7 @@ export default function ProvidersPage() {
                   <CardTitle className="flex flex-wrap items-center gap-2 text-sm">
                     {p.name}
                     <FitBadge level={p.assessment.level} />
-                    <LicenceBadge classification={worst(p)} />
+                    <LicenceBadge classification={worstLicenceClassification(p.licences)} />
                     {p.status.version && <span className="font-mono text-xs font-normal text-muted-foreground">{p.status.version}</span>}
                     <a href={p.homepage.startsWith("http") ? p.homepage : undefined} target="_blank" rel="noreferrer" className={cn("ml-auto text-muted-foreground", !p.homepage.startsWith("http") && "hidden")}><ExternalLink className="size-3.5" /></a>
                   </CardTitle>
