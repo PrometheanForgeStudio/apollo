@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import random
 import shutil
 from pathlib import Path
 
-from tools.core import validation
-from tools.core.pipeline import ParamSpec, Pipeline, RunState, Stage, StageFailed
+from tools.core import engines, validation
+from tools.core.pipeline import (AWAITING_APPROVAL, ParamSpec, Pipeline, RunState, Stage, StageFailed)
 from tools.core.providers import StageContext, StageOutput
 from tools.core.providers.blender import RECIPES
 from tools.core.storage import now, read_json, slug
@@ -55,8 +56,17 @@ def _validate_character(state: RunState, ctx: StageContext) -> StageOutput:
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
 
 
+def _engine_report_path(ctx: StageContext) -> Path:
+    """The engine importer's report, whatever input key the stage wired it under.
+
+    The engine tail stages wire it under ``"engine"``; hand-built stages in
+    tests may use ``"godot"`` or ``"unreal"``. Accept all of them.
+    """
+    return ctx.inputs.get("engine") or ctx.inputs.get("godot") or ctx.inputs.get("unreal") or ctx.inputs.get("unity")
+
+
 def _godot_verdict(state: RunState, ctx: StageContext) -> StageOutput:
-    raw = read_json(ctx.inputs["godot"])
+    raw = read_json(_engine_report_path(ctx))
     from tools.core import glb
     height = (glb.read(ctx.inputs["mesh"]).size or [0, 0, 0])[1]
     report = validation.validate_godot_import(raw, height)
@@ -70,7 +80,7 @@ def _godot_verdict(state: RunState, ctx: StageContext) -> StageOutput:
 
 
 def _unreal_verdict(state: RunState, ctx: StageContext) -> StageOutput:
-    raw = read_json(ctx.inputs["unreal"])
+    raw = read_json(_engine_report_path(ctx))
     report = validation.validate_unreal_import(raw)
     out = ctx.work_dir / "engine-validation.json"
     data = validation.write(report, out)
@@ -78,6 +88,18 @@ def _unreal_verdict(state: RunState, ctx: StageContext) -> StageOutput:
                                          "report": out.relative_to(state.version_dir).as_posix()}
     if not report.passed:
         raise StageFailed("Unreal check failed: " + "; ".join(c.label for c in report.checks if c.severity == "error" and c.status == "fail"))
+    return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
+
+
+def _unity_verdict(state: RunState, ctx: StageContext) -> StageOutput:
+    raw = read_json(_engine_report_path(ctx))
+    report = validation.validate_unity_import(raw)
+    out = ctx.work_dir / "engine-validation.json"
+    data = validation.write(report, out)
+    state.record["engine_validation"] = {"engine": "unity", "passed": data["passed"], "counts": data["counts"],
+                                         "report": out.relative_to(state.version_dir).as_posix()}
+    if not report.passed:
+        raise StageFailed("Unity check failed: " + "; ".join(c.label for c in report.checks if c.severity == "error" and c.status == "fail"))
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
 
 
@@ -137,64 +159,19 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
 
 # --- prop-3d ---------------------------------------------------------------------------------------
 
-def _prop3d_stages(p: dict) -> list[Stage]:
-    source = p.get("source") or "procedural"
-    if source not in SOURCES:
-        raise ValueError(f"source must be one of {', '.join(SOURCES)}")
-    cap, provider = SOURCES[source]
-    height = float(p["target_height_m"]) if p.get("target_height_m") else None
-    budget = int(p.get("max_triangles") or 20000)
-    name = slug(p.get("name") or "prop").replace("-", "_")
-    src_params: dict = {"seed": int(p.get("seed") or 1)}
-    src_inputs: dict = {}
-    stages: list[Stage] = []
-    if source == "procedural":
-        src_params.update(recipe=p.get("recipe") or "crate", height_m=height or 1.0, name=name)
-    elif source == "kiln":
-        src_params.update(name=name, template=p.get("template") or "bean", style=p.get("style") or None)
-        if p.get("kiln_source"):
-            src_params["source"] = p["kiln_source"]
-    elif source == "image":
-        stages.append(Stage("reference", capability="source.import", provider="file-import", title="Reference picture",
-                            params={"path": p.get("image"), "licence": p.get("image_licence") or "unknown",
-                                    "licence_note": p.get("image_licence_note") or ""}))
-        src_inputs = {"image": "reference:source"}
-    elif source == "import":
-        src_params = {"path": p.get("path"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
-    mesh_name = "source" if source == "import" else "mesh"
-    stages += [
-        Stage("source", capability=cap, provider=provider, title="Make the mesh", params=src_params,
-              inputs=src_inputs, marks="generated"),
-        Stage("inspect-raw", capability="mesh.inspect", provider="gltf-inspect", title="Measure the raw mesh",
-              inputs={"mesh": f"source:{mesh_name}"}, timeout_s=300),
-        Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
-              inputs={"mesh": f"source:{mesh_name}"}, marks="processed", timeout_s=1800,
-              params={"max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True}),
-        Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
-              inputs={"mesh": "process:mesh", "processing": "process:report"},
-              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)}),
-        Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
-              inputs={"mesh": "process:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
-    ]
-    engine = p.get("engine") or "godot"
-    if engine == "godot":
-        stages += [
-            Stage("engine-import", capability="engine.import-check.godot", provider="godot-import",
-                  title="Import into Godot", inputs={"mesh": "process:mesh"}, optional=True, timeout_s=900),
-        ]
-        stages.append(Stage("engine-check", builtin=_godot_verdict, title="Check the Godot import", marks="engine-verified",
-                            inputs={"godot": "engine-import:report", "mesh": "process:mesh"}, optional=True))
-    stages.append(Stage("package", builtin=_package, title="Package for the engine", marks="exported",
-                        params={"main": "process:mesh"}))
-    return stages
-
 
 def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "source") -> list[Stage]:
-    """The shared prop-3d tail: inspect, process, validate, preview, engine check, package."""
+    """The shared prop-3d tail: inspect, process, validate, preview, engine check, package.
+
+    The engine (Godot / Unreal / Generic) comes from the run params and selects
+    the import check, verdict and package stage. `validate` waits for human
+    approval of its report before the engine check; `package` waits for
+    approval before the asset is exported.
+    """
     height = float(p["target_height_m"]) if p.get("target_height_m") else None
     budget = int(p.get("max_triangles") or 20000)
-    stages: list[Stage] = []
-    stages += [
+    engine = engines.get(p.get("engine") or "godot")
+    stages: list[Stage] = [
         Stage("inspect-raw", capability="mesh.inspect", provider="gltf-inspect", title="Measure the raw mesh",
               inputs={"mesh": f"{start_from}:{mesh_name}"}, timeout_s=300),
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
@@ -202,28 +179,17 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
               params={"max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True}),
         Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
               inputs={"mesh": "process:mesh", "processing": "process:report"},
-              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)}),
+              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)},
+              approval="after"),
         Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
               inputs={"mesh": "process:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
     ]
-    engine = p.get("engine") or "godot"
-    if engine == "godot":
-        stages += [
-            Stage("engine-import", capability="engine.import-check.godot", provider="godot-import",
-                  title="Import into Godot", inputs={"mesh": "process:mesh"}, optional=True, timeout_s=900),
-        ]
-        stages.append(Stage("engine-check", builtin=_godot_verdict, title="Check the Godot import", marks="engine-verified",
-                            inputs={"godot": "engine-import:report", "mesh": "process:mesh"}, optional=True))
-    elif engine == "unreal":
-        stages += [
-            Stage("engine-import", capability="engine.import-check.unreal", provider="unreal-import",
-                  title="Import into Unreal", inputs={"mesh": "process:mesh"}, optional=True, timeout_s=1800),
-        ]
-        stages.append(Stage("engine-check", builtin=_unreal_verdict, title="Check the Unreal import",
-                            marks="engine-verified", inputs={"unreal": "engine-import:report", "mesh": "process:mesh"},
-                            optional=True))
-    stages.append(Stage("package", builtin=_package, title="Package for the engine", marks="exported",
-                        params={"main": "process:mesh"}))
+    stages += engines.engine_tail_stages(
+        engine, p, f"process:{mesh_name}",
+        timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+        engine_marks="engine-verified",
+        approval_before_package=True,
+    )
     return stages
 
 
@@ -235,7 +201,12 @@ def _prop3d_stages(p: dict) -> list[Stage]:
     height = float(p["target_height_m"]) if p.get("target_height_m") else None
     budget = int(p.get("max_triangles") or 20000)
     name = slug(p.get("name") or "prop").replace("-", "_")
-    src_params: dict = {"seed": int(p.get("seed") or 1)}
+    seed = p.get("seed")
+    if seed is None:
+        seed = random.randrange(2 ** 31)
+        p["seed"] = seed  # record so the run is reproducible via the manifest
+    seed = int(seed)
+    src_params: dict = {"seed": seed}
     src_inputs: dict = {}
     stages: list[Stage] = []
     if source == "procedural":
@@ -263,7 +234,11 @@ def _prop3d_stages(p: dict) -> list[Stage]:
 def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
     """brief -> concept image (mflux FLUX.2 Klein) -> cutout (BiRefNet) -> prop-3d tail."""
     name = slug(p.get("name") or "prop").replace("-", "_")
-    seed = int(p.get("seed") or 1)
+    seed = p.get("seed")
+    if seed is None:
+        seed = random.randrange(2 ** 31)
+        p["seed"] = seed
+    seed = int(seed)
     width = int(p.get("image_width") or 512)
     height = int(p.get("image_height") or 512)
     steps = int(p.get("image_steps") or 4)
@@ -274,7 +249,8 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
         Stage("cutout", capability="image.remove-background", provider="birefnet", title="Remove the background",
               inputs={"image": "concept:image"}, marks="generated"),
         Stage("source", capability="mesh.generate.from-image", provider="assetfurnace-pixal3d",
-              title="Make the mesh from the cutout", inputs={"image": "cutout:image"}, marks="generated"),
+              title="Make the mesh from the cutout", inputs={"image": "cutout:image"}, marks="generated",
+              approval="after"),
     ]
     stages += _prop3d_tail_stages(p, mesh_name="mesh")
     return stages
@@ -316,7 +292,6 @@ PROP_3D_FROM_BRIEF = Pipeline(
     description="A prop from nothing but a brief: generate a concept image with MFLUX FLUX.2 Klein, "
                 "remove the background with BiRefNet, then build and package it through prop-3d.",
     params=[
-        ParamSpec("brief", "Brief", "text", "", help="What the prop looks like"),
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("image_width", "Concept width (px)", "number", 512),
         ParamSpec("image_height", "Concept height (px)", "number", 512),
@@ -326,7 +301,7 @@ PROP_3D_FROM_BRIEF = Pipeline(
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
-        ParamSpec("engine", "Engine", "choice", "godot", ("godot", "unreal", "generic")),
+        ParamSpec("engine", "Engine", "choice", "godot", ("godot", "unreal", "unity", "generic")),
     ],
     build=_prop3d_from_brief_stages, main_artifact="process:mesh")
 
@@ -349,27 +324,18 @@ def _character_3d_stages(p: dict) -> list[Stage]:
               params={"target_height_m": height, "skin": True}),
         Stage("validate", builtin=_validate_character, title="Validate (character-3d profile)", marks="validated",
               inputs={"mesh": "rig:mesh", "processing": "rig:report"},
-              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)}),
+              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)},
+              approval="after"),
+        Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
+              inputs={"mesh": "rig:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
     ]
-    engine = p.get("engine") or "godot"
-    if engine == "godot":
-        stages += [
-            Stage("engine-import", capability="engine.import-check.godot", provider="godot-import",
-                  title="Import into Godot", inputs={"mesh": "rig:mesh"}, optional=True, timeout_s=900),
-        ]
-        stages.append(Stage("engine-check", builtin=_godot_verdict, title="Check the Godot import",
-                            marks="engine-verified", inputs={"godot": "engine-import:report", "mesh": "rig:mesh"},
-                            optional=True))
-    elif engine == "unreal":
-        stages += [
-            Stage("engine-import", capability="engine.import-check.unreal", provider="unreal-import",
-                  title="Import into Unreal", inputs={"mesh": "rig:mesh"}, optional=True, timeout_s=1800),
-        ]
-        stages.append(Stage("engine-check", builtin=_unreal_verdict, title="Check the Unreal import",
-                            marks="engine-verified", inputs={"unreal": "engine-import:report", "mesh": "rig:mesh"},
-                            optional=True))
-    stages.append(Stage("package", builtin=_package, title="Package for the engine", marks="exported",
-                        params={"main": "rig:mesh"}))
+    engine = engines.get(p.get("engine") or "godot")
+    stages += engines.engine_tail_stages(
+        engine, p, "rig:mesh",
+        timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+        engine_marks="engine-verified",
+        approval_before_package=True,
+    )
     return stages
 
 
@@ -387,7 +353,7 @@ CHARACTER_3D = Pipeline(
         ParamSpec("target_height_m", "Height (m)", "number", 1.8, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
-        ParamSpec("engine", "Engine", "choice", "godot", ("godot", "unreal", "generic")),
+        ParamSpec("engine", "Engine", "choice", "godot", ("godot", "unreal", "unity", "generic")),
     ],
     build=_character_3d_stages, main_artifact="rig:mesh")
 

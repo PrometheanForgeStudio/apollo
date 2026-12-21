@@ -37,27 +37,50 @@ Engine behaviour:
   automatically.
 - A failed stage stops dependants; the version is `failed`; earlier versions are untouched.
 
+### Approval gates
+
+A stage can declare `approval="before"` or `approval="after"` to pause the run for a human decision,
+recorded in `version.json` under `approvals` (one entry per gate: `stage_id`, `when`, `state`:
+`pending | approved | rejected`, plus an optional `note` and `at` timestamp).
+
+- `approval="before"`: the run pauses with status `awaiting-approval` (exit 0, **not** a failure) before
+  the stage starts. Dependent stages cannot begin until the gate is approved.
+- `approval="after"`: the stage runs and records its outputs, then the run pauses with
+  `awaiting-approval` so a human can review the outputs before dependants start.
+- A rejected gate marks the stage `rejected` and stops the version; earlier versions are untouched.
+- `asset approve <id> <version> <stage> --approve|--reject [--note]` records the decision; `asset resume`
+  continues once every pending gate is decided. `asset approvals [--asset|--all] [--json]` lists pending gates.
+
+Approval is a checkpoint, not a veto on rework: a rejected gate can be reconsidered in a new version,
+which is a fresh record (revisions are new versions, never overwrites).
+
 ## 2. Pipeline: `prop-3d` (first vertical slice)
 
-For static props for Godot (Unreal later). Source is pluggable.
+For static props for Godot (Unreal later). Source is pluggable. The engine tail (import check → verdict →
+package) is built from the engine registry (`backend/tools/core/engines.py`), so the same pipeline
+definition targets Godot, Unreal or a generic GLB export without code changes.
 
 ```
-source ──► inspect-raw ──► process ──► validate ──► engine-check ──► package
- (one of:                  (Blender)   (profile)    (Godot import)
-  procedural / from-image /
-  import)
+source ──► inspect-raw ──► process ──► validate ─┐
+ (one of:                  (Blender)   (profile)  │
+  procedural / from-image /                       │ approve (after)
+  import)                                         ▼
+                                                engine-check ──► package ─┐
+                                        (Godot / Unreal / Unity import          │ approve (before)
+                                         + load check)                  ▼
+                                                                    exported
 ```
 
 | Stage | Capability | Default provider | Notes |
 |---|---|---|---|
-| `source` | `mesh.generate.procedural` / `mesh.generate.from-image` / `source.import` | `blender-procedural` / `assetfurnace-pixal3d` / `file-import` | chosen with `--source` |
+| `source` | `mesh.generate.procedural` / `mesh.generate.from-image` / `source.import` | `blender-procedural` / `assetfurnace-pixal3d` / `file-import` | chosen with `--source`; `approval="after"` |
 | `inspect-raw` | `mesh.inspect` | `gltf-inspect` | records the raw state for comparison |
 | `process` | `mesh.process` | `blender-process` | apply transforms, join, merge by distance, consistent normals, remove loose geometry, decimate to budget, UVs if missing, scale to target height, origin at bottom centre |
-| `validate` | (engine-internal) | `prop-3d` profile | see `docs/ASSET_QUALITY.md`; error-severity failures fail the run |
-| `engine-check` | `engine.import-check.godot` | `godot-import` | headless import into a scratch project + GDScript load check. Optional if Godot is not installed (recorded as skipped, level stays `validated`) |
-| `package` | (engine-internal) | — | writes `exports/godot/vNNNN/` |
+| `validate` | (engine-internal) | `prop-3d` profile | see `docs/ASSET_QUALITY.md`; error-severity failures fail the run; `approval="after"` |
+| `engine-check` | `engine.import-check.<engine>` | `<engine>-import` | headless import check for the chosen engine (Godot, Unreal or Unity). Optional if the engine is not installed (recorded as skipped, level stays `validated`) |
+| `package` | (engine-internal) | — | writes `exports/<engine>/vNNNN/`; `approval="before"` |
 
-Parameters: `name`, `target_height_m`, `max_triangles` (default 20,000), `engine` (`godot`),
+Parameters: `name`, `target_height_m`, `max_triangles` (default 20,000), `engine` (`godot`, `unreal`, `unity` or `generic`),
 `seed`, plus source-specific (`recipe`; `image`; `path`, `licence`).
 
 ### Package layout (Godot)

@@ -16,7 +16,7 @@ from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "blender_scripts"
-RECIPES = ("crate", "barrel", "rock")
+RECIPES = ("crate", "barrel", "rock", "pallet", "sack", "lantern", "crystal")
 
 BLENDER_LICENCE = LicenceRecord(
     "Blender", "not-applicable", code_licence="GPL-2.0-or-later",

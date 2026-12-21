@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 from tools.core.storage import _pid_alive, new_id, now, read_json, write_json
@@ -16,7 +17,7 @@ from tools.core.storage import _pid_alive, new_id, now, read_json, write_json
 ASSET_SCHEMA = "apollo.asset/1"
 VERSION_SCHEMA = "apollo.version/1"
 CATEGORIES = ("prop", "environment", "character", "sprite", "texture", "ui", "audio", "music", "vfx", "other")
-ENGINES = ("godot", "unreal", "generic")
+ENGINES = ("godot", "unreal", "unity", "generic")
 LEVELS = ("draft", "generated", "processed", "validated", "engine-verified", "exported")
 
 
@@ -137,6 +138,31 @@ class Library:
         except (OSError, ValueError, IndexError):
             return False
         return not _pid_alive(pid)
+
+    def delete(self, asset_id: str) -> Path:
+        """Remove the asset directory and every version and artifact under it.
+
+        Returns the path that was removed. Raises AssetNotFound when the asset
+        does not exist. Deleting is permanent: exports copied out to a game
+        repo (``asset export --to``) are untouched, Apollo never writes there.
+        """
+        d = self.asset_dir(asset_id)  # validates the id; AssetNotFound on bad ids
+        if not (d / "asset.json").exists():
+            raise AssetNotFound(asset_id)
+        shutil.rmtree(d)
+        return d
+
+    def pending_approvals(self, asset_id: str, version: str | None = None) -> list[dict]:
+        """The approval gates still awaiting a decision for a version (default: latest)."""
+        asset = self.get(asset_id)
+        if version is None:
+            version = asset.get("latest")
+        if not version:
+            return []
+        record = self.get_version(asset_id, version)
+        from tools.core.approvals import pending_approvals
+
+        return pending_approvals(record)
 
     def summary(self, asset_id: str) -> dict:
         """The asset with its latest version's status, level and main artifact."""

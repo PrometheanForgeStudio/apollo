@@ -52,24 +52,45 @@ export default function NewAssetPage() {
   const values = useMemo<ParamValues>(() => {
     if (!pipeline) return {};
     const base = defaults(pipeline.params);
+    if (brief) base.brief = brief;
     if (source) for (const [k, v] of Object.entries(source.params)) if (k in base && v !== null && v !== undefined) base[k] = String(v);
     return { ...base, ...edits };
-  }, [pipeline, source, edits]);
+  }, [pipeline, source, edits, brief]);
 
-  // The plan for the current values: which provider does each stage, and does it fit this machine.
+  // Effective pipeline for creation: image or text guidance wins over the manual pick,
+  // so what is shown and planned is exactly what will run.
+  const effectivePipelineId = useMemo(() => {
+    if (reviseId) return pipelineId;
+    if (values.image) return "prop-3d";
+    if (brief) return "prop-3d-from-brief";
+    return pipelineId;
+  }, [reviseId, pipelineId, values.image, brief]);
+
+  const effectivePipeline = useMemo(() => pipelines?.find((p) => p.id === effectivePipelineId), [pipelines, effectivePipelineId]);
+
+  // Effective param values for the effective pipeline.
+  const runValues = useMemo<ParamValues>(() => {
+    if (reviseId) return values;
+    const base = defaults(effectivePipeline?.params ?? []);
+    if (effectivePipelineId === "prop-3d" && values.image) return { ...base, source: "image", image: values.image };
+    if (effectivePipelineId === "prop-3d-from-brief" && brief) return { ...base, brief };
+    return values;
+  }, [reviseId, values, brief, effectivePipeline, effectivePipelineId]);
+
+  // The plan for the effective values: which provider does each stage, and does it fit this machine.
   useEffect(() => {
-    if (!pipeline || !Object.keys(values).length) return;
-    const shown = Object.fromEntries(pipeline.params.filter((p) => visible(p, values)).map((p) => [p.name, values[p.name]]));
+    if (!effectivePipeline || !Object.keys(runValues).length) return;
+    const shown = Object.fromEntries(effectivePipeline.params.filter((p) => visible(p, runValues)).map((p) => [p.name, runValues[p.name]]));
     const timer = setTimeout(async () => {
       const res = await fetch(url("/api/studio/plan"), { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pipeline: pipeline.id, params: { ...shown, engine: asset?.engine ?? engine } }) });
+        body: JSON.stringify({ pipeline: effectivePipeline.id, params: { ...shown, engine: asset?.engine ?? engine } }) });
       setPlan(await res.json());
     }, 400);
     return () => clearTimeout(timer);
-  }, [values, pipeline, engine, asset, url]);
+  }, [runValues, effectivePipeline, engine, asset, url]);
 
   async function start() {
-    if (!pipeline) return;
+    if (!effectivePipeline) return;
     setBusy(true);
     try {
       let id = reviseId;
@@ -81,9 +102,12 @@ export default function NewAssetPage() {
         if (!res.ok) throw new Error(body.error);
         id = body.id as string;
       }
-      const params = Object.fromEntries(pipeline.params.filter((p) => visible(p, values)).map((p) => [p.name, values[p.name]]));
+      const params = Object.fromEntries(effectivePipeline.params.filter((p) => visible(p, runValues)).map((p) => [p.name, runValues[p.name]]));
+      // The asset brief (kept with the asset) drives the concept stage; it is not a declared
+      // param on prop-3d-from-brief, so inject it here instead of duplicating a second "Brief" input.
+      if (effectivePipeline.id === "prop-3d-from-brief" && brief) params.brief = brief;
       const res = await fetch(url(`/api/assets/${id}/run`), { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pipeline: pipeline.id, params, fromVersion: fromVersion ?? undefined }) });
+        body: JSON.stringify({ pipeline: effectivePipeline.id, params, fromVersion: fromVersion ?? undefined }) });
       const job = await res.json();
       if (!res.ok) throw new Error(job.error);
       toast.success(job.status === "queued" ? "Queued behind other heavy work" : "Started");
@@ -137,13 +161,13 @@ export default function NewAssetPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-sm">Pipeline</CardTitle>
-              <CardDescription>{pipeline?.description}</CardDescription>
+              <CardDescription>{effectivePipeline?.description}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
               <div className="flex flex-wrap gap-1.5">
                 {pipelines?.map((p) => (
                   <button key={p.id} type="button" onClick={() => { setPipelineId(p.id); setEdits({}); }}
-                    className={`rounded-full border px-3 py-1 text-xs ${p.id === pipelineId ? "border-primary bg-primary/15 text-primary" : "hover:border-primary/40"}`}>
+                    className={`rounded-full border px-3 py-1 text-xs ${p.id === effectivePipelineId ? "border-primary bg-primary/15 text-primary" : "hover:border-primary/40"}`}>
                     {p.title}
                   </button>
                 ))}
@@ -153,7 +177,7 @@ export default function NewAssetPage() {
                   </span>
                 ))}
               </div>
-              {pipeline && <ParamForm params={pipeline.params} values={values} onChange={setEdits} />}
+              {effectivePipeline && <ParamForm params={effectivePipeline.params} values={runValues} onChange={setEdits} />}
             </CardContent>
           </Card>
         </div>
@@ -174,7 +198,7 @@ export default function NewAssetPage() {
               {plan?.plan?.some((r) => r.remote) && (
                 <p className="text-xs text-violet-300">This plan uses a remote service: your inputs would leave this machine.</p>
               )}
-              <Button onClick={start} disabled={busy || !pipeline || !!blocked || (!reviseId && !name.trim())}>
+              <Button onClick={start} disabled={busy || !effectivePipeline || !!blocked || (!reviseId && !name.trim())}>
                 {busy ? <Loader2 className="animate-spin" /> : <Play />} {reviseId ? "Run the new version" : "Create and run"}
               </Button>
             </CardContent>

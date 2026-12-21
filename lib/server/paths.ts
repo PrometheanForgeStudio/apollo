@@ -1,5 +1,5 @@
 import "server-only";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { readdir as fsReaddirAsync } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -112,6 +112,17 @@ export function resolveReadable(project: string, relative: string): string | nul
   if (!relative || relative.includes("\0")) return null;
   const assets = sourceAssetsDir(project);
   const root = repoRoot(project);
+  if (relative === "source-assets") {
+    const absRoot = path.resolve(assets);
+    let stat;
+    try {
+      stat = statSync(absRoot);
+    } catch {
+      return null;
+    }
+    if (!stat.isDirectory()) return null;
+    return absRoot;
+  }
   if (relative.startsWith("source-assets/")) {
     const absolute = path.resolve(assets, relative.slice("source-assets/".length));
     const rel = path.relative(assets, absolute);

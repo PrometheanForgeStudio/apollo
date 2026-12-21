@@ -1,6 +1,6 @@
 "use client";
 
-import { Blocks, Bot, Boxes, Cpu, FolderTree, LayoutDashboard, ListChecks, Package, Plug, Plus, Wrench } from "lucide-react";
+import { Blocks, Bot, Boxes, Cpu, FolderTree, Inbox, LayoutDashboard, ListChecks, Package, Plug, Plus, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -30,8 +30,10 @@ const STUDIO = [
 const WORK = [
   { href: "/jobs", label: "Jobs", icon: ListChecks },
   { href: "/agents", label: "Agents", icon: Bot },
+  { href: "/approvals", label: "Approvals", icon: Inbox },
 ];
 const SETUP = [
+  { href: "/setup", label: "Setup", icon: Wrench },
   { href: "/providers", label: "Providers", icon: Cpu },
   { href: "/connected", label: "Connected apps", icon: Plug },
 ];
@@ -47,11 +49,14 @@ export function AppSidebar() {
   const project = searchParams.get("project") ?? undefined;
   const proj = project ? `&project=${project}` : "";
   const { data: jobs } = usePoll<Job[]>(`/api/jobs?limit=30${proj}`, 4000);
+  const { data: pending } = usePoll<{ pending: unknown[] }>(`/api/approvals${proj ? `?project=${project}` : ""}`, 8000);
   const running = jobs?.filter((j) => j.status === "running") ?? [];
   const queued = jobs?.filter((j) => j.status === "queued").length ?? 0;
   const runningTools = running.filter((j) => j.kind === "tool").length;
   const runningAgents = running.filter((j) => j.kind === "agent").length;
-  const badge = (href: string) => (href === "/jobs" ? runningTools : href === "/agents" ? runningAgents : 0);
+  const pendingApprovals = pending?.pending?.length ?? 0;
+  const badge = (href: string) =>
+    href === "/jobs" ? runningTools : href === "/agents" ? runningAgents : href === "/approvals" ? pendingApprovals : 0;
   const active = (href: string) =>
     href === "/" ? pathname === "/" : href === "/assets" ? pathname.startsWith("/assets") && !pathname.startsWith("/assets/new") : pathname.startsWith(href);
 

@@ -1,7 +1,12 @@
 # Integration contract
 
 How Apollo talks to a tool, model or service. Code: `backend/tools/core/providers/__init__.py`.
-Status: contract **[in progress]**: types written, not yet exercised end to end.
+Status: contract **[in progress]**: types written, exercised by contract tests
+(`tools.tests.test_provider_contract`, 15 tests) and pipeline engine tests
+(`tools.tests.test_pipeline`, 21 tests). Not yet exercised end to end with real tools.
+The `comfyui` provider implements the SECURITY.md §5 hardening (pinned workflow templates,
+pinned custom nodes only, safetensors/GGUF models only) and is unit-tested
+(`tools.tests.test_comfyui`, 17 tests).
 
 ## 1. Concepts
 

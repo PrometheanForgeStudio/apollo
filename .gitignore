@@ -49,3 +49,9 @@ __pycache__/
 
 # Per-project jobs, threads and decisions (local only)
 /userdata/
+
+# QA runtime outputs (screenshots + report.json), not source
+/backend/qa/out/
+
+# Regression test timing baseline — regenerated every run, not source
+/backend/tools/tests/test_regression.baseline.json

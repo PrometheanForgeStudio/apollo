@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, CircleDashed, Cpu, HardDrive, Loader2, MemoryStick, MinusCircle, XCircle } from "lucide-react";
 import { RunStatus } from "@/components/studio/badges";
 import { Badge } from "@/components/ui/badge";
-import type { Hardware, LicenceSummary, PlanRow, StageState, ValidationCheck, ValidationReport } from "@/lib/studio-types";
+import type { Approval, Hardware, LicenceSummary, PlanRow, StageState, ValidationCheck, ValidationReport } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
 
 export function HardwareSummary({ hw, className }: { hw: Hardware; className?: string }) {
@@ -33,15 +33,30 @@ const STAGE_ICON = {
   failed: <XCircle className="size-4 text-red-400" />,
   skipped: <MinusCircle className="size-4 text-stone-400" />,
   cancelled: <MinusCircle className="size-4 text-muted-foreground" />,
+  "awaiting-approval": <span className="flex items-center gap-0.5 size-4"><span className="relative flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span></span></span>,
+  rejected: <XCircle className="size-4 text-red-400" />,
 };
 
 /** The plan, stage by stage, with each stage's live state when there is one. */
-export function StageTimeline({ plan, stages, onOpenLog }: { plan: PlanRow[]; stages?: Record<string, StageState>; onOpenLog?: (stage: string) => void }) {
+export function StageTimeline({
+  plan,
+  stages,
+  approvals = [],
+  onOpenLog,
+  onDecide,
+}: {
+  plan: PlanRow[];
+  stages?: Record<string, StageState>;
+  approvals?: Approval[];
+  onOpenLog?: (stage: string) => void;
+  onDecide?: (stageId: string, approve: boolean) => void;
+}) {
   return (
     <ol className="grid gap-1">
       {plan.map((row) => {
         const st = stages?.[row.id];
         const status = st?.status ?? (row.skip_reason ? "skipped" : "pending");
+        const gate = row.approval ? approvals.find((a) => a.stage_id === row.id) : null;
         return (
           <li key={row.id} className="grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-md px-2 py-1.5 hover:bg-accent/40">
             <span className="pt-0.5">{STAGE_ICON[status]}</span>
@@ -51,6 +66,8 @@ export function StageTimeline({ plan, stages, onOpenLog }: { plan: PlanRow[]; st
                 <span className="font-mono text-xs text-muted-foreground">{row.provider_name ?? row.provider}{row.provider_version ? ` ${row.provider_version}` : ""}</span>
                 {row.optional && <Badge variant="outline" className="text-[10px]">optional</Badge>}
                 {row.marks && <Badge variant="outline" className="text-[10px] text-muted-foreground">→ {row.marks}</Badge>}
+                {row.approval && gate && <ApprovalChip state={gate.state} when={row.approval} />}
+                {row.approval && !gate && <ApprovalChip state="pending" when={row.approval} />}
               </div>
               {(st?.error || st?.reason || row.skip_reason) && (
                 <p className={cn("mt-0.5 text-xs", st?.error ? "text-red-300" : "text-muted-foreground")}>{st?.error ?? st?.reason ?? row.skip_reason}</p>
@@ -58,18 +75,37 @@ export function StageTimeline({ plan, stages, onOpenLog }: { plan: PlanRow[]; st
               {row.assessment && row.assessment.level !== "suitable" && !st && (
                 <p className="mt-0.5 text-xs text-amber-300">{row.assessment.reasons.join("; ")}</p>
               )}
+              {row.approval && gate && gate.note && (
+                <p className="mt-0.5 text-xs text-muted-foreground">Note: {gate.note}</p>
+              )}
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               {st?.seconds !== undefined && <span>{st.seconds}s</span>}
               {(st?.attempts ?? 0) > 1 && <span>{st?.attempts} tries</span>}
               {st?.log && onOpenLog && <button type="button" className="underline-offset-2 hover:underline" onClick={() => onOpenLog(row.id)}>log</button>}
               {st && <RunStatus status={st.status === "pending" ? "pending" : st.status} />}
+              {gate && gate.state === "pending" && onDecide && (
+                <>
+                  <button type="button" className="underline underline-offset-2 hover:text-emerald-400 text-[10px]" onClick={() => onDecide(row.id, true)}>Approve</button>
+                  <button type="button" className="underline underline-offset-2 hover:text-red-400 text-[10px] ml-1" onClick={() => onDecide(row.id, false)}>Reject</button>
+                </>
+              )}
             </div>
           </li>
         );
       })}
     </ol>
   );
+}
+
+function ApprovalChip({ state, when }: { state: "pending" | "approved" | "rejected"; when: "before" | "after" }) {
+  const cls = {
+    pending: "border-amber-500/40 text-amber-400",
+    approved: "border-emerald-500/40 text-emerald-400",
+    rejected: "border-destructive/40 text-red-400",
+  }[state];
+  const label = state === "pending" ? `awaiting approval (${when})` : state === "approved" ? "approved" : "rejected";
+  return <Badge variant="outline" className={cn("text-[10px]", cls)} title={`Gate: ${when}`}>{label}</Badge>;
 }
 
 function show(v: unknown): string {

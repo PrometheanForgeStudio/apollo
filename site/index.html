@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apollo: a local-first game-asset studio</title>
+<meta name="description" content="Apollo plans, runs, checks, versions and packages game-asset work across Blender, Godot, AssetFurnace, ACE-Step and coding agents. Local first, any machine, truthful status. Open source.">
+<meta property="og:title" content="Apollo: a local-first game-asset studio">
+<meta property="og:description" content="Local-first studio for making game assets. Apollo says truthfully what ran, where, under which licence, and whether the result is game-ready.">
+<meta property="og:image" content="assets/icon.png">
+<meta name="theme-color" content="#0284c7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="28" height="28">Apollo</a>
+  <a class="l" href="#what">What it does</a>
+  <a class="l" href="#how">How it works</a>
+  <a class="l" href="#stack">Stack</a>
+  <a class="l" href="#faq">FAQ</a>
+  <a class="btn sm star" href="https://github.com/Promethean-Works/apollo" data-star="Promethean-Works/apollo"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Star on GitHub</span><b class="count" hidden></b></a>
+  <a class="btn sm" href="#get-started">Get started</a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+  <h1>Game assets,<br><em>end to end.</em></h1>
+  <p class="lead">Apollo is a local-first studio for making game assets. It plans, runs, checks, versions and packages work across Blender, Godot, AssetFurnace, ACE-Step and coding agents — and says truthfully what ran, where, under which licence, and whether the result is game-ready.</p>
+  <div class="cta">
+    <a class="btn" href="#get-started">Get started</a>
+    <a class="btn ghost" href="https://github.com/Promethean-Works/apollo">GitHub</a>
+  </div>
+  <div class="badges">Open source · MIT · Windows, Linux and macOS · Local first</div>
+</div></div>
+
+<section id="what"><div class="wrap">
+  <h2>What Apollo does</h2>
+  <p class="sub">One workspace for 3D, 2D, audio and VFX assets, from idea to engine-ready package.</p>
+  <div class="grid">
+    <div class="card"><h3>Plans and runs pipelines</h3><p>Describe an asset and Apollo plans the stages, picks providers that run on this machine, and runs them. Nothing starts until the licence and hardware check pass.</p></div>
+    <div class="card"><h3>Truthful status</h3><p>An asset is generated, processed, validated, engine-verified or exported — and the UI says which. A mock never counts as a real run.</p></div>
+    <div class="card"><h3>Versions, never overwrites</h3><p>Every revision is a new version with its parent recorded. You can always roll back to the last good one.</p></div>
+    <div class="card"><h3>Licences are first-class data</h3><p>Code, weights and output terms are recorded separately. Blocked models are refused, not hidden.</p></div>
+  </div>
+</div></section>
+
+<section id="how" class="alt"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">Commands come from the CLI; jobs outlive the web server; agents drive their own tools.</p>
+  <div class="grid">
+    <div class="card"><h3>CLI-driven, schema-first</h3><p>Every command and option is read from `python -m tools.lib.schema`. New commands show up in the forms with no change to Apollo.</p></div>
+    <div class="card"><h3>Jobs outlive the server</h3><p>Each job runs detached, with its output in `.data/jobs/<id>/` and its exit code in `.data/jobs/<id>/exit`. Stop asks first; there is no time limit.</p></div>
+    <div class="card"><h3>Agents you approve</h3><p>Claude Code, OpenCode, Hermes and oh-my-pi run headless through their own adapters, one turn at a time, with permission modes you control.</p></div>
+    <div class="card"><h3>Multi-project</h3><p>Scope every page with `?project=<name>`. Each named project keeps its own jobs, threads and decisions isolated under `userdata/projects/<name>/`.</p></div>
+  </div>
+</div></section>
+
+<section id="get-started"><div class="wrap">
+  <h2>Get started</h2>
+  <p class="sub">Apollo runs on Node 20.9+, pnpm and Python 3.11+. Optional tools (Blender, Godot, ffmpeg) are found automatically.</p>
+  <div class="tabs">
+    <div><h3>Install and run</h3><div class="cmd"><code>cd apollo<br>npm install<br>echo 'STUDIO_REPO_ROOT=/path/to/game-repo' &gt; .env.local<br>npm run dev</code></div></div>
+    <div><h3>Python backend</h3><div class="cmd"><code>cd backend<br>PYTHONPATH=. python3 -m tools --help</code></div></div>
+  </div>
+  <p>Open <code>http://127.0.0.1:4851</code> (PORT overrides). Apollo only listens on localhost and refuses requests from other sites. Full setup: <a href="docs/DEVELOPMENT.md">Development</a>.</p>
+</div></section>
+
+<section id="stack"><div class="wrap">
+  <h2>Stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Choice</th></tr>
+    <tr><td>Interface</td><td>Next.js 16 with shadcn/ui</td></tr>
+    <tr><td>Backend</td><td>Python 3.11+, stdlib only (`python -m tools`)</td></tr>
+    <tr><td>Providers</td><td>Blender, Godot, AssetFurnace, ACE-Step, Claude Code, OpenCode, Hermes, oh-my-pi</td></tr>
+    <tr><td>Platforms</td><td>Windows, Linux, macOS — NVIDIA, AMD, Apple Silicon or CPU only</td></tr>
+  </table>
+</div></section>
+
+<section id="faq" class="alt"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Is Apollo free?</summary><p>Yes. It is open source under the MIT License.</p></details>
+  <details><summary>Does it run in the cloud?</summary><p>No. Apollo is local-first and single-user. Remote providers are explicit opt-in per run, with cost and data flow shown first.</p></details>
+  <details><summary>Do I need a GPU?</summary><p>No. The registry says what runs on this machine — CPU-only machines can still run compatible providers.</p></details>
+  <details><summary>Can I use it with several game repos?</summary><p>Yes. Open `?project=<name>` to scope jobs, threads and decisions to that project; each keeps its own data under `userdata/projects/<name>/`.</p></details>
+  <details><summary>Where do I report a bug?</summary><p>Open an issue on <a href="https://github.com/Promethean-Works/apollo/issues">GitHub</a>.</p></details>
+</div></section>
+
+<section id="support"><div class="wrap" style="text-align:center">
+  <h2>Support Apollo</h2>
+  <p class="sub" style="margin-inline:auto">Apollo is free. If it saves you time, a pizza helps keep it maintained.</p>
+  <a class="bmc" href="https://buymeacoffee.com/prometheanworks" rel="noopener"><span aria-hidden="true">🍕</span> Buy me a pizza</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Apollo, by <a href="https://promethean-works.github.io/website/">Promethean Works</a>. MIT License.</span>
+  <span><a href="https://github.com/Promethean-Works/apollo">GitHub</a> · <a href="https://github.com/Promethean-Works/apollo/issues">Issues</a> · <a href="https://promethean-works.github.io/website/">Promethean Works</a> · <a href="https://buymeacoffee.com/prometheanworks" rel="noopener">Buy me a pizza</a></span>
+</div></footer>
+<script src="star.js" defer></script>
+</body>
+</html>

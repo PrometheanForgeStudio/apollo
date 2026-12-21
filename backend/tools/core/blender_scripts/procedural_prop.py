@@ -105,7 +105,91 @@ def rock():
     parts.append(o)
 
 
-RECIPES = {"crate": crate, "barrel": barrel, "rock": rock}
+def pallet():
+    w = h * rng.uniform(1.6, 2.4)
+    d = h * rng.uniform(1.0, 1.6)
+    plank = h * 0.06
+    wood = common.material("pallet_wood", (0.42 + rng.uniform(-0.06, 0.06),
+                                           0.30 + rng.uniform(-0.05, 0.05),
+                                           0.20 + rng.uniform(-0.04, 0.04)), roughness=0.85)
+    box("pallet_base", (w, d, plank), (0, 0, plank / 2), wood)
+    b = plank * 4
+    bh = h - plank
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("block", (b, b, bh), (sx * (w - b) / 2, sy * (d - b) / 2, plank + bh / 2), wood)
+    for i in range(3):
+        off = -d / 2 + plank * 1.5 + i * (d - plank * 3) / 2
+        box("slat", (w, plank, plank), (0, off, plank + bh), wood)
+
+
+def sack():
+    cloth = common.material("sack_cloth", (0.60 + rng.uniform(-0.05, 0.05),
+                                           0.55 + rng.uniform(-0.05, 0.05),
+                                           0.45 + rng.uniform(-0.05, 0.05)), roughness=0.95)
+    r = h * 0.3 * rng.uniform(0.9, 1.1)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=r, depth=h, location=(0, 0, h / 2))
+    o = bpy.context.active_object
+    o.name = "sack"
+    o.data.materials.append(cloth)
+    offset = Vector((rng.uniform(0, 100), rng.uniform(0, 100), rng.uniform(0, 100)))
+    squash = Vector((rng.uniform(0.9, 1.1), rng.uniform(0.9, 1.1), rng.uniform(0.55, 0.8)))
+    for v in o.data.vertices:
+        n = noise.fractal(v.co * 2.2 + offset, 0.6, 2.0, 4)
+        v.co = v.co * (1 + 0.25 * n)
+        v.co = Vector((v.co.x * squash.x, v.co.y * squash.y, v.co.z * squash.z))
+    o.scale = (h / squash.z, h / squash.z, h / squash.z)
+    parts.append(o)
+
+
+def lantern():
+    glass = common.material("lantern_glass", (0.65 + rng.uniform(-0.05, 0.05),
+                                              0.78 + rng.uniform(-0.05, 0.05),
+                                              0.90 + rng.uniform(-0.04, 0.04)), roughness=0.15)
+    brass = common.material("lantern_brass", (0.72 + rng.uniform(-0.05, 0.05),
+                                              0.52 + rng.uniform(-0.05, 0.05),
+                                              0.14 + rng.uniform(-0.04, 0.04)), roughness=0.35, metallic=1.0)
+    r = h * 0.2 * rng.uniform(0.9, 1.1)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r, depth=h * 0.62, location=(0, 0, h * 0.31))
+    o = bpy.context.active_object
+    o.name = "lantern_body"
+    o.data.materials.append(glass)
+    parts.append(o)
+    cap = h * 0.05
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r * 1.08, depth=cap,
+                                        location=(0, 0, h * 0.62 + cap / 2))
+    o = bpy.context.active_object
+    o.name = "lantern_cap_top"
+    o.data.materials.append(brass)
+    parts.append(o)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r * 1.08, depth=cap,
+                                        location=(0, 0, h * 0.31 - cap / 2))
+    o = bpy.context.active_object
+    o.name = "lantern_cap_bot"
+    o.data.materials.append(brass)
+    parts.append(o)
+
+
+def crystal():
+    mineral = common.material("crystal", (0.70 + rng.uniform(-0.05, 0.05),
+                                          0.90 + rng.uniform(-0.05, 0.05),
+                                          1.00 + rng.uniform(-0.04, 0.04)), roughness=0.05, metallic=0.1)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.5, location=(0, 0, h / 2))
+    o = bpy.context.active_object
+    o.name = "crystal"
+    o.data.materials.append(mineral)
+    stretch = Vector((rng.uniform(0.2, 0.35), rng.uniform(0.2, 0.35), rng.uniform(1.8, 2.8)))
+    offset = Vector((rng.uniform(0, 100), rng.uniform(0, 100), rng.uniform(0, 100)))
+    for v in o.data.vertices:
+        n = noise.fractal(v.co * 2.2 + offset, 0.6, 2.0, 4)
+        v.co = v.co * (1 + 0.2 * n)
+        v.co = Vector((v.co.x * stretch.x, v.co.y * stretch.y, v.co.z * stretch.z))
+    o.scale = (h / stretch.z, h / stretch.z, h / stretch.z)
+    parts.append(o)
+
+
+RECIPES = {"crate": crate, "barrel": barrel, "rock": rock,
+           "pallet": pallet, "sack": sack, "lantern": lantern, "crystal": crystal}
 recipe = a.get("recipe", "crate")
 if recipe not in RECIPES:
     raise SystemExit(f"unknown recipe {recipe!r}; known: {', '.join(RECIPES)}")

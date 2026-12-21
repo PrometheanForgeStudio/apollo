@@ -33,11 +33,20 @@ class UnrealImport(Provider):
         os=("macos", "windows", "linux"), accelerators=("cpu",),
         min_memory_gb=16, recommended_memory_gb=32, disk_gb=50, network=False,
         evidence="Unreal Engine editor import check; memory numbers are the editor's own minimums")
+    install_hint = ("Install Unreal Engine yourself (Epic Games Launcher; EULA governs use; Apollo never downloads it), "
+                    "then set APOLLO_UNREAL to the editor binary")
     licences = [
         LicenceRecord("Unreal Engine", "not-applicable", code_licence="proprietary",
                       source_url="https://www.unrealengine.com/", verified_on="2026-12-19",
                       notes="EULA governs use; Apollo does not distribute Unreal"),
     ]
+
+    def install(self, log) -> ProviderStatus:
+        """Unreal Engine is installed by the operator; Apollo never downloads it."""
+        from pathlib import Path as _P
+        _P(log).write_text("Unreal Engine is not installed by Apollo. Install it yourself: "
+                           + self.install_hint + "\n")
+        raise RuntimeError("cannot install Unreal Engine from Apollo: " + self.install_hint)
 
     def detect(self) -> ProviderStatus:
         missing: list[str] = []

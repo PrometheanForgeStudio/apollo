@@ -44,6 +44,8 @@ class Meshy(Provider):
         min_memory_gb=2, recommended_memory_gb=4, disk_gb=1, network=True,
         cost="paid",
         evidence="Meshy API docs; uploads the user's image to a remote service")
+    install_hint = ("Meshy is an online-only service: there is nothing to install locally. Set "
+                    "MESHY_API_KEY in your environment or OS keychain, then opt in per run.")
     licences = [
         LicenceRecord("Meshy API", "unknown",
                       source_url="https://meshy.ai/", verified_on="2026-12-19",
@@ -56,6 +58,13 @@ class Meshy(Provider):
             missing.append("MESHY_API_KEY not set (env or OS keychain; remote providers need opt-in)")
         return ProviderStatus(False if missing else True, missing=missing,
                               message="Meshy ready (remote, opt-in)" if not missing else "Meshy not configured")
+
+    def install(self, log) -> ProviderStatus:
+        """Meshy is online-only: nothing to install locally; just set MESHY_API_KEY."""
+        from pathlib import Path as _P
+        _P(log).write_text("Meshy cannot be installed locally. Set MESHY_API_KEY in your environment "
+                           "or OS keychain, then opt in per run.\n")
+        return self.detect()
 
     def run(self, ctx: StageContext) -> StageOutput:
         status = self.detect()

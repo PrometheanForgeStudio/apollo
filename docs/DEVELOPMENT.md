@@ -20,6 +20,8 @@ echo 'STUDIO_REPO_ROOT=/path/to/game-repo' > .env.local          # macOS/Linux
 npm run dev                                                       # http://127.0.0.1:4851
 ```
 
+First visit opens `/setup`: it scans the machine (hardware + provider readiness), lets you point at your game repository root (`~/…` expanded, must exist and be a directory), creates the project, then links to the assets library. Nothing is downloaded without your say-so.
+
 Backend directly:
 
 ```bash

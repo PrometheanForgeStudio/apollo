@@ -44,6 +44,7 @@ export function LogView({ log, className }: { log: string; className?: string })
 }
 
 export function projectFromUrl(): string {
+  if (typeof window === "undefined") return "";
   const params = new URLSearchParams(window.location.search);
   return params.get("project") ?? "";
 }

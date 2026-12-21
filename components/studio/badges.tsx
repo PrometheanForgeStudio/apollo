@@ -53,6 +53,8 @@ const STATUS: Record<VersionStatus | "pending" | "skipped" | "interrupted", stri
   cancelled: "bg-muted text-muted-foreground",
   interrupted: "bg-amber-500/10 text-amber-300 border-amber-500/30",
   skipped: "bg-stone-500/10 text-stone-300 border-stone-500/30",
+  "awaiting-approval": "bg-amber-500/10 text-amber-300 border-amber-500/30",
+  rejected: "bg-destructive/15 text-red-300 border-destructive/40",
 };
 
 export function RunStatus({ status, className }: { status: keyof typeof STATUS; className?: string }) {

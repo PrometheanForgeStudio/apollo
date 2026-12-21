@@ -35,6 +35,9 @@ class Pixal3D(Provider):
         min_memory_gb=16, recommended_memory_gb=32, disk_gb=9,
         evidence="AssetFurnace README (Mac, NVIDIA, AMD Linux+ROCm; 8.4 GB weights; 32 GB Macs recommended). "
                  "Measured here: 511 s on M1 Pro 16 GB, res 1024 (docs/RESEARCH/HARDWARE.md). Windows: 'limited testing'")
+    install_hint = ("Install AssetFurnace yourself at https://github.com/Bingeljell/image-to-3dlab, then build Pixal3D "
+                    "(python scripts/bootstrap_pixal3d.py) and set APOLLO_ASSETFURNACE_DIR to the repo; "
+                    "Apollo never downloads the 8.4 GB weights")
     licences = [
         LicenceRecord("AssetFurnace (image-to-3dlab)", "not-applicable", code_licence="Apache-2.0",
                       source_url="https://github.com/Bingeljell/image-to-3dlab/blob/main/NOTICE", verified_on="2026-12-18"),
@@ -46,6 +49,13 @@ class Pixal3D(Provider):
                       source_url="https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
                       verified_on="2026-12-18"),
     ]
+
+    def install(self, log) -> ProviderStatus:
+        """Pixal3D is built from AssetFurnace source by the operator; Apollo never downloads weights."""
+        from pathlib import Path as _P
+        _P(log).write_text("Pixal3D is not installed by Apollo. Build AssetFurnace/Pixal3D yourself: "
+                           + self.install_hint + "\n")
+        raise RuntimeError("cannot install Pixal3D from Apollo: " + self.install_hint)
 
     def detect(self) -> ProviderStatus:
         root = assetfurnace_dir()

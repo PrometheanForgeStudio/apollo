@@ -17,7 +17,7 @@ import type { Job } from "@/lib/types";
 
 export default function StudioHome() {
   const url = useProjectUrl();
-  const { data: assets } = usePoll<{ library: string; assets: AssetSummary[] }>(url("/api/assets"), 8000);
+  const { data: assets, reload } = usePoll<{ library: string; assets: AssetSummary[] }>(url("/api/assets"), 8000);
   const { data: registry } = usePoll<{ hardware: Hardware; providers: Provider[] }>(url("/api/studio/providers"), 60000);
   const { data: jobs } = usePoll<Job[]>(url("/api/jobs?limit=8"), 4000);
   const providers = registry?.providers ?? [];
@@ -46,7 +46,9 @@ export default function StudioHome() {
                 </div>
               )}
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {assets?.assets.slice(0, 6).map((a) => <AssetCard key={a.id} asset={a} />)}
+                {assets?.assets.slice(0, 6).map((a) => (
+                  <AssetCard key={a.id} asset={a} onDelete={() => reload()} />
+                ))}
               </div>
             </CardContent>
           </Card>

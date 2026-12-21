@@ -108,16 +108,19 @@ class Provider(abc.ABC):
     def run(self, ctx: StageContext) -> StageOutput:
         """Do one stage. Raise an exception with a readable message on failure."""
 
-    def install(self) -> ProviderStatus:
+    def install(self, log: Path | None = None) -> ProviderStatus:
         """Install this provider (e.g. pipx/pip). Returns the post-install status; raises on failure.
 
-        The default implementation just reports what is missing; subclasses that can be installed
-        from Apollo override this to actually download and install.
+        `log` (when given) receives progress output. The default implementation just reports what
+        is missing; subclasses that can be installed from Apollo override this to actually download
+        and install. Apollo never downloads model weights — the user installs them externally per
+        `install_hint`.
         """
         status = self.detect()
         if status.installed:
             return status
-        raise NotImplementedError(f"{self.id} cannot be installed from Apollo: {self.install_hint or "see the provider's homepage"}")
+        hint = self.install_hint or "see the provider's homepage"
+        raise NotImplementedError(f"{self.id} cannot be installed from Apollo: {hint}")
 
     def capability(self, cap_id: str) -> Capability | None:
         return next((c for c in self.capabilities if c.id == cap_id), None)
@@ -218,13 +221,14 @@ def default_registry() -> Registry:
     from tools.core.providers.ace_step import AceStep
     from tools.core.providers.ffmpeg_audio import FfmpegAudio
     from tools.core.providers.unreal import UnrealImport
+    from tools.core.providers.unity import UnityImport
     from tools.core.plugins import load_plugins
 
     reg = Registry()
     providers = [FileImport(), BlenderProcedural(), Pixal3D(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), TrellisCpp(), TwoD(), AceStep(), FfmpegAudio(),
-                 UnrealImport(), ComfyUI(), Meshy()]
+                 UnrealImport(), UnityImport(), ComfyUI(), Meshy()]
     providers[2].generative_ai = True  # Pixal3D generates output from a model
     providers[-10].generative_ai = True  # MFLUX FLUX.2 generates output from a model
     for p in providers:

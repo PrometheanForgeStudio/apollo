@@ -40,10 +40,19 @@ class FfmpegAudio(Provider):
         min_memory_gb=2, recommended_memory_gb=4, disk_gb=1, network=False,
         evidence="ffmpeg/ffprobe CLI; ebur128 loudness filter for ITU-R BS.1770 integrated loudness "
                  "and true peak (ASSET_QUALITY.md §4 audio checks)")
+    install_hint = ("Install ffmpeg/ffprobe yourself (brew install ffmpeg on macOS; ffmpeg.org elsewhere); "
+                    "Apollo never downloads ffmpeg")
     licences = [
         LicenceRecord("FFmpeg", "not-applicable", code_licence="GPL/LGPL v3+",
                       source_url="https://ffmpeg.org/", verified_on="2026-12-19"),
     ]
+
+    def install(self, log) -> ProviderStatus:
+        """FFmpeg is installed by the operator (brew/ffmpeg.org); Apollo never downloads it."""
+        from pathlib import Path as _P
+        _P(log).write_text("FFmpeg is not installed by Apollo. Install it yourself: "
+                           + self.install_hint + "\n")
+        raise RuntimeError("cannot install FFmpeg from Apollo: " + self.install_hint)
 
     def detect(self) -> ProviderStatus:
         missing: list[str] = []

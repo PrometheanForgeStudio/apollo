@@ -175,6 +175,25 @@ def validate_unreal_import(report: dict) -> Report:
     return r
 
 
+def validate_unity_import(report: dict) -> Report:
+    """Unity import check profile: Unity batch mode reports mesh/skeleton/material/animation counts
+    and any import errors/warnings."""
+    r = Report("unity-import", "unity")
+    r.add("unity.import", "Unity imported the mesh", "error",
+          _ok(bool(report.get("meshes", 0) > 0)), measured=report.get("meshes"), expected="> 0")
+    r.add("unity.meshes", "Meshes imported", "info", "pass", measured=report.get("meshes"))
+    r.add("unity.skeletons", "Skeletons imported", "info", "pass", measured=report.get("skeletons"))
+    r.add("unity.materials", "Materials imported", "info", "pass", measured=report.get("materials"))
+    r.add("unity.animations", "Animations imported", "info", "pass", measured=report.get("animations"))
+    errs = report.get("errors") or []
+    r.add("unity.errors", "No importer errors", "warning", _ok(not errs),
+          measured=len(errs), message="; ".join(errs[:3]))
+    warns = report.get("warnings") or []
+    r.add("unity.warnings", "No importer warnings", "info", _ok(not warns),
+          measured=len(warns), message="; ".join(warns[:3]))
+    return r
+
+
 def validate_character_3d(mesh: Path, params: dict, processing: dict | None = None) -> Report:
     """Validation profile for a rigged character: like prop-3d, but skins are required."""
     r = Report("character-3d", str(mesh))
@@ -358,7 +377,8 @@ PROFILES: dict[str, Callable[..., Report]] = {"prop-3d": validate_prop_3d,
                                               "character-3d": validate_character_3d,
                                               "2d": validate_2d,
                                               "audio": validate_audio,
-                                              "unreal-import": validate_unreal_import}
+                                              "unreal-import": validate_unreal_import,
+                                              "unity-import": validate_unity_import}
 
 
 def write(report: Report, path: Path) -> dict:

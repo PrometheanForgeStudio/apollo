@@ -38,10 +38,21 @@ class TwoD(Provider):
         os=("macos", "linux", "windows"), accelerators=("cpu",),
         min_memory_gb=2, recommended_memory_gb=4, disk_gb=1, network=False,
         evidence="Pillow (PIL); deterministic local pixel checks, no model weights")
+    install_hint = ("pip install pillow (Pillow is the only dependency; no model weights involved)")
     licences = [
         LicenceRecord("Pillow", "not-applicable", code_licence="HPND",
                       source_url="https://python-pillow.org/", verified_on="2026-12-19"),
     ]
+
+    def install(self, log) -> ProviderStatus:
+        """Install Pillow from PyPI — fine, Pillow is a library not model weights; Apollo never downloads weights."""
+        import shutil, sys
+        from pathlib import Path as _P
+        pip = shutil.which("pip") or shutil.which("pip3")
+        if not pip:
+            pip = sys.executable + " -m pip"
+        procs.run([pip, "install", "pillow"], log, timeout_s=300)
+        return self.detect()
 
     def detect(self) -> ProviderStatus:
         if Image is None:

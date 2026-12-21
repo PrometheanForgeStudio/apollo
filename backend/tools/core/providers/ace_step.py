@@ -35,6 +35,8 @@ class AceStep(Provider):
         os=("macos", "linux", "windows"), accelerators=("cuda", "cpu"),
         min_memory_gb=16, recommended_memory_gb=32, disk_gb=9, network=True,
         evidence="ACE-Step README: ~1.5 GB weights; music generation runs on CPU/CUDA locally")
+    install_hint = ("install ACE-Step 1.5 yourself (https://github.com/ace-step/ACE-Step) and set "
+                    "APOLLO_ACE_STEP to its binary; Apollo never downloads its weights")
     licences = [
         LicenceRecord("ACE-Step", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/ace-step/ACE-Step", verified_on="2026-12-19"),
@@ -47,6 +49,13 @@ class AceStep(Provider):
             missing.append("ace-step binary not found on PATH (set APOLLO_ACE_STEP)")
         return ProviderStatus(not missing, missing=missing,
                               message="ACE-Step ready" if not missing else "ACE-Step not installed")
+
+    def install(self, log) -> ProviderStatus:
+        """ACE-Step is installed by the user; Apollo never downloads its weights."""
+        from pathlib import Path as _P
+        _P(log).write_text("ACE-Step is not installed by Apollo. Install it yourself: "
+                           + self.install_hint + "\n")
+        raise RuntimeError("cannot install ACE-Step from Apollo: " + self.install_hint)
 
     def run(self, ctx: StageContext) -> StageOutput:
         status = self.detect()

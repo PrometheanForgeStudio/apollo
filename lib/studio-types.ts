@@ -3,7 +3,7 @@
 export type Level = "draft" | "generated" | "processed" | "validated" | "engine-verified" | "exported";
 export type Classification = "not-applicable" | "commercial-clear" | "conditional" | "unknown" | "non-commercial" | "territory-restricted";
 export type AssessmentLevel = "suitable" | "reduced" | "not-installed" | "other-machine" | "external" | "unsupported";
-export type VersionStatus = "planned" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
+export type VersionStatus = "planned" | "running" | "completed" | "failed" | "cancelled" | "interrupted" | "awaiting-approval" | "rejected";
 
 export type Hardware = {
   os: string; os_version: string; arch: string; cpu: string; cpu_count: number;
@@ -43,6 +43,8 @@ export type PlanRow = {
   id: string; title: string; capability: string | null; provider?: string; provider_name?: string; provider_version?: string | null;
   assessment?: { level: AssessmentLevel; reasons: string[] }; optional: boolean; marks: Level | null; skip_reason?: string;
   licences?: LicenceRecord[]; remote?: boolean;
+  approval: "before" | "after" | null;     // this stage is a human approval gate
+  approval_state?: "pending" | "approved" | "rejected" | null;  // resolved at plan/run time
 };
 
 export type Artifact = {
@@ -51,9 +53,10 @@ export type Artifact = {
 };
 
 export type StageState = {
-  status: "pending" | "running" | "completed" | "failed" | "skipped" | "cancelled";
+  status: "pending" | "running" | "completed" | "failed" | "skipped" | "cancelled" | "awaiting-approval" | "rejected";
   started_at?: string; ended_at?: string; seconds?: number; attempts?: number; error?: string | null; reason?: string;
   log?: string; provider?: string; metadata?: Record<string, unknown>;
+  approval?: "before" | "after" | null;   // this stage is a human approval gate
 };
 
 export type VersionRecord = {
@@ -63,10 +66,18 @@ export type VersionRecord = {
   validation: { profile: string; passed: boolean; counts: Counts; report: string } | null;
   engine_validation?: { engine: string; passed: boolean; counts: Counts; report: string } | null;
   licence: LicenceSummary | null; main_artifact?: string; exported?: boolean; error: string | null; dir?: string;
-  approvals: { what: string; at: string }[];
+  approvals: Approval[];
 };
 
 export type Counts = { error: number; warning: number; info: number; skipped: number };
+
+export type Approval = {
+  stage_id: string;
+  when: "before" | "after";
+  state: "pending" | "approved" | "rejected";
+  note: string | null;
+  at: string | null;
+};
 
 export type ValidationCheck = { id: string; label: string; severity: "error" | "warning" | "info"; status: "pass" | "fail" | "skip"; measured: unknown; expected: unknown; message: string };
 export type ValidationReport = { profile: string; target: string; passed: boolean; counts: Counts; checks: ValidationCheck[] };

@@ -12,6 +12,17 @@
 
 export type RunnerId = "claude" | "opencode" | "omp" | "hermes";
 
+/** Declared permission boundaries for an agent program, mirroring its own AGENTS.md contract.
+ * The Studio shows these and can validate a turn's output against them. */
+export type Permissions = {
+  /** May the agent edit files? */
+  edit: boolean;
+  /** May the agent fetch web pages / search? */
+  webfetch: boolean;
+  /** May the agent run shell commands? */
+  shell: boolean;
+};
+
 export type ToolBlock = { type: "tool"; id: string; name: string; input: unknown; result?: string; error?: boolean };
 export type Block =
   | { type: "text"; text: string }
@@ -43,6 +54,11 @@ export interface Runner {
   name: string;
   binary: string;
   summary: string;
+  /** Declared permission boundaries (from the program's own AGENTS.md contract). */
+  permissions: Permissions;
+  /** Hint describing the expected structure of the agent's turn output, e.g.
+   * "VERDICT / CRITICAL-MAJOR-MINOR defects / test table / fps". */
+  reportFormat?: string;
   /** Suggested models; any text is accepted. Empty means the program's own default. */
   models: { id: string; name: string }[];
   modes: { id: string; name: string; summary: string }[];
@@ -90,6 +106,7 @@ const claude: Runner = {
   name: "Claude Code",
   binary: "claude",
   summary: "Anthropic's agent, with this project's skills, CLAUDE.md and every MCP server",
+  permissions: { edit: true, webfetch: true, shell: true },
   models: [
     { id: "opus", name: "Opus" },
     { id: "sonnet", name: "Sonnet" },
@@ -117,6 +134,7 @@ const claude: Runner = {
     ...(ctx.permissionServer ? ["--mcp-config", ctx.permissionServer, "--permission-prompt-tool", "mcp__studio__approve"] : []),
     ...(ctx.first ? ["--session-id", ctx.threadId] : ["--resume", ctx.sessionId ?? ctx.threadId]),
   ],
+  reportFormat: "free-form; no enforced structure",
   sessionFromLog: () => null,
   parse(log) {
     const blocks: Block[] = [];
@@ -178,6 +196,7 @@ const opencode: Runner = {
   name: "OpenCode",
   binary: "opencode",
   summary: "Open-source agent; any provider and model from your OpenCode setup",
+  permissions: { edit: true, webfetch: true, shell: true },
   models: [],
   modes: [
     { id: "ask", name: "Careful", summary: "Permissions your OpenCode config does not allow are refused" },
@@ -193,6 +212,7 @@ const opencode: Runner = {
     ...(ctx.sessionId ? ["--session", ctx.sessionId] : ["--title", `Studio: ${ctx.prompt.slice(0, 60)}`]),
     withInstructions(ctx),
   ],
+  reportFormat: "free-form; no enforced structure",
   sessionFromLog(log) {
     for (const { event } of lines(log)) if (typeof event?.sessionID === "string") return event.sessionID;
     return null;
@@ -250,6 +270,7 @@ const omp: Runner = {
   name: "oh-my-pi",
   binary: "omp",
   summary: "The pi coding agent with oh-my-pi's tools, models and presets",
+  permissions: { edit: true, webfetch: true, shell: true },
   models: [],
   modes: [{ id: "default", name: "As configured", summary: "Uses your oh-my-pi settings for approvals" }],
   argv: (ctx) => [
@@ -264,6 +285,7 @@ const omp: Runner = {
     ctx.instructions,
     ctx.prompt,
   ],
+  reportFormat: "free-form; no enforced structure",
   sessionFromLog: () => null,
   parse(log) {
     const blocks: Block[] = [];
@@ -312,6 +334,7 @@ const hermes: Runner = {
   name: "Hermes",
   binary: "hermes",
   summary: "Nous Research's Hermes Agent, with its toolsets and skills",
+  permissions: { edit: true, webfetch: true, shell: true },
   models: [],
   modes: [
     { id: "safe", name: "Ask first", summary: "Dangerous commands are refused (no one is there to approve them)" },
@@ -330,6 +353,7 @@ const hermes: Runner = {
     ...(ctx.mode === "yolo" ? ["--yolo"] : []),
     ...(ctx.model ? ["-m", ctx.model] : []),
   ],
+  reportFormat: "free-form; no enforced structure",
   sessionFromLog(log) {
     for (const { event } of lines(log)) if (event?.type === "result" && event.session_id) return event.session_id;
     return null;

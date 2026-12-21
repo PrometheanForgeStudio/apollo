@@ -47,6 +47,8 @@ class TrellisCpp(Provider):
         os=("macos", "linux", "windows"), accelerators=("cuda", "rocm", "vulkan", "metal", "cpu"),
         min_memory_gb=16, recommended_memory_gb=24, disk_gb=17, network=False,
         evidence="trellis.cpp README: ~16.5 GB weights; benchmark on M1 at 512 pending (roadmap D2)")
+    install_hint = ("build trellis.cpp from source and start its local HTTP server "
+                    "(https://github.com/microsoft/trellis.cpp); Apollo never downloads it")
     licences = [
         LicenceRecord("trellis.cpp", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/microsoft/trellis.cpp", verified_on="2026-12-19"),
@@ -62,6 +64,13 @@ class TrellisCpp(Provider):
                            "(start it per the trellis.cpp README)")
         return ProviderStatus(False, missing=missing,
                               message="trellis.cpp not installed: " + "; ".join(missing))
+
+    def install(self, log) -> ProviderStatus:
+        """trellis.cpp must be built from source by the user; Apollo never downloads or builds it."""
+        from pathlib import Path as _P
+        _P(log).write_text("trellis.cpp is not installed by Apollo. Build it from source and start its "
+                           "local HTTP server: " + self.install_hint + "\n")
+        raise RuntimeError("cannot install trellis.cpp from Apollo: " + self.install_hint)
 
     def run(self, ctx: StageContext) -> StageOutput:
         status = self.detect()

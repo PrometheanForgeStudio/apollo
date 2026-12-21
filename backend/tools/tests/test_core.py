@@ -14,11 +14,27 @@ from pathlib import Path
 from unittest import mock
 
 from tools.core import glb, licensing, storage
-from tools.core.assets import Library
+from tools.core.approvals import pending_approvals, set_approval
+from tools.core.assets import AssetNotFound, Library
 from tools.core.hardware import Accelerator, Hardware
 from tools.core.licensing import LicenceRecord, combine, worst
 from tools.core.pipeline import ParamSpec, Pipeline, PlanError, Stage, run, validate_dag
 from tools.core.pipelines import _package, _unreal_verdict
+
+
+def run_to_completion(lib, asset_id, version, pipe, reg, log=lambda m: None):
+    """Run a pipeline to completion, approving every approval gate it pauses at.
+
+    The reworked engine pauses (`awaiting-approval`) at human approval gates
+    instead of failing. Approve each pending gate and resume until done.
+    """
+    rec = run(lib, asset_id, version, pipe, reg, log=log)
+    while rec.get("status") == "awaiting-approval":
+        for gate in pending_approvals(rec):
+            set_approval(rec, gate["stage_id"], gate.get("when", "before"), "approved", "test approved")
+        lib.save_version(rec)
+        rec = run(lib, asset_id, version, pipe, reg, log=log)
+    return rec
 from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Capability,
                                   Provider, ProviderStatus, Registry, Requirements, StageOutput, assess, default_registry)
 
@@ -457,6 +473,70 @@ class EngineTest(unittest.TestCase):
         rec = self.go(self.registry(a=FakeProvider("a", "test.make", remote=True)))
         self.assertIn("allow-remote", rec["error"])
 
+    def test_approval_gate_pauses_then_resumes(self):
+        """A stage with approval="before" pauses the run; approving it lets the run finish."""
+        def build(p):
+            return [Stage("make", capability="test.make", provider="fake-maker", params={"seed": p.get("seed")},
+                          marks="generated"),
+                    Stage("finish", capability="test.finish", provider="fake-finisher", inputs={"in": "make:out"},
+                          marks="processed", approval="before")]
+        pipe = Pipeline("prop-3d-approval", "Prop (approval)", "prop", "test",
+                        [ParamSpec("seed", "Seed")], build, "finish:out")
+        reg = Registry()
+        reg.register(FakeProvider("fake-maker", "test.make"))
+        reg.register(FakeProvider("fake-finisher", "test.finish"))
+        v = self.lib.new_version(self.asset["id"], pipe.id, {"seed": 5})
+        rec = run(self.lib, self.asset["id"], v["version"], pipe, reg, log=lambda m: None)
+        self.assertEqual(rec["status"], "awaiting-approval")
+        self.assertEqual(rec["stages"]["finish"]["status"], "awaiting-approval")
+        self.assertEqual(len(pending_approvals(rec)), 1)
+
+        # Rejecting it stops the run.
+        set_approval(rec, "finish", "before", "rejected", "not good enough")
+        self.lib.save_version(rec)
+        rec2 = run(self.lib, self.asset["id"], v["version"], pipe, reg, log=lambda m: None)
+        self.assertEqual(rec2["status"], "rejected")
+        self.assertEqual(rec2["stages"]["finish"]["status"], "rejected")
+
+        # A fresh run can still be approved and then completed.
+        v2 = self.lib.new_version(self.asset["id"], pipe.id, {"seed": 5})
+        rec3 = run(self.lib, self.asset["id"], v2["version"], pipe, reg, log=lambda m: None)
+        self.assertEqual(rec3["status"], "awaiting-approval")
+        set_approval(rec3, "finish", "before", "approved", "looks good")
+        self.lib.save_version(rec3)
+        rec4 = run(self.lib, self.asset["id"], v2["version"], pipe, reg, log=lambda m: None)
+        self.assertEqual(rec4["status"], "completed")
+        self.assertEqual(rec4["level"], "processed")
+        self.assertEqual(rec4["stages"]["finish"]["status"], "completed")
+
+    def test_approval_after_runs_then_waits_for_outputs(self):
+        """approval="after" runs the stage, then waits for consent of its outputs."""
+        calls = {"n": 0}
+        def build(p):
+            return [Stage("make", capability="test.make", provider="fake-maker", params={"seed": p.get("seed")},
+                          marks="generated"),
+                    Stage("finish", capability="test.finish", provider="fake-finisher", inputs={"in": "make:out"},
+                          marks="processed", approval="after")]
+        pipe = Pipeline("prop-3d-approval-after", "Prop (approval after)", "prop", "test",
+                        [ParamSpec("seed", "Seed")], build, "finish:out")
+        reg = Registry()
+        reg.register(FakeProvider("fake-maker", "test.make"))
+        reg.register(FakeProvider("fake-finisher", "test.finish", behaviour=lambda ctx: calls.__setitem__("n", calls["n"] + 1)))
+        v = self.lib.new_version(self.asset["id"], pipe.id, {"seed": 1})
+        rec = run(self.lib, self.asset["id"], v["version"], pipe, reg, log=lambda m: None)
+        self.assertEqual(rec["status"], "awaiting-approval")
+        self.assertEqual(rec["stages"]["finish"]["status"], "awaiting-approval")
+        # Outputs were recorded even though we are waiting on the gate.
+        self.assertIn("finish:out", rec["artifacts"])
+        # Approving the gate marks the stage completed without re-running it.
+        set_approval(rec, "finish", "after", "approved", "ok")
+        self.lib.save_version(rec)
+        rec2 = run(self.lib, self.asset["id"], v["version"], pipe, reg, log=lambda m: None)
+        self.assertEqual(rec2["status"], "completed")
+        self.assertEqual(rec2["level"], "processed")
+        self.assertEqual(rec2["stages"]["finish"]["status"], "completed")
+        self.assertEqual(calls["n"], 1, "the finished stage must not run again after approval")
+
     def test_unreal_engine_stage_runs_with_fake_provider(self):
         def build(p):
             return [Stage("make", capability="test.make", provider="fake-maker", params={"seed": p.get("seed")},
@@ -468,7 +548,7 @@ class EngineTest(unittest.TestCase):
                     Stage("package", builtin=_package, title="Package", marks="exported", params={"main": "make:out"})]
         pipe = Pipeline("prop-3d-unreal", "Prop (unreal)", "prop", "test",
                         [ParamSpec("seed", "Seed"), ParamSpec("engine", "Engine", "choice", "unreal",
-                                   ("godot", "unreal", "generic"))], build, "make:out")
+                                   ("godot", "unreal", "unity", "generic"))], build, "make:out")
         reg = Registry()
         reg.register(FakeProvider("fake-maker", "test.make", behaviour=lambda ctx: None))
         reg.register(UnrealFake())
@@ -504,7 +584,8 @@ class RealProp3dTest(unittest.TestCase):
         asset = lib.create("Test crate")
         v = lib.new_version(asset["id"], "prop-3d", {"source": "procedural", "recipe": "crate", "seed": 3,
                                                      "target_height_m": "0.75", "max_triangles": "5000", "name": "Test crate"})
-        rec = run(lib, asset["id"], v["version"], pipelines.get("prop-3d"), default_registry(), log=lambda m: None)
+        rec = run_to_completion(lib, asset["id"], v["version"], pipelines.get("prop-3d"), default_registry(),
+                                log=lambda m: None)
         self.assertEqual(rec["status"], "completed", rec.get("error"))
         self.assertTrue(rec["validation"]["passed"])
         self.assertEqual(rec["level"], "engine-verified" if not rec["exported"] else rec["level"])
@@ -516,6 +597,58 @@ class RealProp3dTest(unittest.TestCase):
         manifest = json.loads((pkg / "test-crate.asset-manifest.json").read_text())
         self.assertEqual(manifest["artifacts"]["process:mesh"]["sha256"], storage.sha256(pkg / "test-crate.glb"))
 
+
+@unittest.skipUnless(BLENDER, "Blender not installed")
+class RealPreviewThumbnailTest(unittest.TestCase):
+    """The preview stage must render the mesh, not an empty frame (camera looking away => alpha 0)."""
+
+    def test_preview_has_visible_pixels(self):
+        from PIL import Image
+        from tools.core import pipelines
+
+        tmp = Path(tempfile.mkdtemp())
+        lib = Library(tmp)
+        asset = lib.create("Preview test", category="prop")
+        v = lib.new_version(asset["id"], "prop-3d", {"source": "procedural", "recipe": "crate", "seed": 3,
+                                                    "target_height_m": "1.0", "max_triangles": "5000"})
+        rec = run_to_completion(lib, asset["id"], v["version"], pipelines.get("prop-3d"), default_registry(),
+                                log=lambda m: None)
+        self.assertEqual(rec["status"], "completed", rec.get("error"))
+        # The preview stage ran and recorded a PNG.
+        self.assertEqual(rec["stages"]["preview"]["status"], "completed")
+        art = rec["artifacts"]["preview:png"]
+        self.assertIn("preview", art["stage"])
+        png = lib.version_dir(asset["id"], v["version"]) / art["path"]
+        # What the bug produced: fully transparent (alpha == 0 everywhere).
+        img = Image.open(png).convert("RGBA")
+        import numpy as np
+        a = np.array(img)
+        self.assertEqual(img.size[0], 512)
+        visible = float((a[..., 3] > 0).mean())
+        self.assertGreater(visible, 0.05, f"preview is mostly transparent ({visible:.3%}); camera likely looks away from the mesh")
+        self.assertGreaterEqual(float(a[..., 3].max()), 255, "no fully opaque pixels; lighting/mesh missing")
+
+
+class DeleteTest(unittest.TestCase):
+    def setUp(self):
+        self.lib = Library(Path(tempfile.mkdtemp()))
+        self.asset = self.lib.create("To delete")
+        self.lib.new_version(self.asset["id"], "prop-3d", {"recipe": "crate"})
+        self.lib.new_version(self.asset["id"], "prop-3d", {"recipe": "barrel"})
+
+    def test_delete_removes_asset_and_all_versions(self):
+        self.lib.delete(self.asset["id"])
+        self.assertFalse((self.lib.root / self.asset["id"]).exists())
+        with self.assertRaises(AssetNotFound):
+            self.lib.get(self.asset["id"])
+
+    def test_delete_unknown_asset_raises(self):
+        with self.assertRaises(AssetNotFound):
+            self.lib.delete("no-such-asset")
+
+    def test_delete_rejects_escaping_ids(self):
+        with self.assertRaises(AssetNotFound):
+            self.lib.delete("../../etc")
 
 class InterruptedTest(unittest.TestCase):
     """A version whose lock owner process is gone was interrupted, not still running."""

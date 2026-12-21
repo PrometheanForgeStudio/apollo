@@ -35,12 +35,21 @@ class BirefNet(Provider):
         min_memory_gb=8, recommended_memory_gb=16, disk_gb=1,
         evidence="BiRefNet README; torch 2.15 on M1 Pro 16 GB loads in ~1.5 s, ~5 s per 1024x1024 image",
     )
+    install_hint = ("Install BiRefNet yourself (torch + transformers + timm + kornia into the mlx venv at "
+                    "~/.venv/mlx315/bin/python); its weights load from Hugging Face on first run — Apollo never downloads them")
     licences = [
         LicenceRecord("BiRefNet code", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/ZhengPeng7/BiRefNet", verified_on="2026-12-18"),
         LicenceRecord("BiRefNet weights", "commercial-clear", weights_licence="MIT",
                       source_url="https://huggingface.co/ZhengPeng7/BiRefNet", verified_on="2026-12-18"),
     ]
+
+    def install(self, log) -> ProviderStatus:
+        """BiRefNet is installed by the operator into its own venv; Apollo never downloads weights."""
+        from pathlib import Path as _P
+        _P(log).write_text("BiRefNet is not installed by Apollo. Install it yourself: "
+                           + self.install_hint + "\n")
+        raise RuntimeError("cannot install BiRefNet from Apollo: " + self.install_hint)
 
     def detect(self) -> ProviderStatus:
         py = _mlx_python()

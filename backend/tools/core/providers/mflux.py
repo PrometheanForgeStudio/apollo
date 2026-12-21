@@ -31,12 +31,21 @@ class MfluxFlux2(Provider):
         min_memory_gb=16, recommended_memory_gb=24, disk_gb=6, network=True,
         evidence="MFLUX README; measured here: ~10.5 GB peak MLX memory, ~23 s for 512x512 on M1 Pro 16 GB",
     )
+    install_hint = ("Install MFLUX yourself into ~/.venv/mlx315/bin (pip install mflux); it downloads "
+                    "FLUX.2-klein-4B weights (~6 GB) from Hugging Face on first run — Apollo never downloads them")
     licences = [
         LicenceRecord("MFLUX", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/mflux-community/mflux", verified_on="2026-12-18"),
         LicenceRecord("FLUX.2-klein-4B weights", "commercial-clear", weights_licence="Apache-2.0",
                       source_url="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B", verified_on="2026-12-18"),
     ]
+
+    def install(self, log) -> ProviderStatus:
+        """MFLUX is installed by the operator into its own MLX venv; Apollo never downloads weights."""
+        from pathlib import Path as _P
+        _P(log).write_text("MFLUX is not installed by Apollo. Install it yourself: "
+                           + self.install_hint + "\n")
+        raise RuntimeError("cannot install MFLUX from Apollo: " + self.install_hint)
 
     def detect(self) -> ProviderStatus:
         exe = mflux_bin()

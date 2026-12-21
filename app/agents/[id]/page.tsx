@@ -19,6 +19,15 @@ import { ROLES } from "@/lib/roles";
 import { runner, RUNNERS } from "@/lib/runners";
 import type { Job, Thread } from "@/lib/types";
 
+function relativeTime(iso: string): string {
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  if (s < 172800) return "yesterday";
+  return `${Math.floor(s / 86400)}d ago`;
+}
+
 export default function ThreadPage() {
   const router = useRouter();
   const params = useSearchParams();
@@ -116,6 +125,26 @@ export default function ThreadPage() {
           <GitBranch className="size-3.5 shrink-0" />
         </Button>
       </PageHeader>
+      <div className="border-b px-4 py-2 bg-muted/30">
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <dt className="text-muted-foreground">Agent</dt>
+          <dd className="font-medium">{r.name}</dd>
+          <dt className="text-muted-foreground">Role</dt>
+          <dd className="font-medium capitalize">{thread.role}</dd>
+          <dt className="text-muted-foreground">Mode</dt>
+          <dd className="font-medium">{thread.mode || "default"}</dd>
+          <dt className="text-muted-foreground">Turns</dt>
+          <dd className="font-medium">{thread.turns.length}</dd>
+          <dt className="text-muted-foreground">Started</dt>
+          <dd className="font-medium text-muted-foreground">{relativeTime(thread.createdAt)}</dd>
+          {thread.groupId && (
+            <>
+              <dt className="text-muted-foreground">Compare group</dt>
+              <dd className="font-medium text-primary">side by side</dd>
+            </>
+          )}
+        </dl>
+      </div>
       <div className="flex-1 overflow-y-auto p-4" ref={bottom}>
         {thread.turns.map((turn, i) => (
           <AgentTurn key={turn.jobId} jobId={turn.jobId} prompt={turn.prompt} runnerId={thread.runner} onStatus={onStatus} />

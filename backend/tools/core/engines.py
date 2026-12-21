@@ -1,0 +1,182 @@
+"""Game-engine support. See docs/ARCHITECTURE.md §6 and docs/PIPELINES.md.
+
+An engine is a first-class target for a pipeline: it declares which import check
+it runs (if any), how a package is laid out and how the asset is exported. The
+pipeline engine never hard-codes Godot; it asks the engine registry, so adding
+a new engine (Unreal, a custom GLB target, ...) is pure data plus an optional
+verdict function.
+
+Code here only imports stdlib and the studio core. The engine binaries
+themselves (Godot, the Unreal editor) are external providers, detected like any
+other provider; an engine whose import-check provider is missing is simply
+skipped (recorded as skipped), never a hard failure.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+from tools.core.pipeline import RunState, Stage, StageContext, StageOutput
+from tools.core.storage import now
+
+
+@dataclass
+class Engine:
+    """One export target.
+
+    id          stable kebab-case id used in asset records and URLs
+    name        human name
+    import_capability  capability whose provider performs the headless import
+                            check (None: no engine check, e.g. "generic")
+    verdict     builtin stage function that turns the provider's import report
+                into a validation report (None when there is no import check)
+    optional    when True, a missing import-check provider is recorded as
+                skipped instead of failing the plan
+    """
+
+    id: str
+    name: str
+    import_capability: str | None = None
+    verdict: Callable[[RunState, StageContext], StageOutput] | None = None
+    optional: bool = True
+
+
+def godot_engine() -> Engine:
+    from tools.core.pipelines import _godot_verdict
+
+    return Engine(
+        id="godot",
+        name="Godot 4",
+        import_capability="engine.import-check.godot",
+        verdict=_godot_verdict,
+    )
+
+
+def unreal_engine() -> Engine:
+    from tools.core.pipelines import _unreal_verdict
+
+    return Engine(
+        id="unreal",
+        name="Unreal Engine 5",
+        import_capability="engine.import-check.unreal",
+        verdict=_unreal_verdict,
+    )
+
+
+def unity_engine() -> Engine:
+    from tools.core.pipelines import _unity_verdict
+
+    return Engine(
+        id="unity",
+        name="Unity 6",
+        import_capability="engine.import-check.unity",
+        verdict=_unity_verdict,
+    )
+
+
+def generic_engine() -> Engine:
+    """Plain GLB export: no engine import check, just package with a manifest."""
+    return Engine(id="generic", name="Generic GLB", import_capability=None, verdict=None)
+
+
+# Built lazily on first use so `pipelines` can import this module without
+# pulling in its own verdict functions (which live in `pipelines`).
+_ALL: dict[str, Engine] | None = None
+
+
+def _build() -> dict[str, Engine]:
+    return {
+        "godot": godot_engine(),
+        "unreal": unreal_engine(),
+        "unity": unity_engine(),
+        "generic": generic_engine(),
+    }
+
+
+def get(engine_id: str) -> Engine:
+    global _ALL
+    if _ALL is None:
+        _ALL = _build()
+    try:
+        return _ALL[engine_id]
+    except KeyError:
+        raise KeyError(f"no engine {engine_id!r}; known: {', '.join(sorted(_ALL))}") from None
+
+
+# --- engine tail stages: import check -> verdict -> package ------------------
+
+def engine_tail_stages(
+    engine: Engine,
+    params: dict,
+    mesh_ref: str,
+    *,
+    timeout_s: float | None = None,
+    engine_marks: str | None = None,
+    package_marks: str = "exported",
+    approval_before_package: bool = False,
+) -> list[Stage]:
+    """The shared tail of every pipeline: (optional) engine import check,
+    (optional) engine verdict, then package for this engine.
+
+    `mesh_ref` is the "<stage>:<artifact>" of the mesh to check and package,
+    e.g. "process:mesh" or "rig:mesh".
+
+    `engine_marks` is the level mark for the engine check stage
+    (e.g. "engine-verified"); `package_marks` is the mark for the package
+    stage (default "exported").
+
+    When the engine has no import check ("generic"), the tail is just the
+    package stage. When the import-check provider is not installed, the
+    import and verdict stages are skipped (optional), so the asset can still
+    be packaged and exported.
+    """
+    stages: list[Stage] = []
+    if engine.import_capability and engine.verdict:
+        stages.append(
+            Stage(
+                "engine-import",
+                capability=engine.import_capability,
+                provider=f"{engine.id}-import",
+                title=f"Import into {engine.name}",
+                inputs={"mesh": mesh_ref},
+                optional=True,
+                timeout_s=timeout_s or 900,
+            )
+        )
+        stages.append(
+            Stage(
+                "engine-check",
+                builtin=engine.verdict,
+                title=f"Check the {engine.name} import",
+                marks=engine_marks,
+                inputs={
+                    "engine": "engine-import:report",
+                    "mesh": mesh_ref,
+                },
+                optional=True,
+            )
+        )
+    stages.append(
+        Stage(
+            "package",
+            builtin=_package_for(engine),
+            title=f"Package for {engine.name}",
+            params={"main": mesh_ref},
+            marks=package_marks,
+            approval="before" if approval_before_package else None,
+        )
+    )
+    return stages
+
+
+def _package_for(engine: Engine) -> Callable[[RunState, StageContext], StageOutput]:
+    """Wrap the shared `_package` so it records the engine and target."""
+
+    def _package_engine(state: RunState, ctx: StageContext) -> StageOutput:
+        from tools.core.pipelines import _package
+
+        ctx.params["engine"] = engine.id
+        return _package(state, ctx)
+
+    return _package_engine

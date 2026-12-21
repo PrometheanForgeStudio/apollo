@@ -31,7 +31,7 @@ cam_dist = radius * 2.2
 cam = bpy.data.cameras.new("thumb_cam")
 cam_obj = bpy.data.objects.new("thumb_cam", cam)
 cam_obj.location = Vector((cam_dist * 0.6, -cam_dist * 0.6, cam_dist * 0.8))
-cam_obj.rotation_euler = (cam_obj.location - center).to_track_quat("-Z", "Y").to_euler()
+cam_obj.rotation_euler = (center - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
 bpy.context.scene.collection.objects.link(cam_obj)
 bpy.context.scene.camera = cam_obj
 

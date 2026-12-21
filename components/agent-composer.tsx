@@ -14,11 +14,12 @@ import { usePoll } from "@/hooks/use-poll";
 import type { Integration } from "@/lib/server/integrations";
 import { ROLES } from "@/lib/roles";
 import { RUNNERS, runner } from "@/lib/runners";
+import { cn } from "@/lib/utils";
 
 const PREFS = "studio.agent.prefs";
 
 /** Start a conversation with any of the agent programs, in any role. */
-export function AgentComposer({ initialPrompt = "", initialRole, initialRunner }: { initialPrompt?: string; initialRole?: string; initialRunner?: string }) {
+export function AgentComposer({ initialPrompt = "", initialRole, initialRunner, className }: { initialPrompt?: string; initialRole?: string; initialRunner?: string; className?: string }) {
   const router = useRouter();
   const [prompt, setPrompt] = useState(initialPrompt);
   const [runnerId, setRunnerId] = useState(initialRunner ?? "claude");
@@ -84,8 +85,8 @@ export function AgentComposer({ initialPrompt = "", initialRole, initialRunner }
     }
   }
 
-  return (
-    <div className="grid gap-4">
+    return (
+      <div className={cn("grid gap-4", className)}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {RUNNERS.map((x) => (
           <button

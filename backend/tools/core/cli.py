@@ -38,12 +38,33 @@ def add_parsers(subparsers) -> None:
     pip.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     pip.add_argument("--json", action="store_true")
 
+    upg = subparsers.add_parser("upgrade", help="Upgrade guidance: check installed tools against the supported minimums")
+    usub = upg.add_subparsers(dest="upgrade_cmd", required=True)
+    uc = usub.add_parser("check", help="Compare installed tool versions against DEVELOPMENT.md minimums")
+    uc.add_argument("--json", action="store_true", help="Print result as JSON")
+    bench = subparsers.add_parser("benchmark", help="Benchmark a pipeline run: wall time and peak memory")
+    bsub = bench.add_subparsers(dest="benchmark_cmd", required=True)
+    br = bsub.add_parser("run", help="Run a pipeline once in a temp library and record wall time + peak RSS")
+    br.add_argument("pipeline", default="prop-3d", nargs="?", help="Pipeline id (default: prop-3d)")
+    br.add_argument("--param", action="append", default=[], help="name=value (repeat)")
+    br.add_argument("--concurrency", type=int, default=1, help="Run N pipelines at once (default: 1)")
+    br.add_argument("--json", action="store_true", help="Print result as JSON")
+    br.add_argument("--baseline", default="benchmark_baseline.json",
+                    help="Baseline file (default: benchmark_baseline.json next to this module)")
+
+    qa = subparsers.add_parser("qa", help="Headless-browser QA: load a page, drive it, capture screenshots + report.json")
+    qsub = qa.add_subparsers(dest="qa_cmd", required=True)
+    qr = qsub.add_parser("run", help="Run a headless QA check against a served page")
+    qr.add_argument("url", help="Page URL to load (e.g. http://127.0.0.1:4851/)")
+    qr.add_argument("label", help="Short name for qa/out/<label>/")
+    qr.add_argument("--quick", action="store_true", help="Shorter hold times (faster smoke check)")
+    qr.add_argument("--json", action="store_true", help="Print the report as JSON")
     asset = subparsers.add_parser("asset", help="The asset library: create, run pipelines, inspect, export")
     asub = asset.add_subparsers(dest="asset_cmd", required=True)
     an = asub.add_parser("new", help="Create an asset")
     an.add_argument("name")
     an.add_argument("--category", default="prop")
-    an.add_argument("--engine", default="godot", choices=("godot", "unreal", "generic"))
+    an.add_argument("--engine", default="godot", choices=("godot", "unreal", "unity", "generic"))
     an.add_argument("--brief", default="")
     an.add_argument("--json", action="store_true")
     al = asub.add_parser("list", help="Every asset with its latest version")
@@ -74,6 +95,23 @@ def add_parsers(subparsers) -> None:
     ad.add_argument("--format", choices=("json", "md", "both"), default="both",
                     help="Which report(s) to write (default: both)")
     ad.add_argument("--json", action="store_true", help="Also print the report as JSON")
+    ad = asub.add_parser("delete", help="Delete an asset and every version and artifact")
+    ad.add_argument("id")
+    ad.add_argument("--yes", action="store_true", help="Do not confirm; delete immediately")
+    ad.add_argument("--json", action="store_true", help="Print the result as JSON")
+    aap = asub.add_parser("approve", help="Approve or reject an approval gate on a version")
+    aap.add_argument("id")
+    aap.add_argument("version")
+    aap.add_argument("stage", help="The stage id whose gate to decide")
+    aap.add_argument("--approve", action="store_true", help="Approve the gate")
+    aap.add_argument("--reject", action="store_true", help="Reject the gate")
+    aap.add_argument("--note", default="", help="Note recorded with the decision")
+    aap.add_argument("--json", action="store_true", help="Print the result as JSON")
+    aal = asub.add_parser("approvals", help="List a version's pending approval gates")
+    aal.add_argument("--asset", help="Asset id (required unless --all)")
+    aal.add_argument("--version", help="Default: latest version")
+    aal.add_argument("--all", action="store_true", help="Pending approvals across every asset in the library")
+    aal.add_argument("--json", action="store_true", help="Print the result as JSON")
 
 
 def _disclosure(args, lib) -> int:
@@ -189,8 +227,16 @@ def handle(args: argparse.Namespace) -> int:
                "\n".join(f"{r['id']:<14} {r.get('provider', '')}  {r.get('skip_reason', '')}" for r in rows))
         return 0
 
+    if args.domain == "benchmark":
+        return _benchmark(args)
+    if args.domain == "upgrade":
+        return _upgrade(args)
+    if args.domain == "qa":
+        return _qa(args)
+
     from tools.core import pipelines
-    from tools.core.assets import Library
+    from tools.core.approvals import APPROVED, PENDING, REJECTED, pending_approvals, set_approval
+    from tools.core.assets import AssetNotFound, Library
     from tools.core.pipeline import run as run_pipeline
     from tools.core.procs import CancelFlag
 
@@ -249,7 +295,91 @@ def handle(args: argparse.Namespace) -> int:
         result = run_pipeline(lib, args.id, version, pipe, registry, cancelled=cancel,
                               allow_remote=args.allow_remote, log=lambda m: print(m, flush=True))
         print(f"Manifest: {lib.version_dir(args.id, version) / 'version.json'}")
-        return 0 if result["status"] == "completed" else 1
+        return 0 if result["status"] in ("completed", "awaiting-approval") else 1
+    if cmd == "delete":
+        try:
+            asset = lib.get(args.id)
+        except AssetNotFound:
+            _print({"ok": False, "error": f"asset {args.id!r} not found"}, args.json,
+                   f"✗ asset {args.id!r} not found")
+            return 1
+        if not args.yes and not sys.stdin.isatty():
+            _print({"ok": False, "error": f"refusing to delete {args.id} without --yes"}, args.json,
+                   f"✗ refusing to delete {args.id} without --yes")
+            return 1
+        if not args.yes:
+            n = len(asset.get("versions", []))
+            ans = input(f"Delete asset {args.id} ({asset['name']}) and all {n} version(s)? (yes/no): ")
+            if ans.strip().lower() != "yes":
+                print("Cancelled.", file=sys.stderr)
+                return 1
+        lib.delete(args.id)
+        _print({"ok": True, "id": args.id}, args.json, f"Deleted {args.id}")
+        return 0
+    if cmd == "approve":
+        if args.approve == args.reject:
+            _print({"ok": False, "error": "pass exactly one of --approve or --reject"}, args.json,
+                   "✗ pass exactly one of --approve or --reject")
+            return 1
+        try:
+            record = lib.get_version(args.id, args.version)
+        except AssetNotFound:
+            _print({"ok": False, "error": f"version {args.version} of {args.id} not found"}, args.json,
+                   f"✗ version {args.version} of {args.id} not found")
+            return 1
+        when = "before"
+        for a in record.get("approvals", []):
+            if a.get("stage_id") == args.stage:
+                when = a.get("when", "before")
+                break
+        state = APPROVED if args.approve else REJECTED
+        set_approval(record, args.stage, when, state, args.note or None)
+        lib.save_version(record)
+        _print({"ok": True, "id": args.id, "version": args.version, "stage": args.stage,
+                "state": state}, args.json,
+               f"{args.stage}: {'approved' if args.approve else 'rejected'}")
+        return 0
+    if cmd == "approvals":
+        if args.all:
+            if args.asset:
+                _print({"ok": False, "error": "pass either --asset or --all, not both"}, args.json,
+                       "✗ pass either --asset or --all, not both")
+                return 1
+            out = []
+            for asset in lib.list():
+                pend = lib.pending_approvals(asset["id"])
+                for a in pend:
+                    out.append({**a, "asset": asset["id"], "asset_name": asset["name"],
+                                "version": (asset.get("latest_version") or {}).get("version")})
+            _print({"pending": out}, args.json,
+                   "\n".join(f"{o['asset']} {o['version']} {o['stage_id']} ({o['when']}): awaiting approval" for o in out)
+                   or "No pending approvals")
+            return 0
+        if not args.asset:
+            _print({"ok": False, "error": "give --asset, or use --all"}, args.json,
+                   "✗ give --asset, or use --all")
+            return 1
+        try:
+            if args.version:
+                record = lib.get_version(args.asset, args.version)
+            else:
+                record = lib.summary(args.asset)
+                latest = record.get("latest_version") or {}
+                version = latest.get("version")
+                if not version:
+                    _print({"ok": False, "error": f"no versions for {args.asset}"}, args.json,
+                           f"✗ no versions for {args.asset}")
+                    return 1
+                record = lib.get_version(args.asset, version)
+        except AssetNotFound:
+            _print({"ok": False, "error": f"asset {args.asset} not found"}, args.json,
+                   f"✗ asset {args.asset} not found")
+            return 1
+        data = {"asset": args.asset, "version": record["version"], "pending": pending_approvals(record)}
+        _print(data, args.json,
+               "\n".join(f"{a['stage_id']} ({a['when']}): awaiting approval" for a in data["pending"])
+               or "No pending approvals")
+        return 0
     if cmd == "disclosure":
         return _disclosure(args, lib)
     if cmd == "export":
@@ -273,3 +403,268 @@ def handle(args: argparse.Namespace) -> int:
         print("No exported version found: run the pipeline to the package stage first", file=sys.stderr)
         return 1
     return 1
+
+
+def _benchmark(args) -> int:
+    from datetime import datetime, timezone
+    import concurrent.futures
+    import resource
+    import tempfile
+    from pathlib import Path
+
+    from tools.core.assets import Library
+    from tools.core.pipeline import run as run_pipeline
+    from tools.core.pipelines import get
+    from tools.core.providers import default_registry
+
+    registry = default_registry()
+    try:
+        pipe = get(args.pipeline)
+    except KeyError as e:
+        _print({"ok": False, "error": str(e)}, args.json, f"✗ no such pipeline: {e}")
+        return 1
+
+    concurrency = max(1, args.concurrency)
+    params = {"source": "procedural", "recipe": "crate", "seed": 1,
+              "target_height_m": "1.0", "max_triangles": "5000", "name": f"bench-{args.pipeline}"}
+    params.update(_params(args.param))
+
+    def _run_one(_idx: int) -> dict:
+        lib = Library(Path(tempfile.mkdtemp(prefix=f"apollo-bench-{args.pipeline}-{_idx}-")))
+        asset = lib.create(f"bench-{args.pipeline}", category="prop", engine="godot")
+        asset_params = dict(params)
+        asset_params["name"] = asset["name"]
+        version = lib.new_version(asset["id"], pipe.id, asset_params)["version"]
+
+        start_wall = datetime.now(timezone.utc)
+        result = run_pipeline(lib, asset["id"], version, pipe, registry,
+                              cancelled=lambda: False, allow_remote=False, log=lambda m: None)
+        end_wall = datetime.now(timezone.utc)
+        wall_seconds = (end_wall - start_wall).total_seconds()
+
+        stages_out = []
+        for sid, st in (result.get("stages") or {}).items():
+            stages_out.append({
+                "id": sid,
+                "status": st.get("status"),
+                "seconds": st.get("seconds"),
+                "provider": st.get("provider"),
+            })
+        stages_out.sort(key=lambda s: s["id"])
+        return {
+            "ok": result["status"] == "completed",
+            "pipeline": pipe.id,
+            "version": version,
+            "status": result["status"],
+            "level": result.get("level"),
+            "validation_passed": bool((result.get("validation") or {}).get("passed")),
+            "wall_seconds": round(wall_seconds, 3),
+            "stages": stages_out,
+            "params": asset_params,
+            "run_at": end_wall.isoformat(),
+        }
+
+    if concurrency == 1:
+        results = [_run_one(0)]
+        aggregate_tps = None
+        batch_seconds = None
+    else:
+        t0 = datetime.now(timezone.utc)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=concurrency) as ex:
+            results = list(ex.map(_run_one, range(concurrency)))
+        t1 = datetime.now(timezone.utc)
+        total_stages = sum(len(r["stages"]) for r in results)
+        batch_seconds = round((t1 - t0).total_seconds(), 3)
+        aggregate_tps = round(total_stages / batch_seconds, 3) if batch_seconds > 0 else None
+
+    ok = all(r["ok"] for r in results)
+    statuses = {r["status"] for r in results}
+    status = "completed" if statuses == {"completed"} else (statuses.pop() if len(statuses) == 1 else "mixed")
+    wall_seconds = max(r["wall_seconds"] for r in results)
+
+    out = {
+        "ok": ok,
+        "pipeline": pipe.id,
+        "concurrency": concurrency,
+        "runs": results,
+        "status": status,
+        "level": results[0].get("level"),
+        "validation_passed": all(r["validation_passed"] for r in results),
+        "wall_seconds": round(wall_seconds, 3),
+        "batch_seconds": round((t1 - t0).total_seconds(), 3) if concurrency > 1 else None,
+        "aggregate_stages_per_second": aggregate_tps,
+        "machine": _machine_summary(),
+        "params": params,
+        "run_at": results[0]["run_at"],
+    }
+    stage_text = "; ".join(f"{r['version'][:8]}={r['wall_seconds']}s ({r['status']})" for r in results)
+    agg_text = f" | aggregate {aggregate_tps} stages/s" if aggregate_tps else ""
+    _print(out, args.json,
+           f"{pipe.id}: {status} x{concurrency} in {wall_seconds:.2f}s max per run "
+           f"(batch {out['batch_seconds']:.2f}s){agg_text} | {stage_text}")
+
+    for r in results:
+        _append_baseline(args.baseline, r)
+    return 0 if ok else 1
+
+
+def _qa(args) -> int:
+    import os
+    import subprocess
+
+    cwd = Path(__file__).resolve().parents[2]  # backend/
+    check = cwd / "tools" / "qa" / "check.mjs"
+    if not check.exists():
+        _print({"ok": False, "error": f"qa harness not found: {check}"}, args.json,
+               f"✗ qa harness not found: {check}")
+        return 1
+    cmd = ["node", str(check), args.url, args.label]
+    if args.quick:
+        cmd.append("--quick")
+    try:
+        result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                                timeout=300)
+    except subprocess.TimeoutExpired:
+        _print({"ok": False, "error": "qa check timed out after 300 s"}, args.json,
+               "✗ qa check timed out after 300 s")
+        return 1
+    report_path = cwd / "qa" / "out" / args.label / "report.json"
+    report = None
+    if report_path.exists():
+        try:
+            report = json.loads(report_path.read_text())
+        except Exception:
+            pass
+    out = {"ok": result.returncode == 0, "stdout": result.stdout, "stderr": result.stderr,
+           "report": report}
+    if args.json:
+        _print(out, True, "")
+    else:
+        print(result.stdout, end="")
+        if result.stderr:
+            print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _machine_summary() -> dict:
+    from tools.core.hardware import probe
+    hw = probe()
+    return {"os": hw.os, "arch": hw.arch, "cpu": hw.cpu, "memory_gb": hw.memory_gb,
+            "python": hw.python}
+
+
+def _append_baseline(path_str: str, entry: dict) -> None:
+    from pathlib import Path
+    path = Path(path_str)
+    try:
+        data = json.loads(path.read_text()) if path.exists() else []
+    except Exception:
+        data = []
+    if not isinstance(data, list):
+        data = []
+    data.append(entry)
+    path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+# --- upgrade guidance -----------------------------------------------------------
+
+# Minimums from docs/DEVELOPMENT.md §1. Keep them in code so they can be unit-tested.
+UPGRADE_MINIMUMS = {
+    "node": ("20.0.0", "Node.js runtime for the web app"),
+    "python": ("3.11.0", "Python runtime for the backend tools"),
+    "blender": ("4.2.0", "Blender headless for processing and rigging"),
+    "godot": ("4.3.0", "Godot headless for the import check"),
+    "ffmpeg": (None, "ffmpeg/ffprobe for audio processing"),
+}
+
+_UPGRADE_TOOL_COMMANDS = {
+    "node": ["node", "--version"],
+    "python": ["python3", "--version"],
+    "blender": ["blender", "--version"],
+    "godot": ["godot", "--version"],
+    "ffmpeg": ["ffmpeg", "-version"],
+}
+
+
+def _parse_version(text: str) -> tuple[int, ...] | None:
+    """Pull the leading dotted-integer version (e.g. '4.7.2' from '4.7.2.stable...')."""
+    import re
+    m = re.search(r"(\d+(?:\.\d+){0,3})", text)
+    if not m:
+        return None
+    return tuple(int(part) for part in m.group(1).split("."))
+
+
+def _version_ok(installed: tuple[int, ...] | None, minimum: tuple[int, ...] | None) -> bool:
+    if minimum is None:
+        return installed is not None
+    if installed is None:
+        return False
+    return installed >= minimum
+
+
+def _tool_entry(name: str) -> dict:
+    minimum_str, _purpose = UPGRADE_MINIMUMS[name]
+    minimum = tuple(int(p) for p in minimum_str.split(".")) if minimum_str else None
+    installed_str = None
+    installed_tuple = None
+    source = "not found"
+    try:
+        cmd = _UPGRADE_TOOL_COMMANDS[name]
+        from tools.core.locate import find
+        exe = find(cmd[0])
+        if exe:
+            import subprocess
+            out = subprocess.run([exe, cmd[1]], capture_output=True, text=True, timeout=15)
+            text = (out.stdout or out.stderr or "").strip()
+            source = f"{exe} --{cmd[1]}"
+            installed_tuple = _parse_version(text)
+            installed_str = text.splitlines()[0] if text else None
+    except Exception as exc:  # pragma: no cover - defensive
+        source = f"error: {exc}"
+    minimum_display = minimum_str or "any"
+    ok = _version_ok(installed_tuple, minimum)
+    return {
+        "tool": name,
+        "minimum": minimum_display,
+        "installed": installed_str,
+        "installed_parsed": [int(p) for p in installed_tuple] if installed_tuple else None,
+        "source": source,
+        "ok": ok,
+    }
+
+
+def _upgrade(args) -> int:
+    from tools.core.hardware import probe
+
+    hw = probe()
+    results = [_tool_entry(name) for name in UPGRADE_MINIMUMS]
+    ok_all = all(r["ok"] for r in results)
+
+    out = {
+        "ok": ok_all,
+        "machine": {
+            "os": hw.os,
+            "os_version": hw.os_version,
+            "arch": hw.arch,
+            "cpu": hw.cpu,
+            "memory_gb": hw.memory_gb,
+            "python": hw.python,
+        },
+        "tools": results,
+        "minimums_source": "docs/DEVELOPMENT.md §1",
+    }
+    if args.json:
+        _print(out, True, "")
+        return 0 if ok_all else 1
+
+    lines = ["Apollo upgrade guidance (minimums from docs/DEVELOPMENT.md §1)"]
+    worst = max(len(r["tool"]) for r in results)
+    for r in results:
+        mark = "✓" if r["ok"] else "✗"
+        inst = r["installed"] or "not found"
+        lines.append(f"  {mark} {r['tool']:<{worst}} minimum {r['minimum']:<10} installed {inst}")
+    lines.append("")
+    lines.append("All minimums met." if ok_all else "Some minimums are not met — see the ✗ entries above.")
+    _print(out, False, "\n".join(lines))
+    return 0 if ok_all else 1
