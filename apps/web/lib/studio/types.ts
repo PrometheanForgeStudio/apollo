@@ -77,6 +77,8 @@ export type Provider = {
   kind: string
   homepage: string
   remote: boolean
+  installable: boolean
+  install_hint: string
   capabilities: {
     id: string
     summary: string

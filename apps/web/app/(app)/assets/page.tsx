@@ -21,7 +21,7 @@ const FILTERS: [string, (a: AssetSummary) => boolean][] = [
   ["Exported", (a) => a.latest_version?.level === "exported"],
   ["Needs work", (a) => ["failed", "cancelled", "rejected"].includes(a.latest_version?.status ?? "")],
   ["Running", (a) => a.latest_version?.status === "running"],
-  ["Rights unknown", (a) => a.latest_version?.licence === "unknown"],
+  ["Rights unknown", (a) => (a.latest_version?.licence ?? "unknown") === "unknown"],
 ]
 
 const statusOf = (a: AssetSummary) =>
@@ -57,7 +57,7 @@ export default function AssetsPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, category, brief, tags" className="w-72" aria-label="Search assets" />
-        <ToggleGroup value={[filter]} onValueChange={(v) => v[0] && setFilter(String(v[0]))} variant="outline" size="sm">
+        <ToggleGroup value={[filter]} onValueChange={(v) => v[0] && setFilter(String(v[0]))} variant="outline" size="sm" className="max-w-full flex-wrap">
           {FILTERS.map(([label, matches]) => (
             <ToggleGroupItem key={label} value={label}>
               {label} <span className="text-muted-foreground">{searched.filter(matches).length}</span>

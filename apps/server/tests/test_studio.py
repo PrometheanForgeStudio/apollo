@@ -169,3 +169,25 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     record = by_name["create_asset"].function(ctx, "Barrel")
     assert by_name["list_assets"].function(ctx)["assets"][0]["id"] == record["id"]
     assert "studio.asset.create.assistant" in [e["action"] for e in admin.get("/api/audit").json()]
+
+
+def test_approving_the_last_gate_carries_the_run_on(
+    admin: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gates = [{"stage_id": "validate", "state": "pending"}]
+    record = {"status": "awaiting-approval", "approvals": gates}
+    resumed: list[str] = []
+
+    def decide(*_: object) -> dict:
+        gates[0]["state"] = "approved"
+        return {"ok": True}
+
+    monkeypatch.setattr(assets, "decide", decide)
+    monkeypatch.setattr(assets, "show", lambda *_: record)
+    monkeypatch.setattr(assets, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"})
+    body = {"version": "v0001", "stage": "validate", "approve": True}
+    assert admin.post("/api/studio/assets/a/decide", json=body).json()["run"] == {"id": "r"}
+    assert resumed == ["v0001"]
+    # A rejection starts nothing.
+    admin.post("/api/studio/assets/a/decide", json=body | {"approve": False})
+    assert resumed == ["v0001"]

@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatBytes } from "@/lib/format"
+import { currentLocale } from "@/lib/i18n"
 import { LevelBadge, LicenceBadge, StatusBadge } from "@/components/studio/badges"
 import { Choice, Confirm, Muted, PageTitle, Problem, done, failed } from "@/components/studio/common"
 import { FileDialog, FileGrid, GlbView, type Shown } from "@/components/studio/file-preview"
@@ -21,6 +22,9 @@ import { LicencePanel, StageTimeline, ValidationTable } from "@/components/studi
 import { RunView } from "@/components/studio/run-view"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetDetail, Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
+import { parseServerTime } from "@/lib/time"
+
+const when = (time: string) => parseServerTime(time).toLocaleString(currentLocale())
 
 const mainGlb = (v: VersionRecord | undefined) => {
   const main = v?.main_artifact ? v.artifacts[v.main_artifact] : undefined
@@ -81,10 +85,11 @@ function Asset({ id }: { id: string }) {
 
   const file = (path: string): Shown => ({ name: path, url: versionUrl(id, version, path) })
   const status = rec?.interrupted ? "interrupted" : (rec?.status ?? "planned")
-  const resumable = rec && ["failed", "cancelled", "interrupted", "awaiting-approval"].includes(status) && !rec.error?.startsWith("plan:")
+  const pending = rec?.approvals.filter((a) => a.state === "pending") ?? []
+  // A version waiting on a decision has nothing to resume yet.
+  const resumable = rec && ["failed", "cancelled", "interrupted", "awaiting-approval"].includes(status) && !pending.length && !rec.error?.startsWith("plan:")
   const glb = mainGlb(rec)
   const raw = rec && Object.values(rec.artifacts).find((a) => a.stage === "source" && a.kind === "mesh.glb")
-  const pending = rec?.approvals.filter((a) => a.state === "pending") ?? []
   const packaged = rec ? Object.values(rec.artifacts).filter((a) => a.stage === "package") : []
 
   async function resume() {
@@ -116,9 +121,9 @@ function Asset({ id }: { id: string }) {
         <Button variant="destructive" onClick={() => setDeleting(true)}><Trash2Icon data-icon="inline-start" /> Delete</Button>
       </PageTitle>
 
-      {run ? <RunView id={run} compact onFinished={refresh} /> : null}
+      {run ? <RunView key={run} id={run} compact onFinished={refresh} /> : null}
 
-      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <Card className="h-fit">
           <CardHeader><CardTitle className="text-sm">Versions</CardTitle></CardHeader>
           <CardContent className="grid gap-1">
@@ -142,18 +147,18 @@ function Asset({ id }: { id: string }) {
         </Card>
 
         {rec ? (
-          <div className="grid min-w-0 content-start gap-4">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <LevelBadge level={rec.level} />
               <LicenceBadge classification={rec.licence?.classification} />
               <StatusBadge status={status} />
               {rec.exported && rec.level !== "exported" ? <span className="text-xs text-amber-600 dark:text-amber-300">Packaged, but not engine-verified</span> : null}
-              <span className="text-xs text-muted-foreground">{rec.pipeline} · started {rec.started_at ?? "—"}{rec.ended_at ? ` · ended ${rec.ended_at}` : ""}</span>
+              <span className="text-xs text-muted-foreground">{rec.pipeline} · started {rec.started_at ? when(rec.started_at) : "—"}{rec.ended_at ? ` · ended ${when(rec.ended_at)}` : ""}</span>
             </div>
             <Problem error={rec.error ?? undefined} />
 
-            <Tabs defaultValue="overview">
-              <TabsList>
+            <Tabs defaultValue="overview" className="min-w-0">
+              <TabsList className="max-w-full justify-start overflow-x-auto">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="validation">Validation{rec.validation && !rec.validation.passed ? " ✗" : ""}</TabsTrigger>
                 <TabsTrigger value="licence">Licence</TabsTrigger>
@@ -178,7 +183,7 @@ function Asset({ id }: { id: string }) {
                     <Card>
                       <CardHeader>
                         <CardTitle>Waiting on your decision</CardTitle>
-                        <CardDescription>Look at the result, then approve or reject. After approving, resume the version.</CardDescription>
+                        <CardDescription>Look at the result, then approve or reject. Approving the last one continues the run.</CardDescription>
                       </CardHeader>
                       <CardContent className="grid gap-2">
                         {pending.map((a) => (
@@ -294,7 +299,14 @@ function Asset({ id }: { id: string }) {
       </div>
 
       <FileDialog file={opened} onClose={() => setOpened(null)} />
-      <DecideDialog gate={gate} onClose={() => setGate(null)} onDecided={refresh} />
+      <DecideDialog
+        gate={gate}
+        onClose={() => setGate(null)}
+        onDecided={(next) => {
+          if (next) setRun(next.id)
+          refresh()
+        }}
+      />
       <Confirm
         open={deleting}
         title={`Delete ${asset.name}?`}

@@ -1,7 +1,9 @@
 """Clean a static mesh for a game engine. Run by Blender: blender -b --factory-startup --python this -- '<json>'
 
 Args (JSON): input, output, report, max_triangles (int|null), target_height_m (float|null),
-merge_distance (float, default 1e-5 of the size), join (bool, default true), make_uvs (bool, default true).
+merge_distance (float, default 1e-5 of the size), max_texture_px (int, baked textures), upright (bool), join (bool, default true), make_uvs (bool, default true).
+
+A heavy mesh with broken topology is rebuilt and re-textured instead of decimated (rebuild.py).
 
 Skinned meshes (an armature present) are left geometrically untouched: joining, merging and
 decimation would break skin weights, so only the report and export happen.
@@ -17,6 +19,8 @@ import bpy  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 
 import common  # noqa: E402
+import rebuild  # noqa: E402
+import upright  # noqa: E402
 
 a = common.args()
 common.empty_scene()
@@ -71,15 +75,38 @@ else:
         bm.free()
         o.data.update()
         actions.append(f"{o.name}: merged/removed {merged} vertices (distance {merge:.2e}), made face normals consistent")
+    if a.get("upright"):
+        turned = upright.stand_up(objs)
+        if turned:
+            actions.append(f"stood upright: tilted {turned:.1f} degrees")
     budget = a.get("max_triangles")
     tris = common.triangles(objs)
+    if budget and len(objs) == 1 and rebuild.needed(objs[0], tris, budget):
+        rebuilt = rebuild.rebuild(objs[0], budget, int(a.get("max_texture_px") or 2048))
+        if rebuilt:
+            objs = [rebuilt]
+            actions.append(f"rebuilt a heavy, non-manifold mesh: {tris} -> {common.triangles(objs)} triangles "
+                           "(voxel remesh, reduce, new UVs, textures baked from the original)")
+            tris = common.triangles(objs)
     if budget and tris > budget:
-        for o in objs:
-            mod = o.modifiers.new("decimate", "DECIMATE")
-            mod.ratio = max(budget / tris, 0.01)
-            common.select_only([o])
-            bpy.ops.object.modifier_apply(modifier=mod.name)
-        actions.append(f"decimated {tris} -> {common.triangles(objs)} triangles (budget {budget})")
+        start = tris
+        for attempt in range(3):
+            for o in objs:
+                if attempt:
+                    # Collapse can't pass edges shared by three or more faces (common in AI meshes): split them.
+                    bm = bmesh.new()
+                    bm.from_mesh(o.data)
+                    bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) > 2])
+                    bm.to_mesh(o.data)
+                    bm.free()
+                mod = o.modifiers.new("decimate", "DECIMATE")
+                mod.ratio = max(min(budget / common.triangles(objs), 1.0), 0.01)
+                common.select_only([o])
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+            tris = common.triangles(objs)
+            if tris <= budget:
+                break
+        actions.append(f"decimated {start} -> {tris} triangles (budget {budget})")
     if a.get("make_uvs", True):
         for o in objs:
             if common.ensure_uvs(o):
@@ -93,6 +120,10 @@ else:
             for o in objs:
                 o.data.transform(Matrix.Scale(s, 4))
             actions.append(f"scaled height {height:.4f} m -> {target:.4f} m (x{s:.4f})")
+    for o in objs:
+        o.data.validate()  # reducing a broken mesh can leave invalid faces behind
+        o.data.update()
+    bpy.context.view_layer.update()  # or the bounds used below are those from before the scaling
     for o in objs:
         common.origin_to_base(o)
     actions.append("origin at bottom centre, object at world origin")

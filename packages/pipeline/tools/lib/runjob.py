@@ -39,12 +39,19 @@ def main(argv: list[str]) -> int:
             except (ValueError, OSError):
                 pass
     with open(job_dir / "log", "ab") as log:
+        if stopping["at"]:  # stopped before there was anything to stop
+            (job_dir / "exit").write_text("130\n")
+            return 130
         try:
             child = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         except OSError as e:
             log.write(f"Could not start {cmd[0]}: {e}\n".encode())
             (job_dir / "exit").write_text("127\n")
             return 127
+        # A stop that arrived while the child was starting never reached it: pass it on.
+        # (On Windows the web app ends the whole tree itself.)
+        if stopping["at"] and sys.platform != "win32":
+            child.send_signal(signal.SIGTERM)
         while True:
             try:
                 code = child.wait(timeout=0.5)

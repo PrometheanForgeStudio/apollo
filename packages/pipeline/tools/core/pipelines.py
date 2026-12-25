@@ -22,6 +22,39 @@ SOURCES = {
 }
 
 
+def _number(p: dict, name: str, default: float | None, whole: bool = False) -> float | None:
+    """A parameter that has to be a number above zero, or empty for the default."""
+    value = p.get(name)
+    if value is None or value == "":
+        return default
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a number, not {value!r}") from None
+    if not 0 < number < float("inf") or (whole and not number.is_integer()):
+        raise ValueError(f"{name} must be a {'whole number' if whole else 'number'} above zero")
+    return int(number) if whole else number
+
+
+def _upright(p: dict, generated: bool) -> bool:
+    """`auto` stands up what a model generated; a file the user made keeps its own angle."""
+    choice = p.get("upright")
+    if choice is None or choice == "" or choice == "auto":
+        return generated
+    if choice in (True, "yes"):
+        return True
+    if choice in (False, "no"):
+        return False
+    raise ValueError(f"upright must be auto, yes or no, not {choice!r}")
+
+
+def _required(p: dict, name: str, what: str) -> str:
+    value = str(p.get(name) or "").strip()
+    if not value:
+        raise ValueError(f"choose {what} ({name})")
+    return value
+
+
 # --- engine-internal stages ------------------------------------------------------------------------
 
 def _validate_prop(state: RunState, ctx: StageContext) -> StageOutput:
@@ -121,7 +154,7 @@ def _licences_md(record: dict, main: dict) -> str:
 def _package(state: RunState, ctx: StageContext) -> StageOutput:
     record = state.record
     asset = state.library.get(record["asset_id"])
-    engine = asset.get("engine", "godot")
+    engine = record["params"].get("engine") or asset.get("engine", "godot")
     main_ref = ctx.params["main"]
     main = record["artifacts"][main_ref]
     name = slug(asset["name"])
@@ -160,7 +193,8 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
 # --- prop-3d ---------------------------------------------------------------------------------------
 
 
-def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "source") -> list[Stage]:
+def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "source",
+                        generated: bool = False) -> list[Stage]:
     """The shared prop-3d tail: inspect, process, validate, preview, engine check, package.
 
     The engine (Godot / Unreal / Generic) comes from the run params and selects
@@ -168,24 +202,25 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
     approval of its report before the engine check; `package` waits for
     approval before the asset is exported.
     """
-    height = float(p["target_height_m"]) if p.get("target_height_m") else None
-    budget = int(p.get("max_triangles") or 20000)
+    height = _number(p, "target_height_m", None)
+    budget = _number(p, "max_triangles", 20000, whole=True)
     engine = engines.get(p.get("engine") or "godot")
     stages: list[Stage] = [
         Stage("inspect-raw", capability="mesh.inspect", provider="gltf-inspect", title="Measure the raw mesh",
               inputs={"mesh": f"{start_from}:{mesh_name}"}, timeout_s=300),
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
               inputs={"mesh": f"{start_from}:{mesh_name}"}, marks="processed", timeout_s=1800,
-              params={"max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True}),
+              params={"max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True, "upright": _upright(p, generated),
+                      "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}),
         Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
               inputs={"mesh": "process:mesh", "processing": "process:report"},
-              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)},
+              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)},
               approval="after"),
         Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
               inputs={"mesh": "process:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
     ]
     stages += engines.engine_tail_stages(
-        engine, p, f"process:{mesh_name}",
+        engine, p, "process:mesh",
         timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
         engine_marks="engine-verified",
         approval_before_package=True,
@@ -198,8 +233,7 @@ def _prop3d_stages(p: dict) -> list[Stage]:
     if source not in SOURCES:
         raise ValueError(f"source must be one of {', '.join(SOURCES)}")
     cap, provider = SOURCES[source]
-    height = float(p["target_height_m"]) if p.get("target_height_m") else None
-    budget = int(p.get("max_triangles") or 20000)
+    height = _number(p, "target_height_m", None)
     name = slug(p.get("name") or "prop").replace("-", "_")
     seed = p.get("seed")
     if seed is None:
@@ -217,18 +251,18 @@ def _prop3d_stages(p: dict) -> list[Stage]:
             src_params["source"] = p["kiln_source"]
     elif source == "image":
         stages.append(Stage("reference", capability="source.import", provider="file-import", title="Reference picture",
-                            params={"path": p.get("image"), "licence": p.get("image_licence") or "unknown",
+                            params={"path": _required(p, "image", "a picture"), "licence": p.get("image_licence") or "unknown",
                                     "licence_note": p.get("image_licence_note") or ""}))
         src_inputs = {"image": "reference:source"}
     elif source == "import":
-        src_params = {"path": p.get("path"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
+        src_params = {"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
     mesh_name = "source" if source == "import" else "mesh"
     src_provider = p.get("provider.source") or provider
     stages += [
         Stage("source", capability=cap, provider=src_provider, title="Make the mesh", params=src_params,
               inputs=src_inputs, marks="generated"),
     ]
-    stages += _prop3d_tail_stages(p, mesh_name=mesh_name)
+    stages += _prop3d_tail_stages(p, mesh_name=mesh_name, generated=source == "image")
     return stages
 
 
@@ -240,9 +274,9 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
         seed = random.randrange(2 ** 31)
         p["seed"] = seed
     seed = int(seed)
-    width = int(p.get("image_width") or 512)
-    height = int(p.get("image_height") or 512)
-    steps = int(p.get("image_steps") or 4)
+    width = _number(p, "image_width", 512, whole=True)
+    height = _number(p, "image_height", 512, whole=True)
+    steps = _number(p, "image_steps", 4, whole=True)
     stages: list[Stage] = [
         Stage("concept", capability="image.generate", provider="mflux-flux2", title="Concept image from brief",
               params={"prompt": p.get("brief") or name, "seed": seed, "width": width, "height": height, "steps": steps},
@@ -253,7 +287,7 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
               title="Make the mesh from the cutout", inputs={"image": "cutout:image"}, marks="generated",
               approval="after"),
     ]
-    stages += _prop3d_tail_stages(p, mesh_name="mesh")
+    stages += _prop3d_tail_stages(p, mesh_name="mesh", generated=True)
     return stages
 
 
@@ -285,6 +319,9 @@ PROP_3D = Pipeline(
                   help="what you know about the file's rights; 'commercial-clear' is recorded as your declaration",
                   show_when={"source": ["import"]}),
         ParamSpec("licence_note", "Licence note", "text", None, show_when={"source": ["import"]}),
+        ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],
+                  help="auto: models made from a picture are straightened, your own files are not",
+                  show_when={"source": ["image", "import"]}),
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
@@ -303,33 +340,35 @@ PROP_3D_FROM_BRIEF = Pipeline(
         ParamSpec("image_steps", "Concept steps", "number", 4),
         ParamSpec("image_licence", "Concept image's licence", "choice", "commercial-clear",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"]),
+        ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],
+                  help="auto: the generated model is straightened"),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
-        ParamSpec("engine", "Engine", "choice", "godot", ("godot", "unreal", "unity", "generic")),
     ],
     build=_prop3d_from_brief_stages, main_artifact="process:mesh")
 
 def _character_3d_stages(p: dict) -> list[Stage]:
     """character-3d: import a mesh, process it skin-safe, rig with Blender Rigify, validate,
     engine-check, package."""
-    height = float(p["target_height_m"]) if p.get("target_height_m") else None
-    budget = int(p.get("max_triangles") or 20000)
+    height = _number(p, "target_height_m", None)
+    budget = _number(p, "max_triangles", 20000, whole=True)
     stages: list[Stage] = [
         Stage("source", capability="source.import", provider="file-import", title="Import the mesh",
-              params={"path": p.get("path"), "licence": p.get("licence") or "unknown",
+              params={"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown",
                       "licence_note": p.get("licence_note") or ""}, marks="generated"),
         Stage("inspect-raw", capability="mesh.inspect", provider="gltf-inspect", title="Measure the raw mesh",
               inputs={"mesh": "source:source"}, timeout_s=300),
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
               inputs={"mesh": "source:source"}, marks="processed", timeout_s=1800,
-              params={"max_triangles": budget, "target_height_m": height, "join": False, "make_uvs": True}),
+              params={"max_triangles": budget, "target_height_m": height, "join": False, "make_uvs": True,
+                      "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}),
         Stage("rig", capability="mesh.rig", provider="blender-rigify", title="Rig with Blender Rigify",
               inputs={"mesh": "process:mesh"}, marks="processed", timeout_s=1800,
               params={"target_height_m": height, "skin": True}),
         Stage("validate", builtin=_validate_character, title="Validate (character-3d profile)", marks="validated",
               inputs={"mesh": "rig:mesh", "processing": "rig:report"},
-              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": int(p.get("max_texture_px") or 2048)},
+              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)},
               approval="after"),
         Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
               inputs={"mesh": "rig:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
@@ -358,7 +397,6 @@ CHARACTER_3D = Pipeline(
         ParamSpec("target_height_m", "Height (m)", "number", 1.8, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
-        ParamSpec("engine", "Engine", "choice", "godot", ("godot", "unreal", "unity", "generic")),
     ],
     build=_character_3d_stages, main_artifact="rig:mesh")
 

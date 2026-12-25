@@ -112,6 +112,17 @@ def resume(runs: RunStore, project: Project, asset_id: str, version: str) -> dic
     return runs.start(project, args, ["asset", "resume"])
 
 
+def continue_after_gates(
+    runs: RunStore, project: Project, asset_id: str, version: str
+) -> dict | None:
+    """Resume a paused version once nothing on it waits for a person."""
+    record = show(project, asset_id, version)
+    waiting = any(a.get("state") == "pending" for a in record.get("approvals", []))
+    if record.get("status") != "awaiting-approval" or waiting:
+        return None
+    return resume(runs, project, asset_id, version)
+
+
 def version_file(project: Project, asset_id: str, version: str, relative: str) -> Path | None:
     """A file inside one version's folder, links followed, or None."""
     check(ASSET_ID, asset_id, "asset id")

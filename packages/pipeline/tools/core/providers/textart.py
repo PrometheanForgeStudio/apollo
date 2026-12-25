@@ -76,6 +76,8 @@ class TextArtCompiler(Provider):
                                   message=self.install_hint)
         return ProviderStatus(True, location=exe)
 
+    installable = True
+
     def install(self, log: Path) -> ProviderStatus:
         """Install this compiler with pipx (pure-Python CLI). Writes progress to `log`."""
         if locate.find(self.program, env_var=self.env_var, aliases=self.aliases):

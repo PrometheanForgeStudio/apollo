@@ -149,7 +149,12 @@ export function StageTimeline({
                   <ApprovalChip state={gate.state} when={row.approval} />
                 )}
                 {row.approval && !gate && (
-                  <ApprovalChip state="pending" when={row.approval} />
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] text-muted-foreground"
+                  >
+                    asks for approval ({row.approval})
+                  </Badge>
                 )}
               </div>
               {(st?.error || st?.reason || row.skip_reason) && (

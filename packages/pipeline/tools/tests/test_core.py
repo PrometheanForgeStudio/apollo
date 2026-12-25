@@ -4,7 +4,9 @@ Mock providers prove the engine's behaviour; they are not evidence that any real
 The real-tool tests at the bottom run only where Blender and Godot are installed.
 """
 
+import importlib.util
 import json
+import math
 import os
 import struct
 import sys
@@ -22,6 +24,9 @@ from tools.core.pipeline import ParamSpec, Pipeline, PlanError, Stage, run, vali
 from tools.core.pipelines import _package, _unreal_verdict
 
 
+PILLOW = importlib.util.find_spec("PIL") is not None
+
+
 def run_to_completion(lib, asset_id, version, pipe, reg, log=lambda m: None):
     """Run a pipeline to completion, approving every approval gate it pauses at.
 
@@ -36,7 +41,8 @@ def run_to_completion(lib, asset_id, version, pipe, reg, log=lambda m: None):
         rec = run(lib, asset_id, version, pipe, reg, log=log)
     return rec
 from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Capability,
-                                  Provider, ProviderStatus, Registry, Requirements, StageOutput, assess, default_registry)
+                                  Provider, ProviderStatus, Registry, Requirements, StageContext, StageOutput,
+                                  assess, default_registry)
 
 
 # --- a tiny GLB writer for fixtures ---------------------------------------------------------------
@@ -184,6 +190,7 @@ class ValidationTest(unittest.TestCase):
         self.assertTrue(r.passed)
         self.assertEqual(r.counts()["warning"], 1)
 
+    @unittest.skipUnless(PILLOW, "Pillow not installed")
     def test_2d_block_size_and_palette(self):
         from PIL import Image
         from tools.core.validation import validate_2d
@@ -195,6 +202,7 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("image.block-size", ids)
         self.assertIn("image.palette", ids)
 
+    @unittest.skipUnless(PILLOW, "Pillow not installed")
     def test_2d_palette_too_many_colours_fails(self):
         from PIL import Image
         from tools.core.validation import validate_2d
@@ -509,6 +517,19 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(rec4["level"], "processed")
         self.assertEqual(rec4["stages"]["finish"]["status"], "completed")
 
+    def test_remote_opt_in_covers_resuming_past_a_gate(self):
+        def build(p):
+            return [Stage("make", capability="test.make", provider="a", marks="generated", approval="after"),
+                    Stage("finish", capability="test.finish", provider="b", inputs={"in": "make:out"})]
+        pipe = Pipeline("remote-gate", "Remote", "prop", "test", [], build, "finish:out")
+        reg = self.registry(a=FakeProvider("a", "test.make", remote=True), b=FakeProvider("b", "test.finish"))
+        v = self.lib.new_version(self.asset["id"], pipe.id, {})["version"]
+        rec = run(self.lib, self.asset["id"], v, pipe, reg, allow_remote=True, log=lambda m: None)
+        set_approval(rec, "make", "after", "approved")
+        self.lib.save_version(rec)
+        rec = run(self.lib, self.asset["id"], v, pipe, reg, log=lambda m: None)
+        self.assertEqual(rec["status"], "completed", rec.get("error"))
+
     def test_approval_after_runs_then_waits_for_outputs(self):
         """approval="after" runs the stage, then waits for consent of its outputs."""
         calls = {"n": 0}
@@ -602,6 +623,7 @@ class RealProp3dTest(unittest.TestCase):
 class RealPreviewThumbnailTest(unittest.TestCase):
     """The preview stage must render the mesh, not an empty frame (camera looking away => alpha 0)."""
 
+    @unittest.skipUnless(PILLOW, "Pillow not installed")
     def test_preview_has_visible_pixels(self):
         from PIL import Image
         from tools.core import pipelines
@@ -737,10 +759,11 @@ class RealCharacterRigTest(unittest.TestCase):
         from tools.core import pipelines
         lib = Library(Path(tempfile.mkdtemp()))
         asset = lib.create("Test character", category="character")
-        v = lib.new_version(asset["id"], "character-3d", {"path": "/tmp/char_in.glb", "seed": 3,
+        mesh = make_glb(Path(tempfile.mkdtemp()) / "char.glb", BOX, BOX_IDX)
+        v = lib.new_version(asset["id"], "character-3d", {"path": str(mesh), "seed": 3,
                                                          "target_height_m": "1.8", "max_triangles": "5000",
                                                          "name": "Test character"})["version"]
-        rec = run(lib, asset["id"], v, pipelines.get("character-3d"), default_registry(), log=lambda m: None)
+        rec = run_to_completion(lib, asset["id"], v, pipelines.get("character-3d"), default_registry())
         self.assertEqual(rec["status"], "completed", rec.get("error"))
         self.assertTrue(rec["validation"]["passed"], rec.get("validation"))
         self.assertEqual(rec["level"], "exported")
@@ -749,6 +772,105 @@ class RealCharacterRigTest(unittest.TestCase):
         pkg = lib.asset_dir(asset["id"]) / "exports" / "godot" / v / "test-character"
         self.assertTrue((pkg / "test-character.glb").exists())
         self.assertTrue((pkg / "LICENSES.md").exists())
+
+
+def broken_cube(path: Path, n: int = 40) -> Path:
+    """A heavy cube whose faces are n x n grids, with fins that make some edges join three faces,
+    standing away from the origin: what image-to-3D output looks like to the processor."""
+    points: dict = {}
+    indices: list[int] = []
+
+    def vertex(p):
+        return points.setdefault(tuple(round(c, 6) for c in p), len(points))
+
+    for axis in range(3):
+        for side in (0.0, 1.0):
+            def at(i, j):
+                p = [i / n, j / n]
+                p.insert(axis, side)
+                return vertex((p[0] + 2, p[1] + 3, p[2]))
+            for i in range(n):
+                for j in range(n):
+                    a, b, c, d = at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)
+                    indices += [a, b, c, a, c, d] if (side == 1.0) != (axis == 1) else [a, c, b, a, d, c]
+    for i in range(n - 1):
+        indices += [vertex((2 + i / n, 3 + 0.5, 1)), vertex((2 + (i + 1) / n, 3 + 0.5, 1)),
+                    vertex((2 + i / n, 3 + 0.5, 1.02))]
+    return make_glb(path, list(points), indices)
+
+
+@unittest.skipUnless(BLENDER, "Blender not installed")
+class RealRebuildTest(unittest.TestCase):
+    """A heavy broken mesh is rebuilt within budget, placed on the ground and carried to export."""
+
+    def test_broken_import_is_rebuilt(self):
+        from tools.core import pipelines
+        tmp = Path(tempfile.mkdtemp())
+        lib = Library(tmp)
+        asset = lib.create("Broken cube")
+        v = lib.new_version(asset["id"], "prop-3d", {
+            "source": "import", "path": str(broken_cube(tmp / "cube.glb")), "max_triangles": 1000,
+            "target_height_m": 2, "max_texture_px": 256, "name": "Broken cube"})["version"]
+        rec = run_to_completion(lib, asset["id"], v, pipelines.get("prop-3d"), default_registry())
+        self.assertEqual(rec["status"], "completed", rec.get("error"))
+        self.assertTrue(any("rebuilt" in a for a in rec["stages"]["process"]["metadata"]["actions"]))
+        report = json.loads((lib.version_dir(asset["id"], v) / rec["validation"]["report"]).read_text())
+        self.assertEqual([c["id"] for c in report["checks"] if c["status"] == "fail"], [])
+        self.assertTrue(rec["exported"])
+
+
+def tilted_box(path: Path, yaw: float, pitch: float, roll: float) -> Path:
+    """A 1 wide, 2 tall, 0.6 deep box (glTF: Y is up), turned by yaw and then leaned over."""
+    def turn(p, axis, degrees):
+        i, j = [k for k in range(3) if k != axis]
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        q = list(p)
+        q[i], q[j] = c * p[i] - s * p[j], s * p[i] + c * p[j]
+        return tuple(q)
+
+    corners = [turn(turn(turn((x, y, z), 1, yaw), 0, pitch), 2, roll)
+               for x in (-0.5, 0.5) for y in (0.0, 2.0) for z in (-0.3, 0.3)]
+    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    indices = [v for a, b, c, d in faces for v in (a, b, c, a, c, d)]
+    return make_glb(path, corners, indices)
+
+
+@unittest.skipUnless(BLENDER, "Blender not installed")
+class RealUprightTest(unittest.TestCase):
+    def process(self, mesh: Path, upright: bool = True) -> tuple[bool, float]:
+        """(did it turn the model, its height) after the real processing step."""
+        work = Path(tempfile.mkdtemp())
+        ctx = StageContext("process", "mesh.process", work, {"mesh": mesh}, {"upright": upright},
+                           work / "log.txt", lambda: False, 600)
+        out = default_registry().get("blender-process").run(ctx)
+        turned = any("upright" in a for a in out.metadata["actions"])
+        return turned, out.metadata["after"]["size_m"][2]  # Blender: Z is up
+
+    def test_a_leaning_box_stands_whatever_way_it_faces(self):
+        tmp = Path(tempfile.mkdtemp())
+        for yaw, pitch, roll in ((0, 25, 0), (35, -20, 12), (45, 15, -18)):
+            with self.subTest(yaw=yaw, pitch=pitch, roll=roll):
+                turned, height = self.process(tilted_box(tmp / "box.glb", yaw, pitch, roll))
+                self.assertTrue(turned)
+                self.assertAlmostEqual(height, 2.0, delta=0.02)
+
+    def test_a_standing_box_is_left_alone(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.assertEqual(self.process(tilted_box(tmp / "box.glb", 30, 0, 0))[0], False)
+        self.assertEqual(self.process(tilted_box(tmp / "box.glb", 0, 25, 0), upright=False)[0], False)
+
+    def test_only_generated_models_are_straightened_unless_asked(self):
+        from tools.core import pipelines
+
+        def upright(pipeline, **params):
+            stages = pipelines.get(pipeline).build({"name": "x", "path": "a.glb", "image": "a.png", **params})
+            return next(s for s in stages if s.id == "process").params["upright"]
+
+        self.assertTrue(upright("prop-3d", source="image"))
+        self.assertTrue(upright("prop-3d-from-brief", brief="crate"))
+        self.assertFalse(upright("prop-3d", source="import"))
+        self.assertTrue(upright("prop-3d", source="import", upright="yes"))
+        self.assertFalse(upright("prop-3d", source="image", upright="no"))
 
 
 if __name__ == "__main__":

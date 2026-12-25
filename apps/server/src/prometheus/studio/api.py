@@ -220,11 +220,14 @@ def resume_asset(asset_id: str, body: VersionIn, project: Active, runs: Runs) ->
 
 @router.post("/assets/{asset_id}/decide")
 def decide_gate(
-    asset_id: str, body: DecisionIn, project: Active, me: AdminUser, db: DbSession
+    asset_id: str, body: DecisionIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
 ) -> dict:
+    """Record the decision. Approving the last waiting gate carries the run on (`run`)."""
     out = assets.decide(project, asset_id, body.version, body.stage, body.approve, body.note)
     action = "studio.gate.approve" if body.approve else "studio.gate.reject"
     audit.record(db, me.user.username, action, f"{asset_id}/{body.version}/{body.stage}")
+    if body.approve:
+        out["run"] = assets.continue_after_gates(runs, project, asset_id, body.version)
     return out
 
 

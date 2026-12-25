@@ -7,6 +7,7 @@ import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { studio } from "@/lib/studio/api"
+import type { Run } from "@/lib/studio/types"
 import { Confirm, done } from "./common"
 
 export type Deciding = {
@@ -24,7 +25,8 @@ export function DecideDialog({
 }: {
   gate: Deciding | null
   onClose: () => void
-  onDecided: () => void
+  /** `run` is the resumed run, when this was the last decision it waited for. */
+  onDecided: (run: Run | null) => void
 }) {
   const [note, setNote] = React.useState("")
   const close = () => {
@@ -39,7 +41,7 @@ export function DecideDialog({
       }
       description={
         gate
-          ? `${gate.asset} ${gate.version}. ${gate.approve ? "The pipeline may continue once every gate is decided; press Resume on the asset." : "The version stops at this stage."}`
+          ? `${gate.asset} ${gate.version}. ${gate.approve ? "The run continues once nothing else waits for a decision." : "The version stops at this stage for good; start a new version to try again."}`
           : ""
       }
       action={gate?.approve ? "Approve" : "Reject"}
@@ -47,7 +49,7 @@ export function DecideDialog({
       onClose={close}
       onConfirm={async () => {
         if (!gate) return
-        await studio(`/assets/${gate.asset}/decide`, {
+        const { run } = await studio<{ run?: Run | null }>(`/assets/${gate.asset}/decide`, {
           method: "POST",
           body: {
             version: gate.version,
@@ -56,8 +58,11 @@ export function DecideDialog({
             note,
           },
         })
-        done(`${gate.stage} ${gate.approve ? "approved" : "rejected"}`)
-        onDecided()
+        done(
+          `${gate.stage} ${gate.approve ? "approved" : "rejected"}`,
+          run ? "The run continues." : undefined
+        )
+        onDecided(run ?? null)
       }}
     >
       <div className="grid gap-1.5">

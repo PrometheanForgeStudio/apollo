@@ -55,8 +55,10 @@ class Library:
             raise ValueError(f"category must be one of {', '.join(CATEGORIES)}")
         if engine not in ENGINES:
             raise ValueError(f"engine must be one of {', '.join(ENGINES)}")
+        if not name.strip():
+            raise ValueError("give the asset a name")
         asset_id = new_id(name)
-        record = {"schema": ASSET_SCHEMA, "id": asset_id, "name": name.strip() or asset_id, "category": category,
+        record = {"schema": ASSET_SCHEMA, "id": asset_id, "name": name.strip(), "category": category,
                   "engine": engine, "brief": brief, "tags": tags or [], "created_at": now(), "updated_at": now(),
                   "versions": [], "latest": None, "approved": None}
         write_json(self.asset_dir(asset_id) / "asset.json", record)

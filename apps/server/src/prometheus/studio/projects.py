@@ -53,6 +53,7 @@ class Project:
             "PYTHONPATH": str(settings.pipeline_dir),
             "PYTHONUNBUFFERED": "1",
             "FORCE_COLOR": "0",
+            "PYTHON_COLORS": "0",
             "STUDIO_REPO_ROOT": str(self.repo_root or self.source_assets),
             "APOLLO_LIBRARY": str(self.library),
         }

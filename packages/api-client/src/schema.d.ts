@@ -1011,7 +1011,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide Gate */
+        /**
+         * Decide Gate
+         * @description Record the decision. Approving the last waiting gate carries the run on (`run`).
+         */
         post: operations["decide_gate_api_studio_assets__asset_id__decide_post"];
         delete?: never;
         options?: never;

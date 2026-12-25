@@ -48,7 +48,7 @@ function Providers() {
                 <CardDescription className="font-mono text-xs">{p.id} · {p.kind}{p.remote ? " · remote" : ""}</CardDescription>
                 <CardAction className="flex gap-2">
                   {p.homepage.startsWith("http") ? <a href={p.homepage} target="_blank" rel="noreferrer" className="text-sm underline underline-offset-4">Homepage</a> : null}
-                  {!p.status.installed && !p.remote ? <Button size="sm" variant="outline" onClick={() => setInstalling(p)}>Install</Button> : null}
+                  {!p.status.installed && p.installable ? <Button size="sm" variant="outline" onClick={() => setInstalling(p)}>Install</Button> : null}
                 </CardAction>
               </CardHeader>
               <CardContent className="grid gap-2 text-sm">
@@ -66,6 +66,7 @@ function Providers() {
                   <span>Network: {p.requirements.network ? "needed" : "offline"}{p.requirements.uploads_user_data ? " · uploads your data" : ""}</span>
                   <span>Cost: {p.requirements.cost}</span>
                 </div>
+                {!p.status.installed && !p.installable && p.install_hint ? <p className="text-xs">To install: {p.install_hint}</p> : null}
                 {p.requirements.evidence ? <p className="text-xs text-muted-foreground">Evidence: {p.requirements.evidence}</p> : null}
                 {p.status.location ? <p className="truncate font-mono text-xs text-muted-foreground">{p.status.location}</p> : null}
                 {p.licences.length ? (
@@ -108,7 +109,7 @@ function Providers() {
       <Confirm
         open={!!installing}
         title={`Install ${installing?.name}?`}
-        description="This runs the provider's installer on the server and may download a lot. Some providers only say how to install them by hand."
+        description="This runs the provider's installer on the server and downloads from the internet."
         action="Install"
         onClose={() => setInstalling(null)}
         onConfirm={async () => {

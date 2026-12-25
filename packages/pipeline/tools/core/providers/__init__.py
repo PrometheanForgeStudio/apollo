@@ -98,6 +98,7 @@ class Provider(abc.ABC):
     licences: list[LicenceRecord]
     remote: bool = False     # True: never used unless the user opts in for this run
     generative_ai: bool = False  # True: the provider's model-generated output counts as AI-generated for Steam disclosure
+    installable: bool = False  # True: install() really installs it; otherwise the user follows install_hint
     install_hint: str = ""   # how the user (or Apollo) installs it, e.g. "pipx install pagan-gen"
 
     @abc.abstractmethod
@@ -138,6 +139,7 @@ class Provider(abc.ABC):
             "requirements": asdict(self.requirements),
             "licences": [lic.to_dict() for lic in self.licences],
             "status": asdict(status),
+            "installable": self.installable, "install_hint": self.install_hint,
         }
         if hw is not None:
             out["assessment"] = asdict(assess(self, hw, status))

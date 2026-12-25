@@ -2,10 +2,11 @@
 
 Args (JSON): input, output, size (int, default 512), report.
 
-Positions a camera looking at the mesh from a corner, adds a sun light, and
-renders a square PNG with a transparent background.
+Frames the mesh from a front corner under a soft surround and two suns, and renders a
+square PNG with a transparent background.
 """
 
+import math
 import os
 import sys
 
@@ -25,23 +26,36 @@ if not objs:
     raise SystemExit("the GLB has no mesh")
 lo, hi = common.bounds(objs)
 center = (lo + hi) / 2
-radius = max((hi - lo).length, 0.05)
-cam_dist = radius * 2.2
+radius = max((hi - lo).length / 2, 0.025)  # of the sphere around the model
+scene = bpy.context.scene
 
 cam = bpy.data.cameras.new("thumb_cam")
 cam_obj = bpy.data.objects.new("thumb_cam", cam)
-cam_obj.location = Vector((cam_dist * 0.6, -cam_dist * 0.6, cam_dist * 0.8))
+direction = Vector((0.6, -0.75, 0.5)).normalized()
+distance = radius / math.sin(cam.angle / 2) * 1.02  # the sphere just fills the frame
+cam.clip_start, cam.clip_end = distance / 100, distance * 4
+cam_obj.location = center + direction * distance
 cam_obj.rotation_euler = (center - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
-bpy.context.scene.collection.objects.link(cam_obj)
-bpy.context.scene.camera = cam_obj
+scene.collection.objects.link(cam_obj)
+scene.camera = cam_obj
 
-light = bpy.data.lights.new("thumb_light", "SUN")
-light.energy = 3.0
-light_obj = bpy.data.objects.new("thumb_light", light)
-light_obj.location = center + Vector((cam_dist, -cam_dist, cam_dist))
-bpy.context.scene.collection.objects.link(light_obj)
+# A soft grey surround: without one, metal and shadowed sides come out black.
+world = bpy.data.worlds.new("thumb_world")
+world.use_nodes = True
+background = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+background.inputs["Color"].default_value = (0.8, 0.8, 0.82, 1.0)
+background.inputs["Strength"].default_value = 0.8
+scene.world = world
 
-scene = bpy.context.scene
+# Key from over the camera's left shoulder, a weaker fill from the right.
+for name, energy, towards in (("key", 2.5, (0.2, -0.7, 0.75)), ("fill", 1.0, (0.9, -0.2, 0.25))):
+    light = bpy.data.lights.new(f"thumb_{name}", "SUN")
+    light.energy = energy
+    obj = bpy.data.objects.new(f"thumb_{name}", light)
+    obj.rotation_euler = Vector(towards).normalized().to_track_quat("Z", "Y").to_euler()
+    scene.collection.objects.link(obj)
+
+scene.view_settings.view_transform = "Standard"  # show the colours the textures hold
 scene.render.resolution_x = size
 scene.render.resolution_y = size
 scene.render.resolution_percentage = 100

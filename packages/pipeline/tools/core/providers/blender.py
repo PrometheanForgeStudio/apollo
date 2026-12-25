@@ -117,10 +117,12 @@ class BlenderProcessor(_Blender):
     id = "blender-process"
     name = "Blender mesh processing"
     capabilities = [Capability("mesh.process",
-                               "Apply transforms, join, merge by distance, consistent normals, decimate to a budget, "
+                               "Apply transforms, join, merge by distance, consistent normals, reduce to a budget "
+                               "(rebuild and re-bake broken heavy meshes), "
                                "UVs if missing, scale to a height, origin at the base",
                                inputs={"mesh": "mesh.glb", "max_triangles": "int", "target_height_m": "float",
-                                       "join": "bool", "make_uvs": "bool"},
+                                       "join": "bool", "make_uvs": "bool", "max_texture_px": "int",
+                                       "upright": "bool"},
                                outputs={"mesh": "mesh.glb", "report": "report.json"})]
     requirements = Requirements(min_memory_gb=2, disk_gb=1,
                                 evidence="Blender's own minimums; memory grows with mesh size")
@@ -132,6 +134,8 @@ class BlenderProcessor(_Blender):
             "input": str(ctx.inputs["mesh"]), "output": str(out),
             "max_triangles": int(params["max_triangles"]) if params.get("max_triangles") else None,
             "target_height_m": float(params["target_height_m"]) if params.get("target_height_m") else None,
-            "join": bool(params.get("join", True)), "make_uvs": bool(params.get("make_uvs", True))})
+            "join": bool(params.get("join", True)), "make_uvs": bool(params.get("make_uvs", True)),
+            "max_texture_px": int(params.get("max_texture_px") or 2048),
+            "upright": bool(params.get("upright"))})
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)

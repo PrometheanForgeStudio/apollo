@@ -174,6 +174,18 @@ def _print(data, as_json: bool, text: str) -> None:
 
 
 def handle(args: argparse.Namespace) -> int:
+    try:
+        return _handle(args)
+    except (KeyError, ValueError, RuntimeError, NotImplementedError, OSError) as e:
+        # Expected refusals (no such asset, bad value) answer in the caller's format, not a traceback.
+        message = str(e.args[0]) if isinstance(e, KeyError) and e.args else str(e)
+        if type(e).__name__ == "AssetNotFound":
+            message = f"not found: {message}"
+        _print({"ok": False, "error": message}, getattr(args, "json", False), f"✗ {message}")
+        return 1
+
+
+def _handle(args: argparse.Namespace) -> int:
     from tools.core.hardware import probe
     from tools.core.licensing import BLOCKING
     from tools.core.providers import default_registry
@@ -328,13 +340,16 @@ def handle(args: argparse.Namespace) -> int:
             _print({"ok": False, "error": f"version {args.version} of {args.id} not found"}, args.json,
                    f"✗ version {args.version} of {args.id} not found")
             return 1
-        when = "before"
-        for a in record.get("approvals", []):
-            if a.get("stage_id") == args.stage:
-                when = a.get("when", "before")
-                break
+        gate = next((a for a in record.get("approvals", []) if a.get("stage_id") == args.stage), None)
+        if gate is None or gate.get("state") != PENDING:
+            message = f"{args.stage} has no decision waiting on {args.id} {args.version}"
+            _print({"ok": False, "error": message}, args.json, f"✗ {message}")
+            return 1
         state = APPROVED if args.approve else REJECTED
-        set_approval(record, args.stage, when, state, args.note or None)
+        set_approval(record, args.stage, gate.get("when", "before"), state, args.note or None)
+        if state == REJECTED:
+            record["status"] = "rejected"
+            record["stages"].setdefault(args.stage, {}).update(status="rejected")
         lib.save_version(record)
         _print({"ok": True, "id": args.id, "version": args.version, "stage": args.stage,
                 "state": state}, args.json,
@@ -348,10 +363,14 @@ def handle(args: argparse.Namespace) -> int:
                 return 1
             out = []
             for asset in lib.list():
-                pend = lib.pending_approvals(asset["id"])
-                for a in pend:
-                    out.append({**a, "asset": asset["id"], "asset_name": asset["name"],
-                                "version": asset.get("latest")})
+                for version in asset.get("versions", []):
+                    try:
+                        pend = lib.pending_approvals(asset["id"], version)
+                    except AssetNotFound:
+                        continue
+                    for a in pend:
+                        out.append({**a, "asset": asset["id"], "asset_name": asset["name"],
+                                    "version": version})
             _print({"pending": out}, args.json,
                    "\n".join(f"{o['asset']} {o['version']} {o['stage_id']} ({o['when']}): awaiting approval" for o in out)
                    or "No pending approvals")
@@ -387,8 +406,10 @@ def handle(args: argparse.Namespace) -> int:
         asset = lib.get(args.id)
         versions = [args.version] if args.version else list(reversed(asset["versions"]))
         for ver in versions:
-            src = lib.asset_dir(args.id) / "exports" / asset.get("engine", "godot") / ver
-            if src.is_dir():
+            # A run may have named another engine than the asset's: look under each.
+            preferred = lib.asset_dir(args.id) / "exports" / asset.get("engine", "godot") / ver
+            found = [preferred] if preferred.is_dir() else sorted((lib.asset_dir(args.id) / "exports").glob(f"*/{ver}"))
+            for src in found[:1]:
                 dest = Path(args.to).expanduser()
                 dest.mkdir(parents=True, exist_ok=True)
                 copied = []

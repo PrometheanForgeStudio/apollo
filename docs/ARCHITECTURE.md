@@ -133,6 +133,8 @@ states `pending / approved / rejected`, recorded under `approvals` in `version.j
   the outputs before dependants start.
 - Rejected: the stage is marked `rejected` and the version stops; earlier versions are untouched.
 
+In the Studio, approving the last waiting gate resumes the run; on the command line it does not.
+
 CLI: `asset approve <id> <version> <stage> --approve|--reject [--note]` records a decision; `asset approvals
 [--asset <id>|--all] [--version] [--json]` lists pending gates; `asset resume` continues once every pending
 gate is decided. The Studio exposes the same flow at the Reviews page and on each asset page's stage timeline.

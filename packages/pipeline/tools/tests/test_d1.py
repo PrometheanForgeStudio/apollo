@@ -5,6 +5,7 @@
 Both inference paths run in ~/.venv/mlx315/bin/python; skipped when that venv is absent.
 """
 
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +27,7 @@ class MfluxFlux2Test(unittest.TestCase):
         self.assertIsNotNone(st.location)
         self.assertIsNotNone(st.version)
 
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow not installed")
     def test_generate_flux2_klein(self):
         from tools.core.providers import StageContext
         from tools.core.providers.mflux import MfluxFlux2
@@ -64,6 +66,7 @@ class BirefNetTest(unittest.TestCase):
         st = BirefNet().detect()
         self.assertTrue(st.installed, st.missing)
 
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow not installed")
     def test_remove_background(self):
         from tools.core.providers.birefnet import BirefNet
         from PIL import Image

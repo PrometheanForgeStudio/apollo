@@ -2603,6 +2603,7 @@
           "studio"
         ],
         "summary": "Decide Gate",
+        "description": "Record the decision. Approving the last waiting gate carries the run on (`run`).",
         "operationId": "decide_gate_api_studio_assets__asset_id__decide_post",
         "parameters": [
           {

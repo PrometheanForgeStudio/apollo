@@ -29,6 +29,7 @@ Builtin = Callable[["RunState", StageContext], StageOutput]
 # human approval gate. They are *not* failures: the run pauses with exit 0 and
 # `asset resume` continues once the gate is decided.
 AWAITING_APPROVAL = "awaiting-approval"
+REMOTE_ALLOWED = "remote providers allowed for this run"
 
 
 @dataclass
@@ -121,7 +122,11 @@ def plan(pipeline: Pipeline, params: dict, registry: Registry, allow_remote: boo
     `approvals` are the version's recorded gate decisions, so the plan can report
     each gate's current state (pending / approved / rejected) to the caller.
     """
-    stages = pipeline.build(params)
+    try:
+        stages = pipeline.build(params)
+    except (ValueError, TypeError, KeyError) as e:
+        # A bad parameter value is the user's to fix: say which, not where in the code.
+        raise PlanError(str(e.args[0]) if e.args else str(e)) from None
     validate_dag(stages)
     hw = probe()
     problems, rows = [], []
@@ -245,7 +250,14 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
         state = RunState(library, record, vdir)
         params = record["params"]
         try:
-            stages, rows = plan(pipeline, params, registry, allow_remote, record.get("approvals", []))
+            # Resuming past a gate: the opt-in given for this version still covers the remote
+            # stages that already ran. One that still has to run needs a new opt-in.
+            opted = any(a.get("what") == REMOTE_ALLOWED for a in record.get("approvals", []))
+            stages, rows = plan(pipeline, params, registry, allow_remote or opted, record.get("approvals", []))
+            unsent = [r["id"] for r in rows if r.get("remote") and not allow_remote
+                      and record["stages"].get(r["id"], {}).get("status") not in ("completed", AWAITING_APPROVAL)]
+            if unsent:
+                raise PlanError(f"{', '.join(unsent)}: remote providers need --allow-remote for this run")
         except PlanError as e:
             record.update(status="failed", error=f"plan: {e}", ended_at=now())
             state.save()
@@ -257,23 +269,35 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
         record["started_at"] = record.get("started_at") or now()
         record["error"] = None
         if allow_remote:
-            record["approvals"].append({"what": "remote providers allowed for this run", "at": now()})
+            record["approvals"].append({"what": REMOTE_ALLOWED, "at": now()})
         state.save()
         rows_by_id = {r["id"]: r for r in rows}
         failed = None
+
+        def finish(status: str, error: str | None = None) -> dict:
+            """Save what the version reached, whether it ended or paused at a gate."""
+            record.update(status=status, error=error, ended_at=now(), level=_level(stages, record))
+            main = record["artifacts"].get(pipeline.main_artifact)
+            record["licence"] = main["licence"] if main else None
+            record["exported"] = any(
+                s.marks == "exported" and record["stages"].get(s.id, {}).get("status") == "completed" for s in stages)
+            state.save()
+            return record
+
         for stage in stages:
             st = record["stages"].setdefault(stage.id, {"status": "pending"})
+
+            # A rejection is final for this version, however the run was started again.
+            if stage.approval and approval_state(record, stage.id) == REJECTED:
+                st.update(status="rejected", ended_at=now())
+                log(f"✗ {stage.id}: rejected")
+                failed = "rejected"
+                break
 
             # A gate left waiting on a human decision: resume only continues
             # once it is approved or rejected.
             if st.get("status") == AWAITING_APPROVAL:
                 decision = approval_state(record, stage.id)
-                if decision == REJECTED:
-                    st.update(status="rejected", ended_at=now())
-                    state.save()
-                    log(f"✗ {stage.id}: rejected")
-                    failed = "rejected"
-                    break
                 if decision == "approved" and stage.approval == "after":
                     # Outputs were already recorded; the gate is open.
                     st.update(status="completed", ended_at=now())
@@ -284,11 +308,8 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                     # "before" gate now open: fall through and run the stage.
                     pass
                 else:
-                    record["status"] = AWAITING_APPROVAL
-                    record["ended_at"] = now()
-                    state.save()
                     log(f"⚸ {stage.id}: awaiting approval")
-                    return record
+                    return finish(AWAITING_APPROVAL)
 
             if st.get("status") in ("completed", "skipped") and _outputs_intact(state, stage.id):
                 log(f"• {stage.id}: already done, outputs unchanged")
@@ -326,11 +347,8 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 _ensure_gate(record, stage)
                 if approval_state(record, stage.id) != "approved":
                     st.update(status=AWAITING_APPROVAL)
-                    record["status"] = AWAITING_APPROVAL
-                    record["ended_at"] = now()
-                    state.save()
                     log(f"⚸ {stage.id}: awaiting approval before running")
-                    return record
+                    return finish(AWAITING_APPROVAL)
 
             work = vdir / "stages" / stage.id
             if work.exists():
@@ -382,28 +400,20 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 # before any dependent stage can start.
                 if stage.approval == "after":
                     _ensure_gate(record, stage)
-                    st.update(status=AWAITING_APPROVAL, ended_at=now())
-                    record["status"] = AWAITING_APPROVAL
-                    record["ended_at"] = now()
-                    state.save()
                     log(f"⚸ {stage.id}: done, awaiting approval of outputs")
-                    return record
+                    result = finish(AWAITING_APPROVAL)
+                    # The level counts this stage's work; the gate only holds back what follows.
+                    st.update(status=AWAITING_APPROVAL, ended_at=now())
+                    state.save()
+                    return result
             if failed:
                 break
-        record["level"] = _level(stages, record)
-        record["ended_at"] = now()
-        if failed == "cancelled":
-            record["status"] = "cancelled"
-        elif failed == "rejected":
-            record["status"] = "rejected"
+        if failed in ("cancelled", "rejected"):
+            finish(failed)
         elif failed:
-            record["status"], record["error"] = "failed", failed
+            finish("failed", failed)
         else:
-            record["status"] = "completed"
-        main = record["artifacts"].get(pipeline.main_artifact)
-        record["licence"] = main["licence"] if main else None
-        record["exported"] = any(s.marks == "exported" and record["stages"].get(s.id, {}).get("status") == "completed" for s in stages)
-        state.save()
+            finish("completed")
         log(f"{'✓' if record['status'] == 'completed' else '✗'} {asset_id} {version}: {record['status']}, level {record['level']}")
         return record
 
