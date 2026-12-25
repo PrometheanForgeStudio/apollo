@@ -443,7 +443,7 @@ def run_now(run_id: str, runs: Runs) -> dict:
     return run
 
 
-@router.get("/runs/{run_id}/log")
+@router.get("/runs/{run_id}/log", openapi_extra={"x-mcp": False})
 async def stream_log(run_id: str, request: Request, runs: Runs) -> StreamingResponse:
     """Server-Sent Events: `log` (text as it is written), then `status` (the run)."""
     _run(runs, run_id)
@@ -490,7 +490,15 @@ def read_file(path: str, project: Active) -> FileResponse:
     return _file(files.resolve(project, path))
 
 
-@router.put("/uploads")
+@router.put(
+    "/uploads",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/octet-stream": {"schema": {"type": "string"}}},
+        }
+    },
+)
 async def upload(name: str, request: Request, project: Active) -> dict:
     """The request body is the file. Returns where it went."""
     suffix = Path(name).suffix.lower()

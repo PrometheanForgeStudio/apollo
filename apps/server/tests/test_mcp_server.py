@@ -55,3 +55,38 @@ def test_tokens_stop_working(admin: TestClient) -> None:
     assert "token" not in row and "token_hash" not in row
     assert admin.delete(f"/api/mcp/tokens/{row['id']}").status_code == 204
     assert rpc(admin, mine, "tools/list").status_code == 401
+
+
+def test_a_full_control_token_does_what_the_web_app_does(admin: TestClient) -> None:
+    secret = token(admin, full_control=True)
+    offered = names(admin, secret)
+    assert {
+        "create_asset",
+        "delete_asset",
+        "decide_gate",
+        "run_asset",
+        "start_command",
+        "save_project",
+        "cancel_run",
+        "upload",
+        "read_run_log",
+        "createUser",
+    } <= offered
+    # Not signing in, not tokens, not streams that wait for a run or job to end.
+    assert not {"createMcpToken", "stream_log", "streamJobEvents", "run_program"} & offered
+
+    body = {"username": "carol", "password": "another long password", "is_admin": False}
+    made = call(admin, secret, "createUser", body=body)
+    assert not made.get("isError"), made
+    assert [u["username"] for u in admin.get("/api/users").json()] == ["admin", "carol"]
+    # The route's own checks still apply, and the call is on record.
+    assert call(admin, secret, "createUser", body=body)["isError"]
+    assert call(admin, secret, "createUser")["isError"]
+    assert "mcp.call" in admin.get("/api/audit").text
+
+
+def test_full_control_ends_with_admin_rights(admin: TestClient) -> None:
+    bob = add_user(admin, "bob", is_admin=True)
+    secret = token(bob, full_control=True)
+    admin.patch(f"/api/users/{user_id(admin, 'bob')}", json={"is_admin": False})
+    assert rpc(admin, secret, "tools/list").status_code == 401

@@ -144,7 +144,9 @@
     "neverUsed": "Hiç kullanılmadı",
     "lastUsed": "Son kullanım {{when}}",
     "remove": "{{name}} belirtecini sil",
-    "adminOnly": "Erişim belirteçlerini yalnızca yöneticiler yönetebilir."
+    "adminOnly": "Erişim belirteçlerini yalnızca yöneticiler yönetebilir.",
+    "fullControl": "Tam denetim",
+    "fullControlHelp": "Ajan, uygulamada sizin yapabildiğiniz her şeyi sormadan yapabilir. İncelemeleri onaylamak, varlıkları silmek, kullanıcıları yönetmek, lisansları kabul etmek ve ücretli hizmetleri kullanmak da buna dahildir."
   },
   "automation": {
     "title": "Otomasyon",

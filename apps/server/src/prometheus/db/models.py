@@ -147,6 +147,8 @@ class ApiToken(SQLModel, table=True):
     user_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
     name: str = Field(max_length=64)
     token_hash: str = Field(unique=True, index=True, max_length=64)
+    full_control: bool = False
+    """Offers the whole REST API, not only the tools that read."""
     created_at: datetime = Field(default_factory=utcnow, sa_type=DateTime(timezone=True))
     last_used_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
 

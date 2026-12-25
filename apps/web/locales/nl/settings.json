@@ -144,7 +144,9 @@
     "neverUsed": "Nooit gebruikt",
     "lastUsed": "Laatst gebruikt {{when}}",
     "remove": "Token {{name}} verwijderen",
-    "adminOnly": "Alleen beheerders kunnen toegangstokens beheren."
+    "adminOnly": "Alleen beheerders kunnen toegangstokens beheren.",
+    "fullControl": "Volledige controle",
+    "fullControlHelp": "De agent kan zonder te vragen alles doen wat u in de app kunt. Denk aan reviews goedkeuren, assets verwijderen, gebruikers beheren, licenties accepteren en betaalde diensten gebruiken."
   },
   "automation": {
     "title": "Automatisering",

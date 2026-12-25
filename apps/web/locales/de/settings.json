@@ -144,7 +144,9 @@
     "neverUsed": "Nie benutzt",
     "lastUsed": "Zuletzt benutzt {{when}}",
     "remove": "Token {{name}} löschen",
-    "adminOnly": "Nur Admins können Zugriffstokens verwalten."
+    "adminOnly": "Nur Admins können Zugriffstokens verwalten.",
+    "fullControl": "Volle Kontrolle",
+    "fullControlHelp": "Der Agent kann ohne Rückfrage alles tun, was Sie in der App tun können. Dazu gehören Prüfungen freigeben, Assets löschen, Benutzer verwalten, Lizenzen akzeptieren und kostenpflichtige Dienste nutzen."
   },
   "automation": {
     "title": "Automatisierung",

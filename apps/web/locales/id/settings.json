@@ -144,7 +144,9 @@
     "neverUsed": "Belum pernah dipakai",
     "lastUsed": "Terakhir dipakai {{when}}",
     "remove": "Hapus token {{name}}",
-    "adminOnly": "Hanya admin yang dapat mengelola token akses."
+    "adminOnly": "Hanya admin yang dapat mengelola token akses.",
+    "fullControl": "Kontrol penuh",
+    "fullControlHelp": "Agen dapat melakukan semua yang bisa Anda lakukan di aplikasi tanpa bertanya. Termasuk menyetujui tinjauan, menghapus aset, mengelola pengguna, menerima lisensi, dan memakai layanan berbayar."
   },
   "automation": {
     "title": "Otomatisasi",

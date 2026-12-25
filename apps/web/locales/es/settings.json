@@ -146,7 +146,9 @@
     "neverUsed": "Nunca usado",
     "lastUsed": "Usado por última vez {{when}}",
     "remove": "Eliminar el token {{name}}",
-    "adminOnly": "Solo los administradores pueden gestionar los tokens de acceso."
+    "adminOnly": "Solo los administradores pueden gestionar los tokens de acceso.",
+    "fullControl": "Control total",
+    "fullControlHelp": "El agente puede hacer en la app todo lo que usted puede, sin preguntar. Esto incluye aprobar revisiones, eliminar assets, gestionar usuarios, aceptar licencias y usar servicios de pago."
   },
   "automation": {
     "title": "Automatización",

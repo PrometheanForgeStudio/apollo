@@ -148,7 +148,9 @@
     "neverUsed": "Nikdy nepoužit",
     "lastUsed": "Naposledy použit {{when}}",
     "remove": "Smazat token {{name}}",
-    "adminOnly": "Přístupové tokeny mohou spravovat jen správci."
+    "adminOnly": "Přístupové tokeny mohou spravovat jen správci.",
+    "fullControl": "Plná kontrola",
+    "fullControlHelp": "Agent může bez dotazování dělat v aplikaci vše co vy, včetně schvalování kontrol, mazání assetů, správy uživatelů, přijímání licencí a používání placených služeb."
   },
   "automation": {
     "title": "Automatizace",

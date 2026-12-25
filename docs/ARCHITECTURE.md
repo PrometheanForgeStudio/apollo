@@ -17,6 +17,7 @@ FastAPI server                                            apps/server
    │    runs.py       durable runs, the heavy queue, logs
    │    files.py  models.py  connected.py
    │    tools.py      assistant tools; the read-only ones are also offered over MCP
+   │                  (a full-control MCP token also gets every REST route: prometheus/mcp_api.py)
    ▼
 python -m tools <domain> <cmd>   (stdlib only, its own process)    packages/pipeline
    │

@@ -144,7 +144,9 @@
     "neverUsed": "Jamais utilisé",
     "lastUsed": "Dernière utilisation {{when}}",
     "remove": "Supprimer le jeton {{name}}",
-    "adminOnly": "Seuls les administrateurs gèrent les jetons d’accès."
+    "adminOnly": "Seuls les administrateurs gèrent les jetons d’accès.",
+    "fullControl": "Contrôle total",
+    "fullControlHelp": "L’agent peut faire dans l’application tout ce que vous pouvez faire, sans demander. Cela comprend approuver des revues, supprimer des assets, gérer les utilisateurs, accepter des licences et utiliser des services payants."
   },
   "automation": {
     "title": "Automatisation",

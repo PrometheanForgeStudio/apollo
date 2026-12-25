@@ -1,6 +1,7 @@
 """The asset studio: library, pipelines, reviews, runs, providers, files.
 
-There is deliberately no tool to approve a gate: those decisions are a person's.
+The assistant has deliberately no tool to approve a gate: in the chat, those decisions are
+a person's. An MCP token with full control can decide one (see prometheus.mcp_api).
 """
 
 import asyncio

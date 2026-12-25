@@ -17,11 +17,13 @@ router = APIRouter(prefix="/mcp/tokens", tags=["mcp"])
 
 class TokenIn(BaseModel):
     name: str = Field(min_length=1, max_length=64)
+    full_control: bool = False
 
 
 class TokenOut(BaseModel):
     id: int
     name: str
+    full_control: bool
     created_at: datetime
     last_used_at: datetime | None
 
@@ -45,12 +47,14 @@ def create_token(body: TokenIn, me: AdminUser, db: DbSession) -> NewToken:
         user_id=me.user.id,
         name=body.name.strip(),
         token_hash=hash_token(token),
+        full_control=body.full_control,
     )
     db.add(row)
     db.commit()
     db.refresh(row)
     out = NewToken(**TokenOut.model_validate(row, from_attributes=True).model_dump(), token=token)
-    audit.record(db, me.user.username, "mcp.token.create", out.name)
+    action = "mcp.token.create_full" if out.full_control else "mcp.token.create"
+    audit.record(db, me.user.username, action, out.name)
     return out
 
 

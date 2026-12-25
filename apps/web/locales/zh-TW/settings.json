@@ -144,7 +144,9 @@
     "neverUsed": "從未使用",
     "lastUsed": "上次使用 {{when}}",
     "remove": "刪除權杖 {{name}}",
-    "adminOnly": "只有管理員可以管理存取權杖。"
+    "adminOnly": "只有管理員可以管理存取權杖。",
+    "fullControl": "完全控制",
+    "fullControlHelp": "代理程式不需詢問即可執行您在應用程式中能做的一切操作，包括核准審查、刪除資產、管理使用者、接受授權條款和使用付費服務。"
   },
   "automation": {
     "title": "自動化",

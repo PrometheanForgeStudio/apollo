@@ -144,7 +144,9 @@
     "neverUsed": "从未使用",
     "lastUsed": "上次使用 {{when}}",
     "remove": "删除令牌 {{name}}",
-    "adminOnly": "只有管理员可以管理访问令牌。"
+    "adminOnly": "只有管理员可以管理访问令牌。",
+    "fullControl": "完全控制",
+    "fullControlHelp": "代理无需询问即可执行您在应用中能做的一切操作，包括批准审核、删除资产、管理用户、接受许可协议和使用付费服务。"
   },
   "automation": {
     "title": "自动化",

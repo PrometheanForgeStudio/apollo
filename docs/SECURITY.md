@@ -15,6 +15,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |
 | Agents | run as the server's user, in the game repository. The chat shows Approve/Deny only for what the agent asks permission for. Apollo's assistant tools that change things need approval; none can decide an approval gate | built |
+| MCP, full-control token | everything its owner can do in the web app, with no approval step: review gates, deletes, users, licence acceptance, paid remote services. Off by default, per token; not sign-in, passwords or tokens. Ends when the token is deleted or its owner stops being an admin. Changes are audited as `mcp.call` | built |
 
 ## 2. Credentials
 

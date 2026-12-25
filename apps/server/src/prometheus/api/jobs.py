@@ -37,6 +37,7 @@ async def get_job(job_id: str, request: Request, _: AdminUser) -> JobOut:
     "/{job_id}/events",
     operation_id="streamJobEvents",
     response_class=StreamingResponse,
+    openapi_extra={"x-mcp": False},
     responses={200: {"content": {"text/event-stream": {}}}},
 )
 async def stream_job_events(job_id: str, request: Request, _: AdminUser) -> StreamingResponse:

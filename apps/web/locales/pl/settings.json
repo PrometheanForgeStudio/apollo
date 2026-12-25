@@ -148,7 +148,9 @@
     "neverUsed": "Nigdy nie użyto",
     "lastUsed": "Ostatnio użyto {{when}}",
     "remove": "Usuń token {{name}}",
-    "adminOnly": "Tokenami dostępu zarządzają tylko administratorzy."
+    "adminOnly": "Tokenami dostępu zarządzają tylko administratorzy.",
+    "fullControl": "Pełna kontrola",
+    "fullControlHelp": "Agent może bez pytania robić w aplikacji wszystko to, co Ty. Obejmuje to zatwierdzanie przeglądów, usuwanie zasobów, zarządzanie użytkownikami, akceptowanie licencji i korzystanie z płatnych usług."
   },
   "automation": {
     "title": "Automatyzacja",

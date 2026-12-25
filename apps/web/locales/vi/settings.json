@@ -144,7 +144,9 @@
     "neverUsed": "Chưa dùng",
     "lastUsed": "Dùng lần cuối {{when}}",
     "remove": "Xóa mã {{name}}",
-    "adminOnly": "Chỉ quản trị viên quản lý được mã truy cập."
+    "adminOnly": "Chỉ quản trị viên quản lý được mã truy cập.",
+    "fullControl": "Toàn quyền",
+    "fullControlHelp": "Tác nhân có thể làm mọi việc bạn làm được trong ứng dụng mà không cần hỏi, bao gồm phê duyệt đánh giá, xóa tài sản, quản lý người dùng, chấp nhận giấy phép và dùng dịch vụ trả phí."
   },
   "automation": {
     "title": "Tự động hóa",

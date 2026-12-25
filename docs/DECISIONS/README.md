@@ -11,3 +11,4 @@ Alternatives. Superseded records stay, marked `Superseded by NNNN`.
 | [0004](0004-licence-records-and-blocking.md) | Licences recorded per component; worst-of combination; EU/commercial blocking | Accepted |
 | [0005](0005-first-vertical-slice-prop3d.md) | First vertical slice: `prop-3d` for Godot | Accepted |
 | [0006](0006-providers-as-processes.md) | Heavy providers run as separate processes in their own environments; MCP only for agents | Accepted |
+| [0007](0007-mcp-full-control-from-routes.md) | A full-control MCP token gets every REST route as a tool | Accepted |

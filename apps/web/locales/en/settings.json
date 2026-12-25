@@ -148,7 +148,9 @@
     "neverUsed": "Never used",
     "lastUsed": "Last used {{when}}",
     "remove": "Delete token {{name}}",
-    "adminOnly": "Only admins can manage access tokens."
+    "adminOnly": "Only admins can manage access tokens.",
+    "fullControl": "Full control",
+    "fullControlHelp": "The agent can do everything you can in the app, without asking. That includes approving reviews, deleting assets, managing users, accepting licences and using paid services."
   },
   "automation": {
     "title": "Automation",

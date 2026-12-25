@@ -146,7 +146,9 @@
     "neverUsed": "Nefolosit",
     "lastUsed": "Folosit ultima dată {{when}}",
     "remove": "Șterge tokenul {{name}}",
-    "adminOnly": "Doar administratorii gestionează tokenurile de acces."
+    "adminOnly": "Doar administratorii gestionează tokenurile de acces.",
+    "fullControl": "Control total",
+    "fullControlHelp": "Agentul poate face în aplicație tot ce puteți face dvs., fără să întrebe. Aceasta include aprobarea revizuirilor, ștergerea asseturilor, gestionarea utilizatorilor, acceptarea licențelor și folosirea serviciilor plătite."
   },
   "automation": {
     "title": "Automatizare",

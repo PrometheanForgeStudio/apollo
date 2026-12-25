@@ -635,7 +635,8 @@
               }
             }
           }
-        }
+        },
+        "x-mcp": false
       }
     },
     "/api/jobs/{job_id}/cancel": {
@@ -3531,7 +3532,8 @@
               }
             }
           }
-        }
+        },
+        "x-mcp": false
       }
     },
     "/api/studio/files": {
@@ -3658,6 +3660,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
               }
             }
           }
@@ -5092,6 +5104,10 @@
             "type": "string",
             "title": "Name"
           },
+          "full_control": {
+            "type": "boolean",
+            "title": "Full Control"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -5118,6 +5134,7 @@
         "required": [
           "id",
           "name",
+          "full_control",
           "created_at",
           "last_used_at",
           "token"
@@ -5827,6 +5844,11 @@
             "maxLength": 64,
             "minLength": 1,
             "title": "Name"
+          },
+          "full_control": {
+            "type": "boolean",
+            "title": "Full Control",
+            "default": false
           }
         },
         "type": "object",
@@ -5844,6 +5866,10 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "full_control": {
+            "type": "boolean",
+            "title": "Full Control"
           },
           "created_at": {
             "type": "string",
@@ -5867,6 +5893,7 @@
         "required": [
           "id",
           "name",
+          "full_control",
           "created_at",
           "last_used_at"
         ],

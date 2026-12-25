@@ -144,7 +144,9 @@
     "neverUsed": "Aldrig använd",
     "lastUsed": "Senast använd {{when}}",
     "remove": "Ta bort token {{name}}",
-    "adminOnly": "Endast administratörer kan hantera åtkomsttoken."
+    "adminOnly": "Endast administratörer kan hantera åtkomsttoken.",
+    "fullControl": "Full kontroll",
+    "fullControlHelp": "Agenten kan utan att fråga göra allt du kan göra i appen. Det omfattar att godkänna granskningar, ta bort assets, hantera användare, godkänna licenser och använda betaltjänster."
   },
   "automation": {
     "title": "Automatisering",

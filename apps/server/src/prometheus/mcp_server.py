@@ -1,9 +1,11 @@
 """The app as an MCP server: other AI tools use its features' assistant tools.
 
-Every request needs an access token an admin made (Authorization: Bearer …). Only tools
-that change nothing are offered: a tool with `requires_approval=True` needs an admin to
-approve it in the chat, which this protocol has no way to ask for. Tools marked
-`metadata={"remote": False}` are never offered either.
+Every request needs an access token an admin made (Authorization: Bearer …). A token
+normally gets only the tools that change nothing: a tool with `requires_approval=True`
+needs an admin to approve it in the chat, which this protocol has no way to ask for.
+A token with full control also gets the whole REST API (see prometheus.mcp_api), so it
+can do what its owner can in the web app, with nobody asked. Tools marked
+`metadata={"remote": False}` are never offered to either.
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import Receive, Scope, Send
 
-from prometheus import __version__
+from prometheus import __version__, audit, mcp_api
 from prometheus.db.models import ApiToken, User, utcnow
 from prometheus.identity import APP
 from prometheus.tooling import ToolContext
@@ -55,8 +57,8 @@ def temporary_token(user_id: int) -> Iterator[str]:
         del _temporary[hash_token(token)]
 
 
-def _authenticate(app: FastAPI, header: str) -> ToolContext | None:
-    """Who the token belongs to."""
+def _authenticate(app: FastAPI, header: str) -> tuple[ToolContext, bool] | None:
+    """Who the token belongs to, and whether it has full control."""
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer" or not token:
         return None
@@ -75,9 +77,11 @@ def _authenticate(app: FastAPI, header: str) -> ToolContext | None:
             row.last_used_at = utcnow()
             db.add(row)
             db.commit()
-        return ToolContext(
+        full = bool(row and row.full_control)
+        context = ToolContext(
             app.state.db.engine, user.id, user.username, app.state.settings.data_dir
         )
+        return context, full
 
 
 def offered_tools(tools: Sequence[Tool]) -> dict[str, Tool]:
@@ -99,15 +103,20 @@ class McpEndpoint:
         async def list_tools(ctx, params) -> types.ListToolsResult:
             request: Request = ctx.request
             offered = offered_tools(request.app.state.tools)
+            api = mcp_api.operations(request.app) if request.state.full_control else {}
             return types.ListToolsResult(
                 tools=[
-                    types.Tool(
-                        name=t.name,
-                        description=t.tool_def.description,
-                        input_schema=t.tool_def.parameters_json_schema,
-                        annotations=types.ToolAnnotations(read_only_hint=True),
-                    )
-                    for t in offered.values()
+                    *(mcp_api.as_tool(o) for o in api.values()),
+                    *(
+                        types.Tool(
+                            name=t.name,
+                            description=t.tool_def.description,
+                            input_schema=t.tool_def.parameters_json_schema,
+                            annotations=types.ToolAnnotations(read_only_hint=True),
+                        )
+                        for t in offered.values()
+                        if t.name not in api
+                    ),
                 ]
             )
 
@@ -118,6 +127,16 @@ class McpEndpoint:
 
             request: Request = ctx.request
             context: ToolContext = request.state.context
+            if request.state.full_control:
+                operation = mcp_api.operations(request.app).get(params.name)
+                if operation:
+                    if not operation.reads:
+                        with Session(context.engine) as db:
+                            audit.record(db, context.username, "mcp.call", operation.name)
+                    base = str(request.base_url).rstrip("/")
+                    return await mcp_api.call(
+                        request.app, operation, params.arguments or {}, context.user_id, base
+                    )
             tool = offered_tools(request.app.state.tools).get(params.name)
             if tool is None:
                 return answer("No such tool, or this token may not use it.", error=True)
@@ -158,6 +177,6 @@ class McpEndpoint:
             await response(scope, receive, send)
             return
         scope.setdefault("state", {})
-        request.state.context = found
+        request.state.context, request.state.full_control = found
         assert self.manager is not None, "the app's lifespan isn't running"
         await self.manager.handle_request(scope, receive, send)

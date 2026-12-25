@@ -6,6 +6,7 @@ import { Trash2Icon } from "lucide-react"
 
 import { api, errorMessage, type Schemas } from "@workspace/api-client"
 import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@workspace/ui/components/badge"
 import {
   Card,
   CardContent,
@@ -13,8 +14,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Field,
+  FieldContent,
+  FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
@@ -35,6 +39,7 @@ export function McpTokens() {
   const { user } = useAuth()
   const [tokens, setTokens] = React.useState<Schemas["TokenOut"][]>([])
   const [name, setName] = React.useState("")
+  const [fullControl, setFullControl] = React.useState(false)
   const [created, setCreated] = React.useState<string | null>(null)
   const [error, setError] = React.useState<string | null>(null)
 
@@ -52,11 +57,12 @@ export function McpTokens() {
     e.preventDefault()
     setError(null)
     const { data, error } = await api.POST("/api/mcp/tokens", {
-      body: { name },
+      body: { name, full_control: fullControl },
     })
     if (!data) return setError(errorMessage(error))
     setCreated(data.token)
     setName("")
+    setFullControl(false)
     await load()
   }
 
@@ -86,7 +92,12 @@ export function McpTokens() {
           {tokens.map((token) => (
             <Item key={token.id} variant="outline" size="sm">
               <ItemContent>
-                <ItemTitle>{token.name}</ItemTitle>
+                <ItemTitle>
+                  {token.name}
+                  {token.full_control && (
+                    <Badge variant="destructive">{t("mcp.fullControl")}</Badge>
+                  )}
+                </ItemTitle>
                 <ItemDescription>
                   {token.last_used_at
                     ? t("mcp.lastUsed", {
@@ -133,6 +144,19 @@ export function McpTokens() {
                 maxLength={64}
                 onChange={(e) => setName(e.target.value)}
               />
+            </Field>
+            <Field orientation="horizontal">
+              <Checkbox
+                id="mcp-full-control"
+                checked={fullControl}
+                onCheckedChange={(checked) => setFullControl(checked === true)}
+              />
+              <FieldContent>
+                <FieldLabel htmlFor="mcp-full-control">
+                  {t("mcp.fullControl")}
+                </FieldLabel>
+                <FieldDescription>{t("mcp.fullControlHelp")}</FieldDescription>
+              </FieldContent>
             </Field>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="self-start">

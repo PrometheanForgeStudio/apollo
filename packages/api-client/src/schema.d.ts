@@ -1985,6 +1985,8 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+            /** Full Control */
+            full_control: boolean;
             /**
              * Created At
              * Format: date-time
@@ -2248,6 +2250,11 @@ export interface components {
         TokenIn: {
             /** Name */
             name: string;
+            /**
+             * Full Control
+             * @default false
+             */
+            full_control: boolean;
         };
         /** TokenOut */
         TokenOut: {
@@ -2255,6 +2262,8 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+            /** Full Control */
+            full_control: boolean;
             /**
              * Created At
              * Format: date-time
@@ -5160,7 +5169,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
