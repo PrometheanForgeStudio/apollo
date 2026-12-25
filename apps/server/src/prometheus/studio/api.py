@@ -1,0 +1,447 @@
+"""/api/studio: everything Apollo adds. Admins only, because it runs programs on this machine."""
+
+import asyncio
+import json
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.routing import APIRoute
+from pydantic import BaseModel, Field
+
+from prometheus import audit
+from prometheus.auth.deps import AdminUser, DbSession, require_admin
+from prometheus.studio import assets, commands, connected, files, models
+from prometheus.studio.pipeline import PipelineError, run_json
+from prometheus.studio.projects import Project, ProjectStore
+from prometheus.studio.runs import ACTIVE, RunStore
+
+
+class StudioRoute(APIRoute):
+    """Turns what the studio refuses into a 400 with its reason."""
+
+    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request) -> Response:
+            try:
+                return await handler(request)
+            except (PipelineError, ValueError) as exc:  # ProjectError, CommandError too
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+
+        return handle
+
+
+router = APIRouter(
+    prefix="/studio", tags=["studio"], dependencies=[require_admin], route_class=StudioRoute
+)
+
+UPLOAD_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".glb", ".wav", ".ogg"}
+UPLOAD_LIMIT = 512 * 1024 * 1024
+FILE_HEADERS = {
+    "Cache-Control": "no-cache",
+    # Files in the game folder are data: an SVG or HTML one must not run in the app's origin.
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+}
+Category = Literal[
+    "prop", "environment", "character", "sprite", "texture", "ui", "audio", "music", "vfx", "other"
+]
+Engine = Literal["godot", "unreal", "unity", "generic"]
+
+
+def _data(request: Request) -> Path:
+    return request.app.state.settings.data_dir
+
+
+def _projects(request: Request) -> ProjectStore:
+    return ProjectStore(_data(request))
+
+
+def _runs(request: Request) -> RunStore:
+    return RunStore(_data(request))
+
+
+def _active(request: Request) -> Project:
+    return _projects(request).active()
+
+
+Active = Annotated[Project, Depends(_active)]
+Projects = Annotated[ProjectStore, Depends(_projects)]
+Runs = Annotated[RunStore, Depends(_runs)]
+
+
+def _file(path: Path | None) -> FileResponse:
+    if path is None or not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    types = {".glb": "model/gltf-binary", ".md": "text/plain", ".log": "text/plain"}
+    return FileResponse(path, headers=FILE_HEADERS, media_type=types.get(path.suffix.lower()))
+
+
+# ------------------------------------------------------------------------------------ projects
+
+
+def _project_out(project: Project) -> dict:
+    return {
+        "name": project.name,
+        "repo_root": str(project.repo_root) if project.repo_root else None,
+        "repo_exists": bool(project.repo_root and project.repo_root.is_dir()),
+        "library": str(project.library),
+    }
+
+
+class ProjectIn(BaseModel):
+    repo_root: str = Field(max_length=4000)
+    library: str | None = Field(default=None, max_length=4000)
+
+
+@router.get("/projects")
+def get_projects(store: Projects) -> dict:
+    active, projects = store.all()
+    return {"active": active, "projects": [_project_out(p) for p in projects]}
+
+
+@router.put("/projects/{name}")
+def save_project(name: str, body: ProjectIn, store: Projects, me: AdminUser, db: DbSession) -> dict:
+    project = store.save(name, body.repo_root, body.library)
+    audit.record(db, me.user.username, "studio.project.save", name)
+    return _project_out(project)
+
+
+@router.post("/projects/{name}/activate", status_code=status.HTTP_204_NO_CONTENT)
+def activate_project(name: str, store: Projects) -> None:
+    store.activate(name)
+
+
+@router.delete("/projects/{name}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_project(name: str, store: Projects, me: AdminUser, db: DbSession) -> None:
+    store.remove(name)
+    audit.record(db, me.user.username, "studio.project.remove", name)
+
+
+# ------------------------------------------------------------------------------ assets, reviews
+
+
+class AssetIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    category: Category = "prop"
+    engine: Engine = "godot"
+    brief: str = Field(default="", max_length=4000)
+
+
+class RunIn(BaseModel):
+    pipeline: str = "prop-3d"
+    params: dict[str, Any] = {}
+    from_version: str | None = None
+    allow_remote: bool = False
+
+
+class VersionIn(BaseModel):
+    version: str
+
+
+class DecisionIn(BaseModel):
+    version: str
+    stage: str
+    approve: bool
+    note: str = Field(default="", max_length=2000)
+
+
+class FolderIn(BaseModel):
+    to: str = Field(max_length=4000)
+    version: str | None = None
+
+
+class DisclosureIn(FolderIn):
+    format: Literal["both", "json", "md"] = "both"
+
+
+def _folder(value: str) -> str:
+    if not Path(value.strip()).expanduser().is_absolute():
+        raise ValueError("Give an absolute destination folder")
+    return value.strip()
+
+
+@router.get("/assets")
+def list_assets(project: Active) -> dict:
+    return assets.list_assets(project)
+
+
+@router.post("/assets", status_code=status.HTTP_201_CREATED)
+def create_asset(body: AssetIn, project: Active, me: AdminUser, db: DbSession) -> dict:
+    record = assets.create(project, body.name.strip(), body.category, body.engine, body.brief)
+    audit.record(db, me.user.username, "studio.asset.create", record["id"])
+    return record
+
+
+@router.get("/assets/{asset_id}")
+def show_asset(asset_id: str, project: Active) -> dict:
+    return assets.show(project, asset_id)
+
+
+@router.get("/assets/{asset_id}/versions/{version}")
+def show_version(asset_id: str, version: str, project: Active) -> dict:
+    return assets.show(project, asset_id, version)
+
+
+@router.get("/assets/{asset_id}/versions/{version}/file")
+def asset_file(asset_id: str, version: str, path: str, project: Active) -> FileResponse:
+    return _file(assets.version_file(project, asset_id, version, path))
+
+
+@router.delete("/assets/{asset_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_asset(asset_id: str, project: Active, me: AdminUser, db: DbSession, runs: Runs) -> None:
+    assets.check(assets.ASSET_ID, asset_id, "asset id")
+    busy = [r for r in runs.all() if r["status"] in ACTIVE and asset_id in r["args"]]
+    if busy:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Stop this asset's runs first")
+    run_json(project, "asset", "delete", asset_id, "--yes")
+    audit.record(db, me.user.username, "studio.asset.delete", asset_id)
+
+
+@router.post("/assets/{asset_id}/run")
+def run_asset(
+    asset_id: str, body: RunIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    run = assets.start_run(
+        runs, project, asset_id, body.pipeline, body.params, body.from_version, body.allow_remote
+    )
+    action = "studio.asset.run_remote" if body.allow_remote else "studio.asset.run"
+    audit.record(db, me.user.username, action, f"{asset_id} {body.pipeline}")
+    return run
+
+
+@router.post("/assets/{asset_id}/resume")
+def resume_asset(asset_id: str, body: VersionIn, project: Active, runs: Runs) -> dict:
+    return assets.resume(runs, project, asset_id, body.version)
+
+
+@router.post("/assets/{asset_id}/decide")
+def decide_gate(
+    asset_id: str, body: DecisionIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    out = assets.decide(project, asset_id, body.version, body.stage, body.approve, body.note)
+    action = "studio.gate.approve" if body.approve else "studio.gate.reject"
+    audit.record(db, me.user.username, action, f"{asset_id}/{body.version}/{body.stage}")
+    return out
+
+
+@router.post("/assets/{asset_id}/export")
+def export_asset(
+    asset_id: str, body: FolderIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """Copy a package into a chosen folder. The pipeline never overwrites."""
+    args = [assets.check(assets.ASSET_ID, asset_id, "asset id"), f"--to={_folder(body.to)}"]
+    if body.version:
+        args.append(f"--version={assets.check(assets.VERSION, body.version, 'version')}")
+    out = run_json(project, "asset", "export", *args)
+    audit.record(db, me.user.username, "studio.asset.export", f"{asset_id} to {body.to}"[:500])
+    return out
+
+
+@router.post("/assets/{asset_id}/disclosure")
+def disclosure(asset_id: str, body: DisclosureIn, project: Active) -> dict:
+    """Write the Steam AI-content disclosure report into a chosen folder."""
+    args = [
+        assets.check(assets.ASSET_ID, asset_id, "asset id"),
+        f"--to={_folder(body.to)}",
+        f"--format={body.format}",
+    ]
+    if body.version:
+        args.append(f"--version={assets.check(assets.VERSION, body.version, 'version')}")
+    return run_json(project, "asset", "disclosure", *args)
+
+
+@router.get("/reviews")
+def reviews(project: Active) -> dict:
+    """Every approval gate waiting for a decision."""
+    return run_json(project, "asset", "approvals", "--all")
+
+
+@router.get("/pipelines")
+def pipelines(project: Active) -> list:
+    return run_json(project, "pipeline", "list")
+
+
+class PlanIn(BaseModel):
+    pipeline: str
+    params: dict[str, Any] = {}
+
+
+@router.post("/plan")
+def plan(body: PlanIn, project: Active) -> dict:
+    """Which provider does each stage, and does it fit this machine. Runs nothing."""
+    return assets.plan(project, body.pipeline, body.params)
+
+
+# ------------------------------------------------------------------------ providers, connected
+
+_providers: dict[str, tuple[float, dict]] = {}
+
+
+@router.get("/providers")
+def providers(project: Active, refresh: bool = False) -> dict:
+    cached = _providers.get(project.name)
+    if refresh or cached is None or time.monotonic() - cached[0] > 30:
+        cached = (time.monotonic(), run_json(project, "provider", "list"))
+        _providers[project.name] = cached
+    return cached[1]
+
+
+@router.post("/providers/{provider_id}/install")
+def install_provider(
+    provider_id: str, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    assets.check(assets.PIPELINE, provider_id, "provider id")
+    run = runs.start(project, ["provider", "install", provider_id], ["provider", "install"])
+    _providers.clear()
+    audit.record(db, me.user.username, "studio.provider.install", provider_id)
+    return run
+
+
+@router.get("/connected")
+def get_connected(project: Active) -> list:
+    return connected.integrations(project)
+
+
+# ------------------------------------------------------------------------------ commands, runs
+
+
+class CommandIn(BaseModel):
+    command: list[str]
+    values: dict[str, str | bool] = {}
+
+
+@router.get("/commands")
+def get_commands(project: Active, refresh: bool = False) -> dict:
+    return commands.tree(project, refresh)
+
+
+@router.post("/runs")
+def start_command(
+    body: CommandIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    run = assets.start_command(runs, project, body.command, body.values)
+    audit.record(db, me.user.username, "studio.command.run", run["title"][:200])
+    return run
+
+
+@router.get("/runs")
+def list_runs(project: Active, runs: Runs, limit: int = 100) -> list:
+    return [r for r in runs.all() if r["project"] == project.name][: max(1, min(limit, 500))]
+
+
+def _run(runs: RunStore, run_id: str) -> dict:
+    run = runs.get(run_id)
+    if run is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such run")
+    return run
+
+
+@router.get("/runs/{run_id}")
+def get_run(run_id: str, runs: Runs) -> dict:
+    run = _run(runs, run_id)
+    return {"run": run, "outputs": runs.outputs(run)}
+
+
+@router.post("/runs/{run_id}/cancel")
+def cancel_run(run_id: str, runs: Runs, me: AdminUser, db: DbSession) -> dict:
+    run = runs.cancel(run_id)
+    if run is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "That run has already ended")
+    audit.record(db, me.user.username, "studio.run.cancel", run["title"][:200])
+    return run
+
+
+@router.post("/runs/{run_id}/run-now")
+def run_now(run_id: str, runs: Runs) -> dict:
+    run = runs.run_now(run_id)
+    if run is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "That run isn't waiting")
+    return run
+
+
+@router.get("/runs/{run_id}/log")
+async def stream_log(run_id: str, request: Request, runs: Runs) -> StreamingResponse:
+    """Server-Sent Events: `log` (text as it is written), then `status` (the run)."""
+    _run(runs, run_id)
+
+    async def events() -> AsyncIterator[str]:
+        offset = 0
+        last = None
+        while not await request.is_disconnected():
+            run = runs.get(run_id)
+            try:
+                with runs.log_path(run_id).open("rb") as log:
+                    log.seek(offset)
+                    chunk = log.read(256 * 1024)
+            except OSError:
+                chunk = b""
+            if chunk:
+                offset += len(chunk)
+                yield f"event: log\ndata: {json.dumps(chunk.decode('utf-8', 'replace'))}\n\n"
+                continue
+            if run != last:
+                last = run
+                yield f"event: status\ndata: {json.dumps(run)}\n\n"
+            if run is None or run["status"] not in ACTIVE:
+                return
+            await asyncio.sleep(0.7)
+
+    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+
+
+# ------------------------------------------------------------------------------- files, models
+
+
+@router.get("/files")
+def browse(project: Active, dir: str = "") -> list:
+    entries = files.browse(project, dir)
+    if entries is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not a readable folder")
+    return entries
+
+
+@router.get("/file")
+def read_file(path: str, project: Active) -> FileResponse:
+    return _file(files.resolve(project, path))
+
+
+@router.put("/uploads")
+async def upload(name: str, request: Request, project: Active) -> dict:
+    """The request body is the file. Returns where it went."""
+    suffix = Path(name).suffix.lower()
+    if suffix not in UPLOAD_TYPES:
+        raise ValueError(f"Upload one of: {', '.join(sorted(UPLOAD_TYPES))}")
+    stem = "".join(c if c.isalnum() or c in "-_" else "_" for c in Path(name).stem)[-60:]
+    folder = project.source_assets / "uploads"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{time.time_ns():x}-{stem}{suffix}"
+    size = 0
+    try:
+        with target.open("xb") as out:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > UPLOAD_LIMIT:
+                    raise HTTPException(413, "The file is larger than 512 MB")
+                out.write(chunk)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+    return {"path": str(target)}
+
+
+@router.get("/models")
+def list_models(project: Active) -> list:
+    return models.list_models(project)
+
+
+@router.get("/models/{name}")
+def read_model(name: str, project: Active) -> dict:
+    model = models.read_model(project, name)
+    if model is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such model")
+    return {"model": model, "kiln": models.kiln_notes(project, name)}

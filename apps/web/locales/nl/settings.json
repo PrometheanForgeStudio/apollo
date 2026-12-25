@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Taal",
+    "description": "De taal van de interface. Ze volgt je account naar andere browsers.",
+    "label": "Interfacetaal",
+    "auto": "Automatisch (browsertaal)"
+  },
+  "account": {
+    "admin": "Beheerder",
+    "user": "Gebruiker",
+    "signedIn": "Aangemeld in deze browser",
+    "signOut": "Afmelden",
+    "changeFailed": "Het wachtwoord kon niet worden gewijzigd",
+    "toast": {
+      "changed": "Wachtwoord gewijzigd",
+      "changedDescription": "Andere browsers die bij dit account waren aangemeld, zijn afgemeld."
+    },
+    "password": {
+      "title": "Wachtwoord wijzigen",
+      "description": "Je andere sessies worden afgemeld; deze blijft aangemeld.",
+      "current": "Huidig wachtwoord",
+      "new": "Nieuw wachtwoord",
+      "minLength_one": "Minstens {{count}} teken.",
+      "minLength_other": "Minstens {{count}} tekens.",
+      "confirm": "Nieuw wachtwoord bevestigen",
+      "mismatch": "Wachtwoorden komen niet overeen.",
+      "submit": "Wachtwoord wijzigen"
+    }
+  },
+  "system": {
+    "title": "Systeem",
+    "description": "Schakelaars die gelden voor iedereen op deze server. Wijzigingen worden vastgelegd in het auditlog.",
+    "saveFailed": "Opslaan mislukt",
+    "terminal": {
+      "label": "Webterminal"
+    }
+  },
+  "updates": {
+    "title": "Updates",
+    "description": "{{app}} controleert eenmaal per dag op een nieuwe versie (de schakelaar hierboven).",
+    "readFailed": "De updatestatus kon niet worden gelezen.",
+    "installed": "Geïnstalleerd",
+    "latest": "Nieuwste",
+    "unknown": "Nog niet bekend",
+    "noticeOff": "De updatemelding staat uit",
+    "lastChecked": "Laatst gecontroleerd",
+    "never": "Nooit",
+    "updateAvailable": "Update beschikbaar",
+    "upToDate": "{{app}} is up-to-date.",
+    "checkNow": "Nu controleren",
+    "checked": "Op updates gecontroleerd",
+    "checkFailed": "Updates konden niet worden gecontroleerd"
+  },
+  "localAi": {
+    "list": "{{head}} en {{last}}",
+    "running_one": "{{list}} draait op deze server. De modellen draaien op je eigen hardware en er verlaat niets de server.",
+    "running_other": "{{list}} draaien op deze server. Hun modellen draaien op je eigen hardware en er verlaat niets de server.",
+    "useNamed": "{{name}} op deze server gebruiken",
+    "usePort": "De AI-server op poort {{port}} gebruiken",
+    "useThis": "Deze AI-server gebruiken"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Modus",
+      "light": "Licht",
+      "dark": "Donker",
+      "system": "Systeem"
+    },
+    "colors": {
+      "title": "Kleuren",
+      "saving": "Opslaan…",
+      "description": "Wijzigingen gelden direct en volgen je account naar andere browsers.",
+      "matchBase": "Basis volgen",
+      "matchTheme": "Thema volgen",
+      "base": "Basis",
+      "baseColor": "Basiskleur",
+      "baseHint": "Achtergronden, randen en gedempte tekst.",
+      "theme": "Thema",
+      "themeHint": "Knoppen, focusringen en links.",
+      "charts": "Grafieken"
+    },
+    "type": {
+      "title": "Typografie en vorm",
+      "font": "Lettertype",
+      "headingFont": "Koplettertype",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Afronding",
+      "style": "Stijl",
+      "styleValue": "Nova, met Lucide-iconen",
+      "styleSoon": "van stijl wisselen komt in een latere versie"
+    },
+    "radius": {
+      "default": "Standaard",
+      "none": "Geen",
+      "small": "Klein",
+      "medium": "Middel",
+      "large": "Groot"
+    },
+    "preset": {
+      "title": "Presetcode",
+      "description": "Een shadcn-presetcode legt deze instellingen vast in een paar tekens.",
+      "current": "Huidige presetcode",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren naar het klembord mislukt",
+      "use": "Gebruik hem met <code>npx shadcn init --preset {{code}}</code>, of deel hem.",
+      "apply": "Een presetcode toepassen",
+      "applyButton": "Toepassen",
+      "invalid": "Dat is geen shadcn-presetcode.",
+      "applied": "Preset {{code}} toegepast",
+      "ignored": "{{app}} kan {{parts}} nog niet toepassen, dus die onderdelen zijn overgeslagen.",
+      "fill": "Vult de kleuren, lettertypen en afronding in vanuit een code gemaakt op <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Weergave",
+    "account": "Account",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Instellingen",
+    "users": "Gebruikers",
+    "updates": "Updates",
+    "audit": "Auditlog",
+    "mcp": "MCP",
+    "automation": "Automatisering",
+    "onboarding": "Installatiegids"
+  },
+  "audit": {
+    "title": "Auditlog",
+    "description": "Wie wat deed, nieuwste eerst.",
+    "loadFailed": "Kan de auditlog niet lezen.",
+    "empty": "Nog niets vastgelegd.",
+    "when": "Wanneer",
+    "who": "Wie",
+    "action": "Actie",
+    "target": "Doel"
+  },
+  "mcp": {
+    "title": "MCP-toegang",
+    "description": "Andere AI-tools kunnen deze app via MCP gebruiken met een toegangstoken, op",
+    "name": "Naam van het token",
+    "create": "Token maken",
+    "copyNow": "Kopieer dit token nu. Het wordt niet opnieuw getoond.",
+    "neverUsed": "Nooit gebruikt",
+    "lastUsed": "Laatst gebruikt {{when}}",
+    "remove": "Token {{name}} verwijderen",
+    "adminOnly": "Alleen beheerders kunnen toegangstokens beheren."
+  },
+  "automation": {
+    "title": "Automatisering",
+    "description": "Voer acties uit volgens een schema of via een webhook.",
+    "name": "Naam",
+    "action": "Actie",
+    "prompt": "Prompt",
+    "promptHelp": "Niemand kan goedkeuren, dus de assistent kan alleen kijken en niets wijzigen. Het antwoord wordt als chat bewaard.",
+    "when": "Trigger",
+    "schedule": "Schema",
+    "webhook": "Webhook",
+    "cron": "Cron-expressie",
+    "cronHelp": "Vijf velden: minuut, uur, dag, maand, weekdag. Servertijd.",
+    "create": "Trigger toevoegen",
+    "copyNow": "Kopieer dit adres nu. Het wordt niet opnieuw getoond. Stuur er een POST-verzoek naartoe.",
+    "enabled": "{{name}} aan- of uitzetten",
+    "run": "{{name}} nu uitvoeren",
+    "remove": "{{name}} verwijderen",
+    "adminOnly": "Alleen beheerders kunnen automatisering beheren.",
+    "actions": {
+      "check_for_updates": "Op updates controleren",
+      "ask_assistant": "De assistent vragen"
+    },
+    "status": {
+      "running": "Bezig",
+      "succeeded": "Geslaagd",
+      "failed": "Mislukt"
+    }
+  },
+  "onboarding": {
+    "title": "Stel de app in",
+    "step": "Stap {{step}} van {{total}}",
+    "skip": "Overslaan",
+    "back": "Terug",
+    "next": "Volgende",
+    "finish": "Voltooien",
+    "adminOnly": "Alleen beheerders kunnen de gids doorlopen."
+  }
+}

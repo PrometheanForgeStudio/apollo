@@ -2,58 +2,94 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
+  web:
+    name: Web (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - name: API client is up to date with the server
+        run: |
+          pnpm gen:api
+          git diff --exit-code -- packages/api-client || {
+            echo "::error::Run 'pnpm gen:api' and commit the result."
+            exit 1
+          }
+      - run: pnpm lint
+      - run: pnpm check:i18n
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  server:
+    name: Server (ruff, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+
+  pipeline:
+    name: Asset pipeline (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
-
-      # --- web app ---------------------------------------------------------
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
-          cache: 'npm'
-
-      - name: Install Node dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Unit tests (vitest)
-        run: npm test
-
-      - name: Build
-        run: npx next build
-
-      # --- backend ---------------------------------------------------------
-      - name: Setup Python
-        uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-
-      - name: Install Python dependencies
-        run: python3 -m pip install Pillow
-
-      - name: Unit tests (Python)
-        working-directory: backend
+          python-version: "3.11"
+      - run: python -m pip install Pillow
+      - run: python -m unittest discover -s tools/tests -t .
+        working-directory: packages/pipeline
         env:
           PYTHONPATH: .
           STUDIO_REPO_ROOT: ${{ github.workspace }}
-        run: python3 -m unittest discover -s tools/tests -t .
+
+  image:
+    name: Container image (build, start)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t app .
+      - name: It starts and serves the API and the UI
+        run: |
+          docker run -d --name app -p 8420:8420 app
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8420/api/auth/status ||
+            { docker logs app; exit 1; }
+          curl -fsS http://127.0.0.1:8420/ | grep -qi '<html'

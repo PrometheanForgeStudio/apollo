@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Bahasa",
+    "description": "Bahasa antarmuka. Mengikuti akun Anda ke browser lain.",
+    "label": "Bahasa antarmuka",
+    "auto": "Otomatis (bahasa browser)"
+  },
+  "account": {
+    "admin": "Administrator",
+    "user": "Pengguna",
+    "signedIn": "Masuk di browser ini",
+    "signOut": "Keluar",
+    "changeFailed": "Tidak dapat mengubah kata sandi",
+    "toast": {
+      "changed": "Kata sandi diubah",
+      "changedDescription": "Browser lain yang masuk ke akun ini telah dikeluarkan."
+    },
+    "password": {
+      "title": "Ubah kata sandi",
+      "description": "Sesi Anda yang lain dikeluarkan; sesi ini tetap masuk.",
+      "current": "Kata sandi saat ini",
+      "new": "Kata sandi baru",
+      "minLength_other": "Minimal {{count}} karakter.",
+      "confirm": "Konfirmasi kata sandi baru",
+      "mismatch": "Kata sandi tidak cocok.",
+      "submit": "Ubah kata sandi",
+      "minLength_one": "At least {{count}} character."
+    }
+  },
+  "system": {
+    "title": "Sistem",
+    "description": "Sakelar yang berlaku untuk semua orang di server ini. Perubahan dicatat di log audit.",
+    "saveFailed": "Tidak dapat menyimpan",
+    "terminal": {
+      "label": "Terminal web"
+    }
+  },
+  "updates": {
+    "title": "Pembaruan",
+    "description": "{{app}} memeriksa rilis baru sekali sehari (sakelar di atas).",
+    "readFailed": "Tidak dapat membaca status pembaruan.",
+    "installed": "Terpasang",
+    "latest": "Terbaru",
+    "unknown": "Belum diketahui",
+    "noticeOff": "Pemberitahuan pembaruan nonaktif",
+    "lastChecked": "Terakhir diperiksa",
+    "never": "Tidak pernah",
+    "updateAvailable": "Pembaruan tersedia",
+    "upToDate": "{{app}} sudah terbaru.",
+    "checkNow": "Periksa sekarang",
+    "checked": "Pembaruan diperiksa",
+    "checkFailed": "Gagal memeriksa pembaruan"
+  },
+  "localAi": {
+    "list": "{{head}} dan {{last}}",
+    "running_other": "{{list}} berjalan di server ini. Modelnya berjalan di perangkat Anda sendiri dan tidak ada yang keluar dari server.",
+    "useNamed": "Gunakan {{name}} di server ini",
+    "usePort": "Gunakan server AI di port {{port}}",
+    "useThis": "Gunakan server AI ini",
+    "running_one": "{{list}} is running on this server. Its models run on your own hardware and nothing leaves the server."
+  },
+  "appearance": {
+    "mode": {
+      "label": "Mode",
+      "light": "Terang",
+      "dark": "Gelap",
+      "system": "Sistem"
+    },
+    "colors": {
+      "title": "Warna",
+      "saving": "Menyimpan…",
+      "description": "Perubahan langsung berlaku dan mengikuti akun Anda ke browser lain.",
+      "matchBase": "Samakan dengan dasar",
+      "matchTheme": "Samakan dengan tema",
+      "base": "Dasar",
+      "baseColor": "Warna dasar",
+      "baseHint": "Latar belakang, batas, dan teks redup.",
+      "theme": "Tema",
+      "themeHint": "Tombol, cincin fokus, dan tautan.",
+      "charts": "Grafik"
+    },
+    "type": {
+      "title": "Tipografi dan bentuk",
+      "font": "Font",
+      "headingFont": "Font judul",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Radius",
+      "style": "Gaya",
+      "styleValue": "Nova, dengan ikon Lucide",
+      "styleSoon": "pergantian gaya hadir di versi mendatang"
+    },
+    "radius": {
+      "default": "Bawaan",
+      "none": "Tanpa",
+      "small": "Kecil",
+      "medium": "Sedang",
+      "large": "Besar"
+    },
+    "preset": {
+      "title": "Kode preset",
+      "description": "Kode preset shadcn merangkum pengaturan ini dalam beberapa karakter.",
+      "current": "Kode preset saat ini",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "copyFailed": "Tidak dapat menyalin ke papan klip",
+      "use": "Gunakan dengan <code>npx shadcn init --preset {{code}}</code>, atau bagikan.",
+      "apply": "Terapkan kode preset",
+      "applyButton": "Terapkan",
+      "invalid": "Itu bukan kode preset shadcn.",
+      "applied": "Preset {{code}} diterapkan",
+      "ignored": "{{app}} belum dapat menerapkan {{parts}}, sehingga bagian itu dilewati.",
+      "fill": "Mengisi warna, font, dan radius dari kode yang dibuat di <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Tampilan",
+    "account": "Akun",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Pengaturan",
+    "users": "Pengguna",
+    "updates": "Pembaruan",
+    "audit": "Log audit",
+    "mcp": "MCP",
+    "automation": "Otomatisasi",
+    "onboarding": "Panduan penyiapan"
+  },
+  "audit": {
+    "title": "Log audit",
+    "description": "Siapa melakukan apa, terbaru lebih dulu.",
+    "loadFailed": "Log audit tidak dapat dibaca.",
+    "empty": "Belum ada catatan.",
+    "when": "Waktu",
+    "who": "Siapa",
+    "action": "Tindakan",
+    "target": "Sasaran"
+  },
+  "mcp": {
+    "title": "Akses MCP",
+    "description": "Alat AI lain dapat memakai aplikasi ini lewat MCP dengan token akses, di",
+    "name": "Nama token",
+    "create": "Buat token",
+    "copyNow": "Salin token ini sekarang. Tidak akan ditampilkan lagi.",
+    "neverUsed": "Belum pernah dipakai",
+    "lastUsed": "Terakhir dipakai {{when}}",
+    "remove": "Hapus token {{name}}",
+    "adminOnly": "Hanya admin yang dapat mengelola token akses."
+  },
+  "automation": {
+    "title": "Otomatisasi",
+    "description": "Jalankan aksi sesuai jadwal atau saat webhook dipanggil.",
+    "name": "Nama",
+    "action": "Aksi",
+    "prompt": "Perintah",
+    "promptHelp": "Tidak ada yang menyetujui, jadi asisten hanya bisa melihat, tidak mengubah. Jawabannya disimpan sebagai obrolan.",
+    "when": "Pemicu",
+    "schedule": "Jadwal",
+    "webhook": "Webhook",
+    "cron": "Ekspresi cron",
+    "cronHelp": "Lima kolom: menit, jam, hari, bulan, hari dalam minggu. Waktu server.",
+    "create": "Tambah pemicu",
+    "copyNow": "Salin alamat ini sekarang. Tidak akan ditampilkan lagi. Kirim permintaan POST ke sana.",
+    "enabled": "Nyalakan atau matikan {{name}}",
+    "run": "Jalankan {{name}} sekarang",
+    "remove": "Hapus {{name}}",
+    "adminOnly": "Hanya admin yang dapat mengelola otomatisasi.",
+    "actions": {
+      "check_for_updates": "Cek pembaruan",
+      "ask_assistant": "Tanya asisten"
+    },
+    "status": {
+      "running": "Berjalan",
+      "succeeded": "Berhasil",
+      "failed": "Gagal"
+    }
+  },
+  "onboarding": {
+    "title": "Siapkan aplikasi",
+    "step": "Langkah {{step}} dari {{total}}",
+    "skip": "Lewati",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "finish": "Selesai",
+    "adminOnly": "Hanya admin yang dapat menjalankan panduan ini."
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "language": {
+    "title": "Lingua",
+    "description": "La lingua dell'interfaccia. Ti segue sugli altri browser con il tuo account.",
+    "label": "Lingua dell'interfaccia",
+    "auto": "Automatica (lingua del browser)"
+  },
+  "account": {
+    "admin": "Amministratore",
+    "user": "Utente",
+    "signedIn": "Accesso effettuato su questo browser",
+    "signOut": "Esci",
+    "changeFailed": "Impossibile cambiare la password",
+    "toast": {
+      "changed": "Password cambiata",
+      "changedDescription": "Gli altri browser con accesso a questo account sono stati disconnessi."
+    },
+    "password": {
+      "title": "Cambia password",
+      "description": "Le tue altre sessioni vengono disconnesse; questa resta attiva.",
+      "current": "Password attuale",
+      "new": "Nuova password",
+      "minLength_one": "Almeno {{count}} carattere.",
+      "minLength_many": "Almeno {{count}} caratteri.",
+      "minLength_other": "Almeno {{count}} caratteri.",
+      "confirm": "Conferma la nuova password",
+      "mismatch": "Le password non coincidono.",
+      "submit": "Cambia password"
+    }
+  },
+  "system": {
+    "title": "Sistema",
+    "description": "Interruttori che valgono per tutti su questo server. Le modifiche vengono scritte nel registro di audit.",
+    "saveFailed": "Impossibile salvare",
+    "terminal": {
+      "label": "Terminale web"
+    }
+  },
+  "updates": {
+    "title": "Aggiornamenti",
+    "description": "{{app}} controlla una volta al giorno se c'è una nuova versione (l'interruttore sopra).",
+    "readFailed": "Impossibile leggere lo stato degli aggiornamenti.",
+    "installed": "Installata",
+    "latest": "Ultima",
+    "unknown": "Non ancora nota",
+    "noticeOff": "L'avviso di aggiornamento è disattivato",
+    "lastChecked": "Ultimo controllo",
+    "never": "Mai",
+    "updateAvailable": "Aggiornamento disponibile",
+    "upToDate": "{{app}} è aggiornato.",
+    "checkNow": "Controlla ora",
+    "checked": "Controllato per aggiornamenti",
+    "checkFailed": "Impossibile controllare gli aggiornamenti"
+  },
+  "localAi": {
+    "list": "{{head}} e {{last}}",
+    "running_one": "{{list}} è in esecuzione su questo server. I suoi modelli girano sul tuo hardware e nulla esce dal server.",
+    "running_many": "{{list}} sono in esecuzione su questo server. I loro modelli girano sul tuo hardware e nulla esce dal server.",
+    "running_other": "{{list}} sono in esecuzione su questo server. I loro modelli girano sul tuo hardware e nulla esce dal server.",
+    "useNamed": "Usa {{name}} su questo server",
+    "usePort": "Usa il server AI sulla porta {{port}}",
+    "useThis": "Usa questo server AI"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Modalità",
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Sistema"
+    },
+    "colors": {
+      "title": "Colori",
+      "saving": "Salvataggio…",
+      "description": "Le modifiche si applicano subito e ti seguono sugli altri browser con il tuo account.",
+      "matchBase": "Come la base",
+      "matchTheme": "Come il tema",
+      "base": "Base",
+      "baseColor": "Colore base",
+      "baseHint": "Sfondi, bordi e testo attenuato.",
+      "theme": "Tema",
+      "themeHint": "Pulsanti, anelli di focus e link.",
+      "charts": "Grafici"
+    },
+    "type": {
+      "title": "Tipografia e forma",
+      "font": "Font",
+      "headingFont": "Font dei titoli",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Raggio",
+      "style": "Stile",
+      "styleValue": "Nova, con icone Lucide",
+      "styleSoon": "il cambio di stile arriverà in una versione futura"
+    },
+    "radius": {
+      "default": "Predefinito",
+      "none": "Nessuno",
+      "small": "Piccolo",
+      "medium": "Medio",
+      "large": "Grande"
+    },
+    "preset": {
+      "title": "Codice preset",
+      "description": "Un codice preset shadcn racchiude queste impostazioni in pochi caratteri.",
+      "current": "Codice preset attuale",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare negli appunti",
+      "use": "Usalo con <code>npx shadcn init --preset {{code}}</code>, oppure condividilo.",
+      "apply": "Applica un codice preset",
+      "applyButton": "Applica",
+      "invalid": "Non è un codice preset shadcn.",
+      "applied": "Preset {{code}} applicato",
+      "ignored": "{{app}} non può ancora applicare {{parts}}, quindi quelle parti sono state saltate.",
+      "fill": "Compila colori, font e raggio da un codice creato su <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Aspetto",
+    "account": "Account",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Impostazioni",
+    "users": "Utenti",
+    "updates": "Aggiornamenti",
+    "audit": "Audit",
+    "mcp": "MCP",
+    "automation": "Automazione",
+    "onboarding": "Guida alla configurazione"
+  },
+  "audit": {
+    "title": "Registro di audit",
+    "description": "Chi ha fatto cosa, prima i più recenti.",
+    "loadFailed": "Impossibile leggere il registro di audit.",
+    "empty": "Ancora nessuna voce.",
+    "when": "Quando",
+    "who": "Chi",
+    "action": "Azione",
+    "target": "Oggetto"
+  },
+  "mcp": {
+    "title": "Accesso MCP",
+    "description": "Altri strumenti di IA possono usare questa app tramite MCP con un token di accesso, all’indirizzo",
+    "name": "Nome del token",
+    "create": "Crea token",
+    "copyNow": "Copia ora il token. Non verrà mostrato di nuovo.",
+    "neverUsed": "Mai usato",
+    "lastUsed": "Ultimo uso {{when}}",
+    "remove": "Elimina il token {{name}}",
+    "adminOnly": "Solo gli amministratori gestiscono i token di accesso."
+  },
+  "automation": {
+    "title": "Automazione",
+    "description": "Esegui azioni secondo un orario o quando viene chiamato un webhook.",
+    "name": "Nome",
+    "action": "Azione",
+    "prompt": "Richiesta",
+    "promptHelp": "Nessuno può approvare, quindi l’assistente può consultare ma non modificare. La risposta resta come chat.",
+    "when": "Attivatore",
+    "schedule": "Orario",
+    "webhook": "Webhook",
+    "cron": "Espressione cron",
+    "cronHelp": "Cinque campi: minuto, ora, giorno, mese, giorno della settimana. Ora del server.",
+    "create": "Aggiungi attivatore",
+    "copyNow": "Copia ora l’indirizzo. Non verrà mostrato di nuovo. Inviagli una richiesta POST.",
+    "enabled": "Attiva o disattiva {{name}}",
+    "run": "Esegui ora {{name}}",
+    "remove": "Elimina {{name}}",
+    "adminOnly": "Solo gli amministratori gestiscono l’automazione.",
+    "actions": {
+      "check_for_updates": "Cerca aggiornamenti",
+      "ask_assistant": "Chiedi all’assistente"
+    },
+    "status": {
+      "running": "In corso",
+      "succeeded": "Riuscito",
+      "failed": "Non riuscito"
+    }
+  },
+  "onboarding": {
+    "title": "Configura l’app",
+    "step": "Passo {{step}} di {{total}}",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "finish": "Fine",
+    "adminOnly": "Solo gli amministratori possono usare la guida."
+  }
+}

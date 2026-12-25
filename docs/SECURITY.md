@@ -7,14 +7,14 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 
 | Boundary | Control | Status |
 |---|---|---|
-| Browser → server | `proxy.ts`: answers only on localhost hosts (DNS-rebinding defence), rejects cross-origin requests (Origin, `Sec-Fetch-Site`), remote access only with `STUDIO_TOKEN` (≥ 24 chars) + `STUDIO_HOSTS`, constant-time cookie check | built |
-| Server → commands | the browser sends a command *path* + form values; argv is built from the CLI schema (`lib/argv.ts`); `studio` commands cannot run as jobs; no shell strings | built |
-| Server → files | `resolveReadable` confines reads to configured roots, rejects `..`, absolute paths and NUL | built |
+| Browser → server | accounts with Argon2 passwords, session cookie + CSRF header on writes, login throttle; every `/api/studio` route needs an admin. Binds `127.0.0.1` by default; serve other machines behind a TLS proxy. Create the first account right after first start: until then whoever reaches the port can. The old Host/Origin allow-list (`proxy.ts`) is gone | built |
+| Server → commands | the browser sends a command *path* + form values; argv is built from the CLI schema (`studio/commands.py`); ids that could read as options are refused; no shell strings | built |
+| Server → files | `studio/files.py` confines reads to the readable folders, following links first; files are served sandboxed | built |
 | Core → providers | argv lists only (`tools.core.procs`), never `shell=True`; each run writes in its own stage folder | in progress |
 | Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts | in progress |
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |
-| Agents | run with the user's permissions, in their own permission modes; Claude Code's permission prompts are routed to the Studio | built |
+| Agents | run as the server's user, in the game repository. The chat shows Approve/Deny only for what the agent asks permission for. Apollo's assistant tools that change things need approval; none can decide an approval gate | built |
 
 ## 2. Credentials
 

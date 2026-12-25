@@ -1,0 +1,11 @@
+{
+  "dashboard": "Pulpit",
+  "files": "Pliki",
+  "cloud": "Chmura",
+  "assistant": "Asystent",
+  "settings": "Ustawienia",
+  "help": "Pomoc",
+  "roleAdmin": "Administrator",
+  "roleUser": "Użytkownik",
+  "logOut": "Wyloguj się"
+}

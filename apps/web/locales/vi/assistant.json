@@ -1,0 +1,49 @@
+{
+  "title": "Trợ lý",
+  "model": {
+    "pick": "Chọn mô hình",
+    "label": "Mô hình: {{label}}",
+    "search": "Tìm hoặc nhập id mô hình",
+    "noMatch": "Không có mô hình phù hợp.",
+    "addProvider": "Hãy thêm nhà cung cấp trong Cài đặt → AI trước.",
+    "noTools": "không dùng được công cụ",
+    "use": "Dùng “{{model}}”"
+  },
+  "chats": "Cuộc trò chuyện",
+  "newChat": "Trò chuyện mới",
+  "empty": "Hỏi về ứng dụng này, hoặc nhờ trợ lý làm việc gì đó trong ứng dụng.",
+  "message": "Tin nhắn",
+  "send": "Gửi",
+  "stop": "Dừng",
+  "replying": "Đang viết câu trả lời…",
+  "delete": "Xóa",
+  "deleteChat": "Xóa “{{title}}”",
+  "deleteDescription": "Cuộc trò chuyện và tin nhắn sẽ bị xóa. Không thể hoàn tác.",
+  "loadFailed": "Không tải được",
+  "sendFailed": "Không gửi được",
+  "tool": {
+    "approve": "Phê duyệt",
+    "deny": "Từ chối",
+    "waiting": "Cần phê duyệt",
+    "running": "Đang chạy",
+    "done": "Xong",
+    "denied": "Đã từ chối",
+    "arguments": "Đối số",
+    "result": "Kết quả"
+  },
+  "thinking": "Suy nghĩ",
+  "plan": "Kế hoạch",
+  "planStatus": {
+    "pending": "Cần làm",
+    "in_progress": "Đang làm",
+    "completed": "Xong",
+    "cancelled": "Đã hủy",
+    "blocked": "Bị chặn"
+  },
+  "question": {
+    "title": "Trợ lý hỏi",
+    "other": "Hoặc nhập câu trả lời của bạn",
+    "answer": "Trả lời",
+    "skip": "Bỏ qua"
+  }
+}

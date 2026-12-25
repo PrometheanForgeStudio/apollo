@@ -1,0 +1,5 @@
+"""Apollo's studio: the asset pipeline behind the template's API.
+
+The pipeline itself lives in packages/pipeline and runs as a separate process (`python -m
+tools`), so what the web does is exactly what the command line does.
+"""

@@ -1,7 +1,8 @@
 # Known issues
 
 Confirmed problems, with workarounds. Updated 2026-12-18 (session 3). Source: `docs/REPOSITORY_AUDIT.md`.
-Resolved issues stay listed with how they were fixed, so the audit trail is kept.
+Resolved issues stay listed with how they were fixed, so the audit trail is kept. Rows up to 20 predate
+the move onto prometheus-shadcn (2026-12-25) and use its old paths.
 
 | # | Issue | Impact | Workaround / plan |
 |---|---|---|---|

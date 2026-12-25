@@ -1,0 +1,49 @@
+{
+  "title": "Assistent",
+  "model": {
+    "pick": "Välj en modell",
+    "label": "Modell: {{label}}",
+    "search": "Sök eller skriv ett modell-id",
+    "noMatch": "Ingen modell matchar.",
+    "addProvider": "Lägg först till en leverantör under Inställningar → AI.",
+    "noTools": "kan inte använda verktyg",
+    "use": "Använd ”{{model}}”"
+  },
+  "chats": "Chattar",
+  "newChat": "Ny chatt",
+  "empty": "Fråga om den här appen eller låt assistenten göra något i den.",
+  "message": "Meddelande",
+  "send": "Skicka",
+  "stop": "Stoppa",
+  "replying": "Skriver ett svar…",
+  "delete": "Ta bort",
+  "deleteChat": "Ta bort ”{{title}}”",
+  "deleteDescription": "Chatten och dess meddelanden tas bort. Det går inte att ångra.",
+  "loadFailed": "Kunde inte läsa in",
+  "sendFailed": "Kunde inte skicka",
+  "tool": {
+    "approve": "Godkänn",
+    "deny": "Neka",
+    "waiting": "Kräver godkännande",
+    "running": "Pågår",
+    "done": "Klart",
+    "denied": "Nekad",
+    "arguments": "Argument",
+    "result": "Resultat"
+  },
+  "thinking": "Tänkande",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "Att göra",
+    "in_progress": "Pågår",
+    "completed": "Klart",
+    "cancelled": "Avbrutet",
+    "blocked": "Blockerat"
+  },
+  "question": {
+    "title": "Assistenten frågar",
+    "other": "Eller skriv ett eget svar",
+    "answer": "Svara",
+    "skip": "Hoppa över"
+  }
+}

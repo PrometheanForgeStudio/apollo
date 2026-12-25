@@ -1,0 +1,98 @@
+"""Every `python -m tools` command, read from the CLI itself, and the arguments a form makes.
+
+The server builds the arguments from the schema: it never runs a command line the browser wrote.
+"""
+
+import re
+import shlex
+import time
+
+from prometheus.studio.pipeline import read_schema
+from prometheus.studio.projects import Project
+
+# These load a model, Blender or an engine: one at a time, in order.
+HEAVY = (("asset", "run"), ("asset", "resume"), ("benchmark", "run"), ("validate",))
+_cache: tuple[float, dict] | None = None
+
+
+class CommandError(ValueError):
+    pass
+
+
+def tree(project: Project, refresh: bool = False) -> dict:
+    global _cache
+    if refresh or _cache is None or time.monotonic() - _cache[0] > 60:
+        _cache = (time.monotonic(), read_schema(project))
+    return _cache[1]
+
+
+def find(root: dict, path: list[str]) -> dict:
+    node = root
+    for name in path:
+        node = next((c for c in node["commands"] if c["name"] == name), None)
+        if node is None:
+            raise CommandError("No such command")
+    if node is root or node["commands"]:
+        raise CommandError("No such command")
+    return node
+
+
+def lane(path: list[str]) -> str:
+    return "heavy" if any(tuple(path[: len(p)]) == p for p in HEAVY) else "light"
+
+
+def _words(value: str) -> list[str]:
+    """Split a typed value into words, keeping "quoted phrases" together."""
+    return [a or b or c for a, b, c in re.findall(r'"([^"]*)"|\'([^\']*)\'|(\S+)', value)]
+
+
+def build_args(command: dict, values: dict[str, str | bool]) -> list[str]:
+    positional: list[str] = []
+    optional: list[str] = []
+    for opt in command["options"]:
+        value = values.get(opt["dest"])
+        label = opt["flag"] or opt["dest"]
+        if opt["kind"] == "flag":
+            if (value is True) != (opt["default"] is True) and opt["flag"]:
+                optional.append(opt["flag"])
+            continue
+        text = value.strip() if isinstance(value, str) else ""
+        if not text:
+            if opt["required"]:
+                raise CommandError(f"{label} is required")
+            continue
+        if opt["default"] is not None and str(opt["default"]) == text and not opt["positional"]:
+            continue
+        nargs = opt["nargs"]
+        many = nargs in ("*", "+") or (isinstance(nargs, int) and nargs > 1)
+        words = _words(text) if many or opt["kind"] == "list" else [text]
+        if opt["kind"] == "number":
+            for word in words:
+                try:
+                    number = float(word)
+                except ValueError:
+                    raise CommandError(f'{label} must be a number, not "{word}"') from None
+                if opt["integer"] and not number.is_integer():
+                    raise CommandError(f"{label} must be a whole number")
+        if isinstance(nargs, int) and len(words) != nargs:
+            raise CommandError(f"{label} takes {nargs} values")
+        if opt["choices"] and any(w not in [str(c) for c in opt["choices"]] for w in words):
+            raise CommandError(f"{label} must be one of {', '.join(map(str, opt['choices']))}")
+        if opt["positional"]:
+            # A value starting with "-" would be read as an option.
+            if any(w.startswith("-") for w in words):
+                raise CommandError(f"{label} can't start with a dash")
+            positional += words
+        elif opt["kind"] == "list":
+            for word in words:
+                optional += [f"{opt['flag']}={word}"]
+        elif len(words) == 1:
+            optional.append(f"{opt['flag']}={words[0]}")
+        else:
+            optional += [opt["flag"], *words]
+    return [*command["path"], *positional, *optional]
+
+
+def shell_line(args: list[str]) -> str:
+    """How the command reads in a terminal, for showing and copying."""
+    return shlex.join(["python", "-m", "tools", *args])

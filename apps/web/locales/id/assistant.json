@@ -1,0 +1,49 @@
+{
+  "title": "Asisten",
+  "model": {
+    "pick": "Pilih model",
+    "label": "Model: {{label}}",
+    "search": "Cari atau ketik id model",
+    "noMatch": "Tidak ada model yang cocok.",
+    "addProvider": "Tambahkan penyedia di Pengaturan → AI terlebih dahulu.",
+    "noTools": "tidak dapat memakai alat",
+    "use": "Gunakan “{{model}}”"
+  },
+  "chats": "Obrolan",
+  "newChat": "Obrolan baru",
+  "empty": "Tanyakan tentang aplikasi ini, atau minta asisten melakukan sesuatu di dalamnya.",
+  "message": "Pesan",
+  "send": "Kirim",
+  "stop": "Hentikan",
+  "replying": "Menulis balasan…",
+  "delete": "Hapus",
+  "deleteChat": "Hapus “{{title}}”",
+  "deleteDescription": "Obrolan dan pesannya akan dihapus. Ini tidak bisa dibatalkan.",
+  "loadFailed": "Gagal memuat",
+  "sendFailed": "Gagal mengirim",
+  "tool": {
+    "approve": "Setujui",
+    "deny": "Tolak",
+    "waiting": "Perlu persetujuan",
+    "running": "Berjalan",
+    "done": "Selesai",
+    "denied": "Ditolak",
+    "arguments": "Argumen",
+    "result": "Hasil"
+  },
+  "thinking": "Pemikiran",
+  "plan": "Rencana",
+  "planStatus": {
+    "pending": "Belum dikerjakan",
+    "in_progress": "Sedang dikerjakan",
+    "completed": "Selesai",
+    "cancelled": "Dibatalkan",
+    "blocked": "Terhambat"
+  },
+  "question": {
+    "title": "Asisten bertanya",
+    "other": "Atau ketik jawaban Anda sendiri",
+    "answer": "Jawab",
+    "skip": "Lewati"
+  }
+}

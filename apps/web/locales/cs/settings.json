@@ -1,0 +1,190 @@
+{
+  "language": {
+    "title": "Jazyk",
+    "description": "Jazyk rozhraní. Následuje váš účet i do dalších prohlížečů.",
+    "label": "Jazyk rozhraní",
+    "auto": "Automaticky (jazyk prohlížeče)"
+  },
+  "account": {
+    "admin": "Správce",
+    "user": "Uživatel",
+    "signedIn": "Přihlášeno v tomto prohlížeči",
+    "signOut": "Odhlásit se",
+    "changeFailed": "Heslo se nepodařilo změnit",
+    "toast": {
+      "changed": "Heslo změněno",
+      "changedDescription": "Ostatní prohlížeče přihlášené k tomuto účtu byly odhlášeny."
+    },
+    "password": {
+      "title": "Změnit heslo",
+      "description": "Vaše ostatní relace se odhlásí; tato zůstane přihlášena.",
+      "current": "Současné heslo",
+      "new": "Nové heslo",
+      "minLength_one": "Alespoň {{count}} znak.",
+      "minLength_few": "Alespoň {{count}} znaky.",
+      "minLength_many": "Alespoň {{count}} znaku.",
+      "minLength_other": "Alespoň {{count}} znaků.",
+      "confirm": "Potvrzení nového hesla",
+      "mismatch": "Hesla se neshodují.",
+      "submit": "Změnit heslo"
+    }
+  },
+  "system": {
+    "title": "Systém",
+    "description": "Přepínače platné pro všechny na tomto serveru. Změny se zapisují do auditního protokolu.",
+    "saveFailed": "Uložení se nepovedlo",
+    "terminal": {
+      "label": "Webový terminál"
+    }
+  },
+  "updates": {
+    "title": "Aktualizace",
+    "description": "{{app}} jednou denně zjišťuje, zda vyšla nová verze (přepínač výše).",
+    "readFailed": "Stav aktualizací se nepodařilo přečíst.",
+    "installed": "Nainstalováno",
+    "latest": "Nejnovější",
+    "unknown": "Zatím neznámé",
+    "noticeOff": "Upozornění na aktualizace je vypnuto",
+    "lastChecked": "Naposledy zkontrolováno",
+    "never": "Nikdy",
+    "updateAvailable": "Aktualizace k dispozici",
+    "upToDate": "{{app}} je aktuální.",
+    "checkNow": "Zkontrolovat teď",
+    "checked": "Zkontrolováno",
+    "checkFailed": "Nelze zkontrolovat aktualizace"
+  },
+  "localAi": {
+    "list": "{{head}} a {{last}}",
+    "running_one": "{{list}} běží na tomto serveru. Jeho modely běží na vašem vlastním hardwaru a nic server neopouští.",
+    "running_few": "{{list}} běží na tomto serveru. Jejich modely běží na vašem vlastním hardwaru a nic server neopouští.",
+    "running_many": "{{list}} běží na tomto serveru. Jejich modely běží na vašem vlastním hardwaru a nic server neopouští.",
+    "running_other": "{{list}} běží na tomto serveru. Jejich modely běží na vašem vlastním hardwaru a nic server neopouští.",
+    "useNamed": "Použít {{name}} na tomto serveru",
+    "usePort": "Použít server AI na portu {{port}}",
+    "useThis": "Použít tento server AI"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Režim",
+      "light": "Světlý",
+      "dark": "Tmavý",
+      "system": "Systémový"
+    },
+    "colors": {
+      "title": "Barvy",
+      "saving": "Ukládání…",
+      "description": "Změny se projeví hned a následují váš účet i do dalších prohlížečů.",
+      "matchBase": "Podle základu",
+      "matchTheme": "Podle motivu",
+      "base": "Základ",
+      "baseColor": "Základní barva",
+      "baseHint": "Pozadí, ohraničení a tlumený text.",
+      "theme": "Motiv",
+      "themeHint": "Tlačítka, orámování fokusu a odkazy.",
+      "charts": "Grafy"
+    },
+    "type": {
+      "title": "Typografie a tvar",
+      "font": "Písmo",
+      "headingFont": "Písmo nadpisů",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Zaoblení",
+      "style": "Styl",
+      "styleValue": "Nova, s ikonami Lucide",
+      "styleSoon": "přepínání stylů přijde v pozdější verzi"
+    },
+    "radius": {
+      "default": "Výchozí",
+      "none": "Žádné",
+      "small": "Malé",
+      "medium": "Střední",
+      "large": "Velké"
+    },
+    "preset": {
+      "title": "Kód předvolby",
+      "description": "Kód předvolby shadcn zachytí tato nastavení v několika znacích.",
+      "current": "Aktuální kód předvolby",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "copyFailed": "Do schránky se nepodařilo kopírovat",
+      "use": "Použijte ho s <code>npx shadcn init --preset {{code}}</code>, nebo ho sdílejte.",
+      "apply": "Použít kód předvolby",
+      "applyButton": "Použít",
+      "invalid": "To není kód předvolby shadcn.",
+      "applied": "Použita předvolba {{code}}",
+      "ignored": "{{app}} zatím neumí použít {{parts}}, proto byly tyto části přeskočeny.",
+      "fill": "Vyplní barvy, písma a zaoblení z kódu vytvořeného na <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Vzhled",
+    "account": "Účet",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Nastavení",
+    "users": "Uživatelé",
+    "updates": "Aktualizace",
+    "audit": "Audit",
+    "mcp": "MCP",
+    "automation": "Automatizace",
+    "onboarding": "Průvodce nastavením"
+  },
+  "audit": {
+    "title": "Protokol auditu",
+    "description": "Kdo co udělal, od nejnovějšího.",
+    "loadFailed": "Protokol auditu se nepodařilo načíst.",
+    "empty": "Zatím nic zaznamenáno.",
+    "when": "Kdy",
+    "who": "Kdo",
+    "action": "Akce",
+    "target": "Cíl"
+  },
+  "mcp": {
+    "title": "Přístup přes MCP",
+    "description": "Jiné nástroje AI mohou s přístupovým tokenem používat tuto aplikaci přes MCP na adrese",
+    "name": "Název tokenu",
+    "create": "Vytvořit token",
+    "copyNow": "Token si zkopírujte teď. Znovu se nezobrazí.",
+    "neverUsed": "Nikdy nepoužit",
+    "lastUsed": "Naposledy použit {{when}}",
+    "remove": "Smazat token {{name}}",
+    "adminOnly": "Přístupové tokeny mohou spravovat jen správci."
+  },
+  "automation": {
+    "title": "Automatizace",
+    "description": "Spouštějte akce podle plánu nebo voláním webhooku.",
+    "name": "Název",
+    "action": "Akce",
+    "prompt": "Zadání",
+    "promptHelp": "Nikdo nic neschvaluje, takže asistent může jen zjišťovat, ale nic neměnit. Odpověď se uloží jako chat.",
+    "when": "Spouštěč",
+    "schedule": "Plán",
+    "webhook": "Webhook",
+    "cron": "Výraz cron",
+    "cronHelp": "Pět polí: minuta, hodina, den, měsíc, den v týdnu. Čas serveru.",
+    "create": "Přidat spouštěč",
+    "copyNow": "Zkopírujte adresu teď. Znovu se nezobrazí. Pošlete na ni požadavek POST.",
+    "enabled": "Zapnout nebo vypnout {{name}}",
+    "run": "Spustit {{name}} nyní",
+    "remove": "Smazat {{name}}",
+    "adminOnly": "Automatizaci mohou spravovat jen správci.",
+    "actions": {
+      "check_for_updates": "Zkontrolovat aktualizace",
+      "ask_assistant": "Zeptat se asistenta"
+    },
+    "status": {
+      "running": "Probíhá",
+      "succeeded": "Úspěch",
+      "failed": "Selhalo"
+    }
+  },
+  "onboarding": {
+    "title": "Nastavte aplikaci",
+    "step": "Krok {{step}} z {{total}}",
+    "skip": "Přeskočit",
+    "back": "Zpět",
+    "next": "Další",
+    "finish": "Dokončit",
+    "adminOnly": "Průvodce mohou spustit jen správci."
+  }
+}

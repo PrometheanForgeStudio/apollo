@@ -1,0 +1,326 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { GitBranchIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
+
+import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import { Input } from "@workspace/ui/components/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { formatBytes } from "@/lib/format"
+import { LevelBadge, LicenceBadge, StatusBadge } from "@/components/studio/badges"
+import { Choice, Confirm, Muted, PageTitle, Problem, done, failed } from "@/components/studio/common"
+import { FileDialog, FileGrid, GlbView, type Shown } from "@/components/studio/file-preview"
+import { DecideButtons, DecideDialog, type Deciding } from "@/components/studio/gates"
+import { LicencePanel, StageTimeline, ValidationTable } from "@/components/studio/panels"
+import { RunView } from "@/components/studio/run-view"
+import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
+import type { AssetDetail, Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
+
+const mainGlb = (v: VersionRecord | undefined) => {
+  const main = v?.main_artifact ? v.artifacts[v.main_artifact] : undefined
+  return main?.kind === "mesh.glb" ? main : undefined
+}
+
+function Report({ asset, version, path, absent }: { asset: string; version: string; path?: string; absent: string }) {
+  const [report, setReport] = React.useState<{ path: string; data: ValidationReport | null }>()
+  React.useEffect(() => {
+    if (!path) return
+    let cancelled = false
+    fetch(versionUrl(asset, version, path))
+      .then((r) => (r.ok ? (r.json() as Promise<ValidationReport>) : null))
+      .catch(() => null)
+      .then((data) => !cancelled && setReport({ path, data }))
+    return () => {
+      cancelled = true
+    }
+  }, [asset, version, path])
+  const shown = path && report?.path === path ? report.data : null
+  return shown ? <ValidationTable report={shown} /> : <Muted>{absent}</Muted>
+}
+
+function CompareSide({ asset, versions, initial }: { asset: string; versions: string[]; initial: string }) {
+  const [version, setVersion] = React.useState(initial)
+  const { data } = useStudio<VersionRecord>(`/assets/${asset}/versions/${version}`)
+  const glb = mainGlb(data)
+  return (
+    <div className="grid content-start gap-2">
+      <Choice value={version} choices={versions.map((v) => ({ value: v, label: v }))} onChange={setVersion} />
+      {glb ? <GlbView src={versionUrl(asset, version, glb.path)} className="aspect-square" /> : <Muted>{data ? "No 3D model in this version." : "Loading…"}</Muted>}
+      {data && glb ? <Muted>{data.pipeline} · {formatBytes(glb.bytes)}{data.validation ? ` · ${data.validation.passed ? "passed" : "failed"} checks` : ""}</Muted> : null}
+    </div>
+  )
+}
+
+function Asset({ id }: { id: string }) {
+  const router = useRouter()
+  const search = useSearchParams()
+  const [run, setRun] = React.useState(search.get("run"))
+  const [picked, setPicked] = React.useState(search.get("v"))
+  const { data: asset, error, reload } = useStudio<AssetDetail>(`/assets/${id}`, 4000)
+  const version = picked ?? asset?.latest ?? ""
+  const running = asset?.versions_detail.some((v) => v.status === "running")
+  const { data: rec, reload: reloadVersion } = useStudio<VersionRecord>(version ? `/assets/${id}/versions/${version}` : null, running || run ? 2000 : 10000)
+  const [opened, setOpened] = React.useState<Shown | null>(null)
+  const [gate, setGate] = React.useState<Deciding | null>(null)
+  const [deleting, setDeleting] = React.useState(false)
+  const [dest, setDest] = React.useState("")
+
+  const refresh = React.useCallback(() => {
+    reload()
+    reloadVersion()
+  }, [reload, reloadVersion])
+
+  if (error && !asset) return <Problem error={error} />
+  if (!asset) return <Muted>Loading…</Muted>
+
+  const file = (path: string): Shown => ({ name: path, url: versionUrl(id, version, path) })
+  const status = rec?.interrupted ? "interrupted" : (rec?.status ?? "planned")
+  const resumable = rec && ["failed", "cancelled", "interrupted", "awaiting-approval"].includes(status) && !rec.error?.startsWith("plan:")
+  const glb = mainGlb(rec)
+  const raw = rec && Object.values(rec.artifacts).find((a) => a.stage === "source" && a.kind === "mesh.glb")
+  const pending = rec?.approvals.filter((a) => a.state === "pending") ?? []
+  const packaged = rec ? Object.values(rec.artifacts).filter((a) => a.stage === "package") : []
+
+  async function resume() {
+    try {
+      const started = await studio<Run>(`/assets/${id}/resume`, { method: "POST", body: { version } })
+      setRun(started.id)
+      done("Resuming from the first unfinished stage")
+    } catch (e) {
+      failed(e)
+    }
+  }
+
+  async function copy(path: "export" | "disclosure") {
+    try {
+      await studio(`/assets/${id}/${path}`, { method: "POST", body: { version, to: dest } })
+      done(path === "export" ? "Package copied" : "Report written", dest)
+    } catch (e) {
+      failed(e)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageTitle title={asset.name} description={`${asset.category} · ${asset.engine} · ${asset.id}${asset.brief ? ` · ${asset.brief}` : ""}`}>
+        {resumable ? <Button variant="outline" onClick={resume}><RotateCcwIcon data-icon="inline-start" /> Resume {version}</Button> : null}
+        <Button nativeButton={false} render={<Link href={`/assets/new/?asset=${id}${version ? `&from=${version}` : ""}`} />}>
+          <GitBranchIcon data-icon="inline-start" /> New version
+        </Button>
+        <Button variant="destructive" onClick={() => setDeleting(true)}><Trash2Icon data-icon="inline-start" /> Delete</Button>
+      </PageTitle>
+
+      {run ? <RunView id={run} compact onFinished={refresh} /> : null}
+
+      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <Card className="h-fit">
+          <CardHeader><CardTitle className="text-sm">Versions</CardTitle></CardHeader>
+          <CardContent className="grid gap-1">
+            {[...asset.versions_detail].reverse().map((v) => (
+              <button
+                key={v.version}
+                type="button"
+                aria-current={v.version === version}
+                onClick={() => setPicked(v.version)}
+                className={cn("grid gap-1 rounded-md px-2 py-1.5 text-left hover:bg-muted", v.version === version && "bg-muted")}
+              >
+                <span className="text-sm font-medium">{v.version}{v.parent ? <span className="text-xs text-muted-foreground"> from {v.parent}</span> : null}</span>
+                <span className="flex flex-wrap gap-1">
+                  <LevelBadge level={v.level} />
+                  {v.interrupted || v.status !== "completed" ? <StatusBadge status={v.interrupted ? "interrupted" : v.status} /> : null}
+                </span>
+              </button>
+            ))}
+            {asset.versions_detail.length === 0 ? <Muted>No versions yet.</Muted> : null}
+          </CardContent>
+        </Card>
+
+        {rec ? (
+          <div className="grid min-w-0 content-start gap-4">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <LevelBadge level={rec.level} />
+              <LicenceBadge classification={rec.licence?.classification} />
+              <StatusBadge status={status} />
+              {rec.exported && rec.level !== "exported" ? <span className="text-xs text-amber-600 dark:text-amber-300">Packaged, but not engine-verified</span> : null}
+              <span className="text-xs text-muted-foreground">{rec.pipeline} · started {rec.started_at ?? "—"}{rec.ended_at ? ` · ended ${rec.ended_at}` : ""}</span>
+            </div>
+            <Problem error={rec.error ?? undefined} />
+
+            <Tabs defaultValue="overview">
+              <TabsList>
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="validation">Validation{rec.validation && !rec.validation.passed ? " ✗" : ""}</TabsTrigger>
+                <TabsTrigger value="licence">Licence</TabsTrigger>
+                <TabsTrigger value="provenance">Provenance</TabsTrigger>
+                <TabsTrigger value="export">Export</TabsTrigger>
+                <TabsTrigger value="compare">Compare</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="overview" className="grid gap-4 pt-2 xl:grid-cols-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{glb ? "Result" : "No 3D result yet"}</CardTitle>
+                    {glb ? <CardDescription className="font-mono text-xs">{glb.path} · {formatBytes(glb.bytes)}</CardDescription> : null}
+                  </CardHeader>
+                  <CardContent className="grid gap-3">
+                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="aspect-square" /> : <div className="checker aspect-square rounded-lg" />}
+                    {raw && glb && raw.path !== glb.path ? <Button variant="outline" size="sm" onClick={() => setOpened(file(raw.path))}>Show the raw source</Button> : null}
+                  </CardContent>
+                </Card>
+                <div className="grid content-start gap-4">
+                  {pending.length ? (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Waiting on your decision</CardTitle>
+                        <CardDescription>Look at the result, then approve or reject. After approving, resume the version.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="grid gap-2">
+                        {pending.map((a) => (
+                          <div key={a.stage_id} className="flex items-center justify-between gap-2">
+                            <span className="text-sm">{a.stage_id} <span className="text-muted-foreground">({a.when})</span></span>
+                            <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  ) : null}
+                  <Card>
+                    <CardHeader><CardTitle>Stages</CardTitle></CardHeader>
+                    <CardContent>
+                      <StageTimeline
+                        plan={rec.plan}
+                        stages={rec.stages}
+                        approvals={rec.approvals}
+                        onOpenLog={(s) => rec.stages[s]?.log && setOpened(file(rec.stages[s].log!))}
+                      />
+                      {rec.plan.length === 0 ? <Muted>Waiting for the run to start…</Muted> : null}
+                    </CardContent>
+                  </Card>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="validation" className="grid gap-4 pt-2">
+                <Card>
+                  <CardHeader><CardTitle>Asset checks</CardTitle><CardDescription>Measured on the processed file. Errors block “validated”; warnings do not.</CardDescription></CardHeader>
+                  <CardContent><Report asset={id} version={version} path={rec.validation?.report} absent="Not validated yet." /></CardContent>
+                </Card>
+                <Card>
+                  <CardHeader><CardTitle>Engine check</CardTitle><CardDescription>Imported and loaded by the engine itself, headless.</CardDescription></CardHeader>
+                  <CardContent>
+                    <Report asset={id} version={version} path={rec.engine_validation?.report} absent={rec.stages["engine-import"]?.reason ?? rec.stages["engine-import"]?.error ?? "Not run."} />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="licence" className="pt-2">
+                <Card><CardContent>{rec.licence ? <LicencePanel licence={rec.licence} /> : <Muted>No result yet, so no licence summary.</Muted>}</CardContent></Card>
+              </TabsContent>
+
+              <TabsContent value="provenance" className="grid gap-4 pt-2">
+                <Card>
+                  <CardHeader><CardTitle>Artifacts</CardTitle><CardDescription>Every file each stage made, with its checksum, tool and what it came from.</CardDescription></CardHeader>
+                  <CardContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          {["Artifact", "Kind", "Provider", "Model / seed", "From", "Licence", "sha256"].map((h) => <TableHead key={h}>{h}</TableHead>)}
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {Object.entries(rec.artifacts).map(([key, a]) => (
+                          <TableRow key={key}>
+                            <TableCell><button type="button" className="font-mono text-xs underline underline-offset-4" onClick={() => setOpened(file(a.path))}>{key}</button></TableCell>
+                            <TableCell>{a.kind}</TableCell>
+                            <TableCell>{a.provider} {a.provider_version ?? ""}</TableCell>
+                            <TableCell>{[a.model, a.seed].filter((x) => x !== null && x !== undefined).join(" · ")}</TableCell>
+                            <TableCell className="font-mono text-xs">{a.parents.join(", ")}</TableCell>
+                            <TableCell><LicenceBadge classification={a.licence.classification} /></TableCell>
+                            <TableCell className="font-mono text-xs text-muted-foreground" title={a.sha256}>{a.sha256.slice(0, 12)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader><CardTitle>Settings</CardTitle></CardHeader>
+                  <CardContent className="grid gap-2">
+                    <pre className="overflow-x-auto rounded-lg bg-muted/40 p-3 text-xs">{JSON.stringify(rec.params, null, 2)}</pre>
+                    <Button variant="outline" size="sm" className="w-fit" onClick={() => setOpened(file("version.json"))}>Full manifest</Button>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="export" className="pt-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Package</CardTitle>
+                    <CardDescription>{rec.exported ? `The ${asset.engine} package: model, manifest, validation reports and LICENSES.md.` : "Not packaged: the pipeline has not reached the package stage."}</CardDescription>
+                  </CardHeader>
+                  {rec.exported ? (
+                    <CardContent className="grid gap-4">
+                      <FileGrid files={packaged.map((a) => ({ ...file(a.path), bytes: a.bytes }))} />
+                      <div className="grid gap-1.5">
+                        <Muted>A folder on the server: your game&apos;s assets folder for the package, or anywhere for the Steam AI-content disclosure. Packages never overwrite files.</Muted>
+                        <div className="flex flex-wrap gap-2">
+                          <Input value={dest} onChange={(e) => setDest(e.target.value)} placeholder="/path/to/game/assets/props" aria-label="Destination folder" className="min-w-64 flex-1 font-mono text-xs" />
+                          <Button onClick={() => copy("export")} disabled={!dest}>Copy package</Button>
+                          <Button variant="outline" onClick={() => copy("disclosure")} disabled={!dest}>Write disclosure</Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  ) : null}
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="compare" className="pt-2">
+                <Card>
+                  <CardHeader><CardTitle>Compare versions</CardTitle></CardHeader>
+                  <CardContent className="grid gap-4 md:grid-cols-2">
+                    <CompareSide asset={id} versions={asset.versions} initial={asset.versions.at(-2) ?? version} />
+                    <CompareSide asset={id} versions={asset.versions} initial={asset.latest ?? version} />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        ) : null}
+      </div>
+
+      <FileDialog file={opened} onClose={() => setOpened(null)} />
+      <DecideDialog gate={gate} onClose={() => setGate(null)} onDecided={refresh} />
+      <Confirm
+        open={deleting}
+        title={`Delete ${asset.name}?`}
+        description={`${asset.id} and all its versions are removed from the library. This cannot be undone. Packages already copied into your game stay.`}
+        action="Delete"
+        destructive
+        onClose={() => setDeleting(false)}
+        onConfirm={async () => {
+          await studio(`/assets/${id}`, { method: "DELETE" })
+          done("Deleted")
+          router.push("/assets/")
+        }}
+      />
+    </div>
+  )
+}
+
+function FromQuery() {
+  const id = useSearchParams().get("id")
+  return id ? <Asset key={id} id={id} /> : <Link href="/assets/" className="underline" >Pick an asset</Link>
+}
+
+export default function AssetPage() {
+  return (
+    <React.Suspense>
+      <FromQuery />
+    </React.Suspense>
+  )
+}

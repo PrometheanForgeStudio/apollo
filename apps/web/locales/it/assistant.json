@@ -1,0 +1,49 @@
+{
+  "title": "Assistente",
+  "model": {
+    "pick": "Scegli un modello",
+    "label": "Modello: {{label}}",
+    "search": "Cerca o digita l'id di un modello",
+    "noMatch": "Nessun modello corrisponde.",
+    "addProvider": "Aggiungi prima un provider in Impostazioni → AI.",
+    "noTools": "non può usare strumenti",
+    "use": "Usa “{{model}}”"
+  },
+  "chats": "Chat",
+  "newChat": "Nuova chat",
+  "empty": "Fai una domanda su questa app o chiedi all’assistente di fare qualcosa.",
+  "message": "Messaggio",
+  "send": "Invia",
+  "stop": "Interrompi",
+  "replying": "Sto scrivendo una risposta…",
+  "delete": "Elimina",
+  "deleteChat": "Elimina “{{title}}”",
+  "deleteDescription": "La chat e i suoi messaggi verranno rimossi. L’operazione è irreversibile.",
+  "loadFailed": "Caricamento non riuscito",
+  "sendFailed": "Invio non riuscito",
+  "tool": {
+    "approve": "Approva",
+    "deny": "Rifiuta",
+    "waiting": "Richiede approvazione",
+    "running": "In corso",
+    "done": "Fatto",
+    "denied": "Rifiutato",
+    "arguments": "Argomenti",
+    "result": "Risultato"
+  },
+  "thinking": "Ragionamento",
+  "plan": "Piano",
+  "planStatus": {
+    "pending": "Da fare",
+    "in_progress": "In corso",
+    "completed": "Fatto",
+    "cancelled": "Annullato",
+    "blocked": "Bloccato"
+  },
+  "question": {
+    "title": "L'assistente chiede",
+    "other": "Oppure scrivi la tua risposta",
+    "answer": "Rispondi",
+    "skip": "Salta"
+  }
+}

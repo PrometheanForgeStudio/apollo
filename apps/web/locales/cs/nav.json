@@ -1,0 +1,11 @@
+{
+  "dashboard": "Přehled",
+  "files": "Soubory",
+  "cloud": "Cloud",
+  "assistant": "Asistent",
+  "settings": "Nastavení",
+  "help": "Nápověda",
+  "roleAdmin": "Správce",
+  "roleUser": "Uživatel",
+  "logOut": "Odhlásit se"
+}

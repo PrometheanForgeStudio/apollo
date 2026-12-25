@@ -1,0 +1,49 @@
+{
+  "title": "Assistant",
+  "model": {
+    "pick": "Choisir un modèle",
+    "label": "Modèle : {{label}}",
+    "search": "Rechercher ou saisir un id de modèle",
+    "noMatch": "Aucun modèle ne correspond.",
+    "addProvider": "Ajoutez d'abord un fournisseur dans Paramètres → IA.",
+    "noTools": "n'utilise pas d'outils",
+    "use": "Utiliser « {{model}} »"
+  },
+  "chats": "Discussions",
+  "newChat": "Nouvelle discussion",
+  "empty": "Posez une question sur cette application, ou demandez à l’assistant d’y faire quelque chose.",
+  "message": "Message",
+  "send": "Envoyer",
+  "stop": "Arrêter",
+  "replying": "Rédaction d’une réponse…",
+  "delete": "Supprimer",
+  "deleteChat": "Supprimer « {{title}} »",
+  "deleteDescription": "La discussion et ses messages seront supprimés. C’est irréversible.",
+  "loadFailed": "Chargement impossible",
+  "sendFailed": "Envoi impossible",
+  "tool": {
+    "approve": "Approuver",
+    "deny": "Refuser",
+    "waiting": "Approbation requise",
+    "running": "En cours",
+    "done": "Terminé",
+    "denied": "Refusé",
+    "arguments": "Arguments",
+    "result": "Résultat"
+  },
+  "thinking": "Réflexion",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "À faire",
+    "in_progress": "En cours",
+    "completed": "Terminé",
+    "cancelled": "Annulé",
+    "blocked": "Bloqué"
+  },
+  "question": {
+    "title": "L'assistant demande",
+    "other": "Ou saisissez votre propre réponse",
+    "answer": "Répondre",
+    "skip": "Ignorer"
+  }
+}

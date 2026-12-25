@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Idioma",
+    "description": "O idioma da interface. Acompanha a sua conta em outros navegadores.",
+    "label": "Idioma da interface",
+    "auto": "Automático (idioma do navegador)"
+  },
+  "account": {
+    "admin": "Administrador",
+    "user": "Usuário",
+    "signedIn": "Conectado neste navegador",
+    "signOut": "Sair",
+    "changeFailed": "Não foi possível alterar a senha",
+    "toast": {
+      "changed": "Senha alterada",
+      "changedDescription": "Os outros navegadores conectados a esta conta foram desconectados."
+    },
+    "password": {
+      "title": "Alterar senha",
+      "description": "Suas outras sessões são encerradas; esta continua conectada.",
+      "current": "Senha atual",
+      "new": "Nova senha",
+      "minLength_one": "Pelo menos {{count}} caractere.",
+      "minLength_other": "Pelo menos {{count}} caracteres.",
+      "confirm": "Confirmar nova senha",
+      "mismatch": "As senhas não coincidem.",
+      "submit": "Alterar senha"
+    }
+  },
+  "system": {
+    "title": "Sistema",
+    "description": "Opções que valem para todos neste servidor. As alterações são registradas no log de auditoria.",
+    "saveFailed": "Não foi possível salvar",
+    "terminal": {
+      "label": "Terminal web"
+    }
+  },
+  "updates": {
+    "title": "Atualizações",
+    "description": "O {{app}} procura uma nova versão uma vez por dia (o botão acima).",
+    "readFailed": "Não foi possível ler o status da atualização.",
+    "installed": "Instalada",
+    "latest": "Mais recente",
+    "unknown": "Ainda não se sabe",
+    "noticeOff": "O aviso de atualização está desativado",
+    "lastChecked": "Última verificação",
+    "never": "Nunca",
+    "updateAvailable": "Atualização disponível",
+    "upToDate": "O {{app}} está atualizado.",
+    "checkNow": "Verificar agora",
+    "checked": "Verificado se há atualizações",
+    "checkFailed": "Não foi possível verificar atualizações"
+  },
+  "localAi": {
+    "list": "{{head}} e {{last}}",
+    "running_one": "{{list}} está rodando neste servidor. Os modelos rodam no seu próprio hardware e nada sai do servidor.",
+    "running_other": "{{list}} estão rodando neste servidor. Os modelos rodam no seu próprio hardware e nada sai do servidor.",
+    "useNamed": "Usar {{name}} neste servidor",
+    "usePort": "Usar o servidor de IA na porta {{port}}",
+    "useThis": "Usar este servidor de IA"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Modo",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema"
+    },
+    "colors": {
+      "title": "Cores",
+      "saving": "Salvando…",
+      "description": "As alterações valem na hora e acompanham sua conta em outros navegadores.",
+      "matchBase": "Igual à base",
+      "matchTheme": "Igual ao tema",
+      "base": "Base",
+      "baseColor": "Cor base",
+      "baseHint": "Fundos, bordas e texto esmaecido.",
+      "theme": "Tema",
+      "themeHint": "Botões, anéis de foco e links.",
+      "charts": "Gráficos"
+    },
+    "type": {
+      "title": "Tipografia e formato",
+      "font": "Fonte",
+      "headingFont": "Fonte dos títulos",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Arredondamento",
+      "style": "Estilo",
+      "styleValue": "Nova, com ícones Lucide",
+      "styleSoon": "a troca de estilos chega em uma versão futura"
+    },
+    "radius": {
+      "default": "Padrão",
+      "none": "Nenhum",
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande"
+    },
+    "preset": {
+      "title": "Código de preset",
+      "description": "Um código de preset do shadcn guarda estas configurações em poucos caracteres.",
+      "current": "Código de preset atual",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar para a área de transferência",
+      "use": "Use com <code>npx shadcn init --preset {{code}}</code> ou compartilhe.",
+      "apply": "Aplicar um código de preset",
+      "applyButton": "Aplicar",
+      "invalid": "Isso não é um código de preset do shadcn.",
+      "applied": "Preset {{code}} aplicado",
+      "ignored": "O {{app}} ainda não consegue aplicar {{parts}}, então essas partes foram ignoradas.",
+      "fill": "Preenche as cores, as fontes e o arredondamento a partir de um código feito em <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Aparência",
+    "account": "Conta",
+    "https": "HTTPS",
+    "ai": "IA",
+    "label": "Configurações",
+    "users": "Usuários",
+    "updates": "Atualizações",
+    "audit": "Auditoria",
+    "mcp": "MCP",
+    "automation": "Automação",
+    "onboarding": "Guia de configuração"
+  },
+  "audit": {
+    "title": "Registro de auditoria",
+    "description": "Quem fez o quê, do mais recente ao mais antigo.",
+    "loadFailed": "Não foi possível ler o registro de auditoria.",
+    "empty": "Nada registrado ainda.",
+    "when": "Quando",
+    "who": "Quem",
+    "action": "Ação",
+    "target": "Alvo"
+  },
+  "mcp": {
+    "title": "Acesso MCP",
+    "description": "Outras ferramentas de IA podem usar este app via MCP com um token de acesso, em",
+    "name": "Nome do token",
+    "create": "Criar token",
+    "copyNow": "Copie o token agora. Ele não será mostrado de novo.",
+    "neverUsed": "Nunca usado",
+    "lastUsed": "Último uso {{when}}",
+    "remove": "Excluir o token {{name}}",
+    "adminOnly": "Só administradores gerenciam tokens de acesso."
+  },
+  "automation": {
+    "title": "Automação",
+    "description": "Execute ações em um horário ou quando um webhook for chamado.",
+    "name": "Nome",
+    "action": "Ação",
+    "prompt": "Prompt",
+    "promptHelp": "Não há ninguém para aprovar, então o assistente só consulta, sem alterar nada. A resposta fica como conversa.",
+    "when": "Gatilho",
+    "schedule": "Horário",
+    "webhook": "Webhook",
+    "cron": "Expressão cron",
+    "cronHelp": "Cinco campos: minuto, hora, dia, mês, dia da semana. Horário do servidor.",
+    "create": "Adicionar gatilho",
+    "copyNow": "Copie o endereço agora. Ele não será mostrado de novo. Envie uma requisição POST para ele.",
+    "enabled": "Ligar ou desligar {{name}}",
+    "run": "Executar {{name}} agora",
+    "remove": "Excluir {{name}}",
+    "adminOnly": "Só administradores gerenciam a automação.",
+    "actions": {
+      "check_for_updates": "Procurar atualizações",
+      "ask_assistant": "Perguntar ao assistente"
+    },
+    "status": {
+      "running": "Em execução",
+      "succeeded": "Sucesso",
+      "failed": "Falhou"
+    }
+  },
+  "onboarding": {
+    "title": "Configure o app",
+    "step": "Etapa {{step}} de {{total}}",
+    "skip": "Pular",
+    "back": "Voltar",
+    "next": "Avançar",
+    "finish": "Concluir",
+    "adminOnly": "Só administradores podem usar o guia."
+  }
+}

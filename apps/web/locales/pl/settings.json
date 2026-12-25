@@ -1,0 +1,190 @@
+{
+  "language": {
+    "title": "Język",
+    "description": "Język interfejsu. Podąża za Twoim kontem do innych przeglądarek.",
+    "label": "Język interfejsu",
+    "auto": "Automatycznie (język przeglądarki)"
+  },
+  "account": {
+    "admin": "Administrator",
+    "user": "Użytkownik",
+    "signedIn": "Zalogowano w tej przeglądarce",
+    "signOut": "Wyloguj się",
+    "changeFailed": "Nie udało się zmienić hasła",
+    "toast": {
+      "changed": "Zmieniono hasło",
+      "changedDescription": "Inne przeglądarki zalogowane na to konto zostały wylogowane."
+    },
+    "password": {
+      "title": "Zmień hasło",
+      "description": "Pozostałe sesje zostaną wylogowane; ta pozostanie zalogowana.",
+      "current": "Obecne hasło",
+      "new": "Nowe hasło",
+      "minLength_one": "Co najmniej {{count}} znak.",
+      "minLength_few": "Co najmniej {{count}} znaki.",
+      "minLength_many": "Co najmniej {{count}} znaków.",
+      "minLength_other": "Co najmniej {{count}} znaku.",
+      "confirm": "Potwierdź nowe hasło",
+      "mismatch": "Hasła nie są takie same.",
+      "submit": "Zmień hasło"
+    }
+  },
+  "system": {
+    "title": "System",
+    "description": "Przełączniki obowiązujące wszystkich na tym serwerze. Zmiany są zapisywane w dzienniku audytu.",
+    "saveFailed": "Nie udało się zapisać",
+    "terminal": {
+      "label": "Terminal w przeglądarce"
+    }
+  },
+  "updates": {
+    "title": "Aktualizacje",
+    "description": "{{app}} raz dziennie sprawdza, czy jest nowe wydanie (przełącznik powyżej).",
+    "readFailed": "Nie udało się odczytać stanu aktualizacji.",
+    "installed": "Zainstalowana",
+    "latest": "Najnowsza",
+    "unknown": "Jeszcze nieznana",
+    "noticeOff": "Powiadomienie o aktualizacji jest wyłączone",
+    "lastChecked": "Ostatnio sprawdzono",
+    "never": "Nigdy",
+    "updateAvailable": "Dostępna aktualizacja",
+    "upToDate": "{{app}} jest aktualna.",
+    "checkNow": "Sprawdź teraz",
+    "checked": "Sprawdzono aktualizacje",
+    "checkFailed": "Nie można sprawdzić aktualizacji"
+  },
+  "localAi": {
+    "list": "{{head}} i {{last}}",
+    "running_one": "{{list}} działa na tym serwerze. Jego modele działają na Twoim sprzęcie i nic nie opuszcza serwera.",
+    "running_few": "{{list}} działają na tym serwerze. Ich modele działają na Twoim sprzęcie i nic nie opuszcza serwera.",
+    "running_many": "{{list}} działają na tym serwerze. Ich modele działają na Twoim sprzęcie i nic nie opuszcza serwera.",
+    "running_other": "{{list}} działają na tym serwerze. Ich modele działają na Twoim sprzęcie i nic nie opuszcza serwera.",
+    "useNamed": "Użyj {{name}} na tym serwerze",
+    "usePort": "Użyj serwera AI na porcie {{port}}",
+    "useThis": "Użyj tego serwera AI"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Tryb",
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "system": "Systemowy"
+    },
+    "colors": {
+      "title": "Kolory",
+      "saving": "Zapisywanie…",
+      "description": "Zmiany działają od razu i podążają za Twoim kontem do innych przeglądarek.",
+      "matchBase": "Dopasuj do bazy",
+      "matchTheme": "Dopasuj do motywu",
+      "base": "Baza",
+      "baseColor": "Kolor bazowy",
+      "baseHint": "Tła, obramowania i wyciszony tekst.",
+      "theme": "Motyw",
+      "themeHint": "Przyciski, obwódki fokusu i linki.",
+      "charts": "Wykresy"
+    },
+    "type": {
+      "title": "Typografia i kształt",
+      "font": "Czcionka",
+      "headingFont": "Czcionka nagłówków",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Zaokrąglenie",
+      "style": "Styl",
+      "styleValue": "Nova, z ikonami Lucide",
+      "styleSoon": "przełączanie stylów pojawi się w późniejszej wersji"
+    },
+    "radius": {
+      "default": "Domyślne",
+      "none": "Brak",
+      "small": "Małe",
+      "medium": "Średnie",
+      "large": "Duże"
+    },
+    "preset": {
+      "title": "Kod presetu",
+      "description": "Kod presetu shadcn zapisuje te ustawienia w kilku znakach.",
+      "current": "Bieżący kod presetu",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować do schowka",
+      "use": "Użyj go z <code>npx shadcn init --preset {{code}}</code> lub udostępnij.",
+      "apply": "Zastosuj kod presetu",
+      "applyButton": "Zastosuj",
+      "invalid": "To nie jest kod presetu shadcn.",
+      "applied": "Zastosowano preset {{code}}",
+      "ignored": "{{app}} nie potrafi jeszcze zastosować: {{parts}}, więc te części pominięto.",
+      "fill": "Uzupełnia kolory, czcionki i zaokrąglenie z kodu utworzonego na <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Wygląd",
+    "account": "Konto",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Ustawienia",
+    "users": "Użytkownicy",
+    "updates": "Aktualizacje",
+    "audit": "Dziennik",
+    "mcp": "MCP",
+    "automation": "Automatyzacja",
+    "onboarding": "Przewodnik konfiguracji"
+  },
+  "audit": {
+    "title": "Dziennik audytu",
+    "description": "Kto co zrobił, od najnowszych.",
+    "loadFailed": "Nie można odczytać dziennika audytu.",
+    "empty": "Nic jeszcze nie zapisano.",
+    "when": "Kiedy",
+    "who": "Kto",
+    "action": "Działanie",
+    "target": "Cel"
+  },
+  "mcp": {
+    "title": "Dostęp MCP",
+    "description": "Inne narzędzia AI mogą korzystać z tej aplikacji przez MCP z tokenem dostępu, pod adresem",
+    "name": "Nazwa tokenu",
+    "create": "Utwórz token",
+    "copyNow": "Skopiuj token teraz. Nie zostanie pokazany ponownie.",
+    "neverUsed": "Nigdy nie użyto",
+    "lastUsed": "Ostatnio użyto {{when}}",
+    "remove": "Usuń token {{name}}",
+    "adminOnly": "Tokenami dostępu zarządzają tylko administratorzy."
+  },
+  "automation": {
+    "title": "Automatyzacja",
+    "description": "Uruchamiaj akcje według harmonogramu lub przez webhook.",
+    "name": "Nazwa",
+    "action": "Akcja",
+    "prompt": "Polecenie",
+    "promptHelp": "Nikt nie zatwierdza, więc asystent może tylko sprawdzać, niczego nie zmienia. Odpowiedź zostaje jako czat.",
+    "when": "Wyzwalacz",
+    "schedule": "Harmonogram",
+    "webhook": "Webhook",
+    "cron": "Wyrażenie cron",
+    "cronHelp": "Pięć pól: minuta, godzina, dzień, miesiąc, dzień tygodnia. Czas serwera.",
+    "create": "Dodaj wyzwalacz",
+    "copyNow": "Skopiuj adres teraz. Nie zostanie pokazany ponownie. Wyślij na niego żądanie POST.",
+    "enabled": "Włącz lub wyłącz {{name}}",
+    "run": "Uruchom teraz {{name}}",
+    "remove": "Usuń {{name}}",
+    "adminOnly": "Automatyzacją zarządzają tylko administratorzy.",
+    "actions": {
+      "check_for_updates": "Sprawdź aktualizacje",
+      "ask_assistant": "Zapytaj asystenta"
+    },
+    "status": {
+      "running": "W toku",
+      "succeeded": "Powodzenie",
+      "failed": "Błąd"
+    }
+  },
+  "onboarding": {
+    "title": "Skonfiguruj aplikację",
+    "step": "Krok {{step}} z {{total}}",
+    "skip": "Pomiń",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "finish": "Zakończ",
+    "adminOnly": "Przewodnik mogą uruchomić tylko administratorzy."
+  }
+}

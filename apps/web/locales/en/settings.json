@@ -1,0 +1,190 @@
+{
+  "language": {
+    "title": "Language",
+    "description": "The language of the interface. It follows your account to other browsers.",
+    "label": "Interface language",
+    "auto": "Automatic (browser language)"
+  },
+  "account": {
+    "admin": "Administrator",
+    "user": "User",
+    "signedIn": "Signed in on this browser",
+    "signOut": "Sign out",
+    "changeFailed": "Couldn't change the password",
+    "toast": {
+      "changed": "Password changed",
+      "changedDescription": "Other browsers signed in to this account were signed out."
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Your other sessions are signed out; this one stays signed in.",
+      "current": "Current password",
+      "new": "New password",
+      "minLength_one": "At least {{count}} character.",
+      "minLength_other": "At least {{count}} characters.",
+      "confirm": "Confirm new password",
+      "mismatch": "Passwords don't match.",
+      "submit": "Change password"
+    }
+  },
+  "system": {
+    "title": "System",
+    "description": "Host-wide system settings.",
+    "saveFailed": "Couldn't save system settings.",
+    "terminal": {
+      "label": "Terminal"
+    }
+  },
+  "updates": {
+    "title": "Updates",
+    "description": "{{app}} checks for a new release once a day (the switch above).",
+    "readFailed": "Couldn't read the update status.",
+    "installed": "Installed",
+    "latest": "Latest",
+    "unknown": "Not known yet",
+    "noticeOff": "The update notice is off",
+    "lastChecked": "Last checked",
+    "never": "Never",
+    "updateAvailable": "Update available",
+    "upToDate": "{{app}} is up to date.",
+    "checkNow": "Check now",
+    "checked": "Checked for updates",
+    "checkFailed": "Couldn't check for updates",
+    "installTitle": "Install the update",
+    "installDescription": "Run this in the folder with {{app}}'s compose.yaml. Your data and settings stay as they are.",
+    "copy": "Copy command",
+    "copied": "Command copied"
+  },
+  "localAi": {
+    "list": "{{head}} and {{last}}",
+    "running_one": "{{list}} is running on this server. Its models run on your own hardware and nothing leaves the server.",
+    "running_other": "{{list}} are running on this server. Their models run on your own hardware and nothing leaves the server.",
+    "useNamed": "Use {{name}} on this server",
+    "usePort": "Use the AI server on port {{port}}",
+    "useThis": "Use this AI server"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Mode",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "colors": {
+      "title": "Colors",
+      "saving": "Saving…",
+      "description": "Changes apply right away and follow your account to other browsers.",
+      "matchBase": "Match base",
+      "matchTheme": "Match theme",
+      "base": "Base",
+      "baseColor": "Base color",
+      "baseHint": "Backgrounds, borders and muted text.",
+      "theme": "Theme",
+      "themeHint": "Buttons, focus rings and links.",
+      "charts": "Charts"
+    },
+    "type": {
+      "title": "Typography and shape",
+      "font": "Font",
+      "headingFont": "Heading font",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Radius",
+      "style": "Style",
+      "styleValue": "Nova, with Lucide icons",
+      "styleSoon": "switching styles is coming in a later version"
+    },
+    "radius": {
+      "default": "Default",
+      "none": "None",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "preset": {
+      "title": "Preset code",
+      "description": "A shadcn preset code captures these settings in a few characters.",
+      "current": "Current preset code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy to the clipboard",
+      "use": "Use it with <code>npx shadcn init --preset {{code}}</code>, or share it.",
+      "apply": "Apply a preset code",
+      "applyButton": "Apply",
+      "invalid": "That isn't a shadcn preset code.",
+      "applied": "Applied preset {{code}}",
+      "ignored": "{{app}} can't apply {{parts}} yet, so those parts were skipped.",
+      "fill": "Fills in the colors, fonts and radius from a code made on <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Appearance",
+    "account": "Account",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Settings",
+    "users": "Users",
+    "updates": "Updates",
+    "audit": "Audit log",
+    "mcp": "MCP",
+    "automation": "Automation",
+    "onboarding": "Setup guide"
+  },
+  "audit": {
+    "title": "Audit log",
+    "description": "Who did what, newest first.",
+    "loadFailed": "Couldn't read the audit log.",
+    "empty": "Nothing recorded yet.",
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "target": "Target"
+  },
+  "mcp": {
+    "title": "MCP access",
+    "description": "Other AI tools can use this app over MCP with an access token, at",
+    "name": "Token name",
+    "create": "Create token",
+    "copyNow": "Copy this token now. It isn't shown again.",
+    "neverUsed": "Never used",
+    "lastUsed": "Last used {{when}}",
+    "remove": "Delete token {{name}}",
+    "adminOnly": "Only admins can manage access tokens."
+  },
+  "automation": {
+    "title": "Automation",
+    "description": "Run actions on a schedule or when a webhook is called.",
+    "name": "Name",
+    "action": "Action",
+    "prompt": "Prompt",
+    "promptHelp": "Nobody is there to approve, so the assistant can look things up but change nothing. The answer is kept as a chat.",
+    "when": "Trigger",
+    "schedule": "Schedule",
+    "webhook": "Webhook",
+    "cron": "Cron expression",
+    "cronHelp": "Five fields: minute, hour, day, month, weekday. Server time.",
+    "create": "Add trigger",
+    "copyNow": "Copy this address now. It isn't shown again. Send it a POST request.",
+    "enabled": "Turn {{name}} on or off",
+    "run": "Run {{name}} now",
+    "remove": "Delete {{name}}",
+    "adminOnly": "Only admins can manage automation.",
+    "actions": {
+      "check_for_updates": "Check for updates",
+      "ask_assistant": "Ask the assistant"
+    },
+    "status": {
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    }
+  },
+  "onboarding": {
+    "title": "Set up the app",
+    "step": "Step {{step}} of {{total}}",
+    "skip": "Skip setup",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "adminOnly": "Only admins can run the setup guide."
+  }
+}

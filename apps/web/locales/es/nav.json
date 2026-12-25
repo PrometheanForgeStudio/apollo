@@ -1,0 +1,11 @@
+{
+  "dashboard": "Panel",
+  "files": "Archivos",
+  "cloud": "Nube",
+  "assistant": "Asistente",
+  "settings": "Ajustes",
+  "help": "Ayuda",
+  "roleAdmin": "Administrador",
+  "roleUser": "Usuario",
+  "logOut": "Cerrar sesión"
+}

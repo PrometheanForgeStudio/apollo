@@ -1,0 +1,11 @@
+{
+  "dashboard": "仪表盘",
+  "files": "文件",
+  "cloud": "云存储",
+  "assistant": "助手",
+  "settings": "设置",
+  "help": "帮助",
+  "roleAdmin": "管理员",
+  "roleUser": "用户",
+  "logOut": "退出登录"
+}

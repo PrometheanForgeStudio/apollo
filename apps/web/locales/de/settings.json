@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Sprache",
+    "description": "Die Sprache der Oberfläche. Sie folgt deinem Konto in andere Browser.",
+    "label": "Oberflächensprache",
+    "auto": "Automatisch (Browsersprache)"
+  },
+  "account": {
+    "admin": "Administrator",
+    "user": "Benutzer",
+    "signedIn": "In diesem Browser angemeldet",
+    "signOut": "Abmelden",
+    "changeFailed": "Passwort konnte nicht geändert werden",
+    "toast": {
+      "changed": "Passwort geändert",
+      "changedDescription": "Andere Browser, in denen dieses Konto angemeldet war, wurden abgemeldet."
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "description": "Deine anderen Sitzungen werden abgemeldet; diese bleibt angemeldet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "minLength_one": "Mindestens {{count}} Zeichen.",
+      "minLength_other": "Mindestens {{count}} Zeichen.",
+      "confirm": "Neues Passwort bestätigen",
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "submit": "Passwort ändern"
+    }
+  },
+  "system": {
+    "title": "System",
+    "description": "Schalter, die für alle auf diesem Server gelten. Änderungen werden im Audit-Log festgehalten.",
+    "saveFailed": "Speichern fehlgeschlagen",
+    "terminal": {
+      "label": "Web-Terminal"
+    }
+  },
+  "updates": {
+    "title": "Updates",
+    "description": "{{app}} sucht einmal täglich nach einer neuen Version (der Schalter oben).",
+    "readFailed": "Update-Status konnte nicht gelesen werden.",
+    "installed": "Installiert",
+    "latest": "Neueste",
+    "unknown": "Noch nicht bekannt",
+    "noticeOff": "Der Update-Hinweis ist aus",
+    "lastChecked": "Zuletzt geprüft",
+    "never": "Nie",
+    "updateAvailable": "Update verfügbar",
+    "upToDate": "{{app}} ist auf dem neuesten Stand.",
+    "checkNow": "Jetzt prüfen",
+    "checked": "Auf Updates geprüft",
+    "checkFailed": "Update-Prüfung fehlgeschlagen"
+  },
+  "localAi": {
+    "list": "{{head}} und {{last}}",
+    "running_one": "{{list}} läuft auf diesem Server. Die Modelle laufen auf deiner eigenen Hardware und nichts verlässt den Server.",
+    "running_other": "{{list}} laufen auf diesem Server. Ihre Modelle laufen auf deiner eigenen Hardware und nichts verlässt den Server.",
+    "useNamed": "{{name}} auf diesem Server verwenden",
+    "usePort": "KI-Server auf Port {{port}} verwenden",
+    "useThis": "Diesen KI-Server verwenden"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Modus",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
+    "colors": {
+      "title": "Farben",
+      "saving": "Wird gespeichert…",
+      "description": "Änderungen gelten sofort und folgen deinem Konto in andere Browser.",
+      "matchBase": "An Basis angleichen",
+      "matchTheme": "An Theme angleichen",
+      "base": "Basis",
+      "baseColor": "Basisfarbe",
+      "baseHint": "Hintergründe, Rahmen und gedämpfter Text.",
+      "theme": "Theme",
+      "themeHint": "Schaltflächen, Fokusrahmen und Links.",
+      "charts": "Diagramme"
+    },
+    "type": {
+      "title": "Typografie und Form",
+      "font": "Schrift",
+      "headingFont": "Überschriftenschrift",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Rundung",
+      "style": "Stil",
+      "styleValue": "Nova, mit Lucide-Icons",
+      "styleSoon": "der Wechsel des Stils kommt in einer späteren Version"
+    },
+    "radius": {
+      "default": "Standard",
+      "none": "Keine",
+      "small": "Klein",
+      "medium": "Mittel",
+      "large": "Groß"
+    },
+    "preset": {
+      "title": "Preset-Code",
+      "description": "Ein shadcn-Preset-Code fasst diese Einstellungen in wenigen Zeichen zusammen.",
+      "current": "Aktueller Preset-Code",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+      "use": "Nutze ihn mit <code>npx shadcn init --preset {{code}}</code> oder teile ihn.",
+      "apply": "Preset-Code anwenden",
+      "applyButton": "Anwenden",
+      "invalid": "Das ist kein shadcn-Preset-Code.",
+      "applied": "Preset {{code}} angewendet",
+      "ignored": "{{app}} kann {{parts}} noch nicht anwenden, daher wurden diese Teile übersprungen.",
+      "fill": "Füllt Farben, Schriften und Rundung aus einem Code, der auf <link>ui.shadcn.com/create</link> erstellt wurde."
+    }
+  },
+  "sections": {
+    "appearance": "Darstellung",
+    "account": "Konto",
+    "https": "HTTPS",
+    "ai": "KI",
+    "label": "Einstellungen",
+    "users": "Benutzer",
+    "updates": "Updates",
+    "audit": "Protokoll",
+    "mcp": "MCP",
+    "automation": "Automatisierung",
+    "onboarding": "Einrichtung"
+  },
+  "audit": {
+    "title": "Audit-Protokoll",
+    "description": "Wer was getan hat, Neuestes zuerst.",
+    "loadFailed": "Das Audit-Protokoll konnte nicht gelesen werden.",
+    "empty": "Noch nichts aufgezeichnet.",
+    "when": "Wann",
+    "who": "Wer",
+    "action": "Aktion",
+    "target": "Ziel"
+  },
+  "mcp": {
+    "title": "MCP-Zugriff",
+    "description": "Andere KI-Werkzeuge können diese App mit einem Zugriffstoken über MCP nutzen, unter",
+    "name": "Name des Tokens",
+    "create": "Token erstellen",
+    "copyNow": "Kopiere das Token jetzt. Es wird nicht erneut angezeigt.",
+    "neverUsed": "Nie benutzt",
+    "lastUsed": "Zuletzt benutzt {{when}}",
+    "remove": "Token {{name}} löschen",
+    "adminOnly": "Nur Admins können Zugriffstokens verwalten."
+  },
+  "automation": {
+    "title": "Automatisierung",
+    "description": "Aktionen nach Zeitplan oder per Webhook ausführen.",
+    "name": "Name",
+    "action": "Aktion",
+    "prompt": "Prompt",
+    "promptHelp": "Niemand kann freigeben, daher darf der Assistent nur nachsehen, aber nichts ändern. Die Antwort wird als Chat gespeichert.",
+    "when": "Auslöser",
+    "schedule": "Zeitplan",
+    "webhook": "Webhook",
+    "cron": "Cron-Ausdruck",
+    "cronHelp": "Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag. Serverzeit.",
+    "create": "Auslöser hinzufügen",
+    "copyNow": "Kopiere die Adresse jetzt. Sie wird nicht erneut angezeigt. Sende eine POST-Anfrage an sie.",
+    "enabled": "{{name}} ein- oder ausschalten",
+    "run": "{{name}} jetzt ausführen",
+    "remove": "{{name}} löschen",
+    "adminOnly": "Nur Admins können Automatisierungen verwalten.",
+    "actions": {
+      "check_for_updates": "Nach Updates suchen",
+      "ask_assistant": "Den Assistenten fragen"
+    },
+    "status": {
+      "running": "Läuft",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen"
+    }
+  },
+  "onboarding": {
+    "title": "Richte die App ein",
+    "step": "Schritt {{step}} von {{total}}",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Fertig",
+    "adminOnly": "Nur Admins können die Einrichtung ausführen."
+  }
+}

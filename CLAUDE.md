@@ -3,15 +3,16 @@
 Apollo is the asset pipeline and studio web app for the game repository.
 
 ## Project layout
-- `backend/tools/` — Python asset pipeline (providers, pipeline engine, assets, validation).
-- `app/` — Next.js 16 (App Router) Studio web app.
-- `components/` — React Studio components.
+- `apps/web/` — Next.js 16 static app (from the prometheus-shadcn template) with Apollo's pages.
+- `apps/server/` — FastAPI server; Apollo's part is `src/prometheus/studio`.
+- `packages/pipeline/` — Python asset pipeline (providers, pipeline engine, assets, validation).
+- `packages/ui/`, `packages/api-client/` — template packages.
 - `docs/` — architecture, roadmap, integration contract, asset quality, security.
-- `tests/` — vitest suite for the Studio web app.
 
 ## Commands
-- Web app: `npm run typecheck && npm run lint && npm test && npx next build`
-- Backend: `cd backend && PYTHONPATH=. python3 -m unittest discover -s tools/tests -t .`
+- Web: `pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build`
+- Server: `cd apps/server && uv run ruff check . && uv run pytest -q`
+- Pipeline: `cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .`
 
 ## Agent rules
 See `AGENTS.md` (this repo's agent instructions). Start each session by reading

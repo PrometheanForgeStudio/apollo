@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "語言",
+    "description": "介面語言。會隨你的帳號同步到其他瀏覽器。",
+    "label": "介面語言",
+    "auto": "自動（瀏覽器語言）"
+  },
+  "account": {
+    "admin": "管理員",
+    "user": "使用者",
+    "signedIn": "已在此瀏覽器登入",
+    "signOut": "登出",
+    "changeFailed": "無法變更密碼",
+    "toast": {
+      "changed": "已變更密碼",
+      "changedDescription": "此帳號在其他瀏覽器的登入已被登出。"
+    },
+    "password": {
+      "title": "變更密碼",
+      "description": "你的其他工作階段會被登出；目前這個仍保持登入。",
+      "current": "目前的密碼",
+      "new": "新密碼",
+      "minLength_other": "至少 {{count}} 個字元。",
+      "confirm": "確認新密碼",
+      "mismatch": "兩次輸入的密碼不一致。",
+      "submit": "變更密碼",
+      "minLength_one": "At least {{count}} character."
+    }
+  },
+  "system": {
+    "title": "系統",
+    "description": "套用於這台伺服器上所有人的開關。變更會寫入稽核記錄。",
+    "saveFailed": "無法儲存",
+    "terminal": {
+      "label": "網頁終端機"
+    }
+  },
+  "updates": {
+    "title": "更新",
+    "description": "{{app}} 每天檢查一次新版本（上方開關）。",
+    "readFailed": "無法讀取更新狀態。",
+    "installed": "已安裝",
+    "latest": "最新",
+    "unknown": "尚未得知",
+    "noticeOff": "更新通知已關閉",
+    "lastChecked": "上次檢查",
+    "never": "從未",
+    "updateAvailable": "有可用更新",
+    "upToDate": "{{app}} 已是最新版本。",
+    "checkNow": "立即檢查",
+    "checked": "已檢查更新",
+    "checkFailed": "無法檢查更新"
+  },
+  "localAi": {
+    "list": "{{head}}與{{last}}",
+    "running_other": "{{list}} 正在這台伺服器上執行。其模型在你自己的硬體上運作，不會有任何資料離開伺服器。",
+    "useNamed": "使用這台伺服器上的 {{name}}",
+    "usePort": "使用連接埠 {{port}} 上的 AI 伺服器",
+    "useThis": "使用此 AI 伺服器",
+    "running_one": "{{list}} is running on this server. Its models run on your own hardware and nothing leaves the server."
+  },
+  "appearance": {
+    "mode": {
+      "label": "模式",
+      "light": "淺色",
+      "dark": "深色",
+      "system": "系統"
+    },
+    "colors": {
+      "title": "色彩",
+      "saving": "儲存中…",
+      "description": "變更會立即套用，並隨你的帳號同步到其他瀏覽器。",
+      "matchBase": "與基底一致",
+      "matchTheme": "與主題一致",
+      "base": "基底",
+      "baseColor": "基底色彩",
+      "baseHint": "背景、邊框與淡色文字。",
+      "theme": "主題",
+      "themeHint": "按鈕、焦點框與連結。",
+      "charts": "圖表"
+    },
+    "type": {
+      "title": "字型與形狀",
+      "font": "字型",
+      "headingFont": "標題字型",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "圓角",
+      "style": "樣式",
+      "styleValue": "Nova，搭配 Lucide 圖示",
+      "styleSoon": "切換樣式的功能將在日後版本推出"
+    },
+    "radius": {
+      "default": "預設",
+      "none": "無",
+      "small": "小",
+      "medium": "中",
+      "large": "大"
+    },
+    "preset": {
+      "title": "預設組合代碼",
+      "description": "shadcn 預設組合代碼可用幾個字元記錄這些設定。",
+      "current": "目前的預設組合代碼",
+      "copy": "複製",
+      "copied": "已複製",
+      "copyFailed": "無法複製到剪貼簿",
+      "use": "搭配 <code>npx shadcn init --preset {{code}}</code> 使用，或分享給他人。",
+      "apply": "套用預設組合代碼",
+      "applyButton": "套用",
+      "invalid": "這不是 shadcn 預設組合代碼。",
+      "applied": "已套用預設組合 {{code}}",
+      "ignored": "{{app}} 目前無法套用 {{parts}}，因此已略過這些部分。",
+      "fill": "從 <link>ui.shadcn.com/create</link> 產生的代碼填入色彩、字型與圓角。"
+    }
+  },
+  "sections": {
+    "appearance": "外觀",
+    "account": "帳號",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "設定",
+    "users": "使用者",
+    "updates": "更新",
+    "audit": "稽核記錄",
+    "mcp": "MCP",
+    "automation": "自動化",
+    "onboarding": "設定精靈"
+  },
+  "audit": {
+    "title": "稽核記錄",
+    "description": "誰做了什麼，由新到舊。",
+    "loadFailed": "無法讀取稽核記錄。",
+    "empty": "尚無紀錄。",
+    "when": "時間",
+    "who": "使用者",
+    "action": "操作",
+    "target": "對象"
+  },
+  "mcp": {
+    "title": "MCP 存取",
+    "description": "其他 AI 工具可以使用存取權杖透過 MCP 使用此應用程式，位址：",
+    "name": "權杖名稱",
+    "create": "建立權杖",
+    "copyNow": "請立即複製此權杖，之後不會再顯示。",
+    "neverUsed": "從未使用",
+    "lastUsed": "上次使用 {{when}}",
+    "remove": "刪除權杖 {{name}}",
+    "adminOnly": "只有管理員可以管理存取權杖。"
+  },
+  "automation": {
+    "title": "自動化",
+    "description": "依排程或在呼叫 Webhook 時執行動作。",
+    "name": "名稱",
+    "action": "動作",
+    "prompt": "提示詞",
+    "promptHelp": "沒有人進行核准，因此助理只能查看，不能變更任何內容。回答會保存為對話。",
+    "when": "觸發器",
+    "schedule": "排程",
+    "webhook": "Webhook",
+    "cron": "cron 運算式",
+    "cronHelp": "五個欄位：分、時、日、月、星期。使用伺服器時間。",
+    "create": "新增觸發器",
+    "copyNow": "請立即複製此位址，之後不會再顯示。向它傳送 POST 請求。",
+    "enabled": "開啟或關閉 {{name}}",
+    "run": "立即執行 {{name}}",
+    "remove": "刪除 {{name}}",
+    "adminOnly": "只有管理員可以管理自動化。",
+    "actions": {
+      "check_for_updates": "檢查更新",
+      "ask_assistant": "詢問助理"
+    },
+    "status": {
+      "running": "執行中",
+      "succeeded": "成功",
+      "failed": "失敗"
+    }
+  },
+  "onboarding": {
+    "title": "設定應用程式",
+    "step": "第 {{step}} 步，共 {{total}} 步",
+    "skip": "略過",
+    "back": "上一步",
+    "next": "下一步",
+    "finish": "完成",
+    "adminOnly": "只有管理員可以執行設定精靈。"
+  }
+}

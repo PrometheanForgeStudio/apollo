@@ -1,0 +1,171 @@
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from conftest import add_user
+from fastapi.testclient import TestClient
+
+from prometheus.studio import assets, commands
+from prometheus.studio.runs import parse_progress
+from prometheus.studio.tools import TOOLS
+from prometheus.tooling import ToolContext
+
+
+@pytest.fixture(autouse=True)
+def scratch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A library and game repository of their own: never the person's."""
+    repo = tmp_path / "game"
+    (repo / "docs").mkdir(parents=True)
+    (repo / "docs" / "note.md").write_text("hello")
+    (repo / "secret.txt").write_text("no")
+    monkeypatch.setenv("STUDIO_REPO_ROOT", str(repo))
+    monkeypatch.setenv("APOLLO_LIBRARY", str(tmp_path / "library"))
+    return repo
+
+
+def finished(admin: TestClient, run_id: str) -> dict:
+    for _ in range(300):
+        run = admin.get(f"/api/studio/runs/{run_id}").json()["run"]
+        if run["status"] not in ("queued", "running"):
+            return run
+        time.sleep(0.2)
+    raise AssertionError("the run didn't finish")
+
+
+def new_asset(admin: TestClient, name: str = "Oak crate") -> str:
+    res = admin.post("/api/studio/assets", json={"name": name, "brief": "a crate"})
+    assert res.status_code == 201, res.text
+    return res.json()["id"]
+
+
+def test_signed_out_and_plain_users_get_nothing(anon: TestClient) -> None:
+    assert anon.get("/api/studio/assets").status_code == 401
+
+
+def test_only_admins(admin: TestClient) -> None:
+    assert add_user(admin).get("/api/studio/assets").status_code == 403
+
+
+def test_asset_library(admin: TestClient, tmp_path: Path) -> None:
+    asset_id = new_asset(admin)
+    listed = admin.get("/api/studio/assets").json()
+    assert listed["library"] == str(tmp_path / "library")
+    assert [a["id"] for a in listed["assets"]] == [asset_id]
+    assert admin.get(f"/api/studio/assets/{asset_id}").json()["versions"] == []
+    assert admin.get("/api/studio/reviews").json() == {"pending": []}
+    assert admin.delete(f"/api/studio/assets/{asset_id}").status_code == 204
+    assert admin.get("/api/studio/assets").json()["assets"] == []
+
+
+def test_refusals_say_why(admin: TestClient) -> None:
+    res = admin.get("/api/studio/assets/nothing-here")
+    assert res.status_code == 400 and res.json()["detail"]
+    assert admin.post("/api/studio/assets", json={"name": "--yes"}).status_code == 400
+    res = admin.post("/api/studio/assets/x/export", json={"to": "relative/folder"})
+    assert res.status_code == 400
+
+
+def test_plan_runs_nothing(admin: TestClient) -> None:
+    ids = [p["id"] for p in admin.get("/api/studio/pipelines").json()]
+    assert "prop-3d" in ids
+    res = admin.post("/api/studio/plan", json={"pipeline": "prop-3d", "params": {}})
+    assert res.status_code == 200 and "ok" in res.json()
+    assert admin.get("/api/studio/runs").json() == []
+
+
+def test_command_run_log_and_history(admin: TestClient) -> None:
+    res = admin.post("/api/studio/runs", json={"command": ["asset", "list"], "values": {}})
+    assert res.status_code == 200, res.text
+    run = finished(admin, res.json()["id"])
+    assert run["status"] == "completed" and run["exit_code"] == 0
+    with admin.stream("GET", f"/api/studio/runs/{run['id']}/log") as stream:
+        text = "".join(stream.iter_text())
+    assert "No assets in" in text and "event: status" in text
+    assert admin.post("/api/studio/runs", json={"command": ["rm"]}).status_code == 400
+    assert admin.post(f"/api/studio/runs/{run['id']}/cancel").status_code == 409
+
+
+def test_files_stay_inside_their_folders(admin: TestClient, scratch: Path) -> None:
+    names = [e["name"] for e in admin.get("/api/studio/files", params={"dir": "docs"}).json()]
+    assert names == ["note.md"]
+    ok = admin.get("/api/studio/file", params={"path": "docs/note.md"})
+    assert ok.text == "hello" and "sandbox" in ok.headers["content-security-policy"]
+    (scratch / "docs" / "link.txt").symlink_to(scratch / "secret.txt")
+    for path in ("secret.txt", "docs/../secret.txt", "docs/link.txt", "/etc/passwd"):
+        assert admin.get("/api/studio/file", params={"path": path}).status_code == 404, path
+
+
+def test_projects(admin: TestClient, tmp_path: Path) -> None:
+    other = tmp_path / "other"
+    other.mkdir()
+    bad = admin.put("/api/studio/projects/two", json={"repo_root": str(tmp_path / "missing")})
+    assert bad.status_code == 400
+    body = {"repo_root": str(other), "library": str(tmp_path / "two-lib")}
+    assert admin.put("/api/studio/projects/two", json=body).status_code == 200
+    assert admin.post("/api/studio/projects/two/activate").status_code == 204
+    assert admin.get("/api/studio/assets").json()["library"] == str(tmp_path / "two-lib")
+    assert admin.delete("/api/studio/projects/default").status_code == 400
+
+
+def test_upload(admin: TestClient) -> None:
+    res = admin.put("/api/studio/uploads", params={"name": "a.exe"}, content=b"x")
+    assert res.status_code == 400
+
+
+def test_form_values_become_arguments() -> None:
+    option = {
+        "dest": "name",
+        "flag": "--name",
+        "positional": False,
+        "kind": "text",
+        "default": None,
+        "choices": None,
+        "required": True,
+        "nargs": None,
+        "integer": False,
+    }
+    command = {"path": ["a", "b"], "options": [option]}
+    assert commands.build_args(command, {"name": "--yes"}) == ["a", "b", "--name=--yes"]
+    with pytest.raises(commands.CommandError):
+        commands.build_args(command, {})
+    with pytest.raises(commands.CommandError):
+        commands.build_args({"path": ["a"], "options": [option | {"positional": True}]},
+                            {"name": "-rf"})  # fmt: skip
+
+
+def test_ids_cannot_be_options() -> None:
+    for value in ("--yes", "../x", ""):
+        with pytest.raises(ValueError):
+            assets.check(assets.ASSET_ID, value, "asset id")
+
+
+def test_progress() -> None:
+    bar = "Pixal3D:  50%|#####     | 6/12 [00:10<00:12]"
+    assert parse_progress(bar)["fraction"] == 0.5
+    assert parse_progress("PHASE [2/5]")["fraction"] == 0.4
+    assert parse_progress("nothing here") is None
+
+
+def test_run_export_and_resume_are_recorded(admin: TestClient, tmp_path: Path) -> None:
+    asset_id = new_asset(admin)
+    # A source that doesn't exist: the run fails fast, without needing Blender.
+    body = {"pipeline": "prop-3d", "params": {"source": "import", "path": str(tmp_path / "no.glb")}}
+    res = admin.post(f"/api/studio/assets/{asset_id}/run", json=body)
+    assert res.status_code == 200, res.text
+    assert finished(admin, res.json()["id"])["status"] in ("completed", "failed")
+    to = {"to": str(tmp_path / "out")}
+    assert admin.post(f"/api/studio/assets/{asset_id}/export", json=to).status_code == 400
+    actions = [e["action"] for e in admin.get("/api/audit").json()]
+    assert "studio.asset.run" in actions and "studio.asset.create" in actions
+
+
+def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
+    by_name = {t.name: t for t in TOOLS}
+    changing = {n for n, t in by_name.items() if t.requires_approval}
+    assert changing == {"create_asset", "run_pipeline"}
+    context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    ctx = SimpleNamespace(deps=context)
+    record = by_name["create_asset"].function(ctx, "Barrel")
+    assert by_name["list_assets"].function(ctx)["assets"][0]["id"] == record["id"]
+    assert "studio.asset.create.assistant" in [e["action"] for e in admin.get("/api/audit").json()]

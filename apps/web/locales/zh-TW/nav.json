@@ -1,0 +1,11 @@
+{
+  "dashboard": "儀表板",
+  "files": "檔案",
+  "cloud": "雲端",
+  "assistant": "助理",
+  "settings": "設定",
+  "help": "說明",
+  "roleAdmin": "管理員",
+  "roleUser": "使用者",
+  "logOut": "登出"
+}

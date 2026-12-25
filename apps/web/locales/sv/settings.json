@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Språk",
+    "description": "Gränssnittets språk. Det följer ditt konto till andra webbläsare.",
+    "label": "Gränssnittsspråk",
+    "auto": "Automatiskt (webbläsarens språk)"
+  },
+  "account": {
+    "admin": "Administratör",
+    "user": "Användare",
+    "signedIn": "Inloggad i den här webbläsaren",
+    "signOut": "Logga ut",
+    "changeFailed": "Det gick inte att byta lösenord",
+    "toast": {
+      "changed": "Lösenordet ändrades",
+      "changedDescription": "Andra webbläsare som var inloggade på det här kontot loggades ut."
+    },
+    "password": {
+      "title": "Byt lösenord",
+      "description": "Dina andra sessioner loggas ut; den här förblir inloggad.",
+      "current": "Nuvarande lösenord",
+      "new": "Nytt lösenord",
+      "minLength_one": "Minst {{count}} tecken.",
+      "minLength_other": "Minst {{count}} tecken.",
+      "confirm": "Bekräfta nytt lösenord",
+      "mismatch": "Lösenorden matchar inte.",
+      "submit": "Byt lösenord"
+    }
+  },
+  "system": {
+    "title": "System",
+    "description": "Reglage som gäller alla på den här servern. Ändringar skrivs till granskningsloggen.",
+    "saveFailed": "Det gick inte att spara",
+    "terminal": {
+      "label": "Webbterminal"
+    }
+  },
+  "updates": {
+    "title": "Uppdateringar",
+    "description": "{{app}} söker efter en ny version en gång om dagen (reglaget ovan).",
+    "readFailed": "Det gick inte att läsa uppdateringsstatusen.",
+    "installed": "Installerad",
+    "latest": "Senaste",
+    "unknown": "Inte känd än",
+    "noticeOff": "Uppdateringsaviseringen är avstängd",
+    "lastChecked": "Senast kontrollerad",
+    "never": "Aldrig",
+    "updateAvailable": "Uppdatering tillgänglig",
+    "upToDate": "{{app}} är uppdaterad.",
+    "checkNow": "Kontrollera nu",
+    "checked": "Uppdateringar kontrollerade",
+    "checkFailed": "Kunde inte söka efter uppdateringar"
+  },
+  "localAi": {
+    "list": "{{head}} och {{last}}",
+    "running_one": "{{list}} körs på den här servern. Dess modeller körs på din egen hårdvara och inget lämnar servern.",
+    "running_other": "{{list}} körs på den här servern. Deras modeller körs på din egen hårdvara och inget lämnar servern.",
+    "useNamed": "Använd {{name}} på den här servern",
+    "usePort": "Använd AI-servern på port {{port}}",
+    "useThis": "Använd den här AI-servern"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Läge",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "system": "System"
+    },
+    "colors": {
+      "title": "Färger",
+      "saving": "Sparar…",
+      "description": "Ändringar tillämpas direkt och följer ditt konto till andra webbläsare.",
+      "matchBase": "Matcha bas",
+      "matchTheme": "Matcha tema",
+      "base": "Bas",
+      "baseColor": "Basfärg",
+      "baseHint": "Bakgrunder, kanter och dämpad text.",
+      "theme": "Tema",
+      "themeHint": "Knappar, fokusringar och länkar.",
+      "charts": "Diagram"
+    },
+    "type": {
+      "title": "Typsnitt och form",
+      "font": "Typsnitt",
+      "headingFont": "Rubriktypsnitt",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Hörnradie",
+      "style": "Stil",
+      "styleValue": "Nova, med Lucide-ikoner",
+      "styleSoon": "att byta stil kommer i en senare version"
+    },
+    "radius": {
+      "default": "Standard",
+      "none": "Ingen",
+      "small": "Liten",
+      "medium": "Medel",
+      "large": "Stor"
+    },
+    "preset": {
+      "title": "Förinställningskod",
+      "description": "En shadcn-förinställningskod fångar de här inställningarna i några få tecken.",
+      "current": "Nuvarande förinställningskod",
+      "copy": "Kopiera",
+      "copied": "Kopierad",
+      "copyFailed": "Det gick inte att kopiera till urklipp",
+      "use": "Använd den med <code>npx shadcn init --preset {{code}}</code>, eller dela den.",
+      "apply": "Använd en förinställningskod",
+      "applyButton": "Använd",
+      "invalid": "Det är inte en shadcn-förinställningskod.",
+      "applied": "Förinställningen {{code}} tillämpades",
+      "ignored": "{{app}} kan inte tillämpa {{parts}} än, så de delarna hoppades över.",
+      "fill": "Fyller i färger, typsnitt och hörnradie från en kod skapad på <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Utseende",
+    "account": "Konto",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Inställningar",
+    "users": "Användare",
+    "updates": "Uppdateringar",
+    "audit": "Granskning",
+    "mcp": "MCP",
+    "automation": "Automatisering",
+    "onboarding": "Installationsguide"
+  },
+  "audit": {
+    "title": "Granskningslogg",
+    "description": "Vem som gjorde vad, senaste först.",
+    "loadFailed": "Det gick inte att läsa granskningsloggen.",
+    "empty": "Inget har registrerats än.",
+    "when": "När",
+    "who": "Vem",
+    "action": "Åtgärd",
+    "target": "Mål"
+  },
+  "mcp": {
+    "title": "MCP-åtkomst",
+    "description": "Andra AI-verktyg kan använda den här appen via MCP med en åtkomsttoken, på",
+    "name": "Tokenens namn",
+    "create": "Skapa token",
+    "copyNow": "Kopiera tokenen nu. Den visas inte igen.",
+    "neverUsed": "Aldrig använd",
+    "lastUsed": "Senast använd {{when}}",
+    "remove": "Ta bort token {{name}}",
+    "adminOnly": "Endast administratörer kan hantera åtkomsttoken."
+  },
+  "automation": {
+    "title": "Automatisering",
+    "description": "Kör åtgärder enligt schema eller när en webhook anropas.",
+    "name": "Namn",
+    "action": "Åtgärd",
+    "prompt": "Prompt",
+    "promptHelp": "Ingen kan godkänna, så assistenten kan bara titta och ändrar inget. Svaret sparas som en chatt.",
+    "when": "Utlösare",
+    "schedule": "Schema",
+    "webhook": "Webhook",
+    "cron": "Cron-uttryck",
+    "cronHelp": "Fem fält: minut, timme, dag, månad, veckodag. Serverns tid.",
+    "create": "Lägg till utlösare",
+    "copyNow": "Kopiera adressen nu. Den visas inte igen. Skicka en POST-förfrågan till den.",
+    "enabled": "Slå på eller av {{name}}",
+    "run": "Kör {{name}} nu",
+    "remove": "Ta bort {{name}}",
+    "adminOnly": "Endast administratörer kan hantera automatisering.",
+    "actions": {
+      "check_for_updates": "Sök efter uppdateringar",
+      "ask_assistant": "Fråga assistenten"
+    },
+    "status": {
+      "running": "Pågår",
+      "succeeded": "Lyckades",
+      "failed": "Misslyckades"
+    }
+  },
+  "onboarding": {
+    "title": "Ställ in appen",
+    "step": "Steg {{step}} av {{total}}",
+    "skip": "Hoppa över",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "finish": "Slutför",
+    "adminOnly": "Endast administratörer kan köra guiden."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "nav": {
+    "assets": "Assets",
+    "reviews": "Reviews",
+    "runs": "Runs",
+    "providers": "Providers",
+    "files": "Files",
+    "models": "Models",
+    "commands": "Commands"
+  },
+  "settings": {
+    "sections": {
+      "project": "Game project"
+    }
+  },
+  "ai": {
+    "providers": {
+      "title": "AI providers"
+    }
+  }
+}

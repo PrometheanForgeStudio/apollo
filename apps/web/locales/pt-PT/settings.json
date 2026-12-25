@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Idioma",
+    "description": "O idioma da interface. Acompanha a tua conta para outros navegadores.",
+    "label": "Idioma da interface",
+    "auto": "Automático (idioma do navegador)"
+  },
+  "account": {
+    "admin": "Administrador",
+    "user": "Utilizador",
+    "signedIn": "Sessão iniciada neste navegador",
+    "signOut": "Terminar sessão",
+    "changeFailed": "Não foi possível alterar a palavra-passe",
+    "toast": {
+      "changed": "Palavra-passe alterada",
+      "changedDescription": "A sessão nos outros navegadores com esta conta foi terminada."
+    },
+    "password": {
+      "title": "Alterar palavra-passe",
+      "description": "A sessão nos teus outros dispositivos é terminada; esta mantém-se iniciada.",
+      "current": "Palavra-passe atual",
+      "new": "Nova palavra-passe",
+      "minLength_one": "Pelo menos {{count}} carater.",
+      "minLength_other": "Pelo menos {{count}} carateres.",
+      "confirm": "Confirmar nova palavra-passe",
+      "mismatch": "As palavras-passe não coincidem.",
+      "submit": "Alterar palavra-passe"
+    }
+  },
+  "system": {
+    "title": "Sistema",
+    "description": "Opções que se aplicam a todos neste servidor. As alterações são escritas no registo de auditoria.",
+    "saveFailed": "Não foi possível guardar",
+    "terminal": {
+      "label": "Terminal web"
+    }
+  },
+  "updates": {
+    "title": "Atualizações",
+    "description": "O {{app}} procura uma nova versão uma vez por dia (o interruptor acima).",
+    "readFailed": "Não foi possível ler o estado da atualização.",
+    "installed": "Instalada",
+    "latest": "Mais recente",
+    "unknown": "Ainda desconhecida",
+    "noticeOff": "O aviso de atualização está desativado",
+    "lastChecked": "Última verificação",
+    "never": "Nunca",
+    "updateAvailable": "Atualização disponível",
+    "upToDate": "O {{app}} está atualizado.",
+    "checkNow": "Verificar agora",
+    "checked": "Verificado se existem atualizações",
+    "checkFailed": "Não foi possível verificar atualizações"
+  },
+  "localAi": {
+    "list": "{{head}} e {{last}}",
+    "running_one": "{{list}} está em execução neste servidor. Os seus modelos correm no teu próprio hardware e nada sai do servidor.",
+    "running_other": "{{list}} estão em execução neste servidor. Os seus modelos correm no teu próprio hardware e nada sai do servidor.",
+    "useNamed": "Usar {{name}} neste servidor",
+    "usePort": "Usar o servidor de IA na porta {{port}}",
+    "useThis": "Usar este servidor de IA"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Modo",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema"
+    },
+    "colors": {
+      "title": "Cores",
+      "saving": "A guardar…",
+      "description": "As alterações aplicam-se de imediato e acompanham a tua conta para outros navegadores.",
+      "matchBase": "Igualar à base",
+      "matchTheme": "Igualar ao tema",
+      "base": "Base",
+      "baseColor": "Cor base",
+      "baseHint": "Fundos, contornos e texto atenuado.",
+      "theme": "Tema",
+      "themeHint": "Botões, anéis de foco e ligações.",
+      "charts": "Gráficos"
+    },
+    "type": {
+      "title": "Tipografia e forma",
+      "font": "Tipo de letra",
+      "headingFont": "Tipo de letra dos títulos",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Raio",
+      "style": "Estilo",
+      "styleValue": "Nova, com ícones Lucide",
+      "styleSoon": "a mudança de estilos chega numa versão futura"
+    },
+    "radius": {
+      "default": "Predefinido",
+      "none": "Nenhum",
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande"
+    },
+    "preset": {
+      "title": "Código de predefinição",
+      "description": "Um código de predefinição shadcn guarda estas definições em poucos carateres.",
+      "current": "Código de predefinição atual",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar para a área de transferência",
+      "use": "Usa-o com <code>npx shadcn init --preset {{code}}</code> ou partilha-o.",
+      "apply": "Aplicar um código de predefinição",
+      "applyButton": "Aplicar",
+      "invalid": "Isso não é um código de predefinição shadcn.",
+      "applied": "Predefinição {{code}} aplicada",
+      "ignored": "O {{app}} ainda não consegue aplicar {{parts}}, por isso essas partes foram ignoradas.",
+      "fill": "Preenche as cores, os tipos de letra e o raio a partir de um código criado em <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Aspeto",
+    "account": "Conta",
+    "https": "HTTPS",
+    "ai": "IA",
+    "label": "Definições",
+    "users": "Utilizadores",
+    "updates": "Atualizações",
+    "audit": "Auditoria",
+    "mcp": "MCP",
+    "automation": "Automatização",
+    "onboarding": "Guia de configuração"
+  },
+  "audit": {
+    "title": "Registo de auditoria",
+    "description": "Quem fez o quê, do mais recente para o mais antigo.",
+    "loadFailed": "Não foi possível ler o registo de auditoria.",
+    "empty": "Ainda não há registos.",
+    "when": "Quando",
+    "who": "Quem",
+    "action": "Ação",
+    "target": "Alvo"
+  },
+  "mcp": {
+    "title": "Acesso MCP",
+    "description": "Outras ferramentas de IA podem usar esta aplicação por MCP com um token de acesso, em",
+    "name": "Nome do token",
+    "create": "Criar token",
+    "copyNow": "Copie o token agora. Não voltará a ser mostrado.",
+    "neverUsed": "Nunca usado",
+    "lastUsed": "Última utilização {{when}}",
+    "remove": "Eliminar o token {{name}}",
+    "adminOnly": "Apenas os administradores gerem os tokens de acesso."
+  },
+  "automation": {
+    "title": "Automatização",
+    "description": "Execute ações num horário ou quando um webhook for chamado.",
+    "name": "Nome",
+    "action": "Ação",
+    "prompt": "Pedido",
+    "promptHelp": "Não há ninguém para aprovar, por isso o assistente só consulta, sem alterar nada. A resposta fica como conversa.",
+    "when": "Acionador",
+    "schedule": "Horário",
+    "webhook": "Webhook",
+    "cron": "Expressão cron",
+    "cronHelp": "Cinco campos: minuto, hora, dia, mês, dia da semana. Hora do servidor.",
+    "create": "Adicionar acionador",
+    "copyNow": "Copie o endereço agora. Não voltará a ser mostrado. Envie-lhe um pedido POST.",
+    "enabled": "Ligar ou desligar {{name}}",
+    "run": "Executar {{name}} agora",
+    "remove": "Eliminar {{name}}",
+    "adminOnly": "Apenas os administradores gerem a automatização.",
+    "actions": {
+      "check_for_updates": "Procurar atualizações",
+      "ask_assistant": "Perguntar ao assistente"
+    },
+    "status": {
+      "running": "Em execução",
+      "succeeded": "Concluído",
+      "failed": "Falhou"
+    }
+  },
+  "onboarding": {
+    "title": "Configure a aplicação",
+    "step": "Passo {{step}} de {{total}}",
+    "skip": "Ignorar",
+    "back": "Anterior",
+    "next": "Seguinte",
+    "finish": "Concluir",
+    "adminOnly": "Apenas os administradores podem usar o guia."
+  }
+}

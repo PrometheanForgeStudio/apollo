@@ -1,0 +1,11 @@
+{
+  "dashboard": "Dashboard",
+  "files": "Bestanden",
+  "cloud": "Cloud",
+  "assistant": "Assistent",
+  "settings": "Instellingen",
+  "help": "Help",
+  "roleAdmin": "Beheerder",
+  "roleUser": "Gebruiker",
+  "logOut": "Uitloggen"
+}

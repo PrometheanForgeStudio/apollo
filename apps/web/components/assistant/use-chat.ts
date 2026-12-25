@@ -1,0 +1,293 @@
+"use client"
+
+import * as React from "react"
+import { useTranslation } from "react-i18next"
+
+import { api, errorMessage, type Schemas } from "@workspace/api-client"
+import type { ModelRef } from "@/components/assistant/use-models"
+
+export type Conversation = Schemas["AiConversationOut"]
+export type ChatMessage = Schemas["ChatMessage"]
+export type ChatPart = Schemas["ChatPart"]
+export type PlanStep = Schemas["PlanStep"]
+export type Answers = Schemas["QuestionAnswer"][]
+
+type StreamEvent =
+  | { event: "text"; data: string }
+  | { event: "thinking"; data: string }
+  | { event: "plan"; data: PlanStep[] }
+  | { event: "tool"; data: { id: string; name: string; args: string } }
+  | { event: "tool_result"; data: { id: string; result: string } }
+  | { event: "permission"; data: ChatPart }
+  | { event: "permission_done"; data: { id: string } }
+  | { event: "error"; data: string }
+  | { event: "done"; data: null }
+
+/** Parses the reply's Server-Sent Events. */
+async function* readEvents(body: ReadableStream<Uint8Array>) {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ""
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) return
+    const blocks = (buffer + decoder.decode(value, { stream: true })).split(
+      "\n\n"
+    )
+    buffer = blocks.pop() ?? ""
+    for (const block of blocks) {
+      const [event, data] = block.split("\ndata: ")
+      if (event && data !== undefined) {
+        yield {
+          event: event.replace("event: ", ""),
+          data: JSON.parse(data),
+        } as StreamEvent
+      }
+    }
+  }
+}
+
+/** The reply's parts so far, with one more event applied. */
+function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
+  const empty = {
+    text: "",
+    id: "",
+    name: "",
+    args: "",
+    result: null,
+    status: null,
+    questions: null,
+  }
+  if (e.event === "text" || e.event === "thinking") {
+    const last = parts.at(-1)
+    if (last?.type === e.event) {
+      return [...parts.slice(0, -1), { ...last, text: last.text + e.data }]
+    }
+    return [...parts, { ...empty, type: e.event, text: e.data }]
+  }
+  if (e.event === "tool") {
+    if (parts.some((p) => p.id === e.data.id)) return parts
+    return [...parts, { ...empty, type: "tool", ...e.data }]
+  }
+  if (e.event === "permission") {
+    // An agent can ask under an id its tool call doesn't have.
+    if (parts.some((p) => p.id === e.data.id)) return parts
+    return [...parts, e.data]
+  }
+  if (e.event === "tool_result") {
+    return parts.map((p) =>
+      p.id === e.data.id ? { ...p, result: e.data.result, status: "done" } : p
+    )
+  }
+  return parts
+}
+
+type Reply = {
+  prompt: string | null
+  parts: ChatPart[]
+  plan?: PlanStep[]
+  /** Calls an external agent is waiting for permission to make. */
+  asking: string[]
+}
+
+function answered(reply: Reply, id: string): Reply {
+  return { ...reply, asking: reply.asking.filter((a) => a !== id) }
+}
+
+/** The admin's chats and the one that is open. */
+export function useChat() {
+  const { t } = useTranslation("assistant")
+  const [chats, setChats] = React.useState<Conversation[] | null>(null)
+  const [chatId, setChatId] = React.useState<string | null>(null)
+  const [chat, setChat] = React.useState<Schemas["ChatOut"] | null>(null)
+  const [model, setModel] = React.useState<ModelRef | null>(null)
+  const [reply, setReply] = React.useState<Reply | null>(null)
+  const [errors, setErrors] = React.useState<string[]>([])
+  /** The chat on screen, for answers that arrive after switching away. */
+  const open = React.useRef<string | null>(null)
+
+  const loadChats = React.useCallback(async () => {
+    const { data, error } = await api.GET("/api/ai/conversations")
+    if (data) setChats(data)
+    else setErrors([errorMessage(error, t("loadFailed"))])
+  }, [t])
+
+  const loadChat = React.useCallback(
+    async (id: string) => {
+      const { data, error } = await api.GET(
+        "/api/ai/conversations/{conversation_id}/chat",
+        { params: { path: { conversation_id: id } } }
+      )
+      if (open.current !== id) return
+      if (data) {
+        setChat(data)
+        setModel(data.model)
+      } else setErrors([errorMessage(error, t("loadFailed"))])
+    },
+    [t]
+  )
+
+  React.useEffect(() => {
+    void loadChats()
+    void api.GET("/api/settings/ai").then(({ data }) => {
+      if (!open.current) setModel(data?.default_model ?? null)
+    })
+  }, [loadChats])
+
+  // A reply started before this page loaded: look again until it has finished.
+  React.useEffect(() => {
+    if (!chat?.running || reply || !chatId) return
+    const timer = setTimeout(() => void loadChat(chatId), 2000)
+    return () => clearTimeout(timer)
+  }, [chat, reply, chatId, loadChat])
+
+  function select(id: string | null) {
+    open.current = id
+    setChatId(id)
+    setChat(null)
+    setReply(null)
+    setErrors([])
+    if (id) void loadChat(id)
+  }
+
+  async function follow(
+    id: string,
+    prompt: string | null,
+    request: Promise<{ response: Response; error?: unknown }>
+  ) {
+    setReply({ prompt, parts: [], asking: [] })
+    setErrors([])
+    try {
+      const { response, error } = await request
+      if (!response.ok || !response.body) {
+        if (open.current === id) {
+          setErrors([errorMessage(error, t("sendFailed"))])
+        }
+      } else {
+        for await (const e of readEvents(response.body)) {
+          if (open.current !== id) continue
+          if (e.event === "error") setErrors((all) => [...all, e.data])
+          else if (e.event === "plan") {
+            setReply((now) => now && { ...now, plan: e.data })
+          } else if (e.event === "permission_done") {
+            setReply((now) => now && answered(now, e.data.id))
+          } else {
+            setReply(
+              (now) =>
+                now && {
+                  ...now,
+                  parts: apply(now.parts, e),
+                  asking:
+                    e.event === "permission"
+                      ? [...now.asking, e.data.id]
+                      : now.asking,
+                }
+            )
+          }
+        }
+      }
+    } catch {
+      if (open.current === id) setErrors([t("sendFailed")])
+    }
+    if (open.current === id) {
+      await loadChat(id)
+      setReply(null)
+    }
+    void loadChats()
+  }
+
+  /** False when the message couldn't be sent, so the caller keeps the text. */
+  async function send(text: string): Promise<boolean> {
+    let id = chatId
+    if (!id) {
+      const { data, error } = await api.POST("/api/ai/conversations", {
+        body: {
+          title: "New chat",
+          provider_id: model?.provider_id,
+          model: model?.model,
+        },
+      })
+      if (!data) {
+        setErrors([errorMessage(error, t("sendFailed"))])
+        return false
+      }
+      id = data.id
+      open.current = id
+      setChatId(id)
+    }
+    void follow(
+      id,
+      text,
+      api.POST("/api/ai/conversations/{conversation_id}/messages", {
+        params: { path: { conversation_id: id } },
+        body: { text, model },
+        parseAs: "stream",
+      })
+    )
+    return true
+  }
+
+  function decide(
+    decisions: Record<string, boolean>,
+    answers: Record<string, Answers | null>
+  ) {
+    if (!chatId) return
+    void follow(
+      chatId,
+      null,
+      api.POST("/api/ai/conversations/{conversation_id}/approvals", {
+        params: { path: { conversation_id: chatId } },
+        body: { decisions, answers },
+        parseAs: "stream",
+      })
+    )
+  }
+
+  /** Answer an external agent, whose reply is waiting for it. */
+  async function allow(callId: string, approved: boolean) {
+    if (!chatId) return
+    const { error } = await api.POST(
+      "/api/ai/conversations/{conversation_id}/permissions",
+      {
+        params: { path: { conversation_id: chatId } },
+        body: { call_id: callId, approved },
+      }
+    )
+    if (error) setErrors((all) => [...all, errorMessage(error)])
+    else if (!reply) await loadChat(chatId)
+  }
+
+  function stop() {
+    if (!chatId) return
+    void api.POST("/api/ai/conversations/{conversation_id}/stop", {
+      params: { path: { conversation_id: chatId } },
+    })
+  }
+
+  async function remove(id: string) {
+    const { error } = await api.DELETE(
+      "/api/ai/conversations/{conversation_id}",
+      { params: { path: { conversation_id: id } } }
+    )
+    if (error) return setErrors([errorMessage(error)])
+    if (open.current === id) select(null)
+    void loadChats()
+  }
+
+  return {
+    chats,
+    chatId,
+    chat,
+    model,
+    setModel,
+    reply,
+    errors,
+    busy: reply !== null || !!chat?.running,
+    select,
+    send,
+    decide,
+    allow,
+    stop,
+    remove,
+  }
+}

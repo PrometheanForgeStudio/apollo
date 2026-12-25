@@ -1,0 +1,11 @@
+{
+  "dashboard": "Tableau de bord",
+  "files": "Fichiers",
+  "cloud": "Cloud",
+  "assistant": "Assistant",
+  "settings": "Paramètres",
+  "help": "Aide",
+  "roleAdmin": "Administrateur",
+  "roleUser": "Utilisateur",
+  "logOut": "Se déconnecter"
+}

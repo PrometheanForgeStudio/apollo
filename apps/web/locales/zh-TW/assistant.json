@@ -1,0 +1,49 @@
+{
+  "title": "助理",
+  "model": {
+    "pick": "選擇模型",
+    "label": "模型：{{label}}",
+    "search": "搜尋或輸入模型 ID",
+    "noMatch": "沒有符合的模型。",
+    "addProvider": "請先到「設定」→「AI」新增供應商。",
+    "noTools": "無法使用工具",
+    "use": "使用「{{model}}」"
+  },
+  "chats": "對話",
+  "newChat": "新對話",
+  "empty": "詢問有關此應用程式的問題，或讓助理在其中執行操作。",
+  "message": "訊息",
+  "send": "傳送",
+  "stop": "停止",
+  "replying": "正在撰寫回覆…",
+  "delete": "刪除",
+  "deleteChat": "刪除「{{title}}」",
+  "deleteDescription": "對話及其訊息將被刪除，且無法復原。",
+  "loadFailed": "無法載入",
+  "sendFailed": "無法傳送",
+  "tool": {
+    "approve": "核准",
+    "deny": "拒絕",
+    "waiting": "需要核准",
+    "running": "執行中",
+    "done": "完成",
+    "denied": "已拒絕",
+    "arguments": "引數",
+    "result": "結果"
+  },
+  "thinking": "思考",
+  "plan": "計畫",
+  "planStatus": {
+    "pending": "待辦",
+    "in_progress": "進行中",
+    "completed": "已完成",
+    "cancelled": "已取消",
+    "blocked": "受阻"
+  },
+  "question": {
+    "title": "助理提問",
+    "other": "或輸入你自己的回答",
+    "answer": "回答",
+    "skip": "略過"
+  }
+}

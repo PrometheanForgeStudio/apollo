@@ -1,0 +1,12 @@
+.git
+.dev-data
+**/node_modules
+**/.venv
+**/.next
+**/.turbo
+**/out
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.env*
+site

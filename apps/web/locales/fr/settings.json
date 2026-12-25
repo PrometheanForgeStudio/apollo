@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Langue",
+    "description": "La langue de l'interface. Elle suit votre compte sur les autres navigateurs.",
+    "label": "Langue de l'interface",
+    "auto": "Automatique (langue du navigateur)"
+  },
+  "account": {
+    "admin": "Administrateur",
+    "user": "Utilisateur",
+    "signedIn": "Connecté sur ce navigateur",
+    "signOut": "Se déconnecter",
+    "changeFailed": "Impossible de changer le mot de passe",
+    "toast": {
+      "changed": "Mot de passe modifié",
+      "changedDescription": "Les autres navigateurs connectés à ce compte ont été déconnectés."
+    },
+    "password": {
+      "title": "Changer le mot de passe",
+      "description": "Vos autres sessions sont déconnectées ; celle-ci reste connectée.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "minLength_one": "Au moins {{count}} caractère.",
+      "minLength_other": "Au moins {{count}} caractères.",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "submit": "Changer le mot de passe"
+    }
+  },
+  "system": {
+    "title": "Système",
+    "description": "Options qui s'appliquent à tous les utilisateurs de ce serveur. Les changements sont inscrits dans le journal d'audit.",
+    "saveFailed": "Impossible d'enregistrer",
+    "terminal": {
+      "label": "Terminal web"
+    }
+  },
+  "updates": {
+    "title": "Mises à jour",
+    "description": "{{app}} recherche une nouvelle version une fois par jour (l'interrupteur ci-dessus).",
+    "readFailed": "Impossible de lire l'état des mises à jour.",
+    "installed": "Installée",
+    "latest": "Dernière",
+    "unknown": "Pas encore connue",
+    "noticeOff": "L'avis de mise à jour est désactivé",
+    "lastChecked": "Dernière vérification",
+    "never": "Jamais",
+    "updateAvailable": "Mise à jour disponible",
+    "upToDate": "{{app}} est à jour.",
+    "checkNow": "Vérifier maintenant",
+    "checked": "Vérification des mises à jour effectuée",
+    "checkFailed": "Impossible de vérifier les mises à jour"
+  },
+  "localAi": {
+    "list": "{{head}} et {{last}}",
+    "running_one": "{{list}} tourne sur ce serveur. Ses modèles s'exécutent sur votre propre matériel et rien ne quitte le serveur.",
+    "running_other": "{{list}} tournent sur ce serveur. Leurs modèles s'exécutent sur votre propre matériel et rien ne quitte le serveur.",
+    "useNamed": "Utiliser {{name}} sur ce serveur",
+    "usePort": "Utiliser le serveur d'IA sur le port {{port}}",
+    "useThis": "Utiliser ce serveur d'IA"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Mode",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "colors": {
+      "title": "Couleurs",
+      "saving": "Enregistrement…",
+      "description": "Les changements s'appliquent immédiatement et suivent votre compte sur les autres navigateurs.",
+      "matchBase": "Assortir à la base",
+      "matchTheme": "Assortir au thème",
+      "base": "Base",
+      "baseColor": "Couleur de base",
+      "baseHint": "Arrière-plans, bordures et texte atténué.",
+      "theme": "Thème",
+      "themeHint": "Boutons, anneaux de focus et liens.",
+      "charts": "Graphiques"
+    },
+    "type": {
+      "title": "Typographie et forme",
+      "font": "Police",
+      "headingFont": "Police des titres",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Arrondi",
+      "style": "Style",
+      "styleValue": "Nova, avec des icônes Lucide",
+      "styleSoon": "le changement de style arrivera dans une prochaine version"
+    },
+    "radius": {
+      "default": "Par défaut",
+      "none": "Aucun",
+      "small": "Petit",
+      "medium": "Moyen",
+      "large": "Grand"
+    },
+    "preset": {
+      "title": "Code de préréglage",
+      "description": "Un code de préréglage shadcn résume ces réglages en quelques caractères.",
+      "current": "Code de préréglage actuel",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "Impossible de copier dans le presse-papiers",
+      "use": "Utilisez-le avec <code>npx shadcn init --preset {{code}}</code>, ou partagez-le.",
+      "apply": "Appliquer un code de préréglage",
+      "applyButton": "Appliquer",
+      "invalid": "Ce n'est pas un code de préréglage shadcn.",
+      "applied": "Préréglage {{code}} appliqué",
+      "ignored": "{{app}} ne peut pas encore appliquer {{parts}}, ces parties ont donc été ignorées.",
+      "fill": "Renseigne les couleurs, polices et arrondis à partir d'un code créé sur <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Apparence",
+    "account": "Compte",
+    "https": "HTTPS",
+    "ai": "IA",
+    "label": "Paramètres",
+    "users": "Utilisateurs",
+    "updates": "Mises à jour",
+    "audit": "Audit",
+    "mcp": "MCP",
+    "automation": "Automatisation",
+    "onboarding": "Guide de configuration"
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "description": "Qui a fait quoi, du plus récent au plus ancien.",
+    "loadFailed": "Impossible de lire le journal d'audit.",
+    "empty": "Rien d'enregistré pour l'instant.",
+    "when": "Quand",
+    "who": "Qui",
+    "action": "Action",
+    "target": "Cible"
+  },
+  "mcp": {
+    "title": "Accès MCP",
+    "description": "D’autres outils d’IA peuvent utiliser cette application via MCP avec un jeton d’accès, à l’adresse",
+    "name": "Nom du jeton",
+    "create": "Créer un jeton",
+    "copyNow": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
+    "neverUsed": "Jamais utilisé",
+    "lastUsed": "Dernière utilisation {{when}}",
+    "remove": "Supprimer le jeton {{name}}",
+    "adminOnly": "Seuls les administrateurs gèrent les jetons d’accès."
+  },
+  "automation": {
+    "title": "Automatisation",
+    "description": "Exécutez des actions selon un horaire ou à l’appel d’un webhook.",
+    "name": "Nom",
+    "action": "Action",
+    "prompt": "Consigne",
+    "promptHelp": "Personne n’est là pour approuver : l’assistant peut consulter mais rien modifier. La réponse est gardée comme discussion.",
+    "when": "Déclencheur",
+    "schedule": "Horaire",
+    "webhook": "Webhook",
+    "cron": "Expression cron",
+    "cronHelp": "Cinq champs : minute, heure, jour, mois, jour de semaine. Heure du serveur.",
+    "create": "Ajouter un déclencheur",
+    "copyNow": "Copiez cette adresse maintenant. Elle ne sera plus affichée. Envoyez-lui une requête POST.",
+    "enabled": "Activer ou désactiver {{name}}",
+    "run": "Exécuter {{name}} maintenant",
+    "remove": "Supprimer {{name}}",
+    "adminOnly": "Seuls les administrateurs gèrent l’automatisation.",
+    "actions": {
+      "check_for_updates": "Rechercher des mises à jour",
+      "ask_assistant": "Demander à l’assistant"
+    },
+    "status": {
+      "running": "En cours",
+      "succeeded": "Réussi",
+      "failed": "Échec"
+    }
+  },
+  "onboarding": {
+    "title": "Configurez l’application",
+    "step": "Étape {{step}} sur {{total}}",
+    "skip": "Ignorer",
+    "back": "Retour",
+    "next": "Suivant",
+    "finish": "Terminer",
+    "adminOnly": "Seuls les administrateurs peuvent suivre ce guide."
+  }
+}

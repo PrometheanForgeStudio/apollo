@@ -1,0 +1,49 @@
+{
+  "title": "Asistan",
+  "model": {
+    "pick": "Bir model seçin",
+    "label": "Model: {{label}}",
+    "search": "Model kimliği ara veya yaz",
+    "noMatch": "Eşleşen model yok.",
+    "addProvider": "Önce Ayarlar → Yapay zekâ bölümünden bir sağlayıcı ekleyin.",
+    "noTools": "araç kullanamaz",
+    "use": "“{{model}}” kullan"
+  },
+  "chats": "Sohbetler",
+  "newChat": "Yeni sohbet",
+  "empty": "Bu uygulama hakkında soru sorun ya da asistandan içinde bir şey yapmasını isteyin.",
+  "message": "Mesaj",
+  "send": "Gönder",
+  "stop": "Durdur",
+  "replying": "Yanıt yazılıyor…",
+  "delete": "Sil",
+  "deleteChat": "“{{title}}” sohbetini sil",
+  "deleteDescription": "Sohbet ve mesajları kaldırılır. Bu işlem geri alınamaz.",
+  "loadFailed": "Yüklenemedi",
+  "sendFailed": "Gönderilemedi",
+  "tool": {
+    "approve": "Onayla",
+    "deny": "Reddet",
+    "waiting": "Onay gerekiyor",
+    "running": "Çalışıyor",
+    "done": "Tamamlandı",
+    "denied": "Reddedildi",
+    "arguments": "Argümanlar",
+    "result": "Sonuç"
+  },
+  "thinking": "Düşünme",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "Yapılacak",
+    "in_progress": "Sürüyor",
+    "completed": "Tamamlandı",
+    "cancelled": "İptal edildi",
+    "blocked": "Engellendi"
+  },
+  "question": {
+    "title": "Asistan soruyor",
+    "other": "Ya da kendi yanıtınızı yazın",
+    "answer": "Yanıtla",
+    "skip": "Atla"
+  }
+}

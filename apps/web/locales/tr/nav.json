@@ -1,0 +1,11 @@
+{
+  "dashboard": "Pano",
+  "files": "Dosyalar",
+  "cloud": "Bulut",
+  "assistant": "Asistan",
+  "settings": "Ayarlar",
+  "help": "Yardım",
+  "roleAdmin": "Yönetici",
+  "roleUser": "Kullanıcı",
+  "logOut": "Çıkış yap"
+}

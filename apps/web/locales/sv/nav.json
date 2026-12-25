@@ -1,0 +1,11 @@
+{
+  "dashboard": "Översikt",
+  "files": "Filer",
+  "cloud": "Moln",
+  "assistant": "Assistent",
+  "settings": "Inställningar",
+  "help": "Hjälp",
+  "roleAdmin": "Administratör",
+  "roleUser": "Användare",
+  "logOut": "Logga ut"
+}

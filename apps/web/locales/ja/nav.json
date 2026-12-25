@@ -1,0 +1,11 @@
+{
+  "dashboard": "ダッシュボード",
+  "files": "ファイル",
+  "cloud": "クラウド",
+  "assistant": "アシスタント",
+  "settings": "設定",
+  "help": "ヘルプ",
+  "roleAdmin": "管理者",
+  "roleUser": "ユーザー",
+  "logOut": "ログアウト"
+}

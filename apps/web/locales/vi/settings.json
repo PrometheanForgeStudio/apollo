@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Ngôn ngữ",
+    "description": "Ngôn ngữ của giao diện. Cài đặt này đi theo tài khoản của bạn sang các trình duyệt khác.",
+    "label": "Ngôn ngữ giao diện",
+    "auto": "Tự động (ngôn ngữ trình duyệt)"
+  },
+  "account": {
+    "admin": "Quản trị viên",
+    "user": "Người dùng",
+    "signedIn": "Đã đăng nhập trên trình duyệt này",
+    "signOut": "Đăng xuất",
+    "changeFailed": "Không thể đổi mật khẩu",
+    "toast": {
+      "changed": "Đã đổi mật khẩu",
+      "changedDescription": "Các trình duyệt khác đăng nhập tài khoản này đã bị đăng xuất."
+    },
+    "password": {
+      "title": "Đổi mật khẩu",
+      "description": "Các phiên khác sẽ bị đăng xuất; phiên này vẫn giữ đăng nhập.",
+      "current": "Mật khẩu hiện tại",
+      "new": "Mật khẩu mới",
+      "minLength_other": "Tối thiểu {{count}} ký tự.",
+      "confirm": "Xác nhận mật khẩu mới",
+      "mismatch": "Mật khẩu không khớp.",
+      "submit": "Đổi mật khẩu",
+      "minLength_one": "At least {{count}} character."
+    }
+  },
+  "system": {
+    "title": "Hệ thống",
+    "description": "Các công tắc áp dụng cho mọi người trên máy chủ này. Thay đổi được ghi vào nhật ký kiểm tra.",
+    "saveFailed": "Không thể lưu",
+    "terminal": {
+      "label": "Terminal web"
+    }
+  },
+  "updates": {
+    "title": "Cập nhật",
+    "description": "{{app}} kiểm tra bản phát hành mới mỗi ngày một lần (công tắc ở trên).",
+    "readFailed": "Không thể đọc trạng thái cập nhật.",
+    "installed": "Đã cài đặt",
+    "latest": "Mới nhất",
+    "unknown": "Chưa biết",
+    "noticeOff": "Thông báo cập nhật đang tắt",
+    "lastChecked": "Kiểm tra lần cuối",
+    "never": "Chưa bao giờ",
+    "updateAvailable": "Có bản cập nhật",
+    "upToDate": "{{app}} đã được cập nhật.",
+    "checkNow": "Kiểm tra ngay",
+    "checked": "Đã kiểm tra cập nhật",
+    "checkFailed": "Không thể kiểm tra cập nhật"
+  },
+  "localAi": {
+    "list": "{{head}} và {{last}}",
+    "running_other": "{{list}} đang chạy trên máy chủ này. Các mô hình chạy trên phần cứng của bạn và không có gì rời khỏi máy chủ.",
+    "useNamed": "Dùng {{name}} trên máy chủ này",
+    "usePort": "Dùng máy chủ AI ở cổng {{port}}",
+    "useThis": "Dùng máy chủ AI này",
+    "running_one": "{{list}} is running on this server. Its models run on your own hardware and nothing leaves the server."
+  },
+  "appearance": {
+    "mode": {
+      "label": "Chế độ",
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Hệ thống"
+    },
+    "colors": {
+      "title": "Màu sắc",
+      "saving": "Đang lưu…",
+      "description": "Thay đổi áp dụng ngay và đi theo tài khoản của bạn sang các trình duyệt khác.",
+      "matchBase": "Khớp màu nền",
+      "matchTheme": "Khớp chủ đề",
+      "base": "Màu nền",
+      "baseColor": "Màu cơ sở",
+      "baseHint": "Nền, viền và chữ mờ.",
+      "theme": "Chủ đề",
+      "themeHint": "Nút, viền tiêu điểm và liên kết.",
+      "charts": "Biểu đồ"
+    },
+    "type": {
+      "title": "Kiểu chữ và hình dạng",
+      "font": "Phông chữ",
+      "headingFont": "Phông chữ tiêu đề",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Bo góc",
+      "style": "Kiểu",
+      "styleValue": "Nova, với biểu tượng Lucide",
+      "styleSoon": "đổi kiểu sẽ có trong phiên bản sau"
+    },
+    "radius": {
+      "default": "Mặc định",
+      "none": "Không",
+      "small": "Nhỏ",
+      "medium": "Vừa",
+      "large": "Lớn"
+    },
+    "preset": {
+      "title": "Mã preset",
+      "description": "Mã preset shadcn gói các cài đặt này trong vài ký tự.",
+      "current": "Mã preset hiện tại",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "copyFailed": "Không thể sao chép vào bộ nhớ tạm",
+      "use": "Dùng với <code>npx shadcn init --preset {{code}}</code>, hoặc chia sẻ nó.",
+      "apply": "Áp dụng mã preset",
+      "applyButton": "Áp dụng",
+      "invalid": "Đó không phải mã preset shadcn.",
+      "applied": "Đã áp dụng preset {{code}}",
+      "ignored": "{{app}} chưa áp dụng được {{parts}}, nên các phần đó đã bị bỏ qua.",
+      "fill": "Điền màu sắc, phông chữ và bo góc từ mã tạo tại <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Giao diện",
+    "account": "Tài khoản",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Cài đặt",
+    "users": "Người dùng",
+    "updates": "Cập nhật",
+    "audit": "Nhật ký",
+    "mcp": "MCP",
+    "automation": "Tự động hóa",
+    "onboarding": "Hướng dẫn thiết lập"
+  },
+  "audit": {
+    "title": "Nhật ký kiểm tra",
+    "description": "Ai đã làm gì, mới nhất trước.",
+    "loadFailed": "Không đọc được nhật ký kiểm tra.",
+    "empty": "Chưa có gì được ghi lại.",
+    "when": "Thời gian",
+    "who": "Người dùng",
+    "action": "Thao tác",
+    "target": "Đối tượng"
+  },
+  "mcp": {
+    "title": "Truy cập MCP",
+    "description": "Các công cụ AI khác có thể dùng ứng dụng này qua MCP bằng mã truy cập, tại",
+    "name": "Tên mã",
+    "create": "Tạo mã",
+    "copyNow": "Sao chép mã ngay. Mã sẽ không hiển thị lại.",
+    "neverUsed": "Chưa dùng",
+    "lastUsed": "Dùng lần cuối {{when}}",
+    "remove": "Xóa mã {{name}}",
+    "adminOnly": "Chỉ quản trị viên quản lý được mã truy cập."
+  },
+  "automation": {
+    "title": "Tự động hóa",
+    "description": "Chạy tác vụ theo lịch hoặc khi webhook được gọi.",
+    "name": "Tên",
+    "action": "Tác vụ",
+    "prompt": "Yêu cầu",
+    "promptHelp": "Không ai phê duyệt nên trợ lý chỉ xem, không thay đổi gì. Câu trả lời được lưu thành cuộc trò chuyện.",
+    "when": "Trình kích hoạt",
+    "schedule": "Lịch",
+    "webhook": "Webhook",
+    "cron": "Biểu thức cron",
+    "cronHelp": "Năm trường: phút, giờ, ngày, tháng, thứ. Theo giờ máy chủ.",
+    "create": "Thêm trình kích hoạt",
+    "copyNow": "Sao chép địa chỉ ngay. Địa chỉ sẽ không hiển thị lại. Gửi yêu cầu POST đến đó.",
+    "enabled": "Bật hoặc tắt {{name}}",
+    "run": "Chạy {{name}} ngay",
+    "remove": "Xóa {{name}}",
+    "adminOnly": "Chỉ quản trị viên quản lý được tự động hóa.",
+    "actions": {
+      "check_for_updates": "Kiểm tra cập nhật",
+      "ask_assistant": "Hỏi trợ lý"
+    },
+    "status": {
+      "running": "Đang chạy",
+      "succeeded": "Thành công",
+      "failed": "Thất bại"
+    }
+  },
+  "onboarding": {
+    "title": "Thiết lập ứng dụng",
+    "step": "Bước {{step}}/{{total}}",
+    "skip": "Bỏ qua",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "finish": "Hoàn tất",
+    "adminOnly": "Chỉ quản trị viên chạy được hướng dẫn này."
+  }
+}

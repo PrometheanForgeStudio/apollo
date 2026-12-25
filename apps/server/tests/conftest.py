@@ -1,0 +1,58 @@
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from prometheus import features
+from prometheus.config import Settings
+from prometheus.identity import APP
+from prometheus.main import create_app
+
+ADMIN = {"username": "admin", "password": "correct horse battery"}
+
+
+@pytest.fixture(autouse=True)
+def default_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Whatever ignores the settings it is given lands here, never in real data."""
+    path = tmp_path / "default-data"
+    monkeypatch.setenv(f"{APP.env_prefix}DATA_DIR", str(path))
+    return path
+
+
+@pytest.fixture
+def app(tmp_path: Path) -> FastAPI:
+    # Every feature's code is tested, whatever this app turns on.
+    return create_app(Settings(data_dir=tmp_path / "data"), enabled=features.available())
+
+
+@pytest.fixture
+def anon(app: FastAPI):
+    with TestClient(app) as client:
+        yield client
+
+
+@pytest.fixture
+def admin(anon: TestClient) -> TestClient:
+    """Signed in as the first admin, sending the CSRF header on every request."""
+    res = anon.post("/api/auth/setup", json=ADMIN)
+    assert res.status_code == 201, res.text
+    anon.headers["X-CSRF-Token"] = res.json()["csrf_token"]
+    return anon
+
+
+def add_user(admin: TestClient, name: str = "alice", is_admin: bool = False) -> TestClient:
+    """Create an account and return a client signed in as it."""
+    password = "another long password"
+    body = {"username": name, "password": password, "is_admin": is_admin}
+    res = admin.post("/api/users", json=body)
+    assert res.status_code == 201, res.text
+    client = TestClient(admin.app)
+    res = client.post("/api/auth/login", json={"username": name, "password": password})
+    assert res.status_code == 200, res.text
+    client.headers["X-CSRF-Token"] = res.json()["csrf_token"]
+    return client
+
+
+def user_id(admin: TestClient, name: str) -> int:
+    return next(u["id"] for u in admin.get("/api/users").json() if u["username"] == name)

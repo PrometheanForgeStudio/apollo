@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "言語",
+    "description": "インターフェースの言語です。アカウントに紐づき、他のブラウザーにも引き継がれます。",
+    "label": "インターフェース言語",
+    "auto": "自動（ブラウザーの言語）"
+  },
+  "account": {
+    "admin": "管理者",
+    "user": "ユーザー",
+    "signedIn": "このブラウザーでサインイン中",
+    "signOut": "サインアウト",
+    "changeFailed": "パスワードを変更できませんでした",
+    "toast": {
+      "changed": "パスワードを変更しました",
+      "changedDescription": "このアカウントでサインインしていた他のブラウザーはサインアウトされました。"
+    },
+    "password": {
+      "title": "パスワードを変更",
+      "description": "他のセッションはサインアウトされます。このセッションはサインインしたままです。",
+      "current": "現在のパスワード",
+      "new": "新しいパスワード",
+      "minLength_other": "{{count}} 文字以上で入力してください。",
+      "confirm": "新しいパスワードを確認",
+      "mismatch": "パスワードが一致しません。",
+      "submit": "パスワードを変更",
+      "minLength_one": "At least {{count}} character."
+    }
+  },
+  "system": {
+    "title": "システム",
+    "description": "このサーバーを使うすべての人に適用されるスイッチです。変更は監査ログに記録されます。",
+    "saveFailed": "保存できませんでした",
+    "terminal": {
+      "label": "Web ターミナル"
+    }
+  },
+  "updates": {
+    "title": "アップデート",
+    "description": "{{app}} は 1 日 1 回、新しいリリースを確認します（上のスイッチ）。",
+    "readFailed": "アップデートの状態を読み取れませんでした。",
+    "installed": "インストール済み",
+    "latest": "最新",
+    "unknown": "まだ不明",
+    "noticeOff": "アップデート通知はオフです",
+    "lastChecked": "最終確認",
+    "never": "未確認",
+    "updateAvailable": "アップデートがあります",
+    "upToDate": "{{app}} は最新です。",
+    "checkNow": "今すぐ確認",
+    "checked": "アップデートを確認しました",
+    "checkFailed": "アップデートの確認に失敗しました"
+  },
+  "localAi": {
+    "list": "{{head}} と {{last}}",
+    "running_other": "{{list}} がこのサーバーで実行されています。モデルは自分のハードウェアで動作し、データがサーバーの外に出ることはありません。",
+    "useNamed": "このサーバーの {{name}} を使用",
+    "usePort": "ポート {{port}} の AI サーバーを使用",
+    "useThis": "この AI サーバーを使用",
+    "running_one": "{{list}} is running on this server. Its models run on your own hardware and nothing leaves the server."
+  },
+  "appearance": {
+    "mode": {
+      "label": "モード",
+      "light": "ライト",
+      "dark": "ダーク",
+      "system": "システム"
+    },
+    "colors": {
+      "title": "カラー",
+      "saving": "保存中…",
+      "description": "変更はすぐに反映され、アカウントに紐づいて他のブラウザーにも引き継がれます。",
+      "matchBase": "ベースに合わせる",
+      "matchTheme": "テーマに合わせる",
+      "base": "ベース",
+      "baseColor": "ベースカラー",
+      "baseHint": "背景、枠線、控えめなテキスト。",
+      "theme": "テーマ",
+      "themeHint": "ボタン、フォーカスリング、リンク。",
+      "charts": "チャート"
+    },
+    "type": {
+      "title": "タイポグラフィと形状",
+      "font": "フォント",
+      "headingFont": "見出しフォント",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "角丸",
+      "style": "スタイル",
+      "styleValue": "Nova（Lucide アイコン）",
+      "styleSoon": "スタイルの切り替えは今後のバージョンで対応予定です"
+    },
+    "radius": {
+      "default": "デフォルト",
+      "none": "なし",
+      "small": "小",
+      "medium": "中",
+      "large": "大"
+    },
+    "preset": {
+      "title": "プリセットコード",
+      "description": "shadcn のプリセットコードは、これらの設定を数文字にまとめたものです。",
+      "current": "現在のプリセットコード",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "copyFailed": "クリップボードにコピーできませんでした",
+      "use": "<code>npx shadcn init --preset {{code}}</code> で使用するか、共有してください。",
+      "apply": "プリセットコードを適用",
+      "applyButton": "適用",
+      "invalid": "これは shadcn のプリセットコードではありません。",
+      "applied": "プリセット {{code}} を適用しました",
+      "ignored": "{{app}} はまだ {{parts}} を適用できないため、その部分はスキップされました。",
+      "fill": "<link>ui.shadcn.com/create</link> で作成したコードから、カラー、フォント、角丸を設定します。"
+    }
+  },
+  "sections": {
+    "appearance": "外観",
+    "account": "アカウント",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "設定",
+    "users": "ユーザー",
+    "updates": "アップデート",
+    "audit": "監査ログ",
+    "mcp": "MCP",
+    "automation": "自動化",
+    "onboarding": "セットアップガイド"
+  },
+  "audit": {
+    "title": "監査ログ",
+    "description": "誰が何をしたか（新しい順）。",
+    "loadFailed": "監査ログを読み込めませんでした。",
+    "empty": "まだ記録はありません。",
+    "when": "日時",
+    "who": "ユーザー",
+    "action": "操作",
+    "target": "対象"
+  },
+  "mcp": {
+    "title": "MCP アクセス",
+    "description": "他の AI ツールは、アクセストークンを使って MCP 経由でこのアプリを利用できます。アドレス:",
+    "name": "トークン名",
+    "create": "トークンを作成",
+    "copyNow": "今すぐこのトークンをコピーしてください。再表示はできません。",
+    "neverUsed": "未使用",
+    "lastUsed": "最終使用 {{when}}",
+    "remove": "トークン {{name}} を削除",
+    "adminOnly": "アクセストークンを管理できるのは管理者だけです。"
+  },
+  "automation": {
+    "title": "自動化",
+    "description": "スケジュールまたは Webhook でアクションを実行します。",
+    "name": "名前",
+    "action": "アクション",
+    "prompt": "プロンプト",
+    "promptHelp": "承認する人がいないため、アシスタントは参照のみで変更はできません。回答はチャットとして保存されます。",
+    "when": "トリガー",
+    "schedule": "スケジュール",
+    "webhook": "Webhook",
+    "cron": "cron 式",
+    "cronHelp": "5 項目: 分、時、日、月、曜日。サーバー時刻です。",
+    "create": "トリガーを追加",
+    "copyNow": "今すぐこのアドレスをコピーしてください。再表示はできません。POST リクエストを送ります。",
+    "enabled": "{{name}} のオン/オフ",
+    "run": "{{name}} を今すぐ実行",
+    "remove": "{{name}} を削除",
+    "adminOnly": "自動化を管理できるのは管理者だけです。",
+    "actions": {
+      "check_for_updates": "更新を確認",
+      "ask_assistant": "アシスタントに聞く"
+    },
+    "status": {
+      "running": "実行中",
+      "succeeded": "成功",
+      "failed": "失敗"
+    }
+  },
+  "onboarding": {
+    "title": "アプリを設定する",
+    "step": "ステップ {{step}} / {{total}}",
+    "skip": "スキップ",
+    "back": "戻る",
+    "next": "次へ",
+    "finish": "完了",
+    "adminOnly": "セットアップガイドは管理者のみ利用できます。"
+  }
+}

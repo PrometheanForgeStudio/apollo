@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "语言",
+    "description": "界面语言。它会跟随你的账户同步到其他浏览器。",
+    "label": "界面语言",
+    "auto": "自动（浏览器语言）"
+  },
+  "account": {
+    "admin": "管理员",
+    "user": "用户",
+    "signedIn": "已在此浏览器登录",
+    "signOut": "退出登录",
+    "changeFailed": "无法修改密码",
+    "toast": {
+      "changed": "密码已修改",
+      "changedDescription": "此账户在其他浏览器上的登录已被退出。"
+    },
+    "password": {
+      "title": "修改密码",
+      "description": "你的其他会话将被退出登录；当前会话保持登录。",
+      "current": "当前密码",
+      "new": "新密码",
+      "minLength_other": "至少 {{count}} 个字符。",
+      "confirm": "确认新密码",
+      "mismatch": "两次输入的密码不一致。",
+      "submit": "修改密码",
+      "minLength_one": "At least {{count}} character."
+    }
+  },
+  "system": {
+    "title": "系统",
+    "description": "适用于此服务器上所有人的开关。更改会写入审计日志。",
+    "saveFailed": "无法保存",
+    "terminal": {
+      "label": "网页终端"
+    }
+  },
+  "updates": {
+    "title": "更新",
+    "description": "{{app}} 每天检查一次新版本（上方开关）。",
+    "readFailed": "无法读取更新状态。",
+    "installed": "已安装",
+    "latest": "最新",
+    "unknown": "暂未知",
+    "noticeOff": "更新通知已关闭",
+    "lastChecked": "上次检查",
+    "never": "从未",
+    "updateAvailable": "有可用更新",
+    "upToDate": "{{app}} 已是最新版本。",
+    "checkNow": "立即检查",
+    "checked": "已检查更新",
+    "checkFailed": "无法检查更新"
+  },
+  "localAi": {
+    "list": "{{head}}和{{last}}",
+    "running_other": "{{list}}正在此服务器上运行。它们的模型在你自己的硬件上运行，没有任何内容离开服务器。",
+    "useNamed": "使用此服务器上的 {{name}}",
+    "usePort": "使用端口 {{port}} 上的 AI 服务器",
+    "useThis": "使用此 AI 服务器",
+    "running_one": "{{list}} is running on this server. Its models run on your own hardware and nothing leaves the server."
+  },
+  "appearance": {
+    "mode": {
+      "label": "模式",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统"
+    },
+    "colors": {
+      "title": "颜色",
+      "saving": "正在保存…",
+      "description": "更改立即生效，并会跟随你的账户同步到其他浏览器。",
+      "matchBase": "与基础色一致",
+      "matchTheme": "与主题色一致",
+      "base": "基础色",
+      "baseColor": "基础颜色",
+      "baseHint": "背景、边框和弱化文字。",
+      "theme": "主题色",
+      "themeHint": "按钮、焦点环和链接。",
+      "charts": "图表"
+    },
+    "type": {
+      "title": "字体与形状",
+      "font": "字体",
+      "headingFont": "标题字体",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "圆角",
+      "style": "风格",
+      "styleValue": "Nova，搭配 Lucide 图标",
+      "styleSoon": "切换风格将在后续版本中推出"
+    },
+    "radius": {
+      "default": "默认",
+      "none": "无",
+      "small": "小",
+      "medium": "中",
+      "large": "大"
+    },
+    "preset": {
+      "title": "预设代码",
+      "description": "shadcn 预设代码可用几个字符记录这些设置。",
+      "current": "当前预设代码",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "无法复制到剪贴板",
+      "use": "配合 <code>npx shadcn init --preset {{code}}</code> 使用，或分享给他人。",
+      "apply": "应用预设代码",
+      "applyButton": "应用",
+      "invalid": "这不是 shadcn 预设代码。",
+      "applied": "已应用预设 {{code}}",
+      "ignored": "{{app}} 暂时无法应用 {{parts}}，因此已跳过这些部分。",
+      "fill": "根据 <link>ui.shadcn.com/create</link> 生成的代码填入颜色、字体和圆角。"
+    }
+  },
+  "sections": {
+    "appearance": "外观",
+    "account": "账户",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "设置",
+    "users": "用户",
+    "updates": "更新",
+    "audit": "审计日志",
+    "mcp": "MCP",
+    "automation": "自动化",
+    "onboarding": "设置向导"
+  },
+  "audit": {
+    "title": "审计日志",
+    "description": "谁做了什么，按时间从新到旧。",
+    "loadFailed": "无法读取审计日志。",
+    "empty": "暂无记录。",
+    "when": "时间",
+    "who": "用户",
+    "action": "操作",
+    "target": "对象"
+  },
+  "mcp": {
+    "title": "MCP 访问",
+    "description": "其他 AI 工具可以使用访问令牌通过 MCP 使用此应用，地址：",
+    "name": "令牌名称",
+    "create": "创建令牌",
+    "copyNow": "请立即复制此令牌，之后不会再显示。",
+    "neverUsed": "从未使用",
+    "lastUsed": "上次使用 {{when}}",
+    "remove": "删除令牌 {{name}}",
+    "adminOnly": "只有管理员可以管理访问令牌。"
+  },
+  "automation": {
+    "title": "自动化",
+    "description": "按计划或在调用 Webhook 时运行操作。",
+    "name": "名称",
+    "action": "操作",
+    "prompt": "提示词",
+    "promptHelp": "没有人进行批准，因此助手只能查看，不能更改任何内容。回答会保存为对话。",
+    "when": "触发器",
+    "schedule": "计划",
+    "webhook": "Webhook",
+    "cron": "cron 表达式",
+    "cronHelp": "五个字段：分、时、日、月、星期。使用服务器时间。",
+    "create": "添加触发器",
+    "copyNow": "请立即复制此地址，之后不会再显示。向它发送 POST 请求。",
+    "enabled": "开启或关闭 {{name}}",
+    "run": "立即运行 {{name}}",
+    "remove": "删除 {{name}}",
+    "adminOnly": "只有管理员可以管理自动化。",
+    "actions": {
+      "check_for_updates": "检查更新",
+      "ask_assistant": "询问助手"
+    },
+    "status": {
+      "running": "运行中",
+      "succeeded": "成功",
+      "failed": "失败"
+    }
+  },
+  "onboarding": {
+    "title": "设置应用",
+    "step": "第 {{step}} 步，共 {{total}} 步",
+    "skip": "跳过",
+    "back": "上一步",
+    "next": "下一步",
+    "finish": "完成",
+    "adminOnly": "只有管理员可以运行设置向导。"
+  }
+}

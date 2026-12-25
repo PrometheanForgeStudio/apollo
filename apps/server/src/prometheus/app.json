@@ -1,0 +1,15 @@
+{
+  "name": "Apollo",
+  "slug": "apollo",
+  "description": "Local-first studio for game assets: plan, run, check, version and package them",
+  "repo": "Promethean-Works/apollo",
+  "features": [
+    "assistant",
+    "updates",
+    "mcp_server",
+    "automation",
+    "onboarding",
+    "external_agents",
+    "studio"
+  ]
+}

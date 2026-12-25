@@ -1,0 +1,61 @@
+"""Optional features.
+
+An app turns features on in app.json ("features"). Each one is a module here, named
+after its id, with a `feature` object saying what it adds. The web UI has the matching
+registry in apps/web/features.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass
+from importlib import import_module
+from pkgutil import iter_modules
+
+from fastapi import APIRouter, FastAPI
+from pydantic_ai import Tool
+from starlette.types import ASGIApp
+
+from prometheus.automation import Action
+from prometheus.tooling import ToolContext
+
+
+@dataclass(frozen=True)
+class AgentPreset:
+    """An agent the chat can use through the Agent Client Protocol."""
+
+    id: str
+    """The provider kind."""
+    label: str
+    command: str | None
+    """How to start it. None: the admin says."""
+
+
+@dataclass(frozen=True)
+class Feature:
+    routers: tuple[APIRouter, ...] = ()
+    """Mounted under /api, for signed-in users; a route may ask for more."""
+    tools: tuple[Tool[ToolContext], ...] = ()
+    """What the assistant can do with this feature (see prometheus.tooling)."""
+    public_routers: tuple[APIRouter, ...] = ()
+    """Mounted under /api with no sign-in: each route must check its own secret."""
+    endpoints: tuple[tuple[str, ASGIApp], ...] = ()
+    """(path, ASGI app) pairs, which authenticate for themselves."""
+    lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None
+    """Runs while the app does, for background work."""
+    actions: tuple[Action, ...] = ()
+    """What automation triggers can run."""
+    agents: tuple[AgentPreset, ...] = ()
+    """Other agents that can answer in the chat."""
+
+
+def available() -> list[str]:
+    return sorted(module.name for module in iter_modules(__path__))
+
+
+def load(ids: Sequence[str]) -> list[Feature]:
+    unknown = set(ids) - set(available())
+    if unknown:
+        raise ValueError(f"Unknown feature in app.json: {', '.join(sorted(unknown))}")
+    return [import_module(f"{__name__}.{feature_id}").feature for feature_id in ids]

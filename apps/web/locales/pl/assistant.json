@@ -1,0 +1,49 @@
+{
+  "title": "Asystent",
+  "model": {
+    "pick": "Wybierz model",
+    "label": "Model: {{label}}",
+    "search": "Szukaj lub wpisz identyfikator modelu",
+    "noMatch": "Żaden model nie pasuje.",
+    "addProvider": "Najpierw dodaj dostawcę w Ustawienia → AI.",
+    "noTools": "nie obsługuje narzędzi",
+    "use": "Użyj „{{model}}”"
+  },
+  "chats": "Czaty",
+  "newChat": "Nowy czat",
+  "empty": "Zapytaj o tę aplikację albo poproś asystenta, żeby coś w niej zrobił.",
+  "message": "Wiadomość",
+  "send": "Wyślij",
+  "stop": "Zatrzymaj",
+  "replying": "Piszę odpowiedź…",
+  "delete": "Usuń",
+  "deleteChat": "Usuń „{{title}}”",
+  "deleteDescription": "Czat i jego wiadomości zostaną usunięte. Tego nie można cofnąć.",
+  "loadFailed": "Nie udało się wczytać",
+  "sendFailed": "Nie udało się wysłać",
+  "tool": {
+    "approve": "Zatwierdź",
+    "deny": "Odrzuć",
+    "waiting": "Wymaga zgody",
+    "running": "W toku",
+    "done": "Gotowe",
+    "denied": "Odrzucono",
+    "arguments": "Argumenty",
+    "result": "Wynik"
+  },
+  "thinking": "Myślenie",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "Do zrobienia",
+    "in_progress": "W toku",
+    "completed": "Gotowe",
+    "cancelled": "Anulowane",
+    "blocked": "Zablokowane"
+  },
+  "question": {
+    "title": "Asystent pyta",
+    "other": "Lub wpisz własną odpowiedź",
+    "answer": "Odpowiedz",
+    "skip": "Pomiń"
+  }
+}

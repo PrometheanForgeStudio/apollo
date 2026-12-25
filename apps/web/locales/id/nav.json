@@ -1,0 +1,11 @@
+{
+  "dashboard": "Dasbor",
+  "files": "File",
+  "cloud": "Cloud",
+  "assistant": "Asisten",
+  "settings": "Pengaturan",
+  "help": "Bantuan",
+  "roleAdmin": "Administrator",
+  "roleUser": "Pengguna",
+  "logOut": "Keluar"
+}

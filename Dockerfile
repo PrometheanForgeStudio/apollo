@@ -1,0 +1,30 @@
+# One image: the API server and the built web UI. Build from the repo root.
+FROM node:24-bookworm-slim AS web
+WORKDIR /app
+COPY . .
+RUN npm install -g "$(node -p 'require("./package.json").packageManager')" \
+  && pnpm install --frozen-lockfile \
+  && pnpm --filter web build
+
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS server
+WORKDIR /app/apps/server
+ENV UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=0
+COPY apps/server .
+RUN uv sync --locked --no-dev
+
+FROM python:3.13-slim-bookworm
+RUN useradd --uid 10001 --create-home app && install -d -o app -g app -m 700 /data
+COPY --from=server /app/apps/server /app/apps/server
+# The asset pipeline the studio runs (standard library only).
+COPY packages/pipeline /app/packages/pipeline
+# Where the server looks for the UI by default.
+COPY --from=web /app/apps/web/out /app/apps/server/src/prometheus/web
+ARG APP_VERSION=""
+ENV APP_VERSION=$APP_VERSION PATH="/app/apps/server/.venv/bin:$PATH"
+# Keep the asset library in the volume.
+ENV APOLLO_LIBRARY=/data/library
+USER app
+VOLUME /data
+EXPOSE 8420
+HEALTHCHECK CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8420/api/auth/status')"]
+CMD ["python", "-m", "prometheus", "serve", "--host", "0.0.0.0", "--port", "8420", "--data-dir", "/data"]

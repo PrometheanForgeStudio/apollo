@@ -1,0 +1,10 @@
+{
+    "extends": "@workspace/typescript-config/base.json",
+    "compilerOptions": {
+      "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true
+  },
+  "include": ["src/index.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,49 @@
+{
+  "title": "アシスタント",
+  "model": {
+    "pick": "モデルを選択",
+    "label": "モデル: {{label}}",
+    "search": "モデル ID を検索または入力",
+    "noMatch": "一致するモデルはありません。",
+    "addProvider": "先に「設定 → AI」でプロバイダーを追加してください。",
+    "noTools": "ツールを使用できません",
+    "use": "「{{model}}」を使用"
+  },
+  "chats": "チャット",
+  "newChat": "新しいチャット",
+  "empty": "このアプリについて質問するか、アシスタントに操作を頼んでください。",
+  "message": "メッセージ",
+  "send": "送信",
+  "stop": "停止",
+  "replying": "返信を書いています…",
+  "delete": "削除",
+  "deleteChat": "「{{title}}」を削除",
+  "deleteDescription": "チャットとメッセージを削除します。元に戻せません。",
+  "loadFailed": "読み込めませんでした",
+  "sendFailed": "送信できませんでした",
+  "tool": {
+    "approve": "承認",
+    "deny": "拒否",
+    "waiting": "承認が必要",
+    "running": "実行中",
+    "done": "完了",
+    "denied": "拒否済み",
+    "arguments": "引数",
+    "result": "結果"
+  },
+  "thinking": "思考",
+  "plan": "計画",
+  "planStatus": {
+    "pending": "未着手",
+    "in_progress": "進行中",
+    "completed": "完了",
+    "cancelled": "中止",
+    "blocked": "ブロック中"
+  },
+  "question": {
+    "title": "アシスタントからの質問",
+    "other": "または自分で回答を入力",
+    "answer": "回答する",
+    "skip": "スキップ"
+  }
+}

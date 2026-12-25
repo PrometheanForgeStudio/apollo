@@ -22,6 +22,10 @@ Start every session by reading `docs/AGENT_HANDOFF.md` (current state, next step
 the area you touch: `docs/ARCHITECTURE.md`, `docs/INTEGRATION_CONTRACT.md`, `docs/PIPELINES.md`,
 `docs/ASSET_QUALITY.md`, `docs/SECURITY.md`. The roadmap and task contracts are in `docs/ROADMAP.md`.
 
+## Branching
+
+Never commit on `main`: work on a feature branch and merge through a pull request.
+
 ## Constitution (non-negotiable)
 
 1. **Truth over appearance.** Never claim a feature, test result, benchmark, API capability or
@@ -29,7 +33,7 @@ the area you touch: `docs/ARCHITECTURE.md`, `docs/INTEGRATION_CONTRACT.md`, `doc
 2. **Cross-platform.** Windows, Linux and macOS; any hardware (CUDA, ROCm, Metal, DirectML/Vulkan, CPU).
    Use `pathlib`, argv lists (never `shell=True` or `/bin/sh -c`), `tools.core.procs` for subprocesses,
    `tools.core.locate` to find programs. Declare provider OS/accelerator support honestly.
-3. **Stdlib-only Python core** (`backend/tools`). Heavy dependencies live in providers' own environments.
+3. **Stdlib-only Python core** (`packages/pipeline/tools`). Heavy dependencies live in providers' own environments.
 4. **Licences.** The game is commercial and sold in the EU. Never use or route to a model whose weights
    are non-commercial or exclude the EU (see `tools/lib/licences.py`, `docs/RESEARCH/LICENSING.md`).
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
@@ -39,16 +43,20 @@ the area you touch: `docs/ARCHITECTURE.md`, `docs/INTEGRATION_CONTRACT.md`, `doc
 
 ## Conventions
 
-- New capability → provider in `backend/tools/core/providers/` following `docs/PLUGIN_SDK.md`.
+- New capability → provider in `packages/pipeline/tools/core/providers/` following `docs/PLUGIN_SDK.md`.
 - New CLI command → it appears in the UI automatically (schema); add a page only when needed.
+- Apollo's server code is `apps/server/src/prometheus/studio`, its web code `apps/web/**/studio*` and the
+  feature `apps/web/features/studio.ts`. Keep other template files as they are, so template updates apply.
+- After changing a server route, run `pnpm gen:api`.
 - UI copy: plain, short, says what happened. Status words: generated / processed / validated / engine-verified / exported.
 - Secrets only from env or the OS keychain; never in manifests or logs.
 
 ## Commands
 
 ```bash
-npm run typecheck && npm run lint && npm test && npx next build
-cd backend && PYTHONPATH=. python3 -m unittest discover -s tools/tests -t .
+pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
+cd apps/server && uv run ruff check . && uv run pytest -q
+cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
 ```
 
 ## Definition of done

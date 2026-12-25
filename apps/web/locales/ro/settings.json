@@ -1,0 +1,188 @@
+{
+  "language": {
+    "title": "Limbă",
+    "description": "Limba interfeței. Te urmează în contul tău pe alte browsere.",
+    "label": "Limba interfeței",
+    "auto": "Automat (limba browserului)"
+  },
+  "account": {
+    "admin": "Administrator",
+    "user": "Utilizator",
+    "signedIn": "Autentificat în acest browser",
+    "signOut": "Deconectează-te",
+    "changeFailed": "Nu s-a putut schimba parola",
+    "toast": {
+      "changed": "Parolă schimbată",
+      "changedDescription": "Celelalte browsere autentificate în acest cont au fost deconectate."
+    },
+    "password": {
+      "title": "Schimbă parola",
+      "description": "Celelalte sesiuni ale tale sunt deconectate; aceasta rămâne autentificată.",
+      "current": "Parola curentă",
+      "new": "Parola nouă",
+      "minLength_one": "Cel puțin un caracter.",
+      "minLength_few": "Cel puțin {{count}} caractere.",
+      "minLength_other": "Cel puțin {{count}} de caractere.",
+      "confirm": "Confirmă parola nouă",
+      "mismatch": "Parolele nu coincid.",
+      "submit": "Schimbă parola"
+    }
+  },
+  "system": {
+    "title": "Sistem",
+    "description": "Comutatoare care se aplică tuturor de pe acest server. Modificările sunt scrise în jurnalul de audit.",
+    "saveFailed": "Nu s-a putut salva",
+    "terminal": {
+      "label": "Terminal web"
+    }
+  },
+  "updates": {
+    "title": "Actualizări",
+    "description": "{{app}} caută o versiune nouă o dată pe zi (comutatorul de mai sus).",
+    "readFailed": "Nu s-a putut citi starea actualizării.",
+    "installed": "Instalată",
+    "latest": "Cea mai recentă",
+    "unknown": "Încă necunoscută",
+    "noticeOff": "Notificarea de actualizare este dezactivată",
+    "lastChecked": "Ultima verificare",
+    "never": "Niciodată",
+    "updateAvailable": "Actualizare disponibilă",
+    "upToDate": "{{app}} este actualizată.",
+    "checkNow": "Verificați acum",
+    "checked": "S-a verificat prezența actualizărilor",
+    "checkFailed": "Nu s-a putut verifica prezența actualizărilor"
+  },
+  "localAi": {
+    "list": "{{head}} și {{last}}",
+    "running_one": "{{list}} rulează pe acest server. Modelele lui rulează pe propriul tău hardware și nimic nu părăsește serverul.",
+    "running_few": "{{list}} rulează pe acest server. Modelele lor rulează pe propriul tău hardware și nimic nu părăsește serverul.",
+    "running_other": "{{list}} rulează pe acest server. Modelele lor rulează pe propriul tău hardware și nimic nu părăsește serverul.",
+    "useNamed": "Folosește {{name}} de pe acest server",
+    "usePort": "Folosește serverul AI de pe portul {{port}}",
+    "useThis": "Folosește acest server AI"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Mod",
+      "light": "Luminos",
+      "dark": "Întunecat",
+      "system": "Sistem"
+    },
+    "colors": {
+      "title": "Culori",
+      "saving": "Se salvează…",
+      "description": "Modificările se aplică imediat și te urmează în contul tău pe alte browsere.",
+      "matchBase": "Potrivește baza",
+      "matchTheme": "Potrivește tema",
+      "base": "Bază",
+      "baseColor": "Culoare de bază",
+      "baseHint": "Fundaluri, borduri și text estompat.",
+      "theme": "Temă",
+      "themeHint": "Butoane, contururi de focalizare și linkuri.",
+      "charts": "Grafice"
+    },
+    "type": {
+      "title": "Tipografie și formă",
+      "font": "Font",
+      "headingFont": "Font pentru titluri",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Rază",
+      "style": "Stil",
+      "styleValue": "Nova, cu pictograme Lucide",
+      "styleSoon": "schimbarea stilurilor vine într-o versiune viitoare"
+    },
+    "radius": {
+      "default": "Implicită",
+      "none": "Fără",
+      "small": "Mică",
+      "medium": "Medie",
+      "large": "Mare"
+    },
+    "preset": {
+      "title": "Cod preset",
+      "description": "Un cod preset shadcn surprinde aceste setări în câteva caractere.",
+      "current": "Codul preset curent",
+      "copy": "Copiază",
+      "copied": "Copiat",
+      "copyFailed": "Nu s-a putut copia în clipboard",
+      "use": "Folosește-l cu <code>npx shadcn init --preset {{code}}</code> sau partajează-l.",
+      "apply": "Aplică un cod preset",
+      "applyButton": "Aplică",
+      "invalid": "Acesta nu este un cod preset shadcn.",
+      "applied": "Presetul {{code}} a fost aplicat",
+      "ignored": "{{app}} nu poate aplica încă {{parts}}, așa că acele părți au fost omise.",
+      "fill": "Completează culorile, fonturile și raza dintr-un cod creat pe <link>ui.shadcn.com/create</link>."
+    }
+  },
+  "sections": {
+    "appearance": "Aspect",
+    "account": "Cont",
+    "https": "HTTPS",
+    "ai": "AI",
+    "label": "Setări",
+    "users": "Utilizatori",
+    "updates": "Actualizări",
+    "audit": "Audit",
+    "mcp": "MCP",
+    "automation": "Automatizare",
+    "onboarding": "Ghid de configurare"
+  },
+  "audit": {
+    "title": "Jurnal de audit",
+    "description": "Cine ce a făcut, cele mai noi primele.",
+    "loadFailed": "Jurnalul de audit nu a putut fi citit.",
+    "empty": "Încă nu s-a înregistrat nimic.",
+    "when": "Când",
+    "who": "Cine",
+    "action": "Acțiune",
+    "target": "Țintă"
+  },
+  "mcp": {
+    "title": "Acces MCP",
+    "description": "Alte instrumente AI pot folosi această aplicație prin MCP cu un token de acces, la",
+    "name": "Numele tokenului",
+    "create": "Creează token",
+    "copyNow": "Copiază tokenul acum. Nu va mai fi afișat.",
+    "neverUsed": "Nefolosit",
+    "lastUsed": "Folosit ultima dată {{when}}",
+    "remove": "Șterge tokenul {{name}}",
+    "adminOnly": "Doar administratorii gestionează tokenurile de acces."
+  },
+  "automation": {
+    "title": "Automatizare",
+    "description": "Rulează acțiuni după un program sau la apelarea unui webhook.",
+    "name": "Nume",
+    "action": "Acțiune",
+    "prompt": "Cerere",
+    "promptHelp": "Nimeni nu aprobă, deci asistentul poate doar consulta, fără să schimbe ceva. Răspunsul rămâne ca o conversație.",
+    "when": "Declanșator",
+    "schedule": "Program",
+    "webhook": "Webhook",
+    "cron": "Expresie cron",
+    "cronHelp": "Cinci câmpuri: minut, oră, zi, lună, zi a săptămânii. Ora serverului.",
+    "create": "Adaugă declanșator",
+    "copyNow": "Copiază adresa acum. Nu va mai fi afișată. Trimite-i o cerere POST.",
+    "enabled": "Pornește sau oprește {{name}}",
+    "run": "Rulează acum {{name}}",
+    "remove": "Șterge {{name}}",
+    "adminOnly": "Doar administratorii gestionează automatizarea.",
+    "actions": {
+      "check_for_updates": "Caută actualizări",
+      "ask_assistant": "Întreabă asistentul"
+    },
+    "status": {
+      "running": "În curs",
+      "succeeded": "Reușit",
+      "failed": "Eșuat"
+    }
+  },
+  "onboarding": {
+    "title": "Configurează aplicația",
+    "step": "Pasul {{step}} din {{total}}",
+    "skip": "Omite",
+    "back": "Înapoi",
+    "next": "Înainte",
+    "finish": "Finalizează",
+    "adminOnly": "Doar administratorii pot folosi ghidul."
+  }
+}

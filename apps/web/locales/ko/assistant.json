@@ -1,0 +1,49 @@
+{
+  "title": "어시스턴트",
+  "model": {
+    "pick": "모델 선택",
+    "label": "모델: {{label}}",
+    "search": "모델 ID 검색 또는 입력",
+    "noMatch": "일치하는 모델이 없어요.",
+    "addProvider": "먼저 설정 → AI에서 제공자를 추가하세요.",
+    "noTools": "도구를 사용할 수 없음",
+    "use": "“{{model}}” 사용"
+  },
+  "chats": "채팅",
+  "newChat": "새 채팅",
+  "empty": "이 앱에 대해 묻거나 어시스턴트에게 작업을 맡겨 보세요.",
+  "message": "메시지",
+  "send": "보내기",
+  "stop": "중지",
+  "replying": "답변을 작성하는 중…",
+  "delete": "삭제",
+  "deleteChat": "“{{title}}” 삭제",
+  "deleteDescription": "채팅과 메시지가 삭제돼요. 되돌릴 수 없어요.",
+  "loadFailed": "불러오지 못했어요",
+  "sendFailed": "보내지 못했어요",
+  "tool": {
+    "approve": "승인",
+    "deny": "거부",
+    "waiting": "승인 필요",
+    "running": "실행 중",
+    "done": "완료",
+    "denied": "거부됨",
+    "arguments": "인수",
+    "result": "결과"
+  },
+  "thinking": "생각",
+  "plan": "계획",
+  "planStatus": {
+    "pending": "할 일",
+    "in_progress": "진행 중",
+    "completed": "완료",
+    "cancelled": "취소됨",
+    "blocked": "막힘"
+  },
+  "question": {
+    "title": "어시스턴트의 질문",
+    "other": "또는 직접 답변 입력",
+    "answer": "답변",
+    "skip": "건너뛰기"
+  }
+}

@@ -1,0 +1,393 @@
+/** Shapes returned by `python -m tools hardware|provider|pipeline|asset ... --json` (backend/tools/core). */
+
+export type Level =
+  | "draft"
+  | "generated"
+  | "processed"
+  | "validated"
+  | "engine-verified"
+  | "exported"
+export type Classification =
+  | "not-applicable"
+  | "commercial-clear"
+  | "conditional"
+  | "unknown"
+  | "non-commercial"
+  | "territory-restricted"
+export type AssessmentLevel =
+  | "suitable"
+  | "reduced"
+  | "not-installed"
+  | "other-machine"
+  | "external"
+  | "unsupported"
+export type VersionStatus =
+  | "planned"
+  | "running"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "interrupted"
+  | "awaiting-approval"
+  | "rejected"
+
+export type Hardware = {
+  os: string
+  os_version: string
+  arch: string
+  cpu: string
+  cpu_count: number
+  memory_gb: number | null
+  unified_memory: boolean
+  disk_free_gb: number | null
+  python: string
+  accelerators: {
+    kind: string
+    name: string
+    memory_gb: number | null
+    source: string
+  }[]
+  accelerator_kinds: string[]
+  gpu_memory_gb: number | null
+  notes: string[]
+}
+
+export type LicenceRecord = {
+  component: string
+  classification: Classification
+  code_licence?: string | null
+  weights_licence?: string | null
+  output_terms?: string | null
+  source_url?: string | null
+  verified_on?: string | null
+  conditions?: string[]
+  notes?: string | null
+}
+
+export type LicenceSummary = {
+  classification: Classification
+  blocked: boolean
+  conditions: string[]
+  components: LicenceRecord[]
+}
+
+export type Provider = {
+  id: string
+  name: string
+  kind: string
+  homepage: string
+  remote: boolean
+  capabilities: {
+    id: string
+    summary: string
+    inputs: Record<string, string>
+    outputs: Record<string, string>
+  }[]
+  requirements: {
+    os: string[]
+    accelerators: string[]
+    min_memory_gb: number | null
+    recommended_memory_gb: number | null
+    min_gpu_memory_gb: number | null
+    disk_gb: number | null
+    network: boolean
+    uploads_user_data: boolean
+    cost: string
+    evidence: string | null
+  }
+  licences: LicenceRecord[]
+  status: {
+    installed: boolean
+    version: string | null
+    location: string | null
+    missing: string[]
+    message: string
+  }
+  assessment: { level: AssessmentLevel; reasons: string[] }
+}
+
+export type ParamSpec = {
+  name: string
+  label: string
+  kind: "text" | "number" | "choice" | "file" | "bool" | "textarea"
+  default: string | number | boolean | null
+  choices: string[] | null
+  help: string
+  required: boolean
+  show_when: Record<string, string[]> | null
+}
+
+export type PipelineInfo = {
+  id: string
+  title: string
+  category: string
+  description: string
+  params: ParamSpec[]
+  main_artifact: string
+}
+
+export type PlanRow = {
+  id: string
+  title: string
+  capability: string | null
+  provider?: string
+  provider_name?: string
+  provider_version?: string | null
+  assessment?: { level: AssessmentLevel; reasons: string[] }
+  optional: boolean
+  marks: Level | null
+  skip_reason?: string
+  licences?: LicenceRecord[]
+  remote?: boolean
+  approval: "before" | "after" | null // this stage is a human approval gate
+  approval_state?: "pending" | "approved" | "rejected" | null // resolved at plan/run time
+}
+
+export type Artifact = {
+  name: string
+  kind: string
+  path: string
+  sha256: string
+  bytes: number
+  stage: string
+  provider: string
+  provider_version: string | null
+  model: string | null
+  seed: number | null
+  parents: string[]
+  licence: LicenceSummary
+  created_at: string
+}
+
+export type StageState = {
+  status:
+    | "pending"
+    | "running"
+    | "completed"
+    | "failed"
+    | "skipped"
+    | "cancelled"
+    | "awaiting-approval"
+    | "rejected"
+  started_at?: string
+  ended_at?: string
+  seconds?: number
+  attempts?: number
+  error?: string | null
+  reason?: string
+  log?: string
+  provider?: string
+  metadata?: Record<string, unknown>
+  approval?: "before" | "after" | null // this stage is a human approval gate
+}
+
+export type VersionRecord = {
+  asset_id: string
+  version: string
+  parent: string | null
+  pipeline: string
+  params: Record<string, unknown>
+  status: VersionStatus
+  interrupted?: boolean
+  level: Level
+  created_at: string
+  started_at: string | null
+  ended_at: string | null
+  plan: PlanRow[]
+  stages: Record<string, StageState>
+  artifacts: Record<string, Artifact>
+  validation: {
+    profile: string
+    passed: boolean
+    counts: Counts
+    report: string
+  } | null
+  engine_validation?: {
+    engine: string
+    passed: boolean
+    counts: Counts
+    report: string
+  } | null
+  licence: LicenceSummary | null
+  main_artifact?: string
+  exported?: boolean
+  error: string | null
+  dir?: string
+  approvals: Approval[]
+}
+
+export type Counts = {
+  error: number
+  warning: number
+  info: number
+  skipped: number
+}
+
+export type Approval = {
+  stage_id: string
+  when: "before" | "after"
+  state: "pending" | "approved" | "rejected"
+  note: string | null
+  at: string | null
+}
+
+export type ValidationCheck = {
+  id: string
+  label: string
+  severity: "error" | "warning" | "info"
+  status: "pass" | "fail" | "skip"
+  measured: unknown
+  expected: unknown
+  message: string
+}
+export type ValidationReport = {
+  profile: string
+  target: string
+  passed: boolean
+  counts: Counts
+  checks: ValidationCheck[]
+}
+
+export type AssetSummary = {
+  id: string
+  name: string
+  category: string
+  engine: string
+  brief: string
+  tags: string[]
+  created_at: string
+  updated_at: string
+  versions: string[]
+  latest: string | null
+  latest_version: {
+    version: string
+    status: VersionStatus
+    interrupted?: boolean
+    level: Level
+    pipeline: string
+    ended_at: string | null
+    licence: Classification | null
+    main_artifact: Artifact | null
+    thumbnail: Artifact | null
+  } | null
+}
+
+export type AssetDetail = AssetSummary & {
+  dir: string
+  versions_detail: {
+    version: string
+    parent: string | null
+    pipeline: string
+    status: VersionStatus
+    interrupted?: boolean
+    level: Level
+    created_at: string
+    ended_at: string | null
+    error: string | null
+    exported?: boolean
+  }[]
+}
+
+export type Run = {
+  id: string
+  project: string
+  title: string
+  args: string[]
+  command: string[]
+  lane: "heavy" | "light"
+  status: "queued" | "running" | "completed" | "failed" | "cancelled" | "lost"
+  created_at: string
+  started_at: string | null
+  ended_at: string | null
+  exit_code: number | null
+  queue_position?: number
+  progress?: {
+    fraction: number | null
+    label: string
+    remaining: string | null
+  } | null
+}
+
+export type Gate = Approval & {
+  asset: string
+  asset_name: string
+  version: string
+}
+
+export type Project = {
+  name: string
+  repo_root: string | null
+  repo_exists: boolean
+  library: string
+}
+export type Projects = { active: string; projects: Project[] }
+
+export type FileEntry = {
+  name: string
+  path: string
+  kind: string
+  size: number
+}
+
+export type CliOption = {
+  dest: string
+  flag: string | null
+  positional: boolean
+  kind: "flag" | "list" | "choice" | "number" | "text"
+  help: string | null
+  default: unknown
+  choices: (string | number)[] | null
+  required: boolean
+  nargs: number | string | null
+  metavar: string | string[] | null
+  integer: boolean
+}
+export type CliCommand = {
+  name: string
+  path: string[]
+  help: string | null
+  description: string | null
+  options: CliOption[]
+  commands: CliCommand[]
+}
+
+export type Integration = {
+  id: string
+  name: string
+  role: string
+  state: "running" | "installed" | "missing" | "unknown"
+  detail: string
+  url?: string | null
+  start?: string | null
+}
+
+export type ModelSummary = {
+  name: string
+  type: string
+  brief: string
+  height: number | null
+  approved: {
+    file?: string
+    date?: string
+    round?: string
+    evidence?: string
+  } | null
+  rounds: string[]
+  refs: string[]
+  thumbnail: string | null
+}
+export type ModelDetail = {
+  model: ModelSummary & {
+    rounds_detail: {
+      name: string
+      sheets: string[]
+      models: string[]
+      logs: string[]
+    }[]
+    finals: string[]
+  }
+  kiln: {
+    url: string
+    notes: { id: string; text: string; status: string; on: string }[]
+  } | null
+}

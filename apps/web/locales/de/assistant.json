@@ -1,0 +1,49 @@
+{
+  "title": "Assistent",
+  "model": {
+    "pick": "Modell wählen",
+    "label": "Modell: {{label}}",
+    "search": "Modell-ID suchen oder eingeben",
+    "noMatch": "Kein Modell passt.",
+    "addProvider": "Füge zuerst unter Einstellungen → KI einen Anbieter hinzu.",
+    "noTools": "kann keine Tools nutzen",
+    "use": "„{{model}}“ verwenden"
+  },
+  "chats": "Chats",
+  "newChat": "Neuer Chat",
+  "empty": "Frag etwas zu dieser App oder lass den Assistenten darin etwas erledigen.",
+  "message": "Nachricht",
+  "send": "Senden",
+  "stop": "Stoppen",
+  "replying": "Antwort wird geschrieben…",
+  "delete": "Löschen",
+  "deleteChat": "„{{title}}“ löschen",
+  "deleteDescription": "Der Chat und seine Nachrichten werden entfernt. Das lässt sich nicht rückgängig machen.",
+  "loadFailed": "Laden fehlgeschlagen",
+  "sendFailed": "Senden fehlgeschlagen",
+  "tool": {
+    "approve": "Erlauben",
+    "deny": "Ablehnen",
+    "waiting": "Wartet auf Freigabe",
+    "running": "Läuft",
+    "done": "Fertig",
+    "denied": "Abgelehnt",
+    "arguments": "Argumente",
+    "result": "Ergebnis"
+  },
+  "thinking": "Nachdenken",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "Offen",
+    "in_progress": "In Arbeit",
+    "completed": "Erledigt",
+    "cancelled": "Abgebrochen",
+    "blocked": "Blockiert"
+  },
+  "question": {
+    "title": "Der Assistent fragt",
+    "other": "Oder eigene Antwort eingeben",
+    "answer": "Antworten",
+    "skip": "Überspringen"
+  }
+}

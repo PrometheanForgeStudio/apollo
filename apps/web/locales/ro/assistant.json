@@ -1,0 +1,49 @@
+{
+  "title": "Asistent",
+  "model": {
+    "pick": "Alege un model",
+    "label": "Model: {{label}}",
+    "search": "Caută sau scrie un id de model",
+    "noMatch": "Niciun model nu se potrivește.",
+    "addProvider": "Adaugă mai întâi un furnizor în Setări → AI.",
+    "noTools": "nu poate folosi instrumente",
+    "use": "Folosește „{{model}}”"
+  },
+  "chats": "Conversații",
+  "newChat": "Conversație nouă",
+  "empty": "Întreabă despre această aplicație sau cere asistentului să facă ceva în ea.",
+  "message": "Mesaj",
+  "send": "Trimite",
+  "stop": "Oprește",
+  "replying": "Se scrie un răspuns…",
+  "delete": "Șterge",
+  "deleteChat": "Șterge „{{title}}”",
+  "deleteDescription": "Conversația și mesajele ei vor fi eliminate. Acțiunea nu poate fi anulată.",
+  "loadFailed": "Încărcarea a eșuat",
+  "sendFailed": "Trimiterea a eșuat",
+  "tool": {
+    "approve": "Aprobă",
+    "deny": "Refuză",
+    "waiting": "Necesită aprobare",
+    "running": "În curs",
+    "done": "Gata",
+    "denied": "Refuzat",
+    "arguments": "Argumente",
+    "result": "Rezultat"
+  },
+  "thinking": "Gândire",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "De făcut",
+    "in_progress": "În lucru",
+    "completed": "Gata",
+    "cancelled": "Anulat",
+    "blocked": "Blocat"
+  },
+  "question": {
+    "title": "Asistentul întreabă",
+    "other": "Sau scrie propriul răspuns",
+    "answer": "Răspunde",
+    "skip": "Omite"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "language": {
+    "title": "Dil",
+    "description": "Arayüzün dili. Hesabınızla birlikte diğer tarayıcılara da geçer.",
+    "label": "Arayüz dili",
+    "auto": "Otomatik (tarayıcı dili)"
+  },
+  "account": {
+    "admin": "Yönetici",
+    "user": "Kullanıcı",
+    "signedIn": "Bu tarayıcıda oturum açık",
+    "signOut": "Çıkış yap",
+    "changeFailed": "Parola değiştirilemedi",
+    "toast": {
+      "changed": "Parola değiştirildi",
+      "changedDescription": "Bu hesapta oturum açık olan diğer tarayıcıların oturumu kapatıldı."
+    },
+    "password": {
+      "title": "Parolayı değiştir",
+      "description": "Diğer oturumlarınız kapatılır; bu oturum açık kalır.",
+      "current": "Mevcut parola",
+      "new": "Yeni parola",
+      "minLength_one": "En az {{count}} karakter.",
+      "minLength_other": "En az {{count}} karakter.",
+      "confirm": "Yeni parolayı onayla",
+      "mismatch": "Parolalar eşleşmiyor.",
+      "submit": "Parolayı değiştir"
+    }
+  },
+  "system": {
+    "title": "Sistem",
+    "description": "Bu sunucudaki herkes için geçerli anahtarlar. Değişiklikler denetim günlüğüne yazılır.",
+    "saveFailed": "Kaydedilemedi",
+    "terminal": {
+      "label": "Web terminali"
+    }
+  },
+  "updates": {
+    "title": "Güncellemeler",
+    "description": "{{app}} günde bir kez yeni sürüm olup olmadığını denetler (yukarıdaki anahtar).",
+    "readFailed": "Güncelleme durumu okunamadı.",
+    "installed": "Kurulu",
+    "latest": "En son",
+    "unknown": "Henüz bilinmiyor",
+    "noticeOff": "Güncelleme bildirimi kapalı",
+    "lastChecked": "Son denetim",
+    "never": "Hiç",
+    "updateAvailable": "Güncelleme mevcut",
+    "upToDate": "{{app}} güncel.",
+    "checkNow": "Şimdi kontrol et",
+    "checked": "Güncellemeler kontrol edildi",
+    "checkFailed": "Güncellemeler denetlenemedi"
+  },
+  "localAi": {
+    "list": "{{head}} ve {{last}}",
+    "running_one": "{{list}} bu sunucuda çalışıyor. Modelleri kendi donanımınızda çalışır ve sunucudan hiçbir şey çıkmaz.",
+    "running_other": "{{list}} bu sunucuda çalışıyor. Modelleri kendi donanımınızda çalışır ve sunucudan hiçbir şey çıkmaz.",
+    "useNamed": "Bu sunucudaki {{name}} kullan",
+    "usePort": "{{port}} portundaki yapay zekâ sunucusunu kullan",
+    "useThis": "Bu yapay zekâ sunucusunu kullan"
+  },
+  "appearance": {
+    "mode": {
+      "label": "Mod",
+      "light": "Açık",
+      "dark": "Koyu",
+      "system": "Sistem"
+    },
+    "colors": {
+      "title": "Renkler",
+      "saving": "Kaydediliyor…",
+      "description": "Değişiklikler hemen uygulanır ve hesabınızla birlikte diğer tarayıcılara geçer.",
+      "matchBase": "Tabanla eşle",
+      "matchTheme": "Temayla eşle",
+      "base": "Taban",
+      "baseColor": "Taban rengi",
+      "baseHint": "Arka planlar, kenarlıklar ve soluk metin.",
+      "theme": "Tema",
+      "themeHint": "Düğmeler, odak halkaları ve bağlantılar.",
+      "charts": "Grafikler"
+    },
+    "type": {
+      "title": "Yazı tipi ve şekil",
+      "font": "Yazı tipi",
+      "headingFont": "Başlık yazı tipi",
+      "defaultHeading": "Default (Libre Baskerville)",
+      "radius": "Köşe yarıçapı",
+      "style": "Stil",
+      "styleValue": "Nova, Lucide simgeleriyle",
+      "styleSoon": "stil değiştirme sonraki bir sürümde geliyor"
+    },
+    "radius": {
+      "default": "Varsayılan",
+      "none": "Yok",
+      "small": "Küçük",
+      "medium": "Orta",
+      "large": "Büyük"
+    },
+    "preset": {
+      "title": "Hazır ayar kodu",
+      "description": "Bir shadcn hazır ayar kodu bu ayarları birkaç karakterde toplar.",
+      "current": "Geçerli hazır ayar kodu",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Panoya kopyalanamadı",
+      "use": "<code>npx shadcn init --preset {{code}}</code> ile kullanın ya da paylaşın.",
+      "apply": "Hazır ayar kodu uygula",
+      "applyButton": "Uygula",
+      "invalid": "Bu bir shadcn hazır ayar kodu değil.",
+      "applied": "{{code}} hazır ayarı uygulandı",
+      "ignored": "{{app}} henüz {{parts}} uygulayamaz, bu yüzden bu kısımlar atlandı.",
+      "fill": "Renkleri, yazı tiplerini ve köşe yarıçapını <link>ui.shadcn.com/create</link> adresinde üretilmiş bir koddan doldurur."
+    }
+  },
+  "sections": {
+    "appearance": "Görünüm",
+    "account": "Hesap",
+    "https": "HTTPS",
+    "ai": "Yapay zekâ",
+    "label": "Ayarlar",
+    "users": "Kullanıcılar",
+    "updates": "Güncellemeler",
+    "audit": "Denetim",
+    "mcp": "MCP",
+    "automation": "Otomasyon",
+    "onboarding": "Kurulum rehberi"
+  },
+  "audit": {
+    "title": "Denetim günlüğü",
+    "description": "Kim ne yaptı, en yeniler önce.",
+    "loadFailed": "Denetim günlüğü okunamadı.",
+    "empty": "Henüz kayıt yok.",
+    "when": "Zaman",
+    "who": "Kim",
+    "action": "İşlem",
+    "target": "Hedef"
+  },
+  "mcp": {
+    "title": "MCP erişimi",
+    "description": "Diğer yapay zekâ araçları bu uygulamayı bir erişim belirteciyle MCP üzerinden kullanabilir, adres:",
+    "name": "Belirteç adı",
+    "create": "Belirteç oluştur",
+    "copyNow": "Belirteci şimdi kopyalayın. Bir daha gösterilmez.",
+    "neverUsed": "Hiç kullanılmadı",
+    "lastUsed": "Son kullanım {{when}}",
+    "remove": "{{name}} belirtecini sil",
+    "adminOnly": "Erişim belirteçlerini yalnızca yöneticiler yönetebilir."
+  },
+  "automation": {
+    "title": "Otomasyon",
+    "description": "Eylemleri bir zamanlamayla veya webhook çağrılınca çalıştırın.",
+    "name": "Ad",
+    "action": "Eylem",
+    "prompt": "İstem",
+    "promptHelp": "Onaylayacak kimse olmadığından asistan yalnızca bakar, hiçbir şeyi değiştirmez. Yanıt sohbet olarak saklanır.",
+    "when": "Tetikleyici",
+    "schedule": "Zamanlama",
+    "webhook": "Webhook",
+    "cron": "Cron ifadesi",
+    "cronHelp": "Beş alan: dakika, saat, gün, ay, haftanın günü. Sunucu saati.",
+    "create": "Tetikleyici ekle",
+    "copyNow": "Bu adresi şimdi kopyalayın. Bir daha gösterilmez. Adrese POST isteği gönderin.",
+    "enabled": "{{name}} aç veya kapat",
+    "run": "{{name}} şimdi çalıştır",
+    "remove": "{{name}} sil",
+    "adminOnly": "Otomasyonu yalnızca yöneticiler yönetebilir.",
+    "actions": {
+      "check_for_updates": "Güncellemeleri denetle",
+      "ask_assistant": "Asistana sor"
+    },
+    "status": {
+      "running": "Çalışıyor",
+      "succeeded": "Başarılı",
+      "failed": "Başarısız"
+    }
+  },
+  "onboarding": {
+    "title": "Uygulamayı ayarlayın",
+    "step": "Adım {{step}} / {{total}}",
+    "skip": "Atla",
+    "back": "Geri",
+    "next": "İleri",
+    "finish": "Bitir",
+    "adminOnly": "Kurulum rehberini yalnızca yöneticiler kullanabilir."
+  }
+}

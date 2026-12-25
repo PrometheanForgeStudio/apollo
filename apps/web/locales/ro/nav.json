@@ -1,0 +1,11 @@
+{
+  "dashboard": "Panou",
+  "files": "Fișiere",
+  "cloud": "Cloud",
+  "assistant": "Asistent",
+  "settings": "Setări",
+  "help": "Ajutor",
+  "roleAdmin": "Administrator",
+  "roleUser": "Utilizator",
+  "logOut": "Deconectare"
+}

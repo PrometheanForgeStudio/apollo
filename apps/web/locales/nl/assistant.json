@@ -1,0 +1,49 @@
+{
+  "title": "Assistent",
+  "model": {
+    "pick": "Kies een model",
+    "label": "Model: {{label}}",
+    "search": "Zoek of typ een model-id",
+    "noMatch": "Geen model gevonden.",
+    "addProvider": "Voeg eerst een provider toe in Instellingen → AI.",
+    "noTools": "kan geen tools gebruiken",
+    "use": "“{{model}}” gebruiken"
+  },
+  "chats": "Chats",
+  "newChat": "Nieuwe chat",
+  "empty": "Stel een vraag over deze app, of laat de assistent er iets in doen.",
+  "message": "Bericht",
+  "send": "Versturen",
+  "stop": "Stoppen",
+  "replying": "Antwoord wordt geschreven…",
+  "delete": "Verwijderen",
+  "deleteChat": "“{{title}}” verwijderen",
+  "deleteDescription": "De chat en de berichten worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "loadFailed": "Laden mislukt",
+  "sendFailed": "Versturen mislukt",
+  "tool": {
+    "approve": "Goedkeuren",
+    "deny": "Weigeren",
+    "waiting": "Wacht op goedkeuring",
+    "running": "Bezig",
+    "done": "Klaar",
+    "denied": "Geweigerd",
+    "arguments": "Argumenten",
+    "result": "Resultaat"
+  },
+  "thinking": "Nadenken",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "Te doen",
+    "in_progress": "Bezig",
+    "completed": "Klaar",
+    "cancelled": "Geannuleerd",
+    "blocked": "Geblokkeerd"
+  },
+  "question": {
+    "title": "De assistent vraagt",
+    "other": "Of typ je eigen antwoord",
+    "answer": "Antwoorden",
+    "skip": "Overslaan"
+  }
+}

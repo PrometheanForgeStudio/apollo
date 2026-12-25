@@ -1,0 +1,49 @@
+{
+  "title": "Asistent",
+  "model": {
+    "pick": "Vyberte model",
+    "label": "Model: {{label}}",
+    "search": "Hledejte nebo zadejte ID modelu",
+    "noMatch": "Žádný model neodpovídá.",
+    "addProvider": "Nejdřív přidejte poskytovatele v Nastavení → AI.",
+    "noTools": "neumí používat nástroje",
+    "use": "Použít „{{model}}“"
+  },
+  "chats": "Chaty",
+  "newChat": "Nový chat",
+  "empty": "Zeptejte se na tuto aplikaci, nebo nechte asistenta v ní něco udělat.",
+  "message": "Zpráva",
+  "send": "Odeslat",
+  "stop": "Zastavit",
+  "replying": "Píše odpověď…",
+  "delete": "Smazat",
+  "deleteChat": "Smazat „{{title}}“",
+  "deleteDescription": "Chat a jeho zprávy budou odstraněny. Nelze to vrátit.",
+  "loadFailed": "Nepodařilo se načíst",
+  "sendFailed": "Nepodařilo se odeslat",
+  "tool": {
+    "approve": "Schválit",
+    "deny": "Zamítnout",
+    "waiting": "Čeká na schválení",
+    "running": "Probíhá",
+    "done": "Hotovo",
+    "denied": "Zamítnuto",
+    "arguments": "Argumenty",
+    "result": "Výsledek"
+  },
+  "thinking": "Přemýšlení",
+  "plan": "Plán",
+  "planStatus": {
+    "pending": "K provedení",
+    "in_progress": "Probíhá",
+    "completed": "Hotovo",
+    "cancelled": "Zrušeno",
+    "blocked": "Blokováno"
+  },
+  "question": {
+    "title": "Asistent se ptá",
+    "other": "Nebo napište vlastní odpověď",
+    "answer": "Odpovědět",
+    "skip": "Přeskočit"
+  }
+}

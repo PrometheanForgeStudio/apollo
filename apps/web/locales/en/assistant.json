@@ -1,0 +1,49 @@
+{
+  "title": "Assistant",
+  "model": {
+    "pick": "Pick a model",
+    "label": "Model: {{label}}",
+    "search": "Search or type a model id",
+    "noMatch": "No model matches.",
+    "addProvider": "Add a provider in Settings → AI first.",
+    "noTools": "can't use tools",
+    "use": "Use “{{model}}”"
+  },
+  "chats": "Chats",
+  "newChat": "New chat",
+  "empty": "Ask about this app, or have the assistant do something in it.",
+  "message": "Message",
+  "send": "Send",
+  "stop": "Stop",
+  "replying": "Writing a reply…",
+  "delete": "Delete",
+  "deleteChat": "Delete “{{title}}”",
+  "deleteDescription": "The chat and its messages are removed. This can't be undone.",
+  "loadFailed": "Couldn't load",
+  "sendFailed": "Couldn't send",
+  "tool": {
+    "approve": "Approve",
+    "deny": "Deny",
+    "waiting": "Needs approval",
+    "running": "Running",
+    "done": "Done",
+    "denied": "Denied",
+    "arguments": "Arguments",
+    "result": "Result"
+  },
+  "thinking": "Thinking",
+  "plan": "Plan",
+  "planStatus": {
+    "pending": "To do",
+    "in_progress": "In progress",
+    "completed": "Done",
+    "cancelled": "Cancelled",
+    "blocked": "Blocked"
+  },
+  "question": {
+    "title": "The assistant asks",
+    "other": "Or type your own answer",
+    "answer": "Answer",
+    "skip": "Skip"
+  }
+}
