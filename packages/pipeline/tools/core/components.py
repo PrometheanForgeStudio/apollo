@@ -17,13 +17,14 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tools.core import acestep_setup as acestep
 from tools.core import hunyuan_setup as hunyuan
-from tools.core import kiln_setup, locate, optin, segment, system_packages
+from tools.core import kiln_setup, locate, moss_setup as moss, optin, segment, system_packages
 from tools.core import pixal3d_setup as pixal
 from tools.core import realesrgan_setup as esrgan
 from tools.core.providers import pixelize
 from tools.core.storage import FileLock
-from tools.lib.ai_defaults import ai_env_dir, autorig_py, hf_hub_cache, kiln_home, kiln_tools, mlx_venv_python
+from tools.lib.ai_defaults import acestep_dir, ai_env_dir, autorig_py, hf_hub_cache, kiln_home, kiln_tools, mlx_venv_python
 
 HEADROOM_GB = 2      # free space kept beyond a download
 FLUX = ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294",
@@ -150,6 +151,29 @@ def _skintokens() -> Component:
                      installable=not here)
 
 
+def _acestep() -> Component:
+    left = acestep.missing()
+    folder = acestep_dir()
+    return Component("ace-step", "ACE-Step 1.5", "model", "makes music from a description",
+                     "MIT code and weights", f"https://huggingface.co/{acestep.WEIGHTS_REPO}", acestep.DOWNLOAD_GB,
+                     not left, str(folder), _used(folder / "checkpoints"), ["git", "uv"], ", ".join(left),
+                     installable=bool(left), removable=(folder / acestep.MARKER).is_file(),
+                     hint="" if (folder / acestep.MARKER).is_file() or left else
+                     "Apollo did not put this checkout here: remove it yourself.")
+
+
+def _moss() -> Component:
+    left = moss.missing()
+    here = not left
+    return Component("moss-sfx", "MOSS-SoundEffect v2.0", "model",
+                     "makes realistic sound effects from a description (Apple Silicon)", "Apache-2.0",
+                     f"https://huggingface.co/{moss.WEIGHTS_REPO}", moss.DOWNLOAD_GB, here, str(moss.env_dir()),
+                     _used(moss.weights_dir()), ["git", "uv"], ", ".join(left),
+                     installable=moss.supported() and not here,
+                     hint="The weights are in the Hugging Face cache, which other programs share: remove them "
+                          "there." if moss.supported() else "Apple Silicon only.")
+
+
 def _hunyuan() -> Component:
     agreed = optin.accepted("hunyuan3d")
     left = hunyuan.missing()
@@ -242,7 +266,7 @@ def _tools() -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    return [*_engine_models(), _hunyuan(), *_hub_models(), _esrgan(), _skintokens(), *_tools(), _kiln(),
+    return [*_engine_models(), _hunyuan(), *_hub_models(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _kiln(),
             _python_env(), _python()]
 
 
@@ -258,6 +282,10 @@ def _command(c: Component) -> list[str]:
     if c.id in ("pixal3d", "pixal3d-multiview", "trellis2"):
         flags = {"pixal3d-multiview": ["--multiview"], "trellis2": ["--trellis"]}.get(c.id, [])
         return [sys.executable, "-u", "-m", "tools.core.pixal3d_setup", "--yes", *flags]
+    if c.id == "moss-sfx":
+        return [sys.executable, "-u", "-m", "tools.core.moss_setup", "--yes"]
+    if c.id == "ace-step":
+        return [sys.executable, "-u", "-m", "tools.core.acestep_setup", "--yes"]
     if c.id == "realesrgan":
         return [sys.executable, "-u", "-m", "tools.core.realesrgan_setup", "--yes"]
     if c.id == "hunyuan3d":
@@ -322,6 +350,9 @@ def remove(component_id: str) -> Component:
     folder = Path(c.location).resolve()
     if c.id == "realesrgan":
         esrgan.weights().unlink()          # only the file Apollo downloaded, never its folder
+        return get(component_id)
+    if c.id == "ace-step":
+        shutil.rmtree(folder)         # only a checkout Apollo made (it left its marker there)
         return get(component_id)
     if c.id == "blender-kiln":
         shutil.rmtree(kiln_home())         # only Apollo's own copy is ever removable

@@ -1428,8 +1428,11 @@ SPRITE_2D = Pipeline(
     ],
     build=_sprite_stages, main_artifact="sprites:atlas")
 
+# Audio has its own file; it uses _licences_md from here when it packages.
+from tools.core.audio_pipelines import MUSIC, SFX  # noqa: E402
+
 PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, PROP_SHEET_3D, CHARACTER_3D,
-                                                    SPRITE_2D)}
+                                                    SPRITE_2D, MUSIC, SFX)}
 
 
 def get(pipeline_id: str) -> Pipeline:

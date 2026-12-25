@@ -354,6 +354,16 @@ def validate_audio(audio: Path, params: dict, processing: dict | None = None) ->
         r.add("audio.loudness", "Integrated loudness", "warning", "skip", None,
               "ffmpeg-audio processing report not available")
 
+    measured = processing or {}
+    duration = measured.get("duration_s")
+    if duration is not None:
+        r.add("audio.duration", "Length", "info", "pass", f"{duration:g} s")
+    seam = (measured.get("loop") or {}).get("seam")
+    if seam:
+        r.add("audio.loop-seam", "Loop seam", "warning", "pass" if seam["clean"] else "fail",
+              f"step of {seam['jump']}", f"no bigger than the steps around it ({seam['typical']})",
+              "" if seam["clean"] else "a click may be heard when it repeats: listen to it")
+
     return r
 
 

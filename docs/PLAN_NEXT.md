@@ -20,8 +20,8 @@ It does at least everything AssetFurnace does, natively, and more.
 
 ## Order
 
-1. **Pull request** for `feat/feature-parity`.
-2. **Music and sound effects** (next feature; below).
+1. ~~Pull request for `feat/feature-parity`~~ (merged, apollo#6).
+2. **Music and sound effects:** built on `feat/audio` (below); MOSS is slow here (`PIPELINES.md` §2n).
 3. **Textures and materials** (`texture-pbr` in `PIPELINES.md` §3).
 4. **2D, to finish:** parts for pixel art; rig, walk cycles and engine export for the parts.
 5. **VFX** (`vfx-godot`).
@@ -31,40 +31,12 @@ It does at least everything AssetFurnace does, natively, and more.
 7. **Prove what is built:** 2D packages in an engine; Roblox export in Roblox Studio; Unity bone
    names in Unity; hero face collar (ragged on the one character tried); Windows and Linux.
 
-## Music and sound effects: what is known
+## Music and sound effects
 
-Nothing was built. Read on 2026-12-25, not run:
+Built: see `PIPELINES.md` §2n and `AGENT_HANDOFF.md` for what was and was not run.
 
-- There is no `sfx` or `music` pipeline. `audio` and `music` asset categories exist, and so does
-  `validate_audio` (true peak ≤ −1 dBTP; −24 LUFS ±2; `ASSET_QUALITY.md` §4).
-- `providers/ace_step.py` runs an `ace-step` program. ACE-Step 1.5 does not declare one (its
-  `pyproject.toml` has `acestep`, `acestep-api`, `acestep-download`, `acestep-openrouter`), so the
-  provider needs rewriting: a worker script run by ACE-Step's own Python, using
-  `acestep.inference.generate_music` (see its `run_generate_test.py`).
-- This Mac has ACE-Step 1.5 in `~/ACE-Step-1.5` (commit `dce6214`, its own Python 3.12 venv) with
-  the `acestep-v15-turbo` DiT, the 1.7B language model, the Qwen3 embedding and the VAE (9.4 GB).
-  The smoke test asks for the 0.6B language model, which is not there. Research notes report
-  5-10 minutes a track and out-of-memory risk on 16 GB.
-- `providers/ffmpeg_audio.py` only measures. Trimming, loudness normalising, loop seams and OGG
-  export are not written. ffmpeg is installed.
-- SEGAN (`segan`, installed) already synthesises sound from a source file
-  (`audio.compile.from-text`).
-
-Proposed: fix the ACE-Step provider and add it to Models and dependencies; `music` and `sfx`
-pipelines (generate, trim, normalise, loop check, OGG/WAV); a player in the studio.
-
-**Owner to decide: which sound-effect model to download.** Licence facts are from
-`RESEARCH/candidates-audio.md`; check them again first.
-
-| Option | For | Against |
-|---|---|---|
-| Procedural (sfxr style) | no download, any machine | retro and interface sounds only |
-| MOSS-SoundEffect v2.0 | Apache-2.0, has an MLX port | training data not disclosed |
-| Stable Audio 3 Small SFX | best rated; clearer training data | gated; registration needed; free only under US$1M revenue |
+Sound-effect model: the owner chose MOSS-SoundEffect; installed and run once. Open: it is slow.
 
 ## Loose ends
 
-- The base checkout (`main`) has uncommitted copies of the `pnpm dev` change that is also on the
-  branch (`README.md`, `docs/DEVELOPMENT.md`, `apps/server/package.json`). They block updating
-  `main` after the merge; the owner has to agree before they are discarded.
 - `Limbicnation/pixel-art-lora` (325 MB) is in the Hugging Face cache and unused.

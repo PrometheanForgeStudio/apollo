@@ -243,6 +243,8 @@ def default_registry() -> Registry:
     from tools.core.providers.rigify import BlenderRigify
     from tools.core.providers.ace_step import AceStep
     from tools.core.providers.ffmpeg_audio import FfmpegAudio
+    from tools.core.providers.sfx_synth import ProceduralSfx
+    from tools.core.providers.moss_sfx import MossSoundEffect
     from tools.core.providers.unreal import UnrealImport
     from tools.core.providers.unity import UnityImport
     from tools.core.plugins import load_plugins
@@ -250,7 +252,7 @@ def default_registry() -> Registry:
     reg = Registry()
     providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
-                 BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(),
+                 BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Meshy()]
     for p in providers:
         reg.register(p)

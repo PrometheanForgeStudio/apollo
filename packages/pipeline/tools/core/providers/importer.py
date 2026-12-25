@@ -9,7 +9,7 @@ from tools.core.licensing import CLASSIFICATIONS, LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
 KIND_BY_SUFFIX = {".glb": "mesh.glb", ".png": "image.png", ".jpg": "image.jpeg", ".jpeg": "image.jpeg",
-                  ".webp": "image.webp", ".wav": "audio.wav", ".ogg": "audio.ogg"}
+                  ".webp": "image.webp", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac"}
 
 
 class FileImport(Provider):

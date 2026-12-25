@@ -1,78 +1,76 @@
-"""ACE-Step 1.5 music generation: text + optional duration/seed -> WAV, local Python worker.
+"""ACE-Step 1.5 music generation: a description -> WAV, by a worker in ACE-Step's own Python.
 
-Weights are never downloaded from here: if the ACE-Step environment (binary / venv / weights)
-is missing the provider reports `not-installed` with the upstream install instructions.
-All inference runs locally; nothing is sent to a remote service.
+Weights are never downloaded from here (see tools/core/acestep_setup.py): if anything is missing
+the provider reports `not-installed`. All inference runs locally.
 """
 
 from __future__ import annotations
 
-import os
-import shutil
+import json
 from pathlib import Path
 
-from tools.core import procs
+from tools.core import acestep_setup, procs
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
+from tools.lib.ai_defaults import acestep_dir, default_ai_env
 
-
-def _ace_step_bin() -> str | None:
-    return os.environ.get("APOLLO_ACE_STEP") or shutil.which("ace-step")
+WORKER = Path(__file__).resolve().parents[1] / "ai_scripts" / "acestep" / "generate.py"
 
 
 class AceStep(Provider):
     id = "ace-step"
     name = "ACE-Step 1.5"
-    homepage = "https://github.com/ace-step/ACE-Step"
+    homepage = acestep_setup.REPO
     kind = "python-worker"
     generative_ai = True
+    installable = True
     capabilities = [Capability(
         "audio.generate.music",
-        "Music from a text prompt (ACE-Step 1.5, local weights)",
-        inputs={"prompt": "text", "duration": "float", "seed": "int"},
+        "Music from a text description (ACE-Step 1.5, local weights)",
+        inputs={"prompt": "text", "lyrics": "text", "duration": "float", "seed": "int", "bpm": "int", "key": "text"},
         outputs={"audio": "audio.wav"})]
     requirements = Requirements(
-        os=("macos", "linux", "windows"), accelerators=("cuda", "cpu"),
-        min_memory_gb=16, recommended_memory_gb=32, disk_gb=9, network=True,
-        evidence="ACE-Step README: ~1.5 GB weights; music generation runs on CPU/CUDA locally")
-    install_hint = ("install ACE-Step 1.5 yourself (https://github.com/ace-step/ACE-Step) and set "
-                    "APOLLO_ACE_STEP to its binary; Apollo never downloads its weights")
+        os=("macos", "linux", "windows"), accelerators=("cuda", "metal", "cpu"),
+        min_memory_gb=16, recommended_memory_gb=32, disk_gb=acestep_setup.DOWNLOAD_GB,
+        evidence="upstream turbo model; see docs/PIPELINES.md for what was measured here")
+    install_hint = "install ACE-Step 1.5 on the Models and dependencies page"
     licences = [
-        LicenceRecord("ACE-Step", "not-applicable", code_licence="MIT",
-                      source_url="https://github.com/ace-step/ACE-Step", verified_on="2026-12-19"),
+        LicenceRecord("ACE-Step 1.5 (source and weights)", "commercial-clear", code_licence="MIT",
+                      weights_licence="MIT", source_url="https://huggingface.co/ACE-Step/Ace-Step1.5",
+                      verified_on="2026-12-25",
+                      notes="The authors state it was trained on licensed, royalty-free and synthetic data; "
+                            "not checked by Apollo"),
     ]
 
     def detect(self) -> ProviderStatus:
-        missing: list[str] = []
-        exe = _ace_step_bin()
-        if not exe:
-            missing.append("ace-step binary not found on PATH (set APOLLO_ACE_STEP)")
-        return ProviderStatus(not missing, missing=missing,
+        missing = acestep_setup.missing()
+        return ProviderStatus(not missing, missing=missing, location=str(acestep_dir()),
                               message="ACE-Step ready" if not missing else "ACE-Step not installed")
 
-    def install(self, log) -> ProviderStatus:
-        """ACE-Step is installed by the user; Apollo never downloads its weights."""
-        from pathlib import Path as _P
-        _P(log).write_text("ACE-Step is not installed by Apollo. Install it yourself: "
-                           + self.install_hint + "\n")
-        raise RuntimeError("cannot install ACE-Step from Apollo: " + self.install_hint)
+    def install(self, log: Path | None = None) -> ProviderStatus:
+        acestep_setup.install()
+        return self.detect()
 
     def run(self, ctx: StageContext) -> StageOutput:
         status = self.detect()
         if not status.installed:
             raise RuntimeError("; ".join(status.missing))
-        prompt = ctx.params["prompt"]
-        duration = float(ctx.params.get("duration") or 30)
-        seed = int(ctx.params.get("seed") or 1)
+        p = ctx.params
+        request = {"prompt": p["prompt"], "lyrics": p.get("lyrics") or "", "duration": float(p["duration"]),
+                   "seed": int(p["seed"]), "bpm": p.get("bpm"), "key": p.get("key") or "",
+                   "planning": bool(p.get("planning"))}
+        asked = ctx.work_dir / "request.json"
+        asked.write_text(json.dumps(request, indent=2), encoding="utf-8")
         out = ctx.work_dir / "music.wav"
-        procs.run(["ace-step", "--prompt", prompt, "--duration", str(duration),
-                   "--seed", str(seed), "--output", str(out)],
-                  ctx.log, cwd=ctx.work_dir, timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
+        env = default_ai_env({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONUNBUFFERED": "1"})
+        for name in ("VIRTUAL_ENV", "ACESTEP_CHECKPOINTS_DIR", "ACESTEP_PROJECT_ROOT"):
+            env.pop(name, None)
+        procs.run([str(acestep_setup.python()), str(WORKER), str(acestep_dir()), str(asked), str(out)],
+                  ctx.log, cwd=ctx.work_dir, env=env, timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
         if not out.exists() or out.stat().st_size == 0:
             raise RuntimeError("ACE-Step finished but wrote no audio; see the log")
-        return StageOutput({"audio": out}, kinds={"audio": "audio.wav"},
-                           model="ACE-Step 1.5", seed=seed,
-                           metadata={"duration_s": duration})
+        return StageOutput({"audio": out}, kinds={"audio": "audio.wav"}, model="ACE-Step 1.5 turbo",
+                           seed=request["seed"], metadata={"duration_s": request["duration"]})
 
 
 __all__ = ["AceStep"]

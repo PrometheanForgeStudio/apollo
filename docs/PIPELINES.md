@@ -278,6 +278,29 @@ part is not turned more than 90 degrees. Background removal needs MPS, so a tran
 is verified on macOS only. Not tried: the packaged files in a game engine, a rig or animation on the
 parts, Windows, Linux.
 
+## 2n. Music and sound effects (`music`, `sfx`)
+
+`generate or import` → `ffmpeg-audio` (trim, loop, loudness, WAV and OGG) → check (listen, approve)
+→ package (approve). No engine import check.
+
+- **Music** comes from ACE-Step 1.5 (turbo, local; Models and dependencies, about 11.5 GB, MIT) or a
+  file. "Plan the song first" also loads its 1.7B language model; not yet run through Apollo.
+- **Loops** are cut to whole 4/4 bars when a tempo is given, and the audio that followed the cut is
+  faded into the start, so the last sample is followed by what followed it originally. A generated piece
+  first loses its quiet intro and fade-out, and more is asked for to make up for it. For an imported
+  file the tempo has to be its real one. The seam check compares the step at the join with the steps
+  around it: it finds clicks, not a musical jump. Listen with "Play on repeat".
+- **Loudness** is a plain gain to the target (default −24 LUFS), held back if the peak would pass
+  −1.5 dBTP. One-shots are set by peak. No limiter.
+- **OGG** is Vorbis. Without `libvorbis`, ffmpeg's own encoder is used (stereo only, lower quality);
+  the report says which.
+- **Sound effects** come from `sfx-synth` (Apollo's own, no download: interface and retro sounds), a
+  file, or a description through MOSS-SoundEffect v2.0 (owner's choice; Apache-2.0, training data not
+  disclosed). MOSS runs through a community MLX port (`xocialize/moss-soundeffect-mlx`, pinned), so
+  **Apple Silicon only**; OpenMOSS's own CUDA code is not wired up. About 6.9 GB, 1 to 30 s a sound.
+  One run on an M1 Pro
+  16 GB: a 5 s sound at 100 steps took 14 minutes (the model always computes 30 s and cuts it).
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |
