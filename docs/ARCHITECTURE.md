@@ -22,7 +22,7 @@ python -m tools <domain> <cmd>   (stdlib only, its own process)    packages/pipe
    │
    ├── tools.core: hardware, licensing, providers, assets, pipeline, engines, approvals,
    │               validation, glb, procs, locate, blender_scripts/
-   └── external providers (separate processes): Blender, Godot, AssetFurnace, ACE-Step,
+   └── external providers (separate processes): Blender, Godot, pixal3d.cpp, ACE-Step,
                   mflux, ComfyUI, remote APIs (opt-in)
 ```
 

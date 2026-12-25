@@ -64,7 +64,7 @@ function NewAsset() {
     if (!pipeline) return null
     const params: Record<string, string> = Object.fromEntries(pipeline.params.filter((p) => visible(p, values)).map((p) => [p.name, values[p.name] ?? ""]))
     // The asset's brief drives the concept stage; the pipeline doesn't declare it as a field.
-    if (pipeline.id === "prop-3d-from-brief") params.brief = brief || asset?.brief || ""
+    if (pipeline.id === "prop-3d-from-brief" || pipeline.id === "sprite-2d") params.brief = brief || asset?.brief || ""
     return { pipeline: pipeline.id, params }
   }, [pipeline, values, brief, asset])
   const key = request ? JSON.stringify({ ...request, engine: asset?.engine ?? engine }) : ""

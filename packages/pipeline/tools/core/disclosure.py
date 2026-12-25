@@ -52,7 +52,8 @@ def _component_line(c: dict[str, Any]) -> str:
 def _stage_providers(record: dict[str, Any]) -> list[dict[str, Any]]:
     """The providers that ran in this version, deduplicated, with generative-ai flag."""
     out: dict[str, dict[str, Any]] = {}
-    for stage in record.get("plan", []):
+    # A repaired version also owes what made the mesh it started from.
+    for stage in record.get("reused_plan", []) + record.get("plan", []):
         pid = stage.get("provider")
         if not pid:
             continue
@@ -64,7 +65,7 @@ def _stage_providers(record: dict[str, Any]) -> list[dict[str, Any]]:
                 "version": stage.get("provider_version"),
                 "capability": stage.get("capability"),
                 "generative_ai": False,
-                "model": None,
+                "model": stage.get("model"),
                 "marks": stage.get("marks"),
             },
         )

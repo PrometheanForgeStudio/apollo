@@ -5,7 +5,7 @@ Read `docs/INTEGRATION_CONTRACT.md` first. Status: **[in progress]**.
 ## 1. Built-in or plugin?
 
 - **Built-in** (`backend/tools/core/providers/`): general-purpose tools most users will want
-  (Blender, Godot, ComfyUI, AssetFurnace). Reviewed with the rest of the code.
+  (Blender, Godot, ComfyUI, pixal3d.cpp). Reviewed with the rest of the code.
 - **Plugin**: anything else, including private studio tools. Loaded only when listed in
   `APOLLO_PLUGINS`, because plugin code runs with your permissions.
 

@@ -2707,6 +2707,61 @@
         }
       }
     },
+    "/api/studio/assets/{asset_id}/roblox": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Export Roblox",
+        "description": "Write a Roblox-ready copy of a package into a chosen folder, with its checks.",
+        "operationId": "export_roblox_api_studio_assets__asset_id__roblox_post",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RobloxIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Export Roblox Api Studio Assets  Asset Id  Roblox Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/assets/{asset_id}/disclosure": {
       "post": {
         "tags": [
@@ -2925,6 +2980,216 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Install Provider Api Studio Providers  Provider Id  Install Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/components": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Components",
+        "operationId": "components_api_studio_components_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {},
+                  "type": "array",
+                  "title": "Response Components Api Studio Components Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/components/{component_id}/install": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Install Component",
+        "operationId": "install_component_api_studio_components__component_id__install_post",
+        "parameters": [
+          {
+            "name": "component_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Component Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Install Component Api Studio Components  Component Id  Install Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/components/{component_id}/accept": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Accept Component",
+        "description": "Record that this user agreed to a model's licence from the country they declare.",
+        "operationId": "accept_component_api_studio_components__component_id__accept_post",
+        "parameters": [
+          {
+            "name": "component_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Component Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgreeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Accept Component Api Studio Components  Component Id  Accept Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/components/{component_id}/revoke": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Revoke Component",
+        "operationId": "revoke_component_api_studio_components__component_id__revoke_post",
+        "parameters": [
+          {
+            "name": "component_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Component Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Revoke Component Api Studio Components  Component Id  Revoke Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/components/{component_id}/remove": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Remove Component",
+        "operationId": "remove_component_api_studio_components__component_id__remove_post",
+        "parameters": [
+          {
+            "name": "component_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Component Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Remove Component Api Studio Components  Component Id  Remove Post"
                 }
               }
             }
@@ -3570,6 +3835,22 @@
           "needs_prompt"
         ],
         "title": "ActionOut"
+      },
+      "AgreeIn": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "pattern": "^[A-Za-z]{2}$",
+            "title": "Country"
+          }
+        },
+        "type": "object",
+        "required": [
+          "country"
+        ],
+        "title": "AgreeIn"
       },
       "AiConversationIn": {
         "properties": {
@@ -5420,6 +5701,60 @@
           "header"
         ],
         "title": "QuestionAnswer"
+      },
+      "RobloxIn": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "To"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "prop",
+                  "character",
+                  "accessory"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "height_studs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2048.0,
+                "minimum": 0.05
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Studs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to"
+        ],
+        "title": "RobloxIn"
       },
       "RunIn": {
         "properties": {

@@ -12,6 +12,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from tools.core import optin, roblox
+
 
 def add_parsers(subparsers) -> None:
     hw = subparsers.add_parser("hardware", help="What this machine is: OS, CPU, memory, GPUs, disk")
@@ -28,6 +30,24 @@ def add_parsers(subparsers) -> None:
     pi = psub.add_parser("install", help="Install a provider that is missing (e.g. pipx install)")
     pi.add_argument("id")
     pi.add_argument("--json", action="store_true")
+
+    comp = subparsers.add_parser("component", help="Models, tools and dependencies: see, install, remove")
+    csub = comp.add_subparsers(dest="component_cmd", required=True)
+    cl = csub.add_parser("list", help="What is installed, what it costs, and how to get the rest")
+    cl.add_argument("--json", action="store_true")
+    agree = csub.add_parser("accept", help="Agree to the licence of a model that is off by default")
+    agree.add_argument("id", choices=list(optin.OPT_INS))
+    agree.add_argument("--country", required=True, help="Two-letter code of the country you are in")
+    agree.add_argument("--yes", action="store_true", help="You have read and agree to the terms")
+    agree.add_argument("--json", action="store_true")
+    revoke = csub.add_parser("revoke", help="Turn such a model off again")
+    revoke.add_argument("id", choices=list(optin.OPT_INS))
+    revoke.add_argument("--json", action="store_true")
+    for verb, what in (("install", "Download and set up one component"), ("remove", "Delete a model Apollo downloaded")):
+        action = csub.add_parser(verb, help=what)
+        action.add_argument("id")
+        action.add_argument("--yes", action="store_true", help="you have agreed to the size, source and licence")
+        action.add_argument("--json", action="store_true")
 
     pipe = subparsers.add_parser("pipeline", help="Asset pipelines")
     pisub = pipe.add_subparsers(dest="pipeline_cmd", required=True)
@@ -88,6 +108,14 @@ def add_parsers(subparsers) -> None:
     ae.add_argument("--version", help="Default: latest exported version")
     ae.add_argument("--to", required=True, help="Destination folder")
     ae.add_argument("--json", action="store_true")
+    ax = asub.add_parser("roblox", help="Write a Roblox-ready copy of a packaged version into a folder")
+    ax.add_argument("id")
+    ax.add_argument("--version", help="Default: latest exported version")
+    ax.add_argument("--to", required=True, help="Destination folder; a new folder is made inside it")
+    ax.add_argument("--kind", choices=roblox.KINDS, help="Default: character if it has a skeleton, else prop")
+    ax.add_argument("--height-studs", type=float, help="Make it this tall (default: metres become studs)")
+    ax.add_argument("--longest-studs", type=float, help="Make its longest side this long (things lying down)")
+    ax.add_argument("--json", action="store_true")
     ad = asub.add_parser("disclosure", help="Steam AI-content disclosure report for one asset")
     ad.add_argument("id")
     ad.add_argument("--version", help="Default: every exported version")
@@ -155,6 +183,48 @@ def _disclosure(args, lib) -> int:
     return 0
 
 
+def _component(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+
+    from tools.core import components
+
+    if args.component_cmd == "list":
+        rows = [asdict(c) for c in components.catalog()]
+        _print(rows, args.json, "\n".join(f"{r['id']:<20} {'installed' if r['installed'] else 'missing'}" for r in rows))
+        return 0
+    if args.component_cmd == "revoke":
+        optin.revoke(args.id)
+        _print({"ok": True, "component": asdict(components.get(args.id))}, args.json, f"{args.id}: off")
+        return 0
+    if args.component_cmd == "accept":
+        terms = optin.OPT_INS[args.id]
+        if not args.yes:
+            print(f"{terms.terms}\n  licence: {terms.licence_url}")
+            if not sys.stdin.isatty() or input(f"Are you in {args.country.upper()}, and do you agree? [y/N] ").strip().lower() != "y":
+                print("not done; pass --yes once you agree")
+                return 1
+        try:
+            optin.accept(args.id, args.country)
+        except ValueError as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print({"ok": True, "component": asdict(components.get(args.id))}, args.json, f"{args.id}: agreed; it can be installed")
+        return 0
+    c = components.get(args.id)
+    if not args.yes:
+        size = f", {c.size_gb:g} GB" if c.size_gb and args.component_cmd == "install" else ""
+        print(f"{args.component_cmd} {c.name}{size}\n  source: {c.source}\n  licence: {c.licence or 'its own'}")
+        if c.command and args.component_cmd == "install":
+            print(f"  runs: {c.command}")
+        if not sys.stdin.isatty() or input("Continue? [y/N] ").strip().lower() != "y":
+            print("not done; pass --yes once you agree")
+            return 1
+    done = (components.install if args.component_cmd == "install" else components.remove)(args.id)
+    _print({"ok": True, "component": asdict(done)}, args.json,
+           f"{done.id}: {'installed' if done.installed else 'removed' if args.component_cmd == 'remove' else 'not installed'}")
+    return 0 if args.component_cmd == "remove" or done.installed else 1
+
+
 def _params(pairs: list[str]) -> dict:
     out: dict = {}
     for pair in pairs:
@@ -195,6 +265,8 @@ def _handle(args: argparse.Namespace) -> int:
         hw = probe()
         _print(hw, args.json, str(hw))
         return 0
+    if args.domain == "component":
+        return _component(args)
     if args.domain == "provider":
         reg = registry
         if args.provider_cmd == "list":
@@ -294,7 +366,9 @@ def _handle(args: argparse.Namespace) -> int:
             parent = None
             if args.from_version:
                 parent = args.from_version
-                params.update(lib.get_version(args.id, parent)["params"])
+                # Choices carry over to a revision; a one-off order (a spot fix, a skin) does not.
+                params.update({k: v for k, v in lib.get_version(args.id, parent)["params"].items()
+                               if k not in pipelines.ONE_OFF})
             params.setdefault("name", asset["name"])
             params.setdefault("engine", asset.get("engine", "godot"))
             params.update(_params(args.param))
@@ -403,28 +477,59 @@ def _handle(args: argparse.Namespace) -> int:
     if cmd == "disclosure":
         return _disclosure(args, lib)
     if cmd == "export":
-        asset = lib.get(args.id)
-        versions = [args.version] if args.version else list(reversed(asset["versions"]))
-        for ver in versions:
-            # A run may have named another engine than the asset's: look under each.
-            preferred = lib.asset_dir(args.id) / "exports" / asset.get("engine", "godot") / ver
-            found = [preferred] if preferred.is_dir() else sorted((lib.asset_dir(args.id) / "exports").glob(f"*/{ver}"))
-            for src in found[:1]:
-                dest = Path(args.to).expanduser()
-                dest.mkdir(parents=True, exist_ok=True)
-                copied = []
-                for pkg in src.iterdir():
-                    target = dest / pkg.name
-                    if target.exists():
-                        print(f"{target} already exists: not overwritten (remove it or choose another folder)", file=sys.stderr)
-                        return 1
-                    shutil.copytree(pkg, target)
-                    copied.append(str(target))
-                _print({"version": ver, "copied": copied}, args.json, f"Copied {ver} to " + ", ".join(copied))
-                return 0
-        print("No exported version found: run the pipeline to the package stage first", file=sys.stderr)
-        return 1
+        version, src = _exported(lib, args.id, args.version)
+        if not src:
+            print(NOT_EXPORTED, file=sys.stderr)
+            return 1
+        dest = Path(args.to).expanduser()
+        dest.mkdir(parents=True, exist_ok=True)
+        copied = []
+        for pkg in src.iterdir():
+            target = dest / pkg.name
+            if target.exists():
+                print(f"{target} already exists: not overwritten (remove it or choose another folder)", file=sys.stderr)
+                return 1
+            shutil.copytree(pkg, target)
+            copied.append(str(target))
+        _print({"version": version, "copied": copied}, args.json, f"Copied {version} to " + ", ".join(copied))
+        return 0
+    if cmd == "roblox":
+        version, src = _exported(lib, args.id, args.version)
+        if not src:
+            print(NOT_EXPORTED, file=sys.stderr)
+            return 1
+        package = next(p for p in src.iterdir() if p.is_dir())
+        try:
+            report = roblox.export_package(package, Path(args.to).expanduser() / f"{package.name}-{version}-roblox",
+                                           kind=args.kind, height_studs=args.height_studs,
+                                           longest_studs=args.longest_studs)
+        except roblox.RobloxError as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        lines = [f"Roblox copy of {version} in {report['folder']}"]
+        for model in report["models"]:
+            size = " x ".join(f"{v:g}" for v in model["size_studs"] or [])
+            lines.append(f"{model['name']}: {model['triangles']:,} triangles, {size} studs")
+            lines += [f"  {c['level']}: {c['text']}" for c in model["checks"]]
+        _print({"version": version, **report}, args.json, "\n".join(lines))
+        return 0
     return 1
+
+
+NOT_EXPORTED = "No exported version found: run the pipeline to the package stage first"
+
+
+def _exported(lib, asset_id: str, wanted: str | None) -> tuple[str | None, Path | None]:
+    """The newest (or the wanted) version that has a package, and its export folder."""
+    asset = lib.get(asset_id)
+    exports = lib.asset_dir(asset_id) / "exports"
+    for ver in [wanted] if wanted else list(reversed(asset["versions"])):
+        # A run may have named another engine than the asset's: look under each.
+        preferred = exports / asset.get("engine", "godot") / ver
+        found = [preferred] if preferred.is_dir() else sorted(exports.glob(f"*/{ver}"))
+        if found:
+            return ver, found[0]
+    return None, None
 
 
 def _benchmark(args) -> int:

@@ -66,6 +66,17 @@ def join(objs):
 
 
 def apply_transforms(objs) -> None:
+    """Bake every transform, the parents' too, into the mesh data, and drop the empty nodes."""
+    bpy.context.view_layer.update()
+    for o in objs:
+        world = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = world
+    for o in [o for o in bpy.context.scene.objects if o.type == "EMPTY"]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    for o in objs:
+        if o.data.users > 1:  # instances share a mesh: each needs its own to bake into
+            o.data = o.data.copy()
     select_only(objs)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
@@ -111,8 +122,9 @@ def material(name, color, roughness=0.6, metallic=0.0):
     return mat
 
 
-def export_glb(path) -> None:
-    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_apply=True, export_yup=True)
+def export_glb(path, texture_format: str = "keep") -> None:
+    options = {"export_image_format": "WEBP", "export_image_quality": 85} if texture_format == "webp" else {}
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_apply=True, export_yup=True, **options)
 
 
 def write_report(path, data) -> None:

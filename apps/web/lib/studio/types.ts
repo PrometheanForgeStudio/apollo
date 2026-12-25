@@ -71,6 +71,27 @@ export type LicenceSummary = {
   components: LicenceRecord[]
 }
 
+export type Component = {
+  terms: string
+  agreed: string
+  id: string
+  name: string
+  kind: "model" | "tool" | "python"
+  purpose: string
+  licence: string
+  source: string
+  size_gb: number | null
+  installed: boolean
+  location: string
+  used_gb: number | null
+  needs: string[]
+  missing: string
+  installable: boolean
+  removable: boolean
+  hint: string
+  command: string
+}
+
 export type Provider = {
   id: string
   name: string

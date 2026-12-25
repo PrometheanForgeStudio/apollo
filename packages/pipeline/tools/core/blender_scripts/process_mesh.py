@@ -1,7 +1,7 @@
 """Clean a static mesh for a game engine. Run by Blender: blender -b --factory-startup --python this -- '<json>'
 
 Args (JSON): input, output, report, max_triangles (int|null), target_height_m (float|null),
-merge_distance (float, default 1e-5 of the size), max_texture_px (int, baked textures), upright (bool), join (bool, default true), make_uvs (bool, default true).
+merge_distance (float, default 1e-5 of the size), max_texture_px (int, baked textures), upright (bool), square_up (bool), join (bool, default true), make_uvs (bool, default true).
 
 A heavy mesh with broken topology is rebuilt and re-textured instead of decimated (rebuild.py).
 
@@ -31,6 +31,7 @@ if not objs:
     raise SystemExit("the GLB has no mesh")
 skinned = any(o.type == "ARMATURE" for o in bpy.context.scene.objects)
 actions = [f"removed {dropped} bone display shape(s) the glTF importer adds"] if dropped else []
+moves: list = []   # every move of the whole model, in order, so the source cameras can be found again
 before = {"triangles": common.triangles(objs), "objects": len(objs), "open_or_non_manifold_edges": common.non_manifold_edges(objs)}
 
 if skinned:
@@ -43,12 +44,14 @@ if skinned:
         s = target / (hi.z - lo.z)
         for o in roots:
             o.matrix_world = Matrix.Scale(s, 4) @ o.matrix_world
+        moves.append(Matrix.Scale(s, 4))
         bpy.context.view_layer.update()
         actions.append(f"scaled height {hi.z - lo.z:.4f} m -> {target:.4f} m (x{s:.4f}) through the root objects")
     lo, hi = common.bounds(objs)
     offset = Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))
     for o in roots:
         o.matrix_world = offset @ o.matrix_world
+    moves.append(offset)
     bpy.context.view_layer.update()
     actions.append("moved the root objects so the model stands at the origin")
 else:
@@ -76,9 +79,13 @@ else:
         o.data.update()
         actions.append(f"{o.name}: merged/removed {merged} vertices (distance {merge:.2e}), made face normals consistent")
     if a.get("upright"):
-        turned = upright.stand_up(objs)
+        turned = upright.stand_up(objs, moves)
         if turned:
             actions.append(f"stood upright: tilted {turned:.1f} degrees")
+    if a.get("square_up"):
+        yaw = upright.square_up(objs, moves)
+        if yaw is not None:
+            actions.append(f"squared up: turned {yaw:+.1f} degrees to face front")
     budget = a.get("max_triangles")
     tris = common.triangles(objs)
     if budget and len(objs) == 1 and rebuild.needed(objs[0], tris, budget):
@@ -119,19 +126,27 @@ else:
             s = target / height
             for o in objs:
                 o.data.transform(Matrix.Scale(s, 4))
+            moves.append(Matrix.Scale(s, 4))
             actions.append(f"scaled height {height:.4f} m -> {target:.4f} m (x{s:.4f})")
     for o in objs:
         o.data.validate()  # reducing a broken mesh can leave invalid faces behind
         o.data.update()
     bpy.context.view_layer.update()  # or the bounds used below are those from before the scaling
+    at = common.bounds(objs)[0]
     for o in objs:
         common.origin_to_base(o)
+    bpy.context.view_layer.update()
+    moves.append(Matrix.Translation(common.bounds(objs)[0] - at))
     actions.append("origin at bottom centre, object at world origin")
 
 lo, hi = common.bounds(objs)
 after = {"triangles": common.triangles(objs), "objects": len(objs),
          "open_or_non_manifold_edges": common.non_manifold_edges(objs),
          "size_m": [round(v, 5) for v in (hi - lo)]}
-common.export_glb(a["output"])
+placement = Matrix.Identity(4)
+for move in moves:
+    placement = move @ placement
+common.export_glb(a["output"], a.get("texture_format") or "keep")
 common.write_report(a["report"], {"blender": bpy.app.version_string, "skinned": skinned,
-                                  "before": before, "after": after, "actions": actions})
+                                  "before": before, "after": after, "actions": actions,
+                                  "placement": [list(row) for row in placement]})

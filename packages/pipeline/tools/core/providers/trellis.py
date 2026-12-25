@@ -1,99 +1,84 @@
-"""trellis.cpp image-to-3D: single image -> textured GLB, run as a local HTTP server.
+"""TRELLIS.2: one picture of an object -> textured GLB, through the same C++/GGML engine as Pixal3D.
 
-trellis.cpp (Microsoft/trellis.cpp, MIT) exposes a local HTTP endpoint once its server is
-started. Apollo never starts or downloads it: if the server is not reachable (or the binary
-is missing) the provider reports `not-installed` with the upstream install instructions.
-All traffic stays on localhost; nothing is sent to a remote service.
+Runs `trellis-cli` directly. `python -m tools.core.pixal3d_setup --trellis` builds the engine and
+fetches the weights; this provider never downloads anything. The id stays `trellis-cpp`, which
+saved plans know.
 """
 
 from __future__ import annotations
 
-import json
-import urllib.error
-import urllib.request
+import os
+import sys
 from pathlib import Path
 
+from tools.core import pixal3d_setup as setup
 from tools.core import procs
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
+from tools.core.providers.pixal3d import MATTE_LICENCE, has_alpha
 
-LOCALHOST = "http://127.0.0.1:7860"
-
-
-def _post(path: str, payload: dict, timeout_s: float) -> dict:
-    body = json.dumps(payload).encode()
-    req = urllib.request.Request(LOCALHOST + path, data=body,
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-        return json.loads(resp.read().decode())
+SETUP_HINT = "python -m tools.core.pixal3d_setup --trellis (in packages/pipeline): 6.9 GB of TRELLIS.2 weights"
 
 
-def _get(path: str, timeout_s: float) -> dict:
-    with urllib.request.urlopen(LOCALHOST + path, timeout=timeout_s) as resp:
-        return json.loads(resp.read().decode())
-
-
-class TrellisCpp(Provider):
+class Trellis(Provider):
     id = "trellis-cpp"
-    name = "trellis.cpp"
-    homepage = "https://github.com/microsoft/trellis.cpp"
-    kind = "http"
+    name = "TRELLIS.2"
+    kind = "local-process"
+    homepage = "https://github.com/microsoft/TRELLIS.2"
     generative_ai = True
-    capabilities = [Capability(
-        "mesh.generate.from-image",
-        "Textured GLB from one picture of the object (trellis.cpp single-view, local HTTP server)",
-        inputs={"image": "image.png", "seed": "int"}, outputs={"mesh": "mesh.glb"})]
-    requirements = Requirements(
-        os=("macos", "linux", "windows"), accelerators=("cuda", "rocm", "vulkan", "metal", "cpu"),
-        min_memory_gb=16, recommended_memory_gb=24, disk_gb=17, network=False,
-        evidence="trellis.cpp README: ~16.5 GB weights; benchmark on M1 at 512 pending (roadmap D2)")
-    install_hint = ("build trellis.cpp from source and start its local HTTP server "
-                    "(https://github.com/microsoft/trellis.cpp); Apollo never downloads it")
+    install_hint = SETUP_HINT
+    capabilities = [Capability("mesh.generate.from-image",
+                               "Textured GLB from one picture of the object (TRELLIS.2, C++/GGML)",
+                               inputs={"image": "image.png", "seed": "int"}, outputs={"mesh": "mesh.glb"})]
+    requirements = Requirements(os=("macos", "linux", "windows"), accelerators=("metal", "cuda", "rocm"),
+                                min_memory_gb=16, recommended_memory_gb=32, disk_gb=10,
+                                evidence="Run here on M1 Pro 16 GB: 637 s for one 1024 model, q8 weights")
     licences = [
-        LicenceRecord("trellis.cpp", "not-applicable", code_licence="MIT",
-                      source_url="https://github.com/microsoft/trellis.cpp", verified_on="2026-12-19"),
+        LicenceRecord("trellis.cpp / pixal3d.cpp code", "not-applicable", code_licence="MIT",
+                      source_url="https://github.com/raven38/pixal3d.cpp", verified_on="2026-12-25"),
+        LicenceRecord("TRELLIS.2-4B weights (ilintar/trellis2-gguf, q8)", "commercial-clear", weights_licence="MIT",
+                      source_url="https://huggingface.co/microsoft/TRELLIS.2-4B", verified_on="2026-12-18"),
+        LicenceRecord("DINOv3 encoder", "conditional", weights_licence="DINOv3 License",
+                      conditions=["Show 'Built with DINOv3' and include the DINOv3 licence"],
+                      source_url="https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+                      verified_on="2026-12-18"),
     ]
 
     def detect(self) -> ProviderStatus:
-        missing: list[str] = []
-        try:
-            _get("/health", 1.0)  # localhost; detect() has to stay under 2 s
-            return ProviderStatus(True, None, LOCALHOST, message="trellis.cpp server reachable on localhost")
-        except Exception:  # server not up yet
-            missing.append(f"trellis.cpp server not reachable at {LOCALHOST} "
-                           "(start it per the trellis.cpp README)")
-        return ProviderStatus(False, missing=missing,
-                              message="trellis.cpp not installed: " + "; ".join(missing))
-
-    def install(self, log) -> ProviderStatus:
-        """trellis.cpp must be built from source by the user; Apollo never downloads or builds it."""
-        from pathlib import Path as _P
-        _P(log).write_text("trellis.cpp is not installed by Apollo. Build it from source and start its "
-                           "local HTTP server: " + self.install_hint + "\n")
-        raise RuntimeError("cannot install trellis.cpp from Apollo: " + self.install_hint)
+        missing = []
+        if not setup.cli_path().is_file():
+            missing.append(f"engine not built ({setup.cli_path()}); run {SETUP_HINT}")
+        absent = [n for n in setup.TRELLIS_FILES if not (setup.trellis_models_dir() / n).is_file()]
+        if absent:
+            missing.append(f"weights not found in {setup.trellis_models_dir()}; run {SETUP_HINT}")
+        return ProviderStatus(not missing, setup.COMMIT[:7], str(setup.engine_dir()), missing,
+                              message="" if missing else "TRELLIS.2 ready")
 
     def run(self, ctx: StageContext) -> StageOutput:
         status = self.detect()
         if not status.installed:
             raise RuntimeError("; ".join(status.missing))
-        image = ctx.inputs["image"]
-        seed = int(ctx.params.get("seed") or 1)
-        try:
-            result = _post("/generate", {"image": str(image), "seed": seed},
-                           ctx.timeout_s or 600)
-        except urllib.error.URLError as e:
-            raise RuntimeError(f"trellis.cpp server request failed: {e}") from e
-        out = ctx.work_dir / "trellis.glb"
-        glb_uri = result.get("glb") or result.get("output")
-        if not glb_uri:
-            raise RuntimeError(f"trellis.cpp returned no GLB: {result}")
-        # Download the produced GLB from the localhost server into ctx.work_dir.
-        data = urllib.request.urlopen(glb_uri, timeout=ctx.timeout_s or 600).read()
-        out.write_bytes(data)
-        if not out.exists() or out.stat().st_size == 0:
-            raise RuntimeError("trellis.cpp wrote an empty GLB; see the log")
-        return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"},
-                           model="trellis.cpp", seed=seed)
+        image = Path(ctx.inputs["image"]).resolve()
+        out = (ctx.work_dir / "trellis.glb").resolve()
+        seed = int(ctx.params.get("seed") if ctx.params.get("seed") is not None else 42)
+        matte = not has_alpha(image)        # an RGBA picture is taken as already cut out
+        argv = [setup.cli_path(), image, out, "--models", setup.trellis_models_dir().resolve(),
+                "--seed", str(seed), "--res", "1024", "--webp", "off"]
+        if matte:
+            argv += ["--bg-removal", "birefnet"]
+        env = os.environ.copy()
+        for name in ("PIXAL3D_STEPS", "PIXAL3D_SAVE_SHAPE", "PIXAL3D_LOAD_SHAPE"):
+            env.pop(name, None)
+        if sys.platform == "linux":
+            env["LD_LIBRARY_PATH"] = os.pathsep.join(
+                filter(None, [str(setup.cli_path().parent), env.get("LD_LIBRARY_PATH")]))
+        procs.run(argv, ctx.log, cwd=setup.engine_dir(), env=env, timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
+        if not out.exists():
+            raise RuntimeError("TRELLIS.2 finished but wrote no GLB; see the log")
+        return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, model="TRELLIS.2-4B-q8", seed=seed,
+                           metadata={"engine_commit": setup.COMMIT, "weights_revision": setup.MATTE_REVISION,
+                                     "resolution": 1024, "engine_matting": matte},
+                           licences=[MATTE_LICENCE] if matte else [])
 
 
-__all__ = ["TrellisCpp"]
+__all__ = ["Trellis"]

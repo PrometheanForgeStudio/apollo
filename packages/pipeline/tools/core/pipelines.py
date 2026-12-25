@@ -5,21 +5,30 @@ from __future__ import annotations
 import json
 import random
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
-from tools.core import engines, validation
+from tools.core import engines, glb, validation
 from tools.core.pipeline import (AWAITING_APPROVAL, ParamSpec, Pipeline, RunState, Stage, StageFailed)
+from tools.core.licensing import LicenceRecord
 from tools.core.providers import StageContext, StageOutput
+from tools.core.providers.birefnet import BirefNet
 from tools.core.providers.blender import RECIPES
+from tools.core.providers.pixel_match import PixelMatch
+from tools.core.providers.spot_fix import parse_spots
 from tools.core.storage import now, read_json, slug
 
 SOURCES = {
     # source choice -> (stage capability, default provider, artifact name of the mesh, input wiring)
     "procedural": ("mesh.generate.procedural", "blender-procedural"),
     "kiln": ("mesh.compile.from-text", "kiln3d"),
-    "image": ("mesh.generate.from-image", "assetfurnace-pixal3d"),
+    "image": ("mesh.generate.from-image", "pixal3d"),
     "import": ("source.import", "file-import"),
 }
+
+
+# Parameters that order one change to one version, never inherited by the next.
+ONE_OFF = ("fix_version", "spots", "skin_version", "skin", "skin_seed", "graft_version", "neck_cut", "parts_version", "parts")
 
 
 def _number(p: dict, name: str, default: float | None, whole: bool = False) -> float | None:
@@ -34,6 +43,24 @@ def _number(p: dict, name: str, default: float | None, whole: bool = False) -> f
     if not 0 < number < float("inf") or (whole and not number.is_integer()):
         raise ValueError(f"{name} must be a {'whole number' if whole else 'number'} above zero")
     return int(number) if whole else number
+
+
+def _levels(p: dict) -> int:
+    """How many lighter copies to make: 0 (none, the default) to 3."""
+    value = p.get("lods")
+    if value is None or str(value) in ("", "0"):
+        return 0
+    if str(value) not in ("1", "2", "3"):
+        raise ValueError(f"lods must be 0 to 3, not {value!r}")
+    return int(value)
+
+
+def _texture_format(p: dict) -> str:
+    """`keep` leaves each texture as it came; `webp` re-encodes them all, much smaller."""
+    value = p.get("texture_format") or "keep"
+    if value not in ("keep", "webp"):
+        raise ValueError(f"texture_format must be keep or webp, not {value!r}")
+    return value
 
 
 def _upright(p: dict, generated: bool) -> bool:
@@ -73,6 +100,36 @@ def _validate_prop(state: RunState, ctx: StageContext) -> StageOutput:
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
 
 
+# Unity's Humanoid avatar maps bones by name (HumanBodyBones).
+_UNITY_NAMES = {"Spine1": "Chest", "Spine2": "UpperChest"}   # "Spine" is already Unity's name
+for _side in ("Left", "Right"):
+    _UNITY_NAMES.update({f"{_side}UpLeg": f"{_side}UpperLeg", f"{_side}Leg": f"{_side}LowerLeg",
+                         f"{_side}ToeBase": f"{_side}Toes", f"{_side}Arm": f"{_side}UpperArm",
+                         f"{_side}ForeArm": f"{_side}LowerArm"})
+
+
+def _unity_bone_names(state: RunState, ctx: StageContext) -> StageOutput:
+    """Rename the joints only: animations and weights point at them by index."""
+    out = ctx.work_dir / "character.glb"
+    renamed = glb.rename_nodes(ctx.inputs["mesh"], out, _UNITY_NAMES)
+    if not renamed:
+        raise StageFailed("no bone had a name to change: is this the SkinTokens rig?")
+    return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, metadata={"renamed": renamed})
+
+
+# How far to turn a model so the head it shows in its picture ends up pointing forward (+Z).
+_FACING = {"front": 0, "left": 90, "right": -90, "back": 180}
+
+
+def _face_front(state: RunState, ctx: StageContext) -> StageOutput:
+    out = ctx.work_dir / "turned.glb"
+    degrees = ctx.params["degrees"]
+    # An animal drawn from the side rarely comes back dead straight, and the rigger needs it to.
+    squared = glb.symmetry_yaw(ctx.inputs["mesh"], degrees) if ctx.params.get("square") else 0.0
+    glb.turn(ctx.inputs["mesh"], out, degrees + squared)
+    return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, metadata={"turned_deg": degrees + squared})
+
+
 def _validate_character(state: RunState, ctx: StageContext) -> StageOutput:
     processing = None
     rep = ctx.inputs.get("processing")
@@ -100,7 +157,6 @@ def _engine_report_path(ctx: StageContext) -> Path:
 
 def _godot_verdict(state: RunState, ctx: StageContext) -> StageOutput:
     raw = read_json(_engine_report_path(ctx))
-    from tools.core import glb
     height = (glb.read(ctx.inputs["mesh"]).size or [0, 0, 0])[1]
     report = validation.validate_godot_import(raw, height)
     out = ctx.work_dir / "engine-validation.json"
@@ -136,6 +192,179 @@ def _unity_verdict(state: RunState, ctx: StageContext) -> StageOutput:
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
 
 
+def _take(state: RunState, ctx: StageContext, version: str, wanted: dict, needed: tuple):
+    """Copies of an earlier version's artifacts, with their licence records. The stages that made
+    them are remembered too: the disclosure has to name them, though none runs again here."""
+    old = state.library.get_version(state.record["asset_id"], version)
+    root = state.library.version_dir(state.record["asset_id"], version)
+    files, kinds, licences = {}, {}, []
+    for name, ref in wanted.items():
+        art = old["artifacts"].get(ref)
+        if not art:
+            if name in needed:
+                raise StageFailed(f"{version} has no {ref} to start from")
+            continue
+        files[name] = ctx.work_dir / f"{name}{Path(art['path']).suffix}"
+        shutil.copy2(root / art["path"], files[name])
+        kinds[name] = art["kind"]
+        licences += [LicenceRecord.from_dict(c) for c in (art.get("licence") or {}).get("components", [])]
+    models = {a.get("provider"): a.get("model") for a in old["artifacts"].values() if a.get("model")}
+    state.record["reused_plan"] = old.get("reused_plan", []) + [
+        {**row, "model": models.get(row.get("provider"))} for row in old.get("plan", []) if row.get("provider")]
+    return old, files, kinds, licences
+
+
+# What the source stage keeps so a model can take new skins.
+_SKIN_SOURCE = {name: f"source:{name}" for name in ("shape", "shape_info", "input", "input_back")}
+
+
+def _reuse_version(state: RunState, ctx: StageContext) -> StageOutput:
+    """An earlier version's processed mesh, with what a repaint or a later skin needs."""
+    version = ctx.params["version"]
+    if any(r["id"] == "graft" for r in state.library.get_version(state.record["asset_id"], version).get("plan", [])):
+        raise StageFailed(f"{version} has a hero face, which a spot fix would lose: fix the version without it")
+    wanted = {"mesh": "process:mesh", "report": "process:report", "cameras": "source:cameras",
+              "picture": "source:picture", "picture_back": "source:picture_back", **_SKIN_SOURCE}
+    _, files, kinds, licences = _take(state, ctx, version, wanted, ("mesh", "report"))
+    # The cameras and the pictures they name, in one file: a model not made from a picture has none.
+    views: dict = {}
+    if "cameras" in files and "picture" in files:
+        views = {"transforms": read_json(files["cameras"]),
+                 "pictures": [files[n].name for n in ("picture", "picture_back") if n in files]}
+    files["views"] = ctx.work_dir / "views.json"
+    files["views"].write_text(json.dumps(views), encoding="utf-8")
+    kinds["views"] = "report.json"
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+# What a graft is made from, by the graft stage's input names: the stage and artifact that made it.
+_GRAFT_INPUTS = {"body": "body-process:mesh", "rig": "body-rig:mesh", "cutout": "cutout:image",
+                 "head": "head-process:mesh", "head_cutout": "head-cutout:image", "crop": "head-crop:report"}
+
+
+def _graft_base(state: RunState, ctx: StageContext) -> StageOutput:
+    """The body and head an earlier hero version built, to graft them again."""
+    version = ctx.params["version"]
+    old = state.library.get_version(state.record["asset_id"], version)
+    if not any(r["id"] == "graft" for r in old.get("plan", [])):
+        raise StageFailed(f"{version} has no hero face to graft again")
+    # A version that was itself grafted again holds them under its own base stage.
+    wanted = {name: f"base:{name}" if f"base:{name}" in old["artifacts"] else ref
+              for name, ref in _GRAFT_INPUTS.items()}
+    _, files, kinds, licences = _take(state, ctx, version, wanted, tuple(wanted))
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _neck_cut(p: dict) -> float | None:
+    cut = _number(p, "neck_cut", None)
+    if cut is not None and not 0 < cut < 100:
+        raise ValueError(f"neck_cut is a percentage of the model's height, between 0 and 100, not {cut:g}")
+    return cut
+
+
+def _graft_stage(p: dict, inputs: dict) -> Stage:
+    cut = _neck_cut(p)
+    return Stage("graft", capability="mesh.graft-head", provider="head-graft", title="Put the new head on the body",
+                 inputs=inputs, params={} if cut is None else {"neck_cut": cut}, marks="generated", timeout_s=900)
+
+
+# --- skins: new paint on the same shape ------------------------------------------------------------
+
+def _skin_base(state: RunState, ctx: StageContext) -> StageOutput:
+    """The model to repaint: its finished mesh, processed mesh, saved shape and pictures."""
+    version = ctx.params["version"]
+    old = state.library.get_version(state.record["asset_id"], version)
+    if any(r["id"] == "graft" for r in old.get("plan", [])):
+        raise StageFailed(f"{version} has a hero face, which a skin cannot repaint yet: use the version without it")
+    gate = next((r for r in old.get("plan", []) if r["id"] == "validate"), None)
+    if gate is None:
+        raise StageFailed(f"{version} is not a model a skin can start from")
+    if not old["artifacts"].get("source:shape"):
+        raise StageFailed(f"{version} kept no shape to repaint: it was made before skins, or without a saved "
+                          "shape. Make it again from the same picture")
+    wanted = {"mesh": "process:mesh", "report": "process:report", "final": gate["inputs"]["mesh"],
+              "final_report": gate["inputs"]["processing"], **_SKIN_SOURCE}
+    _, files, kinds, licences = _take(state, ctx, version, wanted, tuple(k for k in wanted if k != "input_back"))
+    if read_json(files["shape_info"]).get("views") not in (1, 2):
+        raise StageFailed("skins need a model made from one or two pictures, not four views")
+    if ctx.params["back"] != ("input_back" in files):
+        raise StageFailed("the back_view or back_image of this run does not match the model being repainted")
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _skin_rig(state: RunState, ctx: StageContext) -> StageOutput:
+    """The new paint on the rigged model: mesh, weights and motions stay byte for byte."""
+    out, report = ctx.work_dir / "character.glb", ctx.work_dir / "rig.json"
+    glb.repaint(ctx.inputs["final"], out, {r: ctx.inputs[r] for r in ("colour", "orm") if r in ctx.inputs})
+    shutil.copy2(ctx.inputs["report"], report)
+    return StageOutput({"mesh": out, "report": report}, kinds={"mesh": "mesh.glb", "report": "report.json"})
+
+
+def _skin_stages(p: dict, stages: list[Stage], character: bool) -> list[Stage]:
+    """A skin of an earlier version: its pictures repainted (each approved), Pixal3D painting the saved
+    shape from them, and that paint baked onto the old UVs. Nothing is meshed or rigged again."""
+    version = str(p["skin_version"]).strip()
+    words = str(p.get("skin") or "").strip()
+    if not words:
+        raise ValueError("say what to change (skin), for example \"make the skirt gold\"")
+    if not BirefNet().detect().installed:
+        raise ValueError("skins need BiRefNet, to check the new picture still lines up with the model")
+    seed = p.get("skin_seed")
+    if seed in (None, ""):
+        seed = random.randrange(2 ** 31)
+        p["skin_seed"] = seed
+    back = _wants_back(p)
+    plan: list[Stage] = [Stage("base", builtin=_skin_base, title=f"Take the model of {version}",
+                               params={"version": version, "back": back}, marks="generated")]
+    pictures, originals = {}, {}
+    for n, (side, ref) in enumerate((("front", "base:input"), ("back", "base:input_back"))[:2 if back else 1]):
+        plan += [Stage(f"skin-{side}", capability="image.recolour", provider="flux2-back-view",
+                       title=f"Repaint the {side} picture", inputs={"image": ref}, marks="generated",
+                       params={"instruction": words, "side": side, "seed": int(seed) + n}, timeout_s=1800,
+                       approval="after"),
+                 Stage(f"{side}-cutout", capability="image.remove-background", provider="birefnet",
+                       title=f"Cut out the {side}", inputs={"image": f"skin-{side}:image"})]
+        key = "image" if side == "front" else "back"
+        pictures[key] = f"{side}-cutout:image"
+        originals["original" if side == "front" else "original_back"] = ref
+    plan.append(Stage("source", capability="mesh.repaint.shape", provider="pixal3d", title="Paint the saved shape",
+                      inputs={**pictures, **originals, "shape": "base:shape", "shape_info": "base:shape_info"},
+                      marks="generated"))
+    paint = _pixel_match(p, "pixal3d", back)
+    plan += paint
+    plan.append(Stage("process", capability="mesh.bake-paint", provider="blender-repaint", title="Bake the new paint",
+                      inputs={"mesh": "base:mesh", "report": "base:report",
+                              "paint": f"{paint[-1].id if paint else 'source'}:mesh"},
+                      marks="processed", timeout_s=1800))
+    final = "process:mesh"
+    if character:
+        textures = {r: f"process:{r}" for r in ("colour", "orm")}
+        plan.append(Stage("rig", builtin=_skin_rig, title="Put the paint on the rigged model", marks="processed",
+                          inputs={"final": "base:final", "report": "base:final_report", **textures}))
+        final = "rig:mesh"
+    # From the validation on, the pipeline is the usual one, pointed at the skinned model.
+    moved = {ref: final for ref in ("animate:mesh", "bone-names:mesh")}
+    for stage in stages[next(i for i, s in enumerate(stages) if s.id == "validate"):]:
+        plan.append(replace(stage, inputs={k: moved.get(v, v) for k, v in stage.inputs.items()},
+                            params={k: moved.get(v, v) if isinstance(v, str) else v
+                                    for k, v in stage.params.items()}))
+    return plan
+
+
+def _spot_fix_stages(p: dict, stages: list[Stage]) -> list[Stage]:
+    """The same pipeline on an earlier version's mesh: everything up to processing is replaced by
+    that mesh and the repairs, under the same stage ids so what follows is unchanged."""
+    parse_spots(p.get("spots"))        # a bad mark fails before anything runs
+    version = str(p.get("fix_version") or "").strip()
+    after = stages[next(i for i, s in enumerate(stages) if s.id == "process") + 1:]
+    return [Stage("source", builtin=_reuse_version, title=f"Take the mesh of {version}",
+                  params={"version": version}, marks="generated"),
+            Stage("process", capability="mesh.patch-spot", provider="spot-fix", title="Spot fix",
+                       inputs={"mesh": "source:mesh", "report": "source:report", "views": "source:views"},
+                       params={"spots": p["spots"]}, marks="processed", timeout_s=1800),
+            *after]
+
+
 def _licences_md(record: dict, main: dict) -> str:
     lic = main.get("licence") or {}
     lines = [f"# Licences: {record['asset_id']} {record['version']}", "",
@@ -163,6 +392,11 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     glb_path = pkg / f"{name}.glb"
     shutil.copy2(state.version_dir / main["path"], glb_path)
     files = {"mesh": glb_path}
+    for level in (1, 2, 3):
+        lod = record["artifacts"].get(f"lods:lod{level}")
+        if lod:
+            files[f"lod{level}"] = pkg / f"{name}_LOD{level}.glb"
+            shutil.copy2(state.version_dir / lod["path"], files[f"lod{level}"])
     for key, fname in (("validation", "validation.json"), ("engine_validation", "engine-validation.json")):
         if record.get(key):
             shutil.copy2(state.version_dir / record[key]["report"], pkg / fname)
@@ -185,12 +419,127 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(pkg, dest / name)
-    return StageOutput(files, kinds={"mesh": "mesh.glb", "manifest": "report.json", "licences": "text.markdown",
+    return StageOutput(files, kinds={"mesh": "mesh.glb", "lod1": "mesh.glb", "lod2": "mesh.glb", "lod3": "mesh.glb", "manifest": "report.json", "licences": "text.markdown",
                                      "validation": "report.json", "engine_validation": "report.json"},
                        metadata={"export_dir": str(dest / name)})
 
 
 # --- prop-3d ---------------------------------------------------------------------------------------
+
+
+def _brushes(p: dict) -> list[dict]:
+    """The picture brush's work, in order: [{"on": "front"|"back", "mask": path, "text": what goes there}]."""
+    items = p.get("brushes") or []
+    try:
+        if isinstance(items, str):      # the command line hands over a list already, a form hands over text
+            items = json.loads(items.strip() or "[]")
+        brushes = [{k: str(item[k]).strip() for k in ("on", "mask", "text")} for item in items]
+    except (ValueError, TypeError, KeyError):
+        raise ValueError('brushes must be a list of {"on", "mask", "text"}') from None
+    if not all(b["on"] in ("front", "back") and b["mask"] and b["text"] for b in brushes):
+        raise ValueError('each brush needs on (front or back), a mask and the text for what goes there')
+    return brushes
+
+
+def _brush_stages(p: dict, seed: int, on: str, picture: str) -> tuple[list[Stage], str]:
+    """The brush strokes on one picture, and the artifact that is now that picture. The last one
+    waits for approval, so the picture is looked at before a model is made from it."""
+    stages: list[Stage] = []
+    mine = [b for b in _brushes(p) if b["on"] == on]
+    for n, brush in enumerate(mine, 1):
+        stages.append(Stage(f"mask-{on}-{n}", capability="source.import", provider="file-import",
+                            title=f"Brush stroke {n} ({on})",
+                            params={"path": brush["mask"], "licence": "not-applicable", "licence_note": "brush mask"}))
+        stages.append(Stage(f"brush-{on}-{n}", capability="image.brush", provider="flux2-back-view",
+                            title=f"Brush the {on} picture", params={"seed": seed, "instruction": brush["text"]},
+                            inputs={"image": picture, "mask": f"mask-{on}-{n}:source"}, marks="generated",
+                            timeout_s=1800, approval="after" if n == len(mine) else None))
+        picture = f"brush-{on}-{n}:image"
+    return stages, picture
+
+
+def _wants_back(p: dict) -> bool:
+    """A back picture was given, or asked to be drawn."""
+    choice = p.get("back_view") or "none"
+    if choice not in ("none", "draw"):
+        raise ValueError(f"back_view must be none or draw, not {choice!r}")
+    return choice == "draw" or bool(str(p.get("back_image") or "").strip())
+
+
+def _back_stages(p: dict, seed: int, front: str) -> list[Stage]:
+    """The back picture, cut out: the user's own, or one drawn from the front (`front` artifact)."""
+    given = str(p.get("back_image") or "").strip()
+    if given:
+        first = Stage("back", capability="source.import", provider="file-import", title="Back picture",
+                      params={"path": given, "licence": p.get("image_licence") or "unknown",
+                              "licence_note": p.get("image_licence_note") or ""})
+        picture = "back:source"
+    else:
+        first = Stage("back", capability="image.draw-back", provider="flux2-back-view", title="Draw the back",
+                      params={"seed": seed}, inputs={"image": front}, marks="generated", timeout_s=1800)
+        picture = "back:image"
+    brushed, picture = _brush_stages(p, seed, "back", picture)
+    return [first, *brushed, Stage("back-cutout", capability="image.remove-background", provider="birefnet",
+                                   title="Cut out the back", inputs={"image": picture})]
+
+
+def _wants_sides(p: dict) -> bool:
+    """A side picture was given, or asked to be drawn."""
+    choice = p.get("side_view") or "none"
+    if choice not in ("none", "draw"):
+        raise ValueError(f"side_view must be none or draw, not {choice!r}")
+    right, left = (str(p.get(n) or "").strip() for n in ("right_image", "left_image"))
+    if left and not right:
+        raise ValueError("a left side picture goes with a right one (right_image)")
+    wanted = choice == "draw" or bool(right)
+    if wanted and not _wants_back(p):
+        raise ValueError("side views go with a back view: set back_view=draw or give back_image")
+    return wanted
+
+
+def _side_stages(p: dict, seed: int, front: str) -> tuple[list[Stage], dict]:
+    """The side pictures, cut out, and how they are wired into the source stage. Without a left
+    picture the engine's left view is the right one mirrored."""
+    licence = {"licence": p.get("image_licence") or "unknown", "licence_note": p.get("image_licence_note") or ""}
+    stages: list[Stage] = []
+    inputs: dict = {}
+    for side, name in (("right", "right_image"), ("left", "left_image")):
+        given = str(p.get(name) or "").strip()
+        if given:
+            stages.append(Stage(side, capability="source.import", provider="file-import",
+                                title=f"{side.title()} side picture", params={"path": given, **licence}))
+            picture = f"{side}:source"
+        elif side == "right":
+            stages.append(Stage(side, capability="image.draw-side", provider="flux2-back-view",
+                                title="Draw the side", params={"seed": seed}, inputs={"image": front},
+                                marks="generated", timeout_s=1800))
+            picture = f"{side}:image"
+        else:
+            continue
+        stages.append(Stage(f"{side}-cutout", capability="image.remove-background", provider="birefnet",
+                            title=f"Cut out the {side} side", inputs={"image": picture}))
+        inputs[side] = f"{side}-cutout:image"
+    return stages, inputs
+
+
+def _pixel_match(p: dict, provider: str, back: bool = False) -> list[Stage]:
+    """The picture's own pixels on the model, when it was made here and the venv can paint."""
+    choice = p.get("pixel_match") or "yes"
+    if choice not in ("yes", "no"):
+        raise ValueError(f"pixel_match must be yes or no, not {choice!r}")
+    if choice == "no" or provider != "pixal3d" or not PixelMatch().detect().installed:
+        return []
+    return [Stage("pixel-match", capability="mesh.paint-from-photo", provider="pixel-match",
+                  title="Paint from the picture", timeout_s=1800, marks="generated",
+                  inputs={"mesh": "source:raw", "cameras": "source:cameras", "picture": "source:picture",
+                          **({"picture_back": "source:picture_back"} if back else {})})]
+
+
+def _made_from_picture(p: dict) -> tuple[list[Stage], str]:
+    """The stages up to a fresh mesh from a picture, and the "<stage>:<artifact>" of that mesh."""
+    stages = _prop3d_stages({**p, "source": "image"})
+    last = max(i for i, s in enumerate(stages) if s.id in ("source", "pixel-match"))
+    return stages[:last + 1], f"{stages[last].id}:mesh"
 
 
 def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "source",
@@ -211,6 +560,7 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
               inputs={"mesh": f"{start_from}:{mesh_name}"}, marks="processed", timeout_s=1800,
               params={"max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True, "upright": _upright(p, generated),
+                      "texture_format": _texture_format(p),
                       "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}),
         Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
               inputs={"mesh": "process:mesh", "processing": "process:report"},
@@ -219,6 +569,10 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
         Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
               inputs={"mesh": "process:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
     ]
+    lods = _levels(p)
+    if lods:
+        stages.append(Stage("lods", capability="mesh.lod", provider="blender-lod", title="Levels of detail",
+                            inputs={"mesh": "process:mesh"}, params={"levels": lods}, timeout_s=1800))
     stages += engines.engine_tail_stages(
         engine, p, "process:mesh",
         timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
@@ -229,6 +583,11 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
 
 
 def _prop3d_stages(p: dict) -> list[Stage]:
+    if p.get("fix_version"):
+        return _spot_fix_stages(p, _prop3d_stages({**p, "fix_version": None, "skin_version": None,
+                                                   "source": "import", "path": "-"}))
+    if p.get("skin_version"):
+        return _skin_stages(p, _prop3d_stages({**p, "skin_version": None, "source": "import", "path": "-"}), False)
     source = p.get("source") or "procedural"
     if source not in SOURCES:
         raise ValueError(f"source must be one of {', '.join(SOURCES)}")
@@ -253,16 +612,44 @@ def _prop3d_stages(p: dict) -> list[Stage]:
         stages.append(Stage("reference", capability="source.import", provider="file-import", title="Reference picture",
                             params={"path": _required(p, "image", "a picture"), "licence": p.get("image_licence") or "unknown",
                                     "licence_note": p.get("image_licence_note") or ""}))
-        src_inputs = {"image": "reference:source"}
+        brushed, front_picture = _brush_stages(p, seed, "front", "reference:source")
+        stages += brushed
+        src_inputs = {"image": front_picture}
+        # Cut the subject out here when BiRefNet is set up; otherwise the 3D provider does it.
+        # Hunyuan3D cannot, so for it the stage is always planned and a missing BiRefNet stops the plan.
+        if BirefNet().detect().installed or p.get("provider.source") == "hunyuan3d" or p.get("hero_face") == "yes":
+            stages.append(Stage("cutout", capability="image.remove-background", provider="birefnet",
+                                title="Remove the background", inputs={"image": front_picture}))
+            src_inputs = {"image": "cutout:image"}
     elif source == "import":
         src_params = {"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
     mesh_name = "source" if source == "import" else "mesh"
     src_provider = p.get("provider.source") or provider
+    back = source == "image" and _wants_back(p)
+    if source == "image" and not back and any(b["on"] == "back" for b in _brushes(p)):
+        raise ValueError("there is no back picture to brush: set back_view=draw or give back_image")
+    sides = source == "image" and _wants_sides(p)
+    if back:
+        if src_provider != "pixal3d":
+            raise ValueError("a back picture needs Pixal3D (provider.source=pixal3d)")
+        cap = "mesh.generate.from-views"
+        front = src_inputs["image"]
+        stages += _back_stages(p, seed, front)
+        src_inputs = {**src_inputs, "back": "back-cutout:image"}
+        if sides:
+            more, wired = _side_stages(p, seed, front)
+            stages += more
+            src_inputs.update(wired)
     stages += [
         Stage("source", capability=cap, provider=src_provider, title="Make the mesh", params=src_params,
               inputs=src_inputs, marks="generated"),
     ]
-    stages += _prop3d_tail_stages(p, mesh_name=mesh_name, generated=source == "image")
+    start = "source"
+    if source == "image":
+        paint = _pixel_match(p, src_provider, back)
+        stages += paint
+        start = "pixel-match" if paint else start
+    stages += _prop3d_tail_stages(p, mesh_name=mesh_name, start_from=start, generated=source == "image")
     return stages
 
 
@@ -283,11 +670,13 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
               marks="generated"),
         Stage("cutout", capability="image.remove-background", provider="birefnet", title="Remove the background",
               inputs={"image": "concept:image"}, marks="generated"),
-        Stage("source", capability="mesh.generate.from-image", provider="assetfurnace-pixal3d",
+        Stage("source", capability="mesh.generate.from-image", provider="pixal3d",
               title="Make the mesh from the cutout", inputs={"image": "cutout:image"}, marks="generated",
               approval="after"),
     ]
-    stages += _prop3d_tail_stages(p, mesh_name="mesh", generated=True)
+    paint = _pixel_match(p, "pixal3d")
+    stages += paint
+    stages += _prop3d_tail_stages(p, mesh_name="mesh", start_from="pixel-match" if paint else "source", generated=True)
     return stages
 
 
@@ -306,12 +695,28 @@ PROP_3D = Pipeline(
                   help="optional; its name: must match the asset name", show_when={"source": ["kiln"]}),
         ParamSpec("image", "Picture of the object", "file", None, help="PNG/JPEG, one object, plain background",
                   show_when={"source": ["image"]}),
+        ParamSpec("back_view", "Back of the subject", "choice", "none", ["none", "draw"],
+                  help="draw: the back is drawn from the front picture and both shape the model",
+                  show_when={"source": ["image"]}),
+        ParamSpec("back_image", "Picture from behind", "file", None,
+                  help="your own back view: same pose, size and framing; used instead of drawing one",
+                  show_when={"source": ["image"]}),
+        ParamSpec("side_view", "Sides of the subject", "choice", "none", ["none", "draw"],
+                  help="draw: the right side is drawn and mirrored for the left; needs a back view",
+                  show_when={"source": ["image"]}),
+        ParamSpec("right_image", "Picture of its right side", "file", None,
+                  help="seen from its right, its front pointing to the picture's right edge",
+                  show_when={"source": ["image"]}),
+        ParamSpec("left_image", "Picture of its left side", "file", None,
+                  help="optional; without it the right side is mirrored", show_when={"source": ["image"]}),
+        ParamSpec("pixel_match", "Paint from the picture", "choice", "yes", ["yes", "no"],
+                  help="copy the picture's own pixels onto the parts it can see", show_when={"source": ["image"]}),
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
                   show_when={"source": ["image"]}),
-        ParamSpec("provider.source", "Image-to-3D provider", "choice", "assetfurnace-pixal3d",
-                  ["assetfurnace-pixal3d", "meshy"],
-                  help="Pixal3D runs locally via AssetFurnace; Meshy is a remote paid service that uploads your image",
+        ParamSpec("provider.source", "Image-to-3D provider", "choice", "pixal3d",
+                  ["pixal3d", "trellis-cpp", "hunyuan3d", "meshy"],
+                  help="Pixal3D and trellis-cpp (TRELLIS.2) run on this machine; hunyuan3d is off until you agree to its licence (not for the EU, UK or South Korea); Meshy is a remote paid service that uploads your image",
                   show_when={"source": ["image"]}),
         ParamSpec("path", "GLB file", "file", None, show_when={"source": ["import"]}),
         ParamSpec("licence", "File's licence", "choice", "unknown",
@@ -325,7 +730,22 @@ PROP_3D = Pipeline(
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"],
+                  help="webp: smaller files; Godot reads it, check other engines"),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("lods", "Levels of detail", "choice", "0", ["0", "1", "2", "3"],
+                  help="lighter copies with 1/2, 1/4 and 1/8 of the triangles, packaged beside the model"),
+        ParamSpec("skin_version", "New skin for version", "text", None,
+                  help="e.g. v0001: new paint on that version's shape, so its rig and motions still fit"),
+        ParamSpec("skin", "What to change", "text", None, help="e.g. make the skirt gold"),
+        ParamSpec("skin_seed", "Skin seed", "number", None, help="another number draws the new picture again"),
+        ParamSpec("fix_version", "Fix spots on version", "text", None,
+                  help="e.g. v0001: reuse that version's mesh and repair the marked spots"),
+        ParamSpec("spots", "Spots", "textarea", None,
+                  help="mode,x,y,z,size; … with mode fill, smooth or repaint"),
+        ParamSpec("brushes", "Picture brush", "textarea", None,
+                  help='[{"on": "front" or "back", "mask": a PNG, white where painted, "text": what goes there}]',
+                  show_when={"source": ["image"]}),
     ],
     build=_prop3d_stages, main_artifact="process:mesh")
 
@@ -344,38 +764,119 @@ PROP_3D_FROM_BRIEF = Pipeline(
                   help="auto: the generated model is straightened"),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"],
+                  help="webp: smaller files; Godot reads it, check other engines"),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("lods", "Levels of detail", "choice", "0", ["0", "1", "2", "3"],
+                  help="lighter copies with 1/2, 1/4 and 1/8 of the triangles, packaged beside the model"),
     ],
     build=_prop3d_from_brief_stages, main_artifact="process:mesh")
 
 def _character_3d_stages(p: dict) -> list[Stage]:
-    """character-3d: import a mesh, process it skin-safe, rig with Blender Rigify, validate,
-    engine-check, package."""
+    """character-3d: import a mesh or make one from a picture, process it skin-safe, rig it,
+    play preset motions on it, validate, engine-check, package."""
+    if p.get("fix_version"):
+        return _spot_fix_stages(p, _character_3d_stages({**p, "fix_version": None, "skin_version": None,
+                                                         "source": "import", "path": "-"}))
+    if p.get("skin_version"):
+        return _skin_stages(p, _character_3d_stages({**p, "skin_version": None, "source": "import", "path": "-"}), True)
     height = _number(p, "target_height_m", None)
     budget = _number(p, "max_triangles", 20000, whole=True)
-    stages: list[Stage] = [
-        Stage("source", capability="source.import", provider="file-import", title="Import the mesh",
-              params={"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown",
-                      "licence_note": p.get("licence_note") or ""}, marks="generated"),
+    texture = _number(p, "max_texture_px", 2048, whole=True)
+    body = p.get("body") or "humanoid"
+    if body not in ("humanoid", "quadruped"):
+        raise ValueError(f"body must be humanoid or quadruped, not {body!r}")
+    animal = body == "quadruped"
+    facing = p.get("facing") or "front"
+    if facing not in _FACING:
+        raise ValueError(f"facing must be one of {', '.join(_FACING)}, not {facing!r}")
+    rigger = p.get("provider.rig") or ("skintokens" if animal else "blender-rigify")
+    motions = ",".join(m.strip() for m in str(p.get("motions") or "").split(",") if m.strip())
+    bone_names = p.get("bone_names") or "keep"
+    if bone_names not in ("keep", "unity"):
+        raise ValueError(f"bone_names must be keep or unity, not {bone_names!r}")
+    if (motions or bone_names == "unity") and rigger != "skintokens":
+        raise ValueError("motions and Unity bone names need the SkinTokens rig (provider.rig=skintokens)")
+    if animal:
+        if rigger != "skintokens":
+            raise ValueError("a four-legged animal needs the SkinTokens rig (provider.rig=skintokens)")
+        if bone_names == "unity":
+            raise ValueError("Unity Humanoid bone names are for humanoids")
+        other = set(motions.split(",")) - {"", "idle", "walk"}
+        if other:
+            raise ValueError(f"a four-legged animal has idle and walk, not {', '.join(sorted(other))}")
+    regraft = str(p.get("graft_version") or "").strip()
+    source = "regraft" if regraft else p.get("source") or "import"
+    hero = "yes" if regraft else p.get("hero_face") or "no"
+    if hero not in ("yes", "no"):
+        raise ValueError(f"hero_face must be yes or no, not {hero!r}")
+    if _neck_cut(p) is not None and hero != "yes":
+        raise ValueError("neck_cut is for a hero face (hero_face=yes, or graft_version)")
+    if regraft and animal:
+        raise ValueError("a hero face needs a humanoid")
+    if hero == "yes" and not regraft:
+        if source != "image" or animal:
+            raise ValueError("a hero face needs a humanoid made from a picture (source=image)")
+        if (p.get("provider.source") or "pixal3d") != "pixal3d":
+            raise ValueError("a hero face needs Pixal3D (provider.source=pixal3d)")
+    if regraft:
+        stages = [Stage("base", builtin=_graft_base, title=f"Take the body and head of {regraft}",
+                        params={"version": regraft}, marks="generated"),
+                  _graft_stage(p, {name: f"base:{name}" for name in _GRAFT_INPUTS})]
+        mesh = "graft:mesh"
+    elif source == "image":
+        seed = p.get("seed")
+        if seed is None:
+            seed = random.randrange(2 ** 31)
+            p["seed"] = seed
+        stages, mesh = _made_from_picture(p)
+    else:
+        stages = [Stage("source", capability="source.import", provider="file-import", title="Import the mesh",
+                        params={"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown",
+                                "licence_note": p.get("licence_note") or ""}, marks="generated")]
+        mesh = "source:source"
+    if hero == "yes" and not regraft:
+        stages += _hero_stages(p, seed, mesh, budget, texture)
+        mesh = "graft:mesh"
+    if animal or _FACING[facing]:
+        stages.append(Stage("face-front", builtin=_face_front, title="Turn it to face forward",
+                            params={"degrees": _FACING[facing], "square": animal}, inputs={"mesh": mesh},
+                            marks="generated"))
+        mesh = "face-front:mesh"
+    stages += [
         Stage("inspect-raw", capability="mesh.inspect", provider="gltf-inspect", title="Measure the raw mesh",
-              inputs={"mesh": "source:source"}, timeout_s=300),
+              inputs={"mesh": mesh}, timeout_s=300),
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
-              inputs={"mesh": "source:source"}, marks="processed", timeout_s=1800,
-              params={"max_triangles": budget, "target_height_m": height, "join": False, "make_uvs": True,
-                      "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}),
-        Stage("rig", capability="mesh.rig", provider="blender-rigify", title="Rig with Blender Rigify",
+              inputs={"mesh": mesh}, marks="processed", timeout_s=1800,
+              params={"max_triangles": budget, "target_height_m": height, "join": hero == "yes", "make_uvs": True,
+                      "upright": _upright(p, False), "max_texture_px": texture,
+                      "texture_format": _texture_format(p)}),
+        Stage("rig", capability="mesh.rig", provider=rigger, title="Rig the character",
               inputs={"mesh": "process:mesh"}, marks="processed", timeout_s=1800,
-              params={"target_height_m": height, "skin": True}),
+              params={"target_height_m": height, "skin": True, **({"body": body} if animal else {})}),
+    ]
+    rigged = "rig:mesh"
+    if motions:
+        stages.append(Stage("animate", capability="mesh.animate.quadruped" if animal else "mesh.animate",
+                            provider="kiln-quadruped" if animal else "kiln-motions",
+                            title="Walk and idle cycles" if animal else "Play preset motions",
+                            inputs={"mesh": rigged}, params={"motions": motions}, marks="processed", timeout_s=1800))
+        rigged = "animate:mesh"
+    if bone_names == "unity":
+        stages.append(Stage("bone-names", builtin=_unity_bone_names, title="Unity Humanoid bone names",
+                            inputs={"mesh": rigged}, marks="processed"))
+        rigged = "bone-names:mesh"
+    stages += [
         Stage("validate", builtin=_validate_character, title="Validate (character-3d profile)", marks="validated",
-              inputs={"mesh": "rig:mesh", "processing": "rig:report"},
-              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)},
+              inputs={"mesh": rigged, "processing": "rig:report"},
+              params={"max_triangles": budget, "target_height_m": height, "max_texture_px": texture},
               approval="after"),
         Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
-              inputs={"mesh": "rig:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
+              inputs={"mesh": rigged}, params={"size": 512}, timeout_s=600, optional=True),
     ]
     engine = engines.get(p.get("engine") or "godot")
     stages += engines.engine_tail_stages(
-        engine, p, "rig:mesh",
+        engine, p, rigged,
         timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
         engine_marks="engine-verified",
         approval_before_package=True,
@@ -383,12 +884,52 @@ def _character_3d_stages(p: dict) -> list[Stage]:
     return stages
 
 
+HEAD_SHARE = 1 / 3        # of the triangle budget; the head's own texture is what sharpens the face
+
+
+def _hero_stages(p: dict, seed: int, body: str, budget: int, texture: int) -> list[Stage]:
+    """The head again, built on its own from an upscaled crop so the face gets all of the engine's
+    detail, then grafted onto the body. A throwaway rig of the body says where the head is."""
+    head_budget = int(budget * HEAD_SHARE)
+
+    def reduce(stage_id: str, mesh: str, triangles: int, title: str) -> Stage:
+        return Stage(stage_id, capability="mesh.process", provider="blender-process", title=title,
+                     inputs={"mesh": mesh}, marks="generated", timeout_s=1800,
+                     params={"max_triangles": triangles, "target_height_m": None, "join": True, "make_uvs": True,
+                             "upright": False, "max_texture_px": texture, "texture_format": "keep"})
+
+    stages = [
+        reduce("body-process", body, budget - head_budget, "Reduce the body"),
+        Stage("body-rig", capability="mesh.rig", provider="skintokens", title="Find the head",
+              inputs={"mesh": "body-process:mesh"}, marks="generated", timeout_s=1800,
+              params={"target_height_m": None, "skin": True}),
+        Stage("head-crop", capability="image.head-crop", provider="head-crop", title="Crop and upscale the head",
+              inputs={"body": "body-process:mesh", "rig": "body-rig:mesh", "cutout": "cutout:image"},
+              marks="generated", timeout_s=900),
+        Stage("head-cutout", capability="image.remove-background", provider="birefnet", title="Cut out the head",
+              inputs={"image": "head-crop:image"}, marks="generated"),
+        Stage("head-source", capability="mesh.generate.from-image", provider="pixal3d", title="Make the head",
+              params={"seed": seed}, inputs={"image": "head-cutout:image"}, marks="generated"),
+    ]
+    head = "head-source:mesh"
+    for paint in _pixel_match(p, "pixal3d"):
+        paint.id, paint.title = "head-pixel-match", "Paint the head from the picture"
+        paint.inputs = {k: v.replace("source:", "head-source:") for k, v in paint.inputs.items()}
+        stages.append(paint)
+        head = "head-pixel-match:mesh"
+    return stages + [
+        reduce("head-process", head, head_budget, "Reduce the head"),
+        _graft_stage(p, dict(_GRAFT_INPUTS)),
+    ]
+
+
 CHARACTER_3D = Pipeline(
     id="character-3d", title="3D character", category="character",
     description="A rigged character for a game engine: import a mesh, clean it up in Blender (skin-safe), "
                 "rig it with Blender Rigify, validate it, check it imports in Godot, and package it.",
     params=[
-        ParamSpec("path", "GLB file", "file", None, help="A character mesh (GLB/GLTF), one character"),
+        ParamSpec("path", "GLB file", "file", None, help="A character mesh (GLB/GLTF), one character",
+                  show_when={"source": ["import"]}),
         ParamSpec("licence", "File's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
                   help="what you know about the file's rights; 'commercial-clear' is recorded as your declaration"),
@@ -397,10 +938,498 @@ CHARACTER_3D = Pipeline(
         ParamSpec("target_height_m", "Height (m)", "number", 1.8, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("source", "Where the mesh comes from", "choice", "import", ["import", "image"],
+                  "image: a picture of the character standing in an A or T pose"),
+        ParamSpec("image", "Picture of the character", "file", None, show_when={"source": ["image"]}),
+        ParamSpec("back_view", "Back of the subject", "choice", "none", ["none", "draw"],
+                  help="draw: the back is drawn from the front picture and both shape the model",
+                  show_when={"source": ["image"]}),
+        ParamSpec("back_image", "Picture from behind", "file", None,
+                  help="your own back view: same pose, size and framing; used instead of drawing one",
+                  show_when={"source": ["image"]}),
+        ParamSpec("side_view", "Sides of the subject", "choice", "none", ["none", "draw"],
+                  help="draw: the right side is drawn and mirrored for the left; needs a back view",
+                  show_when={"source": ["image"]}),
+        ParamSpec("right_image", "Picture of its right side", "file", None,
+                  help="seen from its right, its front pointing to the picture's right edge",
+                  show_when={"source": ["image"]}),
+        ParamSpec("left_image", "Picture of its left side", "file", None,
+                  help="optional; without it the right side is mirrored", show_when={"source": ["image"]}),
+        ParamSpec("pixel_match", "Paint from the picture", "choice", "yes", ["yes", "no"],
+                  help="copy the picture's own pixels onto the parts it can see", show_when={"source": ["image"]}),
+        ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
+                  ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
+                  show_when={"source": ["image"]}),
+        ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],
+                  help="auto: off. The straightening is made for props and tips a character with its arms out"),
+        ParamSpec("provider.rig", "Rig", "choice", "blender-rigify", ["blender-rigify", "skintokens"],
+                  help="skintokens: learned skeleton and weights, needed for motions and for animals"),
+        ParamSpec("hero_face", "Hero face", "choice", "no", ["no", "yes"],
+                  help="build the head again on its own from an upscaled crop, for a sharper face; "
+                       "a second 3D build, so it takes much longer", show_when={"source": ["image"]}),
+        ParamSpec("neck_cut", "Neck cut (% of height)", "number", None,
+                  help="hero face: where the new head ends and the body's collar begins, when the neckline "
+                       "comes out ragged; a little above the bottom of the head's range in the graft report. "
+                       "Empty swaps the whole head region"),
+        ParamSpec("graft_version", "Graft again from version", "text", None,
+                  help="e.g. v0001: reuse that hero version's body and head and only redo the graft, rig and "
+                       "motions, to try another neck cut in minutes"),
+        ParamSpec("body", "Body", "choice", "humanoid", ["humanoid", "quadruped"],
+                  help="quadruped: a standing four-legged animal (rig: skintokens); set the height to its own"),
+        ParamSpec("facing", "Where the head points", "choice", "front", ["front", "left", "right", "back"],
+                  help="in the picture or file, seen from the front; it is turned to face forward"),
+        ParamSpec("motions", "Motions", "text", None,
+                  help="comma separated, e.g. idle,walk,run,jump,wave,dance; a quadruped has idle and walk",
+                  show_when={"provider.rig": ["skintokens"]}),
+        ParamSpec("bone_names", "Bone names", "choice", "keep", ["keep", "unity"],
+                  help="unity: names Unity's Humanoid avatar maps by itself", show_when={"provider.rig": ["skintokens"]}),
+        ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"]),
+        ParamSpec("skin_version", "New skin for version", "text", None,
+                  help="e.g. v0001: new paint on that version's shape, so its rig and motions still fit"),
+        ParamSpec("skin", "What to change", "text", None, help="e.g. make the skirt gold"),
+        ParamSpec("skin_seed", "Skin seed", "number", None, help="another number draws the new picture again"),
+        ParamSpec("fix_version", "Fix spots on version", "text", None,
+                  help="e.g. v0001: reuse that version's mesh and repair the marked spots"),
+        ParamSpec("spots", "Spots", "textarea", None,
+                  help="mode,x,y,z,size; … with mode fill, smooth or repaint"),
+        ParamSpec("brushes", "Picture brush", "textarea", None,
+                  help='[{"on": "front" or "back", "mask": a PNG, white where painted, "text": what goes there}]',
+                  show_when={"source": ["image"]}),
     ],
     build=_character_3d_stages, main_artifact="rig:mesh")
 
-PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, CHARACTER_3D)}
+# --- prop-sheet-3d ---------------------------------------------------------------------------------
+
+
+def _sheet_props(state: RunState) -> list[str]:
+    """The prop names the split made, in reading order."""
+    return sorted(a["name"] for a in state.record["artifacts"].values()
+                  if a["stage"] == "props" and a["name"].startswith("prop_") and "_lod" not in a["name"])
+
+
+def _validate_sheet(state: RunState, ctx: StageContext) -> StageOutput:
+    details = {p["name"]: p for p in read_json(ctx.inputs["report"])["props"]}
+    results = {}
+    for name in _sheet_props(state):
+        mesh = state.artifact_path(f"props:{name}")
+        params = {**ctx.params, "target_height_m": details[name]["height_m"]}
+        results[name] = validation.validate_prop_3d(mesh, params, details[name]["processing"]).to_dict()
+    out = ctx.work_dir / "validation.json"
+    out.write_text(json.dumps({"profile": "prop-3d", "props": results}, indent=2))
+    passed = all(r["passed"] for r in results.values())
+    counts = {k: sum(r["counts"][k] for r in results.values()) for k in next(iter(results.values()))["counts"]}
+    state.record["validation"] = {"profile": "prop-3d", "passed": passed, "counts": counts,
+                                  "report": out.relative_to(state.version_dir).as_posix()}
+    if not passed:
+        failed = [n for n, r in results.items() if not r["passed"]]
+        raise StageFailed(f"validation failed for {', '.join(failed)}; see the report")
+    return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=counts)
+
+
+def _package_sheet(state: RunState, ctx: StageContext) -> StageOutput:
+    record = state.record
+    asset = state.library.get(record["asset_id"])
+    engine = record["params"].get("engine") or asset.get("engine", "godot")
+    name = slug(asset["name"])
+    pkg = ctx.work_dir / name
+    pkg.mkdir(parents=True)
+    files = {}
+    for ref, art in record["artifacts"].items():
+        if art["stage"] == "props" and art["kind"] == "mesh.glb":
+            prop = art["name"].replace("_lod", "_LOD")
+            files[art["name"]] = pkg / f"{name}_{prop}.glb"
+            shutil.copy2(state.version_dir / art["path"], files[art["name"]])
+    files["validation"] = pkg / "validation.json"
+    shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
+    main = record["artifacts"][f"props:{_sheet_props(state)[0]}"]
+    files["licences"] = pkg / "LICENSES.md"
+    files["licences"].write_text(_licences_md(record, main))
+    manifest = {"schema": "apollo.asset-manifest/1", "exported_at": now(), "engine": engine,
+                "asset": {k: asset[k] for k in ("id", "name", "category", "brief", "tags")},
+                "version": record["version"], "pipeline": record["pipeline"], "params": record["params"],
+                "plan": record["plan"], "artifacts": record["artifacts"], "validation": record.get("validation"),
+                "licence": main.get("licence"), "files": {k: p.name for k, p in files.items()}}
+    files["manifest"] = pkg / f"{name}.asset-manifest.json"
+    files["manifest"].write_text(json.dumps(manifest, indent=2))
+    dest = state.library.asset_dir(record["asset_id"]) / "exports" / engine / record["version"]
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(pkg, dest / name)
+    kinds = {k: "mesh.glb" for k in files if k.startswith("prop_")}
+    return StageOutput(files, kinds={**kinds, "manifest": "report.json", "licences": "text.markdown",
+                                     "validation": "report.json"}, metadata={"export_dir": str(dest / name)})
+
+
+def _prop_sheet_stages(p: dict) -> list[Stage]:
+    """One picture (or GLB) holding several props -> each split out, cleaned, validated and packaged."""
+    budget = _number(p, "max_triangles", 5000, whole=True)
+    texture = _number(p, "max_texture_px", 2048, whole=True)
+    seed = p.get("seed")
+    if seed is None:
+        seed = random.randrange(2 ** 31)
+        p["seed"] = seed
+    stages: list[Stage] = []
+    if (p.get("source") or "image") == "image":
+        stages, mesh = _made_from_picture(p)
+    else:
+        stages.append(Stage("source", capability="source.import", provider="file-import", title="Import the sheet mesh",
+                            params={"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown",
+                                    "licence_note": p.get("licence_note") or ""}, marks="generated"))
+        mesh = "source:source"
+    stages += [
+        Stage("props", capability="mesh.split-props", provider="blender-props", title="Split into props",
+              inputs={"mesh": mesh}, marks="processed", timeout_s=3600,
+              params={"max_triangles": budget, "target_height_m": _number(p, "target_height_m", None),
+                      "lods": _levels({"lods": p.get("lods", "2")}), "max_texture_px": texture, "upright": True,
+                      "texture_format": _texture_format(p)}),
+        Stage("validate", builtin=_validate_sheet, title="Validate each prop", marks="validated",
+              inputs={"report": "props:report"}, params={"max_triangles": budget, "max_texture_px": texture},
+              approval="after"),
+        Stage("package", builtin=_package_sheet, title="Package the props", inputs={"report": "validate:report"},
+              marks="exported", approval="before"),
+    ]
+    return stages
+
+
+PROP_SHEET_3D = Pipeline(
+    id="prop-sheet-3d", title="Prop sheet", category="prop",
+    description="Several props from one picture: make one mesh of the whole sheet, split it, clean and validate "
+                "each prop, and package them together. No engine import check yet.",
+    params=[
+        ParamSpec("source", "Where the sheet comes from", "choice", "image", ["image", "import"],
+                  "image: a picture of separate props with space between them · import: a GLB holding them"),
+        ParamSpec("image", "Picture of the props", "file", None, show_when={"source": ["image"]}),
+        ParamSpec("pixel_match", "Paint from the picture", "choice", "yes", ["yes", "no"],
+                  help="copy the picture's own pixels onto the parts it can see", show_when={"source": ["image"]}),
+        ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
+                  ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
+                  show_when={"source": ["image"]}),
+        ParamSpec("path", "GLB file", "file", None, show_when={"source": ["import"]}),
+        ParamSpec("licence", "File's licence", "choice", "unknown",
+                  ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
+                  show_when={"source": ["import"]}),
+        ParamSpec("seed", "Seed", "number", 1),
+        ParamSpec("target_height_m", "Height of the tallest (m)", "number", 1.0, help="the others keep their relative size"),
+        ParamSpec("max_triangles", "Triangles per prop", "number", 5000),
+        ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"],
+                  help="webp: smaller files; Godot reads it, check other engines"),
+        ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("lods", "Levels of detail", "choice", "2", ["0", "1", "2", "3"]),
+    ],
+    build=_prop_sheet_stages, main_artifact="props:prop_01")
+
+# --- sprite-2d -------------------------------------------------------------------------------------
+
+def _validate_sprites(state: RunState, ctx: StageContext) -> StageOutput:
+    r = validation.Report("sprite-2d", str(ctx.inputs["report"]))
+    colours, clear = ctx.params["colours"], ctx.params["transparent"]
+    for s in read_json(ctx.inputs["report"])["sprites"]:
+        name = s["name"]
+        r.add(f"{name}.drawn", f"{name}: has something in it", "error", "pass" if s["shown_share"] > 0 else "fail",
+              s["shown_share"], "more than 0")
+        if clear:
+            # A sprite that fills its box edge to edge (a tile, a card) is fine; say so, do not fail it.
+            r.add(f"{name}.clear", f"{name}: has see-through pixels", "warning",
+                  "pass" if s["clear_share"] > 0 else "fail", s["clear_share"], "more than 0",
+                  "" if s["clear_share"] > 0 else "nothing was cut out around it")
+        if colours:
+            r.add(f"{name}.colours", f"{name}: colour limit", "error",
+                  "pass" if s["colours"] <= colours else "fail", s["colours"], f"at most {colours}")
+        r.add(f"{name}.size", f"{name}: size", "info", "pass", f"{s['width']}x{s['height']}")
+    for n, grid in enumerate(read_json(ctx.inputs["report"]).get("grids", []), 1):
+        r.add(f"picture{n}.grid", f"Picture {n}: real pixels from its grid", "warning", "pass" if grid else "fail",
+              f"blocks of {grid['pitch_x']:.1f} px" + (", grid lines follow the edges" if grid["drifting"] else "")
+              if grid else "no grid found", "a pixel grid",
+              "" if grid else "shrunk to the size asked for instead: these are not the painted pixels")
+    out = ctx.work_dir / "validation.json"
+    out.write_text(json.dumps(r.to_dict(), indent=2), encoding="utf-8")
+    state.record["validation"] = {"profile": "sprite-2d", "passed": r.passed, "counts": r.counts(),
+                                  "report": out.relative_to(state.version_dir).as_posix()}
+    if not r.passed:
+        raise StageFailed("validation failed: see the report")
+    return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=r.counts())
+
+
+def _sprite_preview(state: RunState, ctx: StageContext) -> StageOutput:
+    """The library's thumbnail: the atlas itself."""
+    out = ctx.work_dir / "preview.png"
+    shutil.copy2(ctx.inputs["atlas"], out)
+    return StageOutput({"png": out}, kinds={"png": "image.png"})
+
+
+def _package_sprites(state: RunState, ctx: StageContext) -> StageOutput:
+    record = state.record
+    asset = state.library.get(record["asset_id"])
+    engine = record["params"].get("engine") or asset.get("engine", "godot")
+    name = slug(asset["name"])
+    pkg = ctx.work_dir / name
+    pkg.mkdir(parents=True)
+    files, kinds = {}, {}
+    for art in record["artifacts"].values():
+        if art["stage"] == "sprites" and art["name"] != "report":
+            fname = {"atlas_map": "atlas.json", "atlas": "atlas.png"}.get(
+                art["name"], f"{art['name'][:-4]}.svg" if art["kind"] == "image.svg" else f"{art['name']}.png")
+            files[art["name"]] = pkg / fname
+            shutil.copy2(state.version_dir / art["path"], files[art["name"]])
+            kinds[art["name"]] = art["kind"]
+    files["validation"] = pkg / "validation.json"
+    shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
+    main = record["artifacts"]["sprites:atlas"]
+    files["licences"] = pkg / "LICENSES.md"
+    files["licences"].write_text(_licences_md(record, main), encoding="utf-8")
+    manifest = {"schema": "apollo.asset-manifest/1", "exported_at": now(), "engine": engine,
+                "asset": {k: asset[k] for k in ("id", "name", "category", "brief", "tags")},
+                "version": record["version"], "parent": record.get("parent"), "pipeline": record["pipeline"],
+                "params": record["params"], "plan": record["plan"], "artifacts": record["artifacts"],
+                "validation": record.get("validation"), "licence": main.get("licence"),
+                "files": {k: p.name for k, p in files.items()}}
+    files["manifest"] = pkg / f"{name}.asset-manifest.json"
+    files["manifest"].write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    dest = state.library.asset_dir(record["asset_id"]) / "exports" / engine / record["version"]
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(pkg, dest / name)
+    return StageOutput(files, kinds={**kinds, "manifest": "report.json", "licences": "text.markdown",
+                                     "validation": "report.json"}, metadata={"export_dir": str(dest / name)})
+
+
+def _ranged(p: dict, name: str, default: int | None, low: int, high: int) -> int | None:
+    n = _number(p, name, default, whole=True)
+    if n is not None and not low <= n <= high:
+        raise ValueError(f"{name} must be between {low} and {high}, not {n}")
+    return n
+
+
+def _shares(value, count: int, what: str) -> list[float]:
+    numbers = [float(v) for v in value]
+    if len(numbers) != count or not all(0 <= v <= 1 for v in numbers):
+        raise ValueError(f"{what} must be {count} numbers from 0 to 1")
+    return numbers
+
+
+def _animation_parts(p: dict) -> list[dict] | None:
+    """The parts to draw on their own: [{"name", "box": [x0, y0, x1, y1]}] with the box as shares of
+    the whole picture. Optional: "describe" (what to draw), "seed", "pivot" [x, y], "from" (a version
+    to reuse the drawing of) and "place" {"cx", "cy", "size", "angle"}."""
+    given = p.get("parts")             # a version keeps a list; one typed into the form is still text
+    if not given or (isinstance(given, str) and not given.strip()):
+        return None
+    shape = 'parts must be a list like [{"name": "arm", "box": [0.1, 0.2, 0.4, 0.6]}]'
+    try:
+        given = json.loads(given) if isinstance(given, str) else given
+        parts = []
+        for m in given:
+            name = slug(str(m["name"]))
+            part = {"name": name, "box": _shares(m["box"], 4, f"{name}: box")}
+            if part["box"][0] >= part["box"][2] or part["box"][1] >= part["box"][3]:
+                raise ValueError(f"{name}: a box needs x0 < x1 and y0 < y1")
+            if m.get("describe"):
+                part["describe"] = str(m["describe"])[:300]
+            if m.get("seed") not in (None, ""):
+                part["seed"] = int(m["seed"])
+            if m.get("pivot"):
+                part["pivot"] = _shares(m["pivot"], 2, f"{name}: pivot")
+            if m.get("from"):
+                part["from"] = str(m["from"])
+            if m.get("place"):
+                place = {k: float(m["place"][k]) for k in ("cx", "cy", "size", "angle")}
+                if not (-0.5 <= place["cx"] <= 1.5 and -0.5 <= place["cy"] <= 1.5 and 0.01 <= place["size"] <= 2
+                        and -360 <= place["angle"] <= 360):
+                    raise ValueError(f"{name}: its place is out of range")
+                part["place"] = place
+            parts.append(part)
+    except json.JSONDecodeError:
+        raise ValueError(shape) from None
+    except (KeyError, TypeError):
+        raise ValueError(shape) from None
+    names = [m["name"] for m in parts]
+    if not parts or len(parts) > 24 or len(set(names)) != len(names) or {"atlas", "report", "assembled", "placement"} & set(names):
+        raise ValueError("give 1 to 24 parts, each with its own name (not atlas, report, assembled or placement)")
+    return parts
+
+
+def _part_drawing(name: str):
+    """Reuse a part an earlier version drew, so moving one does not draw it again."""
+    def run(state: RunState, ctx: StageContext) -> StageOutput:
+        version = ctx.params["version"]
+        _, files, kinds, licences = _take(state, ctx, version, {"image": f"part-cut-{name}:image"}, ("image",))
+        return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+    return run
+
+
+def _parts_base(state: RunState, ctx: StageContext) -> StageOutput:
+    """The whole picture of an earlier 2D version, to make its parts from."""
+    version = ctx.params["version"]
+    old = state.library.get_version(state.record["asset_id"], version)
+    ref = next((r for r in ("base:picture", "cutout-1:image") if r in old["artifacts"]), None)
+    if ref is None or "cutout-2:image" in old["artifacts"]:
+        raise StageFailed(f"parts are made from a version with one picture and a removed background, not {version}")
+    _, files, kinds, licences = _take(state, ctx, version, {"picture": ref}, ("picture",))
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _sprite_stages(p: dict) -> list[Stage]:
+    """A description or a picture -> cut out -> sprites and an atlas -> validated, packaged."""
+    parts = _animation_parts(p)
+    again = str(p.get("parts_version") or "").strip()
+    source = "again" if again else p.get("source") or "prompt"
+    if source not in ("prompt", "import", "again"):
+        raise ValueError(f"source must be prompt or import, not {source!r}")
+    for name, choices, default in (("background", ("transparent", "keep"), "transparent"),
+                                   ("split", ("no", "yes"), "no"), ("style", ("smooth", "pixel"), "smooth"),
+                                   ("shape", ("tight", "square"), "tight"),
+                                   ("svg", ("no", "yes"), "no")):
+        if (p.get(name) or default) not in choices:
+            raise ValueError(f"{name} must be one of {', '.join(choices)}, not {p[name]!r}")
+    clear = (p.get("background") or "transparent") == "transparent"
+    split = (p.get("split") or "no") == "yes"
+    if split and not clear:
+        raise ValueError("splitting into separate sprites needs a transparent background")
+    pixel = (p.get("style") or "smooth") == "pixel"
+    size = _ranged(p, "size", None, 8, 4096)
+    if parts and not again:
+        raise ValueError("make the whole picture first, then its parts: give parts_version")
+    if parts and (split or not clear or pixel):
+        raise ValueError("animation parts are for smooth art with a transparent background, without splitting")
+    colours = _ranged(p, "colours", None, 2, 256)
+    redraw = (p.get("redraw") or "no") == "yes" and pixel
+    canvas = str(p.get("pixel_canvas") or "64")
+    if (p.get("redraw") or "no") not in ("no", "yes") or canvas not in ("32", "64", "96", "128"):
+        raise ValueError("redraw must be no or yes, and pixel_canvas 32, 64, 96 or 128")
+    block = _number(p, "block", None)
+    if block is not None and not 2 <= block <= 128:
+        raise ValueError(f"block must be between 2 and 128, not {block}")
+    padding = _ranged(p, "padding", 2, 0, 256)
+
+    stages: list[Stage] = []
+    pictures: list[str] = []
+    if again:
+        stages.append(Stage("base", builtin=_parts_base, title=f"Take the picture of {again}",
+                            params={"version": again}, marks="generated"))
+        pictures.append("base:picture")
+    elif source == "prompt":
+        prompt = str(p.get("prompt") or p.get("brief") or "").strip()
+        if not prompt:
+            raise ValueError("say what to draw (prompt)")
+        count = _ranged(p, "variations", 1, 1, 8)
+        seed = p.get("seed")
+        if seed in (None, ""):
+            seed = random.randrange(2 ** 31)
+        p["seed"] = seed
+        shape = {k: _ranged(p, f"image_{k}", 768, 256, 2048) for k in ("width", "height")}
+        for n in range(1, count + 1):
+            stages.append(Stage(f"draw-{n}", capability="image.generate", provider="mflux-flux2",
+                                title=f"Draw picture {n}", marks="generated", timeout_s=1800,
+                                params={"prompt": prompt, "seed": int(seed) + n - 1, **shape,
+                                        "steps": _ranged(p, "image_steps", 4, 1, 50)}))
+            pictures.append(f"draw-{n}:image")
+    else:
+        stages.append(Stage("reference", capability="source.import", provider="file-import", title="Import the picture",
+                            params={"path": _required(p, "image", "a picture"),
+                                    "licence": p.get("image_licence") or "unknown",
+                                    "licence_note": p.get("licence_note") or ""}, marks="generated"))
+        pictures.append("reference:source")
+    if redraw and not again:
+        for n, ref in enumerate(pictures, 1):
+            stages.append(Stage(f"pixelize-{n}", capability="image.pixelize", provider="mflux-pixelize",
+                                title=f"Redraw picture {n} as pixel art", inputs={"image": ref}, marks="generated",
+                                timeout_s=1800, params={"canvas": int(canvas), "seed": int(p.get("seed") or 1)}))
+            pictures[n - 1] = f"pixelize-{n}:image"
+    if clear and not again:
+        for n, ref in enumerate(pictures, 1):
+            stages.append(Stage(f"cutout-{n}", capability="image.remove-background", provider="birefnet",
+                                title=f"Remove the background of picture {n}", inputs={"image": ref},
+                                marks="generated"))
+            pictures[n - 1] = f"cutout-{n}:image"
+    inputs: dict[str, str] = {f"image_{n}": ref for n, ref in enumerate(pictures, 1)}
+    if parts:
+        # Each part is drawn whole from the whole picture, then fitted back into its box.
+        for n, part in enumerate(parts, 1):
+            name = part["name"]
+            if part.get("from"):
+                stages.append(Stage(f"part-cut-{name}", builtin=_part_drawing(name), marks="generated",
+                                    title=f"Take {name} of {part['from']}", params={"version": part["from"]}))
+                continue
+            seed = part.get("seed", int(p.get("seed") or 1) + n)
+            stages.append(Stage(f"part-{name}", capability="image.part", provider="mflux-part", title=f"Draw {name}",
+                                inputs={"image": pictures[0]}, marks="generated", timeout_s=1800,
+                                params={"what": part.get("describe") or name.replace("-", " "), "seed": seed}))
+            stages.append(Stage(f"part-cut-{name}", capability="image.remove-background", provider="birefnet",
+                                title=f"Remove the background of {name}", inputs={"image": f"part-{name}:image"},
+                                marks="generated"))
+        stages.append(Stage("place", capability="image.place-parts", provider="place-parts",
+                            title="Put the parts in place", marks="processed", timeout_s=1800, params={"parts": parts},
+                            inputs={"reference": pictures[0],
+                                    **{f"part_{m['name']}": f"part-cut-{m['name']}:image" for m in parts}}))
+        inputs = {"placement": "place:placement"}
+    stages += [
+        Stage("sprites", capability="image.sprites", provider="sprite-process", title="Make the sprites",
+              inputs=inputs, marks="processed", timeout_s=900,
+              params={"transparent": clear, "split": split, "size": size, "pixel": pixel, "colours": colours,
+                      "padding": padding, "square": (p.get("shape") or "tight") == "square",
+                      "svg": (p.get("svg") or "no") == "yes", "block": block if pixel and not redraw else None,
+                      "lattice": 8 if redraw else None}),
+        Stage("preview", builtin=_sprite_preview, title="Preview", inputs={"atlas": "sprites:atlas"}),
+        Stage("validate", builtin=_validate_sprites, title="Check the sprites", marks="validated",
+              inputs={"report": "sprites:report"}, params={"colours": colours, "transparent": clear},
+              approval="after"),
+        Stage("package", builtin=_package_sprites, title="Package the sprites", inputs={"report": "validate:report"},
+              marks="exported", approval="before"),
+    ]
+    return stages
+
+
+_PICTURE_LICENCES = ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"]
+
+SPRITE_2D = Pipeline(
+    id="sprite-2d", title="2D image or sprite", category="sprite",
+    description="Sprites, icons and other 2D pictures: draw from a description or bring a picture, cut out the "
+                "background, resize or make pixel art, split a sheet, and pack an atlas. No engine import check.",
+    params=[
+        ParamSpec("source", "Where the picture comes from", "choice", "prompt", ["prompt", "import"],
+                  "prompt: drawn from your description · import: a picture you have"),
+        ParamSpec("prompt", "What to draw", "textarea", None, show_when={"source": ["prompt"]},
+                  help="describe the subject and the style, e.g. a red potion bottle, flat cartoon icon"),
+        ParamSpec("variations", "Variations", "number", 1, help="1 to 8 pictures of the same description",
+                  show_when={"source": ["prompt"]}),
+        ParamSpec("seed", "Seed", "number", 1, show_when={"source": ["prompt"]}),
+        ParamSpec("image_width", "Drawing width (px)", "number", 768, show_when={"source": ["prompt"]}),
+        ParamSpec("image_height", "Drawing height (px)", "number", 768, show_when={"source": ["prompt"]}),
+        ParamSpec("image_steps", "Drawing steps", "number", 4, show_when={"source": ["prompt"]}),
+        ParamSpec("image", "Picture", "file", None, show_when={"source": ["import"]}),
+        ParamSpec("image_licence", "Picture's licence", "choice", "unknown", _PICTURE_LICENCES,
+                  show_when={"source": ["import"]}),
+        ParamSpec("background", "Background", "choice", "transparent", ["transparent", "keep"],
+                  help="keep: for full pictures such as cards and backgrounds"),
+        ParamSpec("split", "Split into separate sprites", "choice", "no", ["no", "yes"],
+                  help="for a sheet of items with space between them"),
+        ParamSpec("style", "Art style", "choice", "smooth", ["smooth", "pixel"],
+                  help="pixel: finds the painted pixel grid and keeps one real pixel per block; "
+                       "ask for pixel art in your description"),
+        ParamSpec("redraw", "Redraw as pixel art (model)", "choice", "no", ["no", "yes"], show_when={"style": ["pixel"]},
+                  help="a model repaints the picture, smooth or not, on an exact pixel grid; needs XPixel "
+                       "(Models and dependencies) and Apple Silicon"),
+        ParamSpec("pixel_canvas", "Pixel canvas", "choice", "64", ["32", "64", "96", "128"],
+                  show_when={"style": ["pixel"], "redraw": ["yes"]},
+                  help="real pixels along the picture's longest side; the subject fills part of it"),
+        ParamSpec("block", "Block size (px)", "number", None, show_when={"style": ["pixel"]},
+                  help="empty finds it; if the result looks wrong, give how wide one painted block is"),
+        ParamSpec("size", "Longest side (px)", "number", None,
+                  help="empty keeps the size; pixel art with a grid keeps its own pixels and ignores this"),
+        ParamSpec("svg", "Also as SVG", "choice", "no", ["no", "yes"],
+                  help="flat colour shapes; with separate or marked parts, one file with a group per part"),
+        ParamSpec("parts", "Animation parts (JSON)", "textarea", None,
+                  help="usually made with 'Animation parts' on a finished version: each is drawn whole on its own"),
+        ParamSpec("parts_version", "Parts of version", "text", None,
+                  help="e.g. v0001: that version's whole picture, without drawing it again"),
+        ParamSpec("colours", "Colour limit", "number", None, help="2 to 256; one palette for the whole set"),
+        ParamSpec("padding", "Margin (px)", "number", 2),
+        ParamSpec("shape", "Canvas", "choice", "tight", ["tight", "square"]),
+    ],
+    build=_sprite_stages, main_artifact="sprites:atlas")
+
+PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, PROP_SHEET_3D, CHARACTER_3D,
+                                                    SPRITE_2D)}
 
 
 def get(pipeline_id: str) -> Pipeline:

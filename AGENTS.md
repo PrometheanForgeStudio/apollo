@@ -36,6 +36,9 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 3. **Stdlib-only Python core** (`packages/pipeline/tools`). Heavy dependencies live in providers' own environments.
 4. **Licences.** The game is commercial and sold in the EU. Never use or route to a model whose weights
    are non-commercial or exclude the EU (see `tools/lib/licences.py`, `docs/RESEARCH/LICENSING.md`).
+   One exception (owner, 2026-12-25): Hunyuan3D is offered to users outside the EU, the UK and South
+   Korea. It is off until the person agrees (`tools/core/optin.py`). Never agree for them, never
+   make it a default, and never install or run it without that agreement.
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.

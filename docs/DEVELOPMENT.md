@@ -14,8 +14,7 @@
 ```bash
 git clone <repo> apollo && cd apollo
 pnpm install
-cd apps/server && uv run apollo serve --data-dir ../../.dev-data/dev --reload   # API on :8420
-pnpm dev                                                                        # web on :3000
+pnpm dev   # both: web on http://localhost:3000, API on :8420
 ```
 
 The first visit creates the admin account. Name the game repository under Settings → Game project.
@@ -46,7 +45,8 @@ pipeline for commands that read the game repository.
 | `APOLLO_LIBRARY` | asset library of the default project | `<source_assets>/library` |
 | `APOLLO_PIPELINE_DIR`, `APOLLO_PIPELINE_PYTHON` | where the pipeline is and what runs it | `packages/pipeline`, `python3` |
 | `APOLLO_BLENDER`, `APOLLO_GODOT` | explicit program paths | auto-detected |
-| `APOLLO_ASSETFURNACE_DIR`, `APOLLO_ACESTEP_DIR` | provider checkouts | `~/assetfurnace`, `~/ACE-Step-1.5` |
+| `APOLLO_PIXAL3D_DIR`, `APOLLO_ACESTEP_DIR` | provider checkouts | `~/apollo/engines/pixal3d.cpp`, `~/ACE-Step-1.5` |
+| `PIXAL3D_CMAKE_FLAGS` | extra CMake flags for `python -m tools.core.pixal3d_setup` | none |
 | `APOLLO_PLUGINS` | extra providers, `module:Class,...` | none |
 
 `source_assets` and the other folders are set in `packages/pipeline/tools/config/project.json`.

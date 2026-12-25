@@ -11,7 +11,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from tools.core import locate, procs
+from tools.core import glb, locate, procs
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -61,6 +61,7 @@ class _Blender(Provider):
         if not status.installed:
             raise RuntimeError("; ".join(status.missing))
         report = ctx.work_dir / "blender-report.json"
+        report.unlink(missing_ok=True)   # one stage may run several scripts: never read the last one's
         args = {**args, "report": str(report)}
         procs.run([status.location, "-b", "--factory-startup", "--python-exit-code", "1",
                    "--python", SCRIPTS / script, "--", json.dumps(args)],
@@ -113,6 +114,109 @@ class BlenderThumbnail(_Blender):
                            metadata=report)
 
 
+class BlenderLods(_Blender):
+    id = "blender-lod"
+    name = "Blender levels of detail"
+    capabilities = [Capability("mesh.lod", "Make up to three lighter copies of a mesh for distance rendering",
+                               inputs={"mesh": "mesh.glb", "levels": "int"},
+                               outputs={"lod1": "mesh.glb", "report": "report.json"})]
+    requirements = Requirements(min_memory_gb=2, disk_gb=1,
+                                evidence="Blender's own minimums; memory grows with mesh size")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        levels = int(ctx.params.get("levels") or 2)
+        outputs = {f"lod{n}": ctx.work_dir / f"lod{n}.glb" for n in range(1, levels + 1)}
+        report = self._blend(ctx, "lod.py", {
+            "input": str(ctx.inputs["mesh"]), "outputs": [str(p) for p in outputs.values()],
+            "ratios": [0.5 ** n for n in range(1, levels + 1)]})
+        return StageOutput({**outputs, "report": ctx.work_dir / "blender-report.json"},
+                           kinds={**{k: "mesh.glb" for k in outputs}, "report": "report.json"}, metadata=report)
+
+
+class BlenderProps(_Blender):
+    """A prop sheet: split the mesh, then give each prop the single-prop cleanup."""
+
+    id = "blender-props"
+    name = "Blender prop sheet split"
+    capabilities = [Capability("mesh.split-props",
+                               "Split one mesh holding several props into upright, cleaned props with levels of detail",
+                               inputs={"mesh": "mesh.glb", "max_triangles": "int", "target_height_m": "float",
+                                       "lods": "int", "max_texture_px": "int", "upright": "bool"},
+                               outputs={"prop_01": "mesh.glb", "report": "report.json"})]
+    requirements = Requirements(min_memory_gb=4, disk_gb=1,
+                                evidence="Blender's own minimums; memory grows with mesh size")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        split_dir = ctx.work_dir / "split"
+        split_dir.mkdir(parents=True, exist_ok=True)
+        split = self._blend(ctx, "split_props.py", {"input": str(ctx.inputs["mesh"]), "out_dir": str(split_dir)})
+        tallest = max(p["height"] for p in split["props"])
+        target = ctx.params.get("target_height_m")
+        artifacts, props = {}, []
+        for prop in split["props"]:
+            name = prop["name"]
+            out = ctx.work_dir / f"{name}.glb"
+            # The height asked for is the tallest prop's; the others keep their size beside it.
+            height = float(target) * prop["height"] / tallest if target else None
+            processed = self._blend(ctx, "process_mesh.py", {
+                "input": str(split_dir / f"{name}.glb"), "output": str(out),
+                "max_triangles": int(ctx.params.get("max_triangles") or 5000), "target_height_m": height,
+                "join": True, "make_uvs": True, "max_texture_px": int(ctx.params.get("max_texture_px") or 2048),
+                "upright": bool(ctx.params.get("upright", True)), "square_up": True,
+                "texture_format": ctx.params.get("texture_format") or "keep"})
+            artifacts[name] = out
+            levels = int(ctx.params.get("lods") or 0)
+            if levels:
+                lods = [ctx.work_dir / f"{name}_lod{n}.glb" for n in range(1, levels + 1)]
+                self._blend(ctx, "lod.py", {"input": str(out), "outputs": [str(p) for p in lods],
+                                            "ratios": [0.5 ** n for n in range(1, levels + 1)]})
+                artifacts.update({p.stem: p for p in lods})
+            props.append({"name": name, "height_m": height, "triangles": processed["after"]["triangles"],
+                          "processing": processed})
+        report = ctx.work_dir / "props.json"
+        report.write_text(json.dumps({"loose_parts": split["loose_parts"], "props": props}, indent=2))
+        return StageOutput({**artifacts, "report": report},
+                           kinds={**{k: "mesh.glb" for k in artifacts}, "report": "report.json"},
+                           metadata={"props": len(props)})
+
+
+class BlenderRepaint(_Blender):
+    """A skin: bake a repainted copy of the same shape onto a model's own UVs."""
+
+    id = "blender-repaint"
+    name = "Blender skin bake"
+    capabilities = [Capability("mesh.bake-paint", "Give a finished model the paint of a repainted copy of its shape",
+                               inputs={"mesh": "mesh.glb", "paint": "mesh.glb", "report": "report.json"},
+                               outputs={"mesh": "mesh.glb", "report": "report.json"})]
+    requirements = Requirements(min_memory_gb=4, disk_gb=1,
+                                evidence="Blender's own minimums; memory grows with mesh size")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        report = json.loads(Path(ctx.inputs["report"]).read_text(encoding="utf-8"))
+        if not report.get("placement"):
+            raise RuntimeError("this version does not record where its mesh was placed; make it again")
+        wanted = {}
+        for role, info in glb.painted_textures(ctx.inputs["mesh"]).items():
+            form = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}.get(info["mime"])
+            if not form:
+                raise RuntimeError(f"cannot write a {info['mime']} texture")
+            wanted[role] = {"path": str(ctx.work_dir / f"{role}.{form.lower()}"), "format": form,
+                            "width": info["width"] or 2048, "height": info["height"] or 2048}
+        baked = self._blend(ctx, "bake_paint.py", {
+            "target": str(ctx.inputs["mesh"]), "source": str(ctx.inputs["paint"]),
+            "placement": report["placement"], "images": wanted})
+        out = ctx.work_dir / "skinned.glb"
+        glb.repaint(ctx.inputs["mesh"], out, {role: w["path"] for role, w in wanted.items()})
+        report.setdefault("actions", []).append("new skin: " + ", ".join(sorted(wanted)) + " baked from a repaint")
+        kept = ctx.work_dir / "process.json"
+        kept.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        textures = {role: Path(w["path"]) for role, w in wanted.items()}
+        return StageOutput({"mesh": out, "report": kept, **textures},
+                           kinds={"mesh": "mesh.glb", "report": "report.json",
+                                  **{r: f"image.{p.suffix[1:]}" for r, p in textures.items()}},
+                           metadata={"missed": baked.get("missed")})
+
+
 class BlenderProcessor(_Blender):
     id = "blender-process"
     name = "Blender mesh processing"
@@ -136,6 +240,7 @@ class BlenderProcessor(_Blender):
             "target_height_m": float(params["target_height_m"]) if params.get("target_height_m") else None,
             "join": bool(params.get("join", True)), "make_uvs": bool(params.get("make_uvs", True)),
             "max_texture_px": int(params.get("max_texture_px") or 2048),
-            "upright": bool(params.get("upright"))})
+            "upright": bool(params.get("upright")),
+            "texture_format": params.get("texture_format") or "keep"})
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)

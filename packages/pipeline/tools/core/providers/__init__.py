@@ -1,6 +1,6 @@
 """The provider contract and registry. See docs/INTEGRATION_CONTRACT.md.
 
-A provider is anything that can do a capability: a generator (Pixal3D through AssetFurnace), a
+A provider is anything that can do a capability: a generator (Pixal3D), a
 processor (Blender), a checker (Godot's importer), a remote service. The core never names one;
 pipelines ask the registry for a capability and the user (or the pipeline's default) picks.
 """
@@ -148,10 +148,17 @@ class Provider(abc.ABC):
 
 def assess(provider: Provider, hw: Hardware, status: ProviderStatus) -> Assessment:
     """Can this provider run here? Conservative: memory below the minimum is a no."""
+    from tools.core import optin
     from tools.core.licensing import BLOCKING
 
     req = provider.requirements
-    blocked = [lic for lic in provider.licences if lic.classification in BLOCKING]
+    blocking = BLOCKING
+    wanted = getattr(provider, "opt_in", None)
+    if wanted:
+        if not optin.accepted(wanted):
+            return Assessment(UNSUPPORTED, ["off until you agree to its licence (Models and dependencies)"])
+        blocking = BLOCKING - {"territory-restricted"}     # agreed to; non-commercial never is
+    blocked = [lic for lic in provider.licences if lic.classification in blocking]
     if blocked:
         return Assessment(UNSUPPORTED, [f"{lic.component}: {lic.classification}" for lic in blocked])
     if provider.remote:
@@ -192,7 +199,11 @@ class Registry:
             raise ValueError(f"provider {provider.id} registered twice")
         self._providers[provider.id] = provider
 
+    # Ids that saved plans may still name, and what replaced them.
+    RENAMED = {"assetfurnace-pixal3d": "pixal3d"}
+
     def get(self, provider_id: str) -> Provider:
+        provider_id = self.RENAMED.get(provider_id, provider_id)
         try:
             return self._providers[provider_id]
         except KeyError:
@@ -207,17 +218,27 @@ class Registry:
 
 def default_registry() -> Registry:
     """Every built-in provider. Third-party providers: see docs/PLUGIN_SDK.md."""
-    from tools.core.providers.assetfurnace import Pixal3D
-    from tools.core.providers.blender import BlenderProcessor, BlenderProcedural, BlenderThumbnail
+    from tools.core.providers.hero import HeadCrop, HeadGraft
+    from tools.core.providers.parts import DrawPart, PlaceParts
+    from tools.core.providers.pixelize import Pixelize
+    from tools.core.providers.sprite import SpriteProcess
+    from tools.core.providers.hunyuan import Hunyuan3D
+    from tools.core.providers.pixal3d import Pixal3D
+    from tools.core.providers.blender import (BlenderLods, BlenderProcessor, BlenderProps, BlenderProcedural,
+                                              BlenderRepaint, BlenderThumbnail)
     from tools.core.providers.comfyui import ComfyUI
     from tools.core.providers.godot import GodotImport
     from tools.core.providers.importer import FileImport
     from tools.core.providers.inspect import GltfInspector
+    from tools.core.providers.kiln_rig import KilnGaits, KilnMotions, SkinTokensRig
     from tools.core.providers.meshy import Meshy
+    from tools.core.providers.spot_fix import SpotFix
+    from tools.core.providers.pixel_match import PixelMatch
     from tools.core.providers.textart import Kiln3D, Pagan, Segan
-    from tools.core.providers.trellis import TrellisCpp
+    from tools.core.providers.trellis import Trellis
     from tools.core.providers.twod import TwoD
     from tools.core.providers.mflux import MfluxFlux2
+    from tools.core.providers.back_view import BackView
     from tools.core.providers.birefnet import BirefNet
     from tools.core.providers.rigify import BlenderRigify
     from tools.core.providers.ace_step import AceStep
@@ -227,12 +248,10 @@ def default_registry() -> Registry:
     from tools.core.plugins import load_plugins
 
     reg = Registry()
-    providers = [FileImport(), BlenderProcedural(), Pixal3D(), BlenderThumbnail(), BlenderProcessor(),
+    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
-                 BlenderRigify(), TrellisCpp(), TwoD(), AceStep(), FfmpegAudio(),
-                 UnrealImport(), UnityImport(), ComfyUI(), Meshy()]
-    providers[2].generative_ai = True  # Pixal3D generates output from a model
-    providers[-10].generative_ai = True  # MFLUX FLUX.2 generates output from a model
+                 BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(),
+                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Meshy()]
     for p in providers:
         reg.register(p)
     load_plugins(reg)

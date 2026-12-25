@@ -1,0 +1,8 @@
+{
+  "name": "server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run apollo serve --data-dir ../../.dev-data/dev --reload"
+  }
+}

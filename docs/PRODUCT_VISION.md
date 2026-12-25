@@ -19,7 +19,7 @@ you truthfully what ran where, under which licence, and whether the result is ga
 
 ## Principles
 
-1. **Integrate, don't recreate.** Blender, Godot, ComfyUI, AssetFurnace, ACE-Step and others are
+1. **Integrate, don't recreate.** Blender, Godot, ComfyUI, pixal3d.cpp, ACE-Step and others are
    providers. Apollo builds the orchestration, asset management, validation and UX around them.
 2. **Truthful status.** An asset is *generated*, *processed*, *validated*, *engine-verified* or
    *exported*, and the UI says which. A mock never counts as a real run. Unknown licences stay unknown.

@@ -12,6 +12,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { FitBadge, LicenceBadge, StatusBadge } from "@/components/studio/badges"
 import { Confirm, Muted, PageTitle, Problem } from "@/components/studio/common"
+import { Downloads } from "@/components/studio/downloads"
 import { HardwareSummary } from "@/components/studio/panels"
 import { runHref, studio, useStudio } from "@/lib/studio/api"
 import type { AssessmentLevel, Classification, Hardware, Integration, LicenceRecord, Provider, Run } from "@/lib/studio/types"
@@ -164,9 +165,11 @@ export default function ProvidersPage() {
       <Tabs defaultValue="providers">
         <TabsList>
           <TabsTrigger value="providers">Providers</TabsTrigger>
+          <TabsTrigger value="downloads">Models and dependencies</TabsTrigger>
           <TabsTrigger value="connected">Connected apps</TabsTrigger>
         </TabsList>
         <TabsContent value="providers" className="pt-2"><Providers /></TabsContent>
+        <TabsContent value="downloads" className="pt-2"><Downloads /></TabsContent>
         <TabsContent value="connected" className="pt-2"><Connected /></TabsContent>
       </Tabs>
     </div>

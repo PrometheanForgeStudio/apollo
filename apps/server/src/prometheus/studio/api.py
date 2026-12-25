@@ -154,6 +154,11 @@ class FolderIn(BaseModel):
     version: str | None = None
 
 
+class RobloxIn(FolderIn):
+    kind: Literal["prop", "character", "accessory"] | None = None
+    height_studs: float | None = Field(default=None, ge=0.05, le=2048)
+
+
 class DisclosureIn(FolderIn):
     format: Literal["both", "json", "md"] = "both"
 
@@ -244,6 +249,23 @@ def export_asset(
     return out
 
 
+@router.post("/assets/{asset_id}/roblox")
+def export_roblox(
+    asset_id: str, body: RobloxIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """Write a Roblox-ready copy of a package into a chosen folder, with its checks."""
+    args = [assets.check(assets.ASSET_ID, asset_id, "asset id"), f"--to={_folder(body.to)}"]
+    if body.version:
+        args.append(f"--version={assets.check(assets.VERSION, body.version, 'version')}")
+    if body.kind:
+        args.append(f"--kind={body.kind}")
+    if body.height_studs is not None:
+        args.append(f"--height-studs={body.height_studs}")
+    out = run_json(project, "asset", "roblox", *args, timeout=900)
+    audit.record(db, me.user.username, "studio.asset.roblox", f"{asset_id} to {body.to}"[:500])
+    return out
+
+
 @router.post("/assets/{asset_id}/disclosure")
 def disclosure(asset_id: str, body: DisclosureIn, project: Active) -> dict:
     """Write the Steam AI-content disclosure report into a chosen folder."""
@@ -302,6 +324,61 @@ def install_provider(
     _providers.clear()
     audit.record(db, me.user.username, "studio.provider.install", provider_id)
     return run
+
+
+@router.get("/components")
+def components(project: Active) -> list:
+    return run_json(project, "component", "list")
+
+
+@router.post("/components/{component_id}/install")
+def install_component(
+    component_id: str, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    assets.check(assets.PIPELINE, component_id, "component id")
+    # The studio's dialog showed the size, source and licence: that is the consent --yes records.
+    args = ["component", "install", component_id, "--yes"]
+    run = runs.start(project, args, ["component", "install"])
+    _providers.clear()
+    audit.record(db, me.user.username, "studio.component.install", component_id)
+    return run
+
+
+class AgreeIn(BaseModel):
+    country: str = Field(min_length=2, max_length=2, pattern="^[A-Za-z]{2}$")
+
+
+@router.post("/components/{component_id}/accept")
+def accept_component(
+    component_id: str, body: AgreeIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """Record that this user agreed to a model's licence from the country they declare."""
+    assets.check(assets.PIPELINE, component_id, "component id")
+    done = run_json(
+        project, "component", "accept", component_id, f"--country={body.country}", "--yes"
+    )
+    _providers.clear()
+    where = f"{component_id} from {body.country.upper()}"
+    audit.record(db, me.user.username, "studio.component.accept", where)
+    return done["component"]
+
+
+@router.post("/components/{component_id}/revoke")
+def revoke_component(component_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
+    assets.check(assets.PIPELINE, component_id, "component id")
+    done = run_json(project, "component", "revoke", component_id)
+    _providers.clear()
+    audit.record(db, me.user.username, "studio.component.revoke", component_id)
+    return done["component"]
+
+
+@router.post("/components/{component_id}/remove")
+def remove_component(component_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
+    assets.check(assets.PIPELINE, component_id, "component id")
+    done = run_json(project, "component", "remove", component_id, "--yes")
+    _providers.clear()
+    audit.record(db, me.user.username, "studio.component.remove", component_id)
+    return done["component"]
 
 
 @router.get("/connected")

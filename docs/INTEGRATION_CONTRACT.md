@@ -12,7 +12,7 @@ pinned custom nodes only, safetensors/GGUF models only) and is unit-tested
 
 | Term | Meaning |
 |---|---|
-| **Provider** | Something that can perform one or more capabilities: Blender, Godot, AssetFurnace's Pixal3D route, ComfyUI with a workflow, a remote API |
+| **Provider** | Something that can perform one or more capabilities: Blender, Godot, the Pixal3D engine, ComfyUI with a workflow, a remote API |
 | **Capability** | A named operation with typed inputs and outputs, e.g. `mesh.generate.from-image` |
 | **Artifact kind** | A file type with meaning: `mesh.glb`, `image.png`, `audio.wav`, `report.json` |
 | **Stage** | One step of a pipeline, bound to a capability and (at run time) a provider |
@@ -51,11 +51,11 @@ New ids are added in this table first. Names are `domain.verb[.qualifier]`.
 | `kiln3d` | `mesh.compile.from-text` | local-process | installed |
 | `pagan` | `image.compile.from-text` | local-process | installed |
 | `segan` | `audio.compile.from-text` | local-process | installed |
-| `assetfurnace-pixal3d` | `mesh.generate.from-image` | python-worker | not-installed (8.4 GB weights) |
+| `pixal3d` | `mesh.generate.from-image` | local-process | not-installed until `tools.core.pixal3d_setup` has run (9.3 GB weights) |
 | `mflux-flux2` | `image.generate` | python-worker | not-installed (MLX venv) |
 | `birefnet` | `image.remove-background` | python-worker | not-installed (MLX venv) |
 | `blender-rigify` | `mesh.rig` | blender | installed |
-| `trellis-cpp` | `mesh.generate.from-image` | http | not-installed (server + 16.5 GB weights) |
+| `trellis-cpp` (TRELLIS.2) | `mesh.generate.from-image` | local process | not-installed (engine + 6.9 GB weights beside Pixal3D's) |
 | `2d` | `image.pack.atlas`, `image.check.2d` | local-process | not-installed (Pillow) |
 | `ace-step` | `audio.generate.music` | python-worker | not-installed (weights) |
 | `ffmpeg-audio` | `audio.process` | local-process | not-installed (ffmpeg) |
@@ -128,10 +128,10 @@ an `install_hint` in its `ProviderStatus.message`.
 |---|---|---|
 | Local process / CLI | `procs.run([...])` | Godot, gltfpack |
 | Blender | `blender -b --factory-startup --python <script> -- '<json args>'` | `blender-process` |
-| Python worker in its own venv | `procs.run([venv_python, script, ...])` | AssetFurnace Pixal3D, ACE-Step |
+| Python worker in its own venv | `procs.run([venv_python, script, ...])` | BiRefNet, ACE-Step |
 | HTTP API | stdlib `urllib`, localhost by default | trellis.cpp server, ComfyUI |
 | ComfyUI | POST `/prompt` with a pinned API-format workflow, poll `/history/<id>`, fetch `/view` | *(designed)* |
-| MCP | for **agents** (Claude Code etc. load MCP servers themselves); not the pipeline engine's transport | AssetFurnace MCP, Meshy remote MCP |
+| MCP | for **agents** (Claude Code etc. load MCP servers themselves); not the pipeline engine's transport | Blender MCP, Meshy remote MCP |
 | Remote API | adapter with `remote = True`, credentials from the OS keychain/env, per-run opt-in | Meshy *(designed)* |
 
 ## 6. Artifact record (written by the engine, not the provider)

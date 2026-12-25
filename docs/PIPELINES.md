@@ -73,14 +73,14 @@ source ──► inspect-raw ──► process ──► validate ─┐
 
 | Stage | Capability | Default provider | Notes |
 |---|---|---|---|
-| `source` | `mesh.generate.procedural` / `mesh.generate.from-image` / `source.import` | `blender-procedural` / `assetfurnace-pixal3d` / `file-import` | chosen with `--source`; `approval="after"` |
+| `source` | `mesh.generate.procedural` / `mesh.generate.from-image` / `source.import` | `blender-procedural` / `pixal3d` / `file-import` | chosen with `--source`; `approval="after"`. A picture is cut out first (`cutout`, BiRefNet) when BiRefNet is installed; otherwise the engine removes the background |
 | `inspect-raw` | `mesh.inspect` | `gltf-inspect` | records the raw state for comparison |
 | `process` | `mesh.process` | `blender-process` | apply transforms, join, merge by distance, consistent normals, remove loose geometry, decimate to budget, UVs if missing, scale to target height, origin at bottom centre |
 | `validate` | (engine-internal) | `prop-3d` profile | see `docs/ASSET_QUALITY.md`; error-severity failures fail the run; `approval="after"` |
 | `engine-check` | `engine.import-check.<engine>` | `<engine>-import` | headless import check for the chosen engine (Godot, Unreal or Unity). Optional if the engine is not installed (recorded as skipped, level stays `validated`) |
 | `package` | (engine-internal) | — | writes `exports/<engine>/vNNNN/`; `approval="before"` |
 
-Parameters: `name`, `target_height_m`, `max_triangles` (default 20,000), `engine` (`godot`, `unreal`, `unity` or `generic`),
+Parameters: `name`, `lods` (0 to 3), `texture_format` (`keep` or `webp`), `target_height_m`, `max_triangles` (default 20,000), `engine` (`godot`, `unreal`, `unity` or `generic`),
 `seed`, plus source-specific (`recipe`; `image`; `path`, `licence`).
 
 ### Package layout (Godot)
@@ -95,6 +95,189 @@ exports/godot/v0001/<slug>/
 
 Copying into a game repo is a separate, explicit action (`asset export --to <dir>`), never automatic.
 
+## 2b. Pipeline: `prop-sheet-3d`
+
+Several props from one picture: `reference → cutout → source → props → validate → package`
+(or `source.import` of a GLB that already holds them).
+
+- `props` (`mesh.split-props`, `blender-props`): separates loose parts, groups those whose front
+  views touch, numbers them in reading order, then runs each through `process_mesh.py` (upright,
+  box-shaped ones turned to face front,
+  triangle budget, origin at the base) and `lod.py`. `target_height_m` is the tallest prop's height.
+- `validate` applies the `prop-3d` profile to every prop; any failure fails the version.
+- One version holds all the props, so they keep the model's licence and AI disclosure.
+- Not there yet: engine import check, per-prop names, and a
+  studio view of any prop but the first.
+
+## 2c. Pipeline: `character-3d`
+
+`source` (a GLB, or a picture through Pixal3D) → `inspect-raw` → `process` → `rig` → [`animate`] →
+[`bone-names`] → `validate` → `preview` → engine check → `package`.
+
+- `rig`: `blender-rigify` (default, scripted) or `skintokens` (learned; needs the blender-kiln
+  plugin, and a humanoid standing in an A or T pose).
+- `motions`: preset clips by name (`idle,walk,run,jump,wave,dance`, …), SkinTokens rig only. A
+  repeating move gives `<name>_loop` (in place) and `<name>_full`; Godot shows the loop as `<name>`.
+- `bone_names=unity`: Unity Humanoid names for the body. Finger bones keep their names.
+- `upright` is off unless asked for: fitting the tightest box tips a character with its arms out.
+
+## 2d. Pixel Match
+
+A model made from a picture is painted with that picture's own pixels wherever its camera can see
+(`mesh.paint-from-photo`, stage `pixel-match`, right after `source`; `prop-3d`, `prop-3d-from-brief`,
+`prop-sheet-3d` and `character-3d`). On by default; `pixel_match=no` skips it. The stage is left out
+when the model is made elsewhere or the AI venv lacks NumPy, Pillow, SciPy or OpenCV. The picture's
+lighting comes with its pixels, into the base colour. Sides the picture cannot see keep the
+generator's texture.
+
+## 2e. Front and back
+
+`prop-3d` and `character-3d` with a picture: `back_image` (your own view from behind) or
+`back_view=draw` adds `back → back-cutout`, and `source` builds from both
+(`mesh.generate.from-views`, Pixal3D multi-view weights: `pixal3d_setup --multiview`). Pixel Match
+then paints from both. A drawn back is a guess: check it, especially anything on one side only
+(a pouch, a strap), which it can mirror or leave out.
+
+Four views: `right_image` or `side_view=draw` (on top of a back view) adds the sides, which say how
+deep the subject is. Without `left_image` the left side is the right one mirrored, so a one-sided
+detail ends up on both. All views are framed at one height. Pixel Match paints from the front and
+the back only: a drawn side never lines up well enough to paint.
+
+## 2f. Spot fix
+
+`prop-3d` and `character-3d` with `fix_version=v000N` and `spots` replace everything up to
+processing with that version's processed mesh: `source` (copies it, with its licence records) →
+`process` (`mesh.patch-spot`) → the rest as usual, rigging included. A spot is
+`mode,x,y,z,size`, joined by `;`, in the model's own glTF coordinates; sizes are 1.2, 2.5 and 4.5 %
+of the height.
+
+- `repaint`: the source picture's pixels again, for paint faults. Needs a model made from a picture
+  and processed with this release or later.
+- `fill`: cut the surface round the point and cap the opening. `smooth`: relax bumps and ridges.
+  Both are followed by a repaint where it is possible.
+
+The earlier version is left untouched, and the disclosure still names what made the original mesh.
+In the studio, "Fix a spot" on a version lets you click the places.
+
+## 2g. Picture brush
+
+`brushes` (JSON list of `{"on": "front"|"back", "mask", "text"}`) redraws painted parts of a source
+picture before anything is made from it: `mask-<side>-n` → `brush-<side>-n` (`image.brush`, FLUX.2
+edit), applied in order, the last one of each picture waiting for approval. The generator sees the
+picture with the painted area flat grey, and only that area is pasted back. It takes several minutes
+per stroke on a 16 GB Mac, and may not draw what was asked: look before approving. In the studio,
+"Brush the picture" on a version.
+
+## 2h. Skins
+
+`skin_version` + `skin` ("make the boots white") repaints a finished model without changing its shape:
+`base` (its mesh, final model, saved shape and pictures) → `skin-front` (`image.recolour`, FLUX.2
+edit, waits for approval) → `front-cutout` (and the same for the back) → `source`
+(`mesh.repaint.shape`: Pixal3D paints the saved shape from the new pictures) → `pixel-match` →
+`process` (`mesh.bake-paint`: that paint onto the old UVs) → `rig` (characters: the old rigged model
+with the new textures) → the usual validate, engine check and package.
+
+Nothing is meshed or rigged again: only the colour and roughness/metalness textures change. The shape
+is saved by a patched `trellis-cli` (`source:shape`), so models made before this have none. A new
+picture whose cut-out moved more than 2 % stops the run before painting; try another `skin_seed`.
+Not for four-view models, imported files or prop sheets. `skin_*`, `fix_version` and `spots` are not
+carried into later revisions.
+
+## 2i. Roblox export
+
+Not a stage: `asset roblox <id> --to <folder> [--version] [--kind] [--height-studs] [--longest-studs]`
+reads a packaged (so approved) version and writes `<folder>/<name>-<version>-roblox/`: `model.glb`
+sized in studs (1 stud = 0.28 m), `color`/`normal`/`roughness`/`metalness` PNGs, `check.json`,
+`HOW-TO-IMPORT.txt` and `LICENSES.md`. A prop sheet gets one folder per prop. LODs are not copied.
+Bones are rebuilt to rest without rotation and animations are removed, because Studio played them
+wrong in AssetFurnace's tests. The checks (20,000 triangles per mesh, 4,000 for an accessory, 2048 px
+textures, 4 bones per vertex) report and change nothing; lower `max_triangles` and run a new version
+to get under. Needs numpy and Pillow in the AI venv. An existing folder is never replaced.
+
+## 2j. Hunyuan3D (opt-in)
+
+`provider.source=hunyuan3d` in `prop-3d` and `character-3d`. Tencent's licence does not apply in the
+EU, the UK or South Korea, so it is off until the person at the machine agrees:
+`python -m tools component accept hunyuan3d --country <code>` (or "Read terms" under Models and
+dependencies), then `component install hunyuan3d` (about 14 GB, Apple Silicon, needs `uv`).
+`component revoke hunyuan3d` turns it off. The country is what the person declares; Apollo cannot
+check it. Output is classified `territory-restricted`, so disclosure reports flag it: it must not
+ship where the licence does not apply. A cut-out stage (BiRefNet) comes first; no Pixel Match, back
+views or skins. Never run by Apollo, so speed, memory, quality and which way the model faces are
+unknown.
+
+## 2k. Four-legged characters
+
+`character-3d` with `body=quadruped` (rig: SkinTokens) and `motions=idle,walk`: blender-kiln's
+`quadruped.py` scripts the two cycles and checks the legs never lock straight. The clips are
+`idle_loop` and `walk_loop`, walking in place; the walk's ground speed is in the stage record
+(`walk_speed_m_s`), and a game must move the animal at that speed or the feet slide. Set
+`target_height_m` to the animal's own height (the default, 1.8, is a person's). A picture or file
+seen side-on needs `facing=left` or `right`; an animal is then squared up by its left/right symmetry
+(within 30°), because a model a few degrees crooked loses a leg in the rig. One real run (a drawn dog,
+M1 Pro 16 GB) passed the Godot check after a 17° correction. Its walk was a short, slow, slightly
+crouched step (0.056 m/s): the tool shortens the stride until straight-standing legs stay bent. The rig is refused when a leg, the neck or the head
+cannot be found, which happens when legs touch or hide each other. No running, sitting or other
+motions, and no Unity names.
+
+## 2l. Hero face
+
+`character-3d` with `hero_face=yes` (from a picture, humanoid, Pixal3D): a throwaway rig finds the
+head, the head is cropped from the picture, upscaled 4x with Real-ESRGAN, built on its own by
+Pixal3D and grafted onto the body before the real rig. It costs a second Pixal3D run; the triangle
+budget gives the head a third. Skins and spot fixes are refused on a grafted version. Real-ESRGAN,
+`trimesh` and `rtree` install from Models and dependencies.
+
+Departures from AssetFurnace: the old head is removed whole (its "liner" showed all over the back
+of the head, being deeper than the new one), and normals are shared across texture seams (they came
+out patchy). Both were decided from one character.
+
+**Neck cut.** When no collar is found automatically, set `neck_cut` (percent of the model's height),
+or use "Neck cut" on the asset page. `graft_version` redoes only the graft, rig and motions from a
+hero version, about 2 minutes instead of about 30. The graft report's `head_region_percent` gives
+the range; useful values are a little above its lower figure. Below the cut, the neck is measured
+from the new head itself (its narrowest slice), and only what lies outside it goes.
+
+One real character (a drawn man, M1 Pro 16 GB): at 84% the dark scraps round the neck are gone and
+the chin is whole; a jagged edge where skin meets shirt remains. The measurement is also checked on
+made-up head shapes at different scales. Not tried on a second real character, long hair, a helmet
+or a high collar, nor in a game engine.
+
+## 2m. 2D images and sprites (`sprite-2d`)
+
+Draw pictures from a description, or bring one; cut out the background; make sprites; check them;
+package PNGs, `atlas.png`, `atlas.json` and any SVGs.
+
+- **Smooth art** (`style=smooth`): trim, `split` a sheet into items, resize (`size`), colour limit.
+- **Pixel art** (`style=pixel`): finds the painted grid and keeps one real pixel per block. Grids
+  may be uneven or drift. A picture with no grid is refused (give `block`, or a `size` to shrink to).
+  The test for "painted blocks" is the share of edges that run across or down; its threshold comes
+  from a handful of pictures.
+- **Redraw as pixel art** (`redraw=yes`, `pixel_canvas`): FLUX.2 klein with the XPixel LoRA
+  (CC-BY-SA-4.0, so the version is "conditional") repaints any picture on an exact 8 px grid.
+  Apple Silicon only, about 100-150 s a picture on a 16 GB Mac.
+- **SVG** (`svg=yes`): flat colour shapes per sprite; pixel art as exact rectangles. Smooth art is
+  traced from an enlarged copy, with the near-black colours merged and painted last so drawn
+  outlines stay unbroken. It is an approximation: lines come out a little heavier, fine grain and
+  soft shading are flattened, and small round holes become angular.
+- **Parts for animation** (optional; other pictures are not affected). The whole picture is made
+  first, then "Draw the parts" on that version: drag a box around each part and name it. FLUX.2
+  klein draws each part again, whole, using the picture as reference, including what was hidden
+  behind other things. Parts are not cut out of the picture. Each is then turned, scaled and moved
+  to fit its box; SAM 2.1 (if installed) says which pixels of the picture are that part. Parts listed
+  later lie on top. "Move parts" corrects position, size and angle without drawing again, "Draw it
+  again" redraws one part, and each can have a pivot. Makes `assembled.svg` with one `<g>` per part
+  (`data-pivot`, `transform-origin`), and `pivot_x/y` in `atlas.json`.
+  Smooth art only, Apple Silicon only.
+
+Measured on one machine, mostly one knight. Six parts took about 8 minutes on a 16 GB Mac. Automatic
+placement was right for head, torso, shield and sword; one leg came out slightly low and was clipped
+by the canvas edge, and one needed moving by hand. The model guesses what it cannot see and can
+guess wrong (a bare thigh on an armoured leg); say what to draw, or draw it again. Without SAM 2 a
+part is not turned more than 90 degrees. Background removal needs MPS, so a transparent background
+is verified on macOS only. Not tried: the packaged files in a game engine, a rig or animation on the
+parts, Windows, Linux.
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |
@@ -102,7 +285,7 @@ Copying into a game repo is a separate, explicit action (`asset export --to <dir
 | `prop-3d` | above | **[in progress]** |
 | `prop-3d-from-brief` | brief → concept image (`image.generate`) → background removal → `prop-3d` with `from-image` | [designed] |
 | `character-3d` | concept → mesh → process (skin-safe) → auto-rig → skin-weight checks → animation → engine check | [designed]; rigging/motion providers chosen in `docs/RESEARCH/TOOLS_AND_MODELS.md` |
-| `sprite-2d` | prompt → image → background removal → pixelise/palette (optional) → slice/atlas → metadata | [designed] |
+| `sprite-2d` | above (§2m) | **[in progress]** |
 | `texture-pbr` | prompt → tileable albedo → seam fix → derived normal/height/roughness → checks | [designed] |
 | `sfx` / `music` | prompt → generate → decode/integrity → trim → loudness normalise → loop check (loops only) → OGG/WAV | [designed] |
 | `vfx-godot` | brief → particle scene / shader → headless compile/load check in Godot | [designed] |

@@ -19,7 +19,14 @@ import { Choice, Confirm, Muted, PageTitle, Problem, done, failed } from "@/comp
 import { FileDialog, FileGrid, GlbView, type Shown } from "@/components/studio/file-preview"
 import { DecideButtons, DecideDialog, type Deciding } from "@/components/studio/gates"
 import { LicencePanel, StageTimeline, ValidationTable } from "@/components/studio/panels"
+import { RobloxExport } from "@/components/studio/roblox-export"
 import { RunView } from "@/components/studio/run-view"
+import { NeckCut, canRecut } from "@/components/studio/neck-cut"
+import { NewSkin, canSkin } from "@/components/studio/new-skin"
+import { AnimationParts, canMakeParts } from "@/components/studio/animation-parts"
+import { SpriteResult, spritesOf } from "@/components/studio/sprite-result"
+import { PictureBrush, canBrush } from "@/components/studio/picture-brush"
+import { SpotFix, canFix } from "@/components/studio/spot-fix"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetDetail, Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
 import { parseServerTime } from "@/lib/time"
@@ -55,7 +62,7 @@ function CompareSide({ asset, versions, initial }: { asset: string; versions: st
   return (
     <div className="grid content-start gap-2">
       <Choice value={version} choices={versions.map((v) => ({ value: v, label: v }))} onChange={setVersion} />
-      {glb ? <GlbView src={versionUrl(asset, version, glb.path)} className="aspect-square" /> : <Muted>{data ? "No 3D model in this version." : "Loading…"}</Muted>}
+      {glb ? <GlbView src={versionUrl(asset, version, glb.path)} className="aspect-square" /> : data && spritesOf(data).length ? <SpriteResult asset={asset} record={data} /> : <Muted>{data ? "No model or picture in this version." : "Loading…"}</Muted>}
       {data && glb ? <Muted>{data.pipeline} · {formatBytes(glb.bytes)}{data.validation ? ` · ${data.validation.passed ? "passed" : "failed"} checks` : ""}</Muted> : null}
     </div>
   )
@@ -170,11 +177,16 @@ function Asset({ id }: { id: string }) {
               <TabsContent value="overview" className="grid gap-4 pt-2 xl:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>{glb ? "Result" : "No 3D result yet"}</CardTitle>
+                    <CardTitle>{glb || spritesOf(rec).length ? "Result" : "No result yet"}</CardTitle>
                     {glb ? <CardDescription className="font-mono text-xs">{glb.path} · {formatBytes(glb.bytes)}</CardDescription> : null}
                   </CardHeader>
                   <CardContent className="grid gap-3">
-                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="aspect-square" /> : <div className="checker aspect-square rounded-lg" />}
+                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="aspect-square" /> : spritesOf(rec).length ? <SpriteResult asset={id} record={rec!} /> : <div className="checker aspect-square rounded-lg" />}
+                    {canBrush(rec) && !canRecut(rec) && status !== "running" ? <PictureBrush key={`brush-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
+                    {canMakeParts(rec) && status !== "running" ? <AnimationParts key={`parts-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
+                    {canSkin(rec) && !canRecut(rec) && status !== "running" ? <NewSkin key={`skin-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
+                    {canRecut(rec) && status !== "running" ? <NeckCut key={`neck-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
+                    {canFix(rec) && !canRecut(rec) && status !== "running" ? <SpotFix key={version} asset={id} record={rec} onStarted={setRun} /> : null}
                     {raw && glb && raw.path !== glb.path ? <Button variant="outline" size="sm" onClick={() => setOpened(file(raw.path))}>Show the raw source</Button> : null}
                   </CardContent>
                 </Card>
@@ -187,9 +199,15 @@ function Asset({ id }: { id: string }) {
                       </CardHeader>
                       <CardContent className="grid gap-2">
                         {pending.map((a) => (
-                          <div key={a.stage_id} className="flex items-center justify-between gap-2">
-                            <span className="text-sm">{a.stage_id} <span className="text-muted-foreground">({a.when})</span></span>
-                            <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
+                          <div key={a.stage_id} className="grid gap-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm">{a.stage_id} <span className="text-muted-foreground">({a.when})</span></span>
+                              <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
+                            </div>
+                            {rec.artifacts[`${a.stage_id}:image`] ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
+                              <img src={versionUrl(id, version, rec.artifacts[`${a.stage_id}:image`]!.path)} alt={`What ${a.stage_id} drew`} className="checker max-h-96 justify-self-center rounded-md" />
+                            ) : null}
                           </div>
                         ))}
                       </CardContent>
@@ -279,6 +297,7 @@ function Asset({ id }: { id: string }) {
                           <Button variant="outline" onClick={() => copy("disclosure")} disabled={!dest}>Write disclosure</Button>
                         </div>
                       </div>
+                      <RobloxExport key={version} asset={id} version={version} to={dest} />
                     </CardContent>
                   ) : null}
                 </Card>

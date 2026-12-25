@@ -28,6 +28,14 @@ def main() -> int:
     log = sys.stderr
     print(f"[birefnet] loading {args.input}", file=log)
 
+    source = Image.open(args.input)
+    if "A" in source.getbands() and source.getchannel("A").getextrema()[0] < 250:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        source.convert("RGBA").save(out_path)
+        print("[birefnet] the picture is already cut out; kept as it is", file=log)
+        return 0
+
     model_id = "ZhengPeng7/BiRefNet"
     t0 = time.time()
     model = AutoModelForImageSegmentation.from_pretrained(model_id, trust_remote_code=True)

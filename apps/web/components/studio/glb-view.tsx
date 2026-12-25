@@ -9,19 +9,37 @@ import { cn } from "@workspace/ui/lib/utils"
 import "./studio.css"
 
 /**
- * A GLB you can turn and zoom, on plain three.js (no React renderer), with its first animation playing.
+ * A GLB you can turn and zoom, on plain three.js (no React renderer). Its first animation plays; a model
+ * with several gets a list to pick from.
  * Renders only while the pointer moves it or an animation plays, and frees the GPU context on unmount.
  */
 export function GlbView({
   src,
   className,
+  onPick,
+  marks,
 }: {
   src: string
   className?: string
+  /** A click (not a drag) on the model, in the model's own coordinates. */
+  onPick?: (point: [number, number, number]) => void
+  /** Spheres to show on the model; `size` is their radius as a share of its height. */
+  marks?: { point: [number, number, number]; size: number }[]
 }) {
   const host = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<"loading" | "ready" | "error">("loading")
   const [error, setError] = useState("")
+  const [clips, setClips] = useState<string[]>([])
+  const play = useRef<(index: number) => void>(() => {})
+  const pick = useRef(onPick)
+  const wanted = useRef(marks)
+  const draw = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    pick.current = onPick
+    wanted.current = marks
+    draw.current()
+  }, [onPick, marks])
 
   useEffect(() => {
     const el = host.current
@@ -69,6 +87,50 @@ export function GlbView({
       renderer.render(scene, camera)
     }
 
+    let model: THREE.Object3D | null = null
+    let height = 1
+    const dots = new THREE.Group()
+    scene.add(dots)
+    const dot = new THREE.SphereGeometry(1, 16, 12)
+    const red = new THREE.MeshBasicMaterial({
+      color: 0xff3b30,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    })
+    draw.current = () => {
+      dots.clear()
+      for (const mark of wanted.current ?? []) {
+        const sphere = new THREE.Mesh(dot, red)
+        sphere.position.set(...mark.point)
+        sphere.scale.setScalar(mark.size * height)
+        dots.add(sphere)
+      }
+    }
+    let down: [number, number] | null = null
+    const onDown = (e: PointerEvent) => {
+      down = [e.clientX, e.clientY]
+    }
+    const onUp = (e: PointerEvent) => {
+      const from = down
+      down = null
+      if (!pick.current || !model || !from) return
+      if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 4) return // that was a turn
+      const box = renderer.domElement.getBoundingClientRect()
+      const ray = new THREE.Raycaster()
+      ray.setFromCamera(
+        new THREE.Vector2(
+          ((e.clientX - box.left) / box.width) * 2 - 1,
+          -((e.clientY - box.top) / box.height) * 2 + 1
+        ),
+        camera
+      )
+      const hit = ray.intersectObject(model, true)[0]
+      if (hit) pick.current([hit.point.x, hit.point.y, hit.point.z])
+    }
+    renderer.domElement.addEventListener("pointerdown", onDown)
+    renderer.domElement.addEventListener("pointerup", onUp)
+
     new GLTFLoader().load(
       src,
       (gltf) => {
@@ -81,6 +143,9 @@ export function GlbView({
         const radius = Math.max(size.length() / 2, 0.01)
         grid.scale.setScalar(Math.max(radius, 0.5))
         grid.position.y = box.min.y
+        model = root
+        height = size.y || 1
+        draw.current()
         camera.near = radius / 100
         camera.far = radius * 100
         camera.position
@@ -94,8 +159,14 @@ export function GlbView({
         controls.target.copy(centre)
         if (gltf.animations.length) {
           mixer = new THREE.AnimationMixer(root)
-          mixer.clipAction(gltf.animations[0]!).play()
+          play.current = (index) => {
+            mixer?.stopAllAction()
+            const clip = gltf.animations[index]
+            if (clip) mixer?.clipAction(clip).play()
+          }
+          play.current(0)
         }
+        setClips(gltf.animations.map((a, i) => a.name || `Clip ${i + 1}`))
         setState("ready")
         loop()
       },
@@ -109,6 +180,10 @@ export function GlbView({
 
     return () => {
       disposed = true
+      play.current = () => {}
+      draw.current = () => {}
+      renderer.domElement.removeEventListener("pointerdown", onDown)
+      renderer.domElement.removeEventListener("pointerup", onUp)
       cancelAnimationFrame(frame)
       observer.disconnect()
       controls.dispose()
@@ -139,6 +214,20 @@ export function GlbView({
       ref={host}
       className={cn("checker relative overflow-hidden rounded-lg", className)}
     >
+      {clips.length > 1 && (
+        <select
+          key={src}
+          aria-label="Animation"
+          onChange={(e) => play.current(Number(e.target.value))}
+          className="absolute bottom-2 left-2 z-10 rounded-md border bg-background px-2 py-1 text-xs"
+        >
+          {clips.map((name, i) => (
+            <option key={i} value={i}>
+              {name}
+            </option>
+          ))}
+        </select>
+      )}
       {state === "loading" && (
         <div className="absolute inset-0 animate-pulse bg-muted/40" />
       )}

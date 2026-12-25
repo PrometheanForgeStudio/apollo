@@ -18,6 +18,7 @@ import re
 import time
 import unittest
 
+from tools.core import optin
 from tools.core.hardware import Accelerator, Hardware
 from tools.core.licensing import CLASSIFICATIONS, LicenceRecord
 from tools.core.providers import (
@@ -133,6 +134,8 @@ class ProviderContractTest(unittest.TestCase):
             if p.remote:
                 # remote providers are EXTERNAL regardless of install state
                 self.assertEqual(a.level, "external", f"{p.id}: remote provider not external: {a.reasons}")
+            elif getattr(p, "opt_in", None) and not optin.accepted(p.opt_in):
+                self.assertEqual(a.level, "unsupported", f"{p.id}: off but assessed {a.level}")
             elif not status.installed:
                 self.assertEqual(a.level, NOT_INSTALLED,
                                  f"{p.id}: not installed but assessed {a.level}: {a.reasons}")

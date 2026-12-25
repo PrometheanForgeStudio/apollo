@@ -10,30 +10,12 @@ Default locations on this machine:
 
 - Hugging Face cache      : ``~/.cache/huggingface/hub``  (HF_HOME unset)
 - rembg / u2net models    : ``~/.u2net``                  (U2NET_HOME unset)
-- AssetFurnace (3D lab)   : ``~/assetfurnace``            (``APOLLO_ASSETFURNACE_DIR`` overrides)
-    - Pixal3D weights     : ``~/assetfurnace/vendor/pixal3d-cpp/models/pixal3d-sv``
-    - trellis-cli binary  : ``~/assetfurnace/vendor/pixal3d-cpp/build/trellis-cli``
 - rapid-mlx / mflux       : ``~/.venv/mlx315/bin``        (the MLX venv)
 - SkinTokens auto-rig     : blender-kiln ``autorig.py`` (``APOLLO_AUTORIG_PY`` overrides);
                             checkpoints cached by it under
                             ``~/.cache/blender-kiln/skintokens``
 - ACE-Step 1.5 (music)    : ``~/ACE-Step-1.5`` (``APOLLO_ACESTEP_DIR`` overrides),
                             weights in its own ``checkpoints/``
-
-AssetFurnace caveat — why ``default_ai_env()`` exists:
-AssetFurnace's ``models_home`` layer can redirect *everything* to one
-"models folder" chosen in its Setup page (env ``ASSETFURNACE_MODELS`` or
-the saved file ``~/assetfurnace/output/.models-folder``). When set,
-``HF_HOME`` becomes ``<folder>/huggingface``, ``U2NET_HOME`` becomes
-``<folder>/u2net``, and vendor model sets (Pixal3D etc.) move to
-``<folder>/<route>``. That is convenient inside the AssetFurnace viewer,
-but from this repo it silently splits the model cache in two.
-
-``default_ai_env()`` pins ``ASSETFURNACE_MODELS=""`` for child processes —
-per ``models_home.chosen()`` the empty env value wins over the saved
-setting and means "the usual places" — and drops ``HF_HOME`` /
-``U2NET_HOME`` so the libraries' own defaults apply. Use it for every
-AI subprocess spawned by the pipelines.
 """
 
 from __future__ import annotations
@@ -46,12 +28,9 @@ __all__ = [
     "hf_home",
     "hf_hub_cache",
     "hf_snapshot",
-    "assetfurnace_dir",
     "default_ai_env",
     "rapid_mlx_bin",
     "mflux_bin",
-    "pixal3d_models_dir",
-    "pixal3d_cli",
     "autorig_py",
     "acestep_dir",
 ]
@@ -81,21 +60,9 @@ def hf_snapshot(repo_id: str, revision: str = "main") -> Path | None:
     return children[0] if len(children) == 1 else None
 
 
-def assetfurnace_dir() -> Path:
-    """The AssetFurnace / image-to-3D lab checkout (default: ~/assetfurnace)."""
-    override = os.environ.get("APOLLO_ASSETFURNACE_DIR")
-    return Path(override).expanduser() if override else Path.home() / "assetfurnace"
-
-
 def default_ai_env(extra: dict[str, str] | None = None) -> dict[str, str]:
-    """Environment for AI subprocesses: default model folders, no AssetFurnace redirect.
-
-    Pins ASSETFURNACE_MODELS="" (AssetFurnace's "usual places": default HF
-    cache, ~/.u2net, vendor/<route>/models) and removes HF_HOME/U2NET_HOME
-    so huggingface_hub / rembg fall back to their own defaults.
-    """
+    """Environment for AI subprocesses: HF_HOME/U2NET_HOME removed, so the default model folders apply."""
     env = os.environ.copy()
-    env["ASSETFURNACE_MODELS"] = ""
     env.pop("HF_HOME", None)
     env.pop("U2NET_HOME", None)
     if extra:
@@ -103,12 +70,19 @@ def default_ai_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
+def ai_env_dir() -> Path:
+    """The Python environment the picture tools run in (``APOLLO_AI_ENV`` overrides)."""
+    return Path(os.environ.get("APOLLO_AI_ENV", Path.home() / ".venv" / "mlx315")).expanduser()
+
+
 def _mlx_bin(name: str) -> str:
     found = shutil.which(name)
     if found:
         return found
-    candidate = Path.home() / ".venv" / "mlx315" / "bin" / name
-    return str(candidate) if candidate.exists() else name
+    for candidate in (ai_env_dir() / "bin" / name, ai_env_dir() / "Scripts" / f"{name}.exe"):
+        if candidate.exists():
+            return str(candidate)
+    return name
 
 
 def rapid_mlx_bin() -> str:
@@ -124,17 +98,10 @@ def mlx_venv_python() -> str:
     exe = shutil.which("mlx-python")
     if exe:
         return exe
-    candidate = Path.home() / ".venv" / "mlx315" / "bin" / "python"
-    return str(candidate) if candidate.exists() else "python"
-
-
-def pixal3d_models_dir() -> Path:
-    """Pixal3D single-view weight set, at AssetFurnace's default vendor location."""
-    return assetfurnace_dir() / "vendor" / "pixal3d-cpp" / "models" / "pixal3d-sv"
-
-
-def pixal3d_cli() -> Path:
-    return assetfurnace_dir() / "vendor" / "pixal3d-cpp" / "build" / "trellis-cli"
+    for candidate in (ai_env_dir() / "bin" / "python", ai_env_dir() / "Scripts" / "python.exe"):
+        if candidate.exists():
+            return str(candidate)
+    return "python"
 
 
 def autorig_py() -> Path:
@@ -142,7 +109,18 @@ def autorig_py() -> Path:
     override = os.environ.get("APOLLO_AUTORIG_PY")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".claude" / "skills" / "blender-kiln" / "plugin" / "tools" / "autorig.py"
+    skill = Path.home() / ".claude" / "skills" / "blender-kiln" / "plugin" / "tools" / "autorig.py"
+    if skill.is_file():
+        return skill
+    try:
+        return kiln_tools() / "autorig.py"
+    except RuntimeError:
+        return skill
+
+
+def kiln_home() -> Path:
+    """Where Apollo keeps the blender-kiln it downloads itself (``APOLLO_KILN_HOME`` overrides)."""
+    return Path(os.environ.get("APOLLO_KILN_HOME", Path.home() / "apollo" / "tools" / "blender-kiln")).expanduser()
 
 
 def kiln_tools() -> Path:
@@ -152,7 +130,8 @@ def kiln_tools() -> Path:
     folders = [Path(override).expanduser()] if override else [
         home / "skills" / "blender-kiln",
         *sorted((home / "plugins" / "cache" / "blender-kiln" / "blender-kiln").glob("*"),
-                key=lambda p: [int(n) if n.isdigit() else 0 for n in p.name.split(".")], reverse=True)]
+                key=lambda p: [int(n) if n.isdigit() else 0 for n in p.name.split(".")], reverse=True),
+        kiln_home() / "plugin"]
     for folder in folders:
         if (folder / "tools" / "review_sheet.py").exists():
             return folder / "tools"

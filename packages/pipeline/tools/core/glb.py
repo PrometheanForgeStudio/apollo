@@ -322,3 +322,159 @@ def _measure(doc: dict, binary: bytes, report: GlbReport) -> None:
     if world_lo[0] != math.inf:
         report.bounds_min = [round(v, 6) for v in world_lo]
         report.bounds_max = [round(v, 6) for v in world_hi]
+
+
+def rename_nodes(source, target, names: dict, kind: str = "nodes") -> int:
+    """Copy a GLB with its nodes (or `kind="animations"`) renamed by `names`. Returns how many changed."""
+    data = Path(source).read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    changed = 0
+    for node in doc.get(kind, []):
+        new = names.get(node.get("name"))
+        if new:
+            node["name"], changed = new, changed + 1
+    body = json.dumps(doc, separators=(",", ":")).encode()
+    body += b" " * (-len(body) % 4)
+    rest = data[20 + length:]
+    header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(body) + len(rest), len(body), b"JSON")
+    Path(target).write_bytes(header + body + rest)
+    return changed
+
+
+def _points(path, limit: int) -> list[tuple[float, float, float]]:
+    """About `limit` of the vertices, evenly picked, where their nodes put them."""
+    doc, binary = _load(path)
+    nodes = doc.get("nodes", [])
+    placed: list[tuple[list[float], int]] = []
+
+    def walk(index: int, parent: list[float] | None) -> None:
+        own = _node_matrix(nodes[index])
+        matrix = _mat_mul(parent, own) if parent else own
+        if "mesh" in nodes[index]:
+            placed.append((matrix, nodes[index]["mesh"]))
+        for child in nodes[index].get("children", []):
+            walk(child, matrix)
+
+    for scene in doc.get("scenes", []):
+        for root in scene.get("nodes", []):
+            walk(root, None)
+    parts = [(matrix, primitive["attributes"]["POSITION"]) for matrix, mesh in placed
+             for primitive in doc["meshes"][mesh].get("primitives", []) if "POSITION" in primitive.get("attributes", {})]
+    total = sum(doc["accessors"][i]["count"] for _, i in parts)
+    step = max(1, total // limit)
+    out = []
+    for matrix, index in parts:
+        _, values = _accessor_view(doc, binary, index, GlbReport(str(path), 0, None, None))
+        if values is not None:
+            out += [_transform(matrix, (values[i], values[i + 1], values[i + 2]))
+                    for i in range(0, len(values), 3 * step)]
+    return out
+
+
+def symmetry_yaw(path, degrees: float = 0.0, reach: int = 30) -> float:
+    """The extra turn about the up axis, within `reach` degrees of `degrees`, that best makes the model
+    its own mirror image left to right. 0 when nothing is clearly better than not turning."""
+    points = _points(path, 20000)
+    if len(points) < 100:
+        return 0.0
+    cell = max(max(p[k] for p in points) - min(p[k] for p in points) for k in range(3)) / 40 or 1.0
+
+    def score(extra: float) -> float:
+        angle = math.radians(degrees + extra)
+        c, s = math.cos(angle), math.sin(angle)
+        turned = [(x * c + z * s, y, z * c - x * s) for x, y, z in points]
+        middle = sum(p[0] for p in turned) / len(turned)
+        filled = {(math.floor((x - middle) / cell), math.floor(y / cell), math.floor(z / cell)) for x, y, z in turned}
+        sample = turned[::max(1, len(turned) // 3000)]
+        hits = sum((math.floor((middle - x) / cell), math.floor(y / cell), math.floor(z / cell)) in filled
+                   for x, y, z in sample)
+        return hits / len(sample)
+
+    scores = {extra: score(extra) for extra in range(-reach, reach + 1)}
+    best = max(scores, key=lambda a: (scores[a], -abs(a)))
+    return float(best) if scores[best] > scores[0] + 0.02 else 0.0
+
+
+def turn(source, target, degrees: float) -> None:
+    """Copy a GLB with everything in it turned about the up axis, under one new node."""
+    data = Path(source).read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    half = math.radians(degrees) / 2
+    nodes = doc.setdefault("nodes", [])
+    for scene in doc.get("scenes", []):
+        nodes.append({"name": "Facing", "rotation": [0.0, math.sin(half), 0.0, math.cos(half)],
+                      "children": scene.get("nodes", [])})
+        scene["nodes"] = [len(nodes) - 1]
+    body = json.dumps(doc, separators=(",", ":")).encode()
+    body += b" " * (-len(body) % 4)
+    rest = data[20 + length:]
+    header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(body) + len(rest), len(body), b"JSON")
+    Path(target).write_bytes(header + body + rest)
+
+
+def _load(path) -> tuple[dict, bytes]:
+    data = Path(path).read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    at = 20 + length
+    binary = data[at + 8:at + 8 + struct.unpack_from("<I", data, at)[0]] if at + 8 <= len(data) else b""
+    return doc, binary
+
+
+def _painted_images(doc: dict) -> dict[str, int]:
+    """The image behind each painted role of a one-material model: {"colour": i, "orm": j}."""
+    materials = doc.get("materials", [])
+    if len(materials) != 1:
+        raise GlbError(f"a new skin needs a model with one material, this one has {len(materials)}")
+    pbr = materials[0].get("pbrMetallicRoughness", {})
+    found = {}
+    for role, key in (("colour", "baseColorTexture"), ("orm", "metallicRoughnessTexture")):
+        if key in pbr:
+            texture = doc["textures"][pbr[key]["index"]]
+            source = texture.get("source", texture.get("extensions", {}).get("EXT_texture_webp", {}).get("source"))
+            if source is not None:
+                found[role] = source
+    if "colour" not in found:
+        raise GlbError("the model has no colour texture to repaint")
+    return found
+
+
+def painted_textures(path) -> dict[str, dict]:
+    """{"colour"|"orm": {"mime", "width", "height"}} of a model's paint."""
+    doc, binary = _load(path)
+    out = {}
+    for role, index in _painted_images(doc).items():
+        image = doc["images"][index]
+        view = doc["bufferViews"][image["bufferView"]]
+        data = binary[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
+        width, height = _image_size(data)
+        out[role] = {"mime": image.get("mimeType"), "width": width, "height": height}
+    return out
+
+
+def repaint(source, target, images: dict) -> None:
+    """Copy a GLB with its paint replaced by `images` ({"colour"|"orm": file of the same format}).
+    Everything else — mesh, UVs, normal map, skin and motions — is carried over byte for byte."""
+    doc, binary = _load(source)
+    roles = _painted_images(doc)
+    new = {doc["images"][roles[role]]["bufferView"]: Path(path).read_bytes()
+           for role, path in images.items() if role in roles}
+    parts, offset = [], 0
+    for index, view in enumerate(doc.get("bufferViews", [])):
+        start = view.get("byteOffset", 0)
+        data = new.get(index, binary[start:start + view["byteLength"]])
+        padding = -offset % 4
+        parts.append(b"\0" * padding + data)
+        view.update(byteOffset=offset + padding, byteLength=len(data))
+        offset += padding + len(data)
+    binary = b"".join(parts)
+    binary += b"\0" * (-len(binary) % 4)
+    doc["buffers"][0]["byteLength"] = len(binary)
+    body = json.dumps(doc, separators=(",", ":")).encode()
+    body += b" " * (-len(body) % 4)
+    Path(target).write_bytes(
+        struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(body) + 8 + len(binary))
+        + struct.pack("<I4s", len(body), b"JSON") + body
+        + struct.pack("<I4s", len(binary), b"BIN\0") + binary)

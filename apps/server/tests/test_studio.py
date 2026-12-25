@@ -156,6 +156,10 @@ def test_run_export_and_resume_are_recorded(admin: TestClient, tmp_path: Path) -
     assert finished(admin, res.json()["id"])["status"] in ("completed", "failed")
     to = {"to": str(tmp_path / "out")}
     assert admin.post(f"/api/studio/assets/{asset_id}/export", json=to).status_code == 400
+    res = admin.post(f"/api/studio/assets/{asset_id}/roblox", json=to)
+    assert res.status_code == 400 and "No exported version" in res.text
+    bad = {**to, "height_studs": 9999}
+    assert admin.post(f"/api/studio/assets/{asset_id}/roblox", json=bad).status_code == 422
     actions = [e["action"] for e in admin.get("/api/audit").json()]
     assert "studio.asset.run" in actions and "studio.asset.create" in actions
 

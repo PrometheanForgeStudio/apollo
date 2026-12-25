@@ -11,6 +11,10 @@ from pathlib import Path
 
 def _candidates(name: str) -> list[str]:
     home = str(Path.home())
+    if name == "brew":
+        return ["/opt/homebrew/bin/brew", "/usr/local/bin/brew", "/home/linuxbrew/.linuxbrew/bin/brew"]
+    if name == "uv":
+        return [os.path.join(home, ".local", "bin", "uv.exe" if sys.platform.startswith("win") else "uv")]
     if sys.platform == "darwin":
         return {
             "blender": ["/Applications/Blender.app/Contents/MacOS/Blender",
