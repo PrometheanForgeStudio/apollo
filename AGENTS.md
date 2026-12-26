@@ -34,11 +34,11 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
    Use `pathlib`, argv lists (never `shell=True` or `/bin/sh -c`), `tools.core.procs` for subprocesses,
    `tools.core.locate` to find programs. Declare provider OS/accelerator support honestly.
 3. **Stdlib-only Python core** (`packages/pipeline/tools`). Heavy dependencies live in providers' own environments.
-4. **Licences.** The game is commercial and sold in the EU. Never use or route to a model whose weights
-   are non-commercial or exclude the EU (see `tools/lib/licences.py`, `docs/RESEARCH/LICENSING.md`).
-   One exception (owner, 2026-12-25): Hunyuan3D is offered to users outside the EU, the UK and South
-   Korea. It is off until the person agrees (`tools/core/optin.py`). Never agree for them, never
-   make it a default, and never install or run it without that agreement.
+4. **Licences.** The game is commercial and sold in the EU. A model whose weights are non-commercial,
+   or whose licence excludes a territory, is offered with a warning that the person using Apollo has to
+   approve (owner, 2026-12-26; `tools/core/optin.py`). Never approve one for them, never make such a
+   model a default, never install or run it without that approval, and keep its output marked. The
+   known ones are in `tools/lib/licences.py` and `docs/RESEARCH/LICENSING.md`.
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.

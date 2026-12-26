@@ -27,7 +27,8 @@ you truthfully what ran where, under which licence, and whether the result is ga
    The registry says what runs on *this* machine, what would run elsewhere, and what needs a remote
    service. Remote providers are explicit opt-in per run, with cost and data flow shown first.
 4. **Licences are first-class data.** Code, weights and output terms are recorded separately. The
-   project's market (commercial, EU) is a hard constraint: blocked models are refused, not hidden.
+   project's market is commercial and in the EU: a model whose licence does not cover that carries a
+   warning and stays off until the person using Apollo approves it (owner, 2026-12-26).
 5. **Versions, never overwrites.** A revision is a new version with its parent recorded.
 6. **Deterministic where possible.** Agents may plan and configure; the asset processing itself
    runs through explicit, testable stages.

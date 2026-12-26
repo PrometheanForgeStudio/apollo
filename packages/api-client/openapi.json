@@ -2998,6 +2998,141 @@
         }
       }
     },
+    "/api/studio/addons": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Addons",
+        "description": "Installed add-ons and their tools. Run one with the prop-3d pipeline, source \"addon\".",
+        "operationId": "addons_api_studio_addons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {},
+                  "type": "array",
+                  "title": "Response Addons Api Studio Addons Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Add Addon",
+        "description": "The install plan; with confirm, install it.",
+        "operationId": "add_addon_api_studio_addons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddOnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Add Addon Api Studio Addons Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-mcp": false
+      }
+    },
+    "/api/studio/addons/{addon_id}/remove": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Remove Addon",
+        "operationId": "remove_addon_api_studio_addons__addon_id__remove_post",
+        "parameters": [
+          {
+            "name": "addon_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Addon Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Remove Addon Api Studio Addons  Addon Id  Remove Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/blender-helpers": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Blender Helpers",
+        "description": "The Blender helper scripts: what each does, its mode and how to run it.",
+        "operationId": "blender_helpers_api_studio_blender_helpers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Blender Helpers Api Studio Blender Helpers Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/components": {
       "get": {
         "tags": [
@@ -3117,7 +3252,8 @@
               }
             }
           }
-        }
+        },
+        "x-mcp": false
       }
     },
     "/api/studio/components/{component_id}/revoke": {
@@ -3847,6 +3983,26 @@
           "needs_prompt"
         ],
         "title": "ActionOut"
+      },
+      "AddOnIn": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source"
+          },
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "AddOnIn"
       },
       "AgreeIn": {
         "properties": {

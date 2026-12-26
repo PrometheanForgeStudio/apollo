@@ -7,13 +7,14 @@ is long: the web app starts it as a job, and its log is the run's progress.
 from __future__ import annotations
 
 import argparse
+import subprocess
 import json
 import os
 import shutil
 import sys
 from pathlib import Path
 
-from tools.core import optin, roblox
+from tools.core import addons, blender_helpers, optin, roblox
 
 
 def add_parsers(subparsers) -> None:
@@ -37,18 +38,32 @@ def add_parsers(subparsers) -> None:
     cl = csub.add_parser("list", help="What is installed, what it costs, and how to get the rest")
     cl.add_argument("--json", action="store_true")
     agree = csub.add_parser("accept", help="Agree to the licence of a model that is off by default")
-    agree.add_argument("id", choices=list(optin.OPT_INS))
+    agree.add_argument("id")
     agree.add_argument("--country", required=True, help="Two-letter code of the country you are in")
     agree.add_argument("--yes", action="store_true", help="You have read and agree to the terms")
     agree.add_argument("--json", action="store_true")
     revoke = csub.add_parser("revoke", help="Turn such a model off again")
-    revoke.add_argument("id", choices=list(optin.OPT_INS))
+    revoke.add_argument("id")
     revoke.add_argument("--json", action="store_true")
     for verb, what in (("install", "Download and set up one component"), ("remove", "Delete a model Apollo downloaded")):
         action = csub.add_parser(verb, help=what)
         action.add_argument("id")
         action.add_argument("--yes", action="store_true", help="you have agreed to the size, source and licence")
         action.add_argument("--json", action="store_true")
+
+    addon = subparsers.add_parser("addon", help="Add-ons: other people's tools, pinned to a commit")
+    asubs = addon.add_subparsers(dest="addon_cmd", required=True)
+    asubs.add_parser("list", help="Installed add-ons and their tools").add_argument("--json", action="store_true")
+    aa = asubs.add_parser("add", help="Show what installing <git url>@<commit> would do; --yes installs it")
+    aa.add_argument("source")
+    aa.add_argument("--yes", action="store_true", help="you have read the plan and trust this code")
+    aa.add_argument("--json", action="store_true")
+    ar = asubs.add_parser("remove", help="Delete an installed add-on")
+    ar.add_argument("id")
+    ar.add_argument("--json", action="store_true")
+
+    bh = subparsers.add_parser("blender-helpers", help="Scripts for working on a model in Blender by hand")
+    bh.add_argument("--json", action="store_true")
 
     pipe = subparsers.add_parser("pipeline", help="Asset pipelines")
     pisub = pipe.add_subparsers(dest="pipeline_cmd", required=True)
@@ -198,14 +213,18 @@ def _component(args: argparse.Namespace) -> int:
         _print({"ok": True, "component": asdict(components.get(args.id))}, args.json, f"{args.id}: off")
         return 0
     if args.component_cmd == "accept":
-        terms = optin.OPT_INS[args.id]
+        terms = components.warnings().get(args.id)
+        if terms is None:
+            _print({"ok": False, "error": f"{args.id} has no licence to approve"}, args.json,
+                   f"✗ {args.id} has no licence to approve")
+            return 1
         if not args.yes:
             print(f"{terms.terms}\n  licence: {terms.licence_url}")
             if not sys.stdin.isatty() or input(f"Are you in {args.country.upper()}, and do you agree? [y/N] ").strip().lower() != "y":
                 print("not done; pass --yes once you agree")
                 return 1
         try:
-            optin.accept(args.id, args.country)
+            optin.accept(args.id, args.country, terms)
         except ValueError as e:
             _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
             return 1
@@ -268,6 +287,30 @@ def _handle(args: argparse.Namespace) -> int:
         return 0
     if args.domain == "component":
         return _component(args)
+    if args.domain == "addon":
+        try:
+            if args.addon_cmd == "add":
+                done = addons.add(args.source, confirm=args.yes)
+                plan = done["plan"]
+                said = (f"installed {plan['id']}" if done["installed"] else
+                        f"{plan['name']} {plan['version']} by {plan['author']}, {plan['licence']}\n"
+                        f"setup: {' '.join(plan['setup']) or 'none'}\n{plan['warning']}\nRun again with --yes to install.")
+                _print({"ok": True, **done}, args.json, said)
+            elif args.addon_cmd == "remove":
+                addons.remove(args.id)
+                _print({"ok": True, "removed": args.id}, args.json, f"removed {args.id}")
+            else:
+                found = addons.installed()
+                _print(found, args.json, "\n".join(f"{a['id']}: {a['name']} {a['version']} ({a['tier']})" for a in found)
+                       or "no add-on installed")
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"error: {e}")
+            return 1
+        return 0
+    if args.domain == "blender-helpers":
+        found = blender_helpers.catalog()
+        _print(found, args.json, "\n".join(f"{h['script']:34} {h['mode']:9} {h['does']}" for h in found["helpers"]))
+        return 0
     if args.domain == "provider":
         reg = registry
         if args.provider_cmd == "list":

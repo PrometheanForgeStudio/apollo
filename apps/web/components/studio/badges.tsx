@@ -91,12 +91,12 @@ const LICENCES: Record<Classification, [string, Tone, string]> = {
   "non-commercial": [
     "Non-commercial",
     "bad",
-    "Cannot be used in a commercial game",
+    "Not licensed for a commercial game: approval needed",
   ],
   "territory-restricted": [
     "Territory-restricted",
     "bad",
-    "Licence excludes a territory you need",
+    "Licence excludes some territories: approval needed",
   ],
 }
 

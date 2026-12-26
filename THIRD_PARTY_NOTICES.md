@@ -26,6 +26,20 @@ Version 2.0 (the same text as Apollo's `LICENSE`):
   is not in this repository; `hunyuan_setup.py` fetches it at that commit.
 - `packages/pipeline/tools/core/ai_scripts/roblox/roblox_export.py`: `roblox_export.py`, with
   `parse_glb` and `build_glb` from `glb_turn.py` (changes listed in the file).
+- `packages/pipeline/tools/core/gltfpack_setup.py`: the release pins of `scripts/bootstrap_gltfpack.py`.
+- `packages/pipeline/tools/core/sdcpp_setup.py` and `klein.py`: the release and weight pins, and the
+  `sd-cli` arguments, of `bootstrap_qwen_image.py`, `bootstrap_flux_image.py` and `viewer/image_api.py`.
+- `packages/pipeline/tools/core/sf3d_setup.py`, `ai_scripts/sf3d/generate.py` and `providers/sf3d.py`:
+  `patch_sf3d_mps_queue.py`, `bootstrap_sf3d.py` and `sf3d_backend.py`.
+- `packages/pipeline/tools/blender_helpers/`: the Blender helper scripts and the modules they import,
+  unchanged, with its LICENSE and NOTICE beside them.
+- `packages/pipeline/tools/lib/addon_manifest.py`: `addons.py` (list-label wording changed);
+  `core/addons.py`: adapted from `addon_install.py`.
+- `packages/pipeline/tools/core/hunyuan_linux_setup.py`, `gpu.py`, `locks/hunyuan-cuda.txt` and
+  `ai_scripts/hunyuan/generate_official.py`: `bootstrap_hunyuan_cuda.py`, `bootstrap_hunyuan_rocm.py`,
+  `patch_hunyuan_rocm.py`, `hunyuan_cuda_generate.py`, `host.py`; `sf3d_setup.py` also
+  `patch_sf3d_linux.py` and `bootstrap_sf3d_rocm.py`.
+- `packages/pipeline/tools/core/providers/qwen_image.py`: the settings of `viewer/image_api.py`.
 
 Its NOTICE file:
 

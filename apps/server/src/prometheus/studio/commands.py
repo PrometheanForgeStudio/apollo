@@ -12,6 +12,9 @@ from prometheus.studio.projects import Project
 
 # These load a model, Blender or an engine: one at a time, in order.
 HEAVY = (("asset", "run"), ("asset", "resume"), ("benchmark", "run"), ("validate",))
+# A licence approval, or installing someone else's code, is a person's decision with its own dialog.
+# The command runner is also an agent's tool, so it does not run these.
+PERSON_ONLY = (["component", "accept"], ["addon", "add"])
 _cache: tuple[float, dict] | None = None
 
 
@@ -47,6 +50,8 @@ def _words(value: str) -> list[str]:
 
 
 def build_args(command: dict, values: dict[str, str | bool]) -> list[str]:
+    if command["path"] in PERSON_ONLY:
+        raise CommandError("A person does this on the Models & tools page")
     positional: list[str] = []
     optional: list[str] = []
     for opt in command["options"]:

@@ -8,17 +8,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tools.core import procs
+from tools.core import klein, procs, sdcpp_setup
 from tools.core.licensing import LicenceRecord
 from tools.core.progress import diffusion_step
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
-from tools.lib.ai_defaults import default_ai_env, mflux_bin
+from tools.lib.ai_defaults import mflux_bin
 
 
 class MfluxFlux2(Provider):
     id = "mflux-flux2"
     progress = staticmethod(diffusion_step)
-    name = "MFLUX FLUX.2 Klein 4B"
+    name = "FLUX.2 Klein 4B"
     kind = "python-worker"
     homepage = "https://github.com/mflux-community/mflux"
     generative_ai = True
@@ -28,8 +28,9 @@ class MfluxFlux2(Provider):
         inputs={"prompt": "text", "seed": "int", "width": "int", "height": "int"},
         outputs={"image": "image.png"},
     )]
+    model, model_name, default_steps, default_size = "flux", "FLUX.2-klein-4B", 4, 512
     requirements = Requirements(
-        os=("macos",), accelerators=("cpu",),
+        os=("macos", "linux", "windows"), accelerators=("metal", "cuda", "rocm", "cpu"),
         min_memory_gb=16, recommended_memory_gb=24, disk_gb=6, network=True,
         evidence="MFLUX README; measured here: ~10.5 GB peak MLX memory, ~23 s for 512x512 on M1 Pro 16 GB",
     )
@@ -38,6 +39,8 @@ class MfluxFlux2(Provider):
     licences = [
         LicenceRecord("MFLUX", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/mflux-community/mflux", verified_on="2026-12-18"),
+        LicenceRecord("stable-diffusion.cpp (where MFLUX is not used)", "not-applicable", code_licence="MIT",
+                      source_url="https://github.com/leejet/stable-diffusion.cpp", verified_on="2026-12-26"),
         LicenceRecord("FLUX.2-klein-4B weights", "commercial-clear", weights_licence="Apache-2.0",
                       source_url="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B", verified_on="2026-12-18"),
     ]
@@ -50,26 +53,28 @@ class MfluxFlux2(Provider):
         raise RuntimeError("cannot install MFLUX from Apollo: " + self.install_hint)
 
     def detect(self) -> ProviderStatus:
-        exe = mflux_bin()
-        if not Path(exe).exists():
-            return ProviderStatus(
-                False, missing=[f"MFLUX CLI not found at {exe}; install mflux into ~/.venv/mlx315/bin"])
-        return ProviderStatus(True, "0.23.0", exe, message=f"MFLUX ready ({exe})")
+        chosen = klein.engine()
+        if chosen == "sdcpp":
+            exe = str(sdcpp_setup.binary())
+            return ProviderStatus(True, sdcpp_setup.TAG, exe, message=f"stable-diffusion.cpp ready ({exe})")
+        if chosen is None:
+            return ProviderStatus(False, missing=[
+                f"MFLUX CLI not found at {mflux_bin()}; install mflux into ~/.venv/mlx315/bin, or install "
+                "FLUX.2 Klein for stable-diffusion.cpp from Models & tools"])
+        return ProviderStatus(True, "0.23.0", mflux_bin(), message=f"MFLUX ready ({mflux_bin()})")
 
     def run(self, ctx: StageContext) -> StageOutput:
-        exe = mflux_bin()
         prompt = ctx.params["prompt"]
         seed = int(ctx.params.get("seed") or 1)
-        width = int(ctx.params.get("width") or 512)
-        height = int(ctx.params.get("height") or 512)
-        steps = int(ctx.params.get("steps") or 4)
+        width = int(ctx.params.get("width") or self.default_size)
+        height = int(ctx.params.get("height") or self.default_size)
+        steps = int(ctx.params.get("steps") or self.default_steps)
         out = ctx.work_dir / "concept.png"
-        procs.run([exe, "--prompt", prompt, "--seed", str(seed), "--width", str(width),
-                   "--height", str(height), "--steps", str(steps), "--output", str(out)],
-                  ctx.log, cwd=ctx.work_dir, env=default_ai_env(),
+        argv, env = klein.command(prompt, seed, steps, out, width=width, height=height, model=self.model)
+        procs.run(argv, ctx.log, cwd=ctx.work_dir, env=env,
                   timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
         if not out.exists():
-            raise RuntimeError("MFLUX finished but wrote no image; see the log")
+            raise RuntimeError("no image was written; see the log")
         return StageOutput({"image": out}, kinds={"image": "image.png"},
-                           model="FLUX.2-klein-4B", seed=seed,
+                           model=self.model_name, seed=seed,
                            metadata={"size": [width, height], "steps": steps})

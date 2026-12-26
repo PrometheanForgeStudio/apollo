@@ -330,6 +330,49 @@ def install_provider(
     return run
 
 
+@router.get("/addons")
+def addons(project: Active) -> list:
+    """Installed add-ons and their tools. Run one with the prop-3d pipeline, source "addon"."""
+    return run_json(project, "addon", "list")
+
+
+class AddOnIn(BaseModel):
+    source: str = Field(min_length=1, max_length=500)
+    confirm: bool = False
+
+
+# An add-on runs other people's code: a person reads the plan and installs it, never an agent.
+@router.post("/addons", openapi_extra={"x-mcp": False})
+def add_addon(body: AddOnIn, project: Active, me: AdminUser, db: DbSession) -> dict:
+    """The install plan; with confirm, install it."""
+    if body.source.startswith("-"):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "That is not a repository address"
+        )
+    # cloning, and an add-on's own setup, take longer than an ordinary question
+    done = run_json(project, "addon", "add", body.source, *(["--yes"] if body.confirm else []),
+                    timeout=1900 if body.confirm else 600)
+    if body.confirm:
+        _providers.clear()
+        audit.record(db, me.user.username, "studio.addon.add", body.source[:200])
+    return done
+
+
+@router.post("/addons/{addon_id}/remove")
+def remove_addon(addon_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
+    assets.check(assets.PIPELINE, addon_id, "add-on id")
+    done = run_json(project, "addon", "remove", addon_id)
+    _providers.clear()
+    audit.record(db, me.user.username, "studio.addon.remove", addon_id)
+    return done
+
+
+@router.get("/blender-helpers")
+def blender_helpers(project: Active) -> dict:
+    """The Blender helper scripts: what each does, its mode and how to run it."""
+    return run_json(project, "blender-helpers")
+
+
 @router.get("/components")
 def components(project: Active) -> list:
     return run_json(project, "component", "list")
@@ -352,7 +395,8 @@ class AgreeIn(BaseModel):
     country: str = Field(min_length=2, max_length=2, pattern="^[A-Za-z]{2}$")
 
 
-@router.post("/components/{component_id}/accept")
+# A licence warning is approved by a person in the web app, never by an agent on their behalf.
+@router.post("/components/{component_id}/accept", openapi_extra={"x-mcp": False})
 def accept_component(
     component_id: str, body: AgreeIn, project: Active, me: AdminUser, db: DbSession
 ) -> dict:

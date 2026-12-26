@@ -2,6 +2,7 @@
 
     python -m tools.core.hunyuan_setup --yes      (in packages/pipeline, after agreeing to the licence)
 
+On Linux with an NVIDIA or AMD card it installs Tencent's own 2.1 code instead (hunyuan_linux_setup).
 The port is ZimengXiong's (MIT), taken from image-to-3dlab at a pinned commit. The weights are
 Tencent's, under a licence that excludes the EU, the UK and South Korea (see tools/core/optin.py).
 """
@@ -15,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from tools.core import hunyuan_linux_setup as official
 from tools.core import locate, optin
 
 SOURCE_REPO = "https://github.com/Bingeljell/image-to-3dlab"
@@ -32,7 +34,17 @@ PAINT_FILES = ("unet/config.json", "unet/diffusion_pytorch_model.safetensors", "
 DOWNLOAD_GB = 14.0      # 4.6 shape + 8.7 paint, and the two Python environments
 
 
+def linux() -> bool:
+    return sys.platform.startswith("linux")
+
+
+def download_gb() -> float:
+    return official.DOWNLOAD_GB if linux() else DOWNLOAD_GB
+
+
 def engine_dir() -> Path:
+    if linux():
+        return official.engine_dir()
     override = os.environ.get("APOLLO_HUNYUAN_DIR")
     return Path(override).expanduser() if override else Path.home() / "apollo" / "engines" / "hunyuan3d-mlx"
 
@@ -55,6 +67,8 @@ def paint_weights() -> Path:
 
 
 def missing() -> list[str]:
+    if linux():
+        return official.missing()
     out = [f"{part} environment" for part in ("shape", "paint") if not python(part).is_file()]
     if not all((shape_weights().parent / f).is_file() for f in SHAPE_FILES):
         out.append("shape weights")
@@ -81,8 +95,11 @@ def setup() -> None:
     if not optin.accepted("hunyuan3d"):
         raise RuntimeError("Hunyuan3D is off: agree to its licence first "
                            "(python -m tools component accept hunyuan3d --country <code> --yes)")
+    if linux():
+        official.setup()
+        return
     if sys.platform != "darwin" or platform.machine() != "arm64":
-        raise RuntimeError("this Hunyuan3D port runs on Apple Silicon only")
+        raise RuntimeError("Hunyuan3D runs on Apple Silicon, and on Linux with an NVIDIA or AMD card")
     git, uv = locate.find("git"), locate.find("uv")
     if not git or not uv:
         raise RuntimeError("git and uv are needed: install them first")
@@ -108,10 +125,10 @@ def setup() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--yes", action="store_true", help=f"download about {DOWNLOAD_GB:g} GB without asking")
+    ap.add_argument("--yes", action="store_true", help=f"download about {download_gb():g} GB without asking")
     args = ap.parse_args()
     if not args.yes:
-        print(f"This downloads about {DOWNLOAD_GB:g} GB. Run again with --yes to agree.")
+        print(f"This downloads about {download_gb():g} GB. Run again with --yes to agree.")
         return 1
     try:
         setup()

@@ -151,21 +151,32 @@ class Provider(abc.ABC):
         return out
 
 
-def assess(provider: Provider, hw: Hardware, status: ProviderStatus) -> Assessment:
-    """Can this provider run here? Conservative: memory below the minimum is a no."""
+def approval_needed(provider: Provider):
+    """The licence warning a person has to approve before this provider runs, or None."""
     from tools.core import optin
     from tools.core.licensing import BLOCKING
 
-    req = provider.requirements
-    blocking = BLOCKING
     wanted = getattr(provider, "opt_in", None)
     if wanted:
-        if not optin.accepted(wanted):
-            return Assessment(UNSUPPORTED, ["off until you agree to its licence (Models & tools > Downloads)"])
-        blocking = BLOCKING - {"territory-restricted"}     # agreed to; non-commercial never is
-    blocked = [lic for lic in provider.licences if lic.classification in blocking]
-    if blocked:
-        return Assessment(UNSUPPORTED, [f"{lic.component}: {lic.classification}" for lic in blocked])
+        return optin.OPT_INS[wanted]
+    limited = [lic for lic in provider.licences if lic.classification in BLOCKING]
+    if not limited:
+        return None
+    what = "; ".join(f"{lic.component} is {lic.classification}" for lic in limited)
+    return optin.OptIn(provider.id, provider.name, (),
+                       f"WARNING: {what}. What it makes may not be allowed in a game you sell, or where you "
+                       "are. Read the licence; approving means you take that on yourself.",
+                       next((lic.source_url for lic in limited if lic.source_url), ""))
+
+
+def assess(provider: Provider, hw: Hardware, status: ProviderStatus) -> Assessment:
+    """Can this provider run here? Conservative: memory below the minimum is a no."""
+    from tools.core import optin
+
+    req = provider.requirements
+    needed = approval_needed(provider)
+    if needed and not optin.accepted(needed.id):
+        return Assessment(UNSUPPORTED, ["off until you approve its licence warning (Models & tools)"])
     if provider.remote:
         why = ["remote service: runs only when you opt in for a run"]
         if req.uploads_user_data:
@@ -223,15 +234,19 @@ class Registry:
 
 def default_registry() -> Registry:
     """Every built-in provider. Third-party providers: see docs/PLUGIN_SDK.md."""
+    from tools.core.providers.addon import AddOn
     from tools.core.providers.hero import HeadCrop, HeadGraft
     from tools.core.providers.parts import DrawPart, PlaceParts
     from tools.core.providers.pixelize import Pixelize
     from tools.core.providers.sprite import SpriteProcess
     from tools.core.providers.hunyuan import Hunyuan3D
+    from tools.core.providers.qwen_image import QwenImage, QwenViews
+    from tools.core.providers.sf3d import StableFast3D
     from tools.core.providers.pixal3d import Pixal3D
     from tools.core.providers.blender import (BlenderLods, BlenderProcessor, BlenderProps, BlenderProcedural,
                                               BlenderRepaint, BlenderThumbnail)
     from tools.core.providers.comfyui import ComfyUI
+    from tools.core.providers.gltfpack import Gltfpack
     from tools.core.providers.godot import GodotImport
     from tools.core.providers.importer import FileImport
     from tools.core.providers.inspect import GltfInspector
@@ -255,10 +270,10 @@ def default_registry() -> Registry:
     from tools.core.plugins import load_plugins
 
     reg = Registry()
-    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), BlenderThumbnail(), BlenderProcessor(),
+    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), StableFast3D(), QwenImage(), QwenViews(), AddOn(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
-                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Meshy()]
+                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy()]
     for p in providers:
         reg.register(p)
     load_plugins(reg)

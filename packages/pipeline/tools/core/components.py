@@ -18,10 +18,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tools.core import acestep_setup as acestep
+from tools.core import gltfpack_setup as gltfpack
 from tools.core import hunyuan_setup as hunyuan
 from tools.core import kiln_setup, locate, moss_setup as moss, optin, segment, system_packages
 from tools.core import pixal3d_setup as pixal
 from tools.core import realesrgan_setup as esrgan
+from tools.core import sdcpp_setup as sdcpp
+from tools.core import sf3d_setup as sf3d
 from tools.core.providers import pixelize
 from tools.core.storage import FileLock
 from tools.lib.ai_defaults import acestep_dir, ai_env_dir, autorig_py, hf_hub_cache, kiln_home, kiln_tools, mlx_venv_python
@@ -179,11 +182,27 @@ def _hunyuan() -> Component:
     left = hunyuan.missing()
     folder = hunyuan.engine_dir()
     return Component("hunyuan3d", "Hunyuan3D 2.0", "model", "another image-to-3D model, not for the EU, UK or South Korea",
-                     "Tencent Hunyuan Community License", optin.HUNYUAN3D.licence_url, hunyuan.DOWNLOAD_GB,
+                     "Tencent Hunyuan Community License", optin.HUNYUAN3D.licence_url, hunyuan.download_gb(),
                      not left and bool(agreed), str(folder), _used(folder), ["python-packages"],
                      ", ".join(left), installable=bool(agreed) and bool(left), removable=folder.is_dir(),
                      hint="" if agreed else "Off. Agree to the licence before installing.",
                      terms=optin.HUNYUAN3D.terms, agreed=agreed["country"] if agreed else "")
+
+
+def _sf3d() -> Component:
+    """Listed everywhere, so its warning can be approved; installed only where Apollo can set it up."""
+    supported = sf3d.platform_name() is not None
+    agreed = optin.accepted("sf3d")
+    left = sf3d.missing()
+    folder = sf3d.engine_dir()
+    return Component("sf3d", "Stable Fast 3D", "model", "a quicker, rougher image-to-3D model",
+                      "Stability AI Community License", optin.SF3D.licence_url, sf3d.DOWNLOAD_GB,
+                      not left and bool(agreed), str(folder), _used(folder), ["git", "uv"], ", ".join(left),
+                      installable=supported and bool(agreed) and bool(left), removable=sf3d.ready_marker().is_file(),
+                     hint="Apollo sets it up on Apple Silicon and on Linux with an AMD card." if not supported else
+                          "The weights are in the Hugging Face cache, which other programs share: remove them there."
+                          if agreed else "Off. Agree to the licence before installing.",
+                     terms=optin.SF3D.terms, agreed=agreed["country"] if agreed else "")
 
 
 def _esrgan() -> Component:
@@ -192,6 +211,43 @@ def _esrgan() -> Component:
                      "BSD-3-Clause", "https://github.com/xinntao/Real-ESRGAN", 0.07, here, str(esrgan.folder()),
                      _used(esrgan.folder()), [], "" if here else "weights not downloaded",
                      installable=not here, removable=esrgan.weights().is_file())
+
+
+def _gltfpack() -> Component:
+    found = gltfpack.executable()
+    mine = gltfpack.ours().is_file()
+    return Component("gltfpack", "gltfpack", "tool", "smaller copies of finished models for the web", "MIT",
+                     "https://github.com/zeux/meshoptimizer", 0.002, bool(found), found or str(gltfpack.folder()),
+                     None, [], "" if found else "not found on this machine",
+                     installable=not found and gltfpack.build() is not None, removable=mine,
+                     hint="" if found or gltfpack.build() else "No release build for this machine.")
+
+
+def _sdcpp() -> list[Component]:
+    """FLUX.2 Klein without MLX: offered where MFLUX does not run, and shown once installed."""
+    here = sdcpp.installed()
+    if sys.platform == "darwin" and not here:
+        return []
+    return [Component("flux2-sdcpp", "FLUX.2 klein 4B (stable-diffusion.cpp)", "model",
+                      "draws concept, back and skin pictures without MLX", "MIT engine, Apache-2.0 weights",
+                      "https://github.com/leejet/stable-diffusion.cpp", sdcpp.download_gb(), here,
+                      str(sdcpp.folder()), _used(sdcpp.folder()), [], "" if here else "not downloaded",
+                      installable=not here and sdcpp.build() is not None,
+                      removable=sdcpp.weights() is not None,
+                      hint="" if here or sdcpp.build() else "No release build for this machine.")]
+
+
+def _qwen() -> Component:
+    agreed = optin.accepted("qwen-image")
+    here = sdcpp.installed("qwen")
+    have = all(sdcpp.path_of(f[3]).is_file() for f in sdcpp.QWEN)
+    return Component("qwen-image", "Qwen-Image 2.1", "model", "a second picture model, on stable-diffusion.cpp",
+                     "Qwen Research License", optin.QWEN_IMAGE.licence_url, sdcpp.download_gb(model="qwen"),
+                     here and bool(agreed), str(sdcpp.folder()), _used(sdcpp.folder() / "models"), [],
+                     "" if here else "not downloaded",
+                     installable=bool(agreed) and not here and sdcpp.build() is not None, removable=have,
+                     hint="" if agreed else "Off. Approve the licence before installing.",
+                     terms=optin.QWEN_IMAGE.terms, agreed=agreed["country"] if agreed else "")
 
 
 def _kiln() -> Component:
@@ -265,9 +321,36 @@ def _tools() -> list[Component]:
     return out
 
 
+def warnings() -> dict:
+    """Every licence warning there is to approve: the listed ones, and any provider with limited rights."""
+    from tools.core.providers import approval_needed, default_registry
+
+    found = dict(optin.OPT_INS)
+    for provider in default_registry().all():
+        needed = approval_needed(provider)
+        if needed:
+            found.setdefault(needed.id, needed)
+    return found
+
+
+def _warned(listed: list[Component]) -> list[Component]:
+    """Rows for warnings no other component carries, so they can be approved on the same page."""
+    have = {c.id for c in listed}
+    out = []
+    for oid, warning in warnings().items():
+        if oid in have or oid in optin.OPT_INS:
+            continue
+        agreed = optin.accepted(oid)
+        out.append(Component(oid, warning.name, "model", "needs your approval before it runs", "limited rights",
+                             warning.licence_url, installed=bool(agreed), terms=warning.terms,
+                             agreed=agreed["country"] if agreed else ""))
+    return out
+
+
 def catalog() -> list[Component]:
-    return [*_engine_models(), _hunyuan(), *_hub_models(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _kiln(),
+    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _kiln(),
             _python_env(), _python()]
+    return [*listed, *_warned(listed)]
 
 
 def get(component_id: str) -> Component:
@@ -288,6 +371,14 @@ def _command(c: Component) -> list[str]:
         return [sys.executable, "-u", "-m", "tools.core.acestep_setup", "--yes"]
     if c.id == "realesrgan":
         return [sys.executable, "-u", "-m", "tools.core.realesrgan_setup", "--yes"]
+    if c.id == "sf3d":
+        return [sys.executable, "-u", "-m", "tools.core.sf3d_setup", "--yes"]
+    if c.id == "flux2-sdcpp":
+        return [sys.executable, "-u", "-m", "tools.core.sdcpp_setup", "--yes"]
+    if c.id == "qwen-image":
+        return [sys.executable, "-u", "-m", "tools.core.sdcpp_setup", "--yes", "--qwen"]
+    if c.id == "gltfpack":
+        return [sys.executable, "-u", "-m", "tools.core.gltfpack_setup", "--yes"]
     if c.id == "hunyuan3d":
         return [sys.executable, "-u", "-m", "tools.core.hunyuan_setup", "--yes"]
     if c.id in HUB:
@@ -350,6 +441,22 @@ def remove(component_id: str) -> Component:
     folder = Path(c.location).resolve()
     if c.id == "realesrgan":
         esrgan.weights().unlink()          # only the file Apollo downloaded, never its folder
+        return get(component_id)
+    if c.id == "sf3d":
+        if folder != sf3d.engine_dir().resolve() or not sf3d.ready_marker().is_file():
+            raise RuntimeError(f"{folder} is not a Stable Fast 3D folder Apollo made: not removed")
+        shutil.rmtree(folder)
+        return get(component_id)
+    if c.id == "flux2-sdcpp":
+        if folder != sdcpp.folder().resolve():
+            raise RuntimeError(f"{folder} is not the folder Apollo made: not removed")
+        sdcpp.remove_weights()             # the weights; the small engine stays
+        return get(component_id)
+    if c.id == "qwen-image":
+        sdcpp.remove_weights("qwen")
+        return get(component_id)
+    if c.id == "gltfpack":
+        gltfpack.ours().unlink()           # only the file Apollo downloaded
         return get(component_id)
     if c.id == "ace-step":
         shutil.rmtree(folder)         # only a checkout Apollo made (it left its marker there)

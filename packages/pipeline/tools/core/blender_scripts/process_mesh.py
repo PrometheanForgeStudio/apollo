@@ -1,7 +1,8 @@
 """Clean a static mesh for a game engine. Run by Blender: blender -b --factory-startup --python this -- '<json>'
 
 Args (JSON): input, output, report, max_triangles (int|null), target_height_m (float|null),
-merge_distance (float, default 1e-5 of the size), max_texture_px (int, baked textures), upright (bool), square_up (bool), join (bool, default true), make_uvs (bool, default true).
+merge_distance (float, default 1e-5 of the size),
+cleanup (auto|rebuild|quads|decimate), max_texture_px (int, baked textures), upright (bool), square_up (bool), join (bool, default true), make_uvs (bool, default true).
 
 A heavy mesh with broken topology is rebuilt and re-textured instead of decimated (rebuild.py).
 
@@ -88,13 +89,22 @@ else:
             actions.append(f"squared up: turned {yaw:+.1f} degrees to face front")
     budget = a.get("max_triangles")
     tris = common.triangles(objs)
-    if budget and len(objs) == 1 and rebuild.needed(objs[0], tris, budget):
-        rebuilt = rebuild.rebuild(objs[0], budget, int(a.get("max_texture_px") or 2048))
+    cleanup = a.get("cleanup") or "auto"
+    asked = cleanup in ("rebuild", "quads")
+    if budget and len(objs) == 1 and (asked or cleanup == "auto" and rebuild.needed(objs[0], tris, budget)):
+        rebuilt = rebuild.rebuild(objs[0], budget, int(a.get("max_texture_px") or 2048), quads=cleanup == "quads")
         if rebuilt:
             objs = [rebuilt]
-            actions.append(f"rebuilt a heavy, non-manifold mesh: {tris} -> {common.triangles(objs)} triangles "
-                           "(voxel remesh, reduce, new UVs, textures baked from the original)")
+            shape = "quads" if rebuilt.get("apollo_quads") else "triangles"
+            actions.append(f"rebuilt {'the' if asked else 'a heavy, non-manifold'} mesh: {tris} -> "
+                           f"{common.triangles(objs)} triangles (voxel remesh, {shape}, new UVs, textures "
+                           "baked from the original)")
+            if cleanup == "quads" and shape != "quads":
+                actions.append("QuadriFlow declined this mesh: it was reduced as triangles instead")
             tris = common.triangles(objs)
+        elif asked:
+            actions.append("not rebuilt (open sheets, several materials that cannot be baked, or glowing or "
+                           "transparent ones): reduced by decimation instead")
     if budget and tris > budget:
         start = tris
         for attempt in range(3):

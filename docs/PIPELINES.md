@@ -215,8 +215,8 @@ to get under. Needs numpy and Pillow in the AI venv. An existing folder is never
 
 `provider.source=hunyuan3d` in `prop-3d` and `character-3d`. Tencent's licence does not apply in the
 EU, the UK or South Korea, so it is off until the person at the machine agrees:
-`python -m tools component accept hunyuan3d --country <code>` (or "Read terms" under Models and
-dependencies), then `component install hunyuan3d` (about 14 GB, Apple Silicon, needs `uv`).
+`python -m tools component accept hunyuan3d --country <code>` (or "Read terms" under Models
+& tools), then `component install hunyuan3d` (about 14 GB, Apple Silicon, needs `uv`).
 `component revoke hunyuan3d` turns it off. The country is what the person declares; Apollo cannot
 check it. Output is classified `territory-restricted`, so disclosure reports flag it: it must not
 ship where the licence does not apply. A cut-out stage (BiRefNet) comes first; no Pixel Match, back
@@ -317,6 +317,33 @@ parts, Windows, Linux.
   **Apple Silicon only**; OpenMOSS's own CUDA code is not wired up. About 6.9 GB, 1 to 30 s a sound.
   One run on an M1 Pro
   16 GB: a 5 s sound at 100 steps took 14 minutes (the model always computes 30 s and cuts it).
+
+## 2o. Finishing, joints and web copies
+
+- `cleanup`: `auto` rebuilds only a heavy, broken mesh; `rebuild` always wraps a new sealed surface
+  and bakes the textures onto it; `quads` also runs QuadriFlow (after a first collapse, which it
+  needs) and falls back to triangles when it declines; `decimate` only collapses edges.
+- `lods` with `lod_bake=yes`: each level is rebuilt from LOD0 with its own atlas, half the size of
+  the one before. A level that cannot be baked is decimated.
+- `web_copy=yes`: gltfpack (`-cc -kn -tw`) writes `.web.glb` beside each model. A loader needs
+  `KHR_mesh_quantization`, `EXT_meshopt_compression` and `EXT_texture_webp`. The npm build of
+  gltfpack cannot write WebP; textures then stay as they were. The engine check uses the plain file.
+- `joint_version` + `joints` (`character-3d`, or "Move joints" on the asset page):
+  `name=dx,dy,dz; …` in metres in the model's axes. The joint's node, its children and its inverse
+  bind matrix are rewritten, so the rest pose does not change. Motions, checks and packaging run again.
+
+## 2p. Picture models, GPU routes, add-ons and helpers
+
+- `picture_model`: `flux` (default) or `qwen`, for concept, back, side, skin and brush pictures.
+  Qwen-Image runs on stable-diffusion.cpp at 768 px and 8 steps.
+- Hunyuan3D picks its route by machine: the MLX port (2.0) on a Mac, Tencent's own 2.1 code on Linux.
+  NVIDIA needs a CUDA 12 toolkit; AMD needs ROCm 6.2 to 7.2 with `hipcc`.
+- Add-ons use image-to-3dlab's `addon.json` schema 1. `source=addon` with `addon`, `addon_tool` and
+  `addon_inputs` (one `name=value` per line). The tool must write one GLB; it then gets the same
+  clean-up, checks and packaging, and its licence is recorded as unverified. A restricted input model's
+  licence is **not** carried over: declare it yourself.
+- Blender helpers (`tools/blender_helpers/`): scripts to run by hand or by an agent with a shell; each
+  says whether it drives your open Blender or starts its own.
 
 ## 3. Planned pipelines
 

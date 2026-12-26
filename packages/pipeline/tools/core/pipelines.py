@@ -8,7 +8,7 @@ import shutil
 from dataclasses import replace
 from pathlib import Path
 
-from tools.core import engines, glb, validation
+from tools.core import engines, glb, joints, validation
 from tools.core.pipeline import (AWAITING_APPROVAL, ParamSpec, Pipeline, RunState, Stage, StageFailed)
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import StageContext, StageOutput
@@ -24,6 +24,7 @@ SOURCES = {
     "kiln": ("mesh.compile.from-text", "kiln3d"),
     "image": ("mesh.generate.from-image", "pixal3d"),
     "import": ("source.import", "file-import"),
+    "addon": ("mesh.generate.addon", "addon"),
 }
 
 
@@ -61,6 +62,31 @@ def _texture_format(p: dict) -> str:
     if value not in ("keep", "webp"):
         raise ValueError(f"texture_format must be keep or webp, not {value!r}")
     return value
+
+
+def _cleanup(p: dict) -> str:
+    """How a mesh over its budget is brought down: see process_mesh.py."""
+    value = p.get("cleanup") or "auto"
+    if value not in ("auto", "rebuild", "quads", "decimate"):
+        raise ValueError(f"cleanup must be auto, rebuild, quads or decimate, not {value!r}")
+    return value
+
+
+def _yes(p: dict, name: str, default: str) -> bool:
+    value = p.get(name) or default
+    if value not in ("yes", "no", True, False):
+        raise ValueError(f"{name} must be yes or no, not {value!r}")
+    return value in ("yes", True)
+
+
+def _lod_params(p: dict, levels: int) -> dict:
+    return {"levels": levels, "bake": _yes(p, "lod_bake", "yes"),
+            "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}
+
+
+def _web_stage(meshes: dict) -> Stage:
+    return Stage("web", capability="mesh.compress", provider="gltfpack", title="Compressed copies for the web",
+                 inputs=meshes, timeout_s=900)
 
 
 def _upright(p: dict, generated: bool) -> bool:
@@ -318,7 +344,7 @@ def _skin_stages(p: dict, stages: list[Stage], character: bool) -> list[Stage]:
                                params={"version": version, "back": back}, marks="generated")]
     pictures, originals = {}, {}
     for n, (side, ref) in enumerate((("front", "base:input"), ("back", "base:input_back"))[:2 if back else 1]):
-        plan += [Stage(f"skin-{side}", capability="image.recolour", provider="flux2-back-view",
+        plan += [Stage(f"skin-{side}", capability="image.recolour", provider=_painter(p),
                        title=f"Repaint the {side} picture", inputs={"image": ref}, marks="generated",
                        params={"instruction": words, "side": side, "seed": int(seed) + n}, timeout_s=1800,
                        approval="after"),
@@ -397,6 +423,14 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
         if lod:
             files[f"lod{level}"] = pkg / f"{name}_LOD{level}.glb"
             shutil.copy2(state.version_dir / lod["path"], files[f"lod{level}"])
+    web_kinds = {}
+    for art in record["artifacts"].values():
+        if art["stage"] == "web" and art["kind"] == "mesh.glb":
+            suffix = "" if art["name"] == "mesh" else art["name"].replace("lod", "_LOD")
+            key = f"web_{art['name']}"
+            files[key] = pkg / f"{name}{suffix}.web.glb"
+            shutil.copy2(state.version_dir / art["path"], files[key])
+            web_kinds[key] = "mesh.glb"
     for key, fname in (("validation", "validation.json"), ("engine_validation", "engine-validation.json")):
         if record.get(key):
             shutil.copy2(state.version_dir / record[key]["report"], pkg / fname)
@@ -419,7 +453,7 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(pkg, dest / name)
-    return StageOutput(files, kinds={"mesh": "mesh.glb", "lod1": "mesh.glb", "lod2": "mesh.glb", "lod3": "mesh.glb", "manifest": "report.json", "licences": "text.markdown",
+    return StageOutput(files, kinds={**web_kinds, "mesh": "mesh.glb", "lod1": "mesh.glb", "lod2": "mesh.glb", "lod3": "mesh.glb", "manifest": "report.json", "licences": "text.markdown",
                                      "validation": "report.json", "engine_validation": "report.json"},
                        metadata={"export_dir": str(dest / name)})
 
@@ -450,12 +484,22 @@ def _brush_stages(p: dict, seed: int, on: str, picture: str) -> tuple[list[Stage
         stages.append(Stage(f"mask-{on}-{n}", capability="source.import", provider="file-import",
                             title=f"Brush stroke {n} ({on})",
                             params={"path": brush["mask"], "licence": "not-applicable", "licence_note": "brush mask", "made_in_apollo": True}))
-        stages.append(Stage(f"brush-{on}-{n}", capability="image.brush", provider="flux2-back-view",
+        stages.append(Stage(f"brush-{on}-{n}", capability="image.brush", provider=_painter(p),
                             title=f"Brush the {on} picture", params={"seed": seed, "instruction": brush["text"]},
                             inputs={"image": picture, "mask": f"mask-{on}-{n}:source"}, marks="generated",
                             timeout_s=1800, approval="after" if n == len(mine) else None))
         picture = f"brush-{on}-{n}:image"
     return stages, picture
+
+
+def _painter(p: dict, edit: bool = True) -> str:
+    """The provider of the chosen picture model."""
+    model = p.get("picture_model") or "flux"
+    if model not in ("flux", "qwen"):
+        raise ValueError(f"picture_model must be flux or qwen, not {model!r}")
+    if model == "qwen":
+        return "qwen-views" if edit else "qwen-image"
+    return "flux2-back-view" if edit else "mflux-flux2"
 
 
 def _picture_note(p: dict) -> str:
@@ -480,7 +524,7 @@ def _back_stages(p: dict, seed: int, front: str) -> list[Stage]:
                               "licence_note": _picture_note(p)})
         picture = "back:source"
     else:
-        first = Stage("back", capability="image.draw-back", provider="flux2-back-view", title="Draw the back",
+        first = Stage("back", capability="image.draw-back", provider=_painter(p), title="Draw the back",
                       params={"seed": seed}, inputs={"image": front}, marks="generated", timeout_s=1800)
         picture = "back:image"
     brushed, picture = _brush_stages(p, seed, "back", picture)
@@ -515,7 +559,7 @@ def _side_stages(p: dict, seed: int, front: str) -> tuple[list[Stage], dict]:
                                 title=f"{side.title()} side picture", params={"path": given, **licence}))
             picture = f"{side}:source"
         elif side == "right":
-            stages.append(Stage(side, capability="image.draw-side", provider="flux2-back-view",
+            stages.append(Stage(side, capability="image.draw-side", provider=_painter(p),
                                 title="Draw the side", params={"seed": seed}, inputs={"image": front},
                                 marks="generated", timeout_s=1800))
             picture = f"{side}:image"
@@ -564,7 +608,7 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
               inputs={"mesh": f"{start_from}:{mesh_name}"}, timeout_s=300),
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
               inputs={"mesh": f"{start_from}:{mesh_name}"}, marks="processed", timeout_s=1800,
-              params={"max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True, "upright": _upright(p, generated),
+              params={"cleanup": _cleanup(p), "max_triangles": budget, "target_height_m": height, "join": True, "make_uvs": True, "upright": _upright(p, generated),
                       "texture_format": _texture_format(p),
                       "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}),
         Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
@@ -577,7 +621,10 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
     lods = _levels(p)
     if lods:
         stages.append(Stage("lods", capability="mesh.lod", provider="blender-lod", title="Levels of detail",
-                            inputs={"mesh": "process:mesh"}, params={"levels": lods}, timeout_s=1800))
+                            inputs={"mesh": "process:mesh"}, params=_lod_params(p, lods), timeout_s=1800))
+    if _yes(p, "web_copy", "no"):
+        stages.append(_web_stage({"mesh": "process:mesh",
+                                  **{f"lod{n}": f"lods:lod{n}" for n in range(1, lods + 1)}}))
     stages += engines.engine_tail_stages(
         engine, p, "process:mesh",
         timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
@@ -621,11 +668,15 @@ def _prop3d_stages(p: dict) -> list[Stage]:
         stages += brushed
         src_inputs = {"image": front_picture}
         # Cut the subject out here when BiRefNet is set up; otherwise the 3D provider does it.
-        # Hunyuan3D cannot, so for it the stage is always planned and a missing BiRefNet stops the plan.
-        if BirefNet().detect().installed or p.get("provider.source") == "hunyuan3d" or p.get("hero_face") == "yes":
+        # Hunyuan3D and Stable Fast 3D cannot, so for them the stage is always planned and a missing
+        # BiRefNet stops the plan.
+        if BirefNet().detect().installed or p.get("provider.source") in ("hunyuan3d", "sf3d") or p.get("hero_face") == "yes":
             stages.append(Stage("cutout", capability="image.remove-background", provider="birefnet",
                                 title="Remove the background", inputs={"image": front_picture}))
             src_inputs = {"image": "cutout:image"}
+    elif source == "addon":
+        src_params.update(addon=_required(p, "addon", "an installed add-on's id"),
+                          tool=_required(p, "addon_tool", "one of its tools"), inputs=p.get("addon_inputs") or "")
     elif source == "import":
         src_params = {"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
     mesh_name = "source" if source == "import" else "mesh"
@@ -666,11 +717,12 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
         seed = random.randrange(2 ** 31)
         p["seed"] = seed
     seed = int(seed)
-    width = _number(p, "image_width", 512, whole=True)
-    height = _number(p, "image_height", 512, whole=True)
-    steps = _number(p, "image_steps", 4, whole=True)
+    qwen = _painter(p, False) == "qwen-image"
+    width = _number(p, "image_width", 768 if qwen else 512, whole=True)
+    height = _number(p, "image_height", 768 if qwen else 512, whole=True)
+    steps = _number(p, "image_steps", 8 if qwen else 4, whole=True)
     stages: list[Stage] = [
-        Stage("concept", capability="image.generate", provider="mflux-flux2", title="Concept image from brief",
+        Stage("concept", capability="image.generate", provider=_painter(p, False), title="Concept image from brief",
               params={"prompt": p.get("brief") or name, "seed": seed, "width": width, "height": height, "steps": steps},
               marks="generated"),
         Stage("cutout", capability="image.remove-background", provider="birefnet", title="Remove the background",
@@ -691,7 +743,7 @@ PROP_3D = Pipeline(
                 "check it imports in Godot, and package it with its manifest and licences.",
     params=[
         ParamSpec("source", "Where the mesh comes from", "choice", "procedural", list(SOURCES),
-                  "procedural: Blender recipe · kiln: KILN text-to-3D compiler · image: Pixal3D from a picture · import: a GLB you have"),
+                  "procedural: Blender recipe · kiln: KILN text-to-3D compiler · image: Pixal3D from a picture · import: a GLB you have · addon: an installed add-on makes it"),
         ParamSpec("recipe", "Recipe", "choice", "crate", list(RECIPES), show_when={"source": ["procedural"]}),
         ParamSpec("template", "KILN template", "text", "bean", help="a kiln-gen `new model --template` name",
                   show_when={"source": ["kiln"]}),
@@ -700,6 +752,8 @@ PROP_3D = Pipeline(
                   help="optional; its name: must match the asset name", show_when={"source": ["kiln"]}),
         ParamSpec("image", "Picture of the object", "file", None, help="PNG/JPEG, one object, plain background",
                   show_when={"source": ["image"]}),
+        ParamSpec("picture_model", "Picture model", "choice", "flux", ["flux", "qwen"],
+                  help="draws the pictures: FLUX.2 Klein, or Qwen-Image (approve its licence warning first)"),
         ParamSpec("back_view", "Back of the subject", "choice", "none", ["none", "draw"],
                   help="draw: the back is drawn from the front picture and both shape the model",
                   show_when={"source": ["image"]}),
@@ -720,9 +774,14 @@ PROP_3D = Pipeline(
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
                   show_when={"source": ["image"]}),
         ParamSpec("provider.source", "Image-to-3D provider", "choice", "pixal3d",
-                  ["pixal3d", "trellis-cpp", "hunyuan3d", "meshy"],
-                  help="Pixal3D and trellis-cpp (TRELLIS.2) run on this machine; hunyuan3d is off until you agree to its licence (not for the EU, UK or South Korea); Meshy is a remote paid service that uploads your image",
+                  ["pixal3d", "trellis-cpp", "hunyuan3d", "sf3d", "meshy"],
+                  help="Pixal3D and trellis-cpp (TRELLIS.2) run on this machine; hunyuan3d (not for the EU, UK or South Korea) and sf3d (free under US$1M revenue) are off until you agree to their licences; Meshy is a remote paid service that uploads your image",
                   show_when={"source": ["image"]}),
+        ParamSpec("addon", "Add-on", "text", None, help="the id of an installed add-on (Models & tools)",
+                  show_when={"source": ["addon"]}),
+        ParamSpec("addon_tool", "Its tool", "text", None, show_when={"source": ["addon"]}),
+        ParamSpec("addon_inputs", "Tool inputs", "textarea", None, help="one name=value per line",
+                  show_when={"source": ["addon"]}),
         ParamSpec("path", "GLB file", "file", None, show_when={"source": ["import"]}),
         ParamSpec("licence", "File's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
@@ -735,9 +794,16 @@ PROP_3D = Pipeline(
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
+                  help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
+                       "textures · quads: the same with quad topology · decimate: collapse edges only"),
+        ParamSpec("web_copy", "Compressed web copy", "choice", "no", ["no", "yes"],
+                  help="also write .web.glb files with gltfpack (meshopt; needs a loader that reads it)"),
         ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"],
                   help="webp: smaller files; Godot reads it, check other engines"),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("lod_bake", "Bake detail into lower levels", "choice", "yes", ["yes", "no"],
+                  help="give each level its own textures and a normal map, so it keeps the relief it lost"),
         ParamSpec("lods", "Levels of detail", "choice", "0", ["0", "1", "2", "3"],
                   help="lighter copies with 1/2, 1/4 and 1/8 of the triangles, packaged beside the model"),
         ParamSpec("skin_version", "New skin for version", "text", None,
@@ -759,25 +825,73 @@ PROP_3D_FROM_BRIEF = Pipeline(
     description="A prop from nothing but a brief: generate a concept image with MFLUX FLUX.2 Klein, "
                 "remove the background with BiRefNet, then build and package it through prop-3d.",
     params=[
+        ParamSpec("picture_model", "Picture model", "choice", "flux", ["flux", "qwen"],
+                  help="draws the pictures: FLUX.2 Klein, or Qwen-Image (approve its licence warning first)"),
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("image_width", "Concept width (px)", "number", 512),
         ParamSpec("image_height", "Concept height (px)", "number", 512),
-        ParamSpec("image_steps", "Concept steps", "number", 4),
+        ParamSpec("image_steps", "Concept steps", "number", None, help="empty: 4 for FLUX, 8 for Qwen-Image"),
         ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],
                   help="auto: the generated model is straightened"),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
+                  help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
+                       "textures · quads: the same with quad topology · decimate: collapse edges only"),
+        ParamSpec("web_copy", "Compressed web copy", "choice", "no", ["no", "yes"],
+                  help="also write .web.glb files with gltfpack (meshopt; needs a loader that reads it)"),
         ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"],
                   help="webp: smaller files; Godot reads it, check other engines"),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("lod_bake", "Bake detail into lower levels", "choice", "yes", ["yes", "no"],
+                  help="give each level its own textures and a normal map, so it keeps the relief it lost"),
         ParamSpec("lods", "Levels of detail", "choice", "0", ["0", "1", "2", "3"],
                   help="lighter copies with 1/2, 1/4 and 1/8 of the triangles, packaged beside the model"),
     ],
     build=_prop3d_from_brief_stages, main_artifact="process:mesh")
 
+# --- joint corrections: the rig moved where it belongs ---------------------------------------------
+
+
+def _joint_base(state: RunState, ctx: StageContext) -> StageOutput:
+    """The rigged model an earlier version made, before its motions."""
+    version = ctx.params["version"]
+    wanted = {"mesh": "rig:mesh", "report": "rig:report"}
+    _, files, kinds, licences = _take(state, ctx, version, wanted, tuple(wanted))
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _move_joints(state: RunState, ctx: StageContext) -> StageOutput:
+    out, report = ctx.work_dir / "character.glb", ctx.work_dir / "rig.json"
+    moves = joints.parse(ctx.params["joints"])
+    joints.move(ctx.inputs["mesh"], out, moves)
+    data = read_json(ctx.inputs["report"])
+    data["moved_joints"] = {**data.get("moved_joints", {}), **{k: list(v) for k, v in moves.items()}}
+    report.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return StageOutput({"mesh": out, "report": report}, kinds={"mesh": "mesh.glb", "report": "report.json"},
+                       metadata={"moved": sorted(moves)})
+
+
+def _joint_stages(p: dict) -> list[Stage]:
+    """character-3d on an earlier version's rig: the joints move, then motions and checks as usual."""
+    joints.parse(p.get("joints"))        # a bad list fails before anything runs
+    version = str(p["joint_version"]).strip()
+    stages = _character_3d_stages({**p, "joint_version": None, "fix_version": None, "skin_version": None,
+                                   "graft_version": None, "neck_cut": None, "hero_face": "no",
+                                   "source": "import", "path": "-"})
+    after = stages[next(i for i, s in enumerate(stages) if s.id == "rig") + 1:]
+    return [Stage("base", builtin=_joint_base, title=f"Take the rig of {version}",
+                  params={"version": version}, marks="processed"),
+            Stage("rig", builtin=_move_joints, title="Move the joints", params={"joints": p["joints"]},
+                  inputs={"mesh": "base:mesh", "report": "base:report"}, marks="processed"),
+            *after]
+
+
 def _character_3d_stages(p: dict) -> list[Stage]:
     """character-3d: import a mesh or make one from a picture, process it skin-safe, rig it,
     play preset motions on it, validate, engine-check, package."""
+    if p.get("joint_version"):
+        return _joint_stages(p)
     if p.get("fix_version"):
         return _spot_fix_stages(p, _character_3d_stages({**p, "fix_version": None, "skin_version": None,
                                                          "source": "import", "path": "-"}))
@@ -851,7 +965,8 @@ def _character_3d_stages(p: dict) -> list[Stage]:
               inputs={"mesh": mesh}, timeout_s=300),
         Stage("process", capability="mesh.process", provider="blender-process", title="Clean up for a game engine",
               inputs={"mesh": mesh}, marks="processed", timeout_s=1800,
-              params={"max_triangles": budget, "target_height_m": height, "join": hero == "yes", "make_uvs": True,
+              params={"cleanup": _cleanup(p), "max_triangles": budget, "target_height_m": height,
+                      "join": hero == "yes", "make_uvs": True,
                       "upright": _upright(p, False), "max_texture_px": texture,
                       "texture_format": _texture_format(p)}),
         Stage("rig", capability="mesh.rig", provider=rigger, title="Rig the character",
@@ -869,6 +984,8 @@ def _character_3d_stages(p: dict) -> list[Stage]:
         stages.append(Stage("bone-names", builtin=_unity_bone_names, title="Unity Humanoid bone names",
                             inputs={"mesh": rigged}, marks="processed"))
         rigged = "bone-names:mesh"
+    if _yes(p, "web_copy", "no"):
+        stages.append(_web_stage({"mesh": rigged}))
     stages += [
         Stage("validate", builtin=_validate_character, title="Validate (character-3d profile)", marks="validated",
               inputs={"mesh": rigged, "processing": "rig:report"},
@@ -940,10 +1057,15 @@ CHARACTER_3D = Pipeline(
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height (m)", "number", 1.8, help="scaled to this; leave empty to keep"),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
+                  help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
+                       "textures · quads: the same with quad topology · decimate: collapse edges only"),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
         ParamSpec("source", "Where the mesh comes from", "choice", "import", ["import", "image"],
                   "image: a picture of the character standing in an A or T pose"),
         ParamSpec("image", "Picture of the character", "file", None, show_when={"source": ["image"]}),
+        ParamSpec("picture_model", "Picture model", "choice", "flux", ["flux", "qwen"],
+                  help="draws the pictures: FLUX.2 Klein, or Qwen-Image (approve its licence warning first)"),
         ParamSpec("back_view", "Back of the subject", "choice", "none", ["none", "draw"],
                   help="draw: the back is drawn from the front picture and both shape the model",
                   show_when={"source": ["image"]}),
@@ -984,8 +1106,14 @@ CHARACTER_3D = Pipeline(
         ParamSpec("motions", "Motions", "text", None,
                   help="comma separated, e.g. idle,walk,run,jump,wave,dance; a quadruped has idle and walk",
                   show_when={"provider.rig": ["skintokens"]}),
+        ParamSpec("joint_version", "Move joints of version", "text", None,
+                  help="e.g. v0001: that version's rig with some joints moved, then its motions again"),
+        ParamSpec("joints", "Joints to move", "textarea", None,
+                  help="name=dx,dy,dz; … in metres: x to the model's left, y up, z forward"),
         ParamSpec("bone_names", "Bone names", "choice", "keep", ["keep", "unity"],
                   help="unity: names Unity's Humanoid avatar maps by itself", show_when={"provider.rig": ["skintokens"]}),
+        ParamSpec("web_copy", "Compressed web copy", "choice", "no", ["no", "yes"],
+                  help="also write .web.glb files with gltfpack (meshopt; needs a loader that reads it)"),
         ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"]),
         ParamSpec("skin_version", "New skin for version", "text", None,
                   help="e.g. v0001: new paint on that version's shape, so its rig and motions still fit"),
@@ -1039,8 +1167,9 @@ def _package_sheet(state: RunState, ctx: StageContext) -> StageOutput:
     files = {}
     for ref, art in record["artifacts"].items():
         if art["stage"] == "props" and art["kind"] == "mesh.glb":
-            prop = art["name"].replace("_lod", "_LOD")
-            files[art["name"]] = pkg / f"{name}_{prop}.glb"
+            prop = art["name"].removeprefix("web_").replace("_lod", "_LOD")
+            suffix = ".web.glb" if art["name"].startswith("web_") else ".glb"
+            files[art["name"]] = pkg / f"{name}_{prop}{suffix}"
             shutil.copy2(state.version_dir / art["path"], files[art["name"]])
     files["validation"] = pkg / "validation.json"
     shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
@@ -1058,7 +1187,7 @@ def _package_sheet(state: RunState, ctx: StageContext) -> StageOutput:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(pkg, dest / name)
-    kinds = {k: "mesh.glb" for k in files if k.startswith("prop_")}
+    kinds = {k: "mesh.glb" for k in files if k.startswith(("prop_", "web_"))}
     return StageOutput(files, kinds={**kinds, "manifest": "report.json", "licences": "text.markdown",
                                      "validation": "report.json"}, metadata={"export_dir": str(dest / name)})
 
@@ -1084,7 +1213,8 @@ def _prop_sheet_stages(p: dict) -> list[Stage]:
               inputs={"mesh": mesh}, marks="processed", timeout_s=3600,
               params={"max_triangles": budget, "target_height_m": _number(p, "target_height_m", None),
                       "lods": _levels({"lods": p.get("lods", "2")}), "max_texture_px": texture, "upright": True,
-                      "texture_format": _texture_format(p)}),
+                      "texture_format": _texture_format(p), "cleanup": _cleanup(p),
+                      "lod_bake": _yes(p, "lod_bake", "yes"), "web_copy": _yes(p, "web_copy", "no")}),
         Stage("validate", builtin=_validate_sheet, title="Validate each prop", marks="validated",
               inputs={"report": "props:report"}, params={"max_triangles": budget, "max_texture_px": texture},
               approval="after"),
@@ -1115,9 +1245,16 @@ PROP_SHEET_3D = Pipeline(
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height of the tallest (m)", "number", 1.0, help="the others keep their relative size"),
         ParamSpec("max_triangles", "Triangles per prop", "number", 5000),
+        ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
+                  help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
+                       "textures · quads: the same with quad topology · decimate: collapse edges only"),
+        ParamSpec("web_copy", "Compressed web copy", "choice", "no", ["no", "yes"],
+                  help="also write .web.glb files with gltfpack (meshopt; needs a loader that reads it)"),
         ParamSpec("texture_format", "Texture format", "choice", "keep", ["keep", "webp"],
                   help="webp: smaller files; Godot reads it, check other engines"),
         ParamSpec("max_texture_px", "Max texture size (px)", "number", 2048),
+        ParamSpec("lod_bake", "Bake detail into lower levels", "choice", "yes", ["yes", "no"],
+                  help="give each level its own textures and a normal map, so it keeps the relief it lost"),
         ParamSpec("lods", "Levels of detail", "choice", "2", ["0", "1", "2", "3"]),
     ],
     build=_prop_sheet_stages, main_artifact="props:prop_01")
@@ -1322,10 +1459,10 @@ def _sprite_stages(p: dict) -> list[Stage]:
         p["seed"] = seed
         shape = {k: _ranged(p, f"image_{k}", 768, 256, 2048) for k in ("width", "height")}
         for n in range(1, count + 1):
-            stages.append(Stage(f"draw-{n}", capability="image.generate", provider="mflux-flux2",
+            stages.append(Stage(f"draw-{n}", capability="image.generate", provider=_painter(p, False),
                                 title=f"Draw picture {n}", marks="generated", timeout_s=1800,
                                 params={"prompt": prompt, "seed": int(seed) + n - 1, **shape,
-                                        "steps": _ranged(p, "image_steps", 4, 1, 50)}))
+                                        "steps": _ranged(p, "image_steps", 8 if _painter(p, False) == "qwen-image" else 4, 1, 50)}))
             pictures.append(f"draw-{n}:image")
     else:
         stages.append(Stage("reference", capability="source.import", provider="file-import", title="Import the picture",
@@ -1394,12 +1531,15 @@ SPRITE_2D = Pipeline(
                   "prompt: drawn from your description · import: a picture you have"),
         ParamSpec("prompt", "What to draw", "textarea", None, show_when={"source": ["prompt"]},
                   help="describe the subject and the style, e.g. a red potion bottle, flat cartoon icon"),
+        ParamSpec("picture_model", "Picture model", "choice", "flux", ["flux", "qwen"], show_when={"source": ["prompt"]},
+                  help="FLUX.2 Klein, or Qwen-Image (approve its licence warning first)"),
         ParamSpec("variations", "Variations", "number", 1, help="1 to 8 pictures of the same description",
                   show_when={"source": ["prompt"]}),
         ParamSpec("seed", "Seed", "number", 1, show_when={"source": ["prompt"]}),
         ParamSpec("image_width", "Drawing width (px)", "number", 768, show_when={"source": ["prompt"]}),
         ParamSpec("image_height", "Drawing height (px)", "number", 768, show_when={"source": ["prompt"]}),
-        ParamSpec("image_steps", "Drawing steps", "number", 4, show_when={"source": ["prompt"]}),
+        ParamSpec("image_steps", "Drawing steps", "number", None, show_when={"source": ["prompt"]},
+                  help="empty: 4 for FLUX, 8 for Qwen-Image"),
         ParamSpec("image", "Picture", "file", None, show_when={"source": ["import"]}),
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown", _PICTURE_LICENCES,
                   show_when={"source": ["import"]}),

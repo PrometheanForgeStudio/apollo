@@ -1,5 +1,5 @@
-"""SAM 2.1 (Meta, Apache-2.0), used to see where a part is on a picture. Installed from Models and
-dependencies; ai_scripts/place_parts.py runs it."""
+"""SAM 2.1 (Meta, Apache-2.0), used to see where a part is on a picture. Installed from Models
+& tools; ai_scripts/place_parts.py runs it."""
 from __future__ import annotations
 
 from pathlib import Path

@@ -15,7 +15,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |
 | Agents | run as the server's user, in the game repository. The chat shows Approve/Deny only for what the agent asks permission for. Apollo's assistant tools that change things need approval; none can decide an approval gate | built |
-| MCP, full-control token | everything its owner can do in the web app, with no approval step: review gates, deletes, users, licence acceptance, paid remote services. Off by default, per token; not sign-in, passwords or tokens. Ends when the token is deleted or its owner stops being an admin. Changes are audited as `mcp.call` | built |
+| MCP, full-control token | everything its owner can do in the web app, with no approval step: review gates, deletes, users, paid remote services. Approving a licence warning is not a tool: a person does it in the web app. Off by default, per token; not sign-in, passwords or tokens. Ends when the token is deleted or its owner stops being an admin. Changes are audited as `mcp.call` | built |
 
 ## 2. Credentials
 
@@ -56,11 +56,17 @@ install malicious custom nodes (CVE-2025-67303). Apollo will:
 ## 6. Licence safety (legal, not security, but enforced the same way)
 
 - `tools/lib/licences.py` deny-list (MusicGen, AudioGen, AudioLDM2, FLUX.1-dev, FLUX.2 klein 9B,
-  Qwen-Image-2.1, Hunyuan*, SDXL Turbo…) is checked by providers that take a model name.
+  Qwen-Image-2.1, Hunyuan*, SDXL Turbo…) gives the warning text for a model name.
 - **rembg's default model is BRIA RMBG (non-commercial)**: any background-removal provider must pass
   an explicit model (BiRefNet) and the deny-list gains `rmbg`/`bria`.
 - Providers whose licence records are `non-commercial` or `territory-restricted` are `unsupported`
-  and cannot be selected.
+  until a person approves the warning in the web app (owner, 2026-12-26). The accept route is not an
+  MCP tool and the command runner refuses `component accept`. An agent with a shell on this machine
+  can still run the CLI: the approval guards Apollo's interfaces, not the machine.
+- **Add-ons** run other people's code with your account and are not sandboxed. Installing needs a
+  person to read the plan (same two guards as above), the commit is pinned, git allows only https,
+  ssh and file, and setup runs with Hugging Face downloads off. Once installed, an agent may run its
+  tools through a pipeline.
 
 ## 7. Resource exhaustion
 

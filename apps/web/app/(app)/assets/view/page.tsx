@@ -28,6 +28,7 @@ import { SoundResult, soundsOf } from "@/components/studio/sound-result"
 import { SpriteResult, spritesOf } from "@/components/studio/sprite-result"
 import { PictureBrush, canBrush } from "@/components/studio/picture-brush"
 import { SpotFix, canFix } from "@/components/studio/spot-fix"
+import { MoveJoints, canMoveJoints } from "@/components/studio/move-joints"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetDetail, Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
 import { parseServerTime } from "@/lib/time"
@@ -188,6 +189,7 @@ function Asset({ id }: { id: string }) {
                     {canSkin(rec) && !canRecut(rec) && status !== "running" ? <NewSkin key={`skin-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {canRecut(rec) && status !== "running" ? <NeckCut key={`neck-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {canFix(rec) && !canRecut(rec) && status !== "running" ? <SpotFix key={version} asset={id} record={rec} onStarted={setRun} /> : null}
+                    {canMoveJoints(rec) && status !== "running" ? <MoveJoints key={`joints-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {raw && glb && raw.path !== glb.path ? <Button variant="outline" size="sm" onClick={() => setOpened(file(raw.path))}>Show the raw source</Button> : null}
                   </CardContent>
                 </Card>

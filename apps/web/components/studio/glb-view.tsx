@@ -18,13 +18,17 @@ export function GlbView({
   className,
   onPick,
   marks,
+  onBones,
 }: {
   src: string
   className?: string
   /** A click (not a drag) on the model, in the model's own coordinates. */
   onPick?: (point: [number, number, number]) => void
-  /** Spheres to show on the model; `size` is their radius as a share of its height. */
-  marks?: { point: [number, number, number]; size: number }[]
+  /** Spheres to show on the model; `size` is their radius as a share of its height. `through` shows
+   * one that sits inside the model, such as a joint. */
+  marks?: { point: [number, number, number]; size: number; through?: boolean }[]
+  /** The model's joints and where they are at rest, once it has loaded. */
+  onBones?: (bones: { name: string; point: [number, number, number] }[]) => void
 }) {
   const host = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<"loading" | "ready" | "error">("loading")
@@ -33,13 +37,15 @@ export function GlbView({
   const play = useRef<(index: number) => void>(() => {})
   const pick = useRef(onPick)
   const wanted = useRef(marks)
+  const bonesFound = useRef(onBones)
   const draw = useRef<() => void>(() => {})
 
   useEffect(() => {
     pick.current = onPick
     wanted.current = marks
+    bonesFound.current = onBones
     draw.current()
-  }, [onPick, marks])
+  }, [onPick, marks, onBones])
 
   useEffect(() => {
     const el = host.current
@@ -98,10 +104,13 @@ export function GlbView({
       opacity: 0.45,
       depthWrite: false,
     })
+    const inside = red.clone()
+    inside.depthTest = false
+    inside.opacity = 0.8
     draw.current = () => {
       dots.clear()
       for (const mark of wanted.current ?? []) {
-        const sphere = new THREE.Mesh(dot, red)
+        const sphere = new THREE.Mesh(dot, mark.through ? inside : red)
         sphere.position.set(...mark.point)
         sphere.scale.setScalar(mark.size * height)
         dots.add(sphere)
@@ -145,6 +154,17 @@ export function GlbView({
         grid.position.y = box.min.y
         model = root
         height = size.y || 1
+        if (bonesFound.current) {
+          root.updateMatrixWorld(true)
+          const bones: { name: string; point: [number, number, number] }[] = []
+          root.traverse((o) => {
+            if (!(o as THREE.Bone).isBone) return
+            const at = o.getWorldPosition(new THREE.Vector3())
+            // userData.name is the name in the file; three.js rewrites its own copy.
+            bones.push({ name: (o.userData.name as string) || o.name, point: [at.x, at.y, at.z] })
+          })
+          bonesFound.current(bones)
+        }
         draw.current()
         camera.near = radius / 100
         camera.far = radius * 100

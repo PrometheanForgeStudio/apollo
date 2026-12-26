@@ -1,7 +1,9 @@
-"""Models that are off until the person using this machine agrees to their licence.
+"""Models that are off until the person using this machine approves their licence.
 
-For models whose licence covers only part of the world. Apollo cannot check where somebody is, so
-it records what they declare, refuses the excluded countries, and keeps every output marked.
+For models whose licence does not cover every use: territory limits, non-commercial weights, a
+revenue cap. Apollo cannot check where somebody is or what they will do with the output, so it
+shows the warning, records who approved it from where, and keeps every output marked. The warning
+never stops an approval (owner, 2026-12-26).
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ EU = ("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK S
 
 class OptIn:
     def __init__(self, id: str, name: str, excluded: tuple[str, ...], terms: str, licence_url: str):
+        """`excluded`: countries the licence does not cover; approving from one is warned about."""
         self.id, self.name, self.excluded, self.terms, self.licence_url = id, name, excluded, terms, licence_url
 
 
@@ -24,10 +27,28 @@ HUNYUAN3D = OptIn(
     "Tencent's Hunyuan3D licence does not apply in the European Union, the United Kingdom or South Korea. "
     "The models, and everything made with them, may not be used or distributed there, so nothing made with "
     "them may ship in a game sold there. You also agree to Tencent's acceptable use policy, and need their "
-    "permission if your products had over 1 million monthly users when the model was released.",
+    "permission if your products had over 1 million monthly users when the model was released. WARNING: if "
+    "you are in one of those places, or sell there, the licence does not cover you, and approving means you "
+    "take that on yourself.",
     "https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE")
 
-OPT_INS = {o.id: o for o in (HUNYUAN3D,)}
+# No excluded countries: the limit is on the business, which the agreement states.
+SF3D = OptIn(
+    "sf3d", "Stable Fast 3D", (),
+    "Stability AI's Community License is free only if your organisation makes under US$1M a year; above that "
+    "you need a licence from Stability. Commercial users must register with Stability, show \"Powered by "
+    "Stability AI\", and follow its acceptable use policy. The weights are gated: also accept them on Hugging "
+    "Face and run `hf auth login`.",
+    "https://huggingface.co/stabilityai/stable-fast-3d/blob/main/LICENSE.md")
+
+QWEN_IMAGE = OptIn(
+    "qwen-image", "Qwen-Image", (),
+    "WARNING: Qwen-Image 2.1 is under the Qwen Research License, which does not cover commercial use of the "
+    "model. image-to-3dlab reports that Qwen confirmed the pictures are yours; Apollo has not verified that. "
+    "Say \"Built with Qwen\" where you use it. Read the licence; approving means you take that on yourself.",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE")
+
+OPT_INS = {o.id: o for o in (HUNYUAN3D, SF3D, QWEN_IMAGE)}
 
 
 def path() -> Path:
@@ -52,26 +73,23 @@ def _write(data: dict) -> None:
 
 def accepted(optin_id: str) -> dict | None:
     record = _read().get(optin_id)
-    ok = isinstance(record, dict) and record.get("country") not in (None, *OPT_INS[optin_id].excluded)
-    return record if ok else None
+    return record if isinstance(record, dict) and record.get("country") else None
 
 
-def accept(optin_id: str, country: str) -> dict:
-    optin = OPT_INS[optin_id]
+def accept(optin_id: str, country: str, optin: OptIn | None = None) -> dict:
+    """Record an approval. `optin` describes a model that is not one of OPT_INS."""
+    optin = optin or OPT_INS[optin_id]
     code = country.strip().upper()
     code = {"UK": "GB", "EL": "GR"}.get(code, code)
     if len(code) != 2 or not code.isascii() or not code.isalpha() or code == "EU":
         raise ValueError("give the two-letter code of the country you are in, such as US or BR")
-    if code in optin.excluded:
-        raise ValueError(f"{optin.name} is not licensed in {code}: it stays off")
-    record = {"country": code, "accepted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    record = {"country": code, "outside_licence": code in optin.excluded, "accepted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "licence": optin.licence_url}
     _write({**_read(), optin_id: record})
     return record
 
 
 def revoke(optin_id: str) -> None:
-    OPT_INS[optin_id]
     data = _read()
     if data.pop(optin_id, None) is not None:
         _write(data)

@@ -128,7 +128,9 @@ class BlenderLods(_Blender):
         outputs = {f"lod{n}": ctx.work_dir / f"lod{n}.glb" for n in range(1, levels + 1)}
         report = self._blend(ctx, "lod.py", {
             "input": str(ctx.inputs["mesh"]), "outputs": [str(p) for p in outputs.values()],
-            "ratios": [0.5 ** n for n in range(1, levels + 1)]})
+            "ratios": [0.5 ** n for n in range(1, levels + 1)],
+            "bake": bool(ctx.params.get("bake")),
+            "max_texture_px": int(ctx.params.get("max_texture_px") or 2048)})
         return StageOutput({**outputs, "report": ctx.work_dir / "blender-report.json"},
                            kinds={**{k: "mesh.glb" for k in outputs}, "report": "report.json"}, metadata=report)
 
@@ -162,17 +164,27 @@ class BlenderProps(_Blender):
                 "input": str(split_dir / f"{name}.glb"), "output": str(out),
                 "max_triangles": int(ctx.params.get("max_triangles") or 5000), "target_height_m": height,
                 "join": True, "make_uvs": True, "max_texture_px": int(ctx.params.get("max_texture_px") or 2048),
+                "cleanup": ctx.params.get("cleanup") or "auto",
                 "upright": bool(ctx.params.get("upright", True)), "square_up": True,
                 "texture_format": ctx.params.get("texture_format") or "keep"})
             artifacts[name] = out
             levels = int(ctx.params.get("lods") or 0)
             if levels:
                 lods = [ctx.work_dir / f"{name}_lod{n}.glb" for n in range(1, levels + 1)]
-                self._blend(ctx, "lod.py", {"input": str(out), "outputs": [str(p) for p in lods],
-                                            "ratios": [0.5 ** n for n in range(1, levels + 1)]})
+                self._blend(ctx, "lod.py", {
+                    "input": str(out), "outputs": [str(p) for p in lods],
+                    "ratios": [0.5 ** n for n in range(1, levels + 1)], "bake": bool(ctx.params.get("lod_bake")),
+                    "max_texture_px": int(ctx.params.get("max_texture_px") or 2048)})
                 artifacts.update({p.stem: p for p in lods})
             props.append({"name": name, "height_m": height, "triangles": processed["after"]["triangles"],
                           "processing": processed})
+        if ctx.params.get("web_copy"):
+            from tools.core.providers.gltfpack import Gltfpack, compress
+            packer = Gltfpack().detect()
+            if not packer.installed:
+                raise RuntimeError("; ".join(packer.missing))
+            copies = compress(packer.location, artifacts, ctx)[0]
+            artifacts.update({f"web_{k}": v for k, v in copies.items()})
         report = ctx.work_dir / "props.json"
         report.write_text(json.dumps({"loose_parts": split["loose_parts"], "props": props}, indent=2))
         return StageOutput({**artifacts, "report": report},
@@ -240,7 +252,7 @@ class BlenderProcessor(_Blender):
             "target_height_m": float(params["target_height_m"]) if params.get("target_height_m") else None,
             "join": bool(params.get("join", True)), "make_uvs": bool(params.get("make_uvs", True)),
             "max_texture_px": int(params.get("max_texture_px") or 2048),
-            "upright": bool(params.get("upright")),
+            "upright": bool(params.get("upright")), "cleanup": params.get("cleanup") or "auto",
             "texture_format": params.get("texture_format") or "keep"})
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)

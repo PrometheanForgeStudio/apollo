@@ -87,6 +87,16 @@ def test_command_run_log_and_history(admin: TestClient) -> None:
     assert admin.post(f"/api/studio/runs/{run['id']}/cancel").status_code == 409
 
 
+def test_approvals_cannot_go_through_the_command_runner(admin: TestClient) -> None:
+    for command, values in (
+        (["component", "accept"], {"id": "hunyuan3d", "country": "US", "yes": True}),
+        (["addon", "add"], {"source": "https://example.invalid/x@" + "0" * 40, "yes": True}),
+    ):
+        res = admin.post("/api/studio/runs", json={"command": command, "values": values})
+        assert res.status_code == 400 and "A person does this" in res.json()["detail"], res.text
+    assert admin.get("/api/studio/runs").json() == []
+
+
 def test_files_stay_inside_their_folders(admin: TestClient, scratch: Path) -> None:
     names = [e["name"] for e in admin.get("/api/studio/files", params={"dir": "docs"}).json()]
     assert names == ["note.md"]

@@ -33,8 +33,15 @@ class HunyuanTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "does not install"):
             components.install("hunyuan3d")
 
-    def test_excluded_countries_stay_off(self):
-        for code in ("PT", "de", "GB", "uk", "EL", "KR", "EU", "Portugal", ""):
+    def test_an_excluded_country_is_warned_recorded_and_still_needs_approval(self):
+        self.assertIsNone(optin.accepted("hunyuan3d"))
+        self.assertIn("WARNING", optin.HUNYUAN3D.terms)
+        record = optin.accept("hunyuan3d", "pt")
+        self.assertEqual((record["country"], record["outside_licence"]), ("PT", True))
+        self.assertFalse(optin.accept("hunyuan3d", "BR")["outside_licence"])
+
+    def test_a_country_must_be_a_country_code(self):
+        for code in ("Portugal", "P", "12", ""):
             with self.subTest(code), self.assertRaises(ValueError):
                 optin.accept("hunyuan3d", code)
         self.assertFalse((self.root / "opt-ins.json").exists())
@@ -46,8 +53,8 @@ class HunyuanTests(unittest.TestCase):
         optin.revoke("hunyuan3d")
         self.assertEqual(assess(Hunyuan3D(), probe(), ProviderStatus(True)).level, UNSUPPORTED)
 
-    def test_a_record_naming_an_excluded_country_does_not_count(self):
-        (self.root / "opt-ins.json").write_text('{"hunyuan3d": {"country": "FR"}}')
+    def test_a_record_without_a_country_does_not_count(self):
+        (self.root / "opt-ins.json").write_text('{"hunyuan3d": {"country": ""}}')
         self.assertIsNone(optin.accepted("hunyuan3d"))
 
     def test_its_output_stays_marked_and_nothing_else_is_unblocked(self):
@@ -55,7 +62,8 @@ class HunyuanTests(unittest.TestCase):
         self.assertIn("territory-restricted", classes)
         optin.accept("hunyuan3d", "US")
         others = [p for p in default_registry().all() if getattr(p, "opt_in", None)]
-        self.assertEqual([p.id for p in others], ["hunyuan3d"])
+        self.assertEqual([p.id for p in others], ["hunyuan3d", "sf3d", "qwen-image", "qwen-views"])
+        self.assertIsNone(optin.accepted("sf3d"))          # agreeing to one model turns on no other
 
     def test_it_runs_the_shape_then_the_paint(self):
         """No model here: the two processes are stood in for, to check what they are given."""
@@ -75,6 +83,7 @@ class HunyuanTests(unittest.TestCase):
         ctx = mock.Mock(inputs={"image": str(picture)}, work_dir=self.root, params={"seed": 7}, log=self.root / "log",
                         timeout_s=60, cancelled=lambda: False)
         with mock.patch("tools.core.hunyuan_setup.missing", return_value=[]), \
+                mock.patch("tools.core.hunyuan_setup.linux", return_value=False), \
                 mock.patch("tools.core.procs.run", side_effect=fake):
             out = Hunyuan3D().run(ctx)
         self.assertEqual(len(calls), 2)
@@ -82,6 +91,26 @@ class HunyuanTests(unittest.TestCase):
         self.assertEqual(calls[1][1]["PAINT_MESH"], str(self.root.resolve() / "shape.obj"))
         self.assertEqual(calls[1][1]["HF_HUB_OFFLINE"], "1")
         self.assertEqual(out.metadata["opted_in"]["country"], "US")
+
+    def test_on_linux_it_runs_tencents_own_code_offline(self):
+        optin.accept("hunyuan3d", "US")
+        picture = self.root / "cut.png"
+        picture.write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(4) + b"IHDR" + bytes(9) + b"\x06" + bytes(8))
+        calls = []
+
+        def fake(argv, log, **kw):
+            calls.append((argv, kw["env"]))
+            Path(argv[3]).write_bytes(b"glb")
+
+        ctx = mock.Mock(inputs={"image": str(picture)}, work_dir=self.root, params={"seed": 7}, log=self.root / "log",
+                        timeout_s=60, cancelled=lambda: False)
+        with mock.patch("tools.core.hunyuan_setup.missing", return_value=[]), \
+                mock.patch("tools.core.hunyuan_setup.linux", return_value=True), \
+                mock.patch("tools.core.procs.run", side_effect=fake):
+            out = Hunyuan3D().run(ctx)
+        self.assertEqual(calls[0][0][1].name, "generate_official.py")
+        self.assertEqual(calls[0][1]["HF_HUB_OFFLINE"], "1")
+        self.assertEqual(out.model, "Hunyuan3D-2.1")
 
     def test_a_picture_without_a_cutout_is_refused(self):
         optin.accept("hunyuan3d", "US")

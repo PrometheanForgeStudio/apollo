@@ -1,4 +1,6 @@
-"""Hunyuan3D 2.0: one cut-out picture -> textured GLB, on Apple Silicon. Off until opted into.
+"""Hunyuan3D: one cut-out picture -> textured GLB. Off until opted into.
+
+2.0 through an MLX port on Apple Silicon; Tencent's own 2.1 on Linux with an NVIDIA or AMD card.
 
 Two processes, one after the other so the first one's memory is free for the second: the shape
 model, then the port's own PBR paint script. Tencent's licence excludes the EU, the UK and South
@@ -11,31 +13,34 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from tools.core import hunyuan_linux_setup as official
 from tools.core import hunyuan_setup as setup
-from tools.core import optin, procs
+from tools.core import optin, procs, realesrgan_setup
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 from tools.core.providers.pixal3d import has_alpha
 
 SHAPE_SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "hunyuan" / "shape.py"
+OFFICIAL_SCRIPT = SHAPE_SCRIPT.with_name("generate_official.py")
 CONDITION = ("Not licensed in the European Union, the United Kingdom or South Korea: do not use or distribute "
              "this model, or anything made with it, there")
 
 
 class Hunyuan3D(Provider):
     id = "hunyuan3d"
-    name = "Hunyuan3D 2.0"
+    name = "Hunyuan3D"
     kind = "local-process"
     homepage = "https://github.com/Tencent/Hunyuan3D-2"
     generative_ai = True
     opt_in = optin.HUNYUAN3D.id
     install_hint = "agree to the licence, then python -m tools.core.hunyuan_setup --yes (about 14 GB)"
     capabilities = [Capability("mesh.generate.from-image",
-                               "Textured PBR GLB from one cut-out picture (Hunyuan3D 2.0, MLX)",
+                               "Textured PBR GLB from one cut-out picture (Hunyuan3D)",
                                inputs={"image": "image.png", "seed": "int"}, outputs={"mesh": "mesh.glb"})]
-    requirements = Requirements(os=("macos",), accelerators=("metal",), min_memory_gb=16,
-                                recommended_memory_gb=32, disk_gb=16,
-                                evidence="Not run by Apollo. image-to-3dlab reports the paint step using about 10 GB")
+    requirements = Requirements(os=("macos", "linux"), accelerators=("metal", "cuda", "rocm"), min_memory_gb=16,
+                                recommended_memory_gb=32, disk_gb=30,
+                                evidence="Not run by Apollo. image-to-3dlab reports about 10 GB for the Mac paint "
+                                         "step, and 21 GB of GPU memory for 2.1 on Linux")
     licences = [
         LicenceRecord("Hunyuan3D-MLX code (ZimengXiong)", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/ZimengXiong/Hunyuan3D-MLX"),
@@ -68,6 +73,17 @@ class Hunyuan3D(Provider):
             raise RuntimeError("Hunyuan3D needs a cut-out picture (transparent background)")
         work = ctx.work_dir.resolve()
         seed = int(ctx.params.get("seed") if ctx.params.get("seed") is not None else 42)
+        if setup.linux():
+            out = work / "hunyuan.glb"
+            procs.run([official.python(), OFFICIAL_SCRIPT, image, out, "--code", official.checkout(),
+                       "--upscaler", realesrgan_setup.weights(), "--seed", str(seed)],
+                      ctx.log, cwd=work, env=official.environment(), timeout_s=ctx.timeout_s,
+                      cancelled=ctx.cancelled)
+            if not out.exists():
+                raise RuntimeError("Hunyuan3D finished but wrote no GLB; see the log")
+            return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, model="Hunyuan3D-2.1", seed=seed,
+                               metadata={"code_commit": official.COMMIT, "revision": official.HUNYUAN_REVISION,
+                                         "opted_in": agreed})
         env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
         env.update(PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1")     # a run never downloads
         shape = work / "shape.obj"

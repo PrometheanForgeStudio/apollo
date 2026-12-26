@@ -116,8 +116,28 @@ def _bake(source, target, size: int, diagonal: float) -> None:
     tree.links.new(normal_map.outputs[0], bsdf.inputs["Normal"])
 
 
-def rebuild(obj, budget: int, max_texture_px: int):
-    """A new object standing in for `obj` (which is removed), or None to leave `obj` to decimation."""
+def _quads(target, budget: int) -> bool:
+    """QuadriFlow the closed skin into about `budget` triangles' worth of quads. It declines with a
+    warning, not an error, when it cannot: then the mesh is left as it was, and False says so."""
+    common.select_only([target])
+    # It refuses the voxel skin as it comes ("needs to be manifold"), and takes it once collapsed.
+    before = common.triangles([target])
+    if before > budget * 10:
+        mod = target.modifiers.new("before-quads", "DECIMATE")
+        mod.ratio = budget * 10 / before
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        before = common.triangles([target])
+    try:
+        bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=max(budget // 2, 4))
+    except RuntimeError:
+        return False
+    after = common.triangles([target])
+    return after != before and after <= budget * 3
+
+
+def rebuild(obj, budget: int, max_texture_px: int, quads: bool = False, minimum_px: int = 256):
+    """A new object standing in for `obj` (which is removed), or None to leave `obj` to decimation.
+    `quads` asks for quad topology (QuadriFlow), and falls back to triangles when it declines."""
     if not _bakeable(obj):
         return None
     diagonal = obj.dimensions.length
@@ -128,7 +148,10 @@ def rebuild(obj, budget: int, max_texture_px: int):
     common.select_only([target])
     target.data.remesh_voxel_size = diagonal / VOXELS
     bpy.ops.object.voxel_remesh()
+    if quads and _quads(target, budget):
+        target["apollo_quads"] = True
     skin = common.triangles([target])
+    # QuadriFlow only approximates its target; a small overshoot is brought back inside the budget.
     if skin > budget:
         mod = target.modifiers.new("decimate", "DECIMATE")
         mod.ratio = budget / skin
@@ -146,7 +169,7 @@ def rebuild(obj, budget: int, max_texture_px: int):
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.003)
     bpy.ops.object.mode_set(mode="OBJECT")
     target.data.shade_smooth()
-    size = 1 << (max(min(max_texture_px, 2048), 256).bit_length() - 1)
+    size = 1 << (max(min(max_texture_px, 2048), minimum_px).bit_length() - 1)
     _bake(obj, target, size, diagonal)
     name = obj.name
     bpy.data.objects.remove(obj, do_unlink=True)

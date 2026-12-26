@@ -15,7 +15,8 @@ It does at least everything AssetFurnace does, natively, and more.
   size, source and licence shown and agreed before any download.
 - 2D parts for animation are optional. Make the whole picture first, then draw each part whole from
   it. Never cut parts out of the picture.
-- Models not licensed for the EU may only be an opt-in alternative (`AGENTS.md` rule 4).
+- A model whose licence limits use (EU, commercial) shows a warning and runs only once the Apollo
+  user approves it (`AGENTS.md` rule 4).
 - Work in a git worktree under `../worktrees/`; commit and push only when asked.
 
 ## Order
@@ -25,9 +26,8 @@ It does at least everything AssetFurnace does, natively, and more.
 3. **Textures and materials** (`texture-pbr` in `PIPELINES.md` §3).
 4. **2D, to finish:** parts for pixel art; rig, walk cycles and engine export for the parts.
 5. **VFX** (`vfx-godot`).
-6. **3D, still open:** Stable Fast 3D (conditional licence); retopology and baked normal maps for
-   LODs; mesh compression (gltfpack); FBX, OBJ, STL and USDZ export; one text-to-character flow;
-   MCP tools for the newer features.
+6. **3D, still open:** FBX, OBJ, STL and USDZ export; one text-to-character flow; MCP tools for the
+   newer features. (AssetFurnace parity is finished: `FEATURE_PARITY.md`.)
 7. **Prove what is built:** 2D packages in an engine; Roblox export in Roblox Studio; Unity bone
    names in Unity; hero face collar (ragged on the one character tried); Windows and Linux.
 

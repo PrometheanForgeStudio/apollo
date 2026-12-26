@@ -8,14 +8,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tools.core import procs
+from tools.core import klein, procs
 from tools.core.progress import diffusion_step
 from tools.core.providers import Capability, ProviderStatus, StageContext, StageOutput
 from tools.core.providers.mflux import MfluxFlux2
-from tools.lib.ai_defaults import default_ai_env, mflux_bin, mlx_venv_python
+from tools.lib.ai_defaults import mlx_venv_python
 
 SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "views.py"
-EDIT_BINARY = "mflux-generate-flux2-edit"
 
 # Name only what you want: naming a thing summons it, so no parts are named.
 PROMPT = ("The same subject as in the reference image, seen from directly behind: the camera has "
@@ -70,11 +69,12 @@ class BackView(MfluxFlux2):
                                inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"})]
 
     def detect(self) -> ProviderStatus:
-        exe = mflux_bin(EDIT_BINARY)
-        if not Path(exe).exists():
-            return ProviderStatus(False, missing=[f"MFLUX edit CLI not found at {exe}; install mflux "
-                                                  "into ~/.venv/mlx315/bin"])
-        return ProviderStatus(True, "0.23.0", exe, message="FLUX.2 edit ready")
+        chosen = klein.engine(edit=True, model=self.model)
+        if chosen is None:
+            return ProviderStatus(False, missing=[
+                "no picture engine that edits: install mflux into ~/.venv/mlx315/bin, or FLUX.2 Klein for "
+                "stable-diffusion.cpp from Models & tools"])
+        return ProviderStatus(True, "1", chosen, message=f"{self.model_name} edit ready ({chosen})")
 
     def run(self, ctx: StageContext) -> StageOutput:
         seed = int(ctx.params.get("seed") or 3)
@@ -87,28 +87,25 @@ class BackView(MfluxFlux2):
         out = ctx.work_dir / ("right.png" if side else "back.png")
         procs.run([mlx_venv_python(), SCRIPT, "grey", ctx.inputs["image"], reference], ctx.log,
                   cwd=ctx.work_dir, timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
-        env = default_ai_env()
-        env["HF_HUB_OFFLINE"] = "1"        # never a download from here
-        procs.run([mflux_bin(EDIT_BINARY), "--image-paths", reference, "--prompt", SIDE_PROMPT if side else PROMPT, "--seed", str(seed),
-                   "--steps", "4", "--output", out], ctx.log, cwd=ctx.work_dir, env=env,
+        argv, env = klein.command(SIDE_PROMPT if side else PROMPT, seed, self.default_steps, out,
+                                  reference=reference, model=self.model)
+        procs.run(argv, ctx.log, cwd=ctx.work_dir, env=env,
                   timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
         if not out.exists():
             raise RuntimeError("the view was not drawn; see the log")
-        return StageOutput({"image": out}, kinds={"image": "image.png"}, model="FLUX.2-klein-4B", seed=seed,
-                           metadata={"steps": 4})
+        return StageOutput({"image": out}, kinds={"image": "image.png"}, model=self.model_name, seed=seed,
+                           metadata={"steps": self.default_steps})
 
     def _recolour(self, ctx: StageContext, seed: int) -> StageOutput:
         prompt = skin_prompt(ctx.params.get("instruction"), ctx.params.get("side") or "front")
         reference, out = ctx.work_dir / "reference.png", ctx.work_dir / "skin.png"
         run = {"cwd": ctx.work_dir, "timeout_s": ctx.timeout_s, "cancelled": ctx.cancelled}
         procs.run([mlx_venv_python(), SCRIPT, "grey", ctx.inputs["image"], reference], ctx.log, **run)
-        env = default_ai_env()
-        env["HF_HUB_OFFLINE"] = "1"
-        procs.run([mflux_bin(EDIT_BINARY), "--image-paths", reference, "--prompt", prompt, "--seed", str(seed),
-                   "--steps", "4", "--output", out], ctx.log, env=env, **run)
+        argv, env = klein.command(prompt, seed, self.default_steps, out, reference=reference, model=self.model)
+        procs.run(argv, ctx.log, env=env, **run)
         if not out.exists():
             raise RuntimeError("the new picture was not drawn; see the log")
-        return StageOutput({"image": out}, kinds={"image": "image.png"}, model="FLUX.2-klein-4B", seed=seed,
+        return StageOutput({"image": out}, kinds={"image": "image.png"}, model=self.model_name, seed=seed,
                            metadata={"instruction": ctx.params.get("instruction")})
 
     def _brush(self, ctx: StageContext, seed: int) -> StageOutput:
@@ -117,12 +114,10 @@ class BackView(MfluxFlux2):
         guide, drawn, out = (ctx.work_dir / n for n in ("guide.png", "drawn.png", "brushed.png"))
         run = {"cwd": ctx.work_dir, "timeout_s": ctx.timeout_s, "cancelled": ctx.cancelled}
         procs.run([mlx_venv_python(), SCRIPT, "brush-guide", picture, mask, guide], ctx.log, **run)
-        env = default_ai_env()
-        env["HF_HUB_OFFLINE"] = "1"
-        procs.run([mflux_bin(EDIT_BINARY), "--image-paths", guide, "--prompt", prompt, "--seed", str(seed),
-                   "--steps", "8", "--output", drawn], ctx.log, env=env, **run)
+        argv, env = klein.command(prompt, seed, 8, drawn, reference=guide, model=self.model)
+        procs.run(argv, ctx.log, env=env, **run)
         procs.run([mlx_venv_python(), SCRIPT, "brush-paste", picture, mask, drawn, out], ctx.log, **run)
         if not out.exists():
             raise RuntimeError("the brush drew nothing; see the log")
-        return StageOutput({"image": out}, kinds={"image": "image.png"}, model="FLUX.2-klein-4B", seed=seed,
+        return StageOutput({"image": out}, kinds={"image": "image.png"}, model=self.model_name, seed=seed,
                            metadata={"instruction": ctx.params.get("instruction")})

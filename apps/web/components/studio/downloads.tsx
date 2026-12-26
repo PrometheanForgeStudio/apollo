@@ -11,6 +11,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 
 import { runHref, studio, useStudio } from "@/lib/studio/api"
 import type { Component, Run } from "@/lib/studio/types"
+import { AddOns } from "./addons"
 import { Confirm, Muted, Problem, failed } from "./common"
 
 const GROUPS: { title: string; kinds: Component["kind"][] }[] = [
@@ -93,11 +94,12 @@ export function Downloads() {
           </div>
         </section>
       )) : null}
+      <AddOns />
       <Confirm
         open={!!agreeing}
         title={`Terms for ${agreeing?.name}`}
         description={agreeing?.terms}
-        action="I am there and I agree"
+        action="I accept the risk and approve"
         onClose={() => setAgreeing(null)}
         onConfirm={async () => {
           await studio(`/components/${agreeing?.id}/accept`, { method: "POST", body: { country: country.trim() } })

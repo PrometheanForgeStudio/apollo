@@ -68,11 +68,33 @@ The table above is where Apollo started. Done since:
   Hero face (PIPELINES §2l; one real run, ragged at the collar).
   Open: Stable Fast 3D.
 
+## Finished (2026-12-26, branch `feat/finish-parity`)
+
+Added: chosen rebuild and quad retopology, baked levels of detail, gltfpack, joint correction, FLUX.2
+Klein on stable-diffusion.cpp, Stable Fast 3D, Qwen-Image, Hunyuan3D 2.1 on NVIDIA and AMD, Stable
+Fast 3D on AMD, add-ons, and the Blender helper scripts. Models whose licence limits use carry a
+warning and run once the Apollo user approves it (owner, 2026-12-26). Animation presets need nothing
+more: blender-kiln ships the same 21 clips. The Pixal3D engine already builds with CUDA or HIP
+(`pixal3d_setup.cmake_flags`).
+
+Not ported:
+
+- **Three helper scripts** built for one asset or one game, against the rule that Apollo is generic:
+  `blender_walk_cycle.py` and `blender_idle_cycle.py` (one rigged fox) and `blender_stage_bake.py`
+  (one game's bake spec). They are in image-to-3dlab at commit `019edc4`.
+- **TRELLIS.2 from Microsoft's code:** Apollo runs TRELLIS.2 through the Pixal3D engine.
+- **Anonymous usage counts, the news feed and bug-report upload:** they talk to AssetFurnace's service.
+- **Its add-on list:** Apollo reads a list only if `APOLLO_ADDONS_INDEX` names one.
+
+Ported but never run: Stable Fast 3D, Hunyuan3D, Qwen-Image and FLUX.2 on stable-diffusion.cpp (the
+engine was unpacked and its options checked; no weights), the Blender helpers that drive a live
+Blender, and everything on Windows, Linux, NVIDIA and AMD.
+
 ## Licences that limit parity
 
 - **Hunyuan3D: an opt-in alternative** (owner, 2026-12-25), for users outside the EU, the UK and
   South Korea. Off by default. The licence also covers the output, so such models must not ship
-  into those territories. The deny list and `AGENTS.md` rule 4 change with the provider (phase 5).
+  into those territories. Since 2026-12-26 this is a warning the user approves, not a block.
 - **Motion clips:** AssetFurnace's were made with `Kimodo-SOMA-RP-v1.1` (NVIDIA Open Model License).
   `docs/RESEARCH/LICENSING.md` still lists reading that licence as a gap, and the deny list blocks
   any `kimodo` name although its reason names only the SMPLX variant. Read the licence before
