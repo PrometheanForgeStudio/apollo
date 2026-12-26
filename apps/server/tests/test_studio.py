@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from conftest import add_user
 from fastapi.testclient import TestClient
+from pydantic_ai import ModelRetry
 from test_mcp_server import rpc, token
 
 from prometheus.studio import assets, commands
@@ -398,3 +399,13 @@ def test_a_token_cannot_approve_a_change_script(admin: TestClient) -> None:
     res = rpc(admin, secret, "tools/call", name="decide_gate", arguments=arguments)
     result = res.json()["result"]
     assert result["isError"] and "in the web app" in result["content"][0]["text"]
+
+
+def test_a_refused_change_says_why_to_the_model(app, admin: TestClient) -> None:
+    asset_id = new_asset(admin)
+    ctx = SimpleNamespace(
+        deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    )
+    change = next(t for t in TOOLS if t.name == "change_model").function
+    with pytest.raises(ModelRetry, match="No version v0003"):
+        change(ctx, asset_id, "v0003", "pass")

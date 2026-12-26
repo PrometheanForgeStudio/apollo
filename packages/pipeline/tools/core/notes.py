@@ -94,7 +94,9 @@ def listing(library: Library, asset_id: str) -> list[dict]:
     out = []
     for note in notes:
         record = made.get(note["id"])
-        state, changed_in = note["status"], None
+        state, changed_in, error = note["status"], None, None
+        if record and record.get("status") == "failed":
+            error = f"{record['version']}: {record.get('error')}"
         if record and record.get("status") not in ("failed", "cancelled", "rejected"):
             changed_in = record["version"]
             if state == "open":
@@ -102,6 +104,6 @@ def listing(library: Library, asset_id: str) -> list[dict]:
                 state = "changed" if done else "waiting"
         # Blender is z-up; the point was picked on the glTF model, which is y-up.
         p = note.get("point")
-        out.append({**note, "state": state, "changed_in": changed_in,
+        out.append({**note, "state": state, "changed_in": changed_in, "last_error": error,
                     "point_blender": [p[0], -p[2], p[1]] if p else None})
     return out

@@ -258,6 +258,14 @@ class BlenderProcessor(_Blender):
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)
 
 
+def script_error(log: str) -> str:
+    """The last Python error line in Blender's output, without its colour codes."""
+    lines = re.sub(r"\x1b\[[0-9;]*m", "", log).splitlines()
+    found = [ln.strip() for ln in lines if re.match(r"\s*[\w.]*(Error|Exception|Exit)\b.*:", ln)
+             and not ln.startswith("Error: script failed")]
+    return found[-1][:500] if found else ""
+
+
 class BlenderScript(_Blender):
     """An agent's change script (ADR 0008). The stage that uses it waits for a person first."""
 
@@ -273,7 +281,12 @@ class BlenderScript(_Blender):
 
     def run(self, ctx: StageContext) -> StageOutput:
         out = ctx.work_dir / "changed.glb"
-        report = self._blend(ctx, "apply_change.py", {
-            "input": str(ctx.inputs["mesh"]), "script": str(ctx.inputs["script"]), "output": str(out)})
+        try:
+            report = self._blend(ctx, "apply_change.py", {
+                "input": str(ctx.inputs["mesh"]), "script": str(ctx.inputs["script"]), "output": str(out)})
+        except procs.ProcessFailed as e:
+            # The script's own error is what whoever wrote it needs, not Blender's exit code.
+            why = script_error(e.tail)
+            raise RuntimeError(f"the script failed: {why}" if why else str(e)) from None
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)

@@ -5,6 +5,18 @@ use old paths (`backend/`, `app/`, `lib/server/`).
 
 **Start here: `docs/PLAN_NEXT.md`** (what is next, the owner's rules, open decisions).
 
+## 2026-12-26: first real agent on the change loop (branch `fix/change-feedback`)
+
+- Apollo's assistant with `qwen3:8b` on Ollama (macOS, 16 GB), one note ("30% taller, keep the
+  width"), three tries. It called `list_notes` and `change_model` by itself each time and **never
+  produced a working change**: it looked objects up by a guessed name, asked for a version that
+  does not exist, then picked the failed one. The first script failed in Blender; the other two
+  calls never ran a script.
+- Fixed from it: the script's error reaches the person and the agent. Not seen with a real model:
+  whether one corrects itself from that error.
+- Not tried: a larger local model, a hosted model, outside agents. External ACP agents in Apollo's
+  chat get only the read tools, so they cannot call `change_model` there.
+
 ## 2026-12-26: the change loop (branch `feat/change-loop`)
 
 - `tools/core/notes.py` (a note's state is read from the versions made for it), pipeline `change-3d`,

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: feedback for change scripts
+
+### Fixed
+- A failed change script reports its own Python error, not only Blender's exit code.
+- `list_notes` gives `last_error`, and `change_model` tells the agent why it was refused.
+- The agent is told not to look objects up by name, and where the axis and origin are.
+
 ## Unreleased: the change loop
 
 ### Added

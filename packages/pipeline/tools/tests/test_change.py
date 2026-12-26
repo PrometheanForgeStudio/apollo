@@ -4,6 +4,7 @@ from pathlib import Path
 
 from tools.core import notes, pipelines
 from tools.core.assets import Library
+from tools.core.providers.blender import script_error
 
 
 class NotesTest(unittest.TestCase):
@@ -38,6 +39,11 @@ class NotesTest(unittest.TestCase):
         notes.update(self.lib, self.id, "n1", status="done", reply="Good", by="ana")
         self.assertEqual(("done", "Good"), (self.note()["state"], self.note()["replies"][0]["text"]))
 
+    def test_a_failed_try_says_why(self):
+        notes.add(self.lib, self.id, "v0001", "Taller")
+        made = self.change("failed")
+        self.assertEqual(("open", f"{made}: None"), (self.note()["state"], self.note()["last_error"]))
+
     def test_refuses_bad_input(self):
         for call in (lambda: notes.add(self.lib, self.id, "v0001", " "),
                      lambda: notes.add(self.lib, self.id, "v0001", "x", "1,nan,3"),
@@ -58,3 +64,10 @@ class ChangePipelineTest(unittest.TestCase):
         for params in ({"script": "pass"}, {"change_version": "v0001", "script": "  "}):
             with self.assertRaises(ValueError):
                 pipelines.PIPELINES["change-3d"].build(params)
+
+class ScriptErrorTest(unittest.TestCase):
+    def test_the_python_error_is_picked_out_of_blenders_output(self):
+        log = ("Traceback (most recent call last):\n  File \"change.py\", line 2\n"
+               "\x1b[1;35mKeyError\x1b[0m: \x1b[35m'no such object'\x1b[0m\nError: script failed, file: 'x', exiting.\n")
+        self.assertEqual("KeyError: 'no such object'", script_error(log))
+        self.assertEqual("", script_error("Blender quit"))

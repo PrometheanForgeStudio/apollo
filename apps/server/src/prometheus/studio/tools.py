@@ -6,12 +6,12 @@ library, plans and runs. Tools that change something ask an admin in the chat fi
 
 from typing import Any
 
-from pydantic_ai import RunContext, Tool
+from pydantic_ai import ModelRetry, RunContext, Tool
 from sqlmodel import Session
 
 from prometheus import audit
 from prometheus.studio import assets
-from prometheus.studio.pipeline import run_json
+from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore, tail
 from prometheus.tooling import ToolContext
@@ -151,6 +151,7 @@ def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> 
 def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
     """The change requests a person pinned on an asset. `state` is open, waiting (a change is
     queued or waits for approval), changed (made, not yet accepted), done or declined.
+    `last_error` says why the newest try failed: correct the script and call change_model again.
     `point_blender` is the pinned spot in Blender's axes (z up), in metres.
 
     Args:
@@ -184,8 +185,10 @@ def change_model(
 
     The script runs in headless Blender with the version's model loaded in an empty scene. `bpy`,
     `bmesh`, `mathutils` and Apollo's `common` helpers (mesh_objects, join, bounds, select_only,
-    apply_transforms, ensure_uvs, origin_to_base) are already imported. Only change the scene: the
-    model is exported for you. Keep the origin at the base and z up. Do not read or write other
+    apply_transforms, ensure_uvs, origin_to_base) are already imported. You do not know the
+    objects' names: take them from common.mesh_objects(), never by name. Only change the scene: the
+    model is exported for you. The model's origin is at its base and z is up, in metres: keep it
+    so. Do not read or write other
     files or use the network. Rigged characters and prop sheets cannot be changed yet.
 
     Args:
@@ -195,7 +198,14 @@ def change_model(
         note_ids: The notes this answers, from list_notes.
     """
     runs = RunStore(ctx.deps.data_dir)
-    run = assets.change(runs, _project(ctx), asset_id, version, script, note_ids or [])
+    project = _project(ctx)
+    try:
+        versions = assets.show(project, asset_id)["versions"]
+        if version not in versions:
+            raise ValueError(f"No version {version}. {asset_id} has {', '.join(versions)}")
+        run = assets.change(runs, project, asset_id, version, script, note_ids or [])
+    except (ValueError, PipelineError) as exc:
+        raise ModelRetry(str(exc)) from None  # said to the model, so that it can correct itself
     _record(ctx, "studio.asset.change", asset_id)
     return {"run_id": run["id"], "next": "A person approves the script on the asset's page."}
 

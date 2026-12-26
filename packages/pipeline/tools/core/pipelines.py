@@ -1634,7 +1634,8 @@ CHANGE_3D = Pipeline(
     params=[
         ParamSpec("change_version", "Version to change", "text", None, required=True, help="e.g. v0001"),
         ParamSpec("script", "Blender script", "textarea", None, required=True,
-                  help="Python run in Blender with the model loaded. It runs with your account's rights."),
+                  help="Python run in Blender with the model loaded (bpy and common imported; take objects from "
+                       "common.mesh_objects(), not by name). It runs with your account's rights."),
         ParamSpec("notes", "Notes it answers", "text", None, help="e.g. n1,n2"),
         ParamSpec("engine", "Engine", "choice", "godot", ["godot", "unreal", "unity", "generic"]),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
