@@ -243,7 +243,7 @@ motions, and no Unity names.
 head, the head is cropped from the picture, upscaled 4x with Real-ESRGAN, built on its own by
 Pixal3D and grafted onto the body before the real rig. It costs a second Pixal3D run; the triangle
 budget gives the head a third. Skins and spot fixes are refused on a grafted version. Real-ESRGAN,
-`trimesh` and `rtree` install from Models and dependencies.
+`trimesh` and `rtree` install from Models & tools > Downloads.
 
 Departures from AssetFurnace: the old head is removed whole (its "liner" showed all over the back
 of the head, being deeper than the new one), and normals are shared across texture seams (they came
@@ -300,7 +300,7 @@ parts, Windows, Linux.
 `generate or import` → `ffmpeg-audio` (trim, loop, loudness, WAV and OGG) → check (listen, approve)
 → package (approve). No engine import check.
 
-- **Music** comes from ACE-Step 1.5 (turbo, local; Models and dependencies, about 11.5 GB, MIT) or a
+- **Music** comes from ACE-Step 1.5 (turbo, local; Models & tools > Downloads, about 11.5 GB, MIT) or a
   file. "Plan the song first" also loads its 1.7B language model; not yet run through Apollo.
 - **Loops** are cut to whole 4/4 bars when a tempo is given, and the audio that followed the cut is
   faded into the start, so the last sample is followed by what followed it originally. A generated piece

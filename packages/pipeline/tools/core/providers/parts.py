@@ -28,7 +28,7 @@ class DrawPart(Provider):
                                inputs={"image": "image.png"}, outputs={"image": "image.png"})]
     requirements = Requirements(os=("macos",), accelerators=("cpu",), min_memory_gb=16, recommended_memory_gb=24,
                                 disk_gb=1, evidence="measured: 50-140 s a part on a 16 GB Mac")
-    install_hint = "Install FLUX.2 klein and MFLUX from Models and dependencies"
+    install_hint = "Install FLUX.2 klein and MFLUX from Models & tools > Downloads"
     licences = [LicenceRecord("FLUX.2-klein-4B weights", "commercial-clear", weights_licence="Apache-2.0",
                               source_url="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
                               verified_on="2026-12-18")]
@@ -62,7 +62,7 @@ class PlaceParts(Provider):
                                inputs={"reference": "image.png"}, outputs={"placement": "report.json"})]
     requirements = Requirements(os=("macos", "linux", "windows"), accelerators=("cpu",), min_memory_gb=8,
                                 disk_gb=1, evidence="measured: 5-20 s a part on a 16 GB Mac")
-    install_hint = "Install the AI Python packages (and SAM 2.1 for better placing) from Models and dependencies"
+    install_hint = "Install the AI Python packages (and SAM 2.1 for better placing) from Models & tools > Downloads"
     licences = [LicenceRecord("SAM 2.1 large", "commercial-clear", code_licence="Apache-2.0",
                               weights_licence="Apache-2.0", source_url=f"https://huggingface.co/{segment.REPO}",
                               verified_on="2026-12-25")]

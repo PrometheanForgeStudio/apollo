@@ -1413,7 +1413,7 @@ SPRITE_2D = Pipeline(
                        "ask for pixel art in your description"),
         ParamSpec("redraw", "Redraw as pixel art (model)", "choice", "no", ["no", "yes"], show_when={"style": ["pixel"]},
                   help="a model repaints the picture, smooth or not, on an exact pixel grid; needs XPixel "
-                       "(Models and dependencies) and Apple Silicon"),
+                       "(Models & tools > Downloads) and Apple Silicon"),
         ParamSpec("pixel_canvas", "Pixel canvas", "choice", "64", ["32", "64", "96", "128"],
                   show_when={"style": ["pixel"], "redraw": ["yes"]},
                   help="real pixels along the picture's longest side; the subject fills part of it"),

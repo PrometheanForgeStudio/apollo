@@ -33,7 +33,7 @@ class AceStep(Provider):
         os=("macos", "linux", "windows"), accelerators=("cuda", "metal", "cpu"),
         min_memory_gb=16, recommended_memory_gb=32, disk_gb=acestep_setup.DOWNLOAD_GB,
         evidence="upstream turbo model; see docs/PIPELINES.md for what was measured here")
-    install_hint = "install ACE-Step 1.5 on the Models and dependencies page"
+    install_hint = "install ACE-Step 1.5 in Models & tools > Downloads"
     licences = [
         LicenceRecord("ACE-Step 1.5 (source and weights)", "commercial-clear", code_licence="MIT",
                       weights_licence="MIT", source_url="https://huggingface.co/ACE-Step/Ace-Step1.5",

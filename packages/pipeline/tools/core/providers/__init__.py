@@ -161,7 +161,7 @@ def assess(provider: Provider, hw: Hardware, status: ProviderStatus) -> Assessme
     wanted = getattr(provider, "opt_in", None)
     if wanted:
         if not optin.accepted(wanted):
-            return Assessment(UNSUPPORTED, ["off until you agree to its licence (Models and dependencies)"])
+            return Assessment(UNSUPPORTED, ["off until you agree to its licence (Models & tools > Downloads)"])
         blocking = BLOCKING - {"territory-restricted"}     # agreed to; non-commercial never is
     blocked = [lic for lic in provider.licences if lic.classification in blocking]
     if blocked:

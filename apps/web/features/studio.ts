@@ -30,8 +30,8 @@ export const studio: Feature = {
     },
     { titleKey: "runs", url: "/runs/", icon: ListChecksIcon, adminOnly: true },
     {
-      titleKey: "providers",
-      url: "/providers/",
+      titleKey: "tools",
+      url: "/tools/",
       icon: CpuIcon,
       adminOnly: true,
     },

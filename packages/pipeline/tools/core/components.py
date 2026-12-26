@@ -1,5 +1,5 @@
 """Every model, tool and dependency Apollo can use: whether it is here, what it costs, and how to
-get or remove it. Behind the studio's "Models and dependencies" tab and `python -m tools component`.
+get or remove it. Behind the studio's Downloads tab and `python -m tools component`.
 
 Nothing here runs by itself. An install names its size, source and licence first, downloads only
 after consent, and uses pinned revisions. Only what Apollo itself downloaded can be removed:

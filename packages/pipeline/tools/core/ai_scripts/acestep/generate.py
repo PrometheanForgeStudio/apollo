@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def _refuse(*args, **kwargs):
-    raise RuntimeError("weights are missing; install ACE-Step on the Models and dependencies page")
+    raise RuntimeError("weights are missing; install ACE-Step in Models & tools > Downloads")
 
 
 def main() -> None:

@@ -25,7 +25,7 @@ class SpriteProcess(Provider):
                                outputs={"atlas": "image.png", "report": "report.json"})]
     requirements = Requirements(os=("macos", "linux", "windows"), accelerators=("cpu",), min_memory_gb=2,
                                 disk_gb=1, evidence="seconds, on the CPU")
-    install_hint = "Install the AI Python environment and packages from Models and dependencies"
+    install_hint = "Install the AI Python environment and packages from Models & tools > Downloads"
     licences = [LicenceRecord("Pillow", "not-applicable", code_licence="HPND",
                               source_url="https://python-pillow.org/", verified_on="2026-12-19")]
 

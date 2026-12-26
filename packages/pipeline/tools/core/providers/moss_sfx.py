@@ -30,7 +30,7 @@ class MossSoundEffect(Provider):
         os=("macos",), accelerators=("metal",), min_memory_gb=16, recommended_memory_gb=24,
         disk_gb=moss_setup.DOWNLOAD_GB,
         evidence="the MLX port's card: 12.2 GB peak for 30 s on an M5 Max; docs/PIPELINES.md for runs here")
-    install_hint = "install MOSS-SoundEffect on the Models and dependencies page"
+    install_hint = "install MOSS-SoundEffect in Models & tools > Downloads"
     licences = [
         LicenceRecord("MOSS-SoundEffect v2.0 (weights, MLX conversion)", "commercial-clear",
                       weights_licence="Apache-2.0", code_licence="Apache-2.0",

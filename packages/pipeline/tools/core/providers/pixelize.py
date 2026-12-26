@@ -1,7 +1,7 @@
 """Redraw a picture as pixel art: FLUX.2 klein (MFLUX) with the XPixel LoRA, on Apple Silicon.
 
 The model paints every art pixel as an 8 x 8 block on an even grid, so the sprite stage can read the
-real pixels straight back. The LoRA is downloaded from the Models and dependencies page only.
+real pixels straight back. The LoRA is downloaded from the Models & tools > Downloads page only.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class Pixelize(Provider):
                                inputs={"image": "image.png"}, outputs={"image": "image.png"})]
     requirements = Requirements(os=("macos",), accelerators=("cpu",), min_memory_gb=16, recommended_memory_gb=24,
                                 disk_gb=1, evidence="measured: 90-140 s for 512x512 on a 16 GB Mac")
-    install_hint = "Install XPixel from Models and dependencies"
+    install_hint = "Install XPixel from Models & tools > Downloads"
     licences = [
         LicenceRecord("FLUX.2-klein-4B weights", "commercial-clear", weights_licence="Apache-2.0",
                       source_url="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B", verified_on="2026-12-18"),

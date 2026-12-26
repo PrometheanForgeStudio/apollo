@@ -11,7 +11,7 @@ It does at least everything AssetFurnace does, natively, and more.
 ## Owner's rules
 
 - Nothing tuned to one model, character or game.
-- Every new dependency or model is installable from the app ("Models and dependencies"), with its
+- Every new dependency or model is installable from the app ("Models & tools > Downloads"), with its
   size, source and licence shown and agreed before any download.
 - 2D parts for animation are optional. Make the whole picture first, then draw each part whole from
   it. Never cut parts out of the picture.
