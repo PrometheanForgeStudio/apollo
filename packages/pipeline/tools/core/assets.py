@@ -12,7 +12,7 @@ import os
 import shutil
 from pathlib import Path
 
-from tools.core.storage import _pid_alive, new_id, now, read_json, write_json
+from tools.core.storage import lock_held, new_id, now, read_json, write_json
 
 ASSET_SCHEMA = "apollo.asset/1"
 VERSION_SCHEMA = "apollo.version/1"
@@ -123,12 +123,11 @@ class Library:
         write_json(self.version_dir(record["asset_id"], record["version"]) / "version.json", record)
 
     def interrupted(self, asset_id: str, version: str) -> bool:
-        """True when a `running` version's lock owner process is gone.
+        """True when a `running` version's process is gone.
 
-        A version is `running` while its run holds <version>/.lock, which stores the pid of
-        the process running it. If that process died (killed, machine lost, or the web app
-        was stopped) the record was never finished: the version stays `running` forever and
-        `asset resume` is what continues it.
+        A version is `running` while its run holds <version>/.lock. If that process died
+        (killed, machine lost, or the web app was stopped) the record was never finished:
+        the version stays `running` forever and `asset resume` is what continues it.
         """
         try:
             vdir = self.version_dir(asset_id, version)
@@ -136,10 +135,10 @@ class Library:
             return False
         lock = vdir / ".lock"
         try:
-            pid = int(lock.read_text().split()[0])
+            int(lock.read_text().split()[0])
+            return not lock_held(lock)
         except (OSError, ValueError, IndexError):
             return False
-        return not _pid_alive(pid)
 
     def delete(self, asset_id: str) -> Path:
         """Remove the asset directory and every version and artifact under it.

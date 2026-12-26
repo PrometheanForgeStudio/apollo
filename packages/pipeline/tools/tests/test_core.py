@@ -372,9 +372,12 @@ class StorageTest(unittest.TestCase):
             with self.assertRaises(storage.Locked):
                 with storage.FileLock(d / ".lock"):
                     pass
-        (d / ".lock").write_text("999999 0")  # a pid that is not running
-        with storage.FileLock(d / ".lock"):
-            pass
+        # A leftover file is taken over, also when its pid now belongs to a live process.
+        for pid in (999999, os.getpid()):
+            (d / ".lock").write_text(f"{pid} 0")
+            with storage.FileLock(d / ".lock"):
+                pass
+        self.assertFalse((d / ".lock").exists())
 
     def test_atomic_write_leaves_no_temp(self):
         d = Path(tempfile.mkdtemp())
@@ -692,13 +695,24 @@ class InterruptedTest(unittest.TestCase):
 
     def test_live_lock_owner_is_not_interrupted(self):
         import subprocess
-        holder = subprocess.Popen(["sleep", "30"])
+        lock = self.lib.version_dir(self.asset["id"], self.version) / ".lock"
+        code = ("import sys, time; from pathlib import Path; from tools.core.storage import FileLock\n"
+                "with FileLock(Path(sys.argv[1])):\n    print('held', flush=True); time.sleep(30)")
+        holder = subprocess.Popen([sys.executable, "-c", code, str(lock)], stdout=subprocess.PIPE,
+                                  cwd=Path(__file__).resolve().parents[2])
         try:
-            self._lock(str(holder.pid))
+            self.assertEqual(holder.stdout.readline().strip(), b"held")
             self.assertFalse(self.lib.interrupted(self.asset["id"], self.version))
+            with self.assertRaises(storage.Locked):
+                with storage.FileLock(lock):
+                    pass
         finally:
             holder.kill()
             holder.wait()
+            holder.stdout.close()
+        self.assertTrue(self.lib.interrupted(self.asset["id"], self.version))  # killed, lock dropped
+        with storage.FileLock(lock):
+            pass
 
     def test_broken_lock_is_not_interrupted(self):
         (self.lib.version_dir(self.asset["id"], self.version) / ".lock").write_text("not a pid")

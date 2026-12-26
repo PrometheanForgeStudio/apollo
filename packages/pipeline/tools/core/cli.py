@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -375,6 +376,9 @@ def _handle(args: argparse.Namespace) -> int:
             pipe = pipelines.get(args.pipeline)
             rec = lib.new_version(args.id, pipe.id, params, parent)
             version = rec["version"]
+            job = os.environ.get("STUDIO_JOB_DIR")
+            if job and Path(job).is_dir():  # what the Studio resumes if this job is interrupted
+                Path(job, "version").write_text(version, "utf-8")
             print(f"{args.id} {version}: {pipe.title}" + (f" (revision of {parent})" if parent else ""), flush=True)
         else:
             version = args.version

@@ -61,27 +61,29 @@ class Locked(RuntimeError):
 
 
 class FileLock:
-    """Exclusive-create lock file holding the owner's pid. A lock whose process is gone is taken over."""
+    """One owner at a time: an operating-system lock on the file, which also holds the owner's pid.
+
+    The system drops the lock when the owner dies, however it dies, so a leftover file never
+    blocks anyone, even when its pid has since been given to another process.
+    """
 
     def __init__(self, path: Path):
         self.path = path
+        self._fd: int | None = None
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        for _ in range(2):
-            try:
-                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.write(fd, f"{os.getpid()} {time.time()}".encode())
-                os.close(fd)
-                return self
-            except FileExistsError:
-                if _pid_alive(self._owner()):
-                    raise Locked(f"{self.path.parent.name} is being worked on by process {self._owner()}") from None
-                try:
-                    self.path.unlink()
-                except FileNotFoundError:
-                    pass
-        raise Locked(f"could not lock {self.path}")
+        for _ in range(5):  # someone may be probing it, or removing it as they leave
+            fd = os.open(self.path, os.O_CREAT | os.O_RDWR)
+            if _os_lock(fd):
+                if _same_file(fd, self.path):
+                    os.ftruncate(fd, 0)
+                    os.write(fd, f"{os.getpid()} {time.time()}".encode())
+                    self._fd = fd
+                    return self
+            os.close(fd)
+            time.sleep(0.05)
+        raise Locked(f"{self.path.parent.name} is being worked on by process {self._owner()}")
 
     def _owner(self) -> int | None:
         try:
@@ -90,10 +92,55 @@ class FileLock:
             return None
 
     def __exit__(self, *exc):
+        fd, self._fd = self._fd, None
+        if os.name == "nt":  # an open file can't be removed there
+            os.ftruncate(fd, 0)
+            os.close(fd)
         try:
             self.path.unlink()
-        except FileNotFoundError:
+        except OSError:
             pass
+        if os.name != "nt":  # removed while still held, so nobody locks a file about to go
+            os.close(fd)
+
+
+def lock_held(path: Path) -> bool:
+    """Whether a live process holds the FileLock at ``path``."""
+    try:
+        fd = os.open(path, os.O_RDWR)
+    except FileNotFoundError:
+        return False
+    try:
+        return not _os_lock(fd)  # closing gives back what the probe took
+    finally:
+        os.close(fd)
+
+
+def _os_lock(fd: int) -> bool:
+    """Lock an open file without waiting; False when another owner has it."""
+    if os.name == "nt":
+        import msvcrt
+        os.lseek(fd, 1 << 30, os.SEEK_SET)  # far past the text, which others must still read
+        try:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        except OSError:
+            return False
+        finally:
+            os.lseek(fd, 0, os.SEEK_SET)
+        return True
+    import fcntl
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return False
+    return True
+
+
+def _same_file(fd: int, path: Path) -> bool:
+    try:
+        return os.path.samestat(os.fstat(fd), os.stat(path))
+    except FileNotFoundError:
+        return False
 
 
 def _pid_alive(pid: int | None) -> bool:

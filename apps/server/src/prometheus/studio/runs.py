@@ -3,7 +3,8 @@
 Each runs detached through `tools.lib.runjob`, which writes its log and exit code into
 `<data dir>/studio/runs/<id>/`. The template's in-memory jobs forget on a restart; a 3D
 generation that takes twenty minutes must not. Heavy runs wait in one queue for the machine.
-There is no time limit; stopping is only ever asked for by a person.
+There is no time limit; stopping is only ever asked for by a person. An asset run that something
+else ended (a reboot, a crash, a kill) is queued once more, continuing its version.
 """
 
 import contextlib
@@ -13,6 +14,7 @@ import re
 import signal
 import subprocess
 import threading
+import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -27,6 +29,10 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _lock = threading.RLock()
 _children: dict[str, subprocess.Popen] = {}
 """Runs this process started, kept so their exits are collected (no zombies)."""
+QUIET = 30
+"""Seconds without a heartbeat before a job's pid is taken to belong to something else."""
+_quiet: dict[str, tuple[float, float]] = {}
+"""Per run: the old heartbeat seen, and when. Watched again, as a machine may just have woken."""
 
 
 def _now() -> str:
@@ -50,6 +56,40 @@ def _alive(pid: int | None) -> bool:
     except PermissionError:
         return True
     return True
+
+
+def _group_alive(pid: int) -> bool:
+    """Whether anything the wrapper started is still running (it leads their process group)."""
+    if os.name == "nt":
+        return False
+    try:
+        os.killpg(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _job_alive(run: dict, folder: Path) -> bool:
+    pid = run.get("pid")
+    if run["id"] in _children:
+        return True
+    if not pid:
+        return False
+    if not _alive(pid):
+        return _group_alive(pid)  # the wrapper was killed, its work carries on
+    try:
+        beat = (folder / "alive").stat().st_mtime
+    except OSError:
+        return True  # a job from before heartbeats
+    if time.time() - beat < QUIET:
+        return True
+    seen, since = _quiet.get(run["id"], (None, 0.0))
+    if seen != beat:
+        _quiet[run["id"]] = (beat, time.monotonic())
+        return True
+    return time.monotonic() - since < QUIET
 
 
 def tail(file: Path, limit: int = 8192) -> str:
@@ -142,17 +182,43 @@ class RunStore:
             if text:
                 run["exit_code"] = int(text) if text.lstrip("-").isdigit() else -1
                 if run["status"] == "running":
-                    run["status"] = "completed" if run["exit_code"] == 0 else "failed"
+                    if run["exit_code"] == 0:
+                        run["status"] = "completed"
+                    elif (folder / "signalled").exists():  # stopped, but not from here
+                        run["status"] = "lost"
+                    else:
+                        run["status"] = "failed"
                 run["ended_at"] = run.get("ended_at") or _now()
+                if run["status"] == "lost":
+                    self._recover(run)
                 self._write(run)
-            elif (
-                run["status"] == "running"
-                and run_id not in _children
-                and not _alive(run.get("pid"))
-            ):
+            elif run["status"] == "running" and not _job_alive(run, folder):
                 run["status"], run["ended_at"] = "lost", _now()
+                self._recover(run)
                 self._write(run)
             return run
+
+    def _recover(self, run: dict) -> None:
+        """Queue an interrupted asset run again. Finished stages are not redone.
+
+        Once only, so a run that takes the machine down can't do it for ever. Never one that
+        was allowed to send to a paid provider: that stays a person's decision.
+        """
+        if run["command"][:1] != ["asset"] or run["command"][1:] not in (["run"], ["resume"]):
+            return
+        if run.get("recovered_from") or "--allow-remote" in run["args"]:
+            return
+        if run["command"][1] == "resume":
+            version = run["args"][3]
+        else:
+            version = tail(self.dir(run["id"]) / "version").strip()
+        if not version:
+            return  # it ended before making a version: nothing to continue
+        args = ["asset", "resume", run["args"][2], version]
+        new = self._record(run["project"], args, ["asset", "resume"], recovered_from=run["id"])
+        run["recovered_by"] = new["id"]
+        with self.log_path(run["id"]).open("a", encoding="utf-8") as log:
+            log.write(f"\nInterrupted. Queued again to continue {version}.\n")
 
     def all(self) -> list[dict]:
         """Newest first, with the queue position and progress."""
@@ -178,24 +244,30 @@ class RunStore:
     def start(self, project: Project, args: list[str], path: list[str]) -> dict:
         """`python -m tools <args>`: light runs start now, heavy ones join the queue."""
         with _lock:
-            run = {
-                "id": uuid.uuid4().hex,
-                "project": project.name,
-                "title": commands.shell_line(args),
-                "args": args,
-                "command": path,
-                "lane": commands.lane(path),
-                "status": "queued",
-                "created_at": _now(),
-                "started_at": None,
-                "ended_at": None,
-                "pid": None,
-                "exit_code": None,
-            }
-            self._write(run)
+            run = self._record(project.name, args, path)
             if run["lane"] != "heavy" or not self._heavy_busy(run["id"]):
                 self._launch(run)
             return run
+
+    def _record(self, project: str, args: list[str], path: list[str], **extra: str) -> dict:
+        """A new queued run, on disk."""
+        run = {
+            "id": uuid.uuid4().hex,
+            "project": project,
+            "title": commands.shell_line(args),
+            "args": args,
+            "command": path,
+            "lane": commands.lane(path),
+            "status": "queued",
+            "created_at": _now(),
+            "started_at": None,
+            "ended_at": None,
+            "pid": None,
+            "exit_code": None,
+            **extra,
+        }
+        self._write(run)
+        return run
 
     def _heavy_busy(self, except_id: str) -> bool:
         return any(
@@ -249,7 +321,7 @@ class RunStore:
             run = self.get(run_id)
             if run is None or run["status"] not in ACTIVE:
                 return None
-            if run["status"] == "running" and _alive(run["pid"]):
+            if run["status"] == "running" and _job_alive(run, self.dir(run_id)):
                 if os.name == "nt":
                     subprocess.run(
                         ["taskkill", "/PID", str(run["pid"]), "/T", "/F"], capture_output=True

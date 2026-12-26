@@ -7,6 +7,10 @@ its own process group, so the job outlives the web server.
 Stop: the web app signals the whole group (POSIX) or runs `taskkill /T` (Windows). The child gets
 the signal too; this wrapper waits for it so the child can record that it was cancelled, then
 writes the exit code. After a grace period it ends the child by force.
+
+While the child runs, <job_dir>/alive is touched, so the web app can tell this job from another
+process that was later given the same pid. A stop signal leaves <job_dir>/signalled: unless a
+person stopped the run in the web app, it was interrupted (a shutdown) and can be taken up again.
 """
 
 from __future__ import annotations
@@ -30,6 +34,10 @@ def main(argv: list[str]) -> int:
 
     def on_stop(signum, frame):  # noqa: ARG001
         stopping["at"] = stopping["at"] or time.monotonic()
+        try:
+            (job_dir / "signalled").touch()
+        except OSError:
+            pass
 
     for name in ("SIGTERM", "SIGINT", "SIGBREAK", "SIGHUP"):
         sig = getattr(signal, name, None)
@@ -53,6 +61,10 @@ def main(argv: list[str]) -> int:
         if stopping["at"] and sys.platform != "win32":
             child.send_signal(signal.SIGTERM)
         while True:
+            try:
+                (job_dir / "alive").touch()
+            except OSError:
+                pass
             try:
                 code = child.wait(timeout=0.5)
                 break

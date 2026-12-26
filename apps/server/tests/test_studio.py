@@ -1,3 +1,4 @@
+import os
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -210,3 +211,51 @@ def test_a_pipeline_reports_its_own_progress(tmp_path: Path) -> None:
         "remaining": None,
     }
     assert "progress" not in run
+
+
+def dead_run(tmp_path: Path, command: list[str], args: list[str]) -> tuple[RunStore, str]:
+    """A run on record as running, whose process is gone."""
+    runs = RunStore(tmp_path)
+    run = runs._record("default", args, command)
+    run.update(status="running", pid=2**22 + 12345)
+    runs._write(run)
+    return runs, run["id"]
+
+
+def test_an_interrupted_asset_run_is_queued_again_once(tmp_path: Path) -> None:
+    runs, run_id = dead_run(tmp_path, ["asset", "run"], ["asset", "run", "a", "--pipeline=p"])
+    (runs.dir(run_id) / "version").write_text("v0002")
+    run = runs.get(run_id)
+    assert run["status"] == "lost"
+    again = runs.get(run["recovered_by"])
+    assert again["status"] == "queued"
+    assert again["args"] == ["asset", "resume", "a", "v0002"]
+    again.update(status="running", pid=2**22 + 12346)
+    runs._write(again)
+    assert "recovered_by" not in runs.get(again["id"])  # once only
+
+
+@pytest.mark.parametrize(
+    "args", [["asset", "run", "a", "--allow-remote"], ["asset", "run", "a", "--pipeline=p"]]
+)
+def test_what_is_not_taken_up_again(tmp_path: Path, args: list[str]) -> None:
+    runs, run_id = dead_run(tmp_path, ["asset", "run"], args)
+    if "--allow-remote" in args:  # paid: a person decides. Without a version: nothing to continue
+        (runs.dir(run_id) / "version").write_text("v0001")
+    assert "recovered_by" not in runs.get(run_id)
+    assert len(runs.all()) == 1
+
+
+def test_a_reused_pid_is_not_a_live_job(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    runs, run_id = dead_run(tmp_path, ["validate"], ["validate"])
+    # This test process stands in for whatever was given the job's old pid.
+    record = runs.dir(run_id) / "record.json"
+    record.write_text(record.read_text().replace(str(2**22 + 12345), str(os.getpid())))
+    beat = runs.dir(run_id) / "alive"
+    beat.touch()
+    assert runs.get(run_id)["status"] == "running"
+    os.utime(beat, (0, 0))
+    assert runs.get(run_id)["status"] == "running"  # watched first
+    monkeypatch.setattr("prometheus.studio.runs.QUIET", 0)
+    run = runs.get(run_id)
+    assert run["status"] == "lost"
