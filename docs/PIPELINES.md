@@ -54,6 +54,23 @@ recorded in `version.json` under `approvals` (one entry per gate: `stage_id`, `w
 Approval is a checkpoint, not a veto on rework: a rejected gate can be reconsidered in a new version,
 which is a fresh record (revisions are new versions, never overwrites).
 
+### Progress and time estimates
+
+While the Studio runs a pipeline, the run writes `progress.json` into its job folder about once a
+second (`tools/core/progress.py`); the server shows it and never guesses its own. It holds the stage
+and how many the run has, what the tool's log says (`Provider.progress`: Pixal3D and TRELLIS.2 parts
+and steps, FLUX sampler steps) and an estimate.
+
+The bar follows the tool where it reports steps (`ENGINE_PARTS` holds rough shares for the engine's
+parts), and the usual time where it does not.
+
+The estimate is the median of the latest 20 `seconds` of each stage in the library's `version.json`
+files, matched by stage and tool, then by tool. It is left out when a stage still to run has never run
+there, and replaced by "taking longer than usual" once a stage is well past its median. It stops at the
+next approval gate. When the tool's own time for the part it is on is longer than that, the estimate
+becomes "at least" that. It is a guide only: mesh generation time varies several-fold with the object, and
+versions made on another machine count if the library is shared. Queued runs get no estimate.
+
 ## 2. Pipeline: `prop-3d` (first vertical slice)
 
 For static props for Godot (Unreal later). Source is pluggable. The engine tail (import check → verdict →

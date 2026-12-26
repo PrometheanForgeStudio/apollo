@@ -423,7 +423,7 @@ def _run(runs: RunStore, run_id: str) -> dict:
 @router.get("/runs/{run_id}")
 def get_run(run_id: str, runs: Runs) -> dict:
     run = _run(runs, run_id)
-    return {"run": run, "outputs": runs.outputs(run)}
+    return {"run": runs.with_progress(run), "outputs": runs.outputs(run)}
 
 
 @router.post("/runs/{run_id}/cancel")

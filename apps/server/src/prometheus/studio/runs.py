@@ -95,6 +95,15 @@ def parse_progress(text: str) -> dict | None:
     return None
 
 
+def pipeline_progress(file: Path) -> dict | None:
+    """What a pipeline run reports about itself (`progress.json`, written by the pipeline)."""
+    try:
+        data = json.loads(file.read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    return {**data, "remaining": None} if isinstance(data, dict) else None
+
+
 class RunStore:
     def __init__(self, data_dir: Path) -> None:
         self.root = data_dir.resolve() / "studio" / "runs"
@@ -154,10 +163,17 @@ class RunStore:
         queued = [r for r in reversed(runs) if r["status"] == "queued" and r["lane"] == "heavy"]
         for position, run in enumerate(queued, 1):
             run["queue_position"] = position
-        for run in runs:
-            if run["status"] == "running":
-                run["progress"] = parse_progress(tail(self.log_path(run["id"])))
-        return runs
+        return [self.with_progress(run) for run in runs]
+
+    def with_progress(self, run: dict) -> dict:
+        """A copy with how far it has got. Never part of the saved record."""
+        if run["status"] != "running":
+            return run
+        progress = pipeline_progress(self.dir(run["id"]) / "progress.json")
+        # A pipeline's own log only names its stages; other commands print bars and counts.
+        if progress is None and run["command"][:1] != ["asset"]:
+            progress = parse_progress(tail(self.log_path(run["id"])))
+        return {**run, "progress": progress}
 
     def start(self, project: Project, args: list[str], path: list[str]) -> dict:
         """`python -m tools <args>`: light runs start now, heavy ones join the queue."""

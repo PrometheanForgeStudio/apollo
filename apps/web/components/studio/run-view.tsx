@@ -157,6 +157,9 @@ export function RunView({
         {run.status === "queued" ? (
           <Muted>Waiting for other heavy work to finish.</Muted>
         ) : null}
+        {run.status === "running" ? (
+          <RunProgress run={run} className="w-full" />
+        ) : null}
         {run.status === "lost" ? (
           <Muted>
             The process ended without saying how, for example after a restart of
@@ -200,22 +203,50 @@ export function RunView({
   )
 }
 
-export function RunProgress({ run }: { run: Run }) {
+function timeLeft(progress: NonNullable<Run["progress"]>): string | null {
+  const slow = progress.slow ? "taking longer than usual" : null
+  const seconds = progress.remaining_s
+  if (seconds === null || seconds === undefined)
+    return slow ?? (progress.remaining ? `${progress.remaining} left` : null)
+  const time = seconds < 60 ? "a minute" : formatDuration(seconds)
+  const bound = progress.at_least
+    ? "at least"
+    : seconds < 60
+      ? "less than"
+      : "about"
+  const left = `${bound} ${time} left${progress.until_approval ? " until your approval" : ""}`
+  return slow ? `${slow}, ${left}` : left
+}
+
+export function RunProgress({
+  run,
+  className = "w-56",
+}: {
+  run: Run
+  className?: string
+}) {
   if (run.queue_position)
     return (
       <span className="text-xs text-muted-foreground">
         number {run.queue_position} in line
       </span>
     )
-  if (run.status !== "running" || !run.progress) return null
+  const progress = run.status === "running" ? run.progress : null
+  if (!progress) return null
+  const under = [progress.detail, timeLeft(progress)].filter(Boolean)
   return (
-    <div className="grid w-40 gap-1">
-      {run.progress.fraction !== null ? (
-        <Progress value={Math.round(run.progress.fraction * 100)} />
+    <div className={`grid gap-1 ${className}`}>
+      {progress.fraction !== null ? (
+        <Progress value={Math.round(progress.fraction * 100)} />
       ) : null}
       <span className="truncate text-[11px] text-muted-foreground">
-        {run.progress.label}
+        {progress.label}
       </span>
+      {under.length ? (
+        <span className="text-[11px] whitespace-normal text-muted-foreground">
+          {under.join(" · ")}
+        </span>
+      ) : null}
     </div>
   )
 }

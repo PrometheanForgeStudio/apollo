@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tools.core import procs, segment
 from tools.core.licensing import LicenceRecord
+from tools.core.progress import diffusion_step
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 from tools.core.providers.pixelize import SCRIPT as PREPARE
 from tools.lib.ai_defaults import default_ai_env, mflux_bin, mlx_venv_python
@@ -18,6 +19,7 @@ PROMPT = ("Show only the {what} of the subject in this image, on its own, drawn 
 
 class DrawPart(Provider):
     id = "mflux-part"
+    progress = staticmethod(diffusion_step)
     name = "Part drawing (FLUX.2 klein)"
     kind = "python-worker"
     homepage = "docs/PIPELINES.md"

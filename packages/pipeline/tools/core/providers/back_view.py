@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.core import procs
+from tools.core.progress import diffusion_step
 from tools.core.providers import Capability, ProviderStatus, StageContext, StageOutput
 from tools.core.providers.mflux import MfluxFlux2
 from tools.lib.ai_defaults import default_ai_env, mflux_bin, mlx_venv_python
@@ -56,6 +57,7 @@ def skin_prompt(instruction: str, side: str) -> str:
 
 class BackView(MfluxFlux2):
     id = "flux2-back-view"
+    progress = staticmethod(diffusion_step)
     name = "FLUX.2 Klein views"
     capabilities = [Capability("image.draw-back", "Draw the back of a subject from its front picture",
                                inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),

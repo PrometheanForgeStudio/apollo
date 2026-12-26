@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tools.core import procs
 from tools.core.licensing import LicenceRecord
+from tools.core.progress import diffusion_step
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 from tools.lib.ai_defaults import default_ai_env, hf_hub_cache, mflux_bin, mlx_venv_python
 
@@ -30,6 +31,7 @@ def lora_path() -> Path:
 
 class Pixelize(Provider):
     id = "mflux-pixelize"
+    progress = staticmethod(diffusion_step)
     name = "Pixel-art redraw (FLUX.2 klein + XPixel)"
     kind = "python-worker"
     homepage = f"https://huggingface.co/{REPO}"

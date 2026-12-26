@@ -10,12 +10,14 @@ from pathlib import Path
 
 from tools.core import procs
 from tools.core.licensing import LicenceRecord
+from tools.core.progress import diffusion_step
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 from tools.lib.ai_defaults import default_ai_env, mflux_bin
 
 
 class MfluxFlux2(Provider):
     id = "mflux-flux2"
+    progress = staticmethod(diffusion_step)
     name = "MFLUX FLUX.2 Klein 4B"
     kind = "python-worker"
     homepage = "https://github.com/mflux-community/mflux"

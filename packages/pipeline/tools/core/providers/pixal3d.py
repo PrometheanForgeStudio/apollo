@@ -18,6 +18,7 @@ from pathlib import Path
 from tools.core import pixal3d_setup as setup
 from tools.core import procs
 from tools.core.licensing import LicenceRecord
+from tools.core.progress import engine_step
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 from tools.lib.ai_defaults import mlx_venv_python
 
@@ -67,6 +68,7 @@ def face_front(glb: Path) -> None:
 
 class Pixal3D(Provider):
     id = "pixal3d"
+    progress = staticmethod(engine_step)
     name = "Pixal3D"
     kind = "local-process"
     homepage = "https://github.com/raven38/pixal3d.cpp"

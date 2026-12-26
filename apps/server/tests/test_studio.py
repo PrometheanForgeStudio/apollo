@@ -7,7 +7,7 @@ from conftest import add_user
 from fastapi.testclient import TestClient
 
 from prometheus.studio import assets, commands
-from prometheus.studio.runs import parse_progress
+from prometheus.studio.runs import RunStore, parse_progress
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext
 
@@ -195,3 +195,18 @@ def test_approving_the_last_gate_carries_the_run_on(
     # A rejection starts nothing.
     admin.post("/api/studio/assets/a/decide", json=body | {"approve": False})
     assert resumed == ["v0001"]
+
+
+def test_a_pipeline_reports_its_own_progress(tmp_path: Path) -> None:
+    runs = RunStore(tmp_path)
+    run = {"id": "a" * 32, "status": "running", "command": ["asset", "run"]}
+    runs.dir(run["id"]).mkdir(parents=True)
+    runs.log_path(run["id"]).write_text("retrying source (1/2)")
+    assert runs.with_progress(run)["progress"] is None  # its log only names stages
+    (runs.dir(run["id"]) / "progress.json").write_text('{"fraction": 0.5, "label": "Stage 1"}')
+    assert runs.with_progress(run)["progress"] == {
+        "fraction": 0.5,
+        "label": "Stage 1",
+        "remaining": None,
+    }
+    assert "progress" not in run

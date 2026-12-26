@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from tools.core.progress import Step
 from tools.core.hardware import Hardware
 from tools.core.licensing import LicenceRecord
 
@@ -122,6 +123,10 @@ class Provider(abc.ABC):
             return status
         hint = self.install_hint or "see the provider's homepage"
         raise NotImplementedError(f"{self.id} cannot be installed from Apollo: {hint}")
+
+    def progress(self, log: str) -> Step | None:
+        """How far the running stage is, from its log. None when the tool does not say."""
+        return None
 
     def capability(self, cap_id: str) -> Capability | None:
         return next((c for c in self.capabilities if c.id == cap_id), None)

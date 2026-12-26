@@ -19,6 +19,7 @@ from tools.core.assets import LEVELS, Library
 from tools.core.approvals import PENDING, REJECTED, approval_state, pending_approvals, set_approval
 from tools.core.hardware import probe
 from tools.core.licensing import LicenceRecord, combine
+from tools.core.progress import Reporter
 from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Registry,
                                   StageContext, StageOutput, assess)
 from tools.core.storage import FileLock, now, sha256
@@ -241,6 +242,28 @@ def _ensure_gate(record: dict, stage: Stage) -> None:
         set_approval(record, stage.id, stage.approval, PENDING)
 
 
+def _report(reporter: Reporter, stages: list[Stage], rows: dict[str, dict], record: dict, stage: Stage,
+            log: Path, registry: Registry) -> None:
+    """Tell the reporter which stage starts, what came before it and what this run still has to do."""
+    def status(s: Stage) -> str | None:
+        return record["stages"].get(s.id, {}).get("status")
+
+    live = [s for s in stages if not rows[s.id].get("skip_reason") and status(s) != "skipped"]
+    at = live.index(stage)
+    ahead, waits = [], False
+    for s in live[at:]:
+        if s is not stage:
+            if s.approval == "before" and approval_state(record, s.id) != "approved":
+                waits = True
+                break
+            ahead.append(rows[s.id])
+        if s.approval == "after" and approval_state(record, s.id) != "approved":
+            waits = True  # the run ends here until a person decides
+            break
+    parse = None if stage.builtin else registry.get(rows[stage.id]["provider"]).progress
+    reporter.stage(rows[stage.id], [rows[s.id] for s in live[:at]], ahead, waits, log, parse)
+
+
 def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, registry: Registry,
         cancelled: Callable[[], bool] = lambda: False, allow_remote: bool = False,
         log: Callable[[str], None] = print) -> dict:
@@ -282,8 +305,11 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
             record["exported"] = any(
                 s.marks == "exported" and record["stages"].get(s.id, {}).get("status") == "completed" for s in stages)
             state.save()
+            if reporter:
+                reporter.close()
             return record
 
+        reporter = Reporter.for_job(library.root)
         for stage in stages:
             st = record["stages"].setdefault(stage.id, {"status": "pending"})
 
@@ -362,6 +388,11 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                       log=stage_log.relative_to(vdir).as_posix(), provider=row.get("provider"))
             state.save()
             log(f"▶ {stage.id}: {row.get('provider_name') or row.get('provider')}")
+            if reporter:
+                try:
+                    _report(reporter, stages, rows_by_id, record, stage, stage_log, registry)
+                except Exception as e:  # noqa: BLE001 - progress is extra; the run goes on without it
+                    log(f"  no progress for {stage.id}: {e}")
             t0 = time.monotonic()
             for attempt in range(1, attempts + 1):
                 st["attempts"] = attempt

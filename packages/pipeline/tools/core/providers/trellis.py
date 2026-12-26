@@ -14,6 +14,7 @@ from pathlib import Path
 from tools.core import pixal3d_setup as setup
 from tools.core import procs
 from tools.core.licensing import LicenceRecord
+from tools.core.progress import engine_step
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 from tools.core.providers.pixal3d import MATTE_LICENCE, has_alpha
 
@@ -22,6 +23,7 @@ SETUP_HINT = "python -m tools.core.pixal3d_setup --trellis (in packages/pipeline
 
 class Trellis(Provider):
     id = "trellis-cpp"
+    progress = staticmethod(engine_step)
     name = "TRELLIS.2"
     kind = "local-process"
     homepage = "https://github.com/microsoft/TRELLIS.2"
