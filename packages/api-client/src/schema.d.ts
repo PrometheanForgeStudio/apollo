@@ -1101,6 +1101,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/assets/{asset_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Notes
+         * @description The change requests pinned on an asset, with whether each was acted on.
+         */
+        get: operations["get_notes_api_studio_assets__asset_id__notes_get"];
+        put?: never;
+        /** Add Note */
+        post: operations["add_note_api_studio_assets__asset_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/assets/{asset_id}/notes/{note_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply Note */
+        post: operations["reply_note_api_studio_assets__asset_id__notes__note_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/assets/{asset_id}/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Note */
+        put: operations["set_note_api_studio_assets__asset_id__notes__note_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/assets/{asset_id}/export": {
         parameters: {
             query?: never;
@@ -2212,6 +2267,20 @@ export interface components {
              */
             is_admin: boolean;
         };
+        /** NoteIn */
+        NoteIn: {
+            /** Version */
+            version: string;
+            /** Text */
+            text: string;
+            /** Point */
+            point?: number[] | null;
+        };
+        /** NoteStatusIn */
+        NoteStatusIn: {
+            /** Status */
+            status: string;
+        };
         /** Onboarding */
         Onboarding: {
             /**
@@ -2370,6 +2439,11 @@ export interface components {
             selected?: string[];
             /** Custom */
             custom?: string | null;
+        };
+        /** ReplyIn */
+        ReplyIn: {
+            /** Text */
+            text: string;
         };
         /** RobloxIn */
         RobloxIn: {
@@ -4729,6 +4803,162 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notes_api_studio_assets__asset_id__notes_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_note_api_studio_assets__asset_id__notes_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_note_api_studio_assets__asset_id__notes__note_id__reply_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_note_api_studio_assets__asset_id__notes__note_id__put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteStatusIn"];
             };
         };
         responses: {

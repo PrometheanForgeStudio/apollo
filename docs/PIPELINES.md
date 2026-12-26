@@ -368,3 +368,11 @@ Profiles change defaults and checks without new code: `prop-small` (≤ 5k tris,
 Agents may *plan* (choose pipeline, provider, params) and call `asset run`, which is a normal
 job with a recorded plan. Consequential steps (remote providers, downloads, writing into a game
 repo) require an approval the human gives in the Studio (`studio ask`). Agents do not bypass stages.
+
+## Changing a model (`change-3d`)
+
+`base` takes a version's model, `script` saves the Blender script, `change` waits for a person and then
+runs it, and the usual validation, engine check and package follow. Params: `change_version`, `script`,
+`notes`. The script finds the model in an empty scene, with `bpy`, `bmesh`, `mathutils` and `common`
+imported (`blender_scripts/apply_change.py`); Apollo exports the result. It is not sandboxed. Rigged
+characters and prop sheets are refused.

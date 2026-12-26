@@ -256,3 +256,24 @@ class BlenderProcessor(_Blender):
             "texture_format": params.get("texture_format") or "keep"})
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)
+
+
+class BlenderScript(_Blender):
+    """An agent's change script (ADR 0008). The stage that uses it waits for a person first."""
+
+    id = "blender-script"
+    name = "Blender change script"
+    # Usually written by an agent: counted as AI for the disclosure, which errs towards saying so.
+    generative_ai = True
+    capabilities = [Capability("mesh.script", "Change a model with a Blender script a person approved",
+                               inputs={"mesh": "mesh.glb", "script": "text"},
+                               outputs={"mesh": "mesh.glb", "report": "report.json"})]
+    requirements = Requirements(min_memory_gb=2, disk_gb=1,
+                                evidence="Blender's own minimums; what the script does decides the rest")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        out = ctx.work_dir / "changed.glb"
+        report = self._blend(ctx, "apply_change.py", {
+            "input": str(ctx.inputs["mesh"]), "script": str(ctx.inputs["script"]), "output": str(out)})
+        return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
+                           kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)

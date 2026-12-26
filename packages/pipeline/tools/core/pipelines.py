@@ -1573,11 +1573,81 @@ SPRITE_2D = Pipeline(
     ],
     build=_sprite_stages, main_artifact="sprites:atlas")
 
+# --- change-3d: an approved Blender script on an earlier version's model (ADR 0008) ----------------
+
+SCRIPT_LIMIT = 20_000
+
+
+def _change_base(state: RunState, ctx: StageContext) -> StageOutput:
+    version = ctx.params["version"]
+    old = state.library.get_version(state.record["asset_id"], version)
+    main = old.get("main_artifact")
+    if old.get("pipeline") == "prop-sheet-3d":
+        raise StageFailed("changing a prop sheet is not supported yet")
+    if any(k.startswith("rig:") for k in old["artifacts"]):
+        raise StageFailed("changing a rigged character is not supported yet: the script could break its rig")
+    if old["artifacts"].get(main, {}).get("kind") != "mesh.glb":
+        raise StageFailed(f"{version} has no model to change")
+    _, files, kinds, licences = _take(state, ctx, version, {"mesh": main}, ("mesh",))
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _change_script(state: RunState, ctx: StageContext) -> StageOutput:
+    """The script as a file, so that it can be read before it is approved."""
+    out = ctx.work_dir / "change.py"
+    out.write_text(ctx.params["script"], encoding="utf-8")
+    return StageOutput({"script": out}, kinds={"script": "text.python"})
+
+
+def _change_stages(p: dict) -> list[Stage]:
+    version = _required(p, "change_version", "the version to change")
+    script = str(p.get("script") or "")
+    if not script.strip() or len(script) > SCRIPT_LIMIT:
+        raise ValueError(f"give a Blender script of at most {SCRIPT_LIMIT} characters (script)")
+    budget = _number(p, "max_triangles", 20000, whole=True)
+    texture = _number(p, "max_texture_px", 2048, whole=True)
+    engine = engines.get(p.get("engine") or "godot")
+    return [
+        Stage("base", builtin=_change_base, title=f"Take the model of {version}", params={"version": version},
+              marks="generated"),
+        Stage("script", builtin=_change_script, title="Save the change script", params={"script": script},
+              marks="generated"),
+        Stage("change", capability="mesh.script", provider="blender-script", title="Run the change script",
+              inputs={"mesh": "base:mesh", "script": "script:script"}, marks="processed", approval="before",
+              timeout_s=900),
+        Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
+              inputs={"mesh": "change:mesh"}, params={"max_triangles": budget, "target_height_m": None,
+                                                      "max_texture_px": texture},
+              approval="after"),
+        Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
+              inputs={"mesh": "change:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
+        *engines.engine_tail_stages(engine, p, "change:mesh",
+                                    timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+                                    engine_marks="engine-verified", approval_before_package=True),
+    ]
+
+
+CHANGE_3D = Pipeline(
+    id="change-3d", title="Change a model", category="prop",
+    description="Change an earlier version with a Blender script. The script waits for a person to read and "
+                "approve it, and the result is a new version.",
+    params=[
+        ParamSpec("change_version", "Version to change", "text", None, required=True, help="e.g. v0001"),
+        ParamSpec("script", "Blender script", "textarea", None, required=True,
+                  help="Python run in Blender with the model loaded. It runs with your account's rights."),
+        ParamSpec("notes", "Notes it answers", "text", None, help="e.g. n1,n2"),
+        ParamSpec("engine", "Engine", "choice", "godot", ["godot", "unreal", "unity", "generic"]),
+        ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("max_texture_px", "Largest texture (px)", "number", 2048),
+    ],
+    build=_change_stages, main_artifact="change:mesh")
+
 # Audio has its own file; it uses _licences_md from here when it packages.
 from tools.core.audio_pipelines import MUSIC, SFX  # noqa: E402
 
 PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, PROP_SHEET_3D, CHARACTER_3D,
-                                                    SPRITE_2D, MUSIC, SFX)}
+                                                    SPRITE_2D, MUSIC, SFX,
+                                                    CHANGE_3D)}
 
 
 def get(pipeline_id: str) -> Pipeline:

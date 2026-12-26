@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from conftest import add_user
 from fastapi.testclient import TestClient
+from test_mcp_server import rpc, token
 
 from prometheus.studio import assets, commands
 from prometheus.studio.runs import RunStore, parse_progress
@@ -92,9 +93,10 @@ def test_approvals_cannot_go_through_the_command_runner(admin: TestClient) -> No
     for command, values in (
         (["component", "accept"], {"id": "hunyuan3d", "country": "US", "yes": True}),
         (["addon", "add"], {"source": "https://example.invalid/x@" + "0" * 40, "yes": True}),
+        (["asset", "approve"], {"id": "a", "version": "v0001", "stage": "change", "approve": True}),
     ):
         res = admin.post("/api/studio/runs", json={"command": command, "values": values})
-        assert res.status_code == 400 and "A person does this" in res.json()["detail"], res.text
+        assert res.status_code == 400 and "A person" in res.json()["detail"], res.text
     assert admin.get("/api/studio/runs").json() == []
 
 
@@ -250,7 +252,13 @@ def test_run_export_and_resume_are_recorded(admin: TestClient, tmp_path: Path) -
 def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
     by_name = {t.name: t for t in TOOLS}
     changing = {n for n, t in by_name.items() if t.requires_approval}
-    assert changing == {"create_asset", "run_pipeline", "publish_asset"}
+    assert changing == {
+        "create_asset",
+        "run_pipeline",
+        "publish_asset",
+        "reply_to_note",
+        "change_model",
+    }
     context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     ctx = SimpleNamespace(deps=context)
     record = by_name["create_asset"].function(ctx, "Barrel")
@@ -361,3 +369,32 @@ def test_publishing_puts_the_asset_in_the_game(admin: TestClient, tmp_path: Path
     url = "/api/studio/projects/assets-dir"
     assert admin.put(url, json={"assets_dir": "art"}).json()["assets_dir"] == "art"
     assert admin.put(url, json={"assets_dir": "../out"}).status_code == 400
+
+
+def test_notes_are_kept_on_the_asset(admin: TestClient, tmp_path: Path) -> None:
+    asset_id = new_asset(admin)
+    version = tmp_path / "library" / asset_id / "v0001"
+    version.mkdir()
+    (version / "version.json").write_text("{}", "utf-8")
+    url = f"/api/studio/assets/{asset_id}/notes"
+    body = {"version": "v0001", "text": "--taller", "point": [0, 1, 0]}
+    note = admin.post(url, json=body)
+    assert note.status_code == 201, note.text
+    assert admin.post(f"{url}/n1/reply", json={"text": "-1 cm"}).status_code == 200
+    assert admin.put(f"{url}/n1", json={"status": "done"}).status_code == 200
+    (kept,) = admin.get(url).json()
+    assert (kept["text"], kept["state"], kept["replies"][0]["text"]) == (
+        "--taller",
+        "done",
+        "-1 cm",
+    )
+    assert admin.put(f"{url}/n1", json={"status": "gone"}).status_code == 400
+
+
+def test_a_token_cannot_approve_a_change_script(admin: TestClient) -> None:
+    secret = token(admin, full_control=True)
+    body = {"version": "v0001", "stage": "change", "approve": True}
+    arguments = {"asset_id": new_asset(admin), "body": body}
+    res = rpc(admin, secret, "tools/call", name="decide_gate", arguments=arguments)
+    result = res.json()["result"]
+    assert result["isError"] and "in the web app" in result["content"][0]["text"]

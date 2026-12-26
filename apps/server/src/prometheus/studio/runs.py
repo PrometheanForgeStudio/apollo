@@ -254,7 +254,7 @@ class RunStore:
         run = {
             "id": uuid.uuid4().hex,
             "project": project,
-            "title": commands.shell_line(args),
+            "title": commands.shell_line(args)[:300],  # a script can be long
             "args": args,
             "command": path,
             "lane": commands.lane(path),

@@ -204,6 +204,19 @@ export type StageState = {
   approval?: "before" | "after" | null // this stage is a human approval gate
 }
 
+export type NoteState = "open" | "waiting" | "changed" | "done" | "declined"
+
+export type Note = {
+  id: string
+  version: string
+  text: string
+  point: [number, number, number] | null
+  status: "open" | "done" | "declined"
+  state: NoteState
+  changed_in: string | null
+  replies: { by: string; text: string; at: string }[]
+}
+
 export type VersionRecord = {
   asset_id: string
   version: string

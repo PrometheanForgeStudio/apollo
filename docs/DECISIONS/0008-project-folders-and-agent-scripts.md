@@ -21,7 +21,8 @@ rule 7 did not allow.
 - Each browser tab has its own project. Agents and the assistant use the one opened last.
 - For making and changing models only, an agent may write a Blender script. The stage saves the
   script, asks for approval before running it and writes a new asset version. Every later step
-  stays a tested stage. Not built yet.
+  stays a tested stage. Built as the `change-3d` pipeline: only a person in the web app (or at the
+  server's own command line) approves the script. The script is not sandboxed.
 
 ## Consequences
 

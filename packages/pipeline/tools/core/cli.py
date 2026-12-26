@@ -14,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from tools.core import addons, blender_helpers, optin, publish, roblox
+from tools.core import addons, blender_helpers, notes, optin, publish, roblox
 from tools.core.storage import read_json, write_json
 
 
@@ -151,6 +151,24 @@ def add_parsers(subparsers) -> None:
     ad.add_argument("id")
     ad.add_argument("--yes", action="store_true", help="Do not confirm; delete immediately")
     ad.add_argument("--json", action="store_true", help="Print the result as JSON")
+    no = asub.add_parser("note", help="Change requests pinned on an asset")
+    nsub = no.add_subparsers(dest="note_cmd", required=True)
+    nl = nsub.add_parser("list", help="An asset's notes and whether each was acted on")
+    na = nsub.add_parser("add", help="Write a note about a version")
+    nr = nsub.add_parser("reply", help="Add to a note's thread")
+    ns = nsub.add_parser("set", help="Mark a note open, done or declined")
+    for p in (nl, na, nr, ns):
+        p.add_argument("id")
+        p.add_argument("--json", action="store_true")
+    na.add_argument("--version", required=True)
+    na.add_argument("--text", required=True)
+    na.add_argument("--point", help="x,y,z on the model (glTF: y up)")
+    na.add_argument("--by", default="")
+    nr.add_argument("note")
+    nr.add_argument("--text", required=True)
+    nr.add_argument("--by", default="")
+    ns.add_argument("note")
+    ns.add_argument("status", choices=("open", "done", "declined"))
     aap = asub.add_parser("approve", help="Approve or reject an approval gate on a version")
     aap.add_argument("id")
     aap.add_argument("version")
@@ -458,6 +476,24 @@ def _handle(args: argparse.Namespace) -> int:
                 return 1
         lib.delete(args.id)
         _print({"ok": True, "id": args.id}, args.json, f"Deleted {args.id}")
+        return 0
+    if cmd == "note":
+        try:
+            if args.note_cmd == "list":
+                data = notes.listing(lib, args.id)
+                _print(data, args.json, "\n".join(f"{n['id']} {n['state']:<8} {n['version']}  {n['text']}"
+                                                   for n in data) or "No notes.")
+                return 0
+            if args.note_cmd == "add":
+                note = notes.add(lib, args.id, args.version, args.text, args.point, args.by)
+            elif args.note_cmd == "reply":
+                note = notes.update(lib, args.id, args.note, reply=args.text, by=args.by)
+            else:
+                note = notes.update(lib, args.id, args.note, status=args.status)
+        except (AssetNotFound, ValueError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print(note, args.json, f"{note['id']}: {note['status']}")
         return 0
     if cmd == "approve":
         if args.approve == args.reject:

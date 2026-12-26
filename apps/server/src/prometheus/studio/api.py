@@ -271,12 +271,54 @@ def decide_gate(
     asset_id: str, body: DecisionIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
 ) -> dict:
     """Record the decision. Approving the last waiting gate carries the run on (`run`)."""
+    # A call with an MCP token has no browser session. It may reject a script, never approve one.
+    if body.approve and body.stage == assets.CHANGE_STAGE and not me.session.token_hash:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "A person approves a change script, in the web app"
+        )
     out = assets.decide(project, asset_id, body.version, body.stage, body.approve, body.note)
     action = "studio.gate.approve" if body.approve else "studio.gate.reject"
     audit.record(db, me.user.username, action, f"{asset_id}/{body.version}/{body.stage}")
     if body.approve:
         out["run"] = assets.continue_after_gates(runs, project, asset_id, body.version)
     return out
+
+
+class NoteIn(BaseModel):
+    version: str
+    text: str = Field(min_length=1, max_length=4000)
+    point: list[float] | None = Field(default=None, min_length=3, max_length=3)
+
+
+class ReplyIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class NoteStatusIn(BaseModel):
+    status: str
+
+
+@router.get("/assets/{asset_id}/notes")
+def get_notes(asset_id: str, project: Active) -> list:
+    """The change requests pinned on an asset, with whether each was acted on."""
+    return assets.notes(project, asset_id)
+
+
+@router.post("/assets/{asset_id}/notes", status_code=status.HTTP_201_CREATED)
+def add_note(asset_id: str, body: NoteIn, project: Active, me: AdminUser) -> dict:
+    return assets.add_note(project, asset_id, body.version, body.text, body.point, me.user.username)
+
+
+@router.post("/assets/{asset_id}/notes/{note_id}/reply")
+def reply_note(asset_id: str, note_id: str, body: ReplyIn, project: Active, me: AdminUser) -> dict:
+    return assets.reply_note(project, asset_id, note_id, body.text, me.user.username)
+
+
+@router.put("/assets/{asset_id}/notes/{note_id}")
+def set_note(
+    asset_id: str, note_id: str, body: NoteStatusIn, project: Active, me: AdminUser
+) -> dict:
+    return assets.set_note(project, asset_id, note_id, body.status)
 
 
 @router.post("/assets/{asset_id}/export")
@@ -402,8 +444,14 @@ def add_addon(body: AddOnIn, project: Active, me: AdminUser, db: DbSession) -> d
             status.HTTP_422_UNPROCESSABLE_ENTITY, "That is not a repository address"
         )
     # cloning, and an add-on's own setup, take longer than an ordinary question
-    done = run_json(project, "addon", "add", body.source, *(["--yes"] if body.confirm else []),
-                    timeout=1900 if body.confirm else 600)
+    done = run_json(
+        project,
+        "addon",
+        "add",
+        body.source,
+        *(["--yes"] if body.confirm else []),
+        timeout=1900 if body.confirm else 600,
+    )
     if body.confirm:
         _providers.clear()
         audit.record(db, me.user.username, "studio.addon.add", body.source[:200])

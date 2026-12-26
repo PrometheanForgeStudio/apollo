@@ -148,7 +148,62 @@ def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> 
     return out
 
 
+def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
+    """The change requests a person pinned on an asset. `state` is open, waiting (a change is
+    queued or waits for approval), changed (made, not yet accepted), done or declined.
+    `point_blender` is the pinned spot in Blender's axes (z up), in metres.
+
+    Args:
+        asset_id: From list_assets.
+    """
+    return assets.notes(_project(ctx), asset_id)
+
+
+def reply_to_note(ctx: RunContext[ToolContext], asset_id: str, note_id: str, text: str) -> dict:
+    """Answer on a note's thread, for example with a question or what was changed.
+
+    Args:
+        asset_id: From list_assets.
+        note_id: From list_notes.
+        text: The reply.
+    """
+    note = assets.reply_note(_project(ctx), asset_id, note_id, text, "assistant")
+    _record(ctx, "studio.note.reply", asset_id)
+    return note
+
+
+def change_model(
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    version: str,
+    script: str,
+    note_ids: list[str] | None = None,
+) -> dict:
+    """Change a model with a Blender Python script, as a new version. A person reads and approves
+    the script before it runs: you cannot approve it.
+
+    The script runs in headless Blender with the version's model loaded in an empty scene. `bpy`,
+    `bmesh`, `mathutils` and Apollo's `common` helpers (mesh_objects, join, bounds, select_only,
+    apply_transforms, ensure_uvs, origin_to_base) are already imported. Only change the scene: the
+    model is exported for you. Keep the origin at the base and z up. Do not read or write other
+    files or use the network. Rigged characters and prop sheets cannot be changed yet.
+
+    Args:
+        asset_id: From list_assets.
+        version: The version to change, like v0001.
+        script: The Python to run, at most 20000 characters.
+        note_ids: The notes this answers, from list_notes.
+    """
+    runs = RunStore(ctx.deps.data_dir)
+    run = assets.change(runs, _project(ctx), asset_id, version, script, note_ids or [])
+    _record(ctx, "studio.asset.change", asset_id)
+    return {"run_id": run["id"], "next": "A person approves the script on the asset's page."}
+
+
 TOOLS = (
+    Tool(list_notes),
+    Tool(reply_to_note, requires_approval=True),
+    Tool(change_model, requires_approval=True),
     Tool(studio_project),
     Tool(list_assets),
     Tool(show_asset),

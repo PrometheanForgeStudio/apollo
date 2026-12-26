@@ -55,6 +55,61 @@ def create(project: Project, name: str, category: str, engine: str, brief: str) 
     return run_json(project, "asset", "new", name, *options)
 
 
+NOTE = re.compile(r"^n\d{1,6}$")
+CHANGE_STAGE = "change"
+"""The stage that runs an agent's Blender script. Only a person approves it (ADR 0008)."""
+
+
+def notes(project: Project, asset_id: str) -> list:
+    return run_json(project, "asset", "note", "list", check(ASSET_ID, asset_id, "asset id"))
+
+
+def add_note(
+    project: Project, asset_id: str, version: str, text: str, point: list[float] | None, by: str
+) -> dict:
+    args = [
+        check(ASSET_ID, asset_id, "asset id"),
+        f"--version={check(VERSION, version, 'version')}",
+        f"--text={text}",
+        f"--by={by}",
+    ]
+    if point:
+        args.append("--point=" + ",".join(str(float(v)) for v in point))
+    return run_json(project, "asset", "note", "add", *args)
+
+
+def reply_note(project: Project, asset_id: str, note_id: str, text: str, by: str) -> dict:
+    ids = [check(ASSET_ID, asset_id, "asset id"), check(NOTE, note_id, "note id")]
+    return run_json(project, "asset", "note", "reply", *ids, f"--text={text}", f"--by={by}")
+
+
+def set_note(project: Project, asset_id: str, note_id: str, status: str) -> dict:
+    ids = [check(ASSET_ID, asset_id, "asset id"), check(NOTE, note_id, "note id")]
+    if status not in ("open", "done", "declined"):
+        raise ValueError("status is open, done or declined")
+    return run_json(project, "asset", "note", "set", *ids, status)
+
+
+def change(
+    runs: RunStore,
+    project: Project,
+    asset_id: str,
+    version: str,
+    script: str,
+    note_ids: list[str],
+) -> dict:
+    """Queue a change as a new version. It stops for a person before the script runs."""
+    params: dict[str, Any] = {
+        "change_version": check(VERSION, version, "version"),
+        "script": script,
+        "notes": ",".join(check(NOTE, n, "note id") for n in note_ids),
+    }
+    params["engine"] = show(project, asset_id)["engine"]
+    base = show(project, asset_id, version)["params"]
+    params |= {k: base.get(k) for k in ("max_triangles", "max_texture_px")}
+    return start_run(runs, project, asset_id, "change-3d", params)
+
+
 def decide(
     project: Project, asset_id: str, version: str, stage: str, approve: bool, note: str
 ) -> dict:

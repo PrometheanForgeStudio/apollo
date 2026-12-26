@@ -22,6 +22,7 @@ import { LicencePanel, StageTimeline, ValidationTable } from "@/components/studi
 import { PublishButton } from "@/components/studio/publish-button"
 import { RobloxExport } from "@/components/studio/roblox-export"
 import type { Comparison } from "@/components/studio/glb-view"
+import { ChangeNotes, ChangeScript, type Draft } from "@/components/studio/change-notes"
 import { RunView } from "@/components/studio/run-view"
 import { NeckCut, canRecut } from "@/components/studio/neck-cut"
 import { NewSkin, canSkin } from "@/components/studio/new-skin"
@@ -32,7 +33,7 @@ import { PictureBrush, canBrush } from "@/components/studio/picture-brush"
 import { SpotFix, canFix } from "@/components/studio/spot-fix"
 import { MoveJoints, canMoveJoints } from "@/components/studio/move-joints"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
-import type { AssetDetail, Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
+import type { AssetDetail, Note, Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
 import { parseServerTime } from "@/lib/time"
 
 const when = (time: string) => parseServerTime(time).toLocaleString(currentLocale())
@@ -88,6 +89,21 @@ function Asset({ id }: { id: string }) {
   const [gate, setGate] = React.useState<Deciding | null>(null)
   const [deleting, setDeleting] = React.useState(false)
   const [dest, setDest] = React.useState("")
+  const [draft, setDraft] = React.useState<Draft | null>(null)
+  const { data: notes, reload: reloadNotes } = useStudio<Note[]>(`/assets/${id}/notes`, 4000)
+  // Pins belong to the version they were made on: its shape may differ in the next one.
+  const marks = React.useMemo(
+    () =>
+      [
+        ...(notes ?? []).filter((n) => n.version === version && ["open", "waiting"].includes(n.state)).map((n) => n.point),
+        draft?.point,
+      ].flatMap((point) => (point ? [{ point, size: 0.02, through: true }] : [])),
+    [notes, version, draft]
+  )
+  const pin = React.useCallback(
+    (point: [number, number, number]) => setDraft((d) => d && { ...d, point }),
+    []
+  )
 
   const refresh = React.useCallback(() => {
     reload()
@@ -152,7 +168,10 @@ function Asset({ id }: { id: string }) {
                 key={v.version}
                 type="button"
                 aria-current={v.version === version}
-                onClick={() => setPicked(v.version)}
+                onClick={() => {
+                  setPicked(v.version)
+                  setDraft(null)
+                }}
                 className={cn("grid gap-1 rounded-md px-2 py-1.5 text-left hover:bg-muted", v.version === version && "bg-muted")}
               >
                 <span className="text-sm font-medium">{v.version}{v.parent ? <span className="text-xs text-muted-foreground"> from {v.parent}</span> : null}</span>
@@ -203,7 +222,7 @@ function Asset({ id }: { id: string }) {
                   </CardHeader>
                   <CardContent className="grid gap-3">
                     {against && against !== version && otherRec && !otherGlb ? <Muted>{against} has no model to compare with.</Muted> : null}
-                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="h-[calc(100vh-24rem)] min-h-80" tools compare={compare} /> : spritesOf(rec).length ? <SpriteResult asset={id} record={rec!} /> : soundsOf(rec).length ? <SoundResult key={version} asset={id} record={rec!} /> : <div className="checker h-[40vh] rounded-lg" />}
+                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="h-[calc(100vh-24rem)] min-h-80" tools compare={compare} marks={marks} onPick={draft ? pin : undefined} /> : spritesOf(rec).length ? <SpriteResult asset={id} record={rec!} /> : soundsOf(rec).length ? <SoundResult key={version} asset={id} record={rec!} /> : <div className="checker h-[40vh] rounded-lg" />}
                     {canBrush(rec) && !canRecut(rec) && status !== "running" ? <PictureBrush key={`brush-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {canMakeParts(rec) && status !== "running" ? <AnimationParts key={`parts-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {canSkin(rec) && !canRecut(rec) && status !== "running" ? <NewSkin key={`skin-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
@@ -321,6 +340,9 @@ function Asset({ id }: { id: string }) {
                               <span className="text-sm">{a.stage_id} <span className="text-muted-foreground">({a.when})</span></span>
                               <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
                             </div>
+                            {a.stage_id === "change" && rec.artifacts["script:script"] ? (
+                              <ChangeScript asset={id} version={version} path={rec.artifacts["script:script"].path} />
+                            ) : null}
                             {rec.artifacts[`${a.stage_id}:image`] ? (
                               // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
                               <img src={versionUrl(id, version, rec.artifacts[`${a.stage_id}:image`]!.path)} alt={`What ${a.stage_id} drew`} className="checker max-h-96 justify-self-center rounded-md" />
@@ -329,6 +351,21 @@ function Asset({ id }: { id: string }) {
                         ))}
                       </CardContent>
                     </Card>
+                  ) : null}
+                  {glb ? (
+                    <ChangeNotes
+                      asset={id}
+                      version={version}
+                      notes={notes ?? []}
+                      draft={draft}
+                      onDraft={setDraft}
+                      onChanged={reloadNotes}
+                      onCompare={(before, after) => {
+                        setPicked(after)
+                        setAgainst(before)
+                        setDraft(null)
+                      }}
+                    />
                   ) : null}
                   <Card>
                     <CardHeader><CardTitle>Stages</CardTitle></CardHeader>

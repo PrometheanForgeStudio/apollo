@@ -115,3 +115,6 @@ Agents may write Blender scripts to make and change models, within the limits of
   old library in. Open: adding model files that are already in the folder as assets.
 - **Phase 2:** one page per asset with the versions, a viewer (Draco and meshopt models, shading
   modes, wireframe, size, bones, set views, animation) and compare on one camera.
+- **Phase 3:** notes pinned on the model, `change-3d` (approved Blender script, new version) and before
+  and after, for props. Open: screenshots on notes, rigged characters and prop sheets, the phase's
+  real run with a real agent writing the script.
