@@ -170,7 +170,9 @@ class ValidationTest(unittest.TestCase):
         r = validate_prop_3d(make_glb(self.tmp / "b.glb", BOX, BOX_IDX, extra_doc=extra),
                              {"max_triangles": 3, "target_height_m": 2.0})
         failed = {c.id for c in r.checks if c.status == "fail" and c.severity == "error"}
-        self.assertEqual(failed, {"mesh.triangles", "scale.height", "texture.external"})
+        self.assertEqual(failed, {"scale.height", "texture.external"})
+        # The budget is a target, not a gate: over it is said, and stops nothing.
+        self.assertIn(("mesh.triangles", "warning"), {(c.id, c.severity) for c in r.checks if c.status == "fail"})
         self.assertFalse(r.passed)
 
     def test_godot_verdict_ignores_exit_code_and_fails_without_imported_files(self):

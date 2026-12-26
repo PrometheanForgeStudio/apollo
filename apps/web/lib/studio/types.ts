@@ -215,6 +215,15 @@ export type Note = {
   state: NoteState
   changed_in: string | null
   screenshot?: boolean
+  closeup?: boolean
+  normal?: [number, number, number]
+  object?: string
+  material?: string
+  camera?: {
+    position: [number, number, number]
+    target: [number, number, number]
+  }
+  created_at?: string
   replies: { by: string; text: string; at: string }[]
 }
 
@@ -223,6 +232,8 @@ export type VersionRecord = {
   version: string
   parent: string | null
   pipeline: string
+  /** Set when an agent asked for this run: it waits for a person before anything happens. */
+  requested_by?: string
   params: Record<string, unknown>
   status: VersionStatus
   interrupted?: boolean
@@ -292,6 +303,13 @@ export type AssetSummary = {
   engine: string
   brief: string
   tags: string[]
+  /** What it is for: decides what validation warns about. */
+  kind?: string
+  target?: string
+  tier?: string
+  style?: string
+  derived_from?: { asset: string; version: string; change: string }
+  open_notes?: number
   created_at: string
   updated_at: string
   versions: string[]

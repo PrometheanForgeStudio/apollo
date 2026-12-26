@@ -22,7 +22,7 @@ from tools.core.licensing import LicenceRecord, combine
 from tools.core.progress import Reporter
 from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Registry,
                                   StageContext, StageOutput, assess)
-from tools.core.storage import FileLock, now, sha256
+from tools.core.storage import FileLock, now, sha256, write_json
 
 Builtin = Callable[["RunState", StageContext], StageOutput]
 
@@ -71,6 +71,7 @@ class Pipeline:
     params: list[ParamSpec]
     build: Callable[[dict], list[Stage]]
     main_artifact: str                     # "<stage>:<artifact>"
+    follow_validate: bool = False          # the main model is whatever `validate` checked
 
     def describe(self) -> dict:
         from dataclasses import asdict
@@ -264,6 +265,25 @@ def _report(reporter: Reporter, stages: list[Stage], rows: dict[str, dict], reco
     reporter.stage(rows[stage.id], [rows[s.id] for s in live[:at]], ahead, waits, log, parse)
 
 
+REQUEST_GATE = "request"
+
+
+def _held(stages: list[Stage], rows: list[dict], pipeline: Pipeline, record: dict) -> tuple[list[Stage], list[dict]]:
+    """A gate in front of a run somebody else asked for: a person reads what would run, with which
+    parameters, and nothing happens until they approve."""
+    def write(state: RunState, ctx: StageContext) -> StageOutput:
+        out = ctx.work_dir / "request.json"
+        write_json(out, {"asked_by": record["requested_by"], "pipeline": pipeline.id, "params": record["params"]})
+        return StageOutput({"request": out}, kinds={"request": "report.json"})
+
+    title = f"Run {pipeline.title}, asked for by {record['requested_by']}"
+    gate = Stage(REQUEST_GATE, builtin=write, title=title, approval="before")
+    row = {"id": gate.id, "title": title, "capability": None, "params": {}, "inputs": {}, "optional": False,
+           "marks": None, "approval": "before", "provider": "apollo",
+           "approval_state": approval_state(record, gate.id) or "pending"}
+    return [gate, *stages], [row, *rows]
+
+
 def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, registry: Registry,
         cancelled: Callable[[], bool] = lambda: False, allow_remote: bool = False,
         log: Callable[[str], None] = print) -> dict:
@@ -286,8 +306,13 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
             state.save()
             log(f"✗ cannot run: {e}")
             return record
+        if record.get("requested_by"):
+            stages, rows = _held(stages, rows, pipeline, record)
         record["plan"] = rows
-        record["main_artifact"] = pipeline.main_artifact
+        main_ref = pipeline.main_artifact
+        if pipeline.follow_validate:     # a character's last model depends on the stages asked for
+            main_ref = next((s.inputs["mesh"] for s in stages if s.id == "validate"), main_ref)
+        record["main_artifact"] = main_ref
         record["status"] = "running"
         record["started_at"] = record.get("started_at") or now()
         record["error"] = None
@@ -300,7 +325,7 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
         def finish(status: str, error: str | None = None) -> dict:
             """Save what the version reached, whether it ended or paused at a gate."""
             record.update(status=status, error=error, ended_at=now(), level=_level(stages, record))
-            main = record["artifacts"].get(pipeline.main_artifact)
+            main = record["artifacts"].get(main_ref)
             record["licence"] = main["licence"] if main else None
             record["exported"] = any(
                 s.marks == "exported" and record["stages"].get(s.id, {}).get("status") == "completed" for s in stages)

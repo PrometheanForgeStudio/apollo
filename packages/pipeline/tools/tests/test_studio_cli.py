@@ -67,7 +67,7 @@ class StudioCliTest(unittest.TestCase):
         self.assertEqual((code, out["ok"]), (1, False))
 
     def test_plan_explains_bad_or_missing_parameters(self):
-        for params, words in (({"source": "import"}, "GLB file"),
+        for params, words in (({"source": "import"}, "model file"),
                               ({"source": "image"}, "picture"),
                               ({"max_triangles": "abc"}, "max_triangles must be a number"),
                               ({"target_height_m": -1}, "above zero")):

@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { PlusIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -11,24 +12,73 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
+import { Textarea } from "@workspace/ui/components/textarea"
 
 import { assetHref, studio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
-import { Muted, failed } from "./common"
+import { Muted, done, failed } from "./common"
 
-/** The names of a GLB's materials, read from its JSON chunk. */
-async function materialsOf(url: string): Promise<string[]> {
+/** A GLB's materials and finishes, read from its JSON chunk. */
+async function read(url: string) {
   const data = await (await fetch(url)).arrayBuffer()
   const length = new DataView(data).getUint32(12, true)
   const json = JSON.parse(
     new TextDecoder().decode(new Uint8Array(data, 20, length))
-  ) as { materials?: { name?: string }[]; extensions?: object }
-  if (json.extensions && "KHR_materials_variants" in json.extensions) return []
-  return [...new Set((json.materials ?? []).flatMap((m) => m.name ?? []))]
+  ) as {
+    materials?: { name?: string }[]
+    meshes?: { primitives?: { material?: number }[] }[]
+    extensions?: {
+      KHR_materials_variants?: { variants?: { name: string }[] }
+    }
+  }
+  // Materials a mesh wears: the ones made only for a finish are not offered.
+  const worn = new Set(
+    (json.meshes ?? []).flatMap((m) =>
+      (m.primitives ?? []).map((p) => p.material)
+    )
+  )
+  return {
+    materials: [
+      ...new Set(
+        (json.materials ?? []).flatMap((m, i) =>
+          worn.has(i) ? (m.name ?? []) : []
+        )
+      ),
+    ],
+    finishes: (json.extensions?.KHR_materials_variants?.variants ?? [])
+      .map((v) => v.name)
+      .filter((n) => n !== "Original"),
+  }
 }
 
-/** A copy to try something on, and colour finishes of one model. */
+type Paint = { color?: string; roughness?: string; metallic?: string }
+type Finish = { name: string; materials: Record<string, Paint> }
+type Variation = { name: string; change: string }
+type Made = { asset_id: string; name: string; run_id: string }
+
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+
+function body(finish: Finish) {
+  const materials = Object.entries(finish.materials).flatMap(([name, p]) => {
+    const paint = {
+      ...(p.color ? { color: rgb(p.color) } : {}),
+      ...(p.roughness ? { roughness: Number(p.roughness) } : {}),
+      ...(p.metallic ? { metallic: Number(p.metallic) } : {}),
+    }
+    return Object.keys(paint).length ? [[name, paint]] : []
+  })
+  return {
+    name: finish.name.trim(),
+    materials: Object.fromEntries(materials),
+  }
+}
+
+const EMPTY: Finish = { name: "", materials: {} }
+
+/** New assets to try something on, and finishes of this one model. */
 export function Variants({
   asset,
   version,
@@ -43,18 +93,20 @@ export function Variants({
   src: string
   onStarted: (run: string) => void
 }) {
-  const router = useRouter()
-  const [materials, setMaterials] = React.useState<string[]>()
-  const [finish, setFinish] = React.useState("")
-  const [colours, setColours] = React.useState<Record<string, string>>({})
-  const [copy, setCopy] = React.useState(`${name} copy`)
+  const [model, setModel] = React.useState<Awaited<ReturnType<typeof read>>>()
+  const [finishes, setFinishes] = React.useState<Finish[]>([EMPTY])
+  const [variations, setVariations] = React.useState<Variation[]>([
+    { name: `${name} 2`, change: "" },
+  ])
+  const [copyNotes, setCopyNotes] = React.useState(true)
+  const [made, setMade] = React.useState<Made[]>([])
   const [busy, setBusy] = React.useState(false)
 
   React.useEffect(() => {
     let cancelled = false
-    materialsOf(src)
-      .then((found) => !cancelled && setMaterials(found))
-      .catch(() => !cancelled && setMaterials([]))
+    read(src)
+      .then((found) => !cancelled && setModel(found))
+      .catch(() => !cancelled && setModel({ materials: [], finishes: [] }))
     return () => {
       cancelled = true
     }
@@ -71,40 +123,133 @@ export function Variants({
     }
   }
 
-  const rgb = (hex: string) =>
-    [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-  const chosen = Object.entries(colours)
+  const vary = (i: number, next: Partial<Variation>) =>
+    setVariations((all) => all.map((v, j) => (j === i ? { ...v, ...next } : v)))
+  const finish = (i: number, next: Finish) =>
+    setFinishes((all) => all.map((f, j) => (j === i ? next : f)))
+  const paint = (i: number, material: string, next: Paint) => {
+    const f = finishes[i]!
+    finish(i, {
+      ...f,
+      materials: {
+        ...f.materials,
+        [material]: { ...f.materials[material], ...next },
+      },
+    })
+  }
+  const ready = finishes
+    .map(body)
+    .filter((f) => f.name && Object.keys(f.materials).length)
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Variations</CardTitle>
-        <CardDescription>Neither one changes {version}.</CardDescription>
+        <CardTitle>Variations and finishes</CardTitle>
+        <CardDescription>Neither changes {version}.</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
+      <CardContent className="grid gap-4">
         <form
-          className="flex gap-2"
+          className="grid gap-2"
           onSubmit={(e) => {
             e.preventDefault()
             void work(async () => {
-              const made = await studio<{ asset_id: string; run_id: string }>(
-                `/assets/${asset}/duplicate`,
-                { method: "POST", body: { version, name: copy } }
-              )
-              router.push(assetHref(made.asset_id, { run: made.run_id }))
+              const out = await studio<Made[]>(`/assets/${asset}/variations`, {
+                method: "POST",
+                body: {
+                  version,
+                  variations: variations.filter((v) => v.name.trim()),
+                  copy_notes: copyNotes,
+                },
+              })
+              setMade(out)
+              done(`${out.length} variation(s) made`)
             })
           }}
         >
-          <Input
-            value={copy}
-            onChange={(e) => setCopy(e.target.value)}
-            aria-label="Name of the copy"
-          />
-          <Button type="submit" variant="outline" disabled={busy || !copy}>
-            Duplicate
-          </Button>
+          <Muted>A variation is a new asset copied from this one.</Muted>
+          {variations.map((v, i) => (
+            <div key={i} className="grid gap-1.5 rounded-lg border p-2">
+              <div className="flex gap-2">
+                <Input
+                  value={v.name}
+                  onChange={(e) => vary(i, { name: e.target.value })}
+                  aria-label={`Name of variation ${i + 1}`}
+                />
+                {variations.length > 1 ? (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Remove variation ${i + 1}`}
+                    onClick={() =>
+                      setVariations((all) => all.filter((_, j) => j !== i))
+                    }
+                  >
+                    <XIcon />
+                  </Button>
+                ) : null}
+              </div>
+              <Textarea
+                rows={2}
+                value={v.change}
+                onChange={(e) => vary(i, { change: e.target.value })}
+                placeholder="What should be different"
+                aria-label={`What changes in variation ${i + 1}`}
+              />
+            </div>
+          ))}
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox
+              checked={copyNotes}
+              onCheckedChange={(on) => setCopyNotes(on === true)}
+            />
+            Copy the open notes over
+          </label>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={variations.length >= 12}
+              onClick={() =>
+                setVariations((all) => [
+                  ...all,
+                  { name: `${name} ${all.length + 2}`, change: "" },
+                ])
+              }
+            >
+              <PlusIcon data-icon="inline-start" /> Another
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              disabled={busy || !variations.some((v) => v.name.trim())}
+            >
+              Make
+            </Button>
+          </div>
+          {made.map((m) => (
+            <div key={m.asset_id} className="flex flex-wrap gap-3 text-sm">
+              <Link
+                href={assetHref(m.asset_id, { run: m.run_id })}
+                className="underline underline-offset-4"
+              >
+                {m.name}
+              </Link>
+              <Link
+                href={`/assistant/?ask=${encodeURIComponent(
+                  `Work on the open notes of the asset ${m.asset_id}. Read its notes first, then change it with a script I can approve.`
+                )}`}
+                className="text-muted-foreground underline underline-offset-4"
+              >
+                Hand to the assistant
+              </Link>
+            </div>
+          ))}
         </form>
-        {materials?.length ? (
+
+        {model?.materials.length ? (
           <form
             className="grid gap-2"
             onSubmit={(e) => {
@@ -112,62 +257,83 @@ export function Variants({
               void work(async () => {
                 const run = await studio<Run>(`/assets/${asset}/finishes`, {
                   method: "POST",
-                  body: {
-                    version,
-                    finishes: [
-                      {
-                        name: finish.trim(),
-                        materials: Object.fromEntries(
-                          chosen.map(([m, hex]) => [m, rgb(hex)])
-                        ),
-                      },
-                    ],
-                  },
+                  body: { version, finishes: ready },
                 })
+                setFinishes([EMPTY])
                 onStarted(run.id)
               })
             }}
           >
-            <Muted>A colour finish: pick the materials to recolour.</Muted>
-            {materials.map((material) => (
-              <label
-                key={material}
-                className="flex items-center justify-between gap-2 text-sm"
-              >
-                <span className="truncate">{material}</span>
-                <input
-                  type="color"
-                  value={colours[material] ?? "#808080"}
-                  onChange={(e) =>
-                    setColours((all) => ({
-                      ...all,
-                      [material]: e.target.value,
-                    }))
-                  }
+            <Muted>
+              Finishes live in one model file.
+              {model.finishes.length
+                ? ` It has: ${model.finishes.join(", ")}.`
+                : ""}{" "}
+              Set what each changes; leave the rest.
+            </Muted>
+            {finishes.map((f, i) => (
+              <div key={i} className="grid gap-2 rounded-lg border p-2">
+                <Input
+                  value={f.name}
+                  onChange={(e) => finish(i, { ...f, name: e.target.value })}
+                  placeholder="Finish name"
+                  aria-label={`Name of finish ${i + 1}`}
                 />
-              </label>
+                {model.materials.map((material) => (
+                  <fieldset
+                    key={material}
+                    className="grid grid-cols-[minmax(0,1fr)_auto_4.5rem_4.5rem] items-center gap-2 text-sm"
+                  >
+                    <legend className="sr-only">{material}</legend>
+                    <span className="truncate">{material}</span>
+                    <input
+                      type="color"
+                      aria-label={`Colour of ${material}`}
+                      value={f.materials[material]?.color ?? "#808080"}
+                      onChange={(e) =>
+                        paint(i, material, { color: e.target.value })
+                      }
+                    />
+                    {(["roughness", "metallic"] as const).map((key) => (
+                      <Input
+                        key={key}
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        placeholder={key.slice(0, 5)}
+                        aria-label={`${key} of ${material}`}
+                        value={f.materials[material]?.[key] ?? ""}
+                        onChange={(e) =>
+                          paint(i, material, { [key]: e.target.value })
+                        }
+                      />
+                    ))}
+                  </fieldset>
+                ))}
+              </div>
             ))}
             <div className="flex gap-2">
-              <Input
-                value={finish}
-                onChange={(e) => setFinish(e.target.value)}
-                placeholder="Finish name"
-                aria-label="Finish name"
-              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setFinishes((all) => [...all, EMPTY])}
+              >
+                <PlusIcon data-icon="inline-start" /> Another finish
+              </Button>
               <Button
                 type="submit"
+                size="sm"
                 variant="outline"
-                disabled={busy || !finish.trim() || !chosen.length}
+                disabled={busy || !ready.length}
               >
-                Add finish
+                Add {ready.length > 1 ? `${ready.length} finishes` : "finish"}
               </Button>
             </div>
           </form>
-        ) : materials ? (
-          <Muted>
-            No finishes to add here: the model has no named materials, or has
-            finishes already.
-          </Muted>
+        ) : model ? (
+          <Muted>No finishes here: the model has no named materials.</Muted>
         ) : null}
       </CardContent>
     </Card>

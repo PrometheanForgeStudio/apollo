@@ -14,6 +14,7 @@ from sqlmodel import Session
 from prometheus import audit
 from prometheus.studio import assets
 from prometheus.studio.env import pipeline_settings
+from prometheus.studio.page_tools import PAGE_TOOLS
 from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore, tail
@@ -105,12 +106,14 @@ def list_pipelines(ctx: RunContext[ToolContext]) -> list:
 
 def plan_pipeline(ctx: RunContext[ToolContext], pipeline: str, params: dict[str, Any]) -> dict:
     """Which provider would do each stage and whether this machine can run it. Runs nothing.
+    `past_minutes` is how long it took here before, once it has finished three times.
 
     Args:
         pipeline: From list_pipelines.
         params: Parameter values by name.
     """
-    return assets.plan(_project(ctx), pipeline, params)
+    past = assets.past_minutes(RunStore(ctx.deps.data_dir), pipeline)
+    return assets.plan(_project(ctx), pipeline, params) | {"past_minutes": past}
 
 
 def list_providers(ctx: RunContext[ToolContext]) -> list:
@@ -259,30 +262,75 @@ def _picture(path: Path | str) -> BinaryContent:
     return BinaryContent(path.read_bytes(), media_type=kind.get(path.suffix, "image/png"))
 
 
-def view_model(ctx: RunContext[ToolContext], asset_id: str, version: str) -> list:
+def view_model(
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    version: str,
+    views: list[str] | None = None,
+    mode: str = "both",
+    close: list[list[float]] | None = None,
+    clip: str | None = None,
+    frames: int | None = None,
+) -> list:
     """See a version: front, side, back, three-quarter and close-up views, once in its materials
     and once in plain clay for judging the shape. Each picture reads: top row front,
     three-quarter left, three-quarter right; bottom row right side, back left, close-up of the
-    top. The underside is in none of them. If you cannot see images, say that you have not
-    looked, and ask the person to.
+    top. The underside is in none of them: ask for it with `views`. If you cannot see images, say
+    that you have not looked, and ask the person to.
 
     Args:
         asset_id: From list_assets.
         version: Like v0001.
+        views: Separate large pictures instead: front, back, left, right, top, under, and the
+            three-quarters q1 to q4.
+        mode: With views or close: matcap (grey, the geometry), colour, or both.
+        close: Close-ups, each [x, y, z, size] in millimetres (z up, front -y), optionally with
+            azimuth and elevation to look from.
+        clip: Show this animation clip as frames side by side, one sheet for each of views
+            (front and right unless said), to judge motion. inspect_model lists the clips.
+        frames: How many frames of the clip, 2 to 12. Given without clip: the first clip.
     """
     try:
-        out = assets.check_version(_project(ctx), asset_id, version, "views")
+        if clip or frames:
+            out = assets.check_version(
+                _project(ctx),
+                asset_id,
+                version,
+                "frames",
+                options_in={"clip": clip, "frames": frames, "views": views, "mode": mode},
+            )
+            return [out["report"], *(_picture(p) for p in out["images"])]
+        if views or close:
+            out = assets.check_version(
+                _project(ctx),
+                asset_id,
+                version,
+                "closeups",
+                options_in={"views": views, "mode": mode, "close": close},
+            )
+        else:
+            out = assets.check_version(_project(ctx), asset_id, version, "views")
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     return [f"{asset_id} {version}", *(_picture(p) for p in out["images"])]
 
 
-def view_reference(ctx: RunContext[ToolContext], asset_id: str) -> list:
+def view_reference(
+    ctx: RunContext[ToolContext], asset_id: str, crop: list[float] | None = None
+) -> list:
     """The picture the asset should look like, if the person gave one.
 
     Args:
         asset_id: From list_assets.
+        crop: Only this part, enlarged, with its size in pixels and main colours: left, top,
+            right, bottom, each from 0 to 1 from the top left corner.
     """
+    if crop:
+        try:
+            out = assets.look_at_reference(_project(ctx), asset_id, crop)
+        except (ValueError, PipelineError) as exc:
+            raise _refused(exc) from None
+        return [out["report"], _picture(out["image"])]
     path = assets.reference(_project(ctx), asset_id)
     return [_picture(path)] if path else ["This asset has no reference picture."]
 
@@ -294,29 +342,145 @@ def view_note(ctx: RunContext[ToolContext], asset_id: str, note_id: str) -> list
         asset_id: From list_assets.
         note_id: From list_notes.
     """
-    path = assets.note_shot(_project(ctx), asset_id, note_id)
-    return [_picture(path)] if path else ["That note has no screenshot."]
+    paths = [assets.note_shot(_project(ctx), asset_id, note_id, close) for close in (False, True)]
+    return [_picture(p) for p in paths if p] or ["That note has no screenshot."]
 
 
-def check_model(
-    ctx: RunContext[ToolContext], asset_id: str, version: str, kind: str, process: str = "fdm"
-) -> dict:
-    """Measure a version. Changes nothing.
+def read_asset_log(ctx: RunContext[ToolContext], asset_id: str) -> str:
+    """The asset's production log. Read it before going on with work on an asset.
 
     Args:
         asset_id: From list_assets.
-        version: Like v0001.
-        kind: uv, print, or fidelity (against the reference picture).
-        process: For print: fdm or resin.
     """
     try:
-        return assets.check_version(_project(ctx), asset_id, version, kind, process)
+        return assets.read_log(_project(ctx), asset_id) or "Nothing has been logged yet."
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
 
 
+def log_asset(ctx: RunContext[ToolContext], asset_id: str, text: str) -> str:
+    """Add to the asset's production log: what was asked, what you assumed, each review round's
+    findings, licences, and where the work stands. Entries are only ever added.
+
+    Args:
+        asset_id: From list_assets.
+        text: Markdown.
+    """
+    try:
+        assets.add_to_log(_project(ctx), asset_id, text)
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.asset.log", asset_id)
+    return "Added."
+
+
+def check_model(
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    version: str,
+    kind: str,
+    process: str = "fdm",
+    azimuth: float = 0,
+    elevation: float = 0,
+    height_mm: float | None = None,
+    parts: int | None = None,
+    brim_mm: float | None = None,
+    supports: bool = False,
+    against_version: str | None = None,
+    slice: bool = False,
+    assembly: list[str] | None = None,
+) -> list:
+    """Measure a version. Changes nothing. Returns the report, then any comparison pictures.
+
+    Args:
+        asset_id: From list_assets.
+        version: Like v0001.
+        kind: uv, print, fidelity (against the reference picture), or motion (each animation
+            clip's feet, floor, self-crossing and loop seam).
+        process: For print: fdm or resin.
+        azimuth: Fidelity: degrees round the model the picture was taken from; 0 is the front.
+        elevation: Fidelity: degrees above level the picture was taken from.
+        height_mm: Print: the height it will be printed at.
+        parts: Print: how many separate parts there should be.
+        brim_mm: Print, with slice: a brim this wide.
+        supports: Print, with slice: let the slicer add supports.
+        against_version: Print: the version this model was repaired from, to find parts that got
+            lost or changed size.
+        slice: Print: confirm with PrusaSlicer, if this machine has it.
+        assembly: Print: the other parts, each as "asset-id/v0001".
+    """
+    options = {
+        "height_mm": height_mm,
+        "parts": parts,
+        "brim_mm": brim_mm,
+        "supports": supports,
+        "against_version": against_version,
+        "slice": slice,
+        "assembly": assembly,
+    }
+    try:
+        out = assets.check_version(
+            _project(ctx), asset_id, version, kind, process, azimuth, elevation, options
+        )
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    images = out.pop("images", [])
+    return [out, *(_picture(p) for p in images[:8])]
+
+
+def inspect_model(ctx: RunContext[ToolContext], asset_id: str, version: str) -> dict:
+    """What is in a version, without changing it: each object's size, triangles, open and
+    non-manifold edges, separate pieces, UVs and materials; textures; bones, which of them move
+    nothing, how far the upper arms are from level; animation clips and frame rate. Use it before
+    writing a script, for object and bone names.
+
+    Args:
+        asset_id: From list_assets.
+        version: Like v0001.
+    """
+    try:
+        return assets.check_version(_project(ctx), asset_id, version, "inspect")["report"]
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+
+
+def inspect_project_model(ctx: RunContext[ToolContext], path: str) -> dict:
+    """What is in a model file of the project folder, without adding it to the library. The same
+    report as inspect_model.
+
+    Args:
+        path: From list_project_models.
+    """
+    try:
+        return assets.inspect_project_model(_project(ctx), path)
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+
+
+def propose_run(
+    ctx: RunContext[ToolContext], asset_id: str, pipeline: str, params: dict[str, Any]
+) -> dict:
+    """Ask to run a pipeline as a new version of an asset, for example rigging or animating a
+    character. A person approves it on the asset's page before anything runs: you cannot approve
+    it. Files it names must be inside the project. Never uses remote services.
+
+    Args:
+        asset_id: From list_assets or create_asset.
+        pipeline: From list_pipelines.
+        params: Parameter values by name.
+    """
+    try:
+        run = assets.ask_run(
+            RunStore(ctx.deps.data_dir), _project(ctx), asset_id, pipeline, params, "an agent"
+        )
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.asset.run", asset_id)
+    return {"run_id": run["id"], "next": "A person approves it on the asset's page."}
+
+
 def list_project_models(ctx: RunContext[ToolContext]) -> list:
-    """Model files (.glb) already in the project folder that could become assets."""
+    """GLB, glTF, FBX, OBJ, STL and blend files in the project folder that could become assets."""
     return assets.project_models(_project(ctx))
 
 
@@ -408,7 +572,11 @@ def _queued(run: dict) -> dict:
 
 
 def create_model(
-    ctx: RunContext[ToolContext], asset_id: str, script: str, textures: list[str] | None = None
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    script: str,
+    textures: list[str] | None = None,
+    max_triangles: int | None = None,
 ) -> dict:
     """Build a new model with a Blender Python script, as a new version of an asset. A person
     reads and approves the script before it runs: you cannot approve it. Before writing the
@@ -425,10 +593,11 @@ def create_model(
         asset_id: From create_asset or list_assets.
         script: The Python to run, at most 20000 characters.
         textures: Poly Haven textures to download for it, as "id:1k". TEXTURES[id] has their paths.
+        max_triangles: The budget to report against, 20000 unless said. Going over is a warning.
     """
     runs = RunStore(ctx.deps.data_dir)
     try:
-        run = assets.create_model(runs, _project(ctx), asset_id, script, textures)
+        run = assets.create_model(runs, _project(ctx), asset_id, script, textures, max_triangles)
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.create_model", asset_id)
@@ -442,6 +611,7 @@ def change_model(
     script: str,
     note_ids: list[str] | None = None,
     textures: list[str] | None = None,
+    max_triangles: int | None = None,
 ) -> dict:
     """Change a model with a Blender Python script, as a new version. A person reads and approves
     the script before it runs: you cannot approve it. Before writing the script, call
@@ -462,6 +632,7 @@ def change_model(
         script: The Python to run, at most 20000 characters.
         note_ids: The notes this answers, from list_notes.
         textures: Poly Haven textures to download for it, as "id:1k". TEXTURES[id] has their paths.
+        max_triangles: A new budget to report against; left out, the version's own.
     """
     runs = RunStore(ctx.deps.data_dir)
     project = _project(ctx)
@@ -469,7 +640,9 @@ def change_model(
         versions = assets.show(project, asset_id)["versions"]
         if version not in versions:
             raise ValueError(f"No version {version}. {asset_id} has {', '.join(versions)}")
-        run = assets.change(runs, project, asset_id, version, script, note_ids or [], textures)
+        run = assets.change(
+            runs, project, asset_id, version, script, note_ids or [], textures, max_triangles
+        )
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.change", asset_id)
@@ -479,12 +652,15 @@ def change_model(
 def add_finishes(
     ctx: RunContext[ToolContext], asset_id: str, version: str, finishes: list[dict[str, Any]]
 ) -> dict:
-    """Colour variants inside one model file, as a new version. No script runs.
+    """Colour and surface variants inside one model file, as a new version. No script runs. A model
+    that has finishes keeps them; one of the same name is replaced.
 
     Args:
         asset_id: From list_assets.
         version: The version to start from.
         finishes: [{"name": "Red", "materials": {"Paint": [0.8, 0.1, 0.1]}}], colours 0 to 1.
+            Instead of a colour a material may take {"color": [r, g, b], "roughness": 0.3,
+            "metallic": 1.0}, each optional.
     """
     try:
         run = assets.finishes(
@@ -513,6 +689,99 @@ def duplicate_model(ctx: RunContext[ToolContext], asset_id: str, version: str, n
     return out
 
 
+def update_asset(
+    ctx: RunContext[ToolContext], asset_id: str, changes: dict[str, Any]
+) -> dict:
+    """Change an asset's details: name, category, tags, brief, kind (hero, prop, background),
+    target (web, desktop, print), tier (lightweight, balanced, detailed) or style. The target and
+    tier decide what validation warns about.
+
+    Args:
+        asset_id: From list_assets.
+        changes: Only what changes, like {"target": "web", "tags": ["tavern"]}.
+    """
+    try:
+        out = assets.set_details(_project(ctx), asset_id, changes)
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.asset.update", asset_id)
+    return out
+
+
+def make_variations(
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    version: str,
+    variations: list[dict[str, str]],
+    copy_notes: bool = True,
+) -> list:
+    """Variations of a version, each a new asset copied from it, with what should be different
+    pinned as its first note. Then work through each one's notes with change_model. The original is
+    not touched.
+
+    Args:
+        asset_id: From list_assets.
+        version: The version to start from.
+        variations: [{"name": "Oak barrel, iron bands", "change": "Add two iron bands"}].
+        copy_notes: Carry the original's open notes over too.
+    """
+    try:
+        out = assets.make_variations(
+            RunStore(ctx.deps.data_dir), _project(ctx), asset_id, version, variations, copy_notes
+        )
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.asset.variations", asset_id)
+    return out
+
+
+def create_batch(
+    ctx: RunContext[ToolContext],
+    title: str,
+    items: list[dict[str, str]],
+    target: str | None = None,
+    tier: str | None = None,
+    style: str | None = None,
+    palette: str | None = None,
+) -> dict:
+    """Several assets with one look: creates an asset for each item and keeps the list, so that the
+    work can be followed and resumed. Nothing is built. Then make each with create_model, one
+    after another; every script still waits for the person.
+
+    Args:
+        title: Names the batch.
+        items: Each {"name", "brief", "category", "method"}; method is scripted (default),
+            marketplace, ai or geometry-nodes.
+        target: web, desktop or print, for all of them.
+        tier: lightweight, balanced or detailed.
+        style: The shared style, in words.
+        palette: The shared colours and materials, in words or as texture ids.
+    """
+    spec = {"title": title, "items": items, "target": target, "tier": tier, "style": style}
+    spec["palette"] = palette
+    try:
+        out = assets.new_batch(_project(ctx), {k: v for k, v in spec.items() if v})
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.batch.create", out["id"])
+    return out
+
+
+def get_batch(ctx: RunContext[ToolContext], batch_id: str | None = None) -> Any:
+    """A batch and where each of its assets stands (to do, queued, waiting for you, done, failed),
+    or every batch when no id is given. Read it to go on where a batch stopped.
+
+    Args:
+        batch_id: From create_batch.
+    """
+    try:
+        if batch_id:
+            return assets.batch(_project(ctx), batch_id)
+        return assets.batches(_project(ctx))
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+
+
 def import_project_model(
     ctx: RunContext[ToolContext], path: str, name: str, category: str = "prop"
 ) -> dict:
@@ -531,7 +800,13 @@ def import_project_model(
     return out
 
 
-def export_model(ctx: RunContext[ToolContext], asset_id: str, version: str, format: str) -> dict:
+def export_model(
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    version: str,
+    format: str,
+    formats: list[str] | None = None,
+) -> dict:
     """Write a version as a file to take elsewhere, kept with the asset. Publishing into the
     game is publish_asset.
 
@@ -540,12 +815,15 @@ def export_model(ctx: RunContext[ToolContext], asset_id: str, version: str, form
         version: Like v0001.
         format: glb, fbx (Unity, Unreal), usdz (Apple AR), stl or 3mf (3D printing), stl-flat
             (nearly flat faces made exactly flat, for printing), coupon (a test print that
-            measures the printer's clearance for joints), lods (the model with half and quarter
-            triangle copies, zipped, for distance) or web (a smaller GLB with WebP textures and
-            Draco meshes, for loaders that read them).
+            measures the printer's clearance for joints), stl-parts (a zip with one STL for each
+            part), lods (the model with half and quarter triangle copies, zipped, for distance),
+            web (a smaller GLB with WebP textures and Draco meshes, for loaders that read them),
+            blend (to go on in Blender) or bundle (several of these in one zip with a sheet that
+            says what each is for and the licences).
+        formats: With bundle: the formats to put in it.
     """
     try:
-        out = assets.convert(_project(ctx), asset_id, version, format)
+        out = assets.convert(_project(ctx), asset_id, version, format, formats)
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.convert", asset_id)
@@ -558,7 +836,10 @@ def project_photo(
     version: str,
     azimuth: float = 0,
     elevation: float = 0,
-) -> dict:
+    exclude: list[str] | None = None,
+    erase_stencil: list[str] | None = None,
+    facing: float | None = None,
+) -> list:
     """Put the reference picture's own detail (lettering, a logo, wear) onto the model, as a new
     version. Only works when the model already matches the picture's outline closely; run the
     fidelity check first.
@@ -568,15 +849,27 @@ def project_photo(
         version: Like v0001.
         azimuth: Degrees round the model the picture was taken from; 0 is the front.
         elevation: Degrees above level.
+        exclude: Materials to leave as they are.
+        erase_stencil: Colours, as #RRGGBB, of lettering to remove before projecting.
+        facing: From 0.6 to 1: how squarely a surface must face the camera to take the picture.
     """
     try:
         run = assets.project_photo(
-            RunStore(ctx.deps.data_dir), _project(ctx), asset_id, version, azimuth, elevation
+            RunStore(ctx.deps.data_dir),
+            _project(ctx),
+            asset_id,
+            version,
+            azimuth,
+            elevation,
+            exclude,
+            erase_stencil,
+            facing,
         )
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.run", asset_id)
-    return {"run_id": run["id"], "warnings": run["warnings"]}
+    summary = {"run_id": run["id"], "warnings": run["warnings"]}
+    return [summary, *(_picture(p) for p in run["images"])]
 
 
 TOOLS = (
@@ -596,7 +889,11 @@ TOOLS = (
     Tool(view_reference),
     Tool(view_note),
     Tool(check_model),
+    Tool(inspect_model),
+    Tool(read_asset_log),
     Tool(list_project_models),
+    Tool(get_batch),
+    Tool(inspect_project_model),
     Tool(search_polyhaven),
     Tool(search_market),
     *(
@@ -613,8 +910,14 @@ TOOLS = (
             import_project_model,
             export_model,
             project_photo,
+            propose_run,
+            log_asset,
+            update_asset,
+            make_variations,
+            create_batch,
         )
     ),
+    *PAGE_TOOLS,
     Tool(run_pipeline, requires_approval=True),
     Tool(publish_asset, requires_approval=True),
 )

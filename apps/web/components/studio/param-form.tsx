@@ -9,7 +9,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { studio } from "@/lib/studio/api"
+import { uploadModel } from "@/lib/studio/upload"
 import type { ParamSpec } from "@/lib/studio/types"
 import { Choice, failed } from "./common"
 
@@ -40,14 +40,10 @@ function FileField({
   onChange: (v: string) => void
 }) {
   const [busy, setBusy] = React.useState(false)
-  async function upload(file: File) {
+  async function upload(files: File[]) {
     setBusy(true)
     try {
-      const { path } = await studio<{ path: string }>(
-        `/uploads?name=${encodeURIComponent(file.name)}`,
-        { method: "PUT", file }
-      )
-      onChange(path)
+      onChange(await uploadModel(files))
     } catch (e) {
       failed(e, "Upload failed")
     } finally {
@@ -68,9 +64,10 @@ function FileField({
         <input
           type="file"
           className="sr-only"
-          accept=".png,.jpg,.jpeg,.webp,.glb,.wav,.ogg"
+          multiple
+          accept=".png,.jpg,.jpeg,.webp,.glb,.gltf,.bin,.fbx,.obj,.mtl,.stl,.blend,.wav,.ogg"
           onChange={(e) =>
-            e.target.files?.[0] && void upload(e.target.files[0])
+            e.target.files?.length && void upload([...e.target.files])
           }
         />
       </label>

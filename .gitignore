@@ -35,3 +35,10 @@ __pycache__/
 yarn-debug.log*
 yarn-error.log*
 .vercel
+
+# Blender backup files
+*.blend[0-9]
+
+# local agent setup: an MCP config can hold a token
+.mcp.json
+.claude/settings.local.json

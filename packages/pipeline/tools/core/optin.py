@@ -48,7 +48,14 @@ QWEN_IMAGE = OptIn(
     "Say \"Built with Qwen\" where you use it. Read the licence; approving means you take that on yourself.",
     "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE")
 
-OPT_INS = {o.id: o for o in (HUNYUAN3D, SF3D, QWEN_IMAGE)}
+UNIMATE = OptIn(
+    "unimate", "UniMate", (),
+    "WARNING: UniMate's checkpoints are licensed CC BY-NC 4.0, for non-commercial use only. Motions made with "
+    "them should not ship in a game or anything else you sell. The code is MIT. Read the licence; approving "
+    "means you take that on yourself.",
+    "https://huggingface.co/Linzhan/UniMate")
+
+OPT_INS = {o.id: o for o in (HUNYUAN3D, SF3D, QWEN_IMAGE, UNIMATE)}
 
 
 def path() -> Path:

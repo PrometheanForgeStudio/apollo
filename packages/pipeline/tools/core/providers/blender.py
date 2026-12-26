@@ -12,6 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from tools.core import glb, locate, polyhaven, procs
+from tools.core import finishes
+from tools.core.storage import write_json
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -301,5 +303,10 @@ class BlenderScript(_Blender):
             raise RuntimeError(f"the script failed: {why}" if why else str(e)) from None
         finally:
             (ctx.work_dir / "live.glb").unlink(missing_ok=True)   # only for watching the run
+        if "mesh" in ctx.inputs:
+            lost = finishes.carry_over(ctx.inputs["mesh"], out)
+            if lost:
+                report = {**report, "finishes": lost}
+                write_json(ctx.work_dir / "blender-report.json", report)
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report, licences=licences)

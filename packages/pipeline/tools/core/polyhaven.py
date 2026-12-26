@@ -87,7 +87,9 @@ def search(query: str, type: str, get: Get = http_get) -> list[dict]:
                          *info.get("categories", [])]).casefold()
         if all(word in text for word in words):
             found.append({"id": asset_id, "name": info.get("name", asset_id),
-                          "tags": info.get("tags", []), "type": type})
+                          "tags": info.get("tags", []), "type": type,
+                          "thumbnail": f"https://cdn.polyhaven.com/asset_img/thumbs/{asset_id}.png?width=128",
+                          "url": f"https://polyhaven.com/a/{asset_id}"})
             if len(found) == LIMIT:
                 break
     return found

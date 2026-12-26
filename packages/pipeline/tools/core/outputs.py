@@ -10,16 +10,18 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from tools.core import procs, threemf
+from tools.core import finishes, glb, procs, threemf
 from tools.core.assets import Library
 from tools.core.providers.blender import blender_exe, script_error
-from tools.core.storage import read_json, write_json
+from tools.core.storage import now, read_json, write_json
 
 KILN = Path(__file__).resolve().parents[1] / "kiln"
-CHECKS = ("views", "uv", "print", "fidelity", "projection")
-FORMATS = ("glb", "fbx", "usdz", "stl", "3mf", "stl-flat", "coupon", "lods", "web")
+CHECKS = ("views", "closeups", "uv", "print", "fidelity", "projection", "inspect", "motion", "frames")
+VIEWS = ("front", "back", "left", "right", "top", "under", "q1", "q2", "q3", "q4")
+FORMATS = ("glb", "fbx", "usdz", "stl", "stl-parts", "3mf", "stl-flat", "coupon", "lods", "web", "blend")
 # What a format's file is called, where "<asset>.<format>" would not do.
-NAMES = {"stl-flat": "{asset}-flat.stl", "coupon": "fit-coupon.zip", "lods": "{asset}-lods.zip", "web": "{asset}-web.glb"}
+NAMES = {"stl-flat": "{asset}-flat.stl", "coupon": "fit-coupon.zip", "lods": "{asset}-lods.zip", "web": "{asset}-web.glb",
+         "stl-parts": "{asset}-parts.zip"}
 TIMEOUT = 1800
 
 
@@ -92,8 +94,76 @@ def _studio_light(work: Path) -> Path:
     raise ValueError("Blender's studio light was not found")
 
 
+def inspect_file(model: Path, work: Path) -> dict:
+    """What is in a model file: nothing is changed, and nothing is added to the library."""
+    out = work / "inspect.json"
+    out.unlink(missing_ok=True)
+    _blender(Path(__file__).parent / "blender_scripts" / "inspect_model.py", [model.resolve(), out], work)
+    return read_json(out)
+
+
+def look_at_reference(library: Library, asset_id: str, box: list[float]) -> dict:
+    """Part of the reference picture, enlarged. `box` is left, top, right, bottom, from 0 to 1."""
+    reference = reference_of(library, asset_id)
+    if not reference:
+        raise ValueError("this asset has no reference picture")
+    if len(box) != 4 or not (0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1):
+        raise ValueError("a crop is left, top, right, bottom, each from 0 to 1, left < right and top < bottom")
+    work = library.asset_dir(asset_id) / "reviews" / "reference"
+    work.mkdir(parents=True, exist_ok=True)
+    script = Path(__file__).parent / "blender_scripts" / "crop_picture.py"
+    _blender(script, [reference, work / "crop.png", work / "crop.json", *box], work)
+    return {"report": read_json(work / "crop.json"), "image": str(work / "crop.png")}
+
+
+def _print_options(library: Library, asset_id: str, work: Path, options: dict) -> tuple[list[Path], list[str]]:
+    """The other parts of an assembly, and print_check's arguments."""
+    parts, extra = [], []
+    for named in options.get("assembly") or []:
+        other, _, ver = str(named).partition("/")
+        parts.append(model_of(library, other, ver)[1])
+    if options.get("height_mm"):
+        extra += ["--height-mm", str(float(options["height_mm"]))]
+    if options.get("parts"):
+        extra += ["--parts", str(int(options["parts"]))]
+    if options.get("brim_mm"):
+        extra += ["--brim-mm", str(float(options["brim_mm"]))]
+    if options.get("supports"):
+        extra += ["--supports"]
+    if options.get("against_version"):
+        if parts:
+            raise ValueError("compare the parts of an assembly with their originals one at a time")
+        extra += ["--reference", str(model_of(library, asset_id, str(options["against_version"]))[1])]
+    slicer = shutil.which("prusa-slicer") or shutil.which("PrusaSlicer")
+    if options.get("slice"):
+        if not slicer:
+            raise ValueError("PrusaSlicer is not on this machine's PATH, so nothing was sliced")
+        extra += ["--slicer", slicer]
+    return parts, extra
+
+
+def _closeup_args(options: dict) -> list[str]:
+    views = [v for v in options.get("views") or ["q1", "q3", "top", "under"]]
+    if any(v not in VIEWS for v in views):
+        raise ValueError(f"views are {', '.join(VIEWS)}")
+    mode = options.get("mode") or "both"
+    if mode not in ("matcap", "colour", "both"):
+        raise ValueError("mode is matcap, colour or both")
+    args = ["--views", ",".join(views), "--mode", mode]
+    for spot in (options.get("close") or [])[:6]:
+        numbers = [float(v) for v in spot]
+        if len(numbers) not in (4, 6):
+            raise ValueError("a close-up is x, y, z and size in millimetres, optionally azimuth and elevation")
+        args.append("--close=" + ",".join(str(v) for v in numbers))
+    return args
+
+
 def check(library: Library, asset_id: str, version: str, kind: str, process: str = "fdm",
-          height_mm: float | None = None, azimuth: float = 0.0, elevation: float = 0.0) -> dict:
+          height_mm: float | None = None, azimuth: float = 0.0, elevation: float = 0.0,
+          options: dict | None = None) -> dict:
+    options = dict(options or {})
+    if height_mm:
+        options["height_mm"] = height_mm
     if kind not in CHECKS:
         raise ValueError(f"check must be one of {', '.join(CHECKS)}")
     _, model = model_of(library, asset_id, version)
@@ -102,6 +172,23 @@ def check(library: Library, asset_id: str, version: str, kind: str, process: str
     report: dict = {}
     if kind == "views":
         _blender("review_sheet.py", [model, "--out", work / "views.png", "--res", "500"], work)
+    elif kind == "frames":
+        shutil.rmtree(work / kind, ignore_errors=True)
+        (work / kind).mkdir()
+        asked = work / kind / "args.json"
+        write_json(asked, {"out": str(work / kind), "clip": options.get("clip"), "frames": options.get("frames"),
+                           "views": options.get("views"), "mode": options.get("mode")})
+        _blender(Path(__file__).parent / "blender_scripts" / "clip_frames.py", [model, asked], work)
+        report = read_json(work / kind / "clip.json")
+    elif kind == "inspect":
+        report = inspect_file(model, work)
+    elif kind == "motion":          # feet, floor, skin through skin and loop seam of every clip
+        (work / "motion.json").unlink(missing_ok=True)
+        _blender("measure_clips.py", [model, work / "motion.json"], work)
+        report = read_json(work / "motion.json")
+    elif kind == "closeups":
+        shutil.rmtree(work / kind, ignore_errors=True)
+        _blender("review_renders.py", [model, "--out", work / kind, "--res", "700", *_closeup_args(options)], work)
     elif kind == "uv":
         (work / "uv.json").unlink(missing_ok=True)
         try:
@@ -114,8 +201,8 @@ def check(library: Library, asset_id: str, version: str, kind: str, process: str
     elif kind == "print":
         if process not in ("fdm", "resin"):
             raise ValueError("process is fdm or resin")
-        extra = ["--height-mm", str(float(height_mm))] if height_mm else []
-        _blender("print_check.py", [model, "--process", process, *extra, "--json", work / "print.json"],
+        parts, extra = _print_options(library, asset_id, work, options)
+        _blender("print_check.py", [model, *parts, "--process", process, *extra, "--json", work / "print.json"],
                  work, ok=(0, 3))
         report = read_json(work / "print.json")
     else:
@@ -124,31 +211,49 @@ def check(library: Library, asset_id: str, version: str, kind: str, process: str
             raise ValueError("this asset has no reference picture")
         hdri = _studio_light(work)
         args = ["--reference", reference, "--model", model, "--hdri", hdri, "--out", work / kind]
+        # fidelity_check reads pairs, photo_project argparse: both take the two words
+        turned = ["--azimuth", str(float(azimuth)), "--elevation", str(float(elevation))]
         if kind == "fidelity":
-            _blender("fidelity_check.py", args, work, ok=(0, 3))
+            shutil.rmtree(work / kind, ignore_errors=True)
+            _blender("fidelity_check.py", [*args, *turned], work, ok=(0, 3))
             report = read_json(work / kind / "fidelity.json")
         else:    # the picture's own pixels onto the model: a new file, kept by the server as a version
             shutil.rmtree(work / kind, ignore_errors=True)
-            _blender("photo_project.py",
-                     [*args, f"--azimuth={float(azimuth)}", f"--elevation={float(elevation)}"], work)
+            extra = []
+            if options.get("exclude"):
+                extra += ["--exclude", *[str(v) for v in options["exclude"]]]
+            if options.get("erase_stencil"):
+                extra += ["--erase-stencil", *[str(v) for v in options["erase_stencil"]]]
+            if options.get("facing"):
+                extra += ["--facing", str(float(options["facing"]))]
+            _blender("photo_project.py", [*args, *turned, *extra], work)
             made = next(iter((work / kind).glob("*_projected.glb")), None)
             if not made:
                 raise ValueError(f"nothing was written; see {work / 'blender.log'}")
             report = read_json(work / kind / "photo_project.json") | {"model": str(made)}
     wanted = {"views": ("views.png", "views_clay.png"), "projection": ("photo_view.png", "other_angles.png")}
     images = sorted(p for p in work.rglob("*.png")
-                    if p.name in wanted.get(kind, ()) or kind == "fidelity" and "fidelity" in p.parts)
-    return {"kind": kind, "version": version, "report": report, "images": [str(p) for p in images[:4]]}
+                    if p.name in wanted.get(kind, ()) or kind in ("fidelity", "closeups", "frames") and kind in p.parts)
+    return {"kind": kind, "version": version, "report": report, "images": [str(p) for p in images[:12]]}
 
 
-def convert(library: Library, asset_id: str, version: str, to: str) -> dict:
-    """One output file, with the licences beside it."""
+def convert(library: Library, asset_id: str, version: str, to: str, finish: str | None = None) -> dict:
+    """One output file, with the licences beside it. With `finish`, a GLB or USDZ showing that one."""
     if to not in FORMATS:
         raise ValueError(f"format must be one of {', '.join(FORMATS)}")
     record, model = model_of(library, asset_id, version)
     work = library.asset_dir(asset_id) / "outputs" / version
     work.mkdir(parents=True, exist_ok=True)
     out = work / NAMES.get(to, "{asset}." + to).format(asset=asset_id)
+    if finish:
+        if to not in ("glb", "usdz"):
+            raise ValueError("a single finish can be written as glb or usdz")
+        names = finishes.variant_names(model)
+        if finish not in names:
+            raise ValueError(f"no finish {finish!r}; this model has: {', '.join(names) or 'none'}")
+        out = out.with_name(f"{out.stem}-finish-{names.index(finish)}{out.suffix}")
+        finishes.only(model, work / "finish.glb", finish)
+        model = work / "finish.glb"
     partial = work / f"partial{out.suffix}"   # only moved into place once it is whole
     partial.unlink(missing_ok=True)
     if to == "glb":
@@ -157,14 +262,20 @@ def convert(library: Library, asset_id: str, version: str, to: str) -> dict:
         _blender(f"glb_to_{to}.py", [model, partial], work)
     elif to == "stl-flat":
         threemf.glb_to_stl(model, work / "rough.stl")
-        _blender("flatten.py", [work / "rough.stl", "--out", partial], work, ok=(0, 3))
+        _blender("flatten.py", [work / "rough.stl", "--out", partial, "--json", work / "flatten.json"],
+                 work, ok=(0, 3))
     elif to == "coupon":    # a test print that measures this printer's clearance; not of the model
         _blender("fit_coupon.py", ["--out", work / "coupon"], work)
         with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as z:
             for name in ("fit_holes.stl", "fit_peg.stl"):
                 z.write(work / "coupon" / name, name)
+    elif to == "blend":
+        _blender(Path(__file__).parent / "blender_scripts" / "to_blend.py", [model, partial], work)
+    elif to == "stl-parts":
+        threemf.glb_to_stl_parts(model, partial)
     elif to == "web":
         _blender(Path(__file__).parent / "blender_scripts" / "web_copy.py", [model, partial], work)
+        finishes.carry_over(model, partial)    # Blender's export knows no variants
     elif to == "lods":
         script = Path(__file__).parent / "blender_scripts" / "lods.py"    # absolute: not a Kiln one
         _blender(script, [model, work / "lods"], work)
@@ -178,5 +289,61 @@ def convert(library: Library, asset_id: str, version: str, to: str) -> dict:
         raise ValueError(f"nothing was written; see {work / 'blender.log'}")
     partial.replace(out)
     write_json(work / "licence.json", record.get("licence") or {"classification": "unknown"})
-    return {"format": to, "version": version, "path": str(out), "bytes": out.stat().st_size,
+    made = {"format": to, "version": version, "path": str(out), "bytes": out.stat().st_size,
             "licence": (record.get("licence") or {}).get("classification", "unknown")}
+    if to == "stl-flat" and (work / "flatten.json").is_file():
+        made["report"] = read_json(work / "flatten.json")
+    if to == "usdz":
+        try:    # advice about a file that is already written: it never takes the file away
+            said = _blender(Path(__file__).parent / "blender_scripts" / "check_usdz.py", [out], work)
+        except ValueError:
+            said = ""
+        made["warnings"] = [ln[len("ARKIT FAIL "):] for ln in said.splitlines() if ln.startswith("ARKIT FAIL ")]
+        made["arkit_checked"] = "ARKIT ok" in said or bool(made["warnings"])
+    return made
+
+
+USES = {
+    "glb": "the model as it is: previews, three.js, engines",
+    "web": "a website: Draco and WebP, so the loader must read both",
+    "fbx": "Unity and Unreal",
+    "usdz": "iPhone, iPad and Vision Pro, in AR",
+    "stl": "3D printing, one piece, in millimetres",
+    "stl-parts": "3D printing, one file for each part, in millimetres",
+    "3mf": "3D printing: every part, in millimetres",
+    "stl-flat": "3D printing, nearly flat faces made flat",
+    "coupon": "a test print that measures your printer's clearance",
+    "lods": "the model with half and quarter triangle copies",
+    "blend": "to go on working in Blender",
+}
+
+
+def bundle(library: Library, asset_id: str, version: str, formats: list[str]) -> dict:
+    """The chosen outputs in one zip, with a sheet saying what each file is for, its size, the
+    model's triangles and size, and the licences."""
+    chosen = list(dict.fromkeys(formats))
+    if not chosen or any(f not in FORMATS for f in chosen):
+        raise ValueError(f"choose formats from {', '.join(FORMATS)}")
+    record, model = model_of(library, asset_id, version)
+    made = [convert(library, asset_id, version, to) for to in chosen]
+    report = glb.read(model)
+    licence = record.get("licence") or {}
+    lines = [f"# {library.get(asset_id)['name']} {version}", "",
+             f"Prepared with Apollo on {now()[:10]}. {report.triangles} triangles"
+             + (f", {report.size[0]:.3f} × {report.size[2]:.3f} × {report.size[1]:.3f} m (width × depth × height)."
+                if report.size else "."), "", "| File | For | Bytes |", "|---|---|---|"]
+    lines += [f"| {Path(m['path']).name} | {USES[m['format']]} | {m['bytes']} |" for m in made]
+    lines += ["", f"## Licences: {licence.get('classification', 'unknown')}", "",
+              *(f"- {c['component']}: {c['classification']} {c.get('source_url') or ''}".rstrip()
+                for c in licence.get("components", [])),
+              *(f"- Condition: {c}" for c in licence.get("conditions", [])), "",
+              "This is what Apollo recorded. It is not legal advice; unknown means nobody has checked."]
+    out = library.asset_dir(asset_id) / "outputs" / version / f"{asset_id}-{version}.zip"
+    partial = out.with_name("partial.zip")
+    with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("README.md", "\n".join(lines) + "\n")
+        for m in made:
+            z.write(m["path"], Path(m["path"]).name)
+    partial.replace(out)
+    return {"format": "bundle", "version": version, "path": str(out), "bytes": out.stat().st_size,
+            "files": [Path(m["path"]).name for m in made], "licence": licence.get("classification", "unknown")}

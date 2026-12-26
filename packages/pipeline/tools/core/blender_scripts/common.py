@@ -100,8 +100,8 @@ def bounds(objs):
     lo = Vector((1e30, 1e30, 1e30))
     hi = Vector((-1e30, -1e30, -1e30))
     for o in objs:
-        for corner in o.bound_box:
-            w = o.matrix_world @ Vector(corner)
+        for vertex in o.data.vertices:    # bound_box is larger than a turned object
+            w = o.matrix_world @ vertex.co
             lo = Vector(map(min, lo, w))
             hi = Vector(map(max, hi, w))
     return lo, hi

@@ -12,9 +12,10 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
-from tools.core import addons, blender_helpers, market, notes, optin, outputs, polyhaven, publish, roblox
+from tools.core import addons, batch, blender_helpers, market, notes, optin, outputs, polyhaven, publish, roblox
 from tools.core.storage import read_json, write_json
 
 
@@ -116,6 +117,28 @@ def add_parsers(subparsers) -> None:
     an.add_argument("--json", action="store_true")
     al = asub.add_parser("list", help="Every asset with its latest version")
     al.add_argument("--json", action="store_true")
+    aset = asub.add_parser("set", help="Change an asset's name, category, tags, brief, target, tier, kind or style")
+    aset.add_argument("id")
+    aset.add_argument("--changes", required=True, help="a JSON object")
+    aset.add_argument("--json", action="store_true")
+    adef = asub.add_parser("defaults", help="The project's target, tier and style")
+    adef.add_argument("--changes", help="a JSON object; leave out to read")
+    adef.add_argument("--json", action="store_true")
+    adv = asub.add_parser("derive", help="Record that an asset is a variation of another's version")
+    adv.add_argument("id")
+    adv.add_argument("--from-asset", required=True)
+    adv.add_argument("--from-version", required=True)
+    adv.add_argument("--change", default="", help="What should be different")
+    adv.add_argument("--copy-notes", action="store_true")
+    adv.add_argument("--json", action="store_true")
+    ab = asub.add_parser("batch", help="Lists of assets to make with a shared look")
+    absub = ab.add_subparsers(dest="batch_cmd", required=True)
+    abn = absub.add_parser("new")
+    abn.add_argument("--spec", required=True, help="a JSON object: title, items, target, tier, style, palette")
+    abs_ = absub.add_parser("show")
+    abs_.add_argument("batch_id")
+    for p in (abn, abs_, absub.add_parser("list")):
+        p.add_argument("--json", action="store_true")
     ash = asub.add_parser("show", help="One asset, or one version's full manifest")
     ash.add_argument("id")
     ash.add_argument("--version")
@@ -126,6 +149,7 @@ def add_parsers(subparsers) -> None:
     ar.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     ar.add_argument("--from-version", help="Start from this version's params (a revision); --param overrides")
     ar.add_argument("--allow-remote", action="store_true", help="Allow remote providers for this run (may upload data, may cost)")
+    ar.add_argument("--asked-by", help="Somebody else asks for this run: it waits for a person before anything happens")
     ars = asub.add_parser("resume", help="Continue a failed or cancelled version from where it stopped")
     ars.add_argument("id")
     ars.add_argument("version")
@@ -173,6 +197,7 @@ def add_parsers(subparsers) -> None:
     na.add_argument("--version", required=True)
     na.add_argument("--text", required=True)
     na.add_argument("--point", help="x,y,z on the model (glTF: y up)")
+    na.add_argument("--detail", help="JSON: normal, object, material, camera of the pin")
     na.add_argument("--by", default="")
     nr.add_argument("note")
     nr.add_argument("--text", required=True)
@@ -180,13 +205,23 @@ def add_parsers(subparsers) -> None:
     ns.add_argument("note")
     ns.add_argument("status", choices=("open", "done", "declined"))
     ck = asub.add_parser("check", help="Render or check a version: views, uv, print, fidelity, projection")
-    ck.add_argument("--kind", required=True, choices=("views", "uv", "print", "fidelity", "projection"))
+    ck.add_argument("--kind", required=True, choices=outputs.CHECKS)
+    ck.add_argument("--options", help="JSON: what else the check takes (see outputs.check)")
     ck.add_argument("--process", default="fdm", choices=("fdm", "resin"))
     ck.add_argument("--height-mm", type=float)
     ck.add_argument("--azimuth", type=float, default=0.0, help="projection: where the picture was taken from")
     ck.add_argument("--elevation", type=float, default=0.0)
+    look = asub.add_parser("look", help="Part of the reference picture, enlarged, with its colours")
+    look.add_argument("id")
+    look.add_argument("--box", required=True, help="left,top,right,bottom from 0 to 1")
+    look.add_argument("--json", action="store_true")
+    ins = asub.add_parser("inspect", help="What is in a model file, without adding it to the library")
+    ins.add_argument("file")
+    ins.add_argument("--json", action="store_true")
     cv = asub.add_parser("convert", help="Write a version as glb, fbx, usdz, stl or 3mf")
-    cv.add_argument("--to", required=True, choices=("glb", "fbx", "usdz", "stl", "3mf", "stl-flat", "coupon", "lods", "web"))
+    cv.add_argument("--to", required=True, choices=(*outputs.FORMATS, "bundle"))
+    cv.add_argument("--formats", help="For --to bundle: the formats to put in it, with commas")
+    cv.add_argument("--finish", help="For glb or usdz: show only this finish")
     for p in (ck, cv):
         p.add_argument("id")
         p.add_argument("version")
@@ -199,6 +234,7 @@ def add_parsers(subparsers) -> None:
     ns_.add_argument("id")
     ns_.add_argument("note")
     ns_.add_argument("file")
+    ns_.add_argument("--closeup", action="store_true", help="The close-up of the pin")
     ns_.add_argument("--json", action="store_true")
     aap = asub.add_parser("approve", help="Approve or reject an approval gate on a version")
     aap.add_argument("id")
@@ -448,8 +484,17 @@ def _handle(args: argparse.Namespace) -> int:
         rec = lib.create(args.name, args.category, args.engine, args.brief)
         _print(rec, args.json, f"Created {rec['id']} in {lib.asset_dir(rec['id'])}")
         return 0
+    if cmd in ("set", "defaults", "derive", "batch"):
+        try:
+            data = _meant(lib, cmd, args)
+        except (AssetNotFound, ValueError, OSError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print(data, args.json, json.dumps(data, indent=2))
+        return 0
     if cmd == "list":
-        data = [{**lib.summary(a["id"]), **_publishing(lib, a["id"])} for a in lib.list()]
+        data = [{**lib.summary(a["id"]), **_publishing(lib, a["id"]), "open_notes": notes.open_count(lib, a["id"])}
+                for a in lib.list()]
         _print({"library": str(lib.root), "publish_to": _publish_to(lib), "assets": data}, args.json,
                "\n".join(f"{a['id']:<32} {a['category']:<10} {(a['latest_version'] or {}).get('level', 'draft'):<16} {a['name']}" for a in data)
                or f"No assets in {lib.root}")
@@ -496,6 +541,9 @@ def _handle(args: argparse.Namespace) -> int:
             parent = parent or params.get("change_version")
             rec = lib.new_version(args.id, pipe.id, params, parent)
             version = rec["version"]
+            if args.asked_by:
+                rec["requested_by"] = args.asked_by[:80]
+                lib.save_version(rec)
             job = os.environ.get("STUDIO_JOB_DIR")
             if job and Path(job).is_dir():  # what the Studio resumes if this job is interrupted
                 Path(job, "version").write_text(version, "utf-8")
@@ -527,13 +575,33 @@ def _handle(args: argparse.Namespace) -> int:
         lib.delete(args.id)
         _print({"ok": True, "id": args.id}, args.json, f"Deleted {args.id}")
         return 0
+    if cmd == "look":
+        try:
+            data = outputs.look_at_reference(lib, args.id, [float(v) for v in args.box.split(",")])
+        except (AssetNotFound, ValueError, OSError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print(data, args.json, json.dumps(data, indent=2))
+        return 0
+    if cmd == "inspect":
+        with tempfile.TemporaryDirectory() as work:
+            try:
+                data = outputs.inspect_file(Path(args.file), Path(work))
+            except (ValueError, OSError) as e:
+                _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+                return 1
+        _print(data, args.json, json.dumps(data, indent=2))
+        return 0
     if cmd in ("check", "convert", "reference"):
         try:
             if cmd == "check":
                 data = outputs.check(lib, args.id, args.version, args.kind, args.process, args.height_mm,
-                                     args.azimuth, args.elevation)
+                                     args.azimuth, args.elevation, json.loads(args.options) if args.options else None)
             elif cmd == "convert":
-                data = outputs.convert(lib, args.id, args.version, args.to)
+                if args.to == "bundle":
+                    data = outputs.bundle(lib, args.id, args.version, (args.formats or "").split(","))
+                else:
+                    data = outputs.convert(lib, args.id, args.version, args.to, args.finish)
             else:
                 data = {"path": str(outputs.set_reference(lib, args.id, Path(args.file)))}
         except (AssetNotFound, ValueError, OSError) as e:
@@ -549,11 +617,11 @@ def _handle(args: argparse.Namespace) -> int:
                                                    for n in data) or "No notes.")
                 return 0
             if args.note_cmd == "shot":
-                notes.attach(lib, args.id, args.note, Path(args.file))
+                notes.attach(lib, args.id, args.note, Path(args.file), args.closeup)
                 _print({"ok": True}, args.json, "kept")
                 return 0
             if args.note_cmd == "add":
-                note = notes.add(lib, args.id, args.version, args.text, args.point, args.by)
+                note = notes.add(lib, args.id, args.version, args.text, args.point, args.by, args.detail)
             elif args.note_cmd == "reply":
                 note = notes.update(lib, args.id, args.note, reply=args.text, by=args.by)
             else:
@@ -702,6 +770,37 @@ def _handle(args: argparse.Namespace) -> int:
         _print({"version": version, **report}, args.json, "\n".join(lines))
         return 0
     return 1
+
+
+def _object(text: str) -> dict:
+    value = json.loads(text)
+    if not isinstance(value, dict):
+        raise ValueError("expected a JSON object")
+    return value
+
+
+def _meant(lib, cmd: str, args):
+    """What an asset is for: its own details, the project's defaults, variations and batches."""
+    if cmd == "set":
+        return lib.update(args.id, _object(args.changes))
+    if cmd == "defaults":
+        return lib.defaults(_object(args.changes) if args.changes else None)
+    if cmd == "derive":
+        source = lib.get(args.from_asset)
+        lib.get_version(args.from_asset, args.from_version)
+        record = lib.update(args.id, {
+            **{k: source[k] for k in ("kind", "target", "tier", "style", "tags") if source.get(k)},
+            "derived_from": {"asset": args.from_asset, "version": args.from_version, "change": args.change[:4000]}})
+        reference = outputs.reference_of(lib, args.from_asset)
+        if reference:
+            outputs.set_reference(lib, args.id, reference)
+        notes.seed(lib, args.id, args.from_asset if args.copy_notes else None, args.change)
+        return record
+    if args.batch_cmd == "new":
+        return batch.create(lib, _object(args.spec))
+    if args.batch_cmd == "show":
+        return batch.show(lib, args.batch_id)
+    return batch.listing(lib)
 
 
 def _publish_to(lib) -> str | None:

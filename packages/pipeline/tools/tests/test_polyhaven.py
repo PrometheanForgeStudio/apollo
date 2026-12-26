@@ -42,7 +42,9 @@ class PolyHavenTest(unittest.TestCase):
         assets["wood"] = {"name": "Wood", "tags": []}
         found = polyhaven.search("Stone rock", "textures", get=lambda u, n: json.dumps(assets).encode())
         self.assertEqual(len(found), 20)
-        self.assertEqual(found[0], {"id": "rock_29", "name": "Rock 29", "tags": ["stone"], "type": "textures"})
+        self.assertEqual(found[0], {"id": "rock_29", "name": "Rock 29", "tags": ["stone"], "type": "textures",
+                                    "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/rock_29.png?width=128",
+                                    "url": "https://polyhaven.com/a/rock_29"})
         with self.assertRaises(ValueError):
             polyhaven.search("x", "brushes", get=Fake())
 

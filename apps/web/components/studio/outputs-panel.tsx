@@ -11,38 +11,53 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { Switch } from "@workspace/ui/components/switch"
 
-import { apiUrl, studio } from "@/lib/studio/api"
+import { apiUrl, studio, useStudio } from "@/lib/studio/api"
 import type { Classification } from "@/lib/studio/types"
 import { LicenceBadge } from "./badges"
-import { Muted, done, failed } from "./common"
+import { Choice, Muted, done, failed } from "./common"
 
 type Kind = "views" | "uv" | "print" | "fidelity"
 type Checked = { report: unknown; images: string[]; at: number }
-type Converted = { name: string; bytes: number; licence: Classification }
+type Converted = {
+  name: string
+  bytes: number
+  licence: Classification
+  warnings?: string[]
+  report?: FlattenReport
+}
+type Made = {
+  files: { name: string; bytes: number; made: number }[]
+  reports: Partial<Record<Kind, { report: unknown; images: string[] }>>
+}
 
 const CHECKS: [Kind, string, string][] = [
   ["views", "Render views", "The model from every side, lit and in clay."],
   ["uv", "Check UVs", "Overlap, stretch and flipped faces."],
-  ["print", "Check for printing", "Watertight, walls and overhangs (FDM)."],
+  ["print", "Check for printing", "Watertight, walls and overhangs."],
   [
     "fidelity",
     "Compare with the picture",
     "Measures it against the reference.",
   ],
 ]
-const FORMATS: [string, string][] = [
-  ["glb", "GLB"],
-  ["fbx", "FBX"],
-  ["usdz", "USDZ"],
-  ["stl", "STL"],
-  ["3mf", "3MF"],
-  ["stl-flat", "flattened STL"],
-  ["coupon", "a fit test print"],
-  ["lods", "LODs"],
-  ["web", "a web copy"],
+const FORMATS: [string, string, string][] = [
+  ["glb", "GLB", "the model as it is"],
+  ["web", "Web copy", "smaller, Draco and WebP"],
+  ["fbx", "FBX", "Unity, Unreal"],
+  ["usdz", "USDZ", "Apple AR"],
+  ["blend", "Blender file", "to go on in Blender"],
+  ["lods", "LODs", "with half and quarter copies"],
+  ["3mf", "3MF", "printing, every part"],
+  ["stl", "STL", "printing, one piece"],
+  ["stl-parts", "STL per part", "printing, a file for each part"],
+  ["stl-flat", "Flattened STL", "flat faces made exact"],
+  ["coupon", "Fit test print", "measures your printer"],
 ]
 
 type UvReport = { object: string; status: string; notes: string[] }[]
@@ -51,6 +66,20 @@ type PrintReport = {
   dims_mm: number[]
   fails: string[]
   warnings: string[]
+  parts?: number
+  closed_parts?: number
+}
+type FidelityReport = {
+  iou: number
+  tris: number
+  gaps: string[]
+  face?: { iou?: number }
+}
+type FlattenReport = {
+  regions_flattened: number
+  area_flattened_pct: number
+  max_move_mm: number
+  after: { open_edges: number; nonmanifold_edges: number }
 }
 
 function Report({ kind, report }: { kind: Kind; report: unknown }) {
@@ -71,8 +100,14 @@ function Report({ kind, report }: { kind: Kind; report: unknown }) {
       <div className="grid gap-1 text-sm">
         <p>
           <b>{r.verdict}</b> · {r.dims_mm.join(" × ")} mm
+          {r.parts ? ` · ${r.parts} part(s), ${r.closed_parts} closed` : ""}
         </p>
-        {[...r.fails, ...r.warnings].map((line) => (
+        {r.fails.map((line) => (
+          <p key={line} className="text-destructive">
+            Fails: {line}
+          </p>
+        ))}
+        {r.warnings.map((line) => (
           <p key={line} className="text-muted-foreground">
             {line}
           </p>
@@ -80,11 +115,44 @@ function Report({ kind, report }: { kind: Kind; report: unknown }) {
       </div>
     )
   }
-  return kind === "fidelity" ? (
-    <pre className="max-h-64 overflow-auto rounded-lg bg-muted/40 p-2 text-xs">
-      {JSON.stringify(report, null, 2)}
-    </pre>
-  ) : null
+  if (kind === "fidelity") {
+    const r = report as FidelityReport
+    return (
+      <div className="grid gap-1 text-sm">
+        <p>
+          <b>Outline match {Math.round(r.iou * 100)}%</b>
+          {r.face?.iou === undefined
+            ? ""
+            : ` · details ${Math.round(r.face.iou * 100)}%`}
+        </p>
+        <Muted>
+          A real object never matches its photograph exactly. The gaps, largest
+          first:
+        </Muted>
+        {r.gaps.length ? (
+          <ul className="grid list-disc gap-1 pl-5">
+            {r.gaps.slice(0, 12).map((gap) => (
+              <li key={gap}>{gap}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>None above tolerance.</p>
+        )}
+      </div>
+    )
+  }
+  return null
+}
+
+type PrintOptions = {
+  process: string
+  height_mm: string
+  parts: string
+  brim_mm: string
+  supports: boolean
+  slice: boolean
+  against_version: string
+  assembly: string
 }
 
 /** Checks and files made from one version. Neither changes the version. */
@@ -97,14 +165,29 @@ export function OutputsPanel({
   version: string
   onStarted: (run: string) => void
 }) {
+  const base = `/assets/${asset}/versions/${version}`
+  const { data: made, reload } = useStudio<Made>(`${base}/made`)
   const [busy, setBusy] = React.useState("")
   const [results, setResults] = React.useState<Partial<Record<Kind, Checked>>>(
     {}
   )
-  const [files, setFiles] = React.useState<Record<string, Converted>>({})
+  const [converted, setConverted] = React.useState<Record<string, Converted>>(
+    {}
+  )
+  const [chosen, setChosen] = React.useState<string[]>(["glb"])
+  const [print, setPrint] = React.useState<PrintOptions>({
+    process: "fdm",
+    height_mm: "",
+    parts: "",
+    brim_mm: "",
+    supports: false,
+    slice: false,
+    against_version: "",
+    assembly: "",
+  })
+  const [from, setFrom] = React.useState({ azimuth: "0", elevation: "0" })
   const [reference, setReference] = React.useState(0)
   const [missing, setMissing] = React.useState(false)
-  const base = `/assets/${asset}/versions/${version}`
 
   async function work(name: string, action: () => Promise<void>) {
     setBusy(name)
@@ -117,29 +200,58 @@ export function OutputsPanel({
     }
   }
 
+  const bodyOf = (kind: Kind) => {
+    if (kind === "fidelity")
+      return {
+        kind,
+        azimuth: Number(from.azimuth) || 0,
+        elevation: Number(from.elevation) || 0,
+      }
+    if (kind !== "print") return { kind }
+    return {
+      kind,
+      process: print.process,
+      height_mm: Number(print.height_mm) || null,
+      parts: Number(print.parts) || null,
+      brim_mm: Number(print.brim_mm) || null,
+      supports: print.supports,
+      slice: print.slice,
+      against_version: print.against_version.trim() || null,
+      assembly: print.assembly.split(/[\s,]+/).filter(Boolean),
+    }
+  }
+
   const check = (kind: Kind) =>
     work(kind, async () => {
       const out = await studio<Omit<Checked, "at">>(`${base}/check`, {
         method: "POST",
-        body: { kind },
+        body: bodyOf(kind),
       })
       setResults((all) => ({ ...all, [kind]: { ...out, at: Date.now() } }))
+      reload()
     })
 
-  const convert = (format: string) =>
+  const convert = (format: string, formats: string[] = []) =>
     work(format, async () => {
       const out = await studio<Converted>(`${base}/convert`, {
         method: "POST",
-        body: { format },
+        body: { format, formats },
       })
-      setFiles((all) => ({ ...all, [format]: out }))
+      setConverted((all) => ({ ...all, [out.name]: out }))
+      reload()
     })
 
   const project = () =>
     work("projection", async () => {
       const run = await studio<{ id: string; warnings: string[] }>(
         `${base}/projection`,
-        { method: "POST", body: {} }
+        {
+          method: "POST",
+          body: {
+            azimuth: Number(from.azimuth) || 0,
+            elevation: Number(from.elevation) || 0,
+          },
+        }
       )
       for (const warning of run.warnings) done("Check the result", warning)
       onStarted(run.id)
@@ -158,6 +270,32 @@ export function OutputsPanel({
       setMissing(false)
       setReference(Date.now())
     })
+
+  const download = (name: string) =>
+    apiUrl(`${base}/output?path=${encodeURIComponent(name)}`)
+  const text = (key: "height_mm" | "parts" | "brim_mm", label: string) => (
+    <div className="grid content-start gap-1.5">
+      <Label htmlFor={`print-${key}`}>{label}</Label>
+      <Input
+        id={`print-${key}`}
+        type="number"
+        min="0"
+        step="any"
+        value={print[key]}
+        onChange={(e) => setPrint({ ...print, [key]: e.target.value })}
+      />
+    </div>
+  )
+  const toggle = (key: "supports" | "slice", label: string) => (
+    <div className="flex items-center gap-2">
+      <Switch
+        id={`print-${key}`}
+        checked={print[key]}
+        onCheckedChange={(on) => setPrint({ ...print, [key]: on })}
+      />
+      <Label htmlFor={`print-${key}`}>{label}</Label>
+    </div>
+  )
 
   return (
     <div className="grid gap-4">
@@ -192,7 +330,23 @@ export function OutputsPanel({
               if (file) void upload(file)
             }}
           />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-end gap-3">
+            {(["azimuth", "elevation"] as const).map((key) => (
+              <div key={key} className="grid gap-1.5">
+                <Label htmlFor={`view-${key}`}>
+                  {key === "azimuth"
+                    ? "Taken from, degrees round"
+                    : "Degrees above level"}
+                </Label>
+                <Input
+                  id={`view-${key}`}
+                  type="number"
+                  className="w-28"
+                  value={from[key]}
+                  onChange={(e) => setFrom({ ...from, [key]: e.target.value })}
+                />
+              </div>
+            ))}
             <Button
               size="sm"
               variant="outline"
@@ -204,11 +358,11 @@ export function OutputsPanel({
               ) : null}
               Put the picture’s details on the model
             </Button>
-            <Muted>
-              A new version. The model must already match the picture, seen from
-              the front.
-            </Muted>
           </div>
+          <Muted>
+            A new version. The model must already match the picture, seen from
+            where it was taken.
+          </Muted>
         </CardContent>
       </Card>
 
@@ -216,12 +370,17 @@ export function OutputsPanel({
         <CardHeader>
           <CardTitle>Checks</CardTitle>
           <CardDescription>
-            Each one opens {version} in Blender and can take a few minutes.
+            Each one opens {version} in Blender and can take a few minutes. The
+            last reports are kept.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           {CHECKS.map(([kind, label, about]) => {
-            const result = results[kind]
+            const result =
+              results[kind] ??
+              (made?.reports[kind]
+                ? { ...made.reports[kind]!, at: 0 }
+                : undefined)
             return (
               <div key={kind} className="grid gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -238,6 +397,63 @@ export function OutputsPanel({
                   </Button>
                   <Muted>{about}</Muted>
                 </div>
+                {kind === "print" ? (
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-muted-foreground">
+                      Print options
+                    </summary>
+                    <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                      <div className="grid content-start gap-1.5">
+                        <Label htmlFor="print-process">Printer</Label>
+                        <Choice
+                          id="print-process"
+                          value={print.process}
+                          choices={[
+                            { value: "fdm", label: "Filament (FDM)" },
+                            { value: "resin", label: "Resin" },
+                          ]}
+                          onChange={(process) =>
+                            setPrint({ ...print, process })
+                          }
+                        />
+                      </div>
+                      {text("height_mm", "Printed height (mm)")}
+                      {text("parts", "Expected parts")}
+                      {text("brim_mm", "Brim (mm)")}
+                      <div className="grid gap-1.5 sm:col-span-2">
+                        <Label htmlFor="print-assembly">
+                          Other parts of the assembly
+                        </Label>
+                        <Input
+                          id="print-assembly"
+                          value={print.assembly}
+                          placeholder="asset-id/v0001, …"
+                          onChange={(e) =>
+                            setPrint({ ...print, assembly: e.target.value })
+                          }
+                        />
+                      </div>
+                      {toggle("slice", "Confirm with PrusaSlicer")}
+                      {toggle("supports", "Let it add supports")}
+                      <div className="grid gap-1.5">
+                        <Label htmlFor="print-original">
+                          Repaired from version
+                        </Label>
+                        <Input
+                          id="print-original"
+                          value={print.against_version}
+                          placeholder="v0001, to compare sizes"
+                          onChange={(e) =>
+                            setPrint({
+                              ...print,
+                              against_version: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
+                  </details>
+                ) : null}
                 {result ? <Report kind={kind} report={result.report} /> : null}
                 {result?.images.length ? (
                   <div className="grid gap-2 md:grid-cols-2">
@@ -262,46 +478,93 @@ export function OutputsPanel({
 
       <Card>
         <CardHeader>
-          <CardTitle>Download in another format</CardTitle>
+          <CardTitle>Download</CardTitle>
           <CardDescription>
-            STL and 3MF carry the shape only, without colour. The fit test is
-            two pieces that measure your printer, not this model.
+            One file is written for each choice. Several go in one zip with a
+            sheet saying what each is for, and the licences. STL and 3MF carry
+            the shape only.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2">
-          {FORMATS.map(([format, label]) => {
-            const file = files[format]
-            return file ? (
-              <span key={format} className="flex items-center gap-1">
-                <Button
-                  size="sm"
-                  nativeButton={false}
-                  render={
-                    <a
-                      href={apiUrl(
-                        `${base}/output?path=${encodeURIComponent(file.name)}`
-                      )}
-                      download={file.name}
-                    />
+        <CardContent className="grid gap-3">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {FORMATS.map(([format, label, use]) => (
+              <label key={format} className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={chosen.includes(format)}
+                  onCheckedChange={(on) =>
+                    setChosen((all) =>
+                      on === true
+                        ? [...all, format]
+                        : all.filter((f) => f !== format)
+                    )
                   }
-                >
-                  <DownloadIcon data-icon="inline-start" /> {file.name}
-                </Button>
-                <LicenceBadge classification={file.licence} />
-              </span>
+                />
+                <span>
+                  {label} <span className="text-muted-foreground">{use}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <Button
+            size="sm"
+            className="justify-self-start"
+            disabled={!!busy || !chosen.length}
+            onClick={() =>
+              chosen.length === 1
+                ? convert(chosen[0]!)
+                : convert("bundle", chosen)
+            }
+          >
+            {busy && (busy === "bundle" || busy === chosen[0]) ? (
+              <Spinner data-icon="inline-start" />
             ) : (
-              <Button
-                key={format}
-                size="sm"
-                variant="outline"
-                disabled={!!busy}
-                onClick={() => convert(format)}
-              >
-                {busy === format ? <Spinner data-icon="inline-start" /> : null}
-                Make {label}
-              </Button>
-            )
-          })}
+              <DownloadIcon data-icon="inline-start" />
+            )}
+            {chosen.length > 1 ? "Make the zip" : "Make the file"}
+          </Button>
+          {Object.values(converted).map((file) => (
+            <div key={file.name} className="grid gap-1 text-sm">
+              {file.warnings?.map((w) => (
+                <p key={w} className="text-amber-600 dark:text-amber-300">
+                  {file.name}, Apple’s AR check: {w}
+                </p>
+              ))}
+              {file.report ? (
+                <p>
+                  {file.name}: {file.report.regions_flattened} face(s) flattened
+                  ({file.report.area_flattened_pct}% of the area), largest move{" "}
+                  {file.report.max_move_mm} mm
+                  {file.report.after.open_edges +
+                  file.report.after.nonmanifold_edges
+                    ? ", and the mesh still has holes: flattening repairs nothing."
+                    : "."}
+                </p>
+              ) : null}
+            </div>
+          ))}
+          {made?.files.length ? (
+            <ul className="grid gap-1">
+              {made.files.map((file) => (
+                <li key={file.name} className="flex items-center gap-2">
+                  <a
+                    href={download(file.name)}
+                    download={file.name}
+                    className="flex items-center gap-1.5 text-sm underline underline-offset-4"
+                  >
+                    <DownloadIcon className="size-3.5" /> {file.name}
+                  </a>
+                  <span className="text-xs text-muted-foreground">
+                    {Math.ceil(file.bytes / 1024)} KB
+                  </span>
+                  {converted[file.name] ? (
+                    <LicenceBadge
+                      classification={converted[file.name]!.licence}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </CardContent>
       </Card>
     </div>

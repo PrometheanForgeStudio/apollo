@@ -42,52 +42,78 @@ Layout (agreed, ADR 0008):
 - Python that needs no dependency is copied and adapted. Kiln Studio's page (plain JavaScript) is
   rewritten in Apollo's web app.
 - `AGENTS.md` rule 4 applies to every model and clip. UniMate is marked non-commercial by Kiln, so
-  it is not ported as it is.
+  it is an opt-in download behind that licence (2026-12-26).
 
-## Inventory
+## Where it stands (branch `feat/kiln-complete`, 2026-12-26)
 
-### Looking and reviewing
+"How checked": **test** = automated test, **browser** = seen in Chrome, **agent** = used by omp
+(`kilo/kilo-auto/free`) through MCP, **none** = built and not run.
 
-| Kiln Studio | Apollo today | To do |
+### Features
+
+| Kiln feature | Apollo | How checked |
 |---|---|---|
-| Model list with stages, folders, tags, thumbnails | library; Kiln models only with a `model.json` | list any project's models |
-| Viewer: Draco models | no decoder | add |
-| Shading modes, wireframe, grid, size, bones, preset views | orbit, grid, clip list | add |
-| Compare two versions (slider, side by side) | version compare | one camera, slider |
-| Pinned notes with screenshots, threads, statuses | Kiln's notes shown as text | new |
-| Before and after of each note | none | new |
-| History of versions and changes | asset versions | feed with renders |
-| Checks: triangles, size, ground, textures, compression, licences | validation and licence gates | add the missing checks, with fixes |
-| Reference photo fidelity | none | new |
-| Live view while a model is built | run progress | show each stage's model |
+| Open a project's models; import GLB, glTF, FBX, OBJ, STL, blend; several files together | ported | test |
+| Import by drag and drop | ported | none |
+| Viewer: shading, faces, wire, grid, size, views, backgrounds, keys, command palette | ported | browser |
+| Animation scrubber and speed; finish swatches | ported | browser |
+| Present mode, details panel, compare deltas, make this the newest | ported | none |
+| Pinned notes with object, material and close-up; numbered pins | ported | browser, agent |
+| History feed; after picture from a note's view (on a button) | ported | none |
+| Agent reads the selection and drives the page (8 tools) | ported | agent: open, view, shading, picture; test for the rest |
+| Separate conversation per model; pins that follow bones | not ported | |
+| Checks: triangles, size, ground, textures, compression, usual height, licences | ported, as warnings | test; validation list in browser |
+| Fix button on a finding | ported | none; the fix scripts have not run in Blender |
+| Fidelity, UV and print checks with their options | ported | print: browser, agent |
+| glTF validator | not ported | |
+| Outputs: web, game, AR, print, per part, LODs, .blend, zip with a sheet | ported | test, browser |
+| USDZ checked for AR Quick Look | not on Blender 5.3, which lacks the checker | browser |
+| Phone preview with finish picker | ported | none on a phone |
+| Finishes: colour, roughness, metallic; kept through changes | ported | test, browser, agent |
+| Variations, batches, create form, tags, sorting | ported | variations: agent; batch and form pages: browser, no batch run |
+| Time estimate | ported from Apollo's own past runs; no cost estimate | none |
+| Marketplaces, Poly Haven | ported | no keyed download |
+| Live view while building | ported for scripts | none on screen |
+| Auto-rig, preset motions, quadrupeds, bind rigid parts, motion check | ported, scripts now in Apollo | test and small rigs; no real auto-rig on a character |
+| Text-to-motion (UniMate, non-commercial) | ported behind a licence a person approves | fake only; not installed; no Windows |
+| Work in the person's own open Blender | not ported (ADR 0008) | |
+| Unattended batch without approvals | not ported (ADR 0008) | |
 
-### Producing and handing off
+### Skill files
 
-| Kiln | Apollo today | To do |
+Kiln's SKILL.md and 27 references are about 7,900 lines; Apollo's skills are about 4,000. Numbers,
+recipes and failure cases were carried over and the prose tightened; what only concerns Claude Code,
+a live Blender or installation was dropped. Python snippets were run in headless Blender 5.3 on small
+models, which shows they run and not that their results are good. omp read create-asset and
+animate-asset; no agent has followed every file.
+
+| Kiln file | Apollo | State |
 |---|---|---|
-| Outputs: web, game, AR (USDZ), 3D print (STL, 3MF) | engine packages, Roblox | AR, print, FBX |
-| Download sheet with licences | `LICENSES.md` in packages | per-output download |
-| AR on a phone by QR code | none | new (opens a port on the local network) |
-| Finishes (`KHR_materials_variants`) | skins, as new versions | finishes in one file |
-| Variations of a model | none | new |
-| Create form and import by drop | pipelines, upload | check for gaps |
-
-### What the skill does
-
-| Kiln | Apollo today | To do |
-|---|---|---|
-| Model from a brief by scripting Blender | none (procedural provider only) | new; see the decision below |
-| Cleanup, optimize, convert existing files | parts of pipelines | pipeline stages |
-| Texturing from CC0 scans (Poly Haven) | none | new |
-| Marketplace search (Poly Haven, Sketchfab) | none | new; record each licence |
-| Review rounds by a fresh reviewer | approval gates | review stage |
-| Rig and animate | SkinTokens, preset clips, quadrupeds | keyed props |
-| Batch mode | run queue | batch from a list |
-
-## Not copied
-
-Kiln Studio's "Ask Claude" worker, approval hook and account settings. Apollo's chat already does
-that job, with a choice of agent and its own approvals.
+| SKILL.md | the five SKILL.md files | ported without setup and command routing |
+| ai-generation | create-asset/ai-generation | ported without provider code |
+| animation | animate-asset/animation, change-asset/animation-props | ported |
+| batch-mode | finish-asset/batch | partly: approvals stay per script |
+| blender-mcp | none | left out: no live Blender |
+| characters | animate-asset/characters | ported; paid and manual tools only mentioned |
+| cli-tools | finish-asset/optimize | partly: agents cannot run gltf-transform or gltfpack; no KTX2 or meshopt |
+| commands | change-asset, review-asset, finish-asset | ported as tool uses |
+| export-targets | finish-asset/export | ported without exporter settings |
+| log-format | create-asset/log | ported |
+| naming-conventions | create-asset/naming | ported |
+| photo-projection | finish-asset/photo-projection | ported without most benchmarks |
+| pipeline-brief | create-asset/brief | ported |
+| pipeline-import-cleanup | change-asset/import-cleanup | ported |
+| pipeline-optimize-export | finish-asset/optimize | ported |
+| pipeline-rig-animate | animate-asset/rig-pipeline | ported |
+| pipeline-source | create-asset/SKILL, sourcing | ported |
+| print | create-asset/print-modelling, finish-asset/print | ported; coupon options missing |
+| reference-fidelity | create-asset/reference-fidelity | ported; pixel reading is `view_reference` with a crop, or needs a harness that runs programs |
+| review-rounds | review-asset | ported; each round needs an approval |
+| setup, setup-install | none | left out: Models & tools installs |
+| sourcing-strategy | create-asset/sourcing | ported |
+| studio | change-asset, finish-asset | partly: only what an agent uses |
+| texturing-strategy | finish-asset/texturing | ported |
+| topology-rules, uv-materials, validation-checklist | create-asset, review-asset | ported |
 
 ## Order
 
@@ -131,12 +157,7 @@ Added after the first port (branch `feat/kiln-phone-market`):
 TRELLIS.2, Kiln's first choice, is not used: its Space reserves 240 s of GPU per call and an
 anonymous user has 120 s a day.
 
-Not ported:
-
-| Kiln | Why |
-|---|---|
-| Kiln Studio driving the open page | not chosen |
-| UniMate motion | non-commercial licence |
+What is still not ported is in the tables under "Where it stands".
 
 Proven once (2026-12-26): a fresh Claude sub-agent, given only the MCP server, read the skills,
 built a crate, reviewed the renders, fixed the lid and left every approval to the person. A script

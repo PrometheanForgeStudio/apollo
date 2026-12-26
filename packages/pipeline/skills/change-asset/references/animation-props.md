@@ -1,7 +1,7 @@
 # Animating props (doors, lids, wheels, levers)
 
-Adapted from blender-kiln. Only rigid moving parts. This skill does not cover rigging or
-animating characters.
+Adapted from blender-kiln. Only rigid moving parts. For rigging and animating characters and
+creatures, use the animate-asset skill.
 
 ## Rules
 1. The moving part is its own object. If the model is one joined mesh, say so first: splitting

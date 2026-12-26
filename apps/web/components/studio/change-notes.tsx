@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { MapPinIcon } from "lucide-react"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -15,16 +16,20 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { apiUrl, studio, versionUrl } from "@/lib/studio/api"
-import type { Note, NoteState } from "@/lib/studio/types"
+import { apiUrl, studio, useStudio, versionUrl } from "@/lib/studio/api"
+import type { Note, NoteState, VersionRecord } from "@/lib/studio/types"
+import type { Hit } from "./glb-view"
 import { Muted, failed } from "./common"
 
 /** A note being written. `point` is set by clicking the model. */
 export type Draft = {
   text: string
   point: [number, number, number] | null
-  /** The view the pin was placed from, as a PNG data URL. */
+  /** The view the pin was placed from, as a PNG data URL, and a close-up of the pin. */
   shot?: string
+  close?: string
+  /** What the pin hit. */
+  hit?: Hit
 }
 
 const STATES: Record<NoteState, string> = {
@@ -55,6 +60,12 @@ export function ChangeNotes({
 }) {
   const [replies, setReplies] = React.useState<Record<string, string>>({})
   const [busy, setBusy] = React.useState(false)
+  const open = notes.filter((n) => n.state === "open")
+  const request = `Work on the open notes of asset ${asset} (version ${version}): ${open
+    .map((n) => n.id)
+    .join(
+      ", "
+    )}. Read them with list_notes and view_note, follow the change-asset skill, then answer each note with what you changed.`
 
   async function send(path: string, method: string, body: unknown) {
     setBusy(true)
@@ -70,24 +81,36 @@ export function ChangeNotes({
     }
   }
 
-  async function addNote({ shot, ...rest }: Draft) {
+  async function keep(note: string, image: string, closeup: boolean) {
+    const { path } = await studio<{ path: string }>(
+      "/uploads?name=note-view.png",
+      { method: "PUT", file: await (await fetch(image)).blob() }
+    )
+    await studio(
+      `/assets/${asset}/notes/${note}/shot${closeup ? "?closeup=true" : ""}`,
+      { method: "PUT", body: { path } }
+    )
+  }
+
+  async function addNote({ shot, close, hit, ...rest }: Draft) {
     setBusy(true)
     try {
       const note = await studio<Note>(`/assets/${asset}/notes`, {
         method: "POST",
-        body: { version, ...rest },
+        body: {
+          version,
+          ...rest,
+          detail: hit && {
+            normal: hit.normal,
+            object: hit.object,
+            material: hit.material,
+            camera: hit.camera,
+          },
+        },
       })
       onDraft(null)
-      if (shot) {
-        const { path } = await studio<{ path: string }>(
-          "/uploads?name=note-view.png",
-          { method: "PUT", file: await (await fetch(shot)).blob() }
-        )
-        await studio(`/assets/${asset}/notes/${note.id}/shot`, {
-          method: "PUT",
-          body: { path },
-        })
-      }
+      if (shot) await keep(note.id, shot, false)
+      if (close) await keep(note.id, close, true)
       onChanged()
     } catch (e) {
       failed(e)
@@ -108,7 +131,11 @@ export function ChangeNotes({
       </CardHeader>
       <CardContent className="grid gap-3">
         {notes.map((note) => (
-          <div key={note.id} className="grid gap-1.5 rounded-lg border p-2">
+          <div
+            key={note.id}
+            id={`note-${note.id}`}
+            className="grid gap-1.5 rounded-lg border p-2"
+          >
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <span className="font-mono">{note.id}</span>
               <Badge variant={note.state === "open" ? "default" : "secondary"}>
@@ -119,20 +146,47 @@ export function ChangeNotes({
                 {note.changed_in ? `, changed in ${note.changed_in}` : ""}
               </span>
               {note.point ? <MapPinIcon className="size-3" /> : null}
+              {note.object ? (
+                <span className="font-mono">
+                  {note.object}
+                  {note.material ? ` · ${note.material}` : ""}
+                </span>
+              ) : null}
             </div>
             <p className="text-sm whitespace-pre-wrap">{note.text}</p>
-            {note.screenshot ? (
-              <a
-                href={apiUrl(`/assets/${asset}/notes/${note.id}/shot`)}
-                target="_blank"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={apiUrl(`/assets/${asset}/notes/${note.id}/shot`)}
-                  alt={`The view ${note.id} was written from`}
-                  className="checker max-h-32 rounded-md"
-                />
-              </a>
+            {note.screenshot || note.closeup ? (
+              <div className="flex flex-wrap items-start gap-1">
+                {[
+                  note.screenshot ? "" : null,
+                  note.closeup ? "?closeup=true" : null,
+                ].map((query) =>
+                  query === null ? null : (
+                    <a
+                      key={query}
+                      href={apiUrl(
+                        `/assets/${asset}/notes/${note.id}/shot${query}`
+                      )}
+                      target="_blank"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={apiUrl(
+                          `/assets/${asset}/notes/${note.id}/shot${query}`
+                        )}
+                        alt={
+                          query
+                            ? `Close-up of ${note.id}`
+                            : `The view ${note.id} was written from`
+                        }
+                        className="checker max-h-24 rounded-md"
+                      />
+                    </a>
+                  )
+                )}
+              </div>
+            ) : null}
+            {note.changed_in && note.state !== "waiting" && note.camera ? (
+              <AfterShot asset={asset} note={note} version={note.changed_in} />
             ) : null}
             {note.replies.map((reply, i) => (
               <p
@@ -190,6 +244,19 @@ export function ChangeNotes({
             </div>
           </div>
         ))}
+        {open.length ? (
+          <Button
+            size="sm"
+            className="w-fit"
+            nativeButton={false}
+            render={
+              <Link href={`/assistant/?ask=${encodeURIComponent(request)}`} />
+            }
+          >
+            Work on {open.length === 1 ? "this note" : "these notes"} with the
+            assistant
+          </Button>
+        ) : null}
         {draft ? (
           <form
             className="grid gap-2"
@@ -240,6 +307,65 @@ export function ChangeNotes({
         )}
       </CardContent>
     </Card>
+  )
+}
+
+/** The version made for a note, seen from where the note was written. */
+function AfterShot({
+  asset,
+  note,
+  version,
+}: {
+  asset: string
+  note: Note
+  version: string
+}) {
+  const { data } = useStudio<VersionRecord>(
+    `/assets/${asset}/versions/${version}`
+  )
+  const main = data?.main_artifact
+    ? data.artifacts[data.main_artifact]
+    : undefined
+  const url =
+    main?.kind === "mesh.glb"
+      ? versionUrl(asset, version, main.path)
+      : undefined
+  const [image, setImage] = React.useState<string>()
+  const [asked, setAsked] = React.useState(false)
+  React.useEffect(() => {
+    if (!asked || !url) return
+    let cancelled = false
+    void import("@/lib/studio/three-view")
+      .then((m) => m.renderShot(url, note.camera, note.point))
+      .then((shot) => !cancelled && setImage(shot))
+      .catch(() => !cancelled && setImage(""))
+    return () => {
+      cancelled = true
+    }
+    // The note's camera and point never change once written.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked, url])
+  if (!url) return null
+  return image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={image}
+      alt={`${version} seen from where ${note.id} was written`}
+      className="max-h-32 w-fit rounded-md"
+    />
+  ) : (
+    <Button
+      size="xs"
+      variant="outline"
+      className="w-fit"
+      disabled={asked && image === undefined}
+      onClick={() => {
+        setImage(undefined)
+        setAsked(true)
+      }}
+    >
+      {asked && image === undefined ? "Drawing…" : `Show ${version} from there`}
+    </Button>
   )
 }
 

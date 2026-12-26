@@ -81,7 +81,7 @@ def validate_prop_3d(mesh: Path, params: dict, processing: dict | None = None) -
           measured=g.non_finite_positions, expected=0)
     budget = params.get("max_triangles")
     if budget:
-        r.add("mesh.triangles", "Triangle budget", "error", _ok(g.triangles <= int(budget)),
+        r.add("mesh.triangles", "Triangle budget", "warning", _ok(g.triangles <= int(budget)),
               measured=g.triangles, expected=f"<= {budget}")
     else:
         r.add("mesh.triangles", "Triangle budget", "info", "skip", measured=g.triangles, message="no budget set")
@@ -210,7 +210,7 @@ def validate_character_3d(mesh: Path, params: dict, processing: dict | None = No
           measured=g.non_finite_positions, expected=0)
     budget = params.get("max_triangles")
     if budget:
-        r.add("mesh.triangles", "Triangle budget", "error", _ok(g.triangles <= int(budget)),
+        r.add("mesh.triangles", "Triangle budget", "warning", _ok(g.triangles <= int(budget)),
               measured=g.triangles, expected=f"<= {budget}")
     else:
         r.add("mesh.triangles", "Triangle budget", "info", "skip", measured=g.triangles, message="no budget set")

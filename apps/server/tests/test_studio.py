@@ -266,6 +266,11 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
         "import_project_model",
         "export_model",
         "project_photo",
+        "propose_run",
+        "log_asset",
+        "update_asset",
+        "make_variations",
+        "create_batch",
     }
     # Running a whole pipeline and publishing are never offered outside the chat.
     assert changing == proposing | {"run_pipeline", "publish_asset"}
@@ -508,6 +513,20 @@ def test_agents_over_mcp_can_propose_but_not_approve(admin: TestClient) -> None:
         res = rpc(admin, agent, "tools/call", name="read_skill", arguments={"name": "nope"})
         result = res.json()["result"]
         assert result["isError"] and "list_skills" in result["content"][0]["text"]
+
+
+def test_an_agents_run_names_only_the_projects_files(app, admin: TestClient) -> None:
+    by_name = {t.name: t for t in TOOLS}
+    context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    ctx = SimpleNamespace(deps=context)
+    asset = by_name["create_asset"].function(ctx, "Thief")["id"]
+    ask = by_name["propose_run"].function
+    with pytest.raises(ModelRetry, match="inside the project"):
+        ask(ctx, asset, "copy-3d", {"path": "/etc/passwd"})
+    with pytest.raises(ModelRetry, match="only be set by the person"):
+        ask(ctx, asset, "prop-3d", {"brushes": "[]"})
+    assert by_name["log_asset"].function(ctx, asset, "Intent: a crate.") == "Added."
+    assert "a crate" in by_name["read_asset_log"].function(ctx, asset)
 
 
 def test_a_script_that_cannot_run_is_never_put_before_a_person() -> None:

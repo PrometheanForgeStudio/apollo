@@ -251,7 +251,7 @@ def default_registry() -> Registry:
     from tools.core.providers.godot import GodotImport
     from tools.core.providers.importer import FileImport
     from tools.core.providers.inspect import GltfInspector
-    from tools.core.providers.kiln_rig import KilnGaits, KilnMotions, SkinTokensRig
+    from tools.core.providers.kiln_rig import KilnGaits, KilnMotions, SkinTokensRig, UniMate
     from tools.core.providers.meshy import Meshy
     from tools.core.providers.spot_fix import SpotFix
     from tools.core.providers.pixel_match import PixelMatch
@@ -276,7 +276,7 @@ def default_registry() -> Registry:
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  HfFlux(), HfTrellis(),
-                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript()]
+                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript()]
     for p in providers:
         reg.register(p)
     load_plugins(reg)

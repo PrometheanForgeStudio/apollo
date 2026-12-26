@@ -82,7 +82,15 @@ function AdminChat() {
   const state = useChat()
   const { chats, chatId, chat, reply, errors, busy } = state
   const { providers } = useModels()
-  const [text, setText] = React.useState("")
+  // A page can hand over what to ask (`?ask=`); the person still reads it and sends it.
+  const [text, setText] = React.useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : (new URLSearchParams(window.location.search).get("ask") ?? "").slice(
+          0,
+          4000
+        )
+  )
   // Approve or deny for a tool, answers (or null, skipped) for a question.
   const [choices, setChoices] = React.useState<
     Record<string, boolean | Answers | null>

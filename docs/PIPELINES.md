@@ -131,12 +131,26 @@ Several props from one picture: `reference → cutout → source → props → v
 `source` (a GLB, or a picture through Pixal3D) → `inspect-raw` → `process` → `rig` → [`animate`] →
 [`bone-names`] → `validate` → `preview` → engine check → `package`.
 
-- `rig`: `blender-rigify` (default, scripted) or `skintokens` (learned; needs the blender-kiln
-  plugin, and a humanoid standing in an A or T pose).
+- `rig`: `blender-rigify` (default, scripted) or `skintokens` (learned; downloaded on Models &
+  tools, and needs a humanoid standing in an A or T pose). `allow_missing`, `lids` and `ears` go to
+  the auto-rigger. `from_version` rigs a version's model instead of a file.
 - `motions`: preset clips by name (`idle,walk,run,jump,wave,dance`, …), SkinTokens rig only. A
   repeating move gives `<name>_loop` (in place) and `<name>_full`; Godot shows the loop as `<name>`.
+  `loop`, `speed`, `take` (A or B), `stiff_fingers`, `calm`, `blink` and `no_fix` change how they
+  play. The rigger, the clips and the gaits are blender-kiln's, kept in `tools/kiln/`.
 - `bone_names=unity`: Unity Humanoid names for the body. Finger bones keep their names.
 - `upright` is off unless asked for: fitting the tightest box tips a character with its arms out.
+
+### `animate-3d`: motions for a rig that exists
+
+`from_version` → `bind` (meshes hung off a bone, like eyes, become part of the skin) → `animate` →
+`validate` → `preview` → engine check → `package`. Nothing is meshed or rigged again. Either
+`motions` (presets, or `idle,walk` with `body=quadruped`, which also takes `period`, `stride`,
+`crouch` and `lid_blink`), which are added to the clips the version has and replace those of the
+same name, or `text_motions` (one description per line) through UniMate. UniMate is off until its
+CC BY-NC 4.0 warning is approved on Models & tools, re-poses the rig in a T pose, and so gives a
+version holding only the described clips; `text_reps` samples are made and kept beside the model.
+`check kind=motion` measures the feet, floor, self-crossing and loop seam of every clip.
 
 ## 2d. Pixel Match
 

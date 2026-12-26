@@ -41,8 +41,9 @@ class PhoneShare:
         self._timer: threading.Timer | None = None
         self._links: dict[str, dict] = {}
 
-    def link(self, name: str, files: dict[str, Path]) -> dict:
-        """Serve these files of one model. Returns {"url", "expires", "ios", "android"}."""
+    def link(self, name: str, files: dict[str, Path], finishes: list[dict] | None = None) -> dict:
+        """Serve these files of one model, and of each of its finishes ({"name", "files"}).
+        Returns {"url", "expires", "ios", "android"}."""
         bind = os.environ.get(BIND) or "0.0.0.0"
         address = lan_ip() if bind == "0.0.0.0" else bind
         if not address:
@@ -50,6 +51,14 @@ class PhoneShare:
         files = {kind: path for kind, path in files.items() if kind in TYPES and path.is_file()}
         if not files:
             raise ValueError("There is no AR file to show")
+        offered = [
+            {
+                "name": f["name"],
+                "files": {k: p for k, p in f["files"].items() if k in TYPES and p.is_file()},
+            }
+            for f in finishes or []
+        ]
+        offered = [f for f in offered if f["files"]] if len(offered) > 1 else []
         token = secrets.token_urlsafe(16)
         until = time.time() + MINUTES * 60
         with self._lock:
@@ -57,7 +66,8 @@ class PhoneShare:
                 self._server = ThreadingHTTPServer((bind, 0), _handler(self))
                 threading.Thread(target=self._server.serve_forever, daemon=True).start()
             # One link at a time: the last one shown is the one that works.
-            self._links = {token: {"name": name, "files": files, "until": until}}
+            link = {"name": name, "files": files, "until": until, "finishes": offered}
+            self._links = {token: link}
             if self._timer:
                 self._timer.cancel()
             self._timer = threading.Timer(MINUTES * 60, self.stop)
@@ -84,22 +94,39 @@ class PhoneShare:
         return found if found and found["until"] > time.time() else None
 
 
+def _intent(link: dict, base: str, file: str) -> str:
+    """The address that opens a GLB in Android's Scene Viewer."""
+    return html.escape(
+        f"intent://arvr.google.com/scene-viewer/1.0?file={quote(base + file, safe='')}"
+        f"&mode=ar_preferred&title={quote(link['name'])}#Intent;scheme=https;"
+        "package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;"
+        f"S.browser_fallback_url={quote(base, safe='')};end;"
+    )
+
+
 def _page(link: dict, base: str) -> str:
     name = html.escape(link["name"])
     ios = android = ""
     if "usdz" in link["files"]:
         # Quick Look wants the link to hold an image.
         icon = "data:image/svg+xml," + quote('<svg xmlns="http://www.w3.org/2000/svg"/>')
-        ios = f'<a class="b ios" rel="ar" href="model.usdz"><img src="{icon}" alt="">'
+        ios = '<a class="b ios" data-kind="usdz" rel="ar" href="model.usdz">'
+        ios += f'<img src="{icon}" alt="">'
         ios += "View in AR: iPhone, iPad</a>"
     if "glb" in link["files"]:
-        intent = (
-            f"intent://arvr.google.com/scene-viewer/1.0?file={quote(base + 'model.glb', safe='')}"
-            f"&mode=ar_preferred&title={quote(link['name'])}#Intent;scheme=https;"
-            "package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;"
-            f"S.browser_fallback_url={quote(base, safe='')};end;"
-        )
-        android = f'<a class="b android" href="{html.escape(intent)}">View in AR: Android</a>'
+        android = f'<a class="b android" data-kind="glb" href="{_intent(link, base, "model.glb")}">'
+        android += "View in AR: Android</a>"
+    picker = ""
+    if link["finishes"]:
+        buttons = []
+        for n, finish in enumerate(link["finishes"]):
+            targets = ""
+            if "usdz" in finish["files"]:
+                targets += f' data-usdz="model-{n}.usdz"'
+            if "glb" in finish["files"]:
+                targets += f' data-glb="{_intent(link, base, f"model-{n}.glb")}"'
+            buttons.append(f'<button type="button"{targets}>{html.escape(finish["name"])}</button>')
+        picker = f'<div class="f" role="group" aria-label="Finish">{"".join(buttons)}</div>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{name} in AR</title>
 <style>
@@ -109,14 +136,36 @@ font:16px/1.45 -apple-system,system-ui,sans-serif}}
 h1{{margin:0;font-size:24px}} p{{margin:0;color:#a3adbe}}
 .b{{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;
 background:#e6ebf2;color:#0b0d11;font-weight:600;text-decoration:none}} .b img{{width:0;height:0}}
+.f{{display:flex;flex-wrap:wrap;gap:8px}}
+.f button{{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #39404d;
+background:none;color:inherit;font:inherit}}
+.f button[aria-pressed=true]{{border-color:#e6ebf2;background:#232936}}
 </style></head><body>
-<h1>{name}</h1><p>Open it in your room, on this phone.</p>{ios}{android}
-<p>Shared from Apollo on your computer, for {MINUTES} minutes, on this network only.</p>
+<h1>{name}</h1><p>Open it in your room, on this phone.</p>{picker}{ios}{android}
+<p>Shared from Apollo on your computer, on this network only. <span id="left"></span></p>
 <script>
 var ua = navigator.userAgent;
 var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 var other = apple ? '.android' : /Android/.test(ua) ? '.ios' : null;
 if (other) document.querySelectorAll(other).forEach(function (e) {{ e.remove(); }});
+var picks = document.querySelectorAll('.f button');
+picks.forEach(function (b) {{
+  b.addEventListener('click', function () {{
+    picks.forEach(function (o) {{ o.setAttribute('aria-pressed', o === b); }});
+    document.querySelectorAll('[data-kind]').forEach(function (a) {{
+      var to = b.getAttribute('data-' + a.dataset.kind);
+      if (to) a.setAttribute('href', to);
+    }});
+  }});
+}});
+var until = {int(link["until"] * 1000)};
+(function tick() {{
+  var s = Math.max(0, Math.round((until - Date.now()) / 1000));
+  document.getElementById('left').textContent = s
+    ? 'This link works for ' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + ' more.'
+    : 'This link has expired: ask for a new one.';
+  if (s) setTimeout(tick, 1000);
+}})();
 </script>
 </body></html>"""
 
@@ -142,10 +191,13 @@ def _handler(share: PhoneShare) -> type[BaseHTTPRequestHandler]:
                     host = lan_ip() or host
                 page = _page(link, f"http://{host}:{port}/ar/{parts[1]}/")
                 return self._send(200, page.encode(), "text/html; charset=utf-8")
-            kind = next((k for k in TYPES if parts[2:] == [f"model.{k}"]), None)
-            if kind not in link["files"]:
+            served = {f"model.{k}": (k, p) for k, p in link["files"].items()}
+            for n, finish in enumerate(link["finishes"]):
+                served |= {f"model-{n}.{k}": (k, p) for k, p in finish["files"].items()}
+            if len(parts) != 3 or parts[2] not in served:
                 return self._send(404, b"Not found.", "text/plain")
-            data = link["files"][kind].read_bytes()
+            kind, path = served[parts[2]]
+            data = path.read_bytes()
             extra = {"Accept-Ranges": "bytes"}
             wanted = self.headers.get("Range", "")
             if not wanted.startswith("bytes="):  # Quick Look asks for ranges

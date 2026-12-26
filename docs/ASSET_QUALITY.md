@@ -14,7 +14,7 @@ Every validation produces a report; the UI shows errors, warnings and info separ
   "passed": true,
   "counts": {"error": 0, "warning": 1, "info": 4, "skipped": 0},
   "checks": [
-    {"id": "mesh.triangles", "label": "Triangle budget", "severity": "error",
+    {"id": "mesh.triangles", "label": "Triangle budget", "severity": "warning",
      "status": "pass", "measured": 1340, "expected": "<= 20000", "message": ""}
   ]
 }
@@ -33,7 +33,7 @@ Every validation produces a report; the UI shows errors, warnings and info separ
 | `glb.structure` | error | no structural errors (accessors in bounds, indices < vertex count, referenced materials/images exist) |
 | `mesh.present` | error | ≥ 1 mesh primitive with triangles |
 | `mesh.finite` | error | no NaN/Inf positions |
-| `mesh.triangles` | error | triangles ≤ `max_triangles` |
+| `mesh.triangles` | warning | triangles ≤ `max_triangles` |
 | `mesh.normals` | warning | every primitive has `NORMAL` |
 | `mesh.uvs` | error if textured, else warning | every primitive has `TEXCOORD_0` |
 | `material.assigned` | warning | every primitive has a material |

@@ -17,7 +17,7 @@ import { formatBytes } from "@/lib/format"
 import { assetHref, studio, useStudio } from "@/lib/studio/api"
 import { Muted, Problem, failed } from "./common"
 
-/** Make assets from GLB files the project folder already has. */
+/** Make assets from model files the project folder already has. */
 export function ProjectModels() {
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
@@ -32,7 +32,7 @@ export function ProjectModels() {
       const name = path
         .split("/")
         .pop()!
-        .replace(/\.glb$/i, "")
+        .replace(/\.(glb|gltf|fbx|obj|stl|blend)$/i, "")
       const made = await studio<{ asset_id: string; run_id: string }>(
         "/project-models",
         { method: "POST", body: { path, name } }
@@ -60,7 +60,7 @@ export function ProjectModels() {
           </DialogHeader>
           <Problem error={error} />
           {data?.length === 0 ? (
-            <Muted>No GLB files outside Apollo’s own folder.</Muted>
+            <Muted>No model files outside Apollo’s own folder.</Muted>
           ) : null}
           <div className="grid max-h-96 gap-1 overflow-y-auto">
             {data?.map((model) => (

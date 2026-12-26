@@ -15,7 +15,13 @@ import {
 import { studio } from "@/lib/studio/api"
 import { Muted, failed } from "./common"
 
-type Link = { url: string; qr: string; ios: boolean; android: boolean }
+type Link = {
+  url: string
+  qr: string
+  ios: boolean
+  android: boolean
+  finishes?: string[]
+}
 
 /** A QR code to see this version in AR on a phone. The port closes when the dialog does. */
 export function PhonePreview({
@@ -75,6 +81,11 @@ export function PhonePreview({
                 {link.ios ? "iPhone, iPad and Android." : "Android only."} The
                 phone must be on the same network.
               </Muted>
+              {link.finishes?.length ? (
+                <Muted>
+                  Pick a finish on the phone: {link.finishes.join(", ")}.
+                </Muted>
+              ) : null}
             </div>
           ) : (
             <Muted>Preparing the files…</Muted>

@@ -44,6 +44,17 @@ class NotesTest(unittest.TestCase):
         made = self.change("failed")
         self.assertEqual(("open", f"{made}: None"), (self.note()["state"], self.note()["last_error"]))
 
+    def test_a_pin_keeps_what_it_hit(self):
+        detail = ('{"normal": [0, 1, 0], "object": "Lid", "material": "Oak", "by": "someone",'
+                  ' "camera": {"position": [1, 2, 3], "target": [0, 0, 0]}}')
+        notes.add(self.lib, self.id, "v0001", "Lower", "0,1,0", detail=detail)
+        note = self.note()
+        self.assertEqual(("Lid", "Oak", [0.0, 1.0, 0.0]), (note["object"], note["material"], note["normal"]))
+        self.assertEqual([1.0, 2.0, 3.0], note["camera"]["position"])
+        self.assertEqual("", note["created_by"])
+        with self.assertRaises(ValueError):
+            notes.add(self.lib, self.id, "v0001", "x", detail="[1]")
+
     def test_refuses_bad_input(self):
         for call in (lambda: notes.add(self.lib, self.id, "v0001", " "),
                      lambda: notes.add(self.lib, self.id, "v0001", "x", "1,nan,3"),

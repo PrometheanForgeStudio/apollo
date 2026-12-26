@@ -45,8 +45,14 @@ class FinishesTest(unittest.TestCase):
         self.assertEqual(first, [{"material": 0, "variants": [0, 2]}, {"material": 3, "variants": [1]}])
         self.assertEqual(second, [{"material": 1, "variants": [0, 1]}, {"material": 4, "variants": [2]}])
         self.assertEqual(doc["meshes"][0]["primitives"][0]["material"], 0)
-        with self.assertRaisesRegex(ValueError, "already has variants"):
-            finishes.add_finishes(self.out, self.src, [{"name": "x", "materials": {"paint": [0, 0, 0]}}])
+        # A second lot is added beside the first; one of the same name replaces it.
+        more = self.out.with_name("more.glb")
+        named = finishes.variant_names(self.out)
+        finishes.add_finishes(self.out, more, [{"name": "x", "materials": {"paint": {"roughness": 0.2}}}])
+        self.assertEqual(finishes.variant_names(more), [*named, "x"])
+        self.assertEqual(finishes.read_finishes(more)[-1]["materials"]["paint"]["roughness"], 0.2)
+        finishes.only(more, self.out, "x")
+        self.assertEqual(finishes.variant_names(self.out), [])
 
     def test_list_materials(self):
         self.assertEqual(finishes.list_materials(self.src), ["paint", "rubber", "spare"])

@@ -1196,6 +1196,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/assets/{asset_id}/versions/{version}/made": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Version Made
+         * @description The files already converted from a version, and its last check reports.
+         */
+        get: operations["version_made_api_studio_assets__asset_id__versions__version__made_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/assets/{asset_id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Asset Details
+         * @description Name, category, tags, brief, and what it is for. Only what is sent changes.
+         */
+        put: operations["put_asset_details_api_studio_assets__asset_id__details_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/asset-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Asset Defaults */
+        get: operations["get_asset_defaults_api_studio_asset_defaults_get"];
+        /** Put Asset Defaults */
+        put: operations["put_asset_defaults_api_studio_asset_defaults_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/assets/{asset_id}/variations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Variations
+         * @description New assets copied from a version, each with what to change pinned as a note.
+         */
+        post: operations["add_variations_api_studio_assets__asset_id__variations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Batches */
+        get: operations["list_batches_api_studio_batches_get"];
+        put?: never;
+        /**
+         * Add Batch
+         * @description Create the assets of a list, with a shared look. Nothing is built yet.
+         */
+        post: operations["add_batch_api_studio_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Batch */
+        get: operations["read_batch_api_studio_batches__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/assets/{asset_id}/versions/{version}/review": {
         parameters: {
             query?: never;
@@ -2001,6 +2117,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/page/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put Page State
+         * @description What the tab shows now.
+         */
+        post: operations["put_page_state_api_studio_page_state_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/page/results/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put Page Result
+         * @description The answer to one command.
+         */
+        post: operations["put_page_result_api_studio_page_results__number__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/page/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page Commands
+         * @description Server-Sent Events: one `command` per thing an agent asks the page to do.
+         */
+        get: operations["page_commands_api_studio_page_commands_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/update": {
         parameters: {
             query?: never;
@@ -2262,6 +2438,48 @@ export interface components {
             /** Csrf Token */
             csrf_token: string | null;
         };
+        /** BatchIn */
+        BatchIn: {
+            /** Title */
+            title: string;
+            /** Items */
+            items: components["schemas"]["BatchItemIn"][];
+            /** Target */
+            target?: string | null;
+            /** Tier */
+            tier?: string | null;
+            /** Style */
+            style?: string | null;
+            /** Palette */
+            palette?: string | null;
+            /**
+             * Engine
+             * @default godot
+             */
+            engine: string;
+        };
+        /** BatchItemIn */
+        BatchItemIn: {
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @default prop
+             * @enum {string}
+             */
+            category: "prop" | "environment" | "character" | "sprite" | "texture" | "ui" | "audio" | "music" | "vfx" | "other";
+            /**
+             * Brief
+             * @default
+             */
+            brief: string;
+            /**
+             * Method
+             * @default scripted
+             * @enum {string}
+             */
+            method: "scripted" | "marketplace" | "ai" | "geometry-nodes";
+        };
         /** Capability */
         Capability: {
             /** Id */
@@ -2367,13 +2585,47 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "views" | "uv" | "print" | "fidelity";
+            kind: "views" | "uv" | "print" | "fidelity" | "motion";
             /**
              * Process
              * @default fdm
              * @enum {string}
              */
             process: "fdm" | "resin";
+            /**
+             * Azimuth
+             * @default 0
+             */
+            azimuth: number;
+            /**
+             * Elevation
+             * @default 0
+             */
+            elevation: number;
+            /** Height Mm */
+            height_mm?: number | null;
+            /** Parts */
+            parts?: number | null;
+            /** Brim Mm */
+            brim_mm?: number | null;
+            /**
+             * Supports
+             * @default false
+             */
+            supports: boolean;
+            /** Against Version */
+            against_version?: string | null;
+            /**
+             * Slice
+             * @default false
+             */
+            slice: boolean;
+            /**
+             * Assembly
+             * @description asset-id/v0001
+             * @default []
+             */
+            assembly: string[];
         };
         /** CommandIn */
         CommandIn: {
@@ -2393,7 +2645,13 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "glb" | "fbx" | "usdz" | "stl" | "3mf" | "stl-flat" | "coupon" | "lods" | "web";
+            format: "glb" | "fbx" | "usdz" | "stl" | "stl-parts" | "3mf" | "stl-flat" | "coupon" | "lods" | "web" | "blend" | "bundle";
+            /**
+             * Formats
+             * @description For bundle
+             * @default []
+             */
+            formats: string[];
         };
         /** CopyIn */
         CopyIn: {
@@ -2422,6 +2680,34 @@ export interface components {
              * @default
              */
             note: string;
+        };
+        /** DefaultsIn */
+        DefaultsIn: {
+            /** Target */
+            target?: string | null;
+            /** Tier */
+            tier?: string | null;
+            /** Style */
+            style?: string | null;
+        };
+        /** DetailsIn */
+        DetailsIn: {
+            /** Name */
+            name?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Brief */
+            brief?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Kind */
+            kind?: string | null;
+            /** Target */
+            target?: string | null;
+            /** Tier */
+            tier?: string | null;
+            /** Style */
+            style?: string | null;
         };
         /** DisclosureIn */
         DisclosureIn: {
@@ -2657,6 +2943,10 @@ export interface components {
             text: string;
             /** Point */
             point?: number[] | null;
+            /** Detail */
+            detail?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** NoteStatusIn */
         NoteStatusIn: {
@@ -2670,6 +2960,25 @@ export interface components {
              * @default false
              */
             completed: boolean;
+        };
+        /** PageResult */
+        PageResult: {
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+        };
+        /** PageState */
+        PageState: {
+            /** State */
+            state: {
+                [key: string]: unknown;
+            };
+            /**
+             * Used
+             * @default false
+             */
+            used: boolean;
         };
         /** PasswordChange */
         PasswordChange: {
@@ -3022,6 +3331,28 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VariationIn */
+        VariationIn: {
+            /** Name */
+            name: string;
+            /**
+             * Change
+             * @default
+             */
+            change: string;
+        };
+        /** VariationsIn */
+        VariationsIn: {
+            /** Version */
+            version: string;
+            /** Variations */
+            variations: components["schemas"]["VariationIn"][];
+            /**
+             * Copy Notes
+             * @default true
+             */
+            copy_notes: boolean;
         };
         /** Version */
         Version: {
@@ -5466,6 +5797,299 @@ export interface operations {
             };
         };
     };
+    version_made_api_studio_assets__asset_id__versions__version__made_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_asset_details_api_studio_assets__asset_id__details_put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetailsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_asset_defaults_api_studio_asset_defaults_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_asset_defaults_api_studio_asset_defaults_put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefaultsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_variations_api_studio_assets__asset_id__variations_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariationsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_batches_api_studio_batches_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_batch_api_studio_batches_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_batch_api_studio_batches__batch_id__get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_file_api_studio_assets__asset_id__versions__version__review_get: {
         parameters: {
             query: {
@@ -5711,6 +6335,7 @@ export interface operations {
     get_note_shot_api_studio_assets__asset_id__notes__note_id__shot_get: {
         parameters: {
             query?: {
+                closeup?: boolean;
                 /** @description The project's name. Without it, the one opened last. */
                 project?: string | null;
             };
@@ -5746,6 +6371,7 @@ export interface operations {
     put_note_shot_api_studio_assets__asset_id__notes__note_id__shot_put: {
         parameters: {
             query?: {
+                closeup?: boolean;
                 /** @description The project's name. Without it, the one opened last. */
                 project?: string | null;
             };
@@ -7057,6 +7683,7 @@ export interface operations {
         parameters: {
             query: {
                 name: string;
+                group?: string;
                 /** @description The project's name. Without it, the one opened last. */
                 project?: string | null;
             };
@@ -7147,6 +7774,108 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_page_state_api_studio_page_state_post: {
+        parameters: {
+            query: {
+                tab: string;
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageState"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_page_result_api_studio_page_results__number__post: {
+        parameters: {
+            query: {
+                tab: string;
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageResult"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_commands_api_studio_page_commands_get: {
+        parameters: {
+            query: {
+                tab: string;
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

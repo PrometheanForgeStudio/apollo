@@ -15,7 +15,16 @@ from pydantic import BaseModel, Field
 
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession, require_admin
-from prometheus.studio import assets, commands, connected, files, market_keys, models, phone
+from prometheus.studio import (
+    assets,
+    commands,
+    connected,
+    files,
+    market_keys,
+    models,
+    page_api,
+    phone,
+)
 from prometheus.studio import projects as project_store
 from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import Project, ProjectStore
@@ -44,7 +53,8 @@ router = APIRouter(
     prefix="/studio", tags=["studio"], dependencies=[require_admin], route_class=StudioRoute
 )
 
-UPLOAD_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".glb", ".wav", ".ogg"}
+UPLOAD_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".ogg", *assets.MODEL_FILES}
+UPLOAD_TYPES |= {".bin", ".mtl"}  # what a glTF or OBJ names beside it
 UPLOAD_LIMIT = 512 * 1024 * 1024
 FILE_HEADERS = {
     "Cache-Control": "no-cache",
@@ -297,6 +307,8 @@ class NoteIn(BaseModel):
     version: str
     text: str = Field(min_length=1, max_length=4000)
     point: list[float] | None = Field(default=None, min_length=3, max_length=3)
+    detail: dict[str, Any] | None = None
+    """What the pin hit and where it was seen from: normal, object, material, camera."""
 
 
 class ReplyIn(BaseModel):
@@ -315,7 +327,15 @@ def get_notes(asset_id: str, project: Active) -> list:
 
 @router.post("/assets/{asset_id}/notes", status_code=status.HTTP_201_CREATED)
 def add_note(asset_id: str, body: NoteIn, project: Active, me: AdminUser) -> dict:
-    return assets.add_note(project, asset_id, body.version, body.text, body.point, me.user.username)
+    return assets.add_note(
+        project,
+        asset_id,
+        body.version,
+        body.text,
+        body.point,
+        me.user.username,
+        body.detail,
+    )
 
 
 @router.post("/assets/{asset_id}/notes/{note_id}/reply")
@@ -335,12 +355,70 @@ def set_note(
 
 
 class CheckIn(BaseModel):
-    kind: Literal["views", "uv", "print", "fidelity"]
+    kind: Literal["views", "uv", "print", "fidelity", "motion"]
     process: Literal["fdm", "resin"] = "fdm"
+    azimuth: float = Field(default=0, ge=-180, le=180)
+    elevation: float = Field(default=0, ge=-90, le=90)
+    height_mm: float | None = Field(default=None, gt=0, le=5000)
+    parts: int | None = Field(default=None, ge=1, le=100)
+    brim_mm: float | None = Field(default=None, ge=0, le=20)
+    supports: bool = False
+    against_version: str | None = Field(default=None, pattern=r"^v\d{4,}$")
+    slice: bool = False
+    assembly: list[str] = Field(default=[], max_length=20, description="asset-id/v0001")
+
+
+class DetailsIn(BaseModel):
+    name: str | None = Field(default=None, max_length=200)
+    category: str | None = None
+    brief: str | None = Field(default=None, max_length=4000)
+    tags: list[str] | None = Field(default=None, max_length=30)
+    kind: str | None = None
+    target: str | None = None
+    tier: str | None = None
+    style: str | None = Field(default=None, max_length=400)
+
+
+class DefaultsIn(BaseModel):
+    target: str | None = None
+    tier: str | None = None
+    style: str | None = Field(default=None, max_length=400)
+
+
+class VariationIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    change: str = Field(default="", max_length=4000)
+
+
+class VariationsIn(BaseModel):
+    version: str
+    variations: list[VariationIn] = Field(min_length=1, max_length=12)
+    copy_notes: bool = True
+
+
+class BatchItemIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category: Category = "prop"
+    brief: str = Field(default="", max_length=4000)
+    method: Literal["scripted", "marketplace", "ai", "geometry-nodes"] = "scripted"
+
+
+class BatchIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    items: list[BatchItemIn] = Field(min_length=1, max_length=50)
+    target: str | None = None
+    tier: str | None = None
+    style: str | None = Field(default=None, max_length=400)
+    palette: str | None = Field(default=None, max_length=2000)
+    engine: str = "godot"
 
 
 class ConvertIn(BaseModel):
-    format: Literal["glb", "fbx", "usdz", "stl", "3mf", "stl-flat", "coupon", "lods", "web"]
+    format: Literal[
+        "glb", "fbx", "usdz", "stl", "stl-parts", "3mf", "stl-flat", "coupon", "lods", "web",
+        "blend", "bundle",
+    ]
+    formats: list[str] = Field(default=[], max_length=12, description="For bundle")
 
 
 class ProjectionIn(BaseModel):
@@ -371,7 +449,18 @@ class FinishesIn(BaseModel):
 @router.post("/assets/{asset_id}/versions/{version}/check")
 def run_check(asset_id: str, version: str, body: CheckIn, project: Active) -> dict:
     """Render or measure a version. The version itself is not touched."""
-    out = assets.check_version(project, asset_id, version, body.kind, body.process)
+    options = {
+        "height_mm": body.height_mm,
+        "parts": body.parts,
+        "brim_mm": body.brim_mm,
+        "supports": body.supports,
+        "against_version": body.against_version,
+        "slice": body.slice,
+        "assembly": body.assembly,
+    }
+    out = assets.check_version(
+        project, asset_id, version, body.kind, body.process, body.azimuth, body.elevation, options
+    )
     root = (project.library / asset_id / "reviews" / version).resolve()
     out["images"] = [Path(p).resolve().relative_to(root).as_posix() for p in out["images"]]
     return out
@@ -385,6 +474,62 @@ def put_picture_on_model(
     return assets.project_photo(runs, project, asset_id, version, body.azimuth, body.elevation)
 
 
+@router.get("/assets/{asset_id}/versions/{version}/made")
+def version_made(asset_id: str, version: str, project: Active) -> dict:
+    """The files already converted from a version, and its last check reports."""
+    return assets.made(project, asset_id, version)
+
+
+@router.put("/assets/{asset_id}/details")
+def put_asset_details(asset_id: str, body: DetailsIn, project: Active) -> dict:
+    """Name, category, tags, brief, and what it is for. Only what is sent changes."""
+    return assets.set_details(project, asset_id, body.model_dump(exclude_unset=True))
+
+
+@router.get("/asset-defaults")
+def get_asset_defaults(project: Active) -> dict:
+    return assets.defaults(project)
+
+
+@router.put("/asset-defaults")
+def put_asset_defaults(body: DefaultsIn, project: Active) -> dict:
+    return assets.defaults(project, body.model_dump(exclude_unset=True))
+
+
+@router.post("/assets/{asset_id}/variations")
+def add_variations(
+    asset_id: str,
+    body: VariationsIn,
+    project: Active,
+    runs: Runs,
+    me: AdminUser,
+    db: DbSession,
+) -> list:
+    """New assets copied from a version, each with what to change pinned as a note."""
+    wanted = [v.model_dump() for v in body.variations]
+    out = assets.make_variations(runs, project, asset_id, body.version, wanted, body.copy_notes)
+    audit.record(db, me.user.username, "studio.asset.variations", f"{asset_id} {len(out)}")
+    return out
+
+
+@router.get("/batches")
+def list_batches(project: Active) -> list:
+    return assets.batches(project)
+
+
+@router.post("/batches", status_code=status.HTTP_201_CREATED)
+def add_batch(body: BatchIn, project: Active, me: AdminUser, db: DbSession) -> dict:
+    """Create the assets of a list, with a shared look. Nothing is built yet."""
+    out = assets.new_batch(project, body.model_dump(exclude_none=True))
+    audit.record(db, me.user.username, "studio.batch.create", out["id"])
+    return out
+
+
+@router.get("/batches/{batch_id}")
+def read_batch(batch_id: str, project: Active) -> dict:
+    return assets.batch(project, batch_id)
+
+
 @router.get("/assets/{asset_id}/versions/{version}/review")
 def review_file(asset_id: str, version: str, path: str, project: Active) -> FileResponse:
     return _file(assets.made_file(project, asset_id, version, "reviews", path))
@@ -395,7 +540,7 @@ def convert_version(
     asset_id: str, version: str, body: ConvertIn, project: Active, me: AdminUser, db: DbSession
 ) -> dict:
     """Write a version in another format. Returns the file's name, for `output_file`."""
-    out = assets.convert(project, asset_id, version, body.format)
+    out = assets.convert(project, asset_id, version, body.format, body.formats)
     audit.record(db, me.user.username, "studio.asset.convert", f"{asset_id} {body.format}")
     return out | {"name": Path(out["path"]).name}
 
@@ -442,18 +587,22 @@ def put_reference(asset_id: str, body: ReferenceIn, project: Active) -> dict:
 
 
 @router.get("/assets/{asset_id}/notes/{note_id}/shot")
-def get_note_shot(asset_id: str, note_id: str, project: Active) -> FileResponse:
-    return _file(assets.note_shot(project, asset_id, note_id))
+def get_note_shot(
+    asset_id: str, note_id: str, project: Active, closeup: bool = False
+) -> FileResponse:
+    return _file(assets.note_shot(project, asset_id, note_id, closeup))
 
 
 @router.put("/assets/{asset_id}/notes/{note_id}/shot")
-def put_note_shot(asset_id: str, note_id: str, body: ReferenceIn, project: Active) -> dict:
+def put_note_shot(
+    asset_id: str, note_id: str, body: ReferenceIn, project: Active, closeup: bool = False
+) -> dict:
     """Keep the uploaded screenshot of the view a note was written from."""
     source = Path(body.path).resolve()
     if not source.is_relative_to(project.uploads.resolve()) or source.suffix != ".png":
         raise ValueError("Upload the screenshot first")
     try:
-        return assets.set_note_shot(project, asset_id, note_id, source)
+        return assets.set_note_shot(project, asset_id, note_id, source, closeup)
     finally:
         source.unlink(missing_ok=True)
 
@@ -607,9 +756,10 @@ class PlanIn(BaseModel):
 
 
 @router.post("/plan")
-def plan(body: PlanIn, project: Active) -> dict:
+def plan(body: PlanIn, project: Active, runs: Runs) -> dict:
     """Which provider does each stage, and does it fit this machine. Runs nothing."""
-    return assets.plan(project, body.pipeline, body.params)
+    past = assets.past_minutes(runs, body.pipeline)
+    return assets.plan(project, body.pipeline, body.params) | {"past_minutes": past}
 
 
 # ------------------------------------------------------------------------ providers, connected
@@ -862,7 +1012,12 @@ def read_file(path: str, project: Active) -> FileResponse:
         }
     },
 )
-async def upload(name: str, request: Request, project: Active) -> dict:
+async def upload(
+    name: str,
+    request: Request,
+    project: Active,
+    group: Annotated[str, Query(pattern=r"^[a-z0-9-]{0,40}$")] = "",
+) -> dict:
     """The request body is the file. Returns where it went."""
     suffix = Path(name).suffix.lower()
     if suffix not in UPLOAD_TYPES:
@@ -871,6 +1026,12 @@ async def upload(name: str, request: Request, project: Active) -> dict:
     folder = project.uploads
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{time.time_ns():x}-{stem}{suffix}"
+    if group:  # files that name each other (glTF with .bin, OBJ with .mtl) keep their names
+        folder = folder / f"group-{group}"
+        folder.mkdir(exist_ok=True)
+        target = folder / f"{stem}{suffix}"
+        if target.exists():  # the failure path below removes the target: never an earlier file
+            raise ValueError(f"{target.name} is already in that group")
     size = 0
     try:
         with target.open("xb") as out:
@@ -896,3 +1057,6 @@ def read_model(name: str, project: Active) -> dict:
     if model is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such model")
     return {"model": model, "kiln": models.kiln_notes(project, name)}
+
+
+router.include_router(page_api.router)

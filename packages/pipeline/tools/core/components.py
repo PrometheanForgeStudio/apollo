@@ -20,16 +20,18 @@ from pathlib import Path
 from tools.core import acestep_setup as acestep
 from tools.core import gltfpack_setup as gltfpack
 from tools.core import hunyuan_setup as hunyuan
-from tools.core import kiln_setup, locate, moss_setup as moss, optin, segment, system_packages
+from tools.core import locate, moss_setup as moss, optin, segment, system_packages
 from tools.core import pixal3d_setup as pixal
 from tools.core import realesrgan_setup as esrgan
 from tools.core import sdcpp_setup as sdcpp
 from tools.core import sf3d_setup as sf3d
 from tools.core.providers import pixelize
+from tools.core.providers.kiln_rig import KILN, unimate_home
 from tools.core.storage import FileLock
-from tools.lib.ai_defaults import acestep_dir, ai_env_dir, autorig_py, hf_hub_cache, kiln_home, kiln_tools, mlx_venv_python
+from tools.lib.ai_defaults import acestep_dir, ai_env_dir, autorig_py, hf_hub_cache, mlx_venv_python
 
 HEADROOM_GB = 2      # free space kept beyond a download
+UNIMATE_GB = 3.2
 FLUX = ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294",
         ["tokenizer/*", "transformer/*", "text_encoder/*", "vae/*"])
 BIREFNET = ("ZhengPeng7/BiRefNet", "ee8863f3d5a45cee9a24359528309b5b8b8ced06", None)
@@ -149,8 +151,8 @@ def _skintokens() -> Component:
             pass
     return Component("skintokens", "SkinTokens auto-rig", "model", "fits a skeleton to a character",
                      "MIT code and checkpoints", "https://huggingface.co/VAST-AI/SkinTokens", 5.6, here,
-                     str(Path.home() / ".cache" / "blender-kiln" / "skintokens"), None, ["blender-kiln"],
-                     "" if here else "not set up" if script.is_file() else "blender-kiln is not installed",
+                     str(Path.home() / ".cache" / "blender-kiln" / "skintokens"), None, ["git", "uv"],
+                     "" if here else "not set up",
                      installable=not here)
 
 
@@ -250,17 +252,19 @@ def _qwen() -> Component:
                      terms=optin.QWEN_IMAGE.terms, agreed=agreed["country"] if agreed else "")
 
 
-def _kiln() -> Component:
-    try:
-        found = kiln_tools()
-    except RuntimeError:
-        found = None
-    ours = kiln_home()
-    return Component("blender-kiln", "blender-kiln", "tool", "rigging, motions and four-legged walk cycles",
-                     "MIT", kiln_setup.REPO, None, found is not None, str(found or ours), None, ["git"],
-                     "" if found else "not found on this machine", installable=found is None,
-                     removable=(ours / ".git").is_dir(),
-                     command="" if found else f"git fetch {kiln_setup.REPO} {kiln_setup.COMMIT[:7]}")
+def _unimate() -> Component:
+    """Listed everywhere, so its warning can be approved; its setup is a shell wrapper, so not on Windows."""
+    agreed = optin.accepted("unimate")
+    home = unimate_home()
+    here = (home / "kiln-install.json").is_file()
+    supported = sys.platform != "win32"
+    return Component("unimate", "UniMate text-to-motion", "model", "motion from a description, on any rig",
+                     "MIT code, CC BY-NC 4.0 weights (non-commercial)", optin.UNIMATE.licence_url, UNIMATE_GB,
+                     here and bool(agreed), str(home), None, ["git", "uv", "blender"],
+                     "" if here else "not set up", installable=supported and bool(agreed) and not here,
+                     hint="Not set up on Windows." if not supported else
+                          "" if agreed else "Off. Approve the licence before installing.",
+                     terms=optin.UNIMATE.terms, agreed=agreed["country"] if agreed else "")
 
 
 def _ai_python() -> str | None:
@@ -348,7 +352,7 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _kiln(),
+    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _unimate(),
             _python_env(), _python()]
     return [*listed, *_warned(listed)]
 
@@ -395,8 +399,8 @@ def _command(c: Component) -> list[str]:
         pip = [uv, "pip", "install", "--python", mlx_venv_python()] if uv else [
             mlx_venv_python(), "-m", "pip", "install"]
         return [*pip, *(missing_python() or [])]
-    if c.id == "blender-kiln":
-        return [sys.executable, "-u", "-m", "tools.core.kiln_setup", "--yes"]
+    if c.id == "unimate":
+        return [sys.executable, "-u", str(KILN / "unimate.py"), "setup"]
     if c.id in system_packages.PACKAGES:
         argv = system_packages.command(c.id)
         if argv:
@@ -425,6 +429,8 @@ def install(component_id: str) -> Component:
     if c.id in HUB:
         env.pop("HF_HUB_OFFLINE", None)
         env.pop("HF_HOME", None)          # the cache the providers read
+    if c.id == "unimate" and get("blender").location:
+        env["BLENDER"] = get("blender").location
     # One install at a time: two would write the same files and build the same engine.
     with FileLock(pixal.engine_dir().parent / ".install.lock"):
         # No input: a password or licence prompt fails and shows in the log instead of hanging.
@@ -460,9 +466,6 @@ def remove(component_id: str) -> Component:
         return get(component_id)
     if c.id == "ace-step":
         shutil.rmtree(folder)         # only a checkout Apollo made (it left its marker there)
-        return get(component_id)
-    if c.id == "blender-kiln":
-        shutil.rmtree(kiln_home())         # only Apollo's own copy is ever removable
         return get(component_id)
     if c.id == "hunyuan3d":
         if folder != hunyuan.engine_dir().resolve() or not (folder / "source" / ".git").is_dir():

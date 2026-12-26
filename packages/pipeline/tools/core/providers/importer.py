@@ -1,14 +1,20 @@
-"""Bring an existing file into the library. Its rights are whatever the user declares: unknown by default."""
+"""Bring an existing file into the library. Its rights are whatever the user declares: unknown by default.
+
+A model in another format than GLB is converted to one by Blender on the way in.
+"""
 
 from __future__ import annotations
 
 import shutil
 from pathlib import Path
 
+from tools.core import outputs
 from tools.core.licensing import CLASSIFICATIONS, LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
-KIND_BY_SUFFIX = {".glb": "mesh.glb", ".png": "image.png", ".jpg": "image.jpeg", ".jpeg": "image.jpeg",
+MODELS = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend")
+"""The model formats taken in."""
+KIND_BY_SUFFIX = {**dict.fromkeys(MODELS, "mesh.glb"), ".png": "image.png", ".jpg": "image.jpeg", ".jpeg": "image.jpeg",
                   ".webp": "image.webp", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac"}
 
 
@@ -27,6 +33,16 @@ def _declared(name: str, params: dict) -> LicenceRecord:
         classification, conditions = "conditional", ["declared by the user, not verified"]
     return LicenceRecord(f"imported file {name}", classification, output_terms=params.get("licence_note") or None,
                          conditions=conditions, notes="declared on import")
+
+
+def take_model(src: Path, dest: Path, work: Path) -> None:
+    """The file as a GLB at `dest`. Read where it is, so that the textures beside it are found."""
+    if src.suffix.lower() not in MODELS:
+        raise ValueError(f"give a model file: {', '.join(MODELS)}")
+    if src.suffix.lower() == ".glb":
+        shutil.copy2(src, dest)
+    else:
+        outputs.to_glb(src.resolve(), dest, work)
 
 
 class FileImport(Provider):
@@ -50,8 +66,12 @@ class FileImport(Provider):
         kind = KIND_BY_SUFFIX.get(src.suffix.lower())
         if not kind:
             raise ValueError(f"cannot import {src.suffix} files yet; supported: {', '.join(KIND_BY_SUFFIX)}")
-        dest = ctx.work_dir / ("source" + src.suffix.lower())
-        shutil.copy2(src, dest)
+        if kind == "mesh.glb":
+            dest = ctx.work_dir / "source.glb"
+            take_model(src, dest, ctx.work_dir)
+        else:
+            dest = ctx.work_dir / ("source" + src.suffix.lower())
+            shutil.copy2(src, dest)
         lic = _declared(src.name, ctx.params)
         return StageOutput({"source": dest}, kinds={"source": kind},
                            metadata={"original_path": str(src)}, licences=[lic])

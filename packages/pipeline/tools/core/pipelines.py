@@ -4,16 +4,19 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import shutil
 from dataclasses import replace
 from pathlib import Path
 
-from tools.core import engines, finishes, glb, joints, market, outputs, validation
+from tools.core import engines, finishes, glb, joints, market, outputs, procs, quality, validation
 from tools.core.pipeline import (AWAITING_APPROVAL, ParamSpec, Pipeline, RunState, Stage, StageFailed)
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import StageContext, StageOutput
 from tools.core.providers.birefnet import BirefNet
-from tools.core.providers.blender import RECIPES
+from tools.core.providers.importer import take_model
+from tools.core.providers import kiln_rig
+from tools.core.providers.blender import RECIPES, blender_exe
 from tools.core.providers.pixel_match import PixelMatch
 from tools.core.providers.spot_fix import parse_spots
 from tools.core.storage import now, read_json, slug, write_json
@@ -116,11 +119,14 @@ def _validate_prop(state: RunState, ctx: StageContext) -> StageOutput:
     if rep and rep.exists():
         processing = read_json(rep)
     report = validation.validate_prop_3d(ctx.inputs["mesh"], ctx.params, processing)
+    meant = state.library.defaults() | {k: v for k, v in state.library.get(state.record["asset_id"]).items() if v}
+    if report.checks[0].status == "pass":
+        quality.advise(report, glb.read(ctx.inputs["mesh"]), meant)
     out = ctx.work_dir / "validation.json"
     data = validation.write(report, out)
     state.record["validation"] = {"profile": data["profile"], "passed": data["passed"], "counts": data["counts"],
                                   "report": out.relative_to(state.version_dir).as_posix()}
-    if not report.passed:
+    if not report.passed and not ctx.params.get("report_only"):
         failed = [f"{c.label} ({c.measured} vs {c.expected})" for c in report.checks if c.severity == "error" and c.status == "fail"]
         raise StageFailed("validation failed: " + "; ".join(failed))
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
@@ -680,7 +686,7 @@ def _prop3d_stages(p: dict) -> list[Stage]:
         src_params.update(addon=_required(p, "addon", "an installed add-on's id"),
                           tool=_required(p, "addon_tool", "one of its tools"), inputs=p.get("addon_inputs") or "")
     elif source == "import":
-        src_params = {"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
+        src_params = {"path": _required(p, "path", "a model file"), "licence": p.get("licence") or "unknown", "licence_note": p.get("licence_note") or ""}
     mesh_name = "source" if source == "import" else "mesh"
     src_provider = p.get("provider.source") or provider
     back = source == "image" and _wants_back(p)
@@ -784,7 +790,7 @@ PROP_3D = Pipeline(
         ParamSpec("addon_tool", "Its tool", "text", None, show_when={"source": ["addon"]}),
         ParamSpec("addon_inputs", "Tool inputs", "textarea", None, help="one name=value per line",
                   show_when={"source": ["addon"]}),
-        ParamSpec("path", "GLB file", "file", None, show_when={"source": ["import"]}),
+        ParamSpec("path", "Model file", "file", None, show_when={"source": ["import"]}),
         ParamSpec("licence", "File's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
                   help="what you know about the file's rights; recorded as your declaration, not as verified",
@@ -893,6 +899,131 @@ def _joint_stages(p: dict) -> list[Stage]:
             *after]
 
 
+# --- rigging and motions on a version ----------------------------------------------------------------
+
+def _rigged_version(state: RunState, ctx: StageContext) -> StageOutput:
+    """An earlier version's finished model, to rig it or to animate its rig."""
+    version = ctx.params["version"]
+    old = state.library.get_version(state.record["asset_id"], version)
+    main = old.get("main_artifact")
+    if old["artifacts"].get(main, {}).get("kind") != "mesh.glb":
+        raise StageFailed(f"{version} has no model")
+    _, files, kinds, licences = _take(state, ctx, version, {"mesh": main}, ("mesh",))
+    if ctx.params.get("rigged"):
+        if not glb._load(files["mesh"])[0].get("skins"):
+            raise StageFailed(f"{version} has no rig: rig it first (character-3d with from_version)")
+        if (old.get("params") or {}).get("body") == "quadruped" and ctx.params["rigged"] != "quadruped":
+            raise StageFailed(f"{version} stands on four legs: pass body=quadruped")
+    return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _bind_parts(state: RunState, ctx: StageContext) -> StageOutput:
+    """Eyes or props hung off a bone become part of the skin, which every motion tool reads."""
+    out = ctx.work_dir / "character.glb"
+    parts = glb.rigid_parts(ctx.inputs["mesh"])
+    if parts:
+        exe = blender_exe()
+        if not exe:
+            raise StageFailed("Blender not found (set APOLLO_BLENDER)")
+        try:
+            procs.run([exe, "--background", "--factory-startup", "--python-exit-code", "1", "--python",
+                       kiln_rig.KILN / "bind_rigid_parts.py", "--", ctx.inputs["mesh"], out],
+                      ctx.log, cwd=ctx.work_dir, timeout_s=900, cancelled=ctx.cancelled)
+        except procs.ProcessFailed as e:
+            raise StageFailed(str(e)) from None
+    else:
+        shutil.copy2(ctx.inputs["mesh"], out)
+    return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, metadata={"bound": parts})
+
+
+def _motions(p: dict, animal: bool) -> str:
+    """The motions asked, checked against what the rig can have, as one comma list."""
+    names = [m.strip() for m in str(p.get("motions") or "").split(",") if m.strip()]
+    known = set(kiln_rig.GAITS) if animal else set(kiln_rig.catalogue())
+    other = sorted(set(names) - known)
+    if other and animal:
+        raise ValueError(f"a four-legged animal has idle and walk, not {', '.join(other)}")
+    if other:
+        raise ValueError(f"no preset motion {', '.join(other)}; there are {', '.join(sorted(known))}")
+    if len(set(names)) != len(names):
+        raise ValueError("a motion is asked twice")
+    return ",".join(names)
+
+
+def _animate_stage(p: dict, mesh: str, motions: str, animal: bool) -> Stage:
+    params: dict = {"motions": motions}
+    if animal:
+        period = _number(p, "period", None, whole=True)
+        lid = str(p.get("lid_blink") or "").strip()
+        if lid and not re.fullmatch(r"[XYZ]:-?\d+(\.\d+)?", lid):
+            raise ValueError("lid_blink is the closing axis and angle of the eyelid bones, like Y:114")
+        params |= {"period": period, "stride": _number(p, "stride", None), "crouch": _number(p, "crouch", None),
+                   "lid_blink": lid}
+    else:
+        take = str(p.get("take") or "A").upper()
+        if take not in ("A", "B"):
+            raise ValueError(f"take must be A or B, not {take!r}")
+        no_fix = ",".join(n.strip() for n in str(p.get("no_fix") or "").split(",") if n.strip())
+        if set(no_fix.split(",")) - {"", "feet", "arms"}:
+            raise ValueError("no_fix is feet, arms or both")
+        params |= {"speed": _number(p, "speed", 1.0), "take": take, "loop": "yes" if _yes(p, "loop", "yes") else "no",
+                   "no_fix": no_fix,
+                   **{name: "yes" if _yes(p, name, "no") else "no" for name in ("stiff_fingers", "calm", "blink")}}
+    return Stage("animate", capability="mesh.animate.quadruped" if animal else "mesh.animate",
+                 provider="kiln-quadruped" if animal else "kiln-motions",
+                 title="Walk and idle cycles" if animal else "Play preset motions",
+                 inputs={"mesh": mesh}, params=params, marks="processed", timeout_s=1800)
+
+
+def _text_stage(p: dict, mesh: str, prompts: list[str]) -> Stage:
+    params = {"prompts": "\n".join(prompts),
+              "reps": _number(p, "text_reps", 4, whole=True), "take": _number(p, "text_take", 1, whole=True),
+              "seed": None if p.get("text_seed") in (None, "") else int(p["text_seed"]),
+              "cfg": _number(p, "text_cfg", None),
+              "loop": "yes" if _yes(p, "text_loop", "yes") else "no",
+              "annotation": str(p.get("text_annotation") or "").strip(),
+              "force": "yes" if _yes(p, "force", "no") else "no"}
+    return Stage("animate", capability="mesh.animate.text", provider="unimate", title="Motion from the description",
+                 inputs={"mesh": mesh}, params=params, marks="generated", timeout_s=7200)
+
+
+def _animate_3d_stages(p: dict) -> list[Stage]:
+    """animate-3d: motions for a model that already has a rig. Nothing is meshed or rigged again."""
+    version = _required(p, "from_version", "the rigged version to animate")
+    body = p.get("body") or "humanoid"
+    if body not in ("humanoid", "quadruped"):
+        raise ValueError(f"body must be humanoid or quadruped, not {body!r}")
+    animal = body == "quadruped"
+    prompts = kiln_rig.prompts_of(p.get("text_motions"))
+    if prompts and str(p.get("motions") or "").strip():
+        raise ValueError("preset motions and text_motions make separate versions: UniMate re-poses the rig, so "
+                         "give one of them per run")
+    motions = _motions(p, animal)
+    if not motions and not prompts:
+        raise ValueError("name the motions, or describe them (text_motions)")
+    stages = [Stage("base", builtin=_rigged_version, title=f"Take the rig of {version}",
+                    params={"version": version, "rigged": body}, marks="generated"),
+              Stage("bind", builtin=_bind_parts, title="Fold loose parts into the skin",
+                    inputs={"mesh": "base:mesh"}, marks="processed"),
+              _animate_stage(p, "bind:mesh", motions, animal) if motions else _text_stage(p, "bind:mesh", prompts)]
+    final = "animate:mesh"
+    if _yes(p, "web_copy", "no"):
+        stages.append(_web_stage({"mesh": final}))
+    stages += [
+        Stage("validate", builtin=_validate_character, title="Validate (character-3d profile)", marks="validated",
+              inputs={"mesh": final},
+              params={"max_triangles": _number(p, "max_triangles", None, whole=True),
+                      "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)},
+              approval="after"),
+        Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
+              inputs={"mesh": final}, params={"size": 512}, timeout_s=600, optional=True),
+    ]
+    engine = engines.get(p.get("engine") or "godot")
+    return stages + engines.engine_tail_stages(
+        engine, p, final, timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+        engine_marks="engine-verified", approval_before_package=True)
+
+
 def _character_3d_stages(p: dict) -> list[Stage]:
     """character-3d: import a mesh or make one from a picture, process it skin-safe, rig it,
     play preset motions on it, validate, engine-check, package."""
@@ -915,6 +1046,10 @@ def _character_3d_stages(p: dict) -> list[Stage]:
         raise ValueError(f"facing must be one of {', '.join(_FACING)}, not {facing!r}")
     rigger = p.get("provider.rig") or ("skintokens" if animal else "blender-rigify")
     motions = ",".join(m.strip() for m in str(p.get("motions") or "").split(",") if m.strip())
+    ears = str(p.get("ears") or "").strip()
+    if ears and len(ears.split(",")) != 6:
+        raise ValueError("ears is six numbers in millimetres: left ear base X,Y,Z then tip X,Y,Z")
+    from_version = str(p.get("from_version") or "").strip()
     bone_names = p.get("bone_names") or "keep"
     if bone_names not in ("keep", "unity"):
         raise ValueError(f"bone_names must be keep or unity, not {bone_names!r}")
@@ -925,11 +1060,9 @@ def _character_3d_stages(p: dict) -> list[Stage]:
             raise ValueError("a four-legged animal needs the SkinTokens rig (provider.rig=skintokens)")
         if bone_names == "unity":
             raise ValueError("Unity Humanoid bone names are for humanoids")
-        other = set(motions.split(",")) - {"", "idle", "walk"}
-        if other:
-            raise ValueError(f"a four-legged animal has idle and walk, not {', '.join(sorted(other))}")
+    motions = _motions(p, animal)
     regraft = str(p.get("graft_version") or "").strip()
-    source = "regraft" if regraft else p.get("source") or "import"
+    source = "regraft" if regraft else "version" if from_version else p.get("source") or "import"
     hero = "yes" if regraft else p.get("hero_face") or "no"
     if hero not in ("yes", "no"):
         raise ValueError(f"hero_face must be yes or no, not {hero!r}")
@@ -947,6 +1080,10 @@ def _character_3d_stages(p: dict) -> list[Stage]:
                         params={"version": regraft}, marks="generated"),
                   _graft_stage(p, {name: f"base:{name}" for name in _GRAFT_INPUTS})]
         mesh = "graft:mesh"
+    elif source == "version":
+        stages = [Stage("source", builtin=_rigged_version, title=f"Take the model of {from_version}",
+                        params={"version": from_version}, marks="generated")]
+        mesh = "source:mesh"
     elif source == "image":
         seed = p.get("seed")
         if seed is None:
@@ -955,7 +1092,7 @@ def _character_3d_stages(p: dict) -> list[Stage]:
         stages, mesh = _made_from_picture(p)
     else:
         stages = [Stage("source", capability="source.import", provider="file-import", title="Import the mesh",
-                        params={"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown",
+                        params={"path": _required(p, "path", "a model file"), "licence": p.get("licence") or "unknown",
                                 "licence_note": p.get("licence_note") or ""}, marks="generated")]
         mesh = "source:source"
     if hero == "yes" and not regraft:
@@ -977,14 +1114,12 @@ def _character_3d_stages(p: dict) -> list[Stage]:
                       "texture_format": _texture_format(p)}),
         Stage("rig", capability="mesh.rig", provider=rigger, title="Rig the character",
               inputs={"mesh": "process:mesh"}, marks="processed", timeout_s=1800,
-              params={"target_height_m": height, "skin": True, **({"body": body} if animal else {})}),
+              params={"target_height_m": height, "skin": True, **({"body": body} if animal else {}),
+                      **{k: p[k] for k in ("allow_missing", "lids", "ears") if p.get(k) and rigger == "skintokens"}}),
     ]
     rigged = "rig:mesh"
     if motions:
-        stages.append(Stage("animate", capability="mesh.animate.quadruped" if animal else "mesh.animate",
-                            provider="kiln-quadruped" if animal else "kiln-motions",
-                            title="Walk and idle cycles" if animal else "Play preset motions",
-                            inputs={"mesh": rigged}, params={"motions": motions}, marks="processed", timeout_s=1800))
+        stages.append(_animate_stage(p, rigged, motions, animal))
         rigged = "animate:mesh"
     if bone_names == "unity":
         stages.append(Stage("bone-names", builtin=_unity_bone_names, title="Unity Humanoid bone names",
@@ -1049,6 +1184,23 @@ def _hero_stages(p: dict, seed: int, body: str, budget: int, texture: int) -> li
     ]
 
 
+_MOTION_PARAMS = (
+    ParamSpec("loop", "Seamless loops", "choice", "yes", ["yes", "no"],
+              help="also cut each repeating preset into an in-place _loop clip"),
+    ParamSpec("speed", "Motion speed", "number", None, help="above 1 plays faster; empty is 1"),
+    ParamSpec("take", "Take", "choice", "A", ["A", "B"], help="each preset was made twice"),
+    ParamSpec("stiff_fingers", "Stiff fingers", "choice", "no", ["no", "yes"]),
+    ParamSpec("calm", "Calmer gait", "choice", "no", ["no", "yes"],
+              help="less hip and head swing in walk, run and sneak, for a big head"),
+    ParamSpec("blink", "Blink", "choice", "no", ["no", "yes"], help="humanoid: needs bones LeftEye and RightEye"),
+    ParamSpec("no_fix", "Skip corrections", "text", None, help="feet, arms or feet,arms: to compare"),
+    ParamSpec("period", "Gait period (frames)", "number", None, help="quadruped: frames of a walk cycle, 32"),
+    ParamSpec("stride", "Stride", "number", None, help="quadruped: share of the body length"),
+    ParamSpec("crouch", "Crouch", "number", None, help="quadruped: share of a leg the hips drop"),
+    ParamSpec("lid_blink", "Eyelid closing", "text", None, help="quadruped: axis and angle, e.g. Y:114"),
+)
+
+
 CHARACTER_3D = Pipeline(
     id="character-3d", title="3D character", category="character",
     description="A rigged character for a game engine: import a mesh, clean it up in Blender (skin-safe), "
@@ -1110,7 +1262,19 @@ CHARACTER_3D = Pipeline(
         ParamSpec("facing", "Where the head points", "choice", "front", ["front", "left", "right", "back"],
                   help="in the picture or file, seen from the front; it is turned to face forward"),
         ParamSpec("motions", "Motions", "text", None,
-                  help="comma separated, e.g. idle,walk,run,jump,wave,dance; a quadruped has idle and walk",
+                  help="comma separated: " + ", ".join(sorted(kiln_rig.catalogue()))
+                       + "; a quadruped has idle and walk", show_when={"provider.rig": ["skintokens"]}),
+        *_MOTION_PARAMS,
+        ParamSpec("from_version", "Rig the model of version", "text", None,
+                  help="e.g. v0001: take that version's model (an imported one, say) instead of a file"),
+        ParamSpec("allow_missing", "Bones the rig may lack", "text", None,
+                  help="comma separated, e.g. RightHand for a hand fused to the body",
+                  show_when={"provider.rig": ["skintokens"]}),
+        ParamSpec("lids", "Eyelid objects", "text", None,
+                  help="comma separated names of separate eyelid shells: they get bones",
+                  show_when={"provider.rig": ["skintokens"]}),
+        ParamSpec("ears", "Ear bones", "text", None,
+                  help="left ear base and tip in mm, X,Y,Z,X,Y,Z; the right ear is mirrored",
                   show_when={"provider.rig": ["skintokens"]}),
         ParamSpec("joint_version", "Move joints of version", "text", None,
                   help="e.g. v0001: that version's rig with some joints moved, then its motions again"),
@@ -1133,7 +1297,7 @@ CHARACTER_3D = Pipeline(
                   help='[{"on": "front" or "back", "mask": a PNG, white where painted, "text": what goes there}]',
                   show_when={"source": ["image"]}),
     ],
-    build=_character_3d_stages, main_artifact="rig:mesh")
+    build=_character_3d_stages, main_artifact="rig:mesh", follow_validate=True)
 
 # --- prop-sheet-3d ---------------------------------------------------------------------------------
 
@@ -1211,7 +1375,7 @@ def _prop_sheet_stages(p: dict) -> list[Stage]:
         stages, mesh = _made_from_picture(p)
     else:
         stages.append(Stage("source", capability="source.import", provider="file-import", title="Import the sheet mesh",
-                            params={"path": _required(p, "path", "a GLB file"), "licence": p.get("licence") or "unknown",
+                            params={"path": _required(p, "path", "a model file"), "licence": p.get("licence") or "unknown",
                                     "licence_note": p.get("licence_note") or ""}, marks="generated"))
         mesh = "source:source"
     stages += [
@@ -1243,7 +1407,7 @@ PROP_SHEET_3D = Pipeline(
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
                   show_when={"source": ["image"]}),
-        ParamSpec("path", "GLB file", "file", None, show_when={"source": ["import"]}),
+        ParamSpec("path", "Model file", "file", None, show_when={"source": ["import"]}),
         ParamSpec("licence", "File's licence", "choice", "unknown",
                   ["unknown", "not-applicable", "commercial-clear", "conditional", "non-commercial"],
                   show_when={"source": ["import"]}),
@@ -1689,20 +1853,36 @@ def _copy_model(state: RunState, ctx: StageContext) -> StageOutput:
         licences = [LicenceRecord.from_dict(c) for c in (art.get("licence") or {}).get("components", [])]
     else:
         source = Path(ctx.params["path"]).expanduser()
-        if source.suffix.lower() != ".glb" or not source.is_file():
-            raise StageFailed("give a .glb file")
+        if not source.is_file():
+            raise StageFailed(f"no such file: {source}")
         # Nobody has checked where an imported file came from.
         licences = [LicenceRecord("Imported model", "unknown")]
-    shutil.copy2(source, out)
+    try:
+        take_model(source, out, ctx.work_dir)
+    except ValueError as e:
+        raise StageFailed(str(e)) from None
     return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, licences=licences)
+
+
+def _report_stages(p: dict, mesh: str) -> list[Stage]:
+    """What is known about a model that was brought in or recoloured: checks that stop nothing, and
+    a thumbnail."""
+    return [
+        Stage("validate", builtin=_validate_prop, title="Check the model", marks="validated",
+              inputs={"mesh": mesh}, params={"report_only": True, "max_triangles": _number(p, "max_triangles", None, whole=True),
+                                             "max_texture_px": _number(p, "max_texture_px", 2048, whole=True)}),
+        Stage("preview", capability="render.preview.png", provider="blender-thumbnail", title="Preview thumbnail",
+              inputs={"mesh": mesh}, params={"size": 512}, timeout_s=600, optional=True),
+    ]
 
 
 def _copy_stages(p: dict) -> list[Stage]:
     params = {k: p[k] for k in ("path", "from_asset", "from_version") if p.get(k)}
     if not params.get("path") and not (params.get("from_asset") and params.get("from_version")):
-        raise ValueError("give a file (path), or an asset and version to copy")
+        raise ValueError("give a model file (path), or an asset and version to copy")
     engine = engines.get(p.get("engine") or "godot")
     return [Stage("source", builtin=_copy_model, title="Copy the model", params=params, marks="generated"),
+            *_report_stages(p, "source:mesh"),
             *engines.engine_tail_stages(engine, p, "source:mesh", engine_marks="engine-verified")]
 
 
@@ -1727,7 +1907,35 @@ def _finish_stages(p: dict) -> list[Stage]:
                   params={"version": version}, marks="generated"),
             Stage("finishes", builtin=_finish_model, title="Add the finishes", inputs={"mesh": "base:mesh"},
                   params={"finishes": wanted}, marks="processed"),
+            *_report_stages(p, "finishes:mesh"),
             *engines.engine_tail_stages(engine, p, "finishes:mesh", engine_marks="engine-verified")]
+
+
+ANIMATE_3D = Pipeline(
+    id="animate-3d", title="Animate a rigged model", category="character",
+    description="Motions for a model that already has a rig: preset clips, four-legged walk and idle, or a "
+                "described motion with UniMate (non-commercial). Loose parts are folded into the skin first.",
+    params=[
+        ParamSpec("from_version", "Rigged version", "text", None, required=True),
+        ParamSpec("body", "Body", "choice", "humanoid", ["humanoid", "quadruped"]),
+        ParamSpec("motions", "Preset motions", "text", None,
+                  help="comma separated: " + ", ".join(sorted(kiln_rig.catalogue())) + "; a quadruped: idle, walk"),
+        *_MOTION_PARAMS,
+        ParamSpec("text_motions", "Described motions", "textarea", None,
+                  help="one per line, e.g. An object waves. Needs UniMate; not together with preset motions"),
+        ParamSpec("text_reps", "Samples per description", "number", 4),
+        ParamSpec("text_take", "Sample to keep", "number", 1, help="when not looping"),
+        ParamSpec("text_seed", "Seed", "number", None),
+        ParamSpec("text_cfg", "Prompt adherence", "number", None, help="UniMate's cfg, 3 by default"),
+        ParamSpec("text_loop", "Loop the described motion", "choice", "yes", ["yes", "no"]),
+        ParamSpec("text_annotation", "Joint labels (JSON)", "textarea", None,
+                  help="a reviewed annotation.json, when UniMate read the joints wrong"),
+        ParamSpec("force", "Run on four legs", "choice", "no", ["no", "yes"],
+                  help="UniMate was measured unusable for quadruped walking"),
+        ParamSpec("web_copy", "Compressed web copy", "choice", "no", ["no", "yes"]),
+        ParamSpec("engine", "Engine", "choice", "godot", ["godot", "unreal", "unity", "generic"]),
+    ],
+    build=_animate_3d_stages, main_artifact="animate:mesh", follow_validate=True)
 
 
 def _market_listing(state: RunState, ctx: StageContext) -> StageOutput:
@@ -1762,6 +1970,7 @@ def _market_stages(p: dict) -> list[Stage]:
             # "before": the person sees the name, author, licence and size, then decides.
             Stage("download", builtin=_market_download, title="Download the model", approval="before",
                   inputs={"listing": "listing:listing"}, marks="generated"),
+            *_report_stages(p, "download:mesh"),
             *engines.engine_tail_stages(engine, p, "download:mesh", engine_marks="engine-verified")]
 
 
@@ -1774,8 +1983,8 @@ MARKET_3D = Pipeline(
     build=_market_stages, main_artifact="download:mesh")
 COPY_3D = Pipeline(
     id="copy-3d", title="Bring in a model", category="prop",
-    description="An existing .glb, or a copy of another asset's version, as it is.",
-    params=[ParamSpec("path", "GLB file", "file", None), ParamSpec("from_asset", "From asset", "text", None),
+    description="An existing model file (GLB, glTF, FBX, OBJ, STL, blend), or a copy of another asset's version, as it is.",
+    params=[ParamSpec("path", "Model file", "file", None), ParamSpec("from_asset", "From asset", "text", None),
             ParamSpec("from_version", "From version", "text", None), _ENGINE],
     build=_copy_stages, main_artifact="source:mesh")
 FINISHES_3D = Pipeline(
@@ -1790,7 +1999,7 @@ FINISHES_3D = Pipeline(
 from tools.core.audio_pipelines import MUSIC, SFX  # noqa: E402
 
 PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, PROP_SHEET_3D, CHARACTER_3D,
-                                                    SPRITE_2D, MUSIC, SFX,
+                                                    SPRITE_2D, MUSIC, SFX, ANIMATE_3D,
                                                     CHANGE_3D, CREATE_3D,
                                                     COPY_3D, FINISHES_3D, MARKET_3D)}
 

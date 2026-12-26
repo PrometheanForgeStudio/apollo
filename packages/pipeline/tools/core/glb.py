@@ -342,6 +342,32 @@ def rename_nodes(source, target, names: dict, kind: str = "nodes") -> int:
     return changed
 
 
+def drop_animations(source, target, names: list) -> int:
+    """Copy a GLB without the animations of those names. Returns how many went."""
+    data = Path(source).read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    had = doc.get("animations", [])
+    kept = [a for a in had if a.get("name") not in names]
+    if kept:
+        doc["animations"] = kept
+    else:
+        doc.pop("animations", None)
+    body = json.dumps(doc, separators=(",", ":")).encode()
+    body += b" " * (-len(body) % 4)
+    rest = data[20 + length:]
+    header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(body) + len(rest), len(body), b"JSON")
+    Path(target).write_bytes(header + body + rest)
+    return len(had) - len(kept)
+
+
+def rigid_parts(path) -> list[str]:
+    """Meshes hung off a bone without skin weights (eyes, props): tools that read weights lose them."""
+    nodes = (doc := _load(path)[0]).get("nodes", [])
+    joints = {j for skin in doc.get("skins", []) for j in skin.get("joints", [])}
+    return [str(nodes[c].get("name")) for j in joints for c in nodes[j].get("children", []) if "mesh" in nodes[c]]
+
+
 def _points(path, limit: int) -> list[tuple[float, float, float]]:
     """About `limit` of the vertices, evenly picked, where their nodes put them."""
     doc, binary = _load(path)

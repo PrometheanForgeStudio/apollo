@@ -1,4 +1,4 @@
-blender-kiln
+blender-kiln (vendored into Apollo from 3.0.0; files changed by Apollo say so at the change)
 Copyright (c) blender-kiln contributors. MIT licence (see LICENSE).
 
 Third-party work in this plugin

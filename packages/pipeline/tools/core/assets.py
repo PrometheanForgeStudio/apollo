@@ -12,6 +12,7 @@ import os
 import shutil
 from pathlib import Path
 
+from tools.core import quality
 from tools.core.storage import lock_held, new_id, now, read_json, write_json
 
 ASSET_SCHEMA = "apollo.asset/1"
@@ -87,6 +88,44 @@ class Library:
                     continue
         out.sort(key=lambda a: a.get("updated_at", ""), reverse=True)
         return out
+
+    # --- what an asset is for -----------------------------------------------------------------------
+
+    META = ("name", "category", "brief", "tags", "kind", "target", "tier", "style", "derived_from")
+    CHOICES = {"category": CATEGORIES, "kind": quality.KINDS, "target": quality.TARGETS, "tier": quality.TIERS}
+
+    def check_meta(self, changes: dict) -> None:
+        for key, value in changes.items():
+            if key not in self.META:
+                raise ValueError(f"cannot set {key}; only {', '.join(self.META)}")
+            if key in self.CHOICES and value not in (*self.CHOICES[key], "", None):
+                raise ValueError(f"{key} must be one of {', '.join(self.CHOICES[key])}")
+            if key == "name" and not str(value or "").strip():
+                raise ValueError("give the asset a name")
+            if key == "tags" and not (isinstance(value, list) and len(value) <= 30
+                                      and all(isinstance(t, str) and len(t) <= 60 for t in value)):
+                raise ValueError("tags is a list of at most 30 short words")
+            if key in ("brief", "style") and len(str(value or "")) > 4000:
+                raise ValueError(f"{key} is too long")
+
+    def update(self, asset_id: str, changes: dict) -> dict:
+        self.check_meta(changes)
+        record = self.get(asset_id)
+        record.update(changes)
+        self.save(record)
+        return record
+
+    def defaults(self, changes: dict | None = None) -> dict:
+        """The project's target, tier and style, used by assets that say none of their own."""
+        path = self.root / "settings.json"
+        record = read_json(path) if path.is_file() else {}
+        if changes is not None:
+            if set(changes) - {"target", "tier", "style"}:
+                raise ValueError("the project's defaults are target, tier and style")
+            self.check_meta(changes)
+            record = {k: v for k, v in (record | changes).items() if v}
+            write_json(path, record)
+        return record
 
     # --- versions ---------------------------------------------------------------------------------
 

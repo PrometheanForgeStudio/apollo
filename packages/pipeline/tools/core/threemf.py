@@ -109,16 +109,30 @@ def _placed(doc: dict, binary: bytes):
 
 
 def _mesh(path) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
-    """Shared vertices (z-up millimetres) and triangles. Vertices at the same place within one placed
+    """Every part of `parts` in one list of vertices and triangles."""
+    vertices: list[tuple[float, float, float]] = []
+    triangles: list[tuple[int, int, int]] = []
+    for _, own, faces in parts(path):
+        first = len(vertices)
+        vertices += own
+        triangles += [(a + first, b + first, c + first) for a, b, c in faces]
+    return vertices, triangles
+
+
+def parts(path) -> list[tuple[str, list, list]]:
+    """One (name, vertices, triangles) for each placed mesh.
+
+    Shared vertices (z-up millimetres) and triangles. Vertices at the same place within one placed
     mesh are one vertex, so UV and material seams do not split the surface."""
     data = Path(path).read_bytes()
     if len(data) < 20 or struct.unpack_from("<II", data) != (glb.GLB_MAGIC, 2):
         raise glb.GlbError("not a binary glTF 2.0 file")
     doc, binary = glb._load(path)
-    vertices: list[tuple[float, float, float]] = []
-    triangles: list[tuple[int, int, int]] = []
+    found: list[tuple[str, list, list]] = []
     cache: dict[int, list] = {}
     for mesh, m in _placed(doc, binary):
+        vertices: list[tuple[float, float, float]] = []
+        triangles: list[tuple[int, int, int]] = []
         if mesh not in cache:
             cache[mesh] = [part for p in doc["meshes"][mesh].get("primitives", [])
                            if (part := _primitive(doc, binary, p))]
@@ -138,11 +152,14 @@ def _mesh(path) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, 
                 face = (remap[a], remap[c], remap[b]) if mirrored else (remap[a], remap[b], remap[c])
                 if len(set(face)) == 3:  # 3MF refuses a triangle that names a vertex twice
                     triangles.append(face)
-    if not triangles:
+        if triangles:
+            used = sorted({i for face in triangles for i in face})
+            renumber = {old: new for new, old in enumerate(used)}
+            name = doc["meshes"][mesh].get("name") or f"part-{len(found) + 1}"
+            found.append((name, [vertices[i] for i in used], [tuple(renumber[i] for i in face) for face in triangles]))
+    if not found:
         raise glb.GlbError("the model has no triangles to print")
-    used = sorted({i for face in triangles for i in face})
-    renumber = {old: new for new, old in enumerate(used)}
-    return ([vertices[i] for i in used], [tuple(renumber[i] for i in face) for face in triangles])
+    return found
 
 
 def _report(path, vertices, triangles) -> dict:
@@ -150,9 +167,7 @@ def _report(path, vertices, triangles) -> dict:
             "size_mm": [round(max(axis) - min(axis), 5) for axis in zip(*vertices)]}
 
 
-def glb_to_stl(glb_path: Path, stl_path: Path) -> dict:
-    """Write a binary STL. Returns {"path", "triangles", "vertices", "size_mm"}."""
-    vertices, triangles = _mesh(glb_path)
+def _stl(vertices, triangles) -> bytes:
     out = bytearray(b"Apollo STL, millimetres, z-up".ljust(80, b" "))
     out += struct.pack("<I", len(triangles))
     for face in triangles:
@@ -163,26 +178,48 @@ def glb_to_stl(glb_path: Path, stl_path: Path) -> dict:
         length = math.hypot(*normal)
         normal = [n / length for n in normal] if length else [0.0, 0.0, 0.0]
         out += struct.pack("<12fH", *normal, *a, *b, *c, 0)
-    Path(stl_path).write_bytes(out)
+    return bytes(out)
+
+
+def glb_to_stl(glb_path: Path, stl_path: Path) -> dict:
+    """Write a binary STL. Returns {"path", "triangles", "vertices", "size_mm"}."""
+    vertices, triangles = _mesh(glb_path)
+    Path(stl_path).write_bytes(_stl(vertices, triangles))
     return _report(stl_path, vertices, triangles)
 
 
+def glb_to_stl_parts(glb_path: Path, zip_path: Path) -> None:
+    """A zip with one STL for each part, all where they sit in the model."""
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for n, (name, vertices, triangles) in enumerate(parts(glb_path), 1):
+            safe = "".join(c if c.isalnum() or c in "-_" else "-" for c in name)[:60]
+            archive.writestr(f"{n:02d}-{safe}.stl", _stl(vertices, triangles))
+
+
 def glb_to_3mf(glb_path: Path, path_3mf: Path) -> dict:
-    """Write a 3MF with one object. Returns {"path", "triangles", "vertices", "size_mm"}."""
-    vertices, triangles = _mesh(glb_path)
+    """Write a 3MF with one object for each part, so a slicer can move and colour them apart.
+    Returns {"path", "triangles", "vertices", "size_mm"}."""
+    found = parts(glb_path)
+    objects = []
+    for n, (name, vertices, triangles) in enumerate(found, 1):
+        safe = "".join(c for c in name if c.isalnum() or c in " -_.")[:60]
+        objects += [f'<object id="{n}" type="model" name="{safe}"><mesh><vertices>',
+                    *(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in vertices),
+                    "</vertices><triangles>",
+                    *(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in triangles),
+                    "</triangles></mesh></object>"]
     model = "".join([
         '<?xml version="1.0" encoding="UTF-8"?>\n',
         '<model unit="millimeter" xml:lang="en-US" '
         'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">',
-        '<resources><object id="1" type="model"><mesh><vertices>',
-        *(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in vertices),
-        '</vertices><triangles>',
-        *(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in triangles),
-        '</triangles></mesh></object></resources><build><item objectid="1"/></build></model>'])
+        "<resources>", *objects, "</resources><build>",
+        *(f'<item objectid="{n}"/>' for n in range(1, len(found) + 1)),
+        "</build></model>"])
     with zipfile.ZipFile(path_3mf, "w") as archive:
         for name, text in (("[Content_Types].xml", _CONTENT_TYPES), ("_rels/.rels", _RELS),
                            ("3D/3dmodel.model", model)):
             info = zipfile.ZipInfo(name)  # a fixed date, so the same model gives the same file
             info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, text)
+    vertices, triangles = _mesh(glb_path)
     return _report(path_3mf, vertices, triangles)

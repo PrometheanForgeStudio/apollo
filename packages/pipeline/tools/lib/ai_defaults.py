@@ -105,37 +105,9 @@ def mlx_venv_python() -> str:
 
 
 def autorig_py() -> Path:
-    """blender-kiln SkinTokens auto-rigger (checkpoints: ~/.cache/blender-kiln/skintokens)."""
+    """The SkinTokens auto-rigger kept in tools/kiln (checkpoints: ~/.cache/blender-kiln/skintokens)."""
     override = os.environ.get("APOLLO_AUTORIG_PY")
-    if override:
-        return Path(override).expanduser()
-    skill = Path.home() / ".claude" / "skills" / "blender-kiln" / "plugin" / "tools" / "autorig.py"
-    if skill.is_file():
-        return skill
-    try:
-        return kiln_tools() / "autorig.py"
-    except RuntimeError:
-        return skill
-
-
-def kiln_home() -> Path:
-    """Where Apollo keeps the blender-kiln it downloads itself (``APOLLO_KILN_HOME`` overrides)."""
-    return Path(os.environ.get("APOLLO_KILN_HOME", Path.home() / "apollo" / "tools" / "blender-kiln")).expanduser()
-
-
-def kiln_tools() -> Path:
-    """blender-kiln's tools: APOLLO_KILN_DIR, the skill folder, or the newest installed plugin."""
-    override = os.environ.get("APOLLO_KILN_DIR")
-    home = Path.home() / ".claude"
-    folders = [Path(override).expanduser()] if override else [
-        home / "skills" / "blender-kiln",
-        *sorted((home / "plugins" / "cache" / "blender-kiln" / "blender-kiln").glob("*"),
-                key=lambda p: [int(n) if n.isdigit() else 0 for n in p.name.split(".")], reverse=True),
-        kiln_home() / "plugin"]
-    for folder in folders:
-        if (folder / "tools" / "review_sheet.py").exists():
-            return folder / "tools"
-    raise RuntimeError("blender-kiln was not found: install the plugin, or set APOLLO_KILN_DIR to its folder")
+    return Path(override).expanduser() if override else Path(__file__).resolve().parents[1] / "kiln" / "autorig.py"
 
 
 def acestep_dir() -> Path:

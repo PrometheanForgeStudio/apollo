@@ -6,6 +6,7 @@ What a person wrote is stored. Whether a note was acted on is read from the vers
 
 from __future__ import annotations
 
+import json
 import math
 import shutil
 from pathlib import Path
@@ -47,21 +48,53 @@ def parse_point(value: str | None) -> list[float] | None:
     return point
 
 
+def parse_detail(value: str | None) -> dict:
+    """What a pin hit and where it was seen from. Only the known parts, each checked; a JSON object
+    with `normal` [x,y,z], `object` and `material` names, and `camera` {position, target}."""
+    if not value:
+        return {}
+    try:
+        data = json.loads(value)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        raise ValueError("a pin's detail is a JSON object")
+
+    def triple(v):
+        good = isinstance(v, list) and len(v) == 3 and all(
+            isinstance(x, (int, float)) and math.isfinite(x) for x in v)
+        return [float(x) for x in v] if good else None
+
+    out: dict = {}
+    if normal := triple(data.get("normal")):
+        out["normal"] = normal
+    for name in ("object", "material"):
+        if isinstance(data.get(name), str) and data[name]:
+            out[name] = data[name][:200]
+    camera = data.get("camera")
+    if isinstance(camera, dict):
+        position, target = triple(camera.get("position")), triple(camera.get("target"))
+        if position and target:
+            out["camera"] = {"position": position, "target": target}
+    return out
+
+
 def add(library: Library, asset_id: str, version: str, text: str, point: str | None = None,
-        by: str = "") -> dict:
+        by: str = "", detail: str | None = None) -> dict:
     library.get_version(asset_id, version)
     path = _path(library, asset_id)
     with FileLock(path.with_suffix(".lock")):
         notes = _read(path)
         number = 1 + max((int(n["id"][1:]) for n in notes), default=0)
         note = {"id": f"n{number}", "version": version, "text": _text(text), "point": parse_point(point),
-                "status": "open", "replies": [], "created_at": now(), "created_by": by}
+                "status": "open", "replies": [], "created_at": now(), "created_by": by,
+                **parse_detail(detail)}
         write_json(path, {"schema": SCHEMA, "notes": [*notes, note]})
     return note
 
 
-def attach(library: Library, asset_id: str, note_id: str, picture: Path) -> None:
-    """Keep the view a note was written from."""
+def attach(library: Library, asset_id: str, note_id: str, picture: Path, closeup: bool = False) -> None:
+    """Keep the view a note was written from, or a close-up of its pin."""
     path = _path(library, asset_id)
     if not picture.is_file() or picture.stat().st_size > 5_000_000:
         raise ValueError("a screenshot is a png of at most 5 MB")
@@ -70,10 +103,10 @@ def attach(library: Library, asset_id: str, note_id: str, picture: Path) -> None
         note = next((n for n in notes if n["id"] == note_id), None)
         if note is None:
             raise AssetNotFound(f"{asset_id} note {note_id}")
-        target = library.asset_dir(asset_id) / "note-shots" / f"{note_id}.png"
+        target = library.asset_dir(asset_id) / "note-shots" / f"{note_id}{'-close' if closeup else ''}.png"
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(picture, target)
-        note["screenshot"] = True
+        note["closeup" if closeup else "screenshot"] = True
         write_json(path, {"schema": SCHEMA, "notes": notes})
 
 
@@ -93,6 +126,31 @@ def update(library: Library, asset_id: str, note_id: str, *, reply: str | None =
             note["status"] = status
         write_json(path, {"schema": SCHEMA, "notes": notes})
     return note
+
+
+def open_count(library: Library, asset_id: str) -> int:
+    """Notes nobody has closed, without reading every version."""
+    try:
+        return sum(note["status"] == "open" for note in _read(_path(library, asset_id)))
+    except (AssetNotFound, OSError, ValueError, KeyError):
+        return 0
+
+
+def seed(library: Library, asset_id: str, source: str | None, change: str) -> None:
+    """A variation's first notes, on the v0001 about to be copied: what should be different, and the
+    original's open notes."""
+    copied = [n for n in _read(_path(library, source)) if n["status"] == "open"] if source else []
+    wanted = [{"text": change.strip(), "point": None}] if change.strip() else []
+    wanted += [{k: n[k] for k in ("text", "point", "normal", "object", "material") if k in n} for n in copied]
+    if not wanted:
+        return
+    path = _path(library, asset_id)
+    with FileLock(path.with_suffix(".lock")):
+        notes = _read(path)
+        for extra in wanted:
+            notes.append({**extra, "id": f"n{len(notes) + 1}", "version": "v0001", "status": "open",
+                          "replies": [], "created_at": now(), "created_by": "variation"})
+        write_json(path, {"schema": SCHEMA, "notes": notes})
 
 
 def listing(library: Library, asset_id: str) -> list[dict]:

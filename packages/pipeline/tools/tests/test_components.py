@@ -65,15 +65,14 @@ class ComponentsTest(unittest.TestCase):
                 components.install("pixal3d")
 
     def bare_machine(self, platform, *programs):
-        """No programs but `programs`, no AI environment, no blender-kiln; all paths in a temp folder."""
+        """No programs but `programs`, no AI environment; all paths in a temp folder."""
         home = self.engine.parent
-        env = {"APOLLO_AI_ENV": str(home / "ai"), "APOLLO_KILN_HOME": str(home / "kiln")}
+        env = {"APOLLO_AI_ENV": str(home / "ai")}
         for patched in (mock.patch.dict(os.environ, env),
                         mock.patch.object(components.sys, "platform", platform),
                         mock.patch.object(components.locate, "find",
                                           side_effect=lambda name, **_: f"/x/{name}" if name in programs else None),
-                        mock.patch.object(components, "mlx_venv_python", return_value="python"),
-                        mock.patch.object(components, "kiln_tools", side_effect=RuntimeError("none"))):
+                        mock.patch.object(components, "mlx_venv_python", return_value="python")):
             patched.start()
             self.addCleanup(patched.stop)
 
@@ -110,11 +109,9 @@ class ComponentsTest(unittest.TestCase):
         (folder / "notes.txt").write_text("mine")
         self.assertFalse(components.get("python-env").installable)
 
-    def test_blender_kiln_needs_git_and_only_apollos_copy_is_removed(self):
-        self.bare_machine("darwin")
-        with self.assertRaisesRegex(RuntimeError, "install Git first"):
-            components.install("blender-kiln")
-        self.assertFalse(components.get("blender-kiln").removable)
+    def test_skintokens_is_set_up_by_apollos_own_copy_of_the_rigger(self):
+        row = components.Component("skintokens", "SkinTokens auto-rig", "model", "")
+        self.assertEqual(Path(components._command(row)[2]).parent.name, "kiln")
 
 
 if __name__ == "__main__":
