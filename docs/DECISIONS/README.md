@@ -13,3 +13,4 @@ Alternatives. Superseded records stay, marked `Superseded by NNNN`.
 | [0006](0006-providers-as-processes.md) | Heavy providers run as separate processes in their own environments; MCP only for agents | Accepted |
 | [0007](0007-mcp-full-control-from-routes.md) | A full-control MCP token gets every REST route as a tool | Accepted |
 | [0008](0008-project-folders-and-agent-scripts.md) | A project is a folder; agents may script Blender to make and change models | Accepted |
+| [0009](0009-apollo-becomes-a-game-studio.md) | Apollo becomes a game studio; Godot, Unreal, three.js, Unity | Accepted |

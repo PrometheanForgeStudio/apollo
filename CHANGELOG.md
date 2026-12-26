@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: game studio plan
+
+- Decided: Apollo becomes a game studio for Godot, Unreal, three.js and Unity (ADR 0009). The plan
+  is `docs/GAME_STUDIO.md`. Documentation only.
+
 ## Unreleased: the change loop
 
 ### Added

@@ -5,6 +5,12 @@ use old paths (`backend/`, `app/`, `lib/server/`).
 
 **Start here: `docs/PLAN_NEXT.md`** (what is next, the owner's rules, open decisions).
 
+## 2026-12-26: game studio plan (branch `docs/game-studio`)
+
+- ADR 0009 and `docs/GAME_STUDIO.md`; nothing built. Unreal and Fab facts come from reading the
+  UE 5.9 files and web pages: no editor was started.
+- Not read (refused): the Unreal EULA and Fab's current terms.
+
 ## 2026-12-26: the change loop (branch `feat/change-loop`)
 
 - `tools/core/notes.py` (a note's state is read from the versions made for it), pipeline `change-3d`,

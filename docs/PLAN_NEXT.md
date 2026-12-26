@@ -3,6 +3,9 @@
 Written 2026-12-25, for a new session. Status of what exists: `FEATURE_PARITY.md`, `PIPELINES.md`,
 `AGENT_HANDOFF.md`.
 
+Added 2026-12-26: Apollo is to become a game studio: Godot first, then Unreal, three.js and Unity. See
+`GAME_STUDIO.md` and ADR 0009; the order below is the asset work.
+
 ## The goal (owner)
 
 A studio for any game or project that needs 3D and 2D assets, music and other sound, like Meshy.
