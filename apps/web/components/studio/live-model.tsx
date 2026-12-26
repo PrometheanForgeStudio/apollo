@@ -1,0 +1,44 @@
+"use client"
+
+import * as React from "react"
+
+import { Muted } from "@/components/studio/common"
+import { GlbView } from "@/components/studio/file-preview"
+import { versionUrl } from "@/lib/studio/api"
+
+/** The model as a running change script last showed it (`common.live()`). Nothing until it does. */
+export function LiveModel({
+  asset,
+  version,
+}: {
+  asset: string
+  version: string
+}) {
+  const url = versionUrl(asset, version, "stages/change/live.glb")
+  const [at, setAt] = React.useState("")
+
+  React.useEffect(() => {
+    let stopped = false
+    const look = () =>
+      // One byte: only to learn whether the file is there and when it was written.
+      fetch(url, { cache: "no-store", headers: { Range: "bytes=0-0" } })
+        .then(
+          (r) => !stopped && r.ok && setAt(r.headers.get("last-modified") ?? "")
+        )
+        .catch(() => {})
+    look()
+    const timer = setInterval(look, 2000)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+    }
+  }, [url])
+
+  if (!at) return null
+  return (
+    <div className="grid gap-1">
+      <Muted>Being built: as the script last showed it.</Muted>
+      <GlbView src={`${url}&at=${encodeURIComponent(at)}`} className="h-80" />
+    </div>
+  )
+}

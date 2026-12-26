@@ -14,13 +14,15 @@ class PipelineError(RuntimeError):
     pass
 
 
-def _run(project: Project, argv: list[str], timeout: float) -> subprocess.CompletedProcess[str]:
+def _run(
+    project: Project, argv: list[str], timeout: float, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     settings = pipeline_settings()
     try:
         return subprocess.run(
             [settings.python, *argv],
             cwd=settings.pipeline_dir,
-            env=project.env(),
+            env={**project.env(), **(env or {})},
             stdin=subprocess.DEVNULL,
             capture_output=True,
             encoding="utf-8",
@@ -35,9 +37,11 @@ def _last_lines(text: str) -> str:
     return " ".join(text.strip().splitlines()[-3:]) or "The pipeline failed without saying why"
 
 
-def run_json(project: Project, *args: str, timeout: float = TIMEOUT) -> Any:
+def run_json(
+    project: Project, *args: str, timeout: float = TIMEOUT, env: dict[str, str] | None = None
+) -> Any:
     """`python -m tools <args> --json`. A refusal (`{"ok": false}`) raises too."""
-    done = _run(project, ["-m", "tools", *args, "--json"], timeout)
+    done = _run(project, ["-m", "tools", *args, "--json"], timeout, env)
     try:
         out = json.loads(done.stdout)
     except ValueError:

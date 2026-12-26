@@ -14,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from tools.core import addons, blender_helpers, notes, optin, publish, roblox
+from tools.core import addons, blender_helpers, market, notes, optin, outputs, polyhaven, publish, roblox
 from tools.core.storage import read_json, write_json
 
 
@@ -63,6 +63,16 @@ def add_parsers(subparsers) -> None:
     ar.add_argument("id")
     ar.add_argument("--json", action="store_true")
 
+    ph = subparsers.add_parser("polyhaven", help="Free CC0 textures, models and HDRIs")
+    phs = ph.add_subparsers(dest="polyhaven_cmd", required=True).add_parser("search", help="Search polyhaven.com")
+    phs.add_argument("--query", required=True)
+    phs.add_argument("--type", default="textures", choices=("textures", "models", "hdris"))
+    phs.add_argument("--json", action="store_true")
+    mk = subparsers.add_parser("market", help="Models on Sketchfab and Poly Pizza")
+    mks = mk.add_subparsers(dest="market_cmd", required=True).add_parser("search", help="Search downloadable models")
+    mks.add_argument("--source", default="sketchfab", choices=market.SOURCES)
+    mks.add_argument("--query", required=True)
+    mks.add_argument("--json", action="store_true")
     bh = subparsers.add_parser("blender-helpers", help="Scripts for working on a model in Blender by hand")
     bh.add_argument("--json", action="store_true")
 
@@ -169,6 +179,27 @@ def add_parsers(subparsers) -> None:
     nr.add_argument("--by", default="")
     ns.add_argument("note")
     ns.add_argument("status", choices=("open", "done", "declined"))
+    ck = asub.add_parser("check", help="Render or check a version: views, uv, print, fidelity, projection")
+    ck.add_argument("--kind", required=True, choices=("views", "uv", "print", "fidelity", "projection"))
+    ck.add_argument("--process", default="fdm", choices=("fdm", "resin"))
+    ck.add_argument("--height-mm", type=float)
+    ck.add_argument("--azimuth", type=float, default=0.0, help="projection: where the picture was taken from")
+    ck.add_argument("--elevation", type=float, default=0.0)
+    cv = asub.add_parser("convert", help="Write a version as glb, fbx, usdz, stl or 3mf")
+    cv.add_argument("--to", required=True, choices=("glb", "fbx", "usdz", "stl", "3mf", "stl-flat", "coupon", "lods", "web"))
+    for p in (ck, cv):
+        p.add_argument("id")
+        p.add_argument("version")
+        p.add_argument("--json", action="store_true")
+    rf = asub.add_parser("reference", help="Keep the picture an asset should look like")
+    rf.add_argument("id")
+    rf.add_argument("file")
+    rf.add_argument("--json", action="store_true")
+    ns_ = nsub.add_parser("shot", help="Keep the screenshot a note was written from")
+    ns_.add_argument("id")
+    ns_.add_argument("note")
+    ns_.add_argument("file")
+    ns_.add_argument("--json", action="store_true")
     aap = asub.add_parser("approve", help="Approve or reject an approval gate on a version")
     aap.add_argument("id")
     aap.add_argument("version")
@@ -333,6 +364,23 @@ def _handle(args: argparse.Namespace) -> int:
             _print({"ok": False, "error": str(e)}, args.json, f"error: {e}")
             return 1
         return 0
+    if args.domain == "polyhaven":
+        try:
+            results = polyhaven.search(args.query, args.type)
+        except (OSError, ValueError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print({"results": results}, args.json, "\n".join(f"{r['id']:<32} {r['name']}" for r in results) or "Nothing.")
+        return 0
+    if args.domain == "market":
+        try:
+            results = market.search(args.source, args.query)
+        except (OSError, ValueError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print({"results": results}, args.json,
+               "\n".join(f"{r['id']:<34} {r['licence']:<14} {r['name']}" for r in results) or "Nothing.")
+        return 0
     if args.domain == "blender-helpers":
         found = blender_helpers.catalog()
         _print(found, args.json, "\n".join(f"{h['script']:34} {h['mode']:9} {h['does']}" for h in found["helpers"]))
@@ -444,6 +492,8 @@ def _handle(args: argparse.Namespace) -> int:
             params.setdefault("engine", asset.get("engine", "godot"))
             params.update(_params(args.param))
             pipe = pipelines.get(args.pipeline)
+            # What a change or a finish was made from; its parameters are not carried over.
+            parent = parent or params.get("change_version")
             rec = lib.new_version(args.id, pipe.id, params, parent)
             version = rec["version"]
             job = os.environ.get("STUDIO_JOB_DIR")
@@ -477,12 +527,30 @@ def _handle(args: argparse.Namespace) -> int:
         lib.delete(args.id)
         _print({"ok": True, "id": args.id}, args.json, f"Deleted {args.id}")
         return 0
+    if cmd in ("check", "convert", "reference"):
+        try:
+            if cmd == "check":
+                data = outputs.check(lib, args.id, args.version, args.kind, args.process, args.height_mm,
+                                     args.azimuth, args.elevation)
+            elif cmd == "convert":
+                data = outputs.convert(lib, args.id, args.version, args.to)
+            else:
+                data = {"path": str(outputs.set_reference(lib, args.id, Path(args.file)))}
+        except (AssetNotFound, ValueError, OSError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print(data, args.json, json.dumps(data, indent=2))
+        return 0
     if cmd == "note":
         try:
             if args.note_cmd == "list":
                 data = notes.listing(lib, args.id)
                 _print(data, args.json, "\n".join(f"{n['id']} {n['state']:<8} {n['version']}  {n['text']}"
                                                    for n in data) or "No notes.")
+                return 0
+            if args.note_cmd == "shot":
+                notes.attach(lib, args.id, args.note, Path(args.file))
+                _print({"ok": True}, args.json, "kept")
                 return 0
             if args.note_cmd == "add":
                 note = notes.add(lib, args.id, args.version, args.text, args.point, args.by)

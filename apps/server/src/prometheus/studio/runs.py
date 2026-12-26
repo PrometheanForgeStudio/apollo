@@ -19,7 +19,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from prometheus.studio import commands
+from prometheus.studio import commands, market_keys
 from prometheus.studio.env import pipeline_settings
 from prometheus.studio.projects import Project, ProjectError, ProjectStore
 
@@ -146,7 +146,8 @@ def pipeline_progress(file: Path) -> dict | None:
 
 class RunStore:
     def __init__(self, data_dir: Path) -> None:
-        self.root = data_dir.resolve() / "studio" / "runs"
+        self.data_dir = data_dir.resolve()
+        self.root = self.data_dir / "studio" / "runs"
         self.projects = ProjectStore(data_dir)
 
     def dir(self, run_id: str) -> Path:
@@ -281,7 +282,11 @@ class RunStore:
         settings = pipeline_settings()
         try:
             project = self.projects.get(run["project"])
-            env = {**project.env(), "STUDIO_JOB_DIR": str(folder)}
+            env = {
+                **project.env(),
+                **market_keys.env(self.data_dir),
+                "STUDIO_JOB_DIR": str(folder),
+            }
             flags: dict = (
                 {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
                 if os.name == "nt"

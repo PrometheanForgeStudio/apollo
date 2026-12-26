@@ -42,6 +42,24 @@ custom node, plugin, third-party script and agent-written file may be hostile.
   approves them explicitly. Upstream install scripts (`install.sh`, `install.ps1`) are read
   before they are recommended.
 
+### Marketplaces and Hugging Face Spaces
+
+- Only https, only the services' own hosts, redirects checked; a key is never sent on to another
+  host. Sizes are capped; an archive cannot write outside its folder, and a glTF cannot name files
+  outside it.
+- A download waits for a person (stage `download`), like a change script.
+- A licence is what the uploader declared: never recorded as commercial-clear.
+- Keys are sealed with the data folder's secret key, never returned, and only a signed-in person
+  can set them. An approved change script runs with your rights and could read them from disk.
+- Prompts and pictures leave the machine only on a run a person opted in to.
+
+### Phone preview
+
+A second server, not Apollo's own, started by a person: it listens on every network interface,
+serves one version's page and AR files read-only under a random token, over plain http, and closes
+when the window does or after 15 minutes. Anyone on the network who has the address can fetch the
+model meanwhile.
+
 ## 5. ComfyUI hardening (when the ComfyUI provider lands)
 
 From the 2D research (`docs/RESEARCH/candidates-2d.md`): ComfyUI-Manager was abused in 2026 to

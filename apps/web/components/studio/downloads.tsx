@@ -12,6 +12,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { runHref, studio, useStudio } from "@/lib/studio/api"
 import type { Component, Run } from "@/lib/studio/types"
 import { AddOns } from "./addons"
+import { MarketKeys } from "./market"
 import { Confirm, Muted, Problem, failed } from "./common"
 
 const GROUPS: { title: string; kinds: Component["kind"][] }[] = [
@@ -94,6 +95,7 @@ export function Downloads() {
           </div>
         </section>
       )) : null}
+      <MarketKeys />
       <AddOns />
       <Confirm
         open={!!agreeing}

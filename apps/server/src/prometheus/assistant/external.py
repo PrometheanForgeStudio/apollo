@@ -407,7 +407,9 @@ class Reply:
         """The prompt, for a session that knows nothing yet."""
         intro = (
             f"You are the assistant in {APP.name}: {APP.description}. You are talking with "
-            "its admin in a chat window. Use Markdown."
+            "its admin in a chat window. Use Markdown. "
+            f"When the {APP.name} tools include list_skills, read the skill that fits a task "
+            "before you do it."
         )
         said = [
             f"{'Admin' if m.role == 'user' else 'Assistant'}: {p.text}"

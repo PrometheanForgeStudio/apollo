@@ -54,8 +54,8 @@ def build_args(command: dict, values: dict[str, str | bool]) -> list[str]:
         raise CommandError("A person does this on the Models & tools page")
     # The same for letting an agent's change script run (ADR 0008).
     approving = command["path"] == ["asset", "approve"] and values.get("approve") is True
-    if approving and str(values.get("stage", "")).strip() == "change":
-        raise CommandError("A person approves a change script, on the asset's page")
+    if approving and str(values.get("stage", "")).strip() in ("change", "download"):
+        raise CommandError("A person approves a change script or a download, on the asset's page")
     positional: list[str] = []
     optional: list[str] = []
     for opt in command["options"]:

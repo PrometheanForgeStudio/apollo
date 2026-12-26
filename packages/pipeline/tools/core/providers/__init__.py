@@ -257,6 +257,7 @@ def default_registry() -> Registry:
     from tools.core.providers.pixel_match import PixelMatch
     from tools.core.providers.textart import Kiln3D, Pagan, Segan
     from tools.core.providers.trellis import Trellis
+    from tools.core.providers.huggingface import HfFlux, HfTrellis
     from tools.core.providers.twod import TwoD
     from tools.core.providers.mflux import MfluxFlux2
     from tools.core.providers.back_view import BackView
@@ -274,6 +275,7 @@ def default_registry() -> Registry:
     providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), StableFast3D(), QwenImage(), QwenViews(), AddOn(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
+                 HfFlux(), HfTrellis(),
                  UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript()]
     for p in providers:
         reg.register(p)

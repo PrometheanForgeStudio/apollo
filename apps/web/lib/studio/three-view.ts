@@ -12,6 +12,8 @@ export type Look = {
   grid: boolean
   size: boolean
   bones: boolean
+  /** A finish's name (glTF material variant); "" is the model as it is. */
+  finish: string
 }
 export const PLAIN: Look = {
   shading: "lit",
@@ -19,6 +21,7 @@ export const PLAIN: Look = {
   grid: true,
   size: false,
   bones: false,
+  finish: "",
 }
 
 /** glTF's front is +Z and its up is +Y. */
@@ -41,9 +44,46 @@ export type Loaded = {
   triangles: number
   skinned: boolean
   clips: THREE.AnimationClip[]
+  finishes: string[]
   mixer: THREE.AnimationMixer
   apply: (look: Look) => void
   dispose: () => void
+}
+
+type Variants = { variants?: { name: string }[] }
+type Mappings = { mappings?: { material: number; variants: number[] }[] }
+
+/** KHR_materials_variants, which GLTFLoader leaves to us: per mesh, the material of each finish. */
+async function finishesOf(
+  gltf: Awaited<ReturnType<GLTFLoader["loadAsync"]>>,
+  meshes: THREE.Mesh[]
+) {
+  const json = gltf.parser.json as {
+    extensions?: { KHR_materials_variants?: Variants }
+  }
+  const names = (json.extensions?.KHR_materials_variants?.variants ?? []).map(
+    (v) => v.name
+  )
+  const found = new Map<THREE.Mesh, Map<string, THREE.Material>>()
+  for (const mesh of names.length ? meshes : []) {
+    const extension = mesh.userData.gltfExtensions?.KHR_materials_variants as
+      Mappings | undefined
+    const byName = new Map<string, THREE.Material>()
+    for (const mapping of extension?.mappings ?? []) {
+      const material = (await gltf.parser.getDependency(
+        "material",
+        mapping.material
+      )) as THREE.Material
+      // Skinning, vertex colours and flat shading need the loader's per-mesh adjustments.
+      const copy = mesh.clone(false) as THREE.Mesh
+      copy.material = material
+      gltf.parser.assignFinalMaterial(copy)
+      for (const i of mapping.variants)
+        if (names[i]) byName.set(names[i], copy.material as THREE.Material)
+    }
+    found.set(mesh, byName)
+  }
+  return { names, found }
 }
 
 let loader: GLTFLoader | undefined
@@ -137,6 +177,7 @@ export async function loadModel(
     skinned ||= (mesh as THREE.SkinnedMesh).isSkinnedMesh === true
   })
 
+  const finishes = await finishesOf(gltf, meshes)
   const uv = checker()
   const made = new Set<THREE.Material>()
   const drop = () => {
@@ -146,7 +187,8 @@ export async function loadModel(
   const apply = (look: Look) => {
     drop()
     for (const mesh of meshes) {
-      const own = originals.get(mesh)!
+      const own =
+        finishes.found.get(mesh)?.get(look.finish) ?? originals.get(mesh)!
       const swap = (m: THREE.Material) => {
         if (look.shading === "lit") return m
         const next = shaded(m, look.shading, mesh.geometry, uv)
@@ -168,7 +210,8 @@ export async function loadModel(
     uv.dispose()
     for (const [mesh, own] of originals) {
       mesh.geometry.dispose()
-      for (const m of [own].flat()) {
+      const others = finishes.found.get(mesh)?.values() ?? []
+      for (const m of [own, ...others].flat()) {
         for (const v of Object.values(m))
           if (v instanceof THREE.Texture) v.dispose()
         m.dispose()
@@ -187,6 +230,7 @@ export async function loadModel(
     triangles: Math.round(triangles),
     skinned,
     clips: gltf.animations,
+    finishes: finishes.names,
     mixer: new THREE.AnimationMixer(root),
     apply,
     dispose,

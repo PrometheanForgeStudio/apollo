@@ -73,8 +73,9 @@ export function GlbView({
 }: {
   src: string
   className?: string
-  /** A click (not a drag) on the model, in the model's own coordinates. */
-  onPick?: (point: [number, number, number]) => void
+  /** A click (not a drag) on the model, in the model's own coordinates, with a picture of the view
+   * that marks the spot (a PNG data URL). */
+  onPick?: (point: [number, number, number], shot: string) => void
   /** Spheres to show on the model; `size` is their radius as a share of its height. `through` shows
    * one that sits inside the model, such as a joint. */
   marks?: {
@@ -93,6 +94,7 @@ export function GlbView({
     src: string
     error?: string
     clips: string[]
+    finishes: string[]
     triangles: number
     size: [number, number, number]
     skinned: boolean
@@ -183,12 +185,7 @@ export function GlbView({
       renderer.setScissor(x + from, 0, to - from, height)
       renderer.render(model.scene, camera)
     }
-    const loop = () => {
-      if (disposed) return
-      frameId = requestAnimationFrame(loop)
-      const dt = clock.getDelta()
-      if (live.current.playing) for (const m of models) m.mixer.update(dt)
-      controls.update()
+    const paint = () => {
       const [first, second] = models
       if (!first) return
       renderer.setScissorTest(true)
@@ -202,6 +199,29 @@ export function GlbView({
         draw(second, 0, width, 0, at)
         draw(first, 0, width, at, width)
       }
+    }
+    const loop = () => {
+      if (disposed) return
+      frameId = requestAnimationFrame(loop)
+      const dt = clock.getDelta()
+      if (live.current.playing) for (const m of models) m.mixer.update(dt)
+      controls.update()
+      paint()
+    }
+    // The canvas is only readable in the same task that drew it, so draw and copy together.
+    const shoot = (at: THREE.Vector3, model: Loaded) => {
+      const mark = new THREE.Mesh(dot, inside)
+      mark.position.copy(at)
+      mark.scale.setScalar(0.02 * (model.size.y || 1))
+      model.scene.add(mark)
+      paint()
+      const from = renderer.domElement
+      const out = document.createElement("canvas")
+      out.width = Math.min(from.width, 1024)
+      out.height = Math.round((from.height * out.width) / from.width)
+      out.getContext("2d")!.drawImage(from, 0, 0, out.width, out.height)
+      model.scene.remove(mark)
+      return out.toDataURL("image/png")
     }
 
     let playingClip = -1
@@ -248,7 +268,11 @@ export function GlbView({
         camera
       )
       const hit = ray.intersectObject(model.root, true)[0]
-      if (hit) live.current.onPick([hit.point.x, hit.point.y, hit.point.z])
+      if (hit)
+        live.current.onPick(
+          [hit.point.x, hit.point.y, hit.point.z],
+          shoot(hit.point, model)
+        )
     }
     renderer.domElement.addEventListener("pointerdown", onDown)
     renderer.domElement.addEventListener("pointerup", onUp)
@@ -274,6 +298,7 @@ export function GlbView({
           triangles: first.triangles,
           size: first.size.toArray() as [number, number, number],
           skinned: first.skinned,
+          finishes: first.finishes,
         })
         loop()
       })
@@ -284,6 +309,7 @@ export function GlbView({
           src,
           error,
           clips: [],
+          finishes: [],
           triangles: 0,
           size: [0, 0, 0],
           skinned: false,
@@ -341,6 +367,21 @@ export function GlbView({
               </Button>
             )
           )}
+          {state?.finishes.length ? (
+            <select
+              aria-label="Finish"
+              value={look.finish}
+              onChange={(e) => setLook({ ...look, finish: e.target.value })}
+              className="rounded-md border bg-background px-2 py-0.5 text-xs"
+            >
+              <option value="">No finish</option>
+              {state.finishes.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          ) : null}
           <span className="mx-1 h-4 w-px bg-border" />
           {(Object.keys(VIEWS) as View[]).map((v) => (
             <Button

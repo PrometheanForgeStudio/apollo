@@ -1,10 +1,12 @@
 """Asset library operations, shared by the API and the assistant's tools."""
 
+import json
+import os
 import re
 from pathlib import Path
 from typing import Any
 
-from prometheus.studio import commands
+from prometheus.studio import commands, market_keys, phone, qr
 from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import Project
 from prometheus.studio.runs import RunStore
@@ -15,6 +17,9 @@ STAGE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 PIPELINE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PARAM = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 PARAM_LIMIT = 20_000
+TEXTURE = re.compile(r"^[A-Za-z0-9_-]+(:(1k|2k|4k|8k))?$")
+SLOW = 1900
+"""Seconds for a command that runs Blender."""
 
 
 def check(pattern: re.Pattern[str], value: str, what: str) -> str:
@@ -58,6 +63,9 @@ def create(project: Project, name: str, category: str, engine: str, brief: str) 
 NOTE = re.compile(r"^n\d{1,6}$")
 CHANGE_STAGE = "change"
 """The stage that runs an agent's Blender script. Only a person approves it (ADR 0008)."""
+PERSON_STAGES = (CHANGE_STAGE, "download")
+"""Gates only a person opens: running a script, and fetching a model from a marketplace."""
+MARKET_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 def notes(project: Project, asset_id: str) -> list:
@@ -90,6 +98,19 @@ def set_note(project: Project, asset_id: str, note_id: str, status: str) -> dict
     return run_json(project, "asset", "note", "set", *ids, status)
 
 
+def _checked_script(script: str, textures: list[str] | None) -> str:
+    """Refused now, to the one who wrote it, and not after a person has approved it. Returns
+    the textures parameter."""
+    try:
+        compile(script, "script", "exec")
+    except SyntaxError as exc:
+        raise ValueError(f"The script does not parse, line {exc.lineno}: {exc.msg}") from None
+    for wanted in textures or []:
+        if not TEXTURE.fullmatch(wanted):
+            raise ValueError(f"Bad texture {wanted[:80]!r}: an id from search_polyhaven, as id:1k")
+    return ",".join(textures or [])
+
+
 def change(
     runs: RunStore,
     project: Project,
@@ -97,6 +118,7 @@ def change(
     version: str,
     script: str,
     note_ids: list[str],
+    textures: list[str] | None = None,
 ) -> dict:
     """Queue a change as a new version. It stops for a person before the script runs."""
     params: dict[str, Any] = {
@@ -105,9 +127,163 @@ def change(
         "notes": ",".join(check(NOTE, n, "note id") for n in note_ids),
     }
     params["engine"] = show(project, asset_id)["engine"]
+    params["textures"] = _checked_script(script, textures)
     base = show(project, asset_id, version)["params"]
     params |= {k: base.get(k) for k in ("max_triangles", "max_texture_px")}
     return start_run(runs, project, asset_id, "change-3d", params)
+
+
+def create_model(
+    runs: RunStore, project: Project, asset_id: str, script: str, textures: list[str] | None
+) -> dict:
+    """Queue a new model built by a script. It stops for a person before the script runs."""
+    params = {"script": script, "textures": _checked_script(script, textures)}
+    params["engine"] = show(project, asset_id)["engine"]
+    return start_run(runs, project, asset_id, "create-3d", params)
+
+
+def check_version(
+    project: Project, asset_id: str, version: str, kind: str, process: str = "fdm"
+) -> dict:
+    args = [check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")]
+    options = [
+        f"--kind={check(PIPELINE, kind, 'check')}",
+        f"--process={check(PIPELINE, process, 'process')}",
+    ]
+    return run_json(project, "asset", "check", *args, *options, timeout=SLOW)
+
+
+def project_photo(
+    runs: RunStore,
+    project: Project,
+    asset_id: str,
+    version: str,
+    azimuth: float = 0.0,
+    elevation: float = 0.0,
+) -> dict:
+    """Put the reference picture's own detail on a version, kept as a new version."""
+    args = [check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")]
+    options = [f"--azimuth={float(azimuth)}", f"--elevation={float(elevation)}"]
+    out = run_json(project, "asset", "check", *args, "--kind=projection", *options, timeout=SLOW)
+    params = {"path": out["report"]["model"], "engine": show(project, asset_id)["engine"]}
+    run = start_run(runs, project, asset_id, "copy-3d", params)
+    return run | {"warnings": out["report"].get("warnings") or []}
+
+
+def convert(project: Project, asset_id: str, version: str, to: str) -> dict:
+    args = [check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")]
+    return run_json(
+        project, "asset", "convert", *args, f"--to={check(PIPELINE, to, 'format')}", timeout=SLOW
+    )
+
+
+def phone_link(project: Project, asset_id: str, version: str) -> dict:
+    """A QR code to this version in AR, served on the local network for a while."""
+    glb = Path(convert(project, asset_id, version, "glb")["path"])
+    try:
+        usdz = Path(convert(project, asset_id, version, "usdz")["path"])
+    except PipelineError:
+        usdz = None  # Android still works without it
+    files = {"glb": glb} | ({"usdz": usdz} if usdz else {})
+    out = phone.SHARE.link(show(project, asset_id)["name"], files)
+    return out | {"qr": qr.svg(out["url"])}
+
+
+def reference(project: Project, asset_id: str) -> Path | None:
+    check(ASSET_ID, asset_id, "asset id")
+    found = sorted((project.library / asset_id).glob("reference.*"))
+    return found[0] if found else None
+
+
+def set_reference(project: Project, asset_id: str, source: Path) -> dict:
+    return run_json(
+        project, "asset", "reference", check(ASSET_ID, asset_id, "asset id"), str(source)
+    )
+
+
+def note_shot(project: Project, asset_id: str, note_id: str) -> Path | None:
+    check(ASSET_ID, asset_id, "asset id")
+    path = project.library / asset_id / "note-shots" / f"{check(NOTE, note_id, 'note id')}.png"
+    return path if path.is_file() else None
+
+
+def set_note_shot(project: Project, asset_id: str, note_id: str, source: Path) -> dict:
+    ids = [check(ASSET_ID, asset_id, "asset id"), check(NOTE, note_id, "note id")]
+    return run_json(project, "asset", "note", "shot", *ids, str(source))
+
+
+def made_file(project: Project, asset_id: str, version: str, area: str, name: str) -> Path | None:
+    """A file a check (`reviews`) or a conversion (`outputs`) wrote for one version."""
+    check(ASSET_ID, asset_id, "asset id")
+    root = (project.library / asset_id / area / check(VERSION, version, "version")).resolve()
+    path = (root / name).resolve()
+    return path if path.is_relative_to(root) and path.is_file() else None
+
+
+def project_models(project: Project) -> list[dict]:
+    """GLB files already in the project folder, outside Apollo's own."""
+    if not project.folder:
+        return []
+    root, found = project.folder.resolve(), []
+    for folder, names, files in os.walk(root):
+        names[:] = [
+            n for n in names if n not in ("apollo", "node_modules") and not n.startswith(".")
+        ]
+        for name in files:
+            path = Path(folder) / name
+            if name.lower().endswith(".glb") and path.resolve().is_relative_to(root):
+                found.append(
+                    {"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size}
+                )
+        if len(found) >= 200:
+            break
+    return sorted(found, key=lambda f: f["path"])[:200]
+
+
+def import_model(runs: RunStore, project: Project, path: str, name: str, category: str) -> dict:
+    """Make an asset from a model already in the project. The file is copied, never moved."""
+    if path not in {m["path"] for m in project_models(project)}:
+        raise ValueError(f"{path} is not a model in this project")
+    record = create(project, name, category, "godot", "")
+    params = {"path": str(project.folder / path), "engine": record["engine"]}
+    run = start_run(runs, project, record["id"], "copy-3d", params)
+    return {"asset_id": record["id"], "run_id": run["id"]}
+
+
+def from_market(
+    runs: RunStore, project: Project, source: str, model_id: str, name: str, category: str
+) -> dict:
+    """An asset from a marketplace model. The run stops before the download, for a person."""
+    if source not in market_keys.MARKETS:
+        raise ValueError(f"source is one of {', '.join(market_keys.MARKETS)}")
+    params = {"source": source, "model_id": check(MARKET_ID, model_id, "model id")}
+    record = create(project, name, category, "godot", "")
+    params["engine"] = record["engine"]
+    run = start_run(runs, project, record["id"], "market-3d", params)
+    return {"asset_id": record["id"], "run_id": run["id"]}
+
+
+def search_market(data_dir: Path, project: Project, source: str, query: str) -> list:
+    if source not in market_keys.MARKETS:
+        raise ValueError(f"source is one of {', '.join(market_keys.MARKETS)}")
+    args = ["market", "search", f"--source={source}", f"--query={query[:100]}"]
+    return run_json(project, *args, env=market_keys.env(data_dir))["results"]
+
+
+def duplicate(runs: RunStore, project: Project, asset_id: str, version: str, name: str) -> dict:
+    """A new asset that starts as a copy of one version: the base of a variation."""
+    source = show(project, asset_id)
+    check(VERSION, version, "version")
+    record = create(project, name, source["category"], source["engine"], source.get("brief", ""))
+    params = {"from_asset": asset_id, "from_version": version, "engine": record["engine"]}
+    run = start_run(runs, project, record["id"], "copy-3d", params)
+    return {"asset_id": record["id"], "run_id": run["id"]}
+
+
+def finishes(runs: RunStore, project: Project, asset_id: str, version: str, wanted: list) -> dict:
+    params = {"change_version": check(VERSION, version, "version"), "finishes": json.dumps(wanted)}
+    params["engine"] = show(project, asset_id)["engine"]
+    return start_run(runs, project, asset_id, "finishes-3d", params)
 
 
 def decide(

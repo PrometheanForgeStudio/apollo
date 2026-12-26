@@ -82,8 +82,11 @@ def apply_transforms(objs) -> None:
 
 
 def ensure_uvs(obj) -> bool:
-    """Smart-project UVs if the mesh has none. Returns True when it made them."""
-    if obj.data.uv_layers:
+    """Smart-project UVs if the mesh has none. Returns True when it made them.
+
+    Joining parts with and without UVs leaves a layer of zeros, which counts as none."""
+    layer = obj.data.uv_layers.active
+    if layer and any(tuple(loop.uv) != (0.0, 0.0) for loop in layer.data):
         return False
     select_only([obj])
     bpy.ops.object.mode_set(mode="EDIT")
@@ -120,6 +123,18 @@ def material(name, color, roughness=0.6, metallic=0.0):
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
     return mat
+
+
+LIVE = None
+"""Where `live()` writes; set by the script that runs an agent's change."""
+
+
+def live() -> None:
+    """Show the scene as it is now on the asset's page. Call it after a step worth watching."""
+    if LIVE:
+        partial = LIVE.with_name("live.part.glb")
+        bpy.ops.export_scene.gltf(filepath=str(partial), export_format="GLB", export_yup=True)
+        partial.replace(LIVE)    # the page never reads half a file
 
 
 def export_glb(path, texture_format: str = "keep") -> None:

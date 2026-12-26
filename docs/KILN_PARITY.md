@@ -111,10 +111,37 @@ Agents may write Blender scripts to make and change models, within the limits of
 
 ## Progress
 
-- **Phase 1:** open folder, recent folders, one project per tab, assets in the folder, copying an
-  old library in. Open: adding model files that are already in the folder as assets.
-- **Phase 2:** one page per asset with the versions, a viewer (Draco and meshopt models, shading
-  modes, wireframe, size, bones, set views, animation) and compare on one camera.
-- **Phase 3:** notes pinned on the model, `change-3d` (approved Blender script, new version) and before
-  and after, for props. Open: screenshots on notes, rigged characters and prop sheets, the phase's
-  real run with a real agent writing the script.
+All seven phases are built except phase 7's real-agent proof. The "Apollo today" column above is
+what Apollo had before the port.
+
+Ported: the viewer and workspace, pinned notes with screenshots, create and change by approved
+script (also rigged characters), skills for any agent, review renders, UV, print and fidelity
+checks, GLB/FBX/USDZ/STL/3MF downloads, flattening and the fit test, LODs, a compressed web copy, finishes, duplicates as
+variations, photo projection, Poly Haven textures and models, adding project files.
+
+Added after the first port (branch `feat/kiln-phone-market`):
+
+| Kiln | In Apollo | How far it is proven |
+|---|---|---|
+| Blender live view | `common.live()` in a change script shows the model on the asset's page | a real run showed three states |
+| AR on a phone by QR code | "View on a phone": a second server on the local network, one link, 15 minutes | page and files fetched on this computer, QR codes read by Apple's detector. **No phone tried.** No finish picker |
+| Sketchfab and Poly Pizza | "From a marketplace", `search_market`, `get_market_model`; a person approves each download | Sketchfab search and listing are live. **No download with a key; Poly Pizza never called** |
+| AI generation through HuggingFace | remote providers `hf-flux` (FLUX.1-schnell) and `hf-trellis` (TRELLIS), opted in per run | FLUX ran live. **TRELLIS never finished**: the anonymous quota was used up |
+
+TRELLIS.2, Kiln's first choice, is not used: its Space reserves 240 s of GPU per call and an
+anonymous user has 120 s a day.
+
+Not ported:
+
+| Kiln | Why |
+|---|---|
+| Kiln Studio driving the open page | not chosen |
+| UniMate motion | non-commercial licence |
+
+Proven once (2026-12-26): a fresh Claude sub-agent, given only the MCP server, read the skills,
+built a crate, reviewed the renders, fixed the lid and left every approval to the person. A script
+read and approved them in its place. `qwen3:8b` on Ollama called the create tools but did not read
+the skills and invented texture ids. omp (`kilo/kilo-auto/free`, its own MCP client) also built a model from the skills, and did so
+again on the final code (a stool, first script accepted, both approvals left to a person). The owner
+accepted omp as enough for "any agent". Not tried: Claude Code, Codex and opencode. Not proven: a
+Poly Haven download.
