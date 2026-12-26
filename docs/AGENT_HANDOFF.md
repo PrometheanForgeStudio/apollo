@@ -5,6 +5,25 @@ use old paths (`backend/`, `app/`, `lib/server/`).
 
 **Start here: `docs/PLAN_NEXT.md`** (what is next, the owner's rules, open decisions).
 
+## 2026-12-26: the rest of blender-kiln (branch `feat/kiln-full-parity`, on `fix/change-feedback`)
+
+- `tools/kiln/` (scripts copied from blender-kiln 3.0.0), `tools/core/{outputs,finishes,polyhaven,
+  threemf}.py`, `packages/pipeline/skills/`. The list of what is and is not ported is in
+  `docs/KILN_PARITY.md`.
+- Verified on macOS arm64 with Blender 5.3: pipeline and server tests, ruff, web lint, i18n,
+  typecheck and build; in Chrome: import from the project, pinned note with screenshot, renders,
+  UV and print checks, STL and FBX downloads, a finish and its switcher; a script over MCP that
+  listed and read skills, created a model, was refused approval, and got the renders after a
+  person approved.
+- Real agent: Apollo's assistant with `qwen3:8b` created an asset and queued a model script, but
+  did not read the skills and made up texture ids. Scripts that do not parse are now refused.
+- A fresh Claude sub-agent, with only the MCP server (a small script as its client), followed the
+  skills through create, review and one change. Its findings are fixed (script log, the second gate,
+  error reasons, manifest size, lineage, view order); the fixes were not run past an agent again.
+- Not verified: another harness with its own MCP client, a Poly Haven download, the Duplicate, photo
+  projection, LODs and web copy buttons in the browser, FBX/USDZ in the programs they are for, a
+  printed part, Windows and Linux.
+
 ## 2026-12-26: first real agent on the change loop (branch `fix/change-feedback`)
 
 - Apollo's assistant with `qwen3:8b` on Ollama (macOS, 16 GB), one note ("30% taller, keep the

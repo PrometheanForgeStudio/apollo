@@ -11,7 +11,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from tools.core import glb, locate, procs
+from tools.core import glb, locate, polyhaven, procs
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -274,19 +274,30 @@ class BlenderScript(_Blender):
     # Usually written by an agent: counted as AI for the disclosure, which errs towards saying so.
     generative_ai = True
     capabilities = [Capability("mesh.script", "Change a model with a Blender script a person approved",
-                               inputs={"mesh": "mesh.glb", "script": "text"},
+                               inputs={"mesh": "mesh.glb (none to build a new model)", "script": "text"},
                                outputs={"mesh": "mesh.glb", "report": "report.json"})]
     requirements = Requirements(min_memory_gb=2, disk_gb=1,
                                 evidence="Blender's own minimums; what the script does decides the rest")
 
     def run(self, ctx: StageContext) -> StageOutput:
         out = ctx.work_dir / "changed.glb"
+        textures, licences = {}, []
+        for wanted in str(ctx.params.get("textures") or "").split(","):
+            if not wanted.strip():
+                continue
+            # After the approval: the person saw what would be downloaded.
+            name, _, resolution = wanted.strip().partition(":")
+            got = polyhaven.fetch(name, resolution or "1k", ctx.work_dir / "textures")
+            textures[name] = {k: str(v) for k, v in got["paths"].items()}
+            licences.append(LicenceRecord(f"Poly Haven {name}", "commercial-clear", output_terms="CC0-1.0",
+                                          source_url=got["source_url"]))
         try:
             report = self._blend(ctx, "apply_change.py", {
-                "input": str(ctx.inputs["mesh"]), "script": str(ctx.inputs["script"]), "output": str(out)})
+                "input": str(ctx.inputs["mesh"]) if "mesh" in ctx.inputs else None, "script": str(ctx.inputs["script"]), "output": str(out),
+                "textures": textures})
         except procs.ProcessFailed as e:
             # The script's own error is what whoever wrote it needs, not Blender's exit code.
             why = script_error(e.tail)
             raise RuntimeError(f"the script failed: {why}" if why else str(e)) from None
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
-                           kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report)
+                           kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report, licences=licences)

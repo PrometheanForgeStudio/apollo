@@ -374,5 +374,14 @@ repo) require an approval the human gives in the Studio (`studio ask`). Agents d
 `base` takes a version's model, `script` saves the Blender script, `change` waits for a person and then
 runs it, and the usual validation, engine check and package follow. Params: `change_version`, `script`,
 `notes`. The script finds the model in an empty scene, with `bpy`, `bmesh`, `mathutils` and `common`
-imported (`blender_scripts/apply_change.py`); Apollo exports the result. It is not sandboxed. Rigged
-characters and prop sheets are refused.
+imported (`blender_scripts/apply_change.py`); Apollo exports the result. It is not sandboxed. A rigged
+model must keep its bones and animations; prop sheets are refused. `textures` ("id:1k,…") fetches
+from Poly Haven after approval; the script reads the paths from `TEXTURES[id]`.
+
+## Creating, copying and finishing (`create-3d`, `copy-3d`, `finishes-3d`)
+
+`create-3d` is `change-3d` with an empty scene. `copy-3d` takes a `.glb` file, or another asset's
+version with its licence records. `finishes-3d` adds colour finishes (`KHR_materials_variants`).
+
+Checks and converted files do not make versions (`tools/core/outputs.py`): `asset check` writes to
+`<asset>/reviews/<version>/`, `asset convert` to `<asset>/outputs/<version>/`.

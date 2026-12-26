@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-gr
 
 import { LevelBadge, LicenceBadge, StatusBadge } from "@/components/studio/badges"
 import { Confirm, Muted, PageTitle, Problem, done } from "@/components/studio/common"
+import { ProjectModels } from "@/components/studio/project-models"
 import { PublishButton } from "@/components/studio/publish-button"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetSummary } from "@/lib/studio/types"
@@ -58,6 +59,7 @@ export default function AssetsPage() {
             <Trash2Icon data-icon="inline-start" /> Delete {chosen.length}
           </Button>
         ) : null}
+        <ProjectModels />
         <Button nativeButton={false} render={<Link href="/assets/new/" />}>
           <PlusIcon data-icon="inline-start" /> New asset
         </Button>

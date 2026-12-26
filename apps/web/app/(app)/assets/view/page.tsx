@@ -18,6 +18,8 @@ import { LevelBadge, LicenceBadge, StatusBadge } from "@/components/studio/badge
 import { Choice, Confirm, Muted, PageTitle, Problem, done, failed } from "@/components/studio/common"
 import { FileDialog, FileGrid, GlbView, type Shown } from "@/components/studio/file-preview"
 import { DecideButtons, DecideDialog, type Deciding } from "@/components/studio/gates"
+import { OutputsPanel } from "@/components/studio/outputs-panel"
+import { Variants } from "@/components/studio/variants"
 import { LicencePanel, StageTimeline, ValidationTable } from "@/components/studio/panels"
 import { PublishButton } from "@/components/studio/publish-button"
 import { RobloxExport } from "@/components/studio/roblox-export"
@@ -101,7 +103,8 @@ function Asset({ id }: { id: string }) {
     [notes, version, draft]
   )
   const pin = React.useCallback(
-    (point: [number, number, number]) => setDraft((d) => d && { ...d, point }),
+    (point: [number, number, number], shot: string) =>
+      setDraft((d) => d && { ...d, point, shot }),
     []
   )
 
@@ -234,12 +237,19 @@ function Asset({ id }: { id: string }) {
                 </Card>
             <Tabs defaultValue="validation" className="min-w-0">
               <TabsList className="max-w-full justify-start overflow-x-auto">
+                {glb ? <TabsTrigger value="checks">Checks &amp; downloads</TabsTrigger> : null}
                 <TabsTrigger value="validation">Validation{rec.validation && !rec.validation.passed ? " ✗" : ""}</TabsTrigger>
                 <TabsTrigger value="licence">Licence</TabsTrigger>
                 <TabsTrigger value="provenance">Provenance</TabsTrigger>
                 <TabsTrigger value="export">Export</TabsTrigger>
                 {glb ? null : <TabsTrigger value="compare">Compare</TabsTrigger>}
               </TabsList>
+
+              {glb ? (
+                <TabsContent value="checks" className="pt-2">
+                  <OutputsPanel key={`${id}/${version}`} asset={id} version={version} onStarted={setRun} />
+                </TabsContent>
+              ) : null}
 
               <TabsContent value="validation" className="grid gap-4 pt-2">
                 <Card>
@@ -341,7 +351,7 @@ function Asset({ id }: { id: string }) {
                               <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
                             </div>
                             {a.stage_id === "change" && rec.artifacts["script:script"] ? (
-                              <ChangeScript asset={id} version={version} path={rec.artifacts["script:script"].path} />
+                              <ChangeScript asset={id} version={version} path={rec.artifacts["script:script"].path} textures={String(rec.params.textures ?? "")} />
                             ) : null}
                             {rec.artifacts[`${a.stage_id}:image`] ? (
                               // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
@@ -366,6 +376,9 @@ function Asset({ id }: { id: string }) {
                         setDraft(null)
                       }}
                     />
+                  ) : null}
+                  {glb && status === "completed" ? (
+                    <Variants key={version} asset={id} version={version} name={asset.name} src={versionUrl(id, version, glb.path)} onStarted={setRun} />
                   ) : null}
                   <Card>
                     <CardHeader><CardTitle>Stages</CardTitle></CardHeader>

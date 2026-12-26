@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased: the rest of blender-kiln
+
+### Added
+- Skills for any agent (create, change, review, finish an asset), read with `list_skills` and
+  `read_skill`.
+- A new model from a script a person approves (`create-3d`). Changes now work on rigged characters.
+- Poly Haven CC0 textures and models, downloaded only after the script is approved.
+- Checks on a version: renders, UVs, printing, comparison with a reference picture.
+- Downloads: GLB, FBX, USDZ, STL, 3MF, a flattened STL, a printer fit test, LODs and a compressed web copy.
+- Colour finishes with a switcher in the viewer, duplicates, photo projection.
+- Screenshots on notes, and models already in the project folder can become assets.
+- Assistant tools for all of the above; over MCP, pictures and the reason for a refusal come back.
+
+- A script that does not parse is refused when it is submitted, and the approval card names what
+  will be downloaded.
+
+### Changed
+- MCP: a chat's own agent and full-control tokens may use tools that only queue work for a person
+  or write inside the library. Where a tool and a REST route share a name, the tool is given.
+
 ## Unreleased: feedback for change scripts
 
 ### Fixed

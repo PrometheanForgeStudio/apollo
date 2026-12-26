@@ -8,7 +8,7 @@ import shutil
 from dataclasses import replace
 from pathlib import Path
 
-from tools.core import engines, glb, joints, validation
+from tools.core import engines, finishes, glb, joints, validation
 from tools.core.pipeline import (AWAITING_APPROVAL, ParamSpec, Pipeline, RunState, Stage, StageFailed)
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import StageContext, StageOutput
@@ -1584,12 +1584,24 @@ def _change_base(state: RunState, ctx: StageContext) -> StageOutput:
     main = old.get("main_artifact")
     if old.get("pipeline") == "prop-sheet-3d":
         raise StageFailed("changing a prop sheet is not supported yet")
-    if any(k.startswith("rig:") for k in old["artifacts"]):
-        raise StageFailed("changing a rigged character is not supported yet: the script could break its rig")
     if old["artifacts"].get(main, {}).get("kind") != "mesh.glb":
         raise StageFailed(f"{version} has no model to change")
     _, files, kinds, licences = _take(state, ctx, version, {"mesh": main}, ("mesh",))
     return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+
+
+def _keep_rig(state: RunState, ctx: StageContext) -> StageOutput:
+    """A script may reshape or animate a rigged model, but not lose its bones or motions."""
+    lost = []
+    before, after = glb._load(ctx.inputs["before"])[0], glb._load(ctx.inputs["after"])[0]
+    for what, names in (("bones", lambda d: {d["nodes"][j].get("name") for s in d.get("skins", []) for j in s["joints"]}),
+                        ("animations", lambda d: {a.get("name") for a in d.get("animations", [])})):
+        gone = sorted(str(n) for n in names(before) - names(after))
+        if gone:
+            lost.append(f"{what} {', '.join(gone[:8])}")
+    if lost:
+        raise StageFailed("the script lost " + " and ".join(lost))
+    return StageOutput({})
 
 
 def _change_script(state: RunState, ctx: StageContext) -> StageOutput:
@@ -1599,22 +1611,28 @@ def _change_script(state: RunState, ctx: StageContext) -> StageOutput:
     return StageOutput({"script": out}, kinds={"script": "text.python"})
 
 
-def _change_stages(p: dict) -> list[Stage]:
-    version = _required(p, "change_version", "the version to change")
+def _change_stages(p: dict, create: bool = False) -> list[Stage]:
+    version = None if create else _required(p, "change_version", "the version to change")
     script = str(p.get("script") or "")
     if not script.strip() or len(script) > SCRIPT_LIMIT:
         raise ValueError(f"give a Blender script of at most {SCRIPT_LIMIT} characters (script)")
     budget = _number(p, "max_triangles", 20000, whole=True)
     texture = _number(p, "max_texture_px", 2048, whole=True)
     engine = engines.get(p.get("engine") or "godot")
+    taken = [] if create else [Stage("base", builtin=_change_base, title=f"Take the model of {version}",
+                                     params={"version": version}, marks="generated")]
+    kept = [] if create else [Stage("keep-rig", builtin=_keep_rig, title="Bones and motions are still there",
+                                    inputs={"before": "base:mesh", "after": "change:mesh"})]
+    textures = str(p.get("textures") or "")
     return [
-        Stage("base", builtin=_change_base, title=f"Take the model of {version}", params={"version": version},
-              marks="generated"),
+        *taken,
         Stage("script", builtin=_change_script, title="Save the change script", params={"script": script},
               marks="generated"),
         Stage("change", capability="mesh.script", provider="blender-script", title="Run the change script",
-              inputs={"mesh": "base:mesh", "script": "script:script"}, marks="processed", approval="before",
-              timeout_s=900),
+              inputs={**({} if create else {"mesh": "base:mesh"}), "script": "script:script"},
+              params={"textures": textures},
+              marks="processed", approval="before", timeout_s=900),
+        *kept,
         Stage("validate", builtin=_validate_prop, title="Validate (prop-3d profile)", marks="validated",
               inputs={"mesh": "change:mesh"}, params={"max_triangles": budget, "target_height_m": None,
                                                       "max_texture_px": texture},
@@ -1636,6 +1654,9 @@ CHANGE_3D = Pipeline(
         ParamSpec("script", "Blender script", "textarea", None, required=True,
                   help="Python run in Blender with the model loaded (bpy and common imported; take objects from "
                        "common.mesh_objects(), not by name). It runs with your account's rights."),
+        ParamSpec("textures", "Poly Haven textures", "text", None,
+                  help="e.g. wood_planks:1k,rusty_metal:2k. CC0, downloaded after the script is approved; "
+                       "the script reads their paths from TEXTURES"),
         ParamSpec("notes", "Notes it answers", "text", None, help="e.g. n1,n2"),
         ParamSpec("engine", "Engine", "choice", "godot", ["godot", "unreal", "unity", "generic"]),
         ParamSpec("max_triangles", "Triangle budget", "number", 20000),
@@ -1643,12 +1664,88 @@ CHANGE_3D = Pipeline(
     ],
     build=_change_stages, main_artifact="change:mesh")
 
+CREATE_3D = Pipeline(
+    id="create-3d", title="Model from a script", category="prop",
+    description="Build a new model with a Blender script. The script waits for a person to read and approve it.",
+    params=[p for p in CHANGE_3D.params if p.name not in ("change_version", "notes")],
+    build=lambda p: _change_stages(p, create=True), main_artifact="change:mesh")
+
+def _copy_model(state: RunState, ctx: StageContext) -> StageOutput:
+    """A model from a file, or from another asset's version with its licence records."""
+    out = ctx.work_dir / "mesh.glb"
+    licences: list[LicenceRecord] = []
+    if ctx.params.get("from_asset"):
+        old = state.library.get_version(ctx.params["from_asset"], ctx.params["from_version"])
+        art = old["artifacts"].get(old.get("main_artifact") or "")
+        if not art or art.get("kind") != "mesh.glb":
+            raise StageFailed("that version has no model")
+        source = state.library.version_dir(ctx.params["from_asset"], ctx.params["from_version"]) / art["path"]
+        licences = [LicenceRecord.from_dict(c) for c in (art.get("licence") or {}).get("components", [])]
+    else:
+        source = Path(ctx.params["path"]).expanduser()
+        if source.suffix.lower() != ".glb" or not source.is_file():
+            raise StageFailed("give a .glb file")
+        # Nobody has checked where an imported file came from.
+        licences = [LicenceRecord("Imported model", "unknown")]
+    shutil.copy2(source, out)
+    return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, licences=licences)
+
+
+def _copy_stages(p: dict) -> list[Stage]:
+    params = {k: p[k] for k in ("path", "from_asset", "from_version") if p.get(k)}
+    if not params.get("path") and not (params.get("from_asset") and params.get("from_version")):
+        raise ValueError("give a file (path), or an asset and version to copy")
+    engine = engines.get(p.get("engine") or "godot")
+    return [Stage("source", builtin=_copy_model, title="Copy the model", params=params, marks="generated"),
+            *engines.engine_tail_stages(engine, p, "source:mesh", engine_marks="engine-verified")]
+
+
+def _finish_model(state: RunState, ctx: StageContext) -> StageOutput:
+    out = ctx.work_dir / "finishes.glb"
+    try:
+        report = finishes.add_finishes(ctx.inputs["mesh"], out, json.loads(ctx.params["finishes"]))
+    except ValueError as e:
+        raise StageFailed(str(e)) from None
+    return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, metadata=report)
+
+
+def _finish_stages(p: dict) -> list[Stage]:
+    version = _required(p, "change_version", "the version to add finishes to")
+    wanted = p.get("finishes")
+    if not wanted:
+        raise ValueError("choose the finishes (finishes)")
+    if not isinstance(wanted, str):      # the command line reads JSON values itself
+        wanted = json.dumps(wanted)
+    engine = engines.get(p.get("engine") or "godot")
+    return [Stage("base", builtin=_change_base, title=f"Take the model of {version}",
+                  params={"version": version}, marks="generated"),
+            Stage("finishes", builtin=_finish_model, title="Add the finishes", inputs={"mesh": "base:mesh"},
+                  params={"finishes": wanted}, marks="processed"),
+            *engines.engine_tail_stages(engine, p, "finishes:mesh", engine_marks="engine-verified")]
+
+
+_ENGINE = ParamSpec("engine", "Engine", "choice", "godot", ["godot", "unreal", "unity", "generic"])
+COPY_3D = Pipeline(
+    id="copy-3d", title="Bring in a model", category="prop",
+    description="An existing .glb, or a copy of another asset's version, as it is.",
+    params=[ParamSpec("path", "GLB file", "file", None), ParamSpec("from_asset", "From asset", "text", None),
+            ParamSpec("from_version", "From version", "text", None), _ENGINE],
+    build=_copy_stages, main_artifact="source:mesh")
+FINISHES_3D = Pipeline(
+    id="finishes-3d", title="Add finishes", category="prop",
+    description="Colour variants inside one GLB (KHR_materials_variants). No script runs.",
+    params=[ParamSpec("change_version", "Version", "text", None, required=True),
+            ParamSpec("finishes", "Finishes (JSON)", "textarea", None, required=True,
+                      help='[{"name": "Red", "materials": {"Paint": [0.8, 0.1, 0.1]}}]'), _ENGINE],
+    build=_finish_stages, main_artifact="finishes:mesh")
+
 # Audio has its own file; it uses _licences_md from here when it packages.
 from tools.core.audio_pipelines import MUSIC, SFX  # noqa: E402
 
 PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, PROP_SHEET_3D, CHARACTER_3D,
                                                     SPRITE_2D, MUSIC, SFX,
-                                                    CHANGE_3D)}
+                                                    CHANGE_3D, CREATE_3D,
+                                                    COPY_3D, FINISHES_3D)}
 
 
 def get(pipeline_id: str) -> Pipeline:

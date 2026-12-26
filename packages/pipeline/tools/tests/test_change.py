@@ -60,6 +60,11 @@ class ChangePipelineTest(unittest.TestCase):
         self.assertEqual(("before", {"mesh": "base:mesh", "script": "script:script"}),
                          (change.approval, change.inputs))
 
+    def test_a_new_model_has_no_base_and_still_waits(self):
+        stages = pipelines.PIPELINES["create-3d"].build({"script": "pass"})
+        self.assertEqual(["script", "change"], [s.id for s in stages][:2])
+        self.assertEqual("before", stages[1].approval)
+
     def test_needs_a_version_and_a_script(self):
         for params in ({"script": "pass"}, {"change_version": "v0001", "script": "  "}):
             with self.assertRaises(ValueError):

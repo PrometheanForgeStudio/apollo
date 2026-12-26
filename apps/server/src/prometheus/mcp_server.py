@@ -3,13 +3,17 @@
 Every request needs an access token an admin made (Authorization: Bearer …). A token
 normally gets only the tools that change nothing: a tool with `requires_approval=True`
 needs an admin to approve it in the chat, which this protocol has no way to ask for.
+Tools marked `metadata={"proposes": True}` are the exception: all they can do is queue work that
+waits for a person in the web app, so the chat's own agents and full-control tokens get them too.
 A token with full control also gets the whole REST API (see prometheus.mcp_api), so it
-can do what its owner can in the web app, with nobody asked. Tools marked
+can do what its owner can in the web app, with nobody asked. Where a tool and a route have
+the same name the tool wins, so that every agent sees the same arguments. Tools marked
 `metadata={"remote": False}` are never offered to either.
 """
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import hashlib
 import json
@@ -23,7 +27,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import ValidationError
-from pydantic_ai import RunContext, RunUsage, Tool
+from pydantic_ai import BinaryContent, ModelRetry, RunContext, RunUsage, Tool
 from pydantic_ai.models.test import TestModel
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
@@ -37,6 +41,12 @@ from prometheus.identity import APP
 from prometheus.tooling import ToolContext
 
 log = logging.getLogger(__name__)
+
+
+INSTRUCTIONS = (
+    f"{APP.name}: {APP.description}. When there is a list_skills tool, call it first and read the "
+    "skill that fits the task with read_skill before you do it."
+)
 
 
 def hash_token(token: str) -> str:
@@ -57,8 +67,8 @@ def temporary_token(user_id: int) -> Iterator[str]:
         del _temporary[hash_token(token)]
 
 
-def _authenticate(app: FastAPI, header: str) -> tuple[ToolContext, bool] | None:
-    """Who the token belongs to, and whether it has full control."""
+def _authenticate(app: FastAPI, header: str) -> tuple[ToolContext, bool, bool] | None:
+    """Who the token belongs to, whether it has full control, and whether it may propose."""
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer" or not token:
         return None
@@ -81,15 +91,25 @@ def _authenticate(app: FastAPI, header: str) -> tuple[ToolContext, bool] | None:
         context = ToolContext(
             app.state.db.engine, user.id, user.username, app.state.settings.data_dir
         )
-        return context, full
+        return context, full, full or row is None  # no row: a chat's own agent
 
 
-def offered_tools(tools: Sequence[Tool]) -> dict[str, Tool]:
-    """The tools this server gives out: only ones that change nothing."""
+def _content(part: object) -> types.TextContent | types.ImageContent:
+    if isinstance(part, BinaryContent):
+        data = base64.b64encode(part.data).decode()
+        return types.ImageContent(type="image", data=data, mime_type=part.media_type)
+    text = part if isinstance(part, str) else json.dumps(part, default=str)
+    return types.TextContent(type="text", text=text)
+
+
+def offered_tools(tools: Sequence[Tool], proposing: bool = False) -> dict[str, Tool]:
+    """The tools this server gives out: ones that change nothing, and with `proposing` also
+    the ones that only queue something for a person to approve."""
     return {
         t.name: t
         for t in tools
-        if (t.metadata or {}).get("remote", True) and not t.requires_approval
+        if (t.metadata or {}).get("remote", True)
+        and (not t.requires_approval or (proposing and (t.metadata or {}).get("proposes")))
     }
 
 
@@ -102,20 +122,21 @@ class McpEndpoint:
     def build(self) -> StreamableHTTPSessionManager:
         async def list_tools(ctx, params) -> types.ListToolsResult:
             request: Request = ctx.request
-            offered = offered_tools(request.app.state.tools)
+            offered = offered_tools(request.app.state.tools, request.state.proposing)
             api = mcp_api.operations(request.app) if request.state.full_control else {}
             return types.ListToolsResult(
                 tools=[
-                    *(mcp_api.as_tool(o) for o in api.values()),
+                    *(mcp_api.as_tool(o) for n, o in api.items() if n not in offered),
                     *(
                         types.Tool(
                             name=t.name,
                             description=t.tool_def.description,
                             input_schema=t.tool_def.parameters_json_schema,
-                            annotations=types.ToolAnnotations(read_only_hint=True),
+                            annotations=types.ToolAnnotations(
+                                read_only_hint=not t.requires_approval
+                            ),
                         )
                         for t in offered.values()
-                        if t.name not in api
                     ),
                 ]
             )
@@ -127,7 +148,8 @@ class McpEndpoint:
 
             request: Request = ctx.request
             context: ToolContext = request.state.context
-            if request.state.full_control:
+            tool = offered_tools(request.app.state.tools, request.state.proposing).get(params.name)
+            if tool is None and request.state.full_control:
                 operation = mcp_api.operations(request.app).get(params.name)
                 if operation:
                     if not operation.reads:
@@ -137,7 +159,6 @@ class McpEndpoint:
                     return await mcp_api.call(
                         request.app, operation, params.arguments or {}, context.user_id, base
                     )
-            tool = offered_tools(request.app.state.tools).get(params.name)
             if tool is None:
                 return answer("No such tool, or this token may not use it.", error=True)
             try:
@@ -147,13 +168,22 @@ class McpEndpoint:
             run = RunContext(deps=context, model=TestModel(), usage=RunUsage())
             try:
                 result = await tool.function_schema.call(args, run)
+            except ModelRetry as exc:
+                return answer(exc.message, error=True)
             except Exception:
                 log.exception("MCP call of %s failed", tool.name)
                 return answer("The tool failed; see the server's log.", error=True)
+            parts = result if isinstance(result, list) else [result]
+            if any(isinstance(part, BinaryContent) for part in parts):
+                return types.CallToolResult(content=[_content(part) for part in parts])
             return answer(result if isinstance(result, str) else json.dumps(result, default=str))
 
         server = Server(
-            APP.slug, version=__version__, on_list_tools=list_tools, on_call_tool=call_tool
+            APP.slug,
+            version=__version__,
+            instructions=INSTRUCTIONS,
+            on_list_tools=list_tools,
+            on_call_tool=call_tool,
         )
         self.manager = StreamableHTTPSessionManager(
             server,
@@ -177,6 +207,6 @@ class McpEndpoint:
             await response(scope, receive, send)
             return
         scope.setdefault("state", {})
-        request.state.context, request.state.full_control = found
+        request.state.context, request.state.full_control, request.state.proposing = found
         assert self.manager is not None, "the app's lifespan isn't running"
         await self.manager.handle_request(scope, receive, send)

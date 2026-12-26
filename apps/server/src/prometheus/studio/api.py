@@ -321,6 +321,146 @@ def set_note(
     return assets.set_note(project, asset_id, note_id, body.status)
 
 
+# ------------------------------------------------------------------ checks, files, pictures
+# These names differ from the assistant's tools: over MCP a route would hide a tool of its name.
+
+
+class CheckIn(BaseModel):
+    kind: Literal["views", "uv", "print", "fidelity"]
+    process: Literal["fdm", "resin"] = "fdm"
+
+
+class ConvertIn(BaseModel):
+    format: Literal["glb", "fbx", "usdz", "stl", "3mf", "stl-flat", "coupon", "lods", "web"]
+
+
+class ProjectionIn(BaseModel):
+    azimuth: float = Field(default=0, ge=-180, le=180)
+    elevation: float = Field(default=0, ge=-90, le=90)
+
+
+class ReferenceIn(BaseModel):
+    path: str = Field(min_length=1, max_length=4000)
+
+
+class ModelImportIn(BaseModel):
+    path: str = Field(min_length=1, max_length=1000)
+    name: str = Field(min_length=1, max_length=200)
+    category: Category = "prop"
+
+
+class CopyIn(BaseModel):
+    version: str
+    name: str = Field(min_length=1, max_length=200)
+
+
+class FinishesIn(BaseModel):
+    version: str
+    finishes: list[dict[str, Any]] = Field(min_length=1, max_length=16)
+
+
+@router.post("/assets/{asset_id}/versions/{version}/check")
+def run_check(asset_id: str, version: str, body: CheckIn, project: Active) -> dict:
+    """Render or measure a version. The version itself is not touched."""
+    out = assets.check_version(project, asset_id, version, body.kind, body.process)
+    root = (project.library / asset_id / "reviews" / version).resolve()
+    out["images"] = [Path(p).resolve().relative_to(root).as_posix() for p in out["images"]]
+    return out
+
+
+@router.post("/assets/{asset_id}/versions/{version}/projection")
+def put_picture_on_model(
+    asset_id: str, version: str, body: ProjectionIn, project: Active, runs: Runs
+) -> dict:
+    """The reference picture's detail on the model, as a new version."""
+    return assets.project_photo(runs, project, asset_id, version, body.azimuth, body.elevation)
+
+
+@router.get("/assets/{asset_id}/versions/{version}/review")
+def review_file(asset_id: str, version: str, path: str, project: Active) -> FileResponse:
+    return _file(assets.made_file(project, asset_id, version, "reviews", path))
+
+
+@router.post("/assets/{asset_id}/versions/{version}/convert")
+def convert_version(
+    asset_id: str, version: str, body: ConvertIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """Write a version in another format. Returns the file's name, for `output_file`."""
+    out = assets.convert(project, asset_id, version, body.format)
+    audit.record(db, me.user.username, "studio.asset.convert", f"{asset_id} {body.format}")
+    return out | {"name": Path(out["path"]).name}
+
+
+@router.get("/assets/{asset_id}/versions/{version}/output")
+def output_file(asset_id: str, version: str, path: str, project: Active) -> FileResponse:
+    found = assets.made_file(project, asset_id, version, "outputs", path)
+    response = _file(found)
+    response.headers["Content-Disposition"] = f'attachment; filename="{found.name}"'
+    return response
+
+
+@router.get("/assets/{asset_id}/reference")
+def get_reference(asset_id: str, project: Active) -> FileResponse:
+    return _file(assets.reference(project, asset_id))
+
+
+@router.put("/assets/{asset_id}/reference")
+def put_reference(asset_id: str, body: ReferenceIn, project: Active) -> dict:
+    """Make an uploaded picture what the asset should look like."""
+    source = Path(body.path).resolve()
+    if not source.is_relative_to(project.uploads.resolve()):
+        raise ValueError("Upload the picture first")
+    return assets.set_reference(project, asset_id, source)
+
+
+@router.get("/assets/{asset_id}/notes/{note_id}/shot")
+def get_note_shot(asset_id: str, note_id: str, project: Active) -> FileResponse:
+    return _file(assets.note_shot(project, asset_id, note_id))
+
+
+@router.put("/assets/{asset_id}/notes/{note_id}/shot")
+def put_note_shot(asset_id: str, note_id: str, body: ReferenceIn, project: Active) -> dict:
+    """Keep the uploaded screenshot of the view a note was written from."""
+    source = Path(body.path).resolve()
+    if not source.is_relative_to(project.uploads.resolve()) or source.suffix != ".png":
+        raise ValueError("Upload the screenshot first")
+    try:
+        return assets.set_note_shot(project, asset_id, note_id, source)
+    finally:
+        source.unlink(missing_ok=True)
+
+
+@router.get("/project-models")
+def scan_project_models(project: Active) -> list:
+    """GLB files in the project folder that can become assets."""
+    return assets.project_models(project)
+
+
+@router.post("/project-models")
+def import_model_file(
+    body: ModelImportIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    out = assets.import_model(runs, project, body.path, body.name.strip(), body.category)
+    audit.record(db, me.user.username, "studio.asset.create", out["asset_id"])
+    return out
+
+
+@router.post("/assets/{asset_id}/duplicate")
+def duplicate_asset(
+    asset_id: str, body: CopyIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    """A new asset that starts as a copy of one version."""
+    out = assets.duplicate(runs, project, asset_id, body.version, body.name.strip())
+    audit.record(db, me.user.username, "studio.asset.create", out["asset_id"])
+    return out
+
+
+@router.post("/assets/{asset_id}/finishes")
+def finish_variants(asset_id: str, body: FinishesIn, project: Active, runs: Runs) -> dict:
+    """A new version with colour finishes the viewer and games can switch between."""
+    return assets.finishes(runs, project, asset_id, body.version, body.finishes)
+
+
 @router.post("/assets/{asset_id}/export")
 def export_asset(
     asset_id: str, body: FolderIn, project: Active, me: AdminUser, db: DbSession

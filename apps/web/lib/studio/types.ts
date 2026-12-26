@@ -214,6 +214,7 @@ export type Note = {
   status: "open" | "done" | "declined"
   state: NoteState
   changed_in: string | null
+  screenshot?: boolean
   replies: { by: string; text: string; at: string }[]
 }
 

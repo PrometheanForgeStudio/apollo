@@ -5,12 +5,13 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from conftest import add_user
+from conftest import add_user, user_id
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
-from test_mcp_server import rpc, token
+from test_mcp_server import names, rpc, token
 
-from prometheus.studio import assets, commands
+from prometheus.mcp_server import temporary_token
+from prometheus.studio import assets, commands, tools
 from prometheus.studio.runs import RunStore, parse_progress
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext
@@ -253,13 +254,21 @@ def test_run_export_and_resume_are_recorded(admin: TestClient, tmp_path: Path) -
 def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
     by_name = {t.name: t for t in TOOLS}
     changing = {n for n, t in by_name.items() if t.requires_approval}
-    assert changing == {
+    proposing = {
         "create_asset",
-        "run_pipeline",
-        "publish_asset",
-        "reply_to_note",
+        "create_model",
         "change_model",
+        "add_note",
+        "reply_to_note",
+        "add_finishes",
+        "duplicate_model",
+        "import_project_model",
+        "export_model",
+        "project_photo",
     }
+    # Running a whole pipeline and publishing are never offered outside the chat.
+    assert changing == proposing | {"run_pipeline", "publish_asset"}
+    assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing
     context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     ctx = SimpleNamespace(deps=context)
     record = by_name["create_asset"].function(ctx, "Barrel")
@@ -409,3 +418,73 @@ def test_a_refused_change_says_why_to_the_model(app, admin: TestClient) -> None:
     change = next(t for t in TOOLS if t.name == "change_model").function
     with pytest.raises(ModelRetry, match="No version v0003"):
         change(ctx, asset_id, "v0003", "pass")
+
+
+def test_skills_are_read_from_their_own_folder_only() -> None:
+    by_name = {t.name: t.function for t in TOOLS}
+    skills = {s["name"]: s for s in by_name["list_skills"](None)}
+    assert {"create-asset", "change-asset", "review-asset", "finish-asset"} <= set(skills)
+    for name, skill in skills.items():
+        assert skill["description"]
+        for path in skill["files"]:
+            assert by_name["read_skill"](None, name, path)
+    for name, path in [("..", "SKILL.md"), ("create-asset", "../NOTICE"), ("create-asset", "x.md")]:
+        with pytest.raises(ModelRetry):
+            by_name["read_skill"](None, name, path)
+
+
+def test_only_models_of_the_project_can_be_imported(app, admin: TestClient, tmp_path: Path) -> None:
+    folder, outside = tmp_path / "project", tmp_path / "outside"
+    (folder / "art").mkdir(parents=True)
+    (folder / "apollo").mkdir()
+    outside.mkdir()
+    for path in (folder / "art" / "a.glb", folder / "apollo" / "made.glb", outside / "b.glb"):
+        path.write_bytes(b"glTF")
+    (folder / "art" / "link.glb").symlink_to(outside / "b.glb")
+    project = SimpleNamespace(folder=folder)
+    assert [m["path"] for m in assets.project_models(project)] == ["art/a.glb"]
+    with pytest.raises(ValueError, match="not a model in this project"):
+        assets.import_model(None, project, "../outside/b.glb", "B", "prop")
+
+
+def test_agents_over_mcp_can_propose_but_not_approve(admin: TestClient) -> None:
+    plain, full = token(admin), token(admin, full_control=True)
+    listed = rpc(admin, plain, "tools/list").json()["result"]["tools"]
+    assert "change_model" not in {t["name"] for t in listed}
+    hello = {"protocolVersion": "2025-06-18", "capabilities": {}}
+    hello["clientInfo"] = {"name": "test", "version": "1"}
+    said = rpc(admin, plain, "initialize", **hello).json()["result"]["instructions"]
+    assert "list_skills" in said
+    listed = rpc(admin, full, "tools/list").json()["result"]["tools"]
+    assert len(listed) == len({t["name"] for t in listed})
+    # A route and a tool of one name: every agent gets the tool's arguments.
+    [make] = [t for t in listed if t["name"] == "create_asset"]
+    assert "name" in make["inputSchema"]["properties"]
+    assert "change_model" in names(admin, full)
+    # The token a chat's own agent gets: it may propose, and nothing else that needs approval.
+    with temporary_token(user_id(admin, "admin")) as agent:
+        offered = names(admin, agent)
+        assert {"create_model", "change_model", "add_note", "read_skill"} <= offered
+        assert not {"run_pipeline", "publish_asset", "decide_gate"} & offered
+        # A refusal says why, so that the agent can correct itself.
+        res = rpc(admin, agent, "tools/call", name="read_skill", arguments={"name": "nope"})
+        result = res.json()["result"]
+        assert result["isError"] and "list_skills" in result["content"][0]["text"]
+
+
+def test_a_script_that_cannot_run_is_never_put_before_a_person() -> None:
+    with pytest.raises(ValueError, match="line 2"):
+        assets.create_model(None, None, "a", "import bpy\nprint('x", None)
+    with pytest.raises(ValueError, match="search_polyhaven"):
+        assets.create_model(None, None, "a", "import bpy", ["id:wood_001"])
+
+
+def test_an_agent_is_told_why_and_reads_no_scripts_back(app, admin: TestClient) -> None:
+    by_name = {t.name: t.function for t in TOOLS}
+    ctx = SimpleNamespace(
+        deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    )
+    with pytest.raises(ModelRetry, match="nope"):
+        by_name["show_asset"](ctx, "nope")
+    shown = tools._without_scripts({"params": {"script": "x" * 300}, "stages": [{"script": "a"}]})
+    assert "left out" in shown["params"]["script"] and shown["stages"] == [{"script": "a"}]

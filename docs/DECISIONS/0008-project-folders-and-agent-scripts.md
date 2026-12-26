@@ -26,6 +26,8 @@ rule 7 did not allow.
 
 ## Consequences
 
+- Agents outside the web app may queue scripts: MCP tools marked `proposes` are offered to the
+  chat's own agents and to full-control tokens. Approval still needs a person.
 - Exports stay with their asset (`assets/<id>/exports/`), as before.
 - Assets in a game repository are large binary files for its Git history to carry.
 - Entries saved before this keep working, and their libraries can be copied into a folder.

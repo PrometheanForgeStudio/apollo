@@ -7,6 +7,8 @@ What a person wrote is stored. Whether a note was acted on is read from the vers
 from __future__ import annotations
 
 import math
+import shutil
+from pathlib import Path
 
 from tools.core.assets import AssetNotFound, Library
 from tools.core.storage import FileLock, now, read_json, write_json
@@ -56,6 +58,23 @@ def add(library: Library, asset_id: str, version: str, text: str, point: str | N
                 "status": "open", "replies": [], "created_at": now(), "created_by": by}
         write_json(path, {"schema": SCHEMA, "notes": [*notes, note]})
     return note
+
+
+def attach(library: Library, asset_id: str, note_id: str, picture: Path) -> None:
+    """Keep the view a note was written from."""
+    path = _path(library, asset_id)
+    if not picture.is_file() or picture.stat().st_size > 5_000_000:
+        raise ValueError("a screenshot is a png of at most 5 MB")
+    with FileLock(path.with_suffix(".lock")):
+        notes = _read(path)
+        note = next((n for n in notes if n["id"] == note_id), None)
+        if note is None:
+            raise AssetNotFound(f"{asset_id} note {note_id}")
+        target = library.asset_dir(asset_id) / "note-shots" / f"{note_id}.png"
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(picture, target)
+        note["screenshot"] = True
+        write_json(path, {"schema": SCHEMA, "notes": notes})
 
 
 def update(library: Library, asset_id: str, note_id: str, *, reply: str | None = None,

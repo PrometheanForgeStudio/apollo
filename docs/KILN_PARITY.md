@@ -111,10 +111,26 @@ Agents may write Blender scripts to make and change models, within the limits of
 
 ## Progress
 
-- **Phase 1:** open folder, recent folders, one project per tab, assets in the folder, copying an
-  old library in. Open: adding model files that are already in the folder as assets.
-- **Phase 2:** one page per asset with the versions, a viewer (Draco and meshopt models, shading
-  modes, wireframe, size, bones, set views, animation) and compare on one camera.
-- **Phase 3:** notes pinned on the model, `change-3d` (approved Blender script, new version) and before
-  and after, for props. Open: screenshots on notes, rigged characters and prop sheets, the phase's
-  real run with a real agent writing the script.
+All seven phases are built except phase 7's real-agent proof. The "Apollo today" column above is
+what Apollo had before the port.
+
+Ported: the viewer and workspace, pinned notes with screenshots, create and change by approved
+script (also rigged characters), skills for any agent, review renders, UV, print and fidelity
+checks, GLB/FBX/USDZ/STL/3MF downloads, flattening and the fit test, LODs, a compressed web copy, finishes, duplicates as
+variations, photo projection, Poly Haven textures and models, adding project files.
+
+Not ported:
+
+| Kiln | Why |
+|---|---|
+| AR on a phone by QR code | opens a port on the local network; needs the owner's decision |
+| Sketchfab and Poly Pizza search | need the owner's account or key |
+| AI generation through HuggingFace Spaces | remote services; Apollo has its own local providers |
+| Blender live view, Kiln Studio driving the open page | Apollo runs Blender headless |
+| UniMate motion | non-commercial licence |
+
+Proven once (2026-12-26): a fresh Claude sub-agent, given only the MCP server, read the skills,
+built a crate, reviewed the renders, fixed the lid and left every approval to the person. A script
+read and approved them in its place. `qwen3:8b` on Ollama called the create tools but did not read
+the skills and invented texture ids. Not proven: Claude Code, Codex, opencode or any other harness
+with its own MCP client, and a Poly Haven download.

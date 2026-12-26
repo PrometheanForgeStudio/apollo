@@ -15,7 +15,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { studio, versionUrl } from "@/lib/studio/api"
+import { apiUrl, studio, versionUrl } from "@/lib/studio/api"
 import type { Note, NoteState } from "@/lib/studio/types"
 import { Muted, failed } from "./common"
 
@@ -23,6 +23,8 @@ import { Muted, failed } from "./common"
 export type Draft = {
   text: string
   point: [number, number, number] | null
+  /** The view the pin was placed from, as a PNG data URL. */
+  shot?: string
 }
 
 const STATES: Record<NoteState, string> = {
@@ -68,6 +70,33 @@ export function ChangeNotes({
     }
   }
 
+  async function addNote({ shot, ...rest }: Draft) {
+    setBusy(true)
+    try {
+      const note = await studio<Note>(`/assets/${asset}/notes`, {
+        method: "POST",
+        body: { version, ...rest },
+      })
+      onDraft(null)
+      if (shot) {
+        const { path } = await studio<{ path: string }>(
+          "/uploads?name=note-view.png",
+          { method: "PUT", file: await (await fetch(shot)).blob() }
+        )
+        await studio(`/assets/${asset}/notes/${note.id}/shot`, {
+          method: "PUT",
+          body: { path },
+        })
+      }
+      onChanged()
+    } catch (e) {
+      failed(e)
+      onChanged()
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -92,6 +121,19 @@ export function ChangeNotes({
               {note.point ? <MapPinIcon className="size-3" /> : null}
             </div>
             <p className="text-sm whitespace-pre-wrap">{note.text}</p>
+            {note.screenshot ? (
+              <a
+                href={apiUrl(`/assets/${asset}/notes/${note.id}/shot`)}
+                target="_blank"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={apiUrl(`/assets/${asset}/notes/${note.id}/shot`)}
+                  alt={`The view ${note.id} was written from`}
+                  className="checker max-h-32 rounded-md"
+                />
+              </a>
+            ) : null}
             {note.replies.map((reply, i) => (
               <p
                 key={i}
@@ -153,8 +195,7 @@ export function ChangeNotes({
             className="grid gap-2"
             onSubmit={async (e) => {
               e.preventDefault()
-              const body = { version, ...draft }
-              if (await send("", "POST", body)) onDraft(null)
+              await addNote(draft)
             }}
           >
             <Textarea
@@ -207,10 +248,13 @@ export function ChangeScript({
   asset,
   version,
   path,
+  textures,
 }: {
   asset: string
   version: string
   path: string
+  /** Poly Haven "id:1k,…" the run downloads once approved. */
+  textures: string
 }) {
   const [script, setScript] = React.useState<string>()
   React.useEffect(() => {
@@ -229,6 +273,12 @@ export function ChangeScript({
         Read it first: Blender runs this on this computer with the rights of the
         account Apollo runs under. Nothing contains it.
       </p>
+      {textures ? (
+        <p className="text-sm">
+          Approving also downloads from Poly Haven (CC0):{" "}
+          <span className="font-mono">{textures}</span>
+        </p>
+      ) : null}
       <pre className="max-h-96 overflow-auto rounded-lg bg-muted/40 p-2 text-xs">
         {script ?? "Loading the script…"}
       </pre>
