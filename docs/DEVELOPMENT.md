@@ -17,7 +17,7 @@ pnpm install
 pnpm dev   # both: web on http://localhost:3000, API on :8420
 ```
 
-The first visit creates the admin account. Name the game repository under Settings → Game project.
+The first visit creates the admin account. Open your game's folder with the project button in the header.
 
 The pipeline on its own:
 

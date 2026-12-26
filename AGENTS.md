@@ -43,6 +43,8 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.
 7. **Deterministic stages.** Agents may plan; asset processing runs through explicit, tested pipeline stages.
+   One exception (ADR 0008): making and changing a model may run an agent's Blender script, saved,
+   approved before it runs, and written as a new version.
 
 ## Conventions
 

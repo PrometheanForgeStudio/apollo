@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-gr
 
 import { LevelBadge, LicenceBadge, StatusBadge } from "@/components/studio/badges"
 import { Confirm, Muted, PageTitle, Problem, done } from "@/components/studio/common"
+import { PublishButton } from "@/components/studio/publish-button"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetSummary } from "@/lib/studio/types"
 
@@ -28,7 +29,7 @@ const statusOf = (a: AssetSummary) =>
   a.latest_version ? (a.latest_version.interrupted ? "interrupted" : a.latest_version.status) : "planned"
 
 export default function AssetsPage() {
-  const { data, error, reload } = useStudio<{ library: string; assets: AssetSummary[] }>("/assets", 6000)
+  const { data, error, reload } = useStudio<{ library: string; publish_to: string | null; assets: AssetSummary[] }>("/assets", 6000)
   const [query, setQuery] = React.useState("")
   const [filter, setFilter] = React.useState("All")
   const [view, setView] = React.useState("grid")
@@ -44,7 +45,14 @@ export default function AssetsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle title="Assets" description={data ? `${all.length} assets · library: ${data.library}` : "The asset library"}>
+      <PageTitle
+        title="Assets"
+        description={
+          data?.publish_to ? (
+            <>{all.length} assets · published to {data.publish_to}/ · <Link href="/settings/project/" className="underline underline-offset-4">change</Link></>
+          ) : data ? `${all.length} assets · library: ${data.library}` : "The asset library"
+        }
+      >
         {chosen.length > 0 ? (
           <Button variant="destructive" onClick={() => setDeleting(chosen)}>
             <Trash2Icon data-icon="inline-start" /> Delete {chosen.length}
@@ -106,6 +114,10 @@ export default function AssetsPage() {
                     <LicenceBadge classification={a.latest_version?.licence} />
                     {statusOf(a) !== "completed" && statusOf(a) !== "planned" ? <StatusBadge status={statusOf(a)} /> : null}
                   </div>
+                  {data?.publish_to && a.packaged ? (
+                    // Above the card's own link, which covers it.
+                    <div className="relative z-10"><PublishButton asset={a.id} version={a.packaged} published={a.published} onPublished={reload} /></div>
+                  ) : null}
                 </CardContent>
               </Card>
             )
@@ -124,7 +136,7 @@ export default function AssetsPage() {
                   aria-label="Select all"
                 />
               </TableHead>
-              <TableHead>Name</TableHead><TableHead>Category · engine</TableHead><TableHead>Level</TableHead><TableHead>Licence</TableHead><TableHead>Status</TableHead>
+              <TableHead>Name</TableHead><TableHead>Category · engine</TableHead><TableHead>Level</TableHead><TableHead>Licence</TableHead><TableHead>Status</TableHead>{data?.publish_to ? <TableHead>Game</TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -136,6 +148,7 @@ export default function AssetsPage() {
                 <TableCell><LevelBadge level={a.latest_version?.level ?? "draft"} /></TableCell>
                 <TableCell><LicenceBadge classification={a.latest_version?.licence} /></TableCell>
                 <TableCell><StatusBadge status={statusOf(a)} /></TableCell>
+                {data?.publish_to ? <TableCell>{a.packaged ? <PublishButton asset={a.id} version={a.packaged} published={a.published} onPublished={reload} /> : null}</TableCell> : null}
               </TableRow>
             ))}
           </TableBody>

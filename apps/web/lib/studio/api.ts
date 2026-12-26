@@ -4,6 +4,25 @@ import * as React from "react"
 
 import { errorMessage, getCsrfToken } from "@workspace/api-client"
 
+const q = encodeURIComponent
+const PROJECT = "apollo.project"
+
+/** The project this tab works on. Unset, the server uses the one opened last. */
+export const currentProject = () =>
+  typeof window === "undefined" ? null : sessionStorage.getItem(PROJECT)
+
+export function pinProject(name: string | null) {
+  if (name) sessionStorage.setItem(PROJECT, name)
+  else sessionStorage.removeItem(PROJECT)
+}
+
+/** A studio URL for this tab's project. Images and streams can't send a header. */
+export function apiUrl(path: string) {
+  const project = currentProject()
+  const and = path.includes("?") ? "&" : "?"
+  return `/api/studio${path}${project ? `${and}project=${q(project)}` : ""}`
+}
+
 /** Calls /api/studio. Throws the server's reason. */
 export async function studio<T>(
   path: string,
@@ -14,7 +33,7 @@ export async function studio<T>(
   const csrf = getCsrfToken()
   if (csrf && method !== "GET") headers["X-CSRF-Token"] = csrf
   if (init.body !== undefined) headers["Content-Type"] = "application/json"
-  const res = await fetch(`/api/studio${path}`, {
+  const res = await fetch(apiUrl(path), {
     method,
     headers,
     body:
@@ -73,11 +92,9 @@ export function useStudio<T>(path: string | null, every = 0) {
   }
 }
 
-const q = encodeURIComponent
-
-export const fileUrl = (path: string) => `/api/studio/file?path=${q(path)}`
+export const fileUrl = (path: string) => apiUrl(`/file?path=${q(path)}`)
 export const versionUrl = (asset: string, version: string, path: string) =>
-  `/api/studio/assets/${q(asset)}/versions/${q(version)}/file?path=${q(path)}`
+  apiUrl(`/assets/${q(asset)}/versions/${q(version)}/file?path=${q(path)}`)
 export const assetHref = (asset: string, extra: Record<string, string> = {}) =>
   `/assets/view/?${new URLSearchParams({ id: asset, ...extra })}`
 export const runHref = (run: string) => `/runs/view/?id=${q(run)}`

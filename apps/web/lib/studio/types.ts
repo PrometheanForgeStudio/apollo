@@ -282,6 +282,9 @@ export type AssetSummary = {
   updated_at: string
   versions: string[]
   latest: string | null
+  /** In a project folder: the newest packaged version, and what the game has. */
+  packaged?: string | null
+  published?: { version: string; files: string[]; missing: string[] } | null
   latest_version: {
     version: string
     status: VersionStatus
@@ -297,6 +300,7 @@ export type AssetSummary = {
 
 export type AssetDetail = AssetSummary & {
   dir: string
+  publish_to?: string | null
   versions_detail: {
     version: string
     parent: string | null
@@ -347,9 +351,18 @@ export type Gate = Approval & {
 
 export type Project = {
   name: string
+  title: string
+  folder: string | null
   repo_root: string | null
-  repo_exists: boolean
+  exists: boolean
   library: string
+  assets_dir: string | null
+}
+export type Folders = {
+  path: string
+  parent: string | null
+  is_project: boolean
+  folders: { name: string; path: string }[]
 }
 export type Projects = { active: string; projects: Project[] }
 

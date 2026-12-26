@@ -17,8 +17,8 @@ pnpm install
 pnpm dev   # both: web on http://localhost:3000, API on :8420
 ```
 
-The first visit asks you to create the admin account. Then name your game repository under
-Settings → Game project (the asset library works without one).
+The first visit asks you to create the admin account. Then open your game's folder with the
+project button in the header: it keeps the project's assets in `apollo/` inside it.
 
 To run the built app from the server alone:
 

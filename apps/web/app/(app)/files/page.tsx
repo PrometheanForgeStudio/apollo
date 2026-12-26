@@ -49,7 +49,7 @@ function Browser() {
         ))}
       </div>
       <FileGrid files={entries.filter((e) => e.kind !== "dir").map((e) => repoFile(e.path, e.size))} />
-      {data && !entries.length ? <Muted>{dir ? "Empty." : "No readable folders yet. Set the game repository under Settings → Game project."}</Muted> : null}
+      {data && !entries.length ? <Muted>{dir ? "Empty." : "No readable folders yet. Open a project folder to see its files here."}</Muted> : null}
     </div>
   )
 }

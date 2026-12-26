@@ -15,7 +15,7 @@ import {
 import { Progress } from "@workspace/ui/components/progress"
 
 import { formatDuration } from "@/lib/format"
-import { runHref, studio, useStudio } from "@/lib/studio/api"
+import { apiUrl, runHref, studio, useStudio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
 import { parseServerTime } from "@/lib/time"
 import { StatusBadge } from "./badges"
@@ -39,7 +39,7 @@ function useLog(id: string, restart: string) {
   const [log, setLog] = React.useState({ id, text: "" })
   React.useEffect(() => {
     let text = ""
-    const source = new EventSource(`/api/studio/runs/${id}/log`)
+    const source = new EventSource(apiUrl(`/runs/${id}/log`))
     source.addEventListener("log", (e) => {
       text = (text + JSON.parse(e.data as string)).slice(-200_000)
       // eslint-disable-next-line no-control-regex

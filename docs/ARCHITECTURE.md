@@ -12,7 +12,7 @@ Browser (static Next.js export, shadcn/ui)                 apps/web
 FastAPI server                                            apps/server
    │  template: accounts, audit log, assistant and external agents, MCP, automation, updates
    │  prometheus/studio (feature "studio", admins only, /api/studio/*):
-   │    projects.py   game repositories and their library folders
+   │    projects.py   project folders (ADR 0008)
    │    api.py        routes          assets.py / commands.py   argument building and checks
    │    runs.py       durable runs, the heavy queue, logs
    │    files.py  models.py  connected.py
@@ -37,7 +37,7 @@ allowed to use a remote provider. Heavy runs (asset run and resume,
 benchmarks, engine validation) start one at a time. The template's in-memory jobs are not used for
 this.
 
-External agents start in the active project's game repository (`workspace.set_agent_root`).
+External agents start in the last opened project's folder (`workspace.set_agent_root`).
 
 ## 2. Why this shape
 
@@ -61,7 +61,8 @@ External agents start in the active project's game repository (`workspace.set_ag
       v0002/ ...                         a revision: parent = v0001
       exports/<engine>/<version>/        packages (GLB + asset-manifest.json + validation + LICENSES)
 <data dir>/studio/runs/<run-id>/          run record, log, exit code
-<data dir>/studio/projects.json          game projects and the active one
+<data dir>/studio/projects.json          recent projects and the last opened one
+<project folder>/apollo/                 project.json, .gdignore, assets/, uploads/ (ADR 0008)
 ```
 
 Plain JSON files, no database: the library stays human-inspectable, diffable and portable, and

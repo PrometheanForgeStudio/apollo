@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { GitBranchIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
@@ -19,7 +19,9 @@ import { Choice, Confirm, Muted, PageTitle, Problem, done, failed } from "@/comp
 import { FileDialog, FileGrid, GlbView, type Shown } from "@/components/studio/file-preview"
 import { DecideButtons, DecideDialog, type Deciding } from "@/components/studio/gates"
 import { LicencePanel, StageTimeline, ValidationTable } from "@/components/studio/panels"
+import { PublishButton } from "@/components/studio/publish-button"
 import { RobloxExport } from "@/components/studio/roblox-export"
+import type { Comparison } from "@/components/studio/glb-view"
 import { RunView } from "@/components/studio/run-view"
 import { NeckCut, canRecut } from "@/components/studio/neck-cut"
 import { NewSkin, canSkin } from "@/components/studio/new-skin"
@@ -77,8 +79,11 @@ function Asset({ id }: { id: string }) {
   const [picked, setPicked] = React.useState(search.get("v"))
   const { data: asset, error, reload } = useStudio<AssetDetail>(`/assets/${id}`, 4000)
   const version = picked ?? asset?.latest ?? ""
+  const [against, setAgainst] = React.useState("")
+  const [mode, setMode] = React.useState<Comparison["mode"]>("slider")
   const running = asset?.versions_detail.some((v) => v.status === "running")
   const { data: rec, reload: reloadVersion } = useStudio<VersionRecord>(version ? `/assets/${id}/versions/${version}` : null, running || run ? 2000 : 10000)
+  const { data: otherRec } = useStudio<VersionRecord>(against && against !== version ? `/assets/${id}/versions/${against}` : null)
   const [opened, setOpened] = React.useState<Shown | null>(null)
   const [gate, setGate] = React.useState<Deciding | null>(null)
   const [deleting, setDeleting] = React.useState(false)
@@ -98,6 +103,11 @@ function Asset({ id }: { id: string }) {
   // A version waiting on a decision has nothing to resume yet.
   const resumable = rec && ["failed", "cancelled", "interrupted", "awaiting-approval"].includes(status) && !pending.length && !rec.error?.startsWith("plan:")
   const glb = mainGlb(rec)
+  const otherGlb = mainGlb(otherRec)
+  const compare: Comparison | undefined =
+    glb && otherGlb && against !== version
+      ? { src: versionUrl(id, against, otherGlb.path), labels: [version, against], mode }
+      : undefined
   const raw = rec && Object.values(rec.artifacts).find((a) => a.stage === "source" && a.kind === "mesh.glb")
   const packaged = rec ? Object.values(rec.artifacts).filter((a) => a.stage === "package") : []
 
@@ -111,10 +121,10 @@ function Asset({ id }: { id: string }) {
     }
   }
 
-  async function copy(path: "export" | "disclosure") {
+  async function disclose() {
     try {
-      await studio(`/assets/${id}/${path}`, { method: "POST", body: { version, to: dest } })
-      done(path === "export" ? "Package copied" : "Report written", dest)
+      await studio(`/assets/${id}/disclosure`, { method: "POST", body: { version, to: dest } })
+      done("Report written", dest)
     } catch (e) {
       failed(e)
     }
@@ -123,6 +133,7 @@ function Asset({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4">
       <PageTitle title={asset.name} description={`${asset.category} · ${asset.engine} · ${asset.id}${asset.brief ? ` · ${asset.brief}` : ""}`}>
+        {asset.publish_to ? <PublishButton asset={id} version={rec?.exported ? version : null} published={asset.published} onPublished={reload} /> : null}
         {resumable ? <Button variant="outline" onClick={resume}><RotateCcwIcon data-icon="inline-start" /> Resume {version}</Button> : null}
         <Button nativeButton={false} render={<Link href={`/assets/new/?asset=${id}${version ? `&from=${version}` : ""}`} />}>
           <GitBranchIcon data-icon="inline-start" /> New version
@@ -166,24 +177,33 @@ function Asset({ id }: { id: string }) {
             </div>
             <Problem error={rec.error ?? undefined} />
 
-            <Tabs defaultValue="overview" className="min-w-0">
-              <TabsList className="max-w-full justify-start overflow-x-auto">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="validation">Validation{rec.validation && !rec.validation.passed ? " ✗" : ""}</TabsTrigger>
-                <TabsTrigger value="licence">Licence</TabsTrigger>
-                <TabsTrigger value="provenance">Provenance</TabsTrigger>
-                <TabsTrigger value="export">Export</TabsTrigger>
-                <TabsTrigger value="compare">Compare</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="overview" className="grid gap-4 pt-2 xl:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
                 <Card>
                   <CardHeader>
                     <CardTitle>{glb || spritesOf(rec).length || soundsOf(rec).length ? "Result" : "No result yet"}</CardTitle>
                     {glb ? <CardDescription className="font-mono text-xs">{glb.path} · {formatBytes(glb.bytes)}</CardDescription> : null}
+                    {glb && asset.versions.length > 1 ? (
+                      <CardAction className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">Compare with</span>
+                        <div className="w-28">
+                          <Choice
+                            value={against === version ? "" : against}
+                            choices={[{ value: "", label: "Nothing" }, ...asset.versions.filter((v) => v !== version).map((v) => ({ value: v, label: v }))]}
+                            onChange={setAgainst}
+                          />
+                        </div>
+                        {compare ? (
+                          <div className="w-32">
+                            <Choice value={mode} choices={[{ value: "slider", label: "Slider" }, { value: "side", label: "Side by side" }]} onChange={(v) => setMode(v as Comparison["mode"])} />
+                          </div>
+                        ) : null}
+                      </CardAction>
+                    ) : null}
                   </CardHeader>
                   <CardContent className="grid gap-3">
-                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="aspect-square" /> : spritesOf(rec).length ? <SpriteResult asset={id} record={rec!} /> : soundsOf(rec).length ? <SoundResult key={version} asset={id} record={rec!} /> : <div className="checker aspect-square rounded-lg" />}
+                    {against && against !== version && otherRec && !otherGlb ? <Muted>{against} has no model to compare with.</Muted> : null}
+                    {glb ? <GlbView src={versionUrl(id, version, glb.path)} className="h-[calc(100vh-24rem)] min-h-80" tools compare={compare} /> : spritesOf(rec).length ? <SpriteResult asset={id} record={rec!} /> : soundsOf(rec).length ? <SoundResult key={version} asset={id} record={rec!} /> : <div className="checker h-[40vh] rounded-lg" />}
                     {canBrush(rec) && !canRecut(rec) && status !== "running" ? <PictureBrush key={`brush-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {canMakeParts(rec) && status !== "running" ? <AnimationParts key={`parts-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
                     {canSkin(rec) && !canRecut(rec) && status !== "running" ? <NewSkin key={`skin-${version}`} asset={id} record={rec} onStarted={setRun} /> : null}
@@ -193,43 +213,14 @@ function Asset({ id }: { id: string }) {
                     {raw && glb && raw.path !== glb.path ? <Button variant="outline" size="sm" onClick={() => setOpened(file(raw.path))}>Show the raw source</Button> : null}
                   </CardContent>
                 </Card>
-                <div className="grid content-start gap-4">
-                  {pending.length ? (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Waiting on your decision</CardTitle>
-                        <CardDescription>Look at the result, then approve or reject. Approving the last one continues the run.</CardDescription>
-                      </CardHeader>
-                      <CardContent className="grid gap-2">
-                        {pending.map((a) => (
-                          <div key={a.stage_id} className="grid gap-2">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm">{a.stage_id} <span className="text-muted-foreground">({a.when})</span></span>
-                              <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
-                            </div>
-                            {rec.artifacts[`${a.stage_id}:image`] ? (
-                              // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
-                              <img src={versionUrl(id, version, rec.artifacts[`${a.stage_id}:image`]!.path)} alt={`What ${a.stage_id} drew`} className="checker max-h-96 justify-self-center rounded-md" />
-                            ) : null}
-                          </div>
-                        ))}
-                      </CardContent>
-                    </Card>
-                  ) : null}
-                  <Card>
-                    <CardHeader><CardTitle>Stages</CardTitle></CardHeader>
-                    <CardContent>
-                      <StageTimeline
-                        plan={rec.plan}
-                        stages={rec.stages}
-                        approvals={rec.approvals}
-                        onOpenLog={(s) => rec.stages[s]?.log && setOpened(file(rec.stages[s].log!))}
-                      />
-                      {rec.plan.length === 0 ? <Muted>Waiting for the run to start…</Muted> : null}
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
+            <Tabs defaultValue="validation" className="min-w-0">
+              <TabsList className="max-w-full justify-start overflow-x-auto">
+                <TabsTrigger value="validation">Validation{rec.validation && !rec.validation.passed ? " ✗" : ""}</TabsTrigger>
+                <TabsTrigger value="licence">Licence</TabsTrigger>
+                <TabsTrigger value="provenance">Provenance</TabsTrigger>
+                <TabsTrigger value="export">Export</TabsTrigger>
+                {glb ? null : <TabsTrigger value="compare">Compare</TabsTrigger>}
+              </TabsList>
 
               <TabsContent value="validation" className="grid gap-4 pt-2">
                 <Card>
@@ -293,11 +284,10 @@ function Asset({ id }: { id: string }) {
                     <CardContent className="grid gap-4">
                       <FileGrid files={packaged.map((a) => ({ ...file(a.path), bytes: a.bytes }))} />
                       <div className="grid gap-1.5">
-                        <Muted>A folder on the server: your game&apos;s assets folder for the package, or anywhere for the Steam AI-content disclosure. Packages never overwrite files.</Muted>
+                        <Muted>A folder on the server for the Steam AI-content disclosure or a Roblox copy.</Muted>
                         <div className="flex flex-wrap gap-2">
                           <Input value={dest} onChange={(e) => setDest(e.target.value)} placeholder="/path/to/game/assets/props" aria-label="Destination folder" className="min-w-64 flex-1 font-mono text-xs" />
-                          <Button onClick={() => copy("export")} disabled={!dest}>Copy package</Button>
-                          <Button variant="outline" onClick={() => copy("disclosure")} disabled={!dest}>Write disclosure</Button>
+                          <Button variant="outline" onClick={disclose} disabled={!dest}>Write disclosure</Button>
                         </div>
                       </div>
                       <RobloxExport key={version} asset={id} version={version} to={dest} />
@@ -316,6 +306,44 @@ function Asset({ id }: { id: string }) {
                 </Card>
               </TabsContent>
             </Tabs>
+            </div>
+                <div className="grid content-start gap-4">
+                  {pending.length ? (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Waiting on your decision</CardTitle>
+                        <CardDescription>Look at the result, then approve or reject. Approving the last one continues the run.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="grid gap-2">
+                        {pending.map((a) => (
+                          <div key={a.stage_id} className="grid gap-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm">{a.stage_id} <span className="text-muted-foreground">({a.when})</span></span>
+                              <DecideButtons onDecide={(approve) => setGate({ asset: id, version, stage: a.stage_id, approve })} />
+                            </div>
+                            {rec.artifacts[`${a.stage_id}:image`] ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
+                              <img src={versionUrl(id, version, rec.artifacts[`${a.stage_id}:image`]!.path)} alt={`What ${a.stage_id} drew`} className="checker max-h-96 justify-self-center rounded-md" />
+                            ) : null}
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  ) : null}
+                  <Card>
+                    <CardHeader><CardTitle>Stages</CardTitle></CardHeader>
+                    <CardContent>
+                      <StageTimeline
+                        plan={rec.plan}
+                        stages={rec.stages}
+                        approvals={rec.approvals}
+                        onOpenLog={(s) => rec.stages[s]?.log && setOpened(file(rec.stages[s].log!))}
+                      />
+                      {rec.plan.length === 0 ? <Muted>Waiting for the run to start…</Muted> : null}
+                    </CardContent>
+                  </Card>
+                </div>
+            </div>
           </div>
         ) : null}
       </div>

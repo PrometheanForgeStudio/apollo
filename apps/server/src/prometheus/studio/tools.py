@@ -27,10 +27,12 @@ def _record(ctx: RunContext[ToolContext], action: str, target: str) -> None:
 
 
 def studio_project(ctx: RunContext[ToolContext]) -> dict:
-    """The active game project: its repository, asset library and source-assets folder."""
+    """The project opened last: its folder, asset library and source-assets folder."""
     p = _project(ctx)
     return {
         "name": p.name,
+        "title": p.title,
+        "folder": str(p.folder) if p.folder else None,
         "repo_root": str(p.repo_root) if p.repo_root else None,
         "library": str(p.library),
         "source_assets": str(p.source_assets),
@@ -130,6 +132,22 @@ def run_pipeline(
     return {"run_id": run["id"], "status": run["status"]}
 
 
+def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> dict:
+    """Put a packaged version into the game folder, replacing what was published before.
+
+    Args:
+        asset_id: From list_assets.
+        version: A version show_asset says is exported.
+    """
+    args = [
+        assets.check(assets.ASSET_ID, asset_id, "asset id"),
+        f"--version={assets.check(assets.VERSION, version, 'version')}",
+    ]
+    out = run_json(_project(ctx), "asset", "publish", *args)
+    _record(ctx, "studio.asset.publish", asset_id)
+    return out
+
+
 TOOLS = (
     Tool(studio_project),
     Tool(list_assets),
@@ -141,4 +159,5 @@ TOOLS = (
     Tool(read_run_log),
     Tool(create_asset, requires_approval=True),
     Tool(run_pipeline, requires_approval=True),
+    Tool(publish_asset, requires_approval=True),
 )

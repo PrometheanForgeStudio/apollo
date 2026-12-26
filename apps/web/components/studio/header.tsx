@@ -2,37 +2,91 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { BellIcon, BellOffIcon } from "lucide-react"
+import {
+  BellIcon,
+  BellOffIcon,
+  ChevronsUpDownIcon,
+  FolderIcon,
+  FolderOpenIcon,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/toast"
 
 import { useAuth } from "@/components/auth-provider"
-import { studio, useStudio } from "@/lib/studio/api"
+import { currentProject, pinProject, useStudio } from "@/lib/studio/api"
 import type { Gate, Projects, Run } from "@/lib/studio/types"
-import { Choice, failed } from "./common"
+import { failed } from "./common"
+import { OpenProjectDialog, switchProject } from "./open-project"
 
-/** Which game project the studio works on. Shown when there is more than one. */
+/** The folder this tab works on, the recent ones, and opening another. */
 export function ProjectSwitcher() {
   const { user } = useAuth()
   const { data } = useStudio<Projects>(user.is_admin ? "/projects" : null)
-  if (!data || data.projects.length < 2) return null
+  const [opening, setOpening] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!data) return
+    const pinned = currentProject()
+    // Stay on this project when another tab opens a different one.
+    if (!pinned) pinProject(data.active)
+    else if (!data.projects.some((p) => p.name === pinned)) {
+      pinProject(null)
+      window.location.reload()
+    }
+  }, [data])
+
+  if (!data) return null
+  const current = currentProject() ?? data.active
+  const open = data.projects.find((p) => p.name === current)
+  const others = data.projects.filter((p) => p.name !== current && p.exists)
   return (
-    <div className="w-44">
-      <Choice
-        value={data.active}
-        choices={data.projects.map((p) => ({ value: p.name, label: p.name }))}
-        onChange={async (name) => {
-          try {
-            await studio(`/projects/${name}/activate`, { method: "POST" })
-            // Every page shows the active project's files: start them again.
-            window.location.assign("/")
-          } catch (e) {
-            failed(e)
-          }
-        }}
-      />
-    </div>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
+          <FolderIcon data-icon="inline-start" />
+          <span className="max-w-40 truncate">{open?.title}</span>
+          <ChevronsUpDownIcon data-icon="inline-end" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-64">
+          {others.length ? (
+            <>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Recent</DropdownMenuLabel>
+                {others.slice(0, 8).map((p) => (
+                  <DropdownMenuItem
+                    key={p.name}
+                    onClick={() => switchProject(p.name).catch(failed)}
+                  >
+                    <span className="grid min-w-0">
+                      <span className="truncate">{p.title}</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {p.folder ?? p.library}
+                      </span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+            </>
+          ) : null}
+          <DropdownMenuItem onClick={() => setOpening(true)}>
+            <FolderOpenIcon />
+            Open folder…
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {opening ? <OpenProjectDialog onClose={() => setOpening(false)} /> : null}
+    </>
   )
 }
 

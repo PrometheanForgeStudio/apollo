@@ -66,7 +66,7 @@ def test_a_full_control_token_does_what_the_web_app_does(admin: TestClient) -> N
         "decide_gate",
         "run_asset",
         "start_command",
-        "save_project",
+        "open_project",
         "cancel_run",
         "upload",
         "read_run_log",

@@ -14,7 +14,8 @@ import shutil
 import sys
 from pathlib import Path
 
-from tools.core import addons, blender_helpers, optin, roblox
+from tools.core import addons, blender_helpers, optin, publish, roblox
+from tools.core.storage import read_json, write_json
 
 
 def add_parsers(subparsers) -> None:
@@ -124,6 +125,13 @@ def add_parsers(subparsers) -> None:
     ae.add_argument("--version", help="Default: latest exported version")
     ae.add_argument("--to", required=True, help="Destination folder")
     ae.add_argument("--json", action="store_true")
+    adir = asub.add_parser("assets-dir", help="Where the project folder's finished assets go")
+    adir.add_argument("--set", help="A folder inside the project, such as assets")
+    adir.add_argument("--json", action="store_true")
+    apu = asub.add_parser("publish", help="Publish a version's package to the game of its project folder")
+    apu.add_argument("id")
+    apu.add_argument("--version", help="Default: latest exported version")
+    apu.add_argument("--json", action="store_true")
     ax = asub.add_parser("roblox", help="Write a Roblox-ready copy of a packaged version into a folder")
     ax.add_argument("id")
     ax.add_argument("--version", help="Default: latest exported version")
@@ -375,8 +383,8 @@ def _handle(args: argparse.Namespace) -> int:
         _print(rec, args.json, f"Created {rec['id']} in {lib.asset_dir(rec['id'])}")
         return 0
     if cmd == "list":
-        data = [lib.summary(a["id"]) for a in lib.list()]
-        _print({"library": str(lib.root), "assets": data}, args.json,
+        data = [{**lib.summary(a["id"]), **_publishing(lib, a["id"])} for a in lib.list()]
+        _print({"library": str(lib.root), "publish_to": _publish_to(lib), "assets": data}, args.json,
                "\n".join(f"{a['id']:<32} {a['category']:<10} {(a['latest_version'] or {}).get('level', 'draft'):<16} {a['name']}" for a in data)
                or f"No assets in {lib.root}")
         return 0
@@ -400,6 +408,7 @@ def _handle(args: argparse.Namespace) -> int:
                 except KeyError:
                     pass
             s["dir"] = str(lib.asset_dir(args.id))
+            s.update(_publishing(lib, args.id), publish_to=_publish_to(lib))
             _print(s, args.json, json.dumps(s, indent=2))
         return 0
     if cmd in ("run", "resume"):
@@ -540,6 +549,34 @@ def _handle(args: argparse.Namespace) -> int:
             copied.append(str(target))
         _print({"version": version, "copied": copied}, args.json, f"Copied {version} to " + ", ".join(copied))
         return 0
+    if cmd == "assets-dir":
+        folder = publish.project_folder(lib.root)
+        try:
+            if not folder:
+                raise publish.PublishError("This library isn't inside a project folder")
+            marker = folder / "apollo" / "project.json"
+            value = (publish.assets_dir(folder) if args.set is None
+                     else publish.check_assets_dir(folder, args.set))
+            # Written down, so what a person sees is what a run will use.
+            write_json(marker, {**read_json(marker), "assets_dir": value})
+        except publish.PublishError as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print({"assets_dir": value}, args.json, value)
+        return 0
+    if cmd == "publish":
+        version, src = _exported(lib, args.id, args.version)
+        try:
+            found = src and publish.publish(lib.root, lib.get(args.id), version)
+        except (publish.PublishError, OSError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        if not found:
+            error = NOT_EXPORTED if not src else "This library isn't inside a project folder"
+            _print({"ok": False, "error": error}, args.json, f"✗ {error}")
+            return 1
+        _print(found, args.json, f"Published {version} to {found['folder']}")
+        return 0
     if cmd == "roblox":
         version, src = _exported(lib, args.id, args.version)
         if not src:
@@ -561,6 +598,22 @@ def _handle(args: argparse.Namespace) -> int:
         _print({"version": version, **report}, args.json, "\n".join(lines))
         return 0
     return 1
+
+
+def _publish_to(lib) -> str | None:
+    """Where publishing puts files, or None when the library isn't in a project folder."""
+    folder = publish.project_folder(lib.root)
+    try:
+        return publish.assets_dir(folder) if folder else None
+    except publish.PublishError:
+        return None
+
+
+def _publishing(lib, asset_id: str) -> dict:
+    """The version that can be published, and the one the game has."""
+    if not publish.project_folder(lib.root):
+        return {}
+    return {"packaged": _exported(lib, asset_id, None)[0], "published": publish.published(lib.root, asset_id)}
 
 
 NOT_EXPORTED = "No exported version found: run the pipeline to the package stage first"

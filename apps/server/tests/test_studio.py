@@ -1,3 +1,4 @@
+import json
 import os
 import time
 from pathlib import Path
@@ -107,16 +108,87 @@ def test_files_stay_inside_their_folders(admin: TestClient, scratch: Path) -> No
         assert admin.get("/api/studio/file", params={"path": path}).status_code == 404, path
 
 
-def test_projects(admin: TestClient, tmp_path: Path) -> None:
-    other = tmp_path / "other"
-    other.mkdir()
-    bad = admin.put("/api/studio/projects/two", json={"repo_root": str(tmp_path / "missing")})
-    assert bad.status_code == 400
-    body = {"repo_root": str(other), "library": str(tmp_path / "two-lib")}
-    assert admin.put("/api/studio/projects/two", json=body).status_code == 200
-    assert admin.post("/api/studio/projects/two/activate").status_code == 204
-    assert admin.get("/api/studio/assets").json()["library"] == str(tmp_path / "two-lib")
+def open_folder(admin: TestClient, folder: Path) -> dict:
+    res = admin.post("/api/studio/projects/open", json={"path": str(folder)})
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def test_a_folder_is_a_project(admin: TestClient, tmp_path: Path) -> None:
+    game = tmp_path / "My Game"
+    game.mkdir()
+    project = open_folder(admin, game)
+    home = game / "apollo"
+    assert project["title"] == "My Game" and project["folder"] == str(game)
+    assert project["library"] == str(home / "assets")
+    assert (home / ".gdignore").is_file() and (home / "project.json").is_file()
+    asset_id = new_asset(admin)
+    assert (home / "assets" / asset_id / "asset.json").is_file()
+    # Opening it again, or its own apollo folder, is the same project.
+    assert open_folder(admin, game)["name"] == project["name"]
+    assert open_folder(admin, home)["name"] == project["name"]
+    names = [p["name"] for p in admin.get("/api/studio/projects").json()["projects"]]
+    assert names == [project["name"], "default"]
+    res = admin.put("/api/studio/uploads", params={"name": "a.png"}, content=b"x")
+    assert Path(res.json()["path"]).parent == home / "uploads"
+
+
+def test_two_tabs_two_projects(admin: TestClient, tmp_path: Path) -> None:
+    for name in ("one", "two"):
+        (tmp_path / name).mkdir()
+    one = open_folder(admin, tmp_path / "one")
+    asset_id = new_asset(admin)
+    two = open_folder(admin, tmp_path / "two")
+
+    def listed(params: dict) -> list[str]:
+        return [a["id"] for a in admin.get("/api/studio/assets", params=params).json()["assets"]]
+
+    assert listed({"project": one["name"]}) == [asset_id]
+    assert listed({"project": two["name"]}) == listed({}) == []
+    assert admin.get("/api/studio/assets", params={"project": "gone"}).status_code == 400
+
+
+def test_someone_elses_apollo_folder_is_left_alone(admin: TestClient, tmp_path: Path) -> None:
+    source = tmp_path / "work" / "apollo"
+    source.mkdir(parents=True)
+    (source / "README.md").write_text("not a project")
+    res = admin.post("/api/studio/projects/open", json={"path": str(tmp_path / "work")})
+    assert res.status_code == 400
+    assert [p.name for p in source.iterdir()] == ["README.md"]
+    for path in (str(tmp_path / "missing"), "relative"):
+        res = admin.post("/api/studio/projects/open", json={"path": path})
+        assert res.status_code == 400, path
     assert admin.delete("/api/studio/projects/default").status_code == 400
+
+
+def test_browsing_lists_folders_only(admin: TestClient, scratch: Path) -> None:
+    (scratch / ".hidden").mkdir()
+    found = admin.get("/api/studio/folders", params={"path": str(scratch)}).json()
+    assert [f["name"] for f in found["folders"]] == ["docs"]
+    assert found["is_project"] is False and found["parent"] == str(scratch.parent)
+
+
+def test_an_old_library_is_copied_in(admin: TestClient, tmp_path: Path) -> None:
+    asset_id = new_asset(admin)
+    old = tmp_path / "library"
+    game = tmp_path / "new"
+    game.mkdir()
+    open_folder(admin, game)
+    body = {"path": str(old)}
+    res = admin.post("/api/studio/projects/import", json=body)
+    assert res.json() == {"copied": [asset_id], "skipped": []}
+    assert (old / asset_id / "asset.json").is_file()
+    assert [a["id"] for a in admin.get("/api/studio/assets").json()["assets"]] == [asset_id]
+    res = admin.post("/api/studio/projects/import", json=body)
+    assert res.json() == {"copied": [], "skipped": [asset_id]}
+
+
+def test_entries_saved_before_folders_still_work(app, admin: TestClient, tmp_path: Path) -> None:
+    store = app.state.settings.data_dir / "studio" / "projects.json"
+    store.parent.mkdir(parents=True, exist_ok=True)
+    old = {"repo_root": str(tmp_path), "library": str(tmp_path / "old-lib")}
+    store.write_text(json.dumps({"active": "old", "projects": {"old": old}}))
+    assert admin.get("/api/studio/assets").json()["library"] == str(tmp_path / "old-lib")
 
 
 def test_upload(admin: TestClient) -> None:
@@ -178,7 +250,7 @@ def test_run_export_and_resume_are_recorded(admin: TestClient, tmp_path: Path) -
 def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
     by_name = {t.name: t for t in TOOLS}
     changing = {n for n, t in by_name.items() if t.requires_approval}
-    assert changing == {"create_asset", "run_pipeline"}
+    assert changing == {"create_asset", "run_pipeline", "publish_asset"}
     context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     ctx = SimpleNamespace(deps=context)
     record = by_name["create_asset"].function(ctx, "Barrel")
@@ -269,3 +341,23 @@ def test_a_reused_pid_is_not_a_live_job(tmp_path: Path, monkeypatch: pytest.Monk
     monkeypatch.setattr("prometheus.studio.runs.QUIET", 0)
     run = runs.get(run_id)
     assert run["status"] == "lost"
+
+
+def test_publishing_puts_the_asset_in_the_game(admin: TestClient, tmp_path: Path) -> None:
+    game = tmp_path / "game-with-assets"
+    game.mkdir()
+    project = open_folder(admin, game)
+    assert project["assets_dir"] == "assets"
+    asset_id = new_asset(admin)
+    exported = game / "apollo" / "assets" / asset_id / "exports" / "godot" / "v0001" / "oak-crate"
+    record = game / "apollo" / "assets" / asset_id / "asset.json"
+    exported.mkdir(parents=True)
+    (exported / "oak-crate.glb").write_bytes(b"glb")
+    record.write_text(json.dumps(json.loads(record.read_text()) | {"versions": ["v0001"]}))
+    assert not (game / "assets").exists()
+    res = admin.post(f"/api/studio/assets/{asset_id}/publish", json={"version": "v0001"})
+    assert res.status_code == 200, res.text
+    assert (game / "assets" / "props" / "oak-crate" / "oak-crate.glb").read_bytes() == b"glb"
+    url = "/api/studio/projects/assets-dir"
+    assert admin.put(url, json={"assets_dir": "art"}).json()["assets_dir"] == "art"
+    assert admin.put(url, json={"assets_dir": "../out"}).status_code == 400

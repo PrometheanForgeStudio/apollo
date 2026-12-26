@@ -9,21 +9,20 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
 import { Confirm, Muted, Problem, done, failed } from "@/components/studio/common"
-import { studio, useStudio } from "@/lib/studio/api"
+import { FolderDialog } from "@/components/studio/open-folder"
+import { OpenProjectDialog, switchProject } from "@/components/studio/open-project"
+import { currentProject, studio, useStudio } from "@/lib/studio/api"
 import type { Project, Projects } from "@/lib/studio/types"
 
-function ProjectForm({ project, onSaved }: { project?: Project; onSaved: () => void }) {
-  const [name, setName] = React.useState(project?.name ?? "")
-  const [repo, setRepo] = React.useState(project?.repo_root ?? "")
-  const [library, setLibrary] = React.useState("")
-  const prefix = project?.name ?? "new"
+function AssetsDir({ project, onSaved }: { project: Project; onSaved: () => void }) {
+  const [value, setValue] = React.useState(project.assets_dir ?? "")
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-1.5"
       onSubmit={async (e) => {
         e.preventDefault()
         try {
-          await studio(`/projects/${encodeURIComponent(name)}`, { method: "PUT", body: { repo_root: repo, library: library || null } })
+          await studio("/projects/assets-dir", { method: "PUT", body: { assets_dir: value } })
           done("Saved")
           onSaved()
         } catch (err) {
@@ -31,63 +30,79 @@ function ProjectForm({ project, onSaved }: { project?: Project; onSaved: () => v
         }
       }}
     >
-      {!project ? (
-        <div className="grid gap-1.5">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="my-game" pattern="[a-z0-9][a-z0-9_\-]*" />
-        </div>
-      ) : null}
-      <div className="grid gap-1.5">
-        <Label htmlFor={`${prefix}-repo`}>Game repository</Label>
-        <Input id={`${prefix}-repo`} required value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="~/Projects/my-game" className="font-mono text-xs" />
+      <Label htmlFor="assets-dir">Published assets go to</Label>
+      <div className="flex gap-2">
+        <Input id="assets-dir" value={value} onChange={(e) => setValue(e.target.value)} className="font-mono text-xs" />
+        <Button type="submit" variant="outline" disabled={!value || value === project.assets_dir}>Save</Button>
       </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor={`${prefix}-library`}>Asset library folder (optional)</Label>
-        <Input id={`${prefix}-library`} value={library} onChange={(e) => setLibrary(e.target.value)} placeholder={project?.library ?? "Default: <source-assets>/library"} className="font-mono text-xs" />
-      </div>
-      <Button type="submit" className="w-fit">{project ? "Save" : "Add project"}</Button>
+      <Muted>A folder inside the project, sorted by type. Publishing an asset again moves it here.</Muted>
     </form>
   )
 }
 
 export default function ProjectSettingsPage() {
   const { data, error, reload } = useStudio<Projects>("/projects")
-  const [removing, setRemoving] = React.useState<string | null>(null)
+  const [opening, setOpening] = React.useState(false)
+  const [importing, setImporting] = React.useState(false)
+  const [removing, setRemoving] = React.useState<Project | null>(null)
+  const current = data ? (currentProject() ?? data.active) : null
   return (
     <div className="flex flex-col gap-4">
       <Problem error={error} />
-      <Muted>The game repository is where agents work and where docs and manifests are read from. The asset library works without one.</Muted>
+      <div className="flex flex-wrap items-center gap-3">
+        <Muted>A project is a folder on the server. Its assets live in its apollo/ folder.</Muted>
+        <Button className="ml-auto" onClick={() => setOpening(true)}>Open folder</Button>
+      </div>
       {data?.projects.map((p) => (
-        <Card key={`${p.name}:${p.repo_root}:${p.library}`}>
+        <Card key={p.name}>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">{p.name} {p.name === data.active ? <Badge variant="outline">Active</Badge> : null}</CardTitle>
-            <CardDescription>
-              {p.repo_root ? (p.repo_exists ? "" : "That repository folder doesn't exist. ") : "No game repository yet. "}
-              Library: {p.library}
+            <CardTitle className="flex items-center gap-2">{p.title} {p.name === current ? <Badge variant="outline">Open</Badge> : null}</CardTitle>
+            <CardDescription className="break-all">
+              {p.folder ?? (p.repo_root ? `Game repository: ${p.repo_root}` : "Used when no folder is open.")}
+              {p.exists ? "" : " (that folder doesn't exist)"}
+              <br />
+              Assets: {p.library}
             </CardDescription>
             <CardAction className="flex gap-2">
-              {p.name !== data.active ? (
-                <Button size="sm" variant="outline" onClick={async () => { await studio(`/projects/${p.name}/activate`, { method: "POST" }); window.location.reload() }}>Make active</Button>
+              {p.name === current && p.folder ? (
+                <Button size="sm" variant="outline" onClick={() => setImporting(true)}>Import assets</Button>
               ) : null}
-              {p.name !== "default" ? <Button size="sm" variant="destructive" onClick={() => setRemoving(p.name)}>Remove</Button> : null}
+              {p.name !== current && p.exists ? (
+                <Button size="sm" variant="outline" onClick={() => switchProject(p.name).catch(failed)}>Open</Button>
+              ) : null}
+              {p.name !== "default" && p.name !== current ? (
+                <Button size="sm" variant="destructive" onClick={() => setRemoving(p)}>Forget</Button>
+              ) : null}
             </CardAction>
           </CardHeader>
-          <CardContent><ProjectForm project={p} onSaved={reload} /></CardContent>
+          {p.name === current && p.folder ? (
+            <CardContent><AssetsDir project={p} onSaved={reload} /></CardContent>
+          ) : null}
         </Card>
       ))}
-      <Card>
-        <CardHeader><CardTitle>Add a project</CardTitle></CardHeader>
-        <CardContent><ProjectForm key={data?.projects.length} onSaved={reload} /></CardContent>
-      </Card>
+      {opening ? <OpenProjectDialog onClose={() => setOpening(false)} /> : null}
+      {importing ? (
+        <FolderDialog
+          title="Import assets"
+          description={() => "Choose an asset library folder. Its assets are copied into this project; the originals stay where they are."}
+          action="Copy from this folder"
+          onClose={() => setImporting(false)}
+          onChoose={async (path) => {
+            const found = await studio<{ copied: string[]; skipped: string[] }>("/projects/import", { method: "POST", body: { path } })
+            done(`Copied ${found.copied.length} assets`, found.skipped.length ? `${found.skipped.length} were already here.` : undefined)
+            reload()
+          }}
+        />
+      ) : null}
       <Confirm
         open={!!removing}
-        title={`Remove ${removing}?`}
-        description="Apollo forgets the project. No files are touched."
-        action="Remove"
+        title={`Forget ${removing?.title}?`}
+        description="Apollo takes it off the list. No files are touched."
+        action="Forget"
         destructive
         onClose={() => setRemoving(null)}
         onConfirm={async () => {
-          await studio(`/projects/${removing}`, { method: "DELETE" })
+          await studio(`/projects/${removing!.name}`, { method: "DELETE" })
           reload()
         }}
       />

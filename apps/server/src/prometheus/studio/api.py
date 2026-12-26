@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession, require_admin
 from prometheus.studio import assets, commands, connected, files, models
+from prometheus.studio import projects as project_store
 from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import Project, ProjectStore
 from prometheus.studio.runs import ACTIVE, RunStore
@@ -68,8 +69,15 @@ def _runs(request: Request) -> RunStore:
     return RunStore(_data(request))
 
 
-def _active(request: Request) -> Project:
-    return _projects(request).active()
+def _active(
+    request: Request,
+    project: Annotated[
+        str | None,
+        Query(description="The project's name. Without it, the one opened last."),
+    ] = None,
+) -> Project:
+    store = _projects(request)
+    return store.get(project) if project else store.active()
 
 
 Active = Annotated[Project, Depends(_active)]
@@ -90,15 +98,17 @@ def _file(path: Path | None) -> FileResponse:
 def _project_out(project: Project) -> dict:
     return {
         "name": project.name,
+        "title": project.title,
+        "folder": str(project.folder) if project.folder else None,
         "repo_root": str(project.repo_root) if project.repo_root else None,
-        "repo_exists": bool(project.repo_root and project.repo_root.is_dir()),
+        "exists": bool(project.repo_root is None or project.repo_root.is_dir()),
         "library": str(project.library),
+        "assets_dir": project_store.assets_dir(project),
     }
 
 
-class ProjectIn(BaseModel):
-    repo_root: str = Field(max_length=4000)
-    library: str | None = Field(default=None, max_length=4000)
+class FolderPath(BaseModel):
+    path: str = Field(min_length=1, max_length=4000)
 
 
 @router.get("/projects")
@@ -107,11 +117,40 @@ def get_projects(store: Projects) -> dict:
     return {"active": active, "projects": [_project_out(p) for p in projects]}
 
 
-@router.put("/projects/{name}")
-def save_project(name: str, body: ProjectIn, store: Projects, me: AdminUser, db: DbSession) -> dict:
-    project = store.save(name, body.repo_root, body.library)
-    audit.record(db, me.user.username, "studio.project.save", name)
+@router.get("/folders")
+def browse_folders(path: Annotated[str | None, Query(max_length=4000)] = None) -> dict:
+    """Folders on the server, to choose a project from. No files are listed."""
+    return project_store.browse(path)
+
+
+@router.post("/projects/open")
+def open_project(body: FolderPath, store: Projects, me: AdminUser, db: DbSession) -> dict:
+    """Open a folder as a project. The first time, `<folder>/apollo/` is created."""
+    project = store.open(body.path)
+    audit.record(db, me.user.username, "studio.project.open", project.name)
     return _project_out(project)
+
+
+class AssetsDir(BaseModel):
+    assets_dir: str = Field(min_length=1, max_length=400)
+
+
+@router.put("/projects/assets-dir")
+def set_assets_dir(
+    body: AssetsDir, project: Active, store: Projects, me: AdminUser, db: DbSession
+) -> dict:
+    """Where the project's finished assets go, relative to its folder."""
+    project_store.set_assets_dir(project, body.assets_dir)
+    audit.record(db, me.user.username, "studio.project.assets-dir", body.assets_dir)
+    return _project_out(store.get(project.name))
+
+
+@router.post("/projects/import")
+def import_library(body: FolderPath, project: Active, me: AdminUser, db: DbSession) -> dict:
+    """Copy the assets of another library folder into the project."""
+    result = project_store.import_assets(project, body.path)
+    audit.record(db, me.user.username, "studio.project.import", project.name)
+    return result
 
 
 @router.post("/projects/{name}/activate", status_code=status.HTTP_204_NO_CONTENT)
@@ -250,6 +289,19 @@ def export_asset(
         args.append(f"--version={assets.check(assets.VERSION, body.version, 'version')}")
     out = run_json(project, "asset", "export", *args)
     audit.record(db, me.user.username, "studio.asset.export", f"{asset_id} to {body.to}"[:500])
+    return out
+
+
+@router.post("/assets/{asset_id}/publish")
+def publish_asset(
+    asset_id: str, body: VersionIn | None, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """Add a version's package to the game folder, replacing only what Apollo wrote."""
+    args = [assets.check(assets.ASSET_ID, asset_id, "asset id")]
+    if body:
+        args.append(f"--version={assets.check(assets.VERSION, body.version, 'version')}")
+    out = run_json(project, "asset", "publish", *args)
+    audit.record(db, me.user.username, "studio.asset.publish", asset_id)
     return out
 
 
@@ -553,7 +605,7 @@ async def upload(name: str, request: Request, project: Active) -> dict:
     if suffix not in UPLOAD_TYPES:
         raise ValueError(f"Upload one of: {', '.join(sorted(UPLOAD_TYPES))}")
     stem = "".join(c if c.isalnum() or c in "-_" else "_" for c in Path(name).stem)[-60:]
-    folder = project.source_assets / "uploads"
+    folder = project.uploads
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{time.time_ns():x}-{stem}{suffix}"
     size = 0
