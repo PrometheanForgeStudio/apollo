@@ -191,6 +191,7 @@ def _sfx_stages(p: dict) -> list[Stage]:
 _IMPORT = [
     ParamSpec("audio", "Audio file", "file", None, show_when={"source": ["import"]}, help="WAV, OGG, MP3 or FLAC"),
     ParamSpec("audio_licence", "Audio's licence", "choice", "unknown", _LICENCES, show_when={"source": ["import"]}),
+    ParamSpec("licence_note", "Licence note", "text", None, show_when={"source": ["import"]}),
 ]
 
 MUSIC = Pipeline(

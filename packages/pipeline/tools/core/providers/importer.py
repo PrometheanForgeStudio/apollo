@@ -12,6 +12,23 @@ KIND_BY_SUFFIX = {".glb": "mesh.glb", ".png": "image.png", ".jpg": "image.jpeg",
                   ".webp": "image.webp", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac"}
 
 
+# What a person may say that would read as cleared. Nobody has checked it, so it is never recorded as said.
+_UNVERIFIABLE = ("commercial-clear", "not-applicable")
+
+
+def _declared(name: str, params: dict) -> LicenceRecord:
+    """The licence record for an imported file. `made_in_apollo` is set only by pipeline code, for
+    files the studio made itself (brush masks); no form field reaches it."""
+    classification = params.get("licence") or "unknown"
+    conditions: list[str] = []
+    if classification not in CLASSIFICATIONS:
+        classification = "unknown"
+    elif classification in _UNVERIFIABLE and not params.get("made_in_apollo"):
+        classification, conditions = "conditional", ["declared by the user, not verified"]
+    return LicenceRecord(f"imported file {name}", classification, output_terms=params.get("licence_note") or None,
+                         conditions=conditions, notes="declared on import")
+
+
 class FileImport(Provider):
     id = "file-import"
     name = "Import a file"
@@ -35,17 +52,6 @@ class FileImport(Provider):
             raise ValueError(f"cannot import {src.suffix} files yet; supported: {', '.join(KIND_BY_SUFFIX)}")
         dest = ctx.work_dir / ("source" + src.suffix.lower())
         shutil.copy2(src, dest)
-        classification = ctx.params.get("licence") or "unknown"
-        if classification not in CLASSIFICATIONS or classification == "commercial-clear":
-            # 'commercial-clear' needs a source and date; an import declares it as conditional at best,
-            # with the user's note, so a human statement is never shown as verified evidence.
-            note = ctx.params.get("licence_note") or ""
-            lic = LicenceRecord(f"imported file {src.name}", "conditional" if classification == "commercial-clear" else "unknown",
-                                output_terms=note or None,
-                                conditions=["declared by the user, not verified"] if classification == "commercial-clear" else [],
-                                notes="declared on import")
-        else:
-            lic = LicenceRecord(f"imported file {src.name}", classification,
-                                output_terms=ctx.params.get("licence_note") or None, notes="declared on import")
+        lic = _declared(src.name, ctx.params)
         return StageOutput({"source": dest}, kinds={"source": kind},
                            metadata={"original_path": str(src)}, licences=[lic])
