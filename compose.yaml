@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/promethean-works/apollo:latest
+    image: ghcr.io/prometheanforgestudio/apollo:latest
     build: .
     ports:
       - "127.0.0.1:8420:8420"

@@ -6,7 +6,7 @@ Static site (plain HTML and CSS, no build step, no dependencies). Open `index.ht
 cd site && python3 -m http.server 8421
 ```
 
-Styled like the shared Promethean Works sites (Libre Baskerville headings, Greek meander dividers), in Apollo's blue.
+Styled like the shared Promethean Forge sites (Libre Baskerville headings, Greek meander dividers), in Apollo's blue.
 
 | File | Purpose |
 | --- | --- |
@@ -18,4 +18,4 @@ Styled like the shared Promethean Works sites (Libre Baskerville headings, Greek
 
 Preview it with `python3 -m http.server 8421` in this folder, then open <http://localhost:8421>.
 
-The site is published to GitHub Pages by `.github/workflows/pages.yml` when `site/**` changes on `main`.
+Cloudflare Pages publishes the site on every push to `main`.

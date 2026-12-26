@@ -4,7 +4,7 @@ A local-first studio for making game assets. Apollo plans, runs, checks, version
 asset work across existing tools (Blender, Godot, Unreal, Unity, Pixal3D, ACE-Step and more),
 and says truthfully what ran, where, under which licence, and whether the result is game-ready.
 
-Built on [prometheus-shadcn](https://github.com/Promethean-Works/prometheus-shadcn) (Next.js +
+Built on [prometheus-shadcn](https://github.com/PrometheanForgeStudio/prometheus-shadcn) (Next.js +
 shadcn/ui served by FastAPI). `.template.json` records from which commit; keep it, updating from
 the template needs it.
 
