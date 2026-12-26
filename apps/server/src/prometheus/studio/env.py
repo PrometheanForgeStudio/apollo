@@ -1,6 +1,5 @@
 """Where the pipeline is and how to start it. Overridable with APOLLO_PIPELINE_DIR / _PYTHON."""
 
-import shutil
 import sys
 from pathlib import Path
 
@@ -20,7 +19,8 @@ class PipelineSettings(BaseSettings):
 
     @property
     def python(self) -> str:
-        return self.pipeline_python or shutil.which("python3") or sys.executable
+        # Not `python3` from PATH: macOS ships 3.9 there, too old for the pipeline.
+        return self.pipeline_python or sys.executable
 
 
 def pipeline_settings() -> PipelineSettings:

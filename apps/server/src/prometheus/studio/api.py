@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
@@ -19,6 +20,8 @@ from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import Project, ProjectStore
 from prometheus.studio.runs import ACTIVE, RunStore
 
+log = logging.getLogger(__name__)
+
 
 class StudioRoute(APIRoute):
     """Turns what the studio refuses into a 400 with its reason."""
@@ -30,6 +33,7 @@ class StudioRoute(APIRoute):
             try:
                 return await handler(request)
             except (PipelineError, ValueError) as exc:  # ProjectError, CommandError too
+                log.warning("%s %s refused: %s", request.method, request.url.path, exc)
                 raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
         return handle

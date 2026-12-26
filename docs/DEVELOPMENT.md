@@ -43,7 +43,7 @@ pipeline for commands that read the game repository.
 | `APOLLO_DATA_DIR`, `APOLLO_HOST`, `APOLLO_PORT`, `APOLLO_WEB_DIR` | server | `~/.local/share/apollo`, `127.0.0.1`, `8420`, built-in |
 | `STUDIO_REPO_ROOT` | game repository of the default project, until one is saved in Settings | none |
 | `APOLLO_LIBRARY` | asset library of the default project | `<source_assets>/library` |
-| `APOLLO_PIPELINE_DIR`, `APOLLO_PIPELINE_PYTHON` | where the pipeline is and what runs it | `packages/pipeline`, `python3` |
+| `APOLLO_PIPELINE_DIR`, `APOLLO_PIPELINE_PYTHON` | where the pipeline is and what runs it | `packages/pipeline`, the server's own Python |
 | `APOLLO_BLENDER`, `APOLLO_GODOT` | explicit program paths | auto-detected |
 | `APOLLO_PIXAL3D_DIR`, `APOLLO_ACESTEP_DIR` | provider checkouts | `~/apollo/engines/pixal3d.cpp`, `~/ACE-Step-1.5` |
 | `PIXAL3D_CMAKE_FLAGS` | extra CMake flags for `python -m tools.core.pixal3d_setup` | none |
