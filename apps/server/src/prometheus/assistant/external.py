@@ -42,7 +42,7 @@ from prometheus.assistant import harness, history
 from prometheus.assistant.providers import ProviderError
 from prometheus.assistant.turns import Emit
 from prometheus.identity import APP
-from prometheus.tooling import ToolContext
+from prometheus.tooling import LocalMcp, ToolContext
 
 log = logging.getLogger(__name__)
 
@@ -88,6 +88,8 @@ class Agent:
     """What that endpoint offers. It all only reads, so none of it needs the admin."""
     asks: Asks | None = None
     """Where permission requests wait. None denies them all: nobody is there."""
+    local_mcp: tuple[LocalMcp, ...] = ()
+    """MCP servers installed here; the agent is given them, and uses their tools without asking."""
 
 
 class Asks:
@@ -319,14 +321,20 @@ class Reply:
                 can = hello.agent_capabilities
                 if not (can and can.mcp_capabilities and can.mcp_capabilities.http):
                     servers = []
-                if servers:
-                    # Exact names: another server could be called like this app.
-                    self._app_tools = frozenset(
-                        f"mcp__{server}{separator}{tool}"
-                        for server in (APP.slug, APP.slug.replace("-", "_"))
-                        for separator in ("_", "__")
-                        for tool in self.agent.mcp_tools
-                    )
+                offered = [(APP.slug, self.agent.mcp_tools)] if servers else []
+                # Stdio servers are part of the protocol: every agent takes them.
+                for server in self.agent.local_mcp:
+                    servers = [*servers, schema.McpServerStdio(
+                        name=server.name, command=server.command, args=[], env=[])]
+                    offered.append((server.name, server.tools))
+                # Exact names: another server could be called like one of these.
+                self._app_tools = frozenset(
+                    f"mcp__{name}{separator}{tool}"
+                    for server, tools in offered
+                    for name in (server, server.replace("-", "_"))
+                    for separator in ("_", "__")
+                    for tool in tools
+                )
                 async with asyncio.timeout(START_TIMEOUT):
                     options, resumed = await self._open(connection, can, str(cwd), servers)
                     await self._pick_model(connection, options)

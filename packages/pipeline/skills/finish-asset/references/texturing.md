@@ -12,12 +12,13 @@ with materials: ask whether to re-texture or add.
 | Procedural Blender nodes you want to keep | bake them to images |
 | The person wants to paint it | unwrap, name a slot per zone, hand it over |
 
-Present the options and let the person choose. Use one material per physical material, with
+Present the options and let the person choose; for Poly Haven show about five per zone, each with
+the `url` `search_polyhaven` returns. Use one material per physical material, with
 colour, roughness and relief set independently. Do not AI-generate ground or environment art.
 
 ## Zones on an untextured mesh
 Classify faces, colour the zones loudly, look, and ask the person before putting textures on.
-`view_model` shows the zones after one approval; `inspect_model` gives object names first.
+`view_model` shows the zones once imported; `inspect_model` gives object names first.
 ```python
 o = common.join(common.mesh_objects())
 o.data.materials.clear()
@@ -36,9 +37,8 @@ Say what you read in the picture ("red = seat, wood; blue = legs, wood; green = 
 On a monolithic generated mesh the zones may need hand adjustment.
 
 ## A Poly Haven set
-Pass `textures=["<id>:1k"]` to `create_model` or `change_model`, id from `search_polyhaven`. There
-is no separate download. `TEXTURES["<id>"]` maps map names to paths; names differ between assets,
-so print them. Use the OpenGL normal map (`nor_gl`), never `nor_dx`.
+Fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven), id from `search_polyhaven`; names of maps differ between assets, so print them.
+Use the OpenGL normal map (`nor_gl`), never `nor_dx`.
 ```python
 maps = {name.lower(): path for name, path in TEXTURES["<id>"].items()}
 print("maps", sorted(maps))
@@ -89,7 +89,7 @@ If the person says "the wood is too light", search another and swap.
 | ARM / ORM packed, not wired | no |
 
 Measured on a walnut veneer: 7 maps downloaded, 3 survived. "More than one shader node tex image
-used for a texture" in the log (`read_script_log`) means information was lost. Compare what the
+used for a texture" in the log (Blender's output) means information was lost. Compare what the
 material has with what the model ends up with (`inspect_model`), not only the node types.
 
 ## Value recipes (Principled BSDF)
@@ -117,19 +117,24 @@ mat("M_Skin", (0.6, 0.32, 0.23), 0.4, Subsurface_Weight=0.5, Subsurface_Radius=(
 | Subsurface scattering | no: bake the look into the base colour |
 | Toon (Shader to RGB) | no: Blender preview only |
 
+## Painting by hand
+When the person wants to paint it: unwrap (`common.ensure_uvs(obj)`), give each zone its own named
+slot, then `export_model(asset_id, version, "blend")`. They paint in Blender or their own tool; a
+model saved into the project folder comes back with `import_project_model` as a new asset.
+
 ## Bake procedural materials to images
-For noise, voronoi, colour ramps or Pointiness wear you want in the game. Images are packed; no
-file is written. Cycles is used; the script has 15 minutes.
+Bake when the material audit finds procedural nodes, typically on a scripted model. For noise, voronoi, colour ramps or Pointiness wear you want in the game. Images are packed; no
+file is written. Cycles is used.
 ```python
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 16
 
 def bake(obj, kind, size=1024):
-    """kind: DIFFUSE (colour only), ROUGHNESS or NORMAL."""
+    """kind: DIFFUSE (colour only), ROUGHNESS, NORMAL or EMIT."""
     common.ensure_uvs(obj)
     img = bpy.data.images.new(f"T_{obj.name}_{kind.lower()}", size, size, alpha=False)
-    if kind != "DIFFUSE":
+    if kind in ("ROUGHNESS", "NORMAL"):
         img.colorspace_settings.name = "Non-Color"
     nodes = []
     for slot in obj.material_slots:                 # each material bakes into the same image
@@ -144,10 +149,27 @@ def bake(obj, kind, size=1024):
     for slot, node in zip(obj.material_slots, nodes):
         slot.material.node_tree.nodes.remove(node)
     return img
+
+for obj in common.mesh_objects():   # only the objects whose materials are procedural
+    color, rough, normal = (bake(obj, k) for k in ("DIFFUSE", "ROUGHNESS", "NORMAL"))
+    new = common.material(f"M_{obj.name}_Baked", (1, 1, 1))
+    nt = new.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+
+    def tex(img):
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = img
+        return node.outputs["Color"]
+
+    nt.links.new(tex(color), bsdf.inputs["Base Color"])
+    nt.links.new(tex(rough), bsdf.inputs["Roughness"])
+    bump = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(tex(normal), bump.inputs["Color"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    obj.data.materials.clear()                      # the procedural materials go
+    obj.data.materials.append(new)
 ```
-Then build one new material that reads the images (colour into Base Color, roughness into
-Roughness, normal through a Normal Map node), replace the slots, run the material audit, and
-`view_model` to compare before and after. A metal's colour bakes black under `DIFFUSE`: set
+Then run the material audit and `view_model` to compare before and after. A metal's colour bakes black under `DIFFUSE`: set
 Metallic to 0 for the colour bake, or bake it through an Emission shader, converting linear to
 sRGB. Without that a baked wear layer exported black.
 

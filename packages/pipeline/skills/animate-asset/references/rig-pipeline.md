@@ -134,7 +134,7 @@ def slice_centre(obj, z, half=0.008, side=0, front=None):
     return sum(pts, mathutils.Vector()) / len(pts) if pts else None
 ```
 
-Build the armature and weight it, in one `change_model` script (the mesh already welded and its
+Build the armature and weight it, in one Blender call (the mesh already welded and its
 transforms applied). This example is a quadruped's skeleton on a box-shaped body; **replace the
 coordinates** with your slices:
 
@@ -278,5 +278,5 @@ at most 2 m each. The model at rest looks the same; only where the skin bends ch
 ## Posing a generated Rigify rig
 
 Its limbs ship in IK, so the FK controls do nothing until flipped, with no error
-(`references/characters.md` § FK and IK). And do not generate Rigify inside `change_model`: every
+(`references/characters.md` § FK and IK). And do not generate Rigify through Blender MCP: every
 control bone would be exported as a joint. Use `character-3d` with `provider.rig=blender-rigify`.

@@ -1,18 +1,18 @@
 ---
 name: change-asset
-description: Change, fix, optimise, clean up, convert or inspect an existing 3D model in Apollo (a pinned note, reshape, recolour, wrong scale or origin, broken normals, too many triangles, a moving door or lid, an imported file) with a Blender Python script that a person approves, which makes a new version.
+description: Change, fix, optimise, clean up, convert or inspect an existing 3D model in Apollo (a pinned note, reshape, recolour, wrong scale or origin, broken normals, too many triangles, a moving door or lid, an imported file) by working in Blender through Blender MCP, then importing the result as a new version.
 ---
 
 # Change an asset
 
-You write a script; a person approves it; Apollo runs it on one version and saves a **new**
-version. **You cannot approve it.** You do not drive Blender.
+You work in Blender through your Blender MCP tools, then import the result as a **new** version.
+Read `references/blender-mcp.md` before your first call: what you send runs at once, with no
+approval, on the person's own computer.
 
 Answer in the language the person wrote the request in.
 
 ## Rules
-- Change only what was asked. Keep everything else as it is. Start by inspecting; end a script by
-  printing what it changed.
+- Change only what was asked. Keep everything else as it is. Start by inspecting; end a step by printing what it changed.
 - **Never destroy silently.** Deleting parts, lowering the triangle count or simplifying: say what
   would be lost, then wait for the answer. Two cases are only logged: a print's remesh-then-decimate
   of a mesh you built, and a reduction the brief asked for on a mesh you built.
@@ -24,9 +24,11 @@ Answer in the language the person wrote the request in.
 ## Steps
 1. `list_assets()`, then `show_asset(asset_id)` to find the latest version, and
    `read_asset_log(asset_id)` for what was decided before.
-2. `list_notes(asset_id)`. Each note has `state` (open, waiting, changed, done, declined),
+2. When the person says "this" or "here" without naming it, call `get_selection` first: it gives the
+   asset, version, camera and the spot they clicked (`picked` is y up; in Blender it is (x, -z, y)).
+   Then `list_notes(asset_id)`. Each note has `state` (open, waiting, changed, done, declined),
    `last_error` and `point_blender` (the pinned spot: metres, Z up).
-   Work on open notes. `waiting` means a script is already queued: do not send another.
+   Work on open notes. `waiting` means a change is already queued: do not make another.
    If `last_error` is set, fix that error first. Read the thread's earlier replies before trying
    again. On a note written on an earlier version, trust object names over the point.
 3. `view_model(asset_id, version)`. Look before writing anything; `views=["under"]` for the
@@ -36,16 +38,15 @@ Answer in the language the person wrote the request in.
 4. `inspect_model(asset_id, version)`: each object's size, triangles, open and non-manifold edges,
    pieces, UVs, materials; textures; bones and clips. Use its names in the script.
 5. A note you cannot understand: ask with `reply_to_note(asset_id, note_id, question)` and stop.
-6. Write the script and call `change_model(asset_id, version, script, note_ids)`. Pass
-   `max_triangles` when the budget is not the default 20000.
-7. Tell the person it is waiting for approval. Stop until it has run.
-   The run stops at the approval, and `list_runs` shows it completed there.
-   Watch `show_asset`'s `approvals`: `change` runs the script; after it the person also accepts
-   `validate`, and may be asked about `package`. Never decide one of these yourself, even if
-   your tools include `decide_gate`, `resume_asset` or `run_asset`.
-8. `read_script_log(asset_id, new_version)`. On failure, correct the script and submit again.
-9. `view_model(asset_id, new_version)` and `inspect_model` again. Compare with the old version. Use
-   review-asset.
+6. `open_blender()`, then set up and bring the version in as `references/blender-mcp.md` says.
+7. Make the change with `execute_blender_code`, in steps, and `look` after each.
+8. Export and `import_project_model(path, name, asset_id=..., version=..., note_ids=[...])`. Pass
+   `max_triangles` when the budget is not the default 20000. The import stops if bones or clips
+   were lost.
+9. Wait for the run (`list_runs`, `read_run_log` when it fails). `view_model(asset_id,
+   new_version)` and `inspect_model` again. Compare with the old version. Use review-asset.
+   If they have the asset page open, `open_model(asset_id, new_version)` and
+   `compare(against=old_version)`, then ask them to look.
 10. `reply_to_note(...)`: one sentence, then one line per change, **before → after**, in the person's
     own words. Never mark a note done: the person decides. To point out something you noticed but
     were not asked to change, pin it with `add_note` instead of changing it.
@@ -60,25 +61,21 @@ Answer in the language the person wrote the request in.
 | "Clean it up" | `references/import-cleanup.md` |
 | "Texture it" | finish-asset skill, `references/texturing.md`; if it is already textured, ask: replace or add to |
 | "Optimise it" | finish-asset skill, `references/optimize.md`: report before and after, keep the original |
-| "Convert it" | `export_model(asset_id, version, format)`: glb, fbx, usdz, stl, stl-parts, 3mf, stl-flat, coupon, lods, web, blend, bundle |
+| "Convert it" | `export_model(asset_id, version, format)`: glb, fbx, usdz, stl, stl-parts, 3mf, stl-flat, coupon, lods, web, meshopt, ktx2, blend, bundle |
 | A file to bring in | `list_project_models`, `inspect_project_model(path)`, `import_project_model(path, name)`; to vary a model without touching it, `duplicate_model` |
 | Rig or animate a character | animate-asset skill |
 | Doors, lids, wheels, levers | `references/animation-props.md` |
 
-## Script contract
-- `bpy`, `bmesh`, `mathutils`, `common` and `TEXTURES` are there; import `math`, `numpy` as needed.
-  The scene holds **only this model**, as its GLB imports.
-- In a long script, `common.live()` after a step shows the model on the asset's page as it runs.
+## In Blender
+- Work only in your own scene (the setup makes it). Import `math`, `numpy` as needed.
 - **Never look up an object or material by a guessed name.** Use `common.mesh_objects()` and
   choose by position, size or material, or use the names `inspect_model` gave.
 - Metres, Z up, origin at the base. Keep it so. Measure from vertices (`common.bounds`), not
   `bound_box`.
-- Do not export. No files (except the paths in `TEXTURES`), no network. 20000 characters.
 - The export applies modifiers (bigger files for Array and Mirror), except on a rigged model, where
   a modifier left in place is lost: apply it yourself.
 - Never remove or rename bones or animations.
-- Scanned textures: `change_model(..., textures=["<id>:1k"])`, see the finish-asset skill's
-  `references/texturing.md`.
+- Scanned textures: see `references/blender-mcp.md` § Poly Haven and the finish-asset skill's `references/texturing.md`.
 
 ## Traps with an imported model
 - Vertices are split along hard edges and UV seams. Merging them can make a faceted model look
@@ -135,3 +132,4 @@ If the model is one joined mesh, `target` is the whole model: select vertices ne
 ## References (load with `read_skill("change-asset", path)`)
 - `references/import-cleanup.md`: checking and cleaning a model brought in or generated.
 - `references/animation-props.md`: doors, lids, wheels.
+- `references/blender-mcp.md`: Blender MCP, the setup code, bringing work back.

@@ -305,7 +305,7 @@ A print is held and looked at from every side: it must look like the picture, no
    photo where the measure is blind; under 0.01 is noise. On a drawing or painting the face measure
    reads paint as detail: judge silhouette and eye. A gap two rounds could not close is the method's
    limit: log it, move on; when all open gaps are limits, stop and say so (if the object was not simple
-   after all, say that too). Each round costs the person an approval: say how many you expect.
+   after all, say that too). Say how many rounds you expect.
 7. **Colour the preview from the photo** (one material per region, sampled on a lit area), with sharp
    edges marked, or a cut reads as a staircase. After a voxel remesh the regions are gone: give each
    face the material of the nearest part before the union (BVH) and check the boundary up close.

@@ -256,9 +256,8 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     changing = {n for n, t in by_name.items() if t.requires_approval}
     proposing = {
         "create_asset",
-        "create_model",
+        "open_blender",
         "get_market_model",
-        "change_model",
         "add_note",
         "reply_to_note",
         "add_finishes",
@@ -453,14 +452,16 @@ def test_marketplace_keys_are_a_persons_and_never_come_back(app, admin: TestClie
     assert res.status_code == 400, res.text
 
 
-def test_a_refused_change_says_why_to_the_model(app, admin: TestClient) -> None:
+def test_agents_cannot_submit_blender_scripts(app, admin: TestClient) -> None:
     asset_id = new_asset(admin)
     ctx = SimpleNamespace(
         deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     )
-    change = next(t for t in TOOLS if t.name == "change_model").function
-    with pytest.raises(ModelRetry, match="No version v0003"):
-        change(ctx, asset_id, "v0003", "pass")
+    by_name = {t.name: t.function for t in TOOLS}
+    assert not {"create_model", "change_model"} & set(by_name)
+    for tool in ("run_pipeline", "propose_run"):
+        with pytest.raises(ModelRetry, match="Blender MCP"):
+            by_name[tool](ctx, asset_id, "create-3d", {"script": "pass"})
 
 
 def test_skills_are_read_from_their_own_folder_only() -> None:
@@ -493,7 +494,7 @@ def test_only_models_of_the_project_can_be_imported(app, admin: TestClient, tmp_
 def test_agents_over_mcp_can_propose_but_not_approve(admin: TestClient) -> None:
     plain, full = token(admin), token(admin, full_control=True)
     listed = rpc(admin, plain, "tools/list").json()["result"]["tools"]
-    assert "change_model" not in {t["name"] for t in listed}
+    assert "add_finishes" not in {t["name"] for t in listed}
     hello = {"protocolVersion": "2025-06-18", "capabilities": {}}
     hello["clientInfo"] = {"name": "test", "version": "1"}
     said = rpc(admin, plain, "initialize", **hello).json()["result"]["instructions"]
@@ -503,11 +504,11 @@ def test_agents_over_mcp_can_propose_but_not_approve(admin: TestClient) -> None:
     # A route and a tool of one name: every agent gets the tool's arguments.
     [make] = [t for t in listed if t["name"] == "create_asset"]
     assert "name" in make["inputSchema"]["properties"]
-    assert "change_model" in names(admin, full)
+    assert "add_finishes" in names(admin, full)
     # The token a chat's own agent gets: it may propose, and nothing else that needs approval.
     with temporary_token(user_id(admin, "admin")) as agent:
         offered = names(admin, agent)
-        assert {"create_model", "change_model", "add_note", "read_skill"} <= offered
+        assert {"import_project_model", "add_note", "read_skill"} <= offered
         assert not {"run_pipeline", "publish_asset", "decide_gate"} & offered
         # A refusal says why, so that the agent can correct itself.
         res = rpc(admin, agent, "tools/call", name="read_skill", arguments={"name": "nope"})
@@ -527,13 +528,6 @@ def test_an_agents_run_names_only_the_projects_files(app, admin: TestClient) -> 
         ask(ctx, asset, "prop-3d", {"brushes": "[]"})
     assert by_name["log_asset"].function(ctx, asset, "Intent: a crate.") == "Added."
     assert "a crate" in by_name["read_asset_log"].function(ctx, asset)
-
-
-def test_a_script_that_cannot_run_is_never_put_before_a_person() -> None:
-    with pytest.raises(ValueError, match="line 2"):
-        assets.create_model(None, None, "a", "import bpy\nprint('x", None)
-    with pytest.raises(ValueError, match="search_polyhaven"):
-        assets.create_model(None, None, "a", "import bpy", ["id:wood_001"])
 
 
 def test_an_agent_is_told_why_and_reads_no_scripts_back(app, admin: TestClient) -> None:

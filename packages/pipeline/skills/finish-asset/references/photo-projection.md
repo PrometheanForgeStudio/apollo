@@ -17,6 +17,16 @@ It runs after the last fidelity round, and only when all three hold:
 It needs a reference with a transparent background (a cut-out), set by the person on the asset's
 page, and at least one textured part under the photo (bake flat materials first, texturing.md).
 
+## What it does
+- The camera starts at your angles and is fitted to the photo's outline, within 10 degrees and 5 of
+  roll (unbounded, a box 40 % too long still fitted by turning 30 degrees away).
+- Each texel is trusted by how well it is seen: facing the camera, away from the outline and from
+  inner depth edges. A texel two surfaces share in the UVs gets nothing.
+- The photo is brought to the model's exposure (median brightness ratio), never pasted raw: raw
+  pixels put the photo's lighting into the base colour.
+- Photo and texture are blended by trust; the input version is untouched, and Draco and WebP are
+  kept when it had them.
+
 ## Run
 ```
 project_photo(asset_id, version, azimuth=50, elevation=20,
@@ -40,8 +50,8 @@ confidence; white is where the photo is used) and the other angles (before above
   `erase_stencil`. A highlight or part pasted where the model has another part: `exclude` it.
   An opening painted on a flat plate: exclude it, or model the hole. Text faded near the outline:
   a limit, say so.
-- Refused when the outline differs (fix the shape first), when nothing textured faces the camera,
-  or when an excluded name matches nothing.
+- Refused when the outline differs (fix the shape first), `facing` is under 0.6, no part is
+  textured, fewer than 50 texels can be trusted, or an excluded name matches no object or material.
 - Then look with `view_model` and check the version as usual; log what was projected.
 
 ## Limits

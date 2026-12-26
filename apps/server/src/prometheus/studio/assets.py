@@ -19,7 +19,6 @@ STAGE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 PIPELINE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PARAM = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 PARAM_LIMIT = 20_000
-TEXTURE = re.compile(r"^[A-Za-z0-9_-]+(:(1k|2k|4k|8k))?$")
 SLOW = 1900
 """Seconds for a command that runs Blender."""
 
@@ -108,60 +107,6 @@ def set_note(project: Project, asset_id: str, note_id: str, status: str) -> dict
     return run_json(project, "asset", "note", "set", *ids, status)
 
 
-def _checked_script(script: str, textures: list[str] | None) -> str:
-    """Refused now, to the one who wrote it, and not after a person has approved it. Returns
-    the textures parameter."""
-    try:
-        compile(script, "script", "exec")
-    except SyntaxError as exc:
-        raise ValueError(f"The script does not parse, line {exc.lineno}: {exc.msg}") from None
-    for wanted in textures or []:
-        if not TEXTURE.fullmatch(wanted):
-            raise ValueError(f"Bad texture {wanted[:80]!r}: an id from search_polyhaven, as id:1k")
-    return ",".join(textures or [])
-
-
-def change(
-    runs: RunStore,
-    project: Project,
-    asset_id: str,
-    version: str,
-    script: str,
-    note_ids: list[str],
-    textures: list[str] | None = None,
-    max_triangles: int | None = None,
-) -> dict:
-    """Queue a change as a new version. It stops for a person before the script runs."""
-    params: dict[str, Any] = {
-        "change_version": check(VERSION, version, "version"),
-        "script": script,
-        "notes": ",".join(check(NOTE, n, "note id") for n in note_ids),
-    }
-    params["engine"] = show(project, asset_id)["engine"]
-    params["textures"] = _checked_script(script, textures)
-    base = show(project, asset_id, version)["params"]
-    params |= {k: base.get(k) for k in ("max_triangles", "max_texture_px")}
-    if max_triangles:
-        params["max_triangles"] = int(max_triangles)
-    return start_run(runs, project, asset_id, "change-3d", params)
-
-
-def create_model(
-    runs: RunStore,
-    project: Project,
-    asset_id: str,
-    script: str,
-    textures: list[str] | None,
-    max_triangles: int | None = None,
-) -> dict:
-    """Queue a new model built by a script. It stops for a person before the script runs."""
-    params = {"script": script, "textures": _checked_script(script, textures)}
-    params["engine"] = show(project, asset_id)["engine"]
-    if max_triangles:
-        params["max_triangles"] = int(max_triangles)
-    return start_run(runs, project, asset_id, "create-3d", params)
-
-
 def check_version(
     project: Project,
     asset_id: str,
@@ -225,6 +170,7 @@ def convert(
     to: str,
     formats: list[str] | None = None,
     finish: str | None = None,
+    coupon: dict[str, Any] | None = None,
 ) -> dict:
     args = [check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")]
     options = [f"--to={check(PIPELINE, to, 'format')}"]
@@ -232,6 +178,12 @@ def convert(
         options.append("--formats=" + ",".join(check(PIPELINE, f, "format") for f in formats))
     if finish:
         options.append(f"--finish={finish[:100]}")
+    wanted = {k: v for k, v in (coupon or {}).items() if v not in (None, "", [])}
+    if wanted:
+        text = json.dumps(wanted)
+        if len(text) > PARAM_LIMIT:
+            raise ValueError("too many options")
+        options.append(f"--options={text}")
     return run_json(project, "asset", "convert", *args, *options, timeout=SLOW)
 
 
@@ -348,22 +300,24 @@ MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend")
 
 
 def project_models(project: Project) -> list[dict]:
-    """Model files already in the project folder, outside Apollo's own."""
+    """Model files already in the project folder, outside Apollo's own, and the ones saved to
+    apollo/incoming (work from an open Blender on its way in)."""
     if not project.folder:
         return []
     root, found = project.folder.resolve(), []
-    for folder, names, files in os.walk(root):
-        names[:] = [
-            n for n in names if n not in ("apollo", "node_modules") and not n.startswith(".")
-        ]
-        for name in files:
-            path = Path(folder) / name
-            if path.suffix.lower() in MODEL_FILES and path.resolve().is_relative_to(root):
-                found.append(
-                    {"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size}
-                )
-        if len(found) >= 200:
-            break
+    for base in (root / "apollo" / "incoming", root):
+        for folder, names, files in os.walk(base):
+            names[:] = [
+                n for n in names if n not in ("apollo", "node_modules") and not n.startswith(".")
+            ]
+            for name in files:
+                path = Path(folder) / name
+                if path.suffix.lower() in MODEL_FILES and path.resolve().is_relative_to(root):
+                    found.append(
+                        {"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size}
+                    )
+            if len(found) >= 200:
+                break
     return sorted(found, key=lambda f: f["path"])[:200]
 
 
@@ -409,12 +363,35 @@ def ask_run(
     return start_run(runs, project, asset_id, pipeline, params, asked_by=by)
 
 
-def import_model(runs: RunStore, project: Project, path: str, name: str, category: str) -> dict:
-    """Make an asset from a model already in the project. The file is copied, never moved."""
+def import_model(
+    runs: RunStore,
+    project: Project,
+    path: str,
+    name: str,
+    category: str,
+    asset_id: str = "",
+    version: str = "",
+    note_ids: list[str] | None = None,
+    max_triangles: int | None = None,
+) -> dict:
+    """Make an asset from a model already in the project, or with `asset_id` a new version of that
+    asset. The file is copied, never moved."""
     if path not in {m["path"] for m in project_models(project)}:
         raise ValueError(f"{path} is not a model in this project")
-    record = create(project, name, category, "godot", "")
+    if asset_id:
+        record = {**show(project, check(ASSET_ID, asset_id, "asset id")), "id": asset_id}
+    else:
+        record = create(project, name, category, "godot", "")
     params = {"path": str(project.folder / path), "engine": record["engine"]}
+    if version:
+        if not asset_id:
+            raise ValueError("a version needs its asset_id")
+        params["base_version"] = check(VERSION, version, "version")
+        show(project, asset_id, version)
+    if note_ids:
+        params["notes"] = ",".join(check(NOTE, n, "note id") for n in note_ids)
+    if max_triangles:
+        params["max_triangles"] = int(max_triangles)
     run = start_run(runs, project, record["id"], "copy-3d", params)
     return {"asset_id": record["id"], "run_id": run["id"]}
 

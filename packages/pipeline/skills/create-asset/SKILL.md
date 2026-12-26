@@ -39,12 +39,12 @@ or its locale.
 Copy this list into your answer for a full build and tick it as you go:
 
 ```
-- [ ] Look for what exists        list_assets, list_project_models, read_asset_log
+- [ ] Look                        view_model, inspect_model
 - [ ] Brief                       references/brief.md       confirmed, assumptions logged
 - [ ] Source                      references/sourcing.md    marketplace, script, file or AI
 - [ ] Intent                      palette, materials, finishes (below), logged
-- [ ] Build                       the script contract (below), then approval
-- [ ] Look                        view_model, inspect_model; read_script_log
+- [ ] Build                       in Blender (Blender MCP), then import
+- [ ] Look                        view_model, inspect_model
 - [ ] Clean                       change-asset skill
 - [ ] Texture                     finish-asset skill, references/texturing.md
 - [ ] Review rounds               review-asset skill
@@ -69,32 +69,27 @@ Copy this list into your answer for a full build and tick it as you go:
    (three at least on an object of several parts), each with its finish (matte, satin, gloss,
    worn metal...) — one material per physical material. For a character, a design sheet: silhouette,
    proportions in heads, hair, face, hands, clothes.
-7. Write the script and call `create_model(asset_id, script, textures=None, max_triangles=None)`.
-   The budget reported against is 20000 triangles unless you pass `max_triangles`; pass it for a
-   detailed, background or print model (see `references/topology.md`).
-8. Tell the person a script is waiting for approval. Stop until it has run. The run stops at the
-   approval, and `list_runs` shows it completed there. Watch `show_asset`'s `approvals`: `change`
-   runs the script; after it the person also accepts `validate`, and may be asked about `package`.
-   Never decide one of these yourself, even if your tools include `decide_gate`, `resume_asset` or
-   `run_asset`.
-9. `read_script_log(asset_id, version)`: what the script printed, or why it failed. If it failed,
-   fix the error and submit again. Do not guess Blender's API names twice: print what exists
-   (`print(dir(x))`) rather than guessing again.
-10. `inspect_model(asset_id, version)` (sizes, triangles, open edges, pieces, materials), then
-    `view_model(asset_id, version)`. The default pictures have no underside: add
-    `views=["under"]`, and close-ups with `close=[[x, y, z, size]]` in millimetres.
+7. `open_blender()`, then set up as the change-asset skill's `references/blender-mcp.md` says
+   (`read_skill`), with an empty scene of your own. What you send runs at once, without approval.
+8. Build with `execute_blender_code`, in steps, and `look` after each. Do not guess Blender's API
+   names twice: print what exists (`print(dir(x))`).
+9. Export and `import_project_model(path, name, category, asset_id=...)`. The budget reported
+   against is 20000 triangles unless you pass `max_triangles`; pass it for a detailed, background or
+   print model (see `references/topology.md`).
+10. Wait for the run (`list_runs`, `read_run_log`), then `inspect_model(asset_id, version)` (sizes,
+    triangles, open edges, pieces, materials) and `view_model(asset_id, version)`. The default
+    pictures have no underside: add `views=["under"]`, and close-ups with `close=[[x, y, z, size]]`
+    in millimetres. If they have the asset page open, `open_model(asset_id, version)`.
 11. `log_asset`: what was built, the counts, what is still open. Then use the review-asset skill.
-    To fix something, use the change-asset skill (`change_model`).
+    To fix something, use the change-asset skill.
 
-## Script contract
+## In Blender
 
-- `bpy`, `bmesh`, `mathutils`, `common` and `TEXTURES` are already there; `import math`, `numpy`
-  and other standard modules as needed. The scene is **empty** (no default cube, camera or light).
+- Run the setup code first: it gives `bpy`, `bmesh`, `mathutils` and `common`, in an empty scene of
+  your own. Import `math`, `numpy` as needed.
 - Metres. **Z up**, front -Y. The model stands on Z = 0, centred on X = 0, Y = 0.
-- **Do not export** (Apollo exports a GLB), do not add cameras or lights, do not read or write files
-  (except the paths in `TEXTURES`), no network. At most **20000 characters**.
-- `common.live()` after each big step shows the model on the asset's page while the script runs.
-- `print()` whatever you want to check; read it with `read_script_log`.
+- Export only at the end, as the setup says. Do not add cameras or lights to the export.
+- `print()` whatever you want to check.
 - Helpers:
 
 | Helper | Does |
@@ -122,7 +117,7 @@ Copy this list into your answer for a full build and tick it as you go:
 - Turned things (bottles, posts, lamps): spin one profile with `bmesh.ops.spin(..., use_merge=True)`
   and give them cylindrical UVs.
 
-### What validation checks after the script
+### What validation checks after the import
 
 The run fails on: an unreadable GLB, no mesh, NaN positions, a textured material on a mesh without
 UVs, an image that stayed external, a height outside 0.01–100 m, an extension the engine lacks.
@@ -169,7 +164,6 @@ for z in (0.12, S - 0.12):   # bands stick out past the posts
     for side in (-1, 1):
         box("BandX", (S + 0.012, 0.03, 0.05), (0, side * (S / 2 - 0.009), z), iron, 0.003)
         box("BandY", (0.03, S + 0.012, 0.05), (side * (S / 2 - 0.009), 0, z), iron, 0.003)
-common.live()
 
 common.apply_transforms(common.mesh_objects())
 crate = common.join(common.mesh_objects())

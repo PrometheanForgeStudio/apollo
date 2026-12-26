@@ -8,8 +8,8 @@ marketplaces or build it from scratch?"**
 | A file already in the project | `list_project_models`, `import_project_model` | the person's own work | licence is unknown until they say |
 | Poly Haven (CC0) | `search_polyhaven(query, "models")` | common props, scanned | fewer subjects |
 | Sketchfab / Poly Pizza | `search_market`, `get_market_model` | anything that exists | licences vary; a download needs the person's key and approval |
-| A script you write | `create_model` | furniture, architecture, stylised, low poly, printed objects | more geometric |
-| Geometry Nodes, in a script | `create_model` | railings, stone walls, scattering, patterns | powerful but complex |
+| Python you write | Blender MCP | furniture, architecture, stylised, low poly, printed objects | more geometric |
+| Geometry Nodes, from Python | Blender MCP | railings, stone walls, scattering, patterns | powerful but complex |
 | AI image-to-3D | `propose_run` or the person's New version form | organic and realistic forms | one dense mesh that needs repair (`ai-generation.md`) |
 
 ## Search a marketplace
@@ -25,8 +25,7 @@ marketplaces or build it from scratch?"**
    again. After two or three misses, offer to build it instead.
 5. `get_market_model(source, model_id, name, category)`. The person sees author, licence and size
    and approves the download: you cannot approve it.
-6. A Poly Haven model: `create_model` with `textures=["<id>:1k"]` and a script that runs
-   `bpy.ops.import_scene.gltf(filepath=TEXTURES["<id>"]["gltf"])`. Take 1k unless a close-up or a
+6. A Poly Haven model: fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven) and import its glTF. Take 1k unless a close-up or a
    console target needs 2k (measured on one chair: 16 MB from 2k maps, 0.5 MB from 1k).
 
 ### Licences
@@ -61,7 +60,9 @@ Recommend a method, **say why, and let the person choose**:
 | a character or creature | decided before the lines above, by its style: cartoon or stylised: a script, the body **one skin** (overlapping volumes or metaballs, one voxel remesh — never separate parts glued on, never one family per region on a skin that bends); realistic or detailed: AI. Ask whether it will be rigged and animated: that sets the T-pose and the animate-asset skill |
 
 For a script: each logical part is its own object (legs, seat, back) with its material from the
-start; iterate by looking. For Geometry Nodes: build the node tree with the Python API (Distribute
+start; iterate by looking. A stylised humanoid (mascot, chibi) also needs the animate-asset skill's
+`references/characters.md` before the first script: hair as locks, clothes projected onto the skin,
+face and hands, more review rounds. For Geometry Nodes: build the node tree with the Python API (Distribute
 Points → Instance on Points, Curve to Mesh, Extrude), end with **Realize Instances**. A node tree
 with a **Simulation Zone** has traps: group inputs do not reach into the zone (pass them as state
 items), geometry freezes after frame 1 (only state items persist), and a Set Position is needed

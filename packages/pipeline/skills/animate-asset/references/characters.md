@@ -1,6 +1,6 @@
 # Characters
 
-Adapted from blender-kiln (MIT). Snippets are for `change_model` / `create_model` scripts; a rigged
+Adapted from blender-kiln (MIT). Snippets are for Blender, after the change-asset skill's setup; a rigged
 model's export keeps bones, weights, clips and shape keys.
 
 ## Converting a pose to a T-pose
@@ -233,6 +233,18 @@ shoulder. Drivers are not exported to glTF: key the shape in each clip instead.
   keeps the rig and suits creatures.
 - **Watch.** FBX axis conversion can add a root turned -90°: check in the engine. Engines compress
   clips: loosen compression on root motion. Never animate bone scale (shear), except squash.
+- A skinned mesh parented under its armature exports as a child of that node, which the glTF
+  validator reports (`NODE_SKINNED_MESH_NON_ROOT`). After weighting, move skins to the scene's root,
+  keeping the Armature modifier:
+
+```python
+for o in common.mesh_objects():
+    if o.parent and o.parent.type == "ARMATURE" and o.parent_type == "OBJECT" and o.find_armature():
+        world = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = world
+```
+
 - glTF: without only-deform export, every control bone ships as a joint (Rigify: 865 joints / 255 kB
   against 319 / 98 kB). The exporter binds unweighted vertices to a fake `neutral_bone` and the file
   validates: run the validator **before** export, on the script's scene. Automatic weights skip
@@ -306,7 +318,7 @@ and eyelids stay separate objects, each 100 % to one bone.
   and four toes, the creature standing on them (put the lowest point back at Z = 0), checked in
   matcap after any reprojection.
 
-**Retopology: QuadriFlow first, then weights.** A voxel skin does not deform well. Merge first:
+**Retopology: QuadriFlow first, then weights.** Do it without being asked: a voxel skin does not deform well. Merge first:
 straight out of the modifier QuadriFlow cancels with "needs to be manifold" although no bad edge
 shows.
 

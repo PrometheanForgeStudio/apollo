@@ -18,13 +18,14 @@ before building; the review compares against it:
 ```
 You review a 3D asset as its future user would, from images only. The brief: "<brief>".
 Get the images with view_model("<asset_id>", "<version>"), again with views=["under"], and, if
-there is one, view_reference("<asset_id>"). Call nothing else. Read the clay sheet first. Check,
+there is one, view_reference("<asset_id>"). For a motion round also
+view_model("<asset_id>", "<version>", clip="<name>", frames=8) for each of <clips>. Call nothing else. Read the clay sheet first. Check,
 view by view: <the lists from review-asset>. Report every defect: view, where, blocking or
 detail. End with one line: would you show this to the user as it is? Do not guess what was
 intended; judge what you see.
 ```
 If the sub-agent cannot reach Apollo, give it the images, or do the critical pass yourself. For a
-motion round, give it frames from the front and side if you can get them from the person.
+motion round, add the numbers from `check_model(..., "motion")`.
 
 ## The log of a round (`log_asset`)
 ```
@@ -44,7 +45,7 @@ note also gets a short reply on the note.
    "this bit" means nothing without them.
 2. Read the whole thread before retrying: do not redo what was already tried. A note made on an
    earlier version: trust object and material names over the pinned point.
-3. Change with `change_model(..., note_ids=[...])`, then look from the note's side and one other.
+3. Change it in Blender (change-asset skill), import with `note_ids=[...]`, then look from the note's side and one other.
 4. `reply_to_note`: one sentence that answers the note, then one line per change with before ->
    after, in the person's words ("likeness to the photo", not "silhouette IoU"):
 ```

@@ -146,6 +146,14 @@ def read_run_log(ctx: RunContext[ToolContext], run_id: str) -> str:
     return tail(RunStore(ctx.deps.data_dir).log_path(run_id), 12_000)
 
 
+def _no_scripts(pipeline: str) -> None:
+    if pipeline in ("change-3d", "create-3d"):
+        raise ModelRetry(
+            "Agents make and change models in the person's open Blender with Blender MCP, then "
+            "import the result with import_project_model (see read_skill change-asset)."
+        )
+
+
 def create_asset(
     ctx: RunContext[ToolContext],
     name: str,
@@ -176,10 +184,24 @@ def run_pipeline(
         pipeline: From list_pipelines.
         params: Parameter values by name.
     """
+    _no_scripts(pipeline)
     runs = RunStore(ctx.deps.data_dir)
     run = assets.start_run(runs, _project(ctx), asset_id, pipeline, params)
     _record(ctx, "studio.asset.run", asset_id)
     return {"run_id": run["id"], "status": run["status"]}
+
+
+def open_blender(ctx: RunContext[ToolContext]) -> dict:
+    """Open Blender with the Blender MCP server running, on the computer Apollo runs on. Call it
+    before making or changing a model when your Blender MCP tools get no answer. Does nothing when
+    one is already open and serving. Then use your Blender MCP tools (read_skill change-asset).
+    """
+    try:
+        out = run_json(_project(ctx), "blender", "open", timeout=120)
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.blender.open", "blender")
+    return out
 
 
 def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> dict:
@@ -201,7 +223,7 @@ def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> 
 def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
     """The change requests a person pinned on an asset. `state` is open, waiting (a change is
     queued or waits for approval), changed (made, not yet accepted), done or declined.
-    `last_error` says why the newest try failed: correct the script and call change_model again.
+    `last_error` says why the newest try failed: fix it in the open Blender and import it again.
     `point_blender` is the pinned spot in Blender's axes (z up), in metres.
 
     Args:
@@ -395,7 +417,8 @@ def check_model(
     Args:
         asset_id: From list_assets.
         version: Like v0001.
-        kind: uv, print, fidelity (against the reference picture), or motion (each animation
+        kind: uv, print, fidelity (against the reference picture), gltf (the file against the glTF
+            standard), or motion (each animation
             clip's feet, floor, self-crossing and loop seam).
         process: For print: fdm or resin.
         azimuth: Fidelity: degrees round the model the picture was taken from; 0 is the front.
@@ -469,6 +492,7 @@ def propose_run(
         pipeline: From list_pipelines.
         params: Parameter values by name.
     """
+    _no_scripts(pipeline)
     try:
         run = assets.ask_run(
             RunStore(ctx.deps.data_dir), _project(ctx), asset_id, pipeline, params, "an agent"
@@ -485,8 +509,8 @@ def list_project_models(ctx: RunContext[ToolContext]) -> list:
 
 
 def search_polyhaven(ctx: RunContext[ToolContext], query: str, type: str = "textures") -> list:
-    """Free CC0 scans on polyhaven.com. Pass a result's id as `textures` to create_model or
-    change_model, as "id:1k".
+    """Free CC0 scans on polyhaven.com. Fetch one inside Blender by its id (read_skill change-asset
+    references/blender-mcp.md).
 
     Args:
         query: Words, like "rusty metal".
@@ -562,93 +586,6 @@ def add_note(ctx: RunContext[ToolContext], asset_id: str, version: str, text: st
     return note
 
 
-def _queued(run: dict) -> dict:
-    return {
-        "run_id": run["id"],
-        "next": "A person approves the script on the asset's page. The run shows completed when "
-        "it stops there. Watch show_asset's approvals; after `change`, the person also accepts "
-        "`validate`. You can view_model and read_script_log as soon as the script has run.",
-    }
-
-
-def create_model(
-    ctx: RunContext[ToolContext],
-    asset_id: str,
-    script: str,
-    textures: list[str] | None = None,
-    max_triangles: int | None = None,
-) -> dict:
-    """Build a new model with a Blender Python script, as a new version of an asset. A person
-    reads and approves the script before it runs: you cannot approve it. Before writing the
-    script, call read_skill("create-asset").
-
-    The script runs in headless Blender in an empty scene, with `bpy`, `bmesh`, `mathutils`,
-    `TEXTURES` and Apollo's `common` helpers (mesh_objects, join, bounds, select_only,
-    apply_transforms, ensure_uvs, origin_to_base, material(name, rgb, roughness, metallic))
-    already imported. Metres, z up, origin at the
-    base. The model is exported for you. Do not read or write other files or use the network.
-    In a long script call common.live() after each big step: the asset's page then shows the model.
-
-    Args:
-        asset_id: From create_asset or list_assets.
-        script: The Python to run, at most 20000 characters.
-        textures: Poly Haven textures to download for it, as "id:1k". TEXTURES[id] has their paths.
-        max_triangles: The budget to report against, 20000 unless said. Going over is a warning.
-    """
-    runs = RunStore(ctx.deps.data_dir)
-    try:
-        run = assets.create_model(runs, _project(ctx), asset_id, script, textures, max_triangles)
-    except (ValueError, PipelineError) as exc:
-        raise _refused(exc) from None
-    _record(ctx, "studio.asset.create_model", asset_id)
-    return _queued(run)
-
-
-def change_model(
-    ctx: RunContext[ToolContext],
-    asset_id: str,
-    version: str,
-    script: str,
-    note_ids: list[str] | None = None,
-    textures: list[str] | None = None,
-    max_triangles: int | None = None,
-) -> dict:
-    """Change a model with a Blender Python script, as a new version. A person reads and approves
-    the script before it runs: you cannot approve it. Before writing the script, call
-    read_skill("change-asset").
-
-    The script runs in headless Blender with the version's model loaded in an empty scene. `bpy`,
-    `bmesh`, `mathutils`, `TEXTURES` and Apollo's `common` helpers (mesh_objects, join, bounds,
-    select_only, apply_transforms, ensure_uvs, origin_to_base, material) are already imported.
-    You do not know the objects' names: take them from common.mesh_objects(), never by name.
-    Only change the
-    scene: the model is exported for you. The model's origin is at its base and z is up, in metres:
-    keep it so. Do not read or write other files or use the network. A rigged model must keep its
-    bones and animations. In a long script, common.live() after a step shows it on the page.
-
-    Args:
-        asset_id: From list_assets.
-        version: The version to change, like v0001.
-        script: The Python to run, at most 20000 characters.
-        note_ids: The notes this answers, from list_notes.
-        textures: Poly Haven textures to download for it, as "id:1k". TEXTURES[id] has their paths.
-        max_triangles: A new budget to report against; left out, the version's own.
-    """
-    runs = RunStore(ctx.deps.data_dir)
-    project = _project(ctx)
-    try:
-        versions = assets.show(project, asset_id)["versions"]
-        if version not in versions:
-            raise ValueError(f"No version {version}. {asset_id} has {', '.join(versions)}")
-        run = assets.change(
-            runs, project, asset_id, version, script, note_ids or [], textures, max_triangles
-        )
-    except (ValueError, PipelineError) as exc:
-        raise _refused(exc) from None
-    _record(ctx, "studio.asset.change", asset_id)
-    return _queued(run)
-
-
 def add_finishes(
     ctx: RunContext[ToolContext], asset_id: str, version: str, finishes: list[dict[str, Any]]
 ) -> dict:
@@ -716,7 +653,8 @@ def make_variations(
     copy_notes: bool = True,
 ) -> list:
     """Variations of a version, each a new asset copied from it, with what should be different
-    pinned as its first note. Then work through each one's notes with change_model. The original is
+    pinned as its first note. Then work through each one's notes in the open Blender (Blender MCP)
+    and import each result. The original is
     not touched.
 
     Args:
@@ -745,8 +683,8 @@ def create_batch(
     palette: str | None = None,
 ) -> dict:
     """Several assets with one look: creates an asset for each item and keeps the list, so that the
-    work can be followed and resumed. Nothing is built. Then make each with create_model, one
-    after another; every script still waits for the person.
+    work can be followed and resumed. Nothing is built. Then make each in the open Blender
+    (Blender MCP) and import it with its asset_id, one after another.
 
     Args:
         title: Names the batch.
@@ -783,17 +721,34 @@ def get_batch(ctx: RunContext[ToolContext], batch_id: str | None = None) -> Any:
 
 
 def import_project_model(
-    ctx: RunContext[ToolContext], path: str, name: str, category: str = "prop"
+    ctx: RunContext[ToolContext],
+    path: str,
+    name: str,
+    category: str = "prop",
+    asset_id: str = "",
+    version: str = "",
+    note_ids: list[str] | None = None,
+    max_triangles: int | None = None,
 ) -> dict:
-    """Make an asset from a model file in the project folder. The file is copied.
+    """Make an asset from a model file in the project folder, or a new version of an asset you
+    name. This is how models you make or change in the open Blender (Blender MCP) come back:
+    export a GLB to apollo/incoming/ in the project folder and import it. The file is copied.
 
     Args:
         path: From list_project_models.
         name: The new asset's name.
         category: prop, environment or character.
+        asset_id: Add the file to this asset as its next version; name and category are kept.
+        version: The version you started from, when you changed one: its licences and finishes are
+            kept, and the import stops if bones or motions were lost.
+        note_ids: The notes this change answers, from list_notes.
+        max_triangles: The triangle budget to report against.
     """
     try:
-        out = assets.import_model(RunStore(ctx.deps.data_dir), _project(ctx), path, name, category)
+        runs = RunStore(ctx.deps.data_dir)
+        out = assets.import_model(
+            runs, _project(ctx), path, name, category, asset_id, version, note_ids, max_triangles
+        )
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.import", out["asset_id"])
@@ -806,6 +761,9 @@ def export_model(
     version: str,
     format: str,
     formats: list[str] | None = None,
+    coupon_shape: str | None = None,
+    coupon_peg_mm: float | None = None,
+    coupon_clear_mm: list[float] | None = None,
 ) -> dict:
     """Write a version as a file to take elsewhere, kept with the asset. Publishing into the
     game is publish_asset.
@@ -818,12 +776,19 @@ def export_model(
             measures the printer's clearance for joints), stl-parts (a zip with one STL for each
             part), lods (the model with half and quarter triangle copies, zipped, for distance),
             web (a smaller GLB with WebP textures and Draco meshes, for loaders that read them),
+            meshopt (geometry compressed with EXT_meshopt_compression), ktx2 (meshopt plus KTX2
+            textures, for loaders with a KTX2 transcoder),
             blend (to go on in Blender) or bundle (several of these in one zip with a sheet that
             says what each is for and the licences).
         formats: With bundle: the formats to put in it.
+        coupon_shape: With coupon: diamond (a peg lying on its side, the default) or round (a peg
+            standing up).
+        coupon_peg_mm: With coupon: the peg's side or diameter.
+        coupon_clear_mm: With coupon: the clearances per face to try, like [0.1, 0.2, 0.3].
     """
     try:
-        out = assets.convert(_project(ctx), asset_id, version, format, formats)
+        coupon = {"shape": coupon_shape, "peg_mm": coupon_peg_mm, "clear_mm": coupon_clear_mm}
+        out = assets.convert(_project(ctx), asset_id, version, format, formats, coupon=coupon)
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.convert", asset_id)
@@ -900,9 +865,8 @@ TOOLS = (
         Tool(f, requires_approval=True, metadata=PROPOSES)
         for f in (
             create_asset,
-            create_model,
+            open_blender,
             get_market_model,
-            change_model,
             add_note,
             reply_to_note,
             add_finishes,

@@ -87,7 +87,7 @@ Principled BSDF only, metallic/roughness workflow.
 In a script, colours are **linear** RGB. An sRGB value s (a screen colour) converts as `s/12.92` if
 s <= 0.04045, else `((s+0.055)/1.055)**2.4`. `add_finishes`, on the other hand, takes sRGB.
 
-A material with scanned maps (`TEXTURES` holds the paths, see the finish-asset skill's
+A material with scanned maps (fetched with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven); see the finish-asset skill's
 `texturing.md`). Data maps must be Non-Color:
 
 ```python

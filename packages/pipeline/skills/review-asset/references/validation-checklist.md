@@ -32,7 +32,7 @@ A version brought in as a file is checked the same way, but nothing stops it.
 
 ## Read-only first
 `inspect_model` gives objects, triangles, open and non-manifold edges, separate pieces, UVs,
-materials, textures, bones and clips without an approval. Run it before writing any script, and
+materials, textures, bones and clips without an approval. Run it before changing anything, and
 use its names.
 
 - **Fused edges** (more than two faces) are always a defect: parts welded into internal faces,
@@ -40,14 +40,18 @@ use its names.
 - **Open edges** are fine on a leaf or cloth; a defect for printing or physics. On an imported
   model they also count split hard edges, so a high number alone is not a hole.
 
-## Cleanup script (inside `change_model`)
+## Cleanup (in Blender)
 Order: weld keeping shading, recalculate normals, remove loose, dissolve degenerate, check fused
 edges, apply transforms, origin at base, check size, names, purge orphans, material check, triangle
-count. `change_model` with these approved makes a new version; then look at it.
+count. Run it in Blender and import the result (change-asset skill); then look at it. The code below
+welds, cleans and measures; the steps for origin, empty slots and unused data are in change-asset
+`references/import-cleanup.md`.
 
 **For a print** skip welding and dissolving on a model built closed (a 0.1 mm merge breaks real
 geometry: a pumpkin passed the print check before and failed after); on a repair merge at 1e-6 m
-at most. The print check is the count, and a print is not decimated to a screen budget.
+at most. The print check is the count, and a print is not decimated to a screen budget. Run
+`check_model(..., "print")` on the version before and after a cleanup: a change that turns PASS
+into FAIL is not kept (go on from the earlier version) and is logged.
 
 A glTF import splits edges so that faces can carry their own normals. A plain merge throws those
 normals away and the mesh is re-smoothed (measured: share of bent corners 26.7 % -> 94.5 %).

@@ -31,7 +31,7 @@ primitive. What follows is checking and hand-over.
 
 ## Separate parts and assemblies
 Apollo's print files come from one asset. A part that must be its own file or colour is its own
-asset: `duplicate_model` once per part, and a script that deletes everything else, keeping the
+asset: `duplicate_model` once per part, and delete everything else in Blender, keeping the
 part where it is (do not move its origin). Export each, then check them together:
 `check_model(first, v, "print", assembly=["second/v0001", "third/v0001"], parts=N)`. Each is
 checked closed, the overlap measured (warned past 1 %), and their union checked as one object; the
@@ -46,10 +46,10 @@ elbows, a curled tail) and the brim for small feet.
 `import_project_model`, check it. Faces that should be flat and are not, or a base a degree off,
 print as they are: `export_model(asset_id, version, "stl-flat")` flattens faces within 0.3 mm of a
 plane and snaps those within 1 degree to the axis. It keeps curves, folds, waves, bevels past
-8 degrees, small steps and real slopes; it fills no holes, changes no triangle list, writes a new
-file. Its report is not returned and Apollo's check reads the version, not this file: say the
-flattened file is unchecked and ask them to open it in the slicer. Holes are reported, not filled;
-the person decides.
+8 degrees, small steps and real slopes; it fills no holes, changes no triangle list, moves no vertex
+past the tolerance, writes a new file. The result carries its report. Apollo's check reads the
+version, not this file: check the version, say the flattened file is unchecked and ask them to open
+it in the slicer. Holes are not filled; the person decides.
 
 ## Like the photo
 A print is held and seen from every side. The first photo-built version of a carved figure passed
@@ -64,13 +64,17 @@ every check and was "not alike at all".
    top outline at θ > 0 is the back of the shoulders. Give each cutter its depth and look at the
    opposite side: a through cutter engraved a ghost's eyes on its back and every check passed.
 5. **Measure the face, not only the outline**: the silhouette stayed 0.90 while the mouth went
-   from a line to a grin. Read the face gaps in the fidelity report and `face_overlay`.
+   from a line to a grin. Read the face gaps in the fidelity report and `face_overlay`. It is an
+   alarm, not a judge: it counts a lit cut wall as body, drops thin lines and reads a groove's
+   shadow as a detail.
 6. **Iterate until the gaps stop closing** (no two-round cap for print): one change per round.
    Undo a change that lowers the face measure by more than 0.01, unless the pictures show the
    measure is blind there (outer edge, thin line, groove shadow) and you log why. A move under
    0.01 is noise. On an illustration judge on silhouette and crops. A gap two rounds could not
-   close is the method's limit: log it and say it. Each round is one approval: let the person cap
-   them. Then show the side by side: they decide it is alike.
+   close is the method's limit: log it and say it. Each round costs time: let the person cap
+   them. Whenever joints or cuts changed, look close at the joints and cut edges before stopping
+   (`view_model(mode="matcap", close=[...])`): that found a plateau and steps the numbers missed.
+   Log every round's numbers. Then show the side by side: they decide it is alike.
 7. Colour the preview from the photo, one material per region, sampled on a lit area. After a voxel
    remesh give each face back its part's material (nearest part by BVH), then look at boundaries.
 8. **Supports are normal for what the photo shows** (teeth, paws, belly): check with
@@ -92,28 +96,45 @@ check_model(asset_id, version, "print", process="fdm",
   brief's height (a file modelled at size needs none).
 - `parts`: how many separate bodies there should be. `assembly`: other assets' parts.
 - `against_version`: after a repair or a remesh, the version it was made from, to find a lost part
-  or a changed size. One part at a time, not with `assembly`.
+  or a changed size. One part at a time, not with `assembly`. Dimensions may differ 3 %, volume
+  10 % (volume only when both are sealed), after scaling to the same height. So a small cut such as a
+  peg hole proves little here: measure it on a section. For a colour-split figure, check the uncut
+  solid before splitting it.
 - `slice`: confirm with PrusaSlicer, only if it is on the machine's PATH (else refused). With it,
   `supports` and `brim_mm` apply. It catches what counts do not (empty layers, floating parts), but
   slices open meshes without complaint: an extra judge, never the only one. FDM only.
 
 **PASS needs** no open and no non-manifold edge, consistent normals, no floating or inside-out
-part and, sliced, manifold, no empty layer, nothing floating.
+part, nothing lost against `against_version` and, sliced, manifold, no empty layer, nothing floating.
+Edges are counted raw: only vertices at exactly the same place are one.
 **Warnings** (report each with its number): thin walls, overhang share, self-intersections,
 crossing parts, point contacts, zero-volume slivers, slicer stability notes. Thin spots are listed
 in the report (`thickness.thin_at`, millimetres): look at them with `view_model(...,
 close=[[x, y, z, 12]])`. The rim of an engraving on a round wall reads thin: look before
 thickening, but a real thin wall is fixed. **The smallest scale** line (`min_scale`) says below
-what scale the walls fail: a slicer shrinks every wall with the model.
+what scale the walls fail: a slicer shrinks every wall with the model. It counts walls only (not an
+engraving's depth or a bar's width), is always a scale of the model as built (`height_mm` does not
+move it), and a `height_mm` under it is a warning.
 
-**It does not check**: walls on a slant (read thinner), a real printer profile, resin slicing,
-orientation, supports generation, hollowing or drain holes, build volume, clearances between moving
-parts, or whether self-intersections matter.
+**It does not check**: walls on a slant (read thinner), a real printer profile (the 0.4 mm FDM,
+0.05 mm resin fuse distance and one-layer bed tolerance are defaults), resin slicing, orientation,
+supports generation, hollowing or drain holes, build volume, clearances between moving parts, or
+whether self-intersections matter (a slicer merges overlapping solids; parts that only touch are not
+counted). Overhangs are a share of faces past 45.5 degrees: whether supports are needed is the
+slicer's answer, not that share.
 
 ## Fix and hand over
-Fix failures with `change_model` and check again; a step that turns PASS into FAIL is undone.
+Fix failures in Blender, import, and check again; a step that turns PASS into FAIL is undone.
 Export `stl` or `3mf` only after PASS, or say exactly what fails: never call it printable
 otherwise. Give: the height it was modelled for, "do not shrink below N %; enlarging is safe" (for
 assemblies the largest part limit holds for all; a scaled joint wants a new clearance), whether it
 needs supports or a brim, the orientation of each part, what is unmeasured, and that no print was
-tried.
+tried. Put the print instructions in your reply and in `log_asset`, in the person's language, not only
+check figures: a person looking at four STLs asked how the scarf would get round the neck.
+
+## Reporting a check, and the coupon
+
+Quote each failure and warning as the check gives it. Before suggesting `stl-flat`, say which faces
+look uneven, with a matcap close-up. The `coupon` export takes `coupon_shape` (`diamond`, a peg lying
+on its side, or `round`, a peg standing up), `coupon_peg_mm` and `coupon_clear_mm`: match the joint
+the model uses.

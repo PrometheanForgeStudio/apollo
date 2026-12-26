@@ -22,7 +22,7 @@ import type { Classification } from "@/lib/studio/types"
 import { LicenceBadge } from "./badges"
 import { Choice, Muted, done, failed } from "./common"
 
-type Kind = "views" | "uv" | "print" | "fidelity"
+type Kind = "views" | "uv" | "print" | "fidelity" | "gltf"
 type Checked = { report: unknown; images: string[]; at: number }
 type Converted = {
   name: string
@@ -45,10 +45,13 @@ const CHECKS: [Kind, string, string][] = [
     "Compare with the picture",
     "Measures it against the reference.",
   ],
+  ["gltf", "Validate the file", "Against the glTF standard."],
 ]
 const FORMATS: [string, string, string][] = [
   ["glb", "GLB", "the model as it is"],
   ["web", "Web copy", "smaller, Draco and WebP"],
+  ["meshopt", "Meshopt GLB", "compressed geometry"],
+  ["ktx2", "KTX2 GLB", "GPU textures and meshopt"],
   ["fbx", "FBX", "Unity, Unreal"],
   ["usdz", "USDZ", "Apple AR"],
   ["blend", "Blender file", "to go on in Blender"],
@@ -75,6 +78,11 @@ type FidelityReport = {
   gaps: string[]
   face?: { iou?: number }
 }
+type GltfReport = {
+  errors: number
+  warnings: number
+  issues: { severity: string; code: string; message: string; at: string }[]
+}
 type FlattenReport = {
   regions_flattened: number
   area_flattened_pct: number
@@ -94,6 +102,30 @@ function Report({ kind, report }: { kind: Kind; report: unknown }) {
         ))}
       </ul>
     )
+  if (kind === "gltf") {
+    const r = report as GltfReport
+    return (
+      <div className="grid gap-1 text-sm">
+        <p>
+          <b>
+            {r.errors} error(s), {r.warnings} warning(s)
+          </b>
+        </p>
+        {r.issues.map((issue) => (
+          <p
+            key={`${issue.code}-${issue.at}`}
+            className={
+              issue.severity === "error"
+                ? "text-destructive"
+                : "text-muted-foreground"
+            }
+          >
+            {issue.message} <code>{issue.at}</code>
+          </p>
+        ))}
+      </div>
+    )
+  }
   if (kind === "print") {
     const r = report as PrintReport
     return (
@@ -175,6 +207,7 @@ export function OutputsPanel({
     {}
   )
   const [chosen, setChosen] = React.useState<string[]>(["glb"])
+  const [coupon, setCoupon] = React.useState({ shape: "diamond", peg_mm: "" })
   const [print, setPrint] = React.useState<PrintOptions>({
     process: "fdm",
     height_mm: "",
@@ -235,7 +268,14 @@ export function OutputsPanel({
     work(format, async () => {
       const out = await studio<Converted>(`${base}/convert`, {
         method: "POST",
-        body: { format, formats },
+        body: {
+          format,
+          formats,
+          coupon: {
+            shape: coupon.shape,
+            peg_mm: Number(coupon.peg_mm) || null,
+          },
+        },
       })
       setConverted((all) => ({ ...all, [out.name]: out }))
       reload()
@@ -505,6 +545,35 @@ export function OutputsPanel({
               </label>
             ))}
           </div>
+          {chosen.includes("coupon") ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid content-start gap-1.5">
+                <Label htmlFor="coupon-shape">Test print joint</Label>
+                <Choice
+                  id="coupon-shape"
+                  value={coupon.shape}
+                  choices={[
+                    { value: "diamond", label: "Peg on its side (diamond)" },
+                    { value: "round", label: "Round peg standing up" },
+                  ]}
+                  onChange={(shape) => setCoupon({ ...coupon, shape })}
+                />
+              </div>
+              <div className="grid content-start gap-1.5">
+                <Label htmlFor="coupon-peg">Peg size (mm)</Label>
+                <Input
+                  id="coupon-peg"
+                  type="number"
+                  min="1"
+                  step="any"
+                  value={coupon.peg_mm}
+                  onChange={(e) =>
+                    setCoupon({ ...coupon, peg_mm: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          ) : null}
           <Button
             size="sm"
             className="justify-self-start"

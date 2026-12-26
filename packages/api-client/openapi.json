@@ -8165,7 +8165,8 @@
               "uv",
               "print",
               "fidelity",
-              "motion"
+              "motion",
+              "gltf"
             ],
             "title": "Kind"
           },
@@ -8316,6 +8317,8 @@
               "coupon",
               "lods",
               "web",
+              "meshopt",
+              "ktx2",
               "blend",
               "bundle"
             ],
@@ -8326,10 +8329,20 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 12,
+            "maxItems": 14,
             "title": "Formats",
             "description": "For bundle",
             "default": []
+          },
+          "coupon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CouponIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -8357,6 +8370,69 @@
           "name"
         ],
         "title": "CopyIn"
+      },
+      "CouponIn": {
+        "properties": {
+          "shape": {
+            "type": "string",
+            "enum": [
+              "diamond",
+              "round"
+            ],
+            "title": "Shape",
+            "default": "diamond"
+          },
+          "peg_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peg Mm"
+          },
+          "depth_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth Mm"
+          },
+          "clear_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Clear Mm",
+            "default": []
+          },
+          "chamfer_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 3.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chamfer Mm"
+          }
+        },
+        "type": "object",
+        "title": "CouponIn"
       },
       "Credentials": {
         "properties": {

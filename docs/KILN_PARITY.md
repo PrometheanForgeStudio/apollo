@@ -73,29 +73,29 @@ Layout (agreed, ADR 0008):
 | Variations, batches, create form, tags, sorting | ported | variations: agent; batch and form pages: browser, no batch run |
 | Time estimate | ported from Apollo's own past runs; no cost estimate | none |
 | Marketplaces, Poly Haven | ported | no keyed download |
-| Live view while building | ported for scripts | none on screen |
+| Live view while building | the open Blender itself; scripts show on the asset's page | none on screen |
 | Auto-rig, preset motions, quadrupeds, bind rigid parts, motion check | ported, scripts now in Apollo | test and small rigs; no real auto-rig on a character |
 | Text-to-motion (UniMate, non-commercial) | ported behind a licence a person approves | fake only; not installed; no Windows |
-| Work in the person's own open Blender | not ported (ADR 0008) | |
+| Work in the person's own open Blender | agents, through Blender MCP (ADR 0010) | install, opening Blender and a call through the server; no agent build yet |
 | Unattended batch without approvals | not ported (ADR 0008) | |
 
 ### Skill files
 
-Kiln's SKILL.md and 27 references are about 7,900 lines; Apollo's skills are about 4,000. Numbers,
-recipes and failure cases were carried over and the prose tightened; what only concerns Claude Code,
-a live Blender or installation was dropped. Python snippets were run in headless Blender 5.3 on small
+Kiln's SKILL.md and 27 references are about 7,900 lines; Apollo's skills are about 4,000. Each file was compared line by line and missing substance restored; command lines, installation and
+what only concerns Claude Code were left out. Python snippets were run in headless Blender 5.3 on small
 models, which shows they run and not that their results are good. omp read create-asset and
 animate-asset; no agent has followed every file.
 
 | Kiln file | Apollo | State |
 |---|---|---|
 | SKILL.md | the five SKILL.md files | ported without setup and command routing |
+| cli-tools and validator | gltf check | the Khronos validator is its JavaScript build |
 | ai-generation | create-asset/ai-generation | ported without provider code |
 | animation | animate-asset/animation, change-asset/animation-props | ported |
 | batch-mode | finish-asset/batch | partly: approvals stay per script |
-| blender-mcp | none | left out: no live Blender |
+| blender-mcp | change-asset/blender-mcp | ported; agents bring work back by import |
 | characters | animate-asset/characters | ported; paid and manual tools only mentioned |
-| cli-tools | finish-asset/optimize | partly: agents cannot run gltf-transform or gltfpack; no KTX2 or meshopt |
+| cli-tools | finish-asset/optimize | partly: meshopt, KTX2 and validation are exports and checks; no other gltf-transform commands |
 | commands | change-asset, review-asset, finish-asset | ported as tool uses |
 | export-targets | finish-asset/export | ported without exporter settings |
 | log-format | create-asset/log | ported |

@@ -10,17 +10,19 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from tools.core import finishes, glb, procs, threemf
+from tools.core import finishes, glb, gltf_validator_setup, gltfpack_setup, procs, threemf
 from tools.core.assets import Library
 from tools.core.providers.blender import blender_exe, script_error
 from tools.core.storage import now, read_json, write_json
 
 KILN = Path(__file__).resolve().parents[1] / "kiln"
-CHECKS = ("views", "closeups", "uv", "print", "fidelity", "projection", "inspect", "motion", "frames")
+CHECKS = ("views", "closeups", "uv", "print", "fidelity", "projection", "inspect", "motion", "frames", "gltf")
 VIEWS = ("front", "back", "left", "right", "top", "under", "q1", "q2", "q3", "q4")
-FORMATS = ("glb", "fbx", "usdz", "stl", "stl-parts", "3mf", "stl-flat", "coupon", "lods", "web", "blend")
+FORMATS = ("glb", "fbx", "usdz", "stl", "stl-parts", "3mf", "stl-flat", "coupon", "lods", "web", "meshopt",
+           "ktx2", "blend")
 # What a format's file is called, where "<asset>.<format>" would not do.
 NAMES = {"stl-flat": "{asset}-flat.stl", "coupon": "fit-coupon.zip", "lods": "{asset}-lods.zip", "web": "{asset}-web.glb",
+         "meshopt": "{asset}-meshopt.glb", "ktx2": "{asset}-ktx2.glb",
          "stl-parts": "{asset}-parts.zip"}
 TIMEOUT = 1800
 
@@ -180,6 +182,9 @@ def check(library: Library, asset_id: str, version: str, kind: str, process: str
                            "views": options.get("views"), "mode": options.get("mode")})
         _blender(Path(__file__).parent / "blender_scripts" / "clip_frames.py", [model, asked], work)
         report = read_json(work / kind / "clip.json")
+    elif kind == "gltf":            # the file against the glTF standard
+        report = gltf_validator_setup.validate(model)
+        write_json(work / "gltf.json", report)
     elif kind == "inspect":
         report = inspect_file(model, work)
     elif kind == "motion":          # feet, floor, skin through skin and loop seam of every clip
@@ -232,12 +237,29 @@ def check(library: Library, asset_id: str, version: str, kind: str, process: str
                 raise ValueError(f"nothing was written; see {work / 'blender.log'}")
             report = read_json(work / kind / "photo_project.json") | {"model": str(made)}
     wanted = {"views": ("views.png", "views_clay.png"), "projection": ("photo_view.png", "other_angles.png")}
-    images = sorted(p for p in work.rglob("*.png")
-                    if p.name in wanted.get(kind, ()) or kind in ("fidelity", "closeups", "frames") and kind in p.parts)
+    # The two comparisons go first: an agent is shown only the first few pictures.
+    images = sorted((p for p in work.rglob("*.png")
+                     if p.name in wanted.get(kind, ()) or kind in ("fidelity", "closeups", "frames") and kind in p.parts),
+                    key=lambda p: (p.name not in ("overlay.png", "side_by_side.png"), p))
     return {"kind": kind, "version": version, "report": report, "images": [str(p) for p in images[:12]]}
 
 
-def convert(library: Library, asset_id: str, version: str, to: str, finish: str | None = None) -> dict:
+def _coupon_args(options: dict) -> list:
+    args: list = []
+    shape = options.get("shape") or "diamond"
+    if shape not in ("diamond", "round"):
+        raise ValueError("the coupon's shape is diamond or round")
+    args += ["--shape", shape]
+    for key, flag in (("peg_mm", "--peg-mm"), ("depth_mm", "--depth-mm"), ("chamfer_mm", "--chamfer-mm")):
+        if options.get(key) is not None:
+            args += [flag, str(float(options[key]))]
+    if options.get("clear_mm"):
+        args += ["--clear-mm", *[str(float(v)) for v in options["clear_mm"][:8]]]
+    return args
+
+
+def convert(library: Library, asset_id: str, version: str, to: str, finish: str | None = None,
+            options: dict | None = None) -> dict:
     """One output file, with the licences beside it. With `finish`, a GLB or USDZ showing that one."""
     if to not in FORMATS:
         raise ValueError(f"format must be one of {', '.join(FORMATS)}")
@@ -265,10 +287,12 @@ def convert(library: Library, asset_id: str, version: str, to: str, finish: str 
         _blender("flatten.py", [work / "rough.stl", "--out", partial, "--json", work / "flatten.json"],
                  work, ok=(0, 3))
     elif to == "coupon":    # a test print that measures this printer's clearance; not of the model
-        _blender("fit_coupon.py", ["--out", work / "coupon"], work)
+        _blender("fit_coupon.py", ["--out", work / "coupon", *_coupon_args(options or {})], work)
         with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as z:
             for name in ("fit_holes.stl", "fit_peg.stl"):
                 z.write(work / "coupon" / name, name)
+    elif to in ("meshopt", "ktx2"):
+        gltfpack_setup.pack(model, partial, ktx2=to == "ktx2")
     elif to == "blend":
         _blender(Path(__file__).parent / "blender_scripts" / "to_blend.py", [model, partial], work)
     elif to == "stl-parts":
@@ -306,6 +330,8 @@ def convert(library: Library, asset_id: str, version: str, to: str, finish: str 
 USES = {
     "glb": "the model as it is: previews, three.js, engines",
     "web": "a website: Draco and WebP, so the loader must read both",
+    "meshopt": "a website or engine that reads EXT_meshopt_compression",
+    "ktx2": "GPU-ready textures (KHR_texture_basisu) with meshopt geometry: the loader needs a KTX2 transcoder",
     "fbx": "Unity and Unreal",
     "usdz": "iPhone, iPad and Vision Pro, in AR",
     "stl": "3D printing, one piece, in millimetres",
@@ -318,14 +344,15 @@ USES = {
 }
 
 
-def bundle(library: Library, asset_id: str, version: str, formats: list[str]) -> dict:
+def bundle(library: Library, asset_id: str, version: str, formats: list[str],
+           options: dict | None = None) -> dict:
     """The chosen outputs in one zip, with a sheet saying what each file is for, its size, the
     model's triangles and size, and the licences."""
     chosen = list(dict.fromkeys(formats))
     if not chosen or any(f not in FORMATS for f in chosen):
         raise ValueError(f"choose formats from {', '.join(FORMATS)}")
     record, model = model_of(library, asset_id, version)
-    made = [convert(library, asset_id, version, to) for to in chosen]
+    made = [convert(library, asset_id, version, to, options=options) for to in chosen]
     report = glb.read(model)
     licence = record.get("licence") or {}
     lines = [f"# {library.get(asset_id)['name']} {version}", "",

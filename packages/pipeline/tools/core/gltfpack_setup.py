@@ -14,6 +14,7 @@ import hashlib
 import io
 import os
 import platform
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -48,6 +49,34 @@ def executable() -> str | None:
     if ours().is_file():
         return str(ours())
     return locate.find("gltfpack", env_var="APOLLO_GLTFPACK")
+
+
+def native() -> str | None:
+    """A gltfpack that can write KTX2 and WebP textures: the npm package's is a Node script that
+    cannot."""
+    exe = executable()
+    if not exe or exe.lower().endswith((".cmd", ".ps1")):
+        return None
+    with open(exe, "rb") as f:
+        return None if f.read(2) == b"#!" else exe
+
+
+def pack(model: Path, out: Path, ktx2: bool = False, timeout_s: int = 1800) -> None:
+    """A copy with meshopt-compressed geometry, and with `ktx2` KTX2 (Basis Universal) textures.
+    Named nodes and materials are kept, so bones, parts and finishes stay addressable."""
+    exe = native() if ktx2 else executable()
+    if not exe:
+        raise ValueError("add gltfpack from Models & tools" + (
+            ": KTX2 textures need its release build (the npm package cannot write them)" if ktx2 else ""))
+    args = [exe, "-i", str(model), "-o", str(out), "-cc", "-kn", "-km"]
+    if ktx2:
+        args += ["-tc", "-tu", "normal"]     # normal maps at the higher quality: ETC1S smears them
+    try:
+        ran = subprocess.run(args, capture_output=True, text=True, timeout=timeout_s, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        raise ValueError("gltfpack took too long") from None
+    if ran.returncode:
+        raise ValueError(f"gltfpack failed: {(ran.stderr or ran.stdout).strip()[-300:]}")
 
 
 def download() -> None:

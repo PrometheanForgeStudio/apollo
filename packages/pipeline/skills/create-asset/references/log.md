@@ -36,10 +36,13 @@ Last completed step: brief. Next: build.
 Later entries, only the lines that apply:
 
 ```markdown
-## v0002 — {what this version is}
+## v0002 — {what this version is} ({date})
 - Source: {script / marketplace url / file / AI: provider, seed, prompt exactly}
 - Built/changed: {one line}
 - Measured: {triangles}, {size m}, checks: {uv/print/fidelity numbers}
+- Import: {faces}, size, bounding box | Cleanup: {before} -> {after} faces, operations
+- Textures: zones [{zone}: {set or colour}] | Export: {format}, {file size before -> after}
+- Against the reference: {close / partial / loose} match
 - Looked at: {views, close-ups}; seen wrong: [...]
 - Kept / undone: ...
 - Licences: {resource}: {licence} {attribution}
@@ -48,7 +51,9 @@ Later entries, only the lines that apply:
 Last completed step: {step}. Next: {step}. Open: {what is unfinished}.
 ```
 
-Prompts for concept images go in exactly as sent, so they can be reused.
+Prompts for concept images go in exactly as sent, with where they were drawn and each later edit, so
+they can be reused. After projecting the picture onto the model, log the fitted IoU, the change and
+the parts excluded.
 
 With a reference image, one line per comparison: `v{n}: silhouette {iou}, face {iou}; changed {one
 thing}; kept or undone`. For a print, one line per printed part: `{part}: PASS/FAIL, {dimensions} mm,

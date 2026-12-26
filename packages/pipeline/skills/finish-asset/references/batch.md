@@ -1,7 +1,7 @@
 # Several assets in one batch
 
 Adapted from blender-kiln's batch mode. Apollo cannot run unattended: **every script still needs
-the person's approval**, one by one. A batch saves deciding, not approving. Never ask to skip it.
+no approval**: what you send to Blender runs at once. Say so before you start.
 
 ## Ask once, at the start (one question at a time)
 1. Theme or scene ("modern office, open space").
@@ -12,7 +12,7 @@ the person's approval**, one by one. A batch saves deciding, not approving. Neve
    person attaches each on the asset's page; you cannot).
 
 ## Shared palette
-Propose it from the theme and references, or take theirs, material by material, so the set looks
+Propose it from the theme and references (`view_reference` to read materials), or take theirs, material by material, so the set looks
 like one family:
 ```
 wood:   light aged wood, warm    (polyhaven: wood_cabinet_worn_long)
@@ -33,33 +33,48 @@ Tier per asset from the default unless obvious (a cable lightweight, a hero stat
 
 ## Recap, then let them edit
 Show a table (number, asset, method, materials, tier, reference) and accept edits such as
-"3 -> ai", "5 tier detailed", "remove 4". Estimate honestly: blender-kiln measured about 30K model
-tokens per scripted asset, 20K marketplace, 60 to 80K AI, times 1.5 at the high end, ±50 %; your
-harness may differ.
+"3 -> ai", "5 tier detailed", "2 materials wood + metal", "2 ref none", "remove 4". Estimate
+honestly: blender-kiln measured about 30K model tokens per scripted asset, 20K marketplace, 60 to
+80K AI, 40K geometry nodes, times 1.5 at the high end, ±50 %; your harness may differ.
+
+Before starting, check what the list needs and say what is missing: `list_providers` for AI
+generation, the Poly Pizza key for that source (Models & tools page).
 
 ## Run
-Create each with `create_asset` (brief = its line plus the shared style and palette), and log the
-whole manifest with `log_asset` on the first one: it is what you resume from. Then either:
-- **One at a time** (default): build, approve, look, review, finish, then the next.
-- **Queue all** if the person prefers to approve in a row: submit every `create_model` first
-  (scripts share the same helper functions and material values), then look as each runs. Say that
-  each still waits for their click and that nothing is reviewed until you have looked.
+`create_batch(title, items, target, tier, style, palette)` creates an asset for each item
+(`{"name", "brief", "category", "method"}`; method `scripted`, `marketplace`, `ai` or
+`geometry-nodes`; 1 to 50) and keeps the list; `target` is web, desktop or print. It builds nothing.
+`get_batch(batch_id)` says where each stands and is what you resume from (without an id: every
+batch). Then either:
+- **One at a time**: build, import, look, review, finish, then the next.
 
-Status per asset: pending, waiting for approval (`show_asset` approvals), done, failed (with
-`last_error` or `read_script_log`). Rules while running:
+
+For each asset:
+- With a reference, read it first and add to the brief what it shows that the text does not (legs,
+  drawer, handle shape, curvature). **The brief always wins**: "like this but without armrests"
+  means no armrests. Log the enriched brief.
+- Check the size in metres. Apply the shared palette by zone (texturing.md), guided by the picture.
+- Marketplace: pick a result that fits the tier and licence (say which you take and its licence); none
+  suitable means failed.
+- Compare the final view with the reference and log a short verdict: proportions, structure, and
+  close, partial or loose.
+- `log_asset` its method, materials, results and errors.
+
+States from `get_batch`: to do, queued, waiting for you, running, done, failed, interrupted (with the
+error). "Done" means the version ran, not that you reviewed it. To redo one, change it in Blender and import it again. Rules while running:
 - Never switch method on failure: skip it and report. Consistency beats completion.
 - Do not stop the batch to ask; decisions come from the recap. If one cannot, mark it failed.
-- Continue after errors. Fix a script error on that asset and resubmit once, no more, then move on.
+- Continue after errors. Fix an error on that asset and try once more, no more, then move on.
 - Reductions past twice the tier's top are reported for review, not silently applied.
 - Alert if one asset takes a disproportionate share of the triangle or size budget.
-- Each asset keeps its own review rounds; a batch does not lower the bar (tell them the cost in
-  approvals and let them cap it).
+- Each asset keeps its own review rounds; a batch does not lower the bar (say what it costs and let them cap it).
 
 ## End report
 ```
 Batch: office, 5/6 done, 1 failed
-| # | Asset    | State   | Method     | Triangles | Note                           |
-| 1 | desk     | done    | script     | 2.1K      |                                |
-| 3 | keyboard | failed  | market     |           | nothing suitable on Sketchfab  |
+| # | Asset    | State   | Method      | Triangles | Size   | Note                          |
+| 1 | desk     | done    | scripted    | 2.1K      | 340 KB |                               |
+| 3 | keyboard | failed  | marketplace |           |        | nothing suitable on Sketchfab |
 ```
-Offer: retry the failures, redo one asset, or export and publish the finished ones.
+Give sizes and durations only if measured, never estimates. Offer: retry the failures, redo one
+asset or all, edit the list (a new batch), or export and publish the finished ones.

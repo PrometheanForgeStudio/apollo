@@ -251,8 +251,8 @@ The Unreal fixes (1 to 4 above) do not depend on phases 2 to 4 and can be pulled
 - **Reference machine has 16 GB.** An Unreal editor beside a model run will not fit; Apollo's
   heavy queue should count an open editor. Not measured.
 - **No authentication** on Epic's local server: any local process can drive the editor.
-- **mcp-for-blender** (GPL-3.0) is not used: agents driving it would skip Apollo's script approval
-  and versioning.
+- **Blender:** agents drive it through the Blender Foundation's MCP server (ADR 0010); the
+  community `mcp-for-blender` is not used.
 
 ## Decided by the owner (2026-12-26)
 

@@ -11,6 +11,7 @@ from collections.abc import Callable, Sequence
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from importlib import import_module
+from pathlib import Path
 from pkgutil import iter_modules
 
 from fastapi import APIRouter, FastAPI
@@ -18,7 +19,7 @@ from pydantic_ai import Tool
 from starlette.types import ASGIApp
 
 from prometheus.automation import Action
-from prometheus.tooling import ToolContext
+from prometheus.tooling import LocalMcp, ToolContext
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,8 @@ class Feature:
     """Runs while the app does, for background work."""
     actions: tuple[Action, ...] = ()
     """What automation triggers can run."""
+    local_mcp: Callable[[Path], list[LocalMcp]] | None = None
+    """MCP servers installed on this machine, given the data folder, for the chat's agents."""
     agents: tuple[AgentPreset, ...] = ()
     """Other agents that can answer in the chat."""
 

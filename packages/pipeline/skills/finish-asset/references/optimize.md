@@ -8,7 +8,13 @@ and keep the original: every step here is a new version or a new file.
   version as it is. Fine to make when the target is the web. Say Draco needs a decoder, and give
   the plain `glb` for previewing.
 - **Reducing triangles, LODs and smaller textures** are proposals: show what will be lost and let
-  the person say yes.
+  the person say yes. After each step give before and after and ask: keep, undo or adjust.
+- For the web, textures of 1024 are the default whatever the tier (2048 for close-ups or desktop).
+  The web copy does not resize: propose the resize below first when textures are larger.
+- Hand over a plain `glb` beside every compressed file and say which is for the site and which opens
+  on a Mac: Quick Look opened neither Draco nor WebP.
+- Also report `show_asset`'s validation warnings (triangles, ground contact, texture sizes,
+  licences) in the summary.
 - **Print: no optimising.** The STL or 3MF is the deliverable.
 - "Best quality" means the detailed tier and no reduction.
 
@@ -38,7 +44,7 @@ for o in meshes:
     bpy.ops.object.modifier_apply(modifier=mod.name)
 print("triangles", total, "->", common.triangles(common.mesh_objects()))
 ```
-Send it with `change_model(..., max_triangles=TARGET)` so the check reports against it.
+Import it with `import_project_model(..., max_triangles=TARGET)` so the check reports against it.
 
 ## Smaller textures
 ```python
@@ -52,13 +58,13 @@ for img in bpy.data.images:
         print(img.name, (w, h), "->", tuple(img.size))
 ```
 
-## A pipeline instead of a script
+## A pipeline instead of Blender
 For a heavy static mesh (scan, generated) with one material, `propose_run(asset_id, "prop-3d",
 {"source": "import", "path": "<the version's GLB inside the library>", "max_triangles": ...,
 "cleanup": "auto" | "rebuild" | "quads" | "decimate", "max_texture_px": 1024,
 "texture_format": "webp", "lods": 2, "web_copy": "yes"})`. Read `list_pipelines` for the current
 parameters. It joins the meshes, so do not use it on rigged or multi-part models, and it records
-the licence you give it (`licence`), not the earlier version's: a script keeps the records.
+the licence you give it (`licence`), not the earlier version's: an import with `version` keeps the records.
 
 ## Skinned models
 A rigged model keeps its bones and clips. Reduce before the weights, or check after

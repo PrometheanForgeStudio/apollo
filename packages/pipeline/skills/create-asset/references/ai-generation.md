@@ -17,7 +17,8 @@ condition.
 - Online generation on public Hugging Face Spaces (`hf-flux` concept image, `hf-trellis`
   image-to-3D) **uploads the picture or the words**. You cannot start it: `propose_run` never uses a
   remote service. The person picks it on the asset's New version form. Tell them that it uploads and
-  under whose account it runs.
+  under whose account it runs (the Hugging Face token saved in Apollo if there is one, else anonymous).
+  Never read, print, copy or write a token.
 
 Check first: `list_providers()` says what is installed and its licence; `plan_pipeline(name,
 params)` says which provider would run each stage and whether this machine can.

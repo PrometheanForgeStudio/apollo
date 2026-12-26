@@ -18,3 +18,16 @@ class ToolContext:
     username: str
     """The admin who is chatting; record changes in the audit log under this name."""
     data_dir: Path
+
+
+@dataclass(frozen=True)
+class LocalMcp:
+    """An MCP server this app installed on its own machine, for every agent it runs. Its tools are
+    called without asking the admin, so a feature offers one only where the admin chose that."""
+
+    name: str
+    command: str
+    tools: tuple[str, ...]
+    """By name, so that an agent's requests to use them can be told from others."""
+    note: str = ""
+    """What the assistant is told about them."""

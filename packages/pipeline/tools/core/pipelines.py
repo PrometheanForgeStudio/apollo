@@ -1841,9 +1841,16 @@ CREATE_3D = Pipeline(
     build=lambda p: _change_stages(p, create=True), main_artifact="change:mesh")
 
 def _copy_model(state: RunState, ctx: StageContext) -> StageOutput:
-    """A model from a file, or from another asset's version with its licence records."""
+    """A model from a file, or from another asset's version with its licence records. With
+    `base_version` the file is that version worked on elsewhere: its licences and finishes stay."""
     out = ctx.work_dir / "mesh.glb"
     licences: list[LicenceRecord] = []
+    base = None
+    if ctx.params.get("base_version"):
+        old = state.library.get_version(state.record["asset_id"], ctx.params["base_version"])
+        _, files, _, licences = _take(state, ctx, ctx.params["base_version"],
+                                      {"before": old.get("main_artifact")}, ("before",))
+        base = files["before"]
     if ctx.params.get("from_asset"):
         old = state.library.get_version(ctx.params["from_asset"], ctx.params["from_version"])
         art = old["artifacts"].get(old.get("main_artifact") or "")
@@ -1856,12 +1863,15 @@ def _copy_model(state: RunState, ctx: StageContext) -> StageOutput:
         if not source.is_file():
             raise StageFailed(f"no such file: {source}")
         # Nobody has checked where an imported file came from.
-        licences = [LicenceRecord("Imported model", "unknown")]
+        licences = [*licences, LicenceRecord("Imported model", "unknown")]
     try:
         take_model(source, out, ctx.work_dir)
+        if base:
+            finishes.carry_over(base, out)    # Blender's export knows no variants
     except ValueError as e:
         raise StageFailed(str(e)) from None
-    return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, licences=licences)
+    kept = {"before": base} if base else {}
+    return StageOutput({"mesh": out, **kept}, kinds={k: "mesh.glb" for k in ("mesh", *kept)}, licences=licences)
 
 
 def _report_stages(p: dict, mesh: str) -> list[Stage]:
@@ -1877,11 +1887,14 @@ def _report_stages(p: dict, mesh: str) -> list[Stage]:
 
 
 def _copy_stages(p: dict) -> list[Stage]:
-    params = {k: p[k] for k in ("path", "from_asset", "from_version") if p.get(k)}
+    params = {k: p[k] for k in ("path", "from_asset", "from_version", "base_version") if p.get(k)}
     if not params.get("path") and not (params.get("from_asset") and params.get("from_version")):
         raise ValueError("give a model file (path), or an asset and version to copy")
     engine = engines.get(p.get("engine") or "godot")
+    kept = [Stage("keep-rig", builtin=_keep_rig, title="Bones and motions are still there",
+                  inputs={"before": "source:before", "after": "source:mesh"})] if params.get("base_version") else []
     return [Stage("source", builtin=_copy_model, title="Copy the model", params=params, marks="generated"),
+            *kept,
             *_report_stages(p, "source:mesh"),
             *engines.engine_tail_stages(engine, p, "source:mesh", engine_marks="engine-verified")]
 

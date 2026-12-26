@@ -164,6 +164,12 @@ def _request(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             f"This chat reached the spend limit of ${limit:g}. Start a new one.",
         )
+    local = [
+        server
+        for feature in request.app.state.features
+        if feature.local_mcp
+        for server in feature.local_mcp(request.app.state.settings.data_dir)
+    ]
     agent = build_agent(request.app, db, ref)
     if agent:
         kind, model = "", None
@@ -172,6 +178,7 @@ def _request(
             mcp_url=_mcp_url(request),
             mcp_tools=frozenset(offered_tools(request.app.state.tools)),
             asks=request.app.state.asks,
+            local_mcp=tuple(local),
         )
     else:
         kind, model = build_model(db, box, ref)
@@ -197,6 +204,7 @@ def _request(
         advisor_model=optional(settings.advisor_model),
         tools=request.app.state.tools,
         integrations=list(db.exec(select(AiIntegration)).all()),
+        local_mcp=local,
         box=box,
         memory=settings.memory_enabled,
         web_search=settings.web_research_enabled and kind in providers.WEB_SEARCH_KINDS,

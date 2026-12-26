@@ -33,8 +33,14 @@ description: Get an approved model ready to use - optimise a heavy one, texture 
 | AR on Android, web viewers | `glb` | |
 | 3D print | `stl`, `3mf` | geometry only; 3mf keeps parts apart |
 | Print with flat faces made flat | `stl-flat` | see print.md |
+| Print, one file per part | `stl-parts` | zip, one STL per object |
 | Printer clearance test | `coupon` | see print.md |
 | Distance levels | `lods` | zip: full, half and quarter triangles |
+| Web, meshopt | `meshopt` | loader needs a meshopt decoder |
+| Web, GPU textures | `ktx2` | loader needs meshopt and a KTX2 transcoder |
+| Is the file valid glTF | `check_model(..., "gltf")` | Khronos validator |
+| Keep working in Blender | `blend` | |
+| Several targets at once | `bundle` with `formats=[...]` | one zip with a sheet of uses and licences |
 
 Say what was exported, its size, its triangles, its licence, and what you could not verify (you
 have not opened it in the engine, on a phone, or in a slicer unless a check did).
@@ -50,29 +56,31 @@ person, and outside Apollo's own chat they use the Publish button on the asset's
   version per clip.
 
 ## Finishes (same shape, other materials, one GLB)
-Colour only:
 1. `inspect_model(asset_id, version)` for material names.
 2. `add_finishes(asset_id, version, finishes=[{"name": "Walnut", "materials":
    {"M_Wood_Pine": [0.38, 0.25, 0.16]}}])`. Colours are **sRGB** (screen colours), 0 to 1, not
-   the linear values of a script. At most 16; names unique; `Original` is reserved. A wrong material
-   name is refused and the error lists the right ones.
-3. It makes a new version: look at it, check `show_asset`.
+   the linear values of a script. Instead of a colour a material may take
+   `{"color": [...], "roughness": 0.3, "metallic": 1.0}`, each optional. At most 16; names unique;
+   `Original` is reserved. A wrong material name is refused and the error lists the right ones.
+3. It makes a new version: look at it, check `show_asset`, and `log_asset` the names and materials.
 
-A colour finish on a textured material tints the texture. Put all finishes in one call: a model
-that has finishes cannot get more this way.
+A colour finish on a textured material tints the texture. Finishes a model already has are kept;
+one of the same name is replaced.
 
-Different roughness, metal or textures per finish (oak, walnut, matte black): make them in a
-`change_model` script, see `references/export.md` § Finishes by script.
+Different textures per finish (oak, walnut): make them in Blender, see
+`references/export.md` § Finishes by script.
 
 Finishes live only in GLB (and `web`, `lods`). FBX, USDZ and print files carry the default look.
 A finish needs the same geometry and UVs; other geometry is a variation.
 
 ## Variations
-A variation is its own asset, so the original never moves.
+A variation is its own asset, so the original never moves. For several at once,
+`make_variations(asset_id, version, [{"name", "change"}])` makes the copies and pins each change as
+its first note (open notes are carried over); then work through each in Blender (change-asset skill). Step by step:
 1. Ask for each: what changes (words), its name, what it is for (game, web, AR, print: the budgets
    follow).
 2. `duplicate_model(asset_id, version, name)`; wait until it has a version (`show_asset`).
-3. Change the copy with `change_model`. Keep scale, naming and palette across the family.
+3. Change the copy in Blender and import it with its `asset_id`. Keep scale, naming and palette across the family.
 4. Open notes stay on the original: copy the ones that apply with `add_note`.
 5. Make the same outputs as the original, unless told otherwise. `log_asset` on the copy where it
    came from, so its licences are not forgotten.
@@ -83,13 +91,12 @@ matches it. Optional, and only with the person's yes: `references/photo-projecti
 
 ## Textures from Poly Haven (CC0, free)
 `search_polyhaven(query, "textures")`, show a few choices, then
-`change_model(..., textures=["<id>:1k"])`. See `references/texturing.md`. Credit "Poly Haven
+fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven). See `references/texturing.md`. Credit "Poly Haven
 (polyhaven.com), CC0" in your answer and on the note.
 
 ## A model from Poly Haven
-`search_polyhaven(query, "models")`, then `create_model` with `textures=["<id>:1k"]` and a script
-running `bpy.ops.import_scene.gltf(filepath=TEXTURES["<id>"]["gltf"])`. It is downloaded only
-after approval.
+`search_polyhaven(query, "models")`, then
+fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven), import its glTF, then export and import as any model.
 
 ## Several assets
 `references/batch.md`.

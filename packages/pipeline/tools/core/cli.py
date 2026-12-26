@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tools.core import addons, batch, blender_helpers, market, notes, optin, outputs, polyhaven, publish, roblox
+from tools.core import addons, batch, blender_mcp, blender_helpers, market, notes, optin, outputs, polyhaven, publish, roblox
 from tools.core.storage import read_json, write_json
 
 
@@ -85,6 +85,13 @@ def add_parsers(subparsers) -> None:
     pip.add_argument("pipeline")
     pip.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     pip.add_argument("--json", action="store_true")
+
+    bl = subparsers.add_parser("blender", help="Open Blender with the Blender MCP server running")
+
+    bl.add_argument("action", choices=["open", "status"])
+
+    bl.add_argument("--json", action="store_true")
+
 
     upg = subparsers.add_parser("upgrade", help="Upgrade guidance: check installed tools against the supported minimums")
     usub = upg.add_subparsers(dest="upgrade_cmd", required=True)
@@ -221,6 +228,7 @@ def add_parsers(subparsers) -> None:
     cv = asub.add_parser("convert", help="Write a version as glb, fbx, usdz, stl or 3mf")
     cv.add_argument("--to", required=True, choices=(*outputs.FORMATS, "bundle"))
     cv.add_argument("--formats", help="For --to bundle: the formats to put in it, with commas")
+    cv.add_argument("--options", help="JSON: the fit coupon's shape and sizes")
     cv.add_argument("--finish", help="For glb or usdz: show only this finish")
     for p in (ck, cv):
         p.add_argument("id")
@@ -467,6 +475,15 @@ def _handle(args: argparse.Namespace) -> int:
 
     if args.domain == "benchmark":
         return _benchmark(args)
+    if args.domain == "blender":
+        try:
+            data = blender_mcp.status() if args.action == "status" else blender_mcp.open_blender()
+        except (ValueError, OSError) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print(data, args.json, json.dumps(data))
+        return 0
+
     if args.domain == "upgrade":
         return _upgrade(args)
     if args.domain == "qa":
@@ -598,10 +615,11 @@ def _handle(args: argparse.Namespace) -> int:
                 data = outputs.check(lib, args.id, args.version, args.kind, args.process, args.height_mm,
                                      args.azimuth, args.elevation, json.loads(args.options) if args.options else None)
             elif cmd == "convert":
+                options = json.loads(args.options) if args.options else None
                 if args.to == "bundle":
-                    data = outputs.bundle(lib, args.id, args.version, (args.formats or "").split(","))
+                    data = outputs.bundle(lib, args.id, args.version, (args.formats or "").split(","), options)
                 else:
-                    data = outputs.convert(lib, args.id, args.version, args.to, args.finish)
+                    data = outputs.convert(lib, args.id, args.version, args.to, args.finish, options)
             else:
                 data = {"path": str(outputs.set_reference(lib, args.id, Path(args.file)))}
         except (AssetNotFound, ValueError, OSError) as e:

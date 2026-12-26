@@ -8,6 +8,17 @@ description: Look at a model version in Apollo, run its checks, and say what is 
 Reviewing changes nothing. To fix what you find, use the change-asset skill. Reply in the
 language the person writes in.
 
+## What the person is looking at
+"This", "here", "what am I looking at", "the one that is open": call `get_selection` before asking.
+It gives the page, asset and version, camera, view settings, animation and the spot clicked last.
+The clicked point is y up; in Blender or a close-up it is (x, -z, y). `get_view_image` shows their
+view as they see it.
+
+To show them something: `open_model`, then `set_camera` or `set_view` (`shading="clay"` for the
+shape, `"normals"` for shading seams, `"faces"` for flipped faces and holes, `"uv"` for stretching),
+`compare(against="v0001")` for before and after, `play_clip` for a motion; then ask them to look.
+These need the asset page open in their browser; if a tool says none is, ask them to open it.
+
 ## Why rounds
 A session that looks once, judges it "fine" and ships, ships what the person calls ugly.
 Measured on blender-kiln, where this method comes from: a character built with the rules alone and
@@ -25,8 +36,7 @@ A prop has no minimum beyond the two clean readings. At the cap, stop, and list 
 what is still wrong. A defect that comes back after two fixes is the method's fault, not the
 dose's: rebuild that part another way.
 
-**Each fix round costs the person approvals** (the script, then the validation). Say at the start
-how many rounds you expect and let the person set a lower cap. The default is the table, not one
+**Each fix round costs time**, and fixes run without approval. Say at the start how many rounds you expect and let the person set a lower cap. The default is the table, not one
 clean reading.
 
 ## One round
@@ -43,7 +53,10 @@ clean reading.
    textures, object names. No approval needed. Numbers never replace a look, and a look never
    replaces the numbers.
 5. With a reference image: `view_reference(asset_id)` and compare side by side.
+   For a rigged or animated model add `view_model(asset_id, version, clip="walk", frames=8)`,
+   one call per clip (names from `inspect_model`).
 6. Checks that apply:
+   - `check_model(asset_id, version, "motion")` for every animated model.
    - `check_model(asset_id, version, "uv")` if it has, or will get, textures.
    - `check_model(asset_id, version, "print")` if it will be printed (`process="resin"`).
    - `check_model(asset_id, version, "fidelity", azimuth=..., elevation=...)` if there is a
@@ -96,10 +109,11 @@ call it reviewed.
 All of the above, plus: hair (no helmet, horns, straw, bald nape, stair-stepped edge at the
 temples); face (eyes, brows, smile, nose); hands (a thumb); accessories big enough to read; every
 line of the design intent. Look at it in matcap close up, at rest.
-Then, once rigged and animated, rounds on the motion: eyelids or parts that fly off, hips that
-roll, a head that bobs, sliding feet, knees that snap straight for a frame, a hand through the
-body, a prop that leaves the hand. These show on the moving clip, not in numbers: if you cannot
-see it move, ask the person to play it on the asset's page and report.
+Then, once rigged and animated, rounds on the motion, ending the same way: eyelids or parts that
+fly off, hips that roll, a head that bobs, sliding feet, knees that snap straight for a frame, a
+hand through the body, a prop that leaves the hand. Look at frames of each clip from the front and
+side (`view_model` with `clip`) and run the motion check. Some of these show only in movement: ask
+the person to play the clips too (`play_clip` shows the one you mean).
 
 ## From a photo
 Reshaping to the photo stops after two correction rounds: pushed further, a lantern's posts were
@@ -107,6 +121,8 @@ narrowed to fit the photo's perspective and moved away from the real object. Tha
 proportions changed only to raise a score. It does not freeze build errors: a part off centre, out
 of line or sticking out is fixed at any round. Spend the later rounds on surface, finish and
 assembly, and run the fidelity check again at the end: a silhouette drop of more than 0.01 is undone.
+Judge colour, glass and wear against the photo (the pictures the fidelity check returns,
+`view_reference` with `crop`), not against the studio light of the sheets.
 
 ## Status and inspection
 - **"Where does it stand?"**: `list_assets`, `show_asset`, `list_runs`, `list_notes` and

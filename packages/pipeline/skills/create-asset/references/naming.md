@@ -24,7 +24,9 @@ Textures `T_Name_Suffix`: `_D` or `_BaseColor` albedo, `_N` normal, `_R` roughne
 `_AO` occlusion, `_ORM` packed, `_E` emissive, `_H` height. Powers of two. Normal, roughness, metallic
 and occlusion are Non-Color data.
 
-No spaces, accents or special characters.
+No spaces, accents or special characters. `export_model(..., "stl-parts")` names each file after its
+object, so name printed parts for what they are (the person's language is fine there). Collections
+(`Props_Medieval`) only organise a `.blend`; do not rely on them in a GLB.
 
 ## New and imported models
 

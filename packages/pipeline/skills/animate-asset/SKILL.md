@@ -8,7 +8,7 @@ description: Rig a character or creature in Apollo and give it motion (skeleton 
 Two kinds of run do the heavy work, and you only **ask** for them: `propose_run(asset_id,
 pipeline, params)` queues it, a person reads it on the asset's page and approves it, then Apollo
 runs it and saves a new version. **You cannot approve it.** Changes to the mesh or skeleton that
-no pipeline does are Blender scripts through `change_model`, approved the same way.
+no pipeline does you make in Blender through Blender MCP (change-asset skill), without approval.
 
 Answer in the language the person wrote the request in.
 
@@ -32,8 +32,7 @@ Answer in the language the person wrote the request in.
 4. **Pose it before trusting it, and judge motion with numbers** (`check_model(..., "motion")`) as
    well as your eyes. `view_model` shows the rest pose as stills: you have not seen it move. Ask the
    person to play the clips on the asset's page.
-5. A rigged model's bones and clips must survive a change script: renaming or removing one fails
-   the run. Adding is allowed.
+5. A rigged model's bones and clips must survive a change: renaming or removing one fails the import. Adding is allowed.
 6. Say the licences: preset clips (NVIDIA notice), UniMate (**non-commercial**).
 7. Only when motion or a rig was asked for.
 

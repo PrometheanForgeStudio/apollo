@@ -11,7 +11,7 @@ Adapted from blender-kiln.
   avoid.
 - Edge loops follow muscle and joint lines on characters: eyes, mouth, shoulders, elbows, knees.
   Poles (vertices with 3 or 5+ edges) stay away from deforming areas; prefer 5-edge poles to 3-edge
-  ones.
+  ones. The ring where a limb joins the body always carries a few: those are unavoidable.
 - Round parts: 16 sides or more round a tube, 32 or more round a large turned body, shaded smooth.
 - A part that joins another **enters** it (by at least its own radius or thickness). Parts that only
   touch at a point look detached.
@@ -39,7 +39,7 @@ is detailed (or custom), and gets no reduction proposed below twice its top: the
 Up to twice a tier's top is fine when the triangles show (round parts, wires): report the count and
 where it goes in one line. Past twice, propose a reduction and wait.
 
-Say the budget to `create_model` / `change_model` with `max_triangles` (default 20000): it only
+Say the budget to `import_project_model` with `max_triangles` (default 20000): it only
 changes what is reported.
 
 ## Reducing (only after the person agrees)
@@ -75,7 +75,7 @@ Apply the modifier yourself, as above: a modifier left on a rigged model is not 
 Planar: `m.decimate_type = "DISSOLVE"; m.angle_limit = 0.087` (radians). Un-subdivide:
 `m.decimate_type = "UNSUBDIV"; m.iterations = 2`.
 
-A whole cleanup-and-reduce run without a script: `propose_run(asset_id, "prop-3d", {"source":
+A whole cleanup-and-reduce run without Blender work: `propose_run(asset_id, "prop-3d", {"source":
 "import", "path": "<model file>", "cleanup": "decimate", "max_triangles": 5000})`. It **joins every
 object into one** (no moving parts afterwards), merges, recalculates normals, decimates, and leaves a
 rigged model's geometry untouched. `cleanup` `rebuild` / `quads` make a new sealed surface and bake

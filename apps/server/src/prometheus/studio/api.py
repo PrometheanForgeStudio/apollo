@@ -355,7 +355,7 @@ def set_note(
 
 
 class CheckIn(BaseModel):
-    kind: Literal["views", "uv", "print", "fidelity", "motion"]
+    kind: Literal["views", "uv", "print", "fidelity", "motion", "gltf"]
     process: Literal["fdm", "resin"] = "fdm"
     azimuth: float = Field(default=0, ge=-180, le=180)
     elevation: float = Field(default=0, ge=-90, le=90)
@@ -413,12 +413,21 @@ class BatchIn(BaseModel):
     engine: str = "godot"
 
 
+class CouponIn(BaseModel):
+    shape: Literal["diamond", "round"] = "diamond"
+    peg_mm: float | None = Field(default=None, ge=1, le=20)
+    depth_mm: float | None = Field(default=None, ge=1, le=20)
+    clear_mm: list[float] = Field(default=[], max_length=8)
+    chamfer_mm: float | None = Field(default=None, ge=0, le=3)
+
+
 class ConvertIn(BaseModel):
     format: Literal[
         "glb", "fbx", "usdz", "stl", "stl-parts", "3mf", "stl-flat", "coupon", "lods", "web",
-        "blend", "bundle",
+        "meshopt", "ktx2", "blend", "bundle",
     ]
-    formats: list[str] = Field(default=[], max_length=12, description="For bundle")
+    formats: list[str] = Field(default=[], max_length=14, description="For bundle")
+    coupon: CouponIn | None = None
 
 
 class ProjectionIn(BaseModel):
@@ -540,7 +549,8 @@ def convert_version(
     asset_id: str, version: str, body: ConvertIn, project: Active, me: AdminUser, db: DbSession
 ) -> dict:
     """Write a version in another format. Returns the file's name, for `output_file`."""
-    out = assets.convert(project, asset_id, version, body.format, body.formats)
+    coupon = body.coupon.model_dump() if body.coupon else None
+    out = assets.convert(project, asset_id, version, body.format, body.formats, coupon=coupon)
     audit.record(db, me.user.username, "studio.asset.convert", f"{asset_id} {body.format}")
     return out | {"name": Path(out["path"]).name}
 

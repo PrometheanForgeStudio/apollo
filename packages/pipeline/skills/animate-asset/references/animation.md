@@ -72,7 +72,7 @@ def pole_angle(rig, bone_name, chain_length, target, pole):
 
 ## Keys by script
 
-For moves no preset has. In `change_model`, on the rigged version:
+For moves no preset has. In Blender, on the rigged version:
 
 ```python
 import math
@@ -227,7 +227,11 @@ Facts that matter:
   place." 8 of 8; "walks forward." **0 of 8** (slides with still feet); "jumps forward." 6 of 8,
   often too high; "crouches down." 4 of 8; "runs forward." 5 of 8.
 - **Never for a quadruped's walk**: unusable on four of them, the author's example included.
-- Its samples are kept in the version. Ask the person to look before using one.
+- Its samples are kept in the version, 2 s each (60 frames at 30 fps, carried as 48 at 24 fps). Ask the
+  person to look before using one.
+- The run labels the joints by itself, without stopping for review. If a `text_annotation` file is
+  corrected for a four-legged rig, label the hind leg *Thigh / Shin / Fetlock / Foot* (`…Foot` →
+  *Fetlock*, `…ToeBase` → *Foot*): that is how its training data names it.
 - Raw clips seam at 2-10 times the frame step; looped ones 0.5-1.2 times.
 - Against the presets on standard moves it slid 120-960 mm/s against 1-10; a reviewer preferred the
   presets for walk and run and UniMate for a dance.

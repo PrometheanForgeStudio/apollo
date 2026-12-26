@@ -32,13 +32,16 @@ geometry. A detail with no part is a detail that will be forgotten.
 - window: glass, tint and frosting as the photo shows       -> Window (its own material)
 ```
 
-Read small parts enlarged if you can: at full size a small part reads as something it is not.
+**Inventory from enlarged crops**, not the whole picture: `view_reference(asset_id, crop=[left, top,
+right, bottom])` (fractions from the top left corner) returns that part enlarged, with its size in
+pixels and its main colours. At full size a small part reads as something it is not.
 
 **What one picture cannot say:**
 
 - **More views when the object deserves them** (hero asset, character, anything whose back or
-  underside will be seen): ask for a side and a top view; compare each one. Parts no view shows are
-  inventions: say which.
+  underside will be seen): ask for a side and a top view. An asset keeps **one** reference picture and
+  `check_model` measures against that one; compare the other views by eye (in your harness, or with
+  the person, against `view_model`). Parts no view shows are inventions: say which.
 - **The real size.** A photo has no scale: ask, otherwise take the usual size and log it as an
   assumption. An unstated size drifts by tens of percent and nothing flags it. A ruler in the photo
   gives it only for what stands at the ruler's distance: a ruler in front of the object reads larger
@@ -62,7 +65,7 @@ thin parts too: tubes, wires and handles guessed thin and set inboard are the la
 
 **A 3D template is better than a photo when there is one** — an AI mesh of the same photo or a scan
 (`ai-generation.md`): a photo bends proportions, the template holds them. Take the profile by height
-(a turned body's radius, and how far the things round it stand) in a `change_model` script on the
+(a turned body's radius, and how far the things round it stand) in Blender on the
 template asset; it changes nothing but still makes a version. **Model from the measures, never from
 the template's surface**: it is faceted, smeared, and its thin parts break when reduced.
 
@@ -198,7 +201,9 @@ by the wall — deeper pierces the cavity), its section unchanged, at most a sma
 A foot, flange or saddle only when the picture shows one. Never a flat cut resting on a curve, never a
 tube flattened into a foot (it reads as a tongue). No number judges a joint: **look at every end of
 every long part that touches another** with `view_model(close=[[x, y, z, size]])` (millimetres), before
-you tick it in the inventory.
+you tick it in the inventory. `check_model(..., "fidelity")` also renders such ends close up (two parts
+alone, flat grey, two views) and lists them in its report; it finds them only while the parts are still
+separate objects, so look before joining a print into one volume.
 
 ## 4. Materials from the picture, not from memory
 
@@ -226,8 +231,9 @@ dark, mid and light, not from a general figure about the material.
 
 **Start from a scanned set whenever the family has one** (rust, chipped paint, galvanised metal, wood,
 plaster, stone, fabric): noise makes a smear where a scan has flakes, pits, runs and chips.
-`search_polyhaven(query)`, pass the id in `textures=["<id>:1k"]`; `TEXTURES["<id>"]` maps names to
-paths. Box projection needs no UVs while building; bake to UVs before the end (glTF carries textures,
+`search_polyhaven(query)`, fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven); `TEXTURES["<id>"]` maps names to paths. **Look before choosing**: each set has a thumbnail at
+`https://cdn.polyhaven.com/asset_img/thumbs/<id>.png?width=256&height=256`; compare it with the crop of
+that region (if you cannot open links, give the person the two or three candidates). Box projection needs no UVs while building; bake to UVs before the end (glTF carries textures,
 not node trees):
 
 ```python
@@ -258,7 +264,8 @@ def scanned_layer(nt, maps, scale=4.0, tint=None):
 The **base layer** matches the region's main surface, tinted toward the picture's mid; the **wear
 layer** is a second set (rust, bare metal) **masked by the form** — curvature for edges, cavities for
 grime — with noise only breaking the mask's border, never making it. Scale each set to the real size
-(a scan covers about a metre). Log "Poly Haven (polyhaven.com), CC0".
+(a scan covers about a metre). No set fits (polished brass, a particular alloy)? Build it procedurally
+as below. Log "Poly Haven (polyhaven.com), CC0".
 
 Procedurally, or added to a scanned base:
 
@@ -346,7 +353,11 @@ pictures. **Set the angles from the ellipses before modelling and never choose t
 mid-height). Pictures: an overlay (red: reference only, cyan: model only), a face overlay (the details
 inside the outline) and a side-by-side. The report gives silhouette IoU overall and per height band,
 width differences, luminance, saturation, warmth, highlights, texture detail, and the `face` details.
-It needs a cut-out reference (§ 2); if it refuses the picture, tell the person.
+It needs a cut-out reference (§ 2); if it refuses the picture, tell the person. It also reads the
+model's own materials and lists as gaps a metal too dark to be physical, a metallic mask in scattered
+hard-edged islands (camouflage) and a metal painted mostly as non-metal. The person sees the same
+report and pictures on the asset's page. It measures the version's GLB, which is what ships: an export
+can change what you see (a float colour bakes black, § 4), so never judge from the script alone.
 
 **Close the listed gaps, never push the score.** A real object scores well under a perfect IoU against
 its own photo: camera, lens and light differ. A model pushed past that copies the photo's perspective

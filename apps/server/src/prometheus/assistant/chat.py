@@ -61,7 +61,7 @@ from prometheus.assistant.turns import Emit
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiConversation, AiIntegration, utcnow
 from prometheus.identity import APP
-from prometheus.tooling import ToolContext
+from prometheus.tooling import LocalMcp, ToolContext
 
 log = logging.getLogger(__name__)
 
@@ -116,6 +116,8 @@ class Request:
     ask_user: bool = False
     """Only where someone is there to answer."""
     agent: external.Agent | None = None
+    local_mcp: list[LocalMcp] = field(default_factory=list)
+    """MCP servers installed here; their tools need no approval."""
 
 
 INVESTIGATOR = """\
@@ -239,6 +241,15 @@ async def run_turn(request: Request, emit: Emit) -> None:
     external, failed = await integrations.toolsets(request.integrations, request.box)
     for name in failed:
         emit("error", f"Couldn't use the integration “{name}”")
+
+    # An admin's own integration of the same name stays; ours would clash with its tool names.
+    taken = {row.id for row in request.integrations}
+    mine = [s for s in request.local_mcp if s.name not in taken]
+    local, broken = await integrations.local_toolsets(mine)
+    for name in broken:
+        emit("error", f"Couldn't use {name} MCP")
+    external += local
+    instructions += [s.note for s in mine if s.name not in broken and s.note]
 
     usage = RunUsage(cost=Decimal(str(request.spent)) if request.spent else None)
     limits = UsageLimits(

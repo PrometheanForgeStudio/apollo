@@ -164,7 +164,7 @@ def listing(library: Library, asset_id: str) -> list[dict]:
             record = library.get_version(asset_id, version)
         except (AssetNotFound, ValueError):
             continue
-        if record.get("pipeline") != "change-3d":
+        if record.get("pipeline") not in ("change-3d", "copy-3d"):
             continue
         for note_id in str(record.get("params", {}).get("notes") or "").split(","):
             made[note_id.strip()] = record
@@ -177,7 +177,8 @@ def listing(library: Library, asset_id: str) -> list[dict]:
         if record and record.get("status") not in ("failed", "cancelled", "rejected"):
             changed_in = record["version"]
             if state == "open":
-                done = record.get("stages", {}).get("change", {}).get("status") == "completed"
+                made_by = "change" if record["pipeline"] == "change-3d" else "source"
+                done = record.get("stages", {}).get(made_by, {}).get("status") == "completed"
                 state = "changed" if done else "waiting"
         # Blender is z-up; the point was picked on the glTF model, which is y-up.
         p = note.get("point")

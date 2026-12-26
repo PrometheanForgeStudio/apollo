@@ -11,7 +11,7 @@ the rest from the request and the project, and state your assumptions.
 | Brief (description, context, mood) | ask | goes in `create_asset(brief=...)`; feeds searches and prompts |
 | Engine | the project's | godot, unreal, unity, generic |
 | Export target | glb | glb, fbx, usdz, stl, 3mf (finish-asset skill) |
-| Print | none | when the brief says it will be 3D printed: FDM or resin, height in mm, colours the printer has. Then read `print-modelling.md` before the first primitive |
+| Print | none | when the brief says it will be 3D printed: FDM or resin, height in mm, colours the printer has (with one colour, which regions are painted and which become separate parts). Then read `print-modelling.md` before the first primitive |
 | Detail tier | balanced | lightweight / balanced / detailed / a number. Soft ranges, never caps (`topology.md`) |
 | Style | realistic | realistic, stylised, cartoon, low poly: decides the method and the materials |
 | Way of working | on your own | or step by step, when the person wants to confirm each stage |
@@ -39,5 +39,5 @@ One photo cannot say everything. In the same message settle:
 When the person asked you to work without stopping, do not wait: write the assumptions into the log
 (`log_asset`) and in your final answer.
 
-A script is approved by a person, so each extra round costs them time. Settle the questions before
+Each extra round costs the person time. Settle the questions before
 the first script, not after it.

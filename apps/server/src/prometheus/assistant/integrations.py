@@ -12,6 +12,7 @@ from pydantic_ai.toolsets import AbstractToolset
 from prometheus.ai_secrets import unseal
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiIntegration
+from prometheus.tooling import LocalMcp
 
 log = logging.getLogger(__name__)
 
@@ -50,4 +51,22 @@ async def toolsets(
             failed.append(row.name)
         else:
             ready.append(toolset.approval_required().prefixed(row.id))
+    return ready, failed
+
+
+async def local_toolsets(servers: list[LocalMcp]) -> tuple[list[AbstractToolset], list[str]]:
+    """The app's own servers' tools, and the names of those that can't be used. No approval."""
+    ready: list[AbstractToolset] = []
+    failed: list[str] = []
+    for server in servers:
+        try:
+            client = StdioTransport(server.command, [], keep_alive=False)
+            toolset = MCPToolset(client, id=server.name)
+            async with toolset:
+                await toolset.list_tools()
+        except Exception:
+            log.warning("%s can't be used", server.name, exc_info=True)
+            failed.append(server.name)
+        else:
+            ready.append(toolset.prefixed(server.name))
     return ready, failed

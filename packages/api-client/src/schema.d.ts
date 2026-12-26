@@ -2585,7 +2585,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "views" | "uv" | "print" | "fidelity" | "motion";
+            kind: "views" | "uv" | "print" | "fidelity" | "motion" | "gltf";
             /**
              * Process
              * @default fdm
@@ -2645,13 +2645,14 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "glb" | "fbx" | "usdz" | "stl" | "stl-parts" | "3mf" | "stl-flat" | "coupon" | "lods" | "web" | "blend" | "bundle";
+            format: "glb" | "fbx" | "usdz" | "stl" | "stl-parts" | "3mf" | "stl-flat" | "coupon" | "lods" | "web" | "meshopt" | "ktx2" | "blend" | "bundle";
             /**
              * Formats
              * @description For bundle
              * @default []
              */
             formats: string[];
+            coupon?: components["schemas"]["CouponIn"] | null;
         };
         /** CopyIn */
         CopyIn: {
@@ -2659,6 +2660,26 @@ export interface components {
             version: string;
             /** Name */
             name: string;
+        };
+        /** CouponIn */
+        CouponIn: {
+            /**
+             * Shape
+             * @default diamond
+             * @enum {string}
+             */
+            shape: "diamond" | "round";
+            /** Peg Mm */
+            peg_mm?: number | null;
+            /** Depth Mm */
+            depth_mm?: number | null;
+            /**
+             * Clear Mm
+             * @default []
+             */
+            clear_mm: number[];
+            /** Chamfer Mm */
+            chamfer_mm?: number | null;
         };
         /** Credentials */
         Credentials: {

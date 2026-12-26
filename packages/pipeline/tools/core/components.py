@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tools.core import acestep_setup as acestep
+from tools.core import blender_mcp
+from tools.core import gltf_validator_setup as gltf_validator
 from tools.core import gltfpack_setup as gltfpack
 from tools.core import hunyuan_setup as hunyuan
 from tools.core import locate, moss_setup as moss, optin, segment, system_packages
@@ -216,13 +218,35 @@ def _esrgan() -> Component:
 
 
 def _gltfpack() -> Component:
-    found = gltfpack.executable()
+    found = gltfpack.native()
+    other = gltfpack.executable()
     mine = gltfpack.ours().is_file()
-    return Component("gltfpack", "gltfpack", "tool", "smaller copies of finished models for the web", "MIT",
+    return Component("gltfpack", "gltfpack", "tool", "meshopt and KTX2 copies of finished models, for the web", "MIT",
                      "https://github.com/zeux/meshoptimizer", 0.002, bool(found), found or str(gltfpack.folder()),
-                     None, [], "" if found else "not found on this machine",
+                     None, [], "" if found else "the one on this machine cannot write KTX2" if other else "not found",
                      installable=not found and gltfpack.build() is not None, removable=mine,
                      hint="" if found or gltfpack.build() else "No release build for this machine.")
+
+
+def _validator() -> Component:
+    here = gltf_validator.installed()
+    node = gltf_validator.node()
+    return Component("gltf-validator", "glTF Validator", "tool", "checks a model file against the glTF standard",
+                     "Apache-2.0", "https://github.com/KhronosGroup/glTF-Validator", 0.001, here and bool(node),
+                     str(gltf_validator.folder()), None, [], "" if here and node else
+                     "Node.js not found" if here else "not downloaded",
+                     installable=not here, removable=here,
+                     hint="" if node else "It runs with Node.js: install that too.")
+
+
+def _blender_mcp() -> Component:
+    found = blender_mcp.status()["installed"]
+    return Component("blender-mcp", "Blender MCP (Blender Lab)", "tool",
+                     "agents work in your open Blender, without asking you first", "GPL-3.0-or-later",
+                     "https://projects.blender.org/lab/blender_mcp", 0.1, found, str(blender_mcp.folder()),
+                     None, ["git", "uv", "blender"], "" if found else "not downloaded",
+                     installable=not found, removable=found,
+                     hint="Needs Blender 5.1 or newer. Apollo opens Blender with it when an agent needs it.")
 
 
 def _sdcpp() -> list[Component]:
@@ -352,7 +376,7 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _unimate(),
+    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _validator(), _blender_mcp(), _unimate(),
             _python_env(), _python()]
     return [*listed, *_warned(listed)]
 
@@ -383,6 +407,10 @@ def _command(c: Component) -> list[str]:
         return [sys.executable, "-u", "-m", "tools.core.sdcpp_setup", "--yes", "--qwen"]
     if c.id == "gltfpack":
         return [sys.executable, "-u", "-m", "tools.core.gltfpack_setup", "--yes"]
+    if c.id == "blender-mcp":
+        return [sys.executable, "-u", "-m", "tools.core.blender_mcp", "--yes"]
+    if c.id == "gltf-validator":
+        return [sys.executable, "-u", "-m", "tools.core.gltf_validator_setup", "--yes"]
     if c.id == "hunyuan3d":
         return [sys.executable, "-u", "-m", "tools.core.hunyuan_setup", "--yes"]
     if c.id in HUB:
@@ -463,6 +491,13 @@ def remove(component_id: str) -> Component:
         return get(component_id)
     if c.id == "gltfpack":
         gltfpack.ours().unlink()           # only the file Apollo downloaded
+        return get(component_id)
+    if c.id == "blender-mcp":
+        blender_mcp.remove()
+        return get(component_id)
+    if c.id == "gltf-validator":
+        for name in gltf_validator.FILES:      # only the files Apollo wrote
+            (gltf_validator.folder() / name).unlink(missing_ok=True)
         return get(component_id)
     if c.id == "ace-step":
         shutil.rmtree(folder)         # only a checkout Apollo made (it left its marker there)
