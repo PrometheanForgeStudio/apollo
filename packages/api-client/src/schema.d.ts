@@ -3020,6 +3020,8 @@ export interface components {
             sources?: components["schemas"]["Source"][] | null;
             /** Steps */
             steps?: components["schemas"]["ChatStep"][] | null;
+            /** Pictures */
+            pictures?: string[] | null;
             /**
              * Url
              * @default

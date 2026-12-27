@@ -31,7 +31,8 @@
     "done": "Klaar",
     "denied": "Geweigerd",
     "arguments": "Argumenten",
-    "result": "Resultaat"
+    "result": "Resultaat",
+    "picture": "Afbeelding {{number}}"
   },
   "thinking": "Nadenken",
   "plan": "Plan",

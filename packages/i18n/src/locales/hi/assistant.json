@@ -31,7 +31,8 @@
     "done": "पूरा हुआ",
     "denied": "मना किया गया",
     "arguments": "आर्ग्युमेंट",
-    "result": "नतीजा"
+    "result": "नतीजा",
+    "picture": "चित्र {{number}}"
   },
   "thinking": "विचार",
   "plan": "योजना",

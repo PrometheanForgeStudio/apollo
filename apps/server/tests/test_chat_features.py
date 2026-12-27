@@ -3,10 +3,12 @@
 import base64
 
 from pydantic_ai.messages import (
+    BinaryContent,
     ModelRequest,
     ModelResponse,
     TextPart,
     ThinkingPart,
+    ToolCallPart,
     ToolReturnPart,
     UserPromptPart,
 )
@@ -110,6 +112,14 @@ def test_web_results_give_sources_and_long_results_keep_their_end() -> None:
     ]
     long = history.text_of("start" + "x" * 40_000 + "ValueError: the end")
     assert long.startswith("start") and long.endswith("ValueError: the end")
+
+
+def test_pictures_a_call_returns_are_not_its_text() -> None:
+    picture = BinaryContent(b"hi", media_type="image/png")
+    reply = ModelResponse(parts=[ToolCallPart("view_model", {}, "1")])
+    result = ModelRequest(parts=[ToolReturnPart("view_model", ["crate v0001", picture], "1")])
+    part = history.ui_messages(history.load(history.dump([reply, result])))[0].parts[0]
+    assert (part.result, part.pictures) == ("crate v0001", ["data:image/png;base64,aGk="])
 
 
 def test_a_failed_call_is_told_apart() -> None:

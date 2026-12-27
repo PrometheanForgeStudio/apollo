@@ -7,11 +7,12 @@ from types import SimpleNamespace
 import pytest
 from conftest import add_user, user_id
 from fastapi.testclient import TestClient
-from pydantic_ai import ModelRetry
+from pydantic_ai import ModelRetry, RunContext, RunUsage
+from pydantic_ai.models.test import TestModel
 from test_mcp_server import names, rpc, token
 
 from prometheus.mcp_server import offered_tools, temporary_token
-from prometheus.studio import assets, commands, tools
+from prometheus.studio import agent_ui, assets, commands, tools
 from prometheus.studio.runs import RunStore, parse_progress
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext
@@ -385,6 +386,24 @@ def test_publishing_puts_the_asset_in_the_game(admin: TestClient, tmp_path: Path
     url = "/api/studio/projects/assets-dir"
     assert admin.put(url, json={"assets_dir": "art"}).json()["assets_dir"] == "art"
     assert admin.put(url, json={"assets_dir": "../out"}).status_code == 400
+
+
+def test_the_chat_gallery_takes_only_the_projects_files(admin: TestClient, tmp_path: Path) -> None:
+    asset_id = new_asset(admin)
+    version = tmp_path / "library" / asset_id / "v0001"
+    version.mkdir()
+    (version / "turn.mp4").write_bytes(b"film")
+    context = ToolContext(admin.app.state.db.engine, 1, "admin", admin.app.state.settings.data_dir)
+    run = RunContext(deps=context, model=TestModel(), usage=RunUsage())
+    film = agent_ui.File(asset_id=asset_id, version="v0001", path="turn.mp4")
+    for block in (
+        agent_ui.Block(type="video", **film.model_dump(exclude={"label"})),
+        agent_ui.Block(type="gallery", files=[film]),
+    ):
+        assert agent_ui.show_ui(run, [block]) == "Shown to the person."
+    for files in ([], [film, film.model_copy(update={"path": "../../secret.txt"})]):
+        with pytest.raises(ModelRetry):
+            agent_ui.show_ui(run, [agent_ui.Block(type="gallery", files=files)])
 
 
 def test_notes_are_kept_on_the_asset(admin: TestClient, tmp_path: Path) -> None:

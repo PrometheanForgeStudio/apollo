@@ -4,8 +4,17 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 import dynamic from "next/dynamic"
 import Markdown from "react-markdown"
-import { BoxIcon, FileIcon, FileTextIcon, MusicIcon } from "lucide-react"
+import {
+  BoxIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FileIcon,
+  FileTextIcon,
+  MusicIcon,
+  VideoIcon,
+} from "lucide-react"
 
+import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -29,7 +38,14 @@ export const GlbView = dynamic(
 )
 
 /** A file to show: its name (which says what kind it is) and where to fetch it. */
-export type Shown = { name: string; url: string; bytes?: number }
+export type Shown = {
+  name: string
+  url: string
+  bytes?: number
+  /** A tile's title and a line under it, when the file's name says too little. */
+  label?: string
+  note?: string
+}
 
 const KINDS: [string, RegExp][] = [
   ["image", /\.(png|jpe?g|webp|gif|svg)$/i],
@@ -161,12 +177,21 @@ export function FileGrid({
   files,
   empty,
   className,
+  pageSize,
 }: {
   files: Shown[]
   empty?: string
   className?: string
+  /** How many tiles to a page. All of them on one unless said. */
+  pageSize?: number
 }) {
+  const { t } = useTranslation("studio")
   const [open, setOpen] = React.useState<Shown | null>(null)
+  const [page, setPage] = React.useState(0)
+  const size = pageSize ?? files.length
+  const pages = Math.ceil(files.length / size)
+  // The files may have become fewer since the page was turned.
+  const at = Math.min(page, pages - 1)
   if (!files.length)
     return empty ? (
       <p className="text-sm text-muted-foreground">{empty}</p>
@@ -179,19 +204,21 @@ export function FileGrid({
           className
         )}
       >
-        {files.map((file) => {
+        {files.slice(at * size, (at + 1) * size).map((file, i) => {
           const kind = fileKind(file.name)
           const Icon =
             kind === "model"
               ? BoxIcon
               : kind === "audio"
                 ? MusicIcon
-                : kind === "text" || kind === "markdown"
-                  ? FileTextIcon
-                  : FileIcon
+                : kind === "video"
+                  ? VideoIcon
+                  : kind === "text" || kind === "markdown"
+                    ? FileTextIcon
+                    : FileIcon
           return (
             <button
-              key={file.url}
+              key={`${i} ${file.url}`}
               type="button"
               onClick={() => setOpen(file)}
               className="flex flex-col overflow-hidden rounded-lg border bg-card text-left hover:border-primary/60"
@@ -211,8 +238,13 @@ export function FileGrid({
               </div>
               <div className="min-w-0 px-2 py-1.5">
                 <div className="truncate text-xs font-medium" title={file.name}>
-                  {file.name.split("/").pop()}
+                  {file.label || file.name.split("/").pop()}
                 </div>
+                {file.note ? (
+                  <div className="truncate text-[10px] text-muted-foreground">
+                    {file.note}
+                  </div>
+                ) : null}
                 {file.bytes !== undefined ? (
                   <div className="text-[10px] text-muted-foreground">
                     {formatBytes(file.bytes)}
@@ -223,6 +255,31 @@ export function FileGrid({
           )
         })}
       </div>
+      {pages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={t("filePreview.previousPage")}
+            disabled={at === 0}
+            onClick={() => setPage(at - 1)}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <span className="text-sm tabular-nums" aria-live="polite">
+            {t("filePreview.page", { current: at + 1, total: pages })}
+          </span>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={t("filePreview.nextPage")}
+            disabled={at === pages - 1}
+            onClick={() => setPage(at + 1)}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
+      )}
       <FileDialog file={open} onClose={() => setOpen(null)} />
     </>
   )

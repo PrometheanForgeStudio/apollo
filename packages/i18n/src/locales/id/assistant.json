@@ -31,7 +31,8 @@
     "done": "Selesai",
     "denied": "Ditolak",
     "arguments": "Argumen",
-    "result": "Hasil"
+    "result": "Hasil",
+    "picture": "Gambar {{number}}"
   },
   "thinking": "Pemikiran",
   "plan": "Rencana",

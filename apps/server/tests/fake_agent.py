@@ -99,6 +99,27 @@ class Fake(acp.Agent):
                 ),
             ):
                 await self.client.session_update(session_id=session_id, update=update)
+        elif asked == "look":  # a tool that answers with a picture, as view_model does
+            for update in (
+                schema.ToolCallStart(
+                    session_update="tool_call", tool_call_id="v1", title="view_model"
+                ),
+                schema.ToolCallProgress(
+                    session_update="tool_call_update",
+                    tool_call_id="v1",
+                    status="completed",
+                    content=[
+                        schema.ContentToolCallContent(type="content", content=block)
+                        for block in (
+                            schema.TextContentBlock(type="text", text="crate v0001"),
+                            schema.ImageContentBlock(
+                                type="image", data="aGk=", mime_type="image/png"
+                            ),
+                        )
+                    ],
+                ),
+            ):
+                await self.client.session_update(session_id=session_id, update=update)
         elif asked in ("question", "tool question"):  # the shapes omp and OpenCode send
             own = asked == "tool question"  # OpenCode: through its own tool, named later
             if own:

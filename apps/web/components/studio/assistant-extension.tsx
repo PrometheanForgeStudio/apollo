@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { BoxIcon } from "lucide-react"
 
 import type { AssistantExtension } from "@workspace/assistant/extension"
-import { args } from "@workspace/assistant/results"
+import { args, record } from "@workspace/assistant/results"
 import type { ChatPart } from "@workspace/assistant/use-chat"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -17,6 +17,8 @@ import {
 } from "@workspace/ui/components/dialog"
 
 import { VersionFile, VersionFiles } from "@/components/studio/asset-files"
+import { FileGrid } from "@/components/studio/file-preview"
+import { versionUrl } from "@/lib/studio/api"
 
 type Version = { asset: string; version: string }
 
@@ -84,14 +86,29 @@ function useSuggestions() {
 
 const text = (value: unknown) => (typeof value === "string" ? value : "")
 
+/** A gallery block's files, from the model's text. */
+const galleryOf = (files: unknown) =>
+  (Array.isArray(files) ? files : []).slice(0, 48).map((file) => {
+    const { asset_id, version, path, label } = record(file)
+    return {
+      name: text(path),
+      label: text(label),
+      note: `${text(asset_id)} ${text(version)}`,
+      url: versionUrl(text(asset_id), text(version), text(path)),
+    }
+  })
+
 export const studioAssistant: AssistantExtension = {
   ReplyExtras: Versions,
   useSuggestions,
-  renderFile: (block) => (
-    <VersionFile
-      asset={text(block.asset_id)}
-      version={text(block.version)}
-      path={text(block.path)}
-    />
-  ),
+  renderFile: (block) =>
+    block.type === "gallery" ? (
+      <FileGrid files={galleryOf(block.files)} pageSize={12} />
+    ) : (
+      <VersionFile
+        asset={text(block.asset_id)}
+        version={text(block.version)}
+        path={text(block.path)}
+      />
+    ),
 }

@@ -6,10 +6,7 @@ import { useTranslation } from "react-i18next"
 import { api, errorMessage, type Schemas } from "@workspace/api-client"
 import { saveLastModel, useLastModel } from "@workspace/assistant/last-model"
 import { args } from "@workspace/assistant/results"
-import type {
-  ModelRef,
-  ProviderModels,
-} from "@workspace/assistant/use-models"
+import type { ModelRef, ProviderModels } from "@workspace/assistant/use-models"
 
 export type Conversation = Schemas["AiConversationOut"]
 export type ChatMessage = Schemas["ChatMessage"]
@@ -39,6 +36,7 @@ type StreamEvent =
         result: string
         status?: "done" | "error"
         sources?: ChatPart["sources"]
+        pictures?: string[]
       }
     }
   | { event: "thought"; data: { seconds: number } }
@@ -111,9 +109,9 @@ function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
     return [...parts, e.data]
   }
   if (e.event === "tool_result") {
-    const { id, result, status = "done", sources = null } = e.data
+    const { id, result, status = "done", sources = null, pictures } = e.data
     return parts.map((p) =>
-      p.id === id ? { ...p, result, status, sources } : p
+      p.id === id ? { ...p, result, status, sources, pictures } : p
     )
   }
   if (e.event === "thought") {

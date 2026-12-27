@@ -31,7 +31,8 @@
     "done": "완료",
     "denied": "거부됨",
     "arguments": "인수",
-    "result": "결과"
+    "result": "결과",
+    "picture": "그림 {{number}}"
   },
   "thinking": "생각",
   "plan": "계획",

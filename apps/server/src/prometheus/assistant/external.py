@@ -62,6 +62,7 @@ LINE_LIMIT = 16 * 1024 * 1024
 """One protocol message; a long model list is far over asyncio's 64 KiB default."""
 STORED_CHARS = 20_000
 REPLAY_CHARS = 30_000
+PICTURE_CHARS = 8_000_000
 LISTED_FOR = 600
 """Seconds a model list is reused, because getting one starts the agent."""
 SEARCH_PLUGIN = Path(__file__).with_name("opencode_search.js")
@@ -307,6 +308,17 @@ def _result(update: Any) -> str:
     return _clip(harness._redact("\n".join(texts)))
 
 
+def _pictures(update: Any) -> list[str]:
+    return [
+        history.data_url(item.content.mime_type, item.content.data)
+        for item in update.content or ()
+        if item.type == "content"
+        and item.content.type == "image"
+        and item.content.mime_type in history.PICTURE_TYPES
+        and len(item.content.data) <= PICTURE_CHARS
+    ][: history.MOST_PICTURES]
+
+
 def _decided(options: list[Any], approved: bool) -> schema.RequestPermissionResponse:
     # Once only: "always" would stop the admin being asked.
     wanted = "allow_once" if approved else "reject_once"
@@ -324,6 +336,7 @@ class _Call:
     args: dict[str, Any]
     result: str | None = None
     outcome: str = "success"
+    pictures: list[str] = field(default_factory=list)
     reads_app: bool = False
     """One of this app's own read-only tools."""
 
@@ -606,12 +619,16 @@ class Reply:
             call.args = args
             self._announce(call_id, call)
         if update.status not in ("completed", "failed") and update.content:
+            call.pictures = _pictures(update) or call.pictures
             self.emit("tool_output", {"id": call_id, "result": history.text_of(_result(update))})
         if update.status in ("completed", "failed"):
             if call.outcome != "denied":
                 call.outcome = "failed" if update.status == "failed" else "success"
             call.result = _result(update) or call.result or ""
             done = {"id": call_id, "result": history.text_of(call.result)}
+            call.pictures = _pictures(update) or call.pictures
+            if call.pictures:
+                done["pictures"] = call.pictures
             if call.outcome == "failed":
                 done["status"] = "error"
             self.emit("tool_result", done)
@@ -746,9 +763,10 @@ class Reply:
             respond()
             outcome = call.outcome if call.result is not None else "failed"
             result = call.result if call.result is not None else "Interrupted before it finished."
-            out.append(
-                ModelRequest(parts=[ToolReturnPart(call.name, result, item, outcome=outcome)])
-            )
+            returned = ToolReturnPart(call.name, result, item, outcome=outcome)
+            if call.pictures:
+                returned.metadata = {"pictures": call.pictures}
+            out.append(ModelRequest(parts=[returned]))
         if parts:
             respond()
         return out

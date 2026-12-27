@@ -234,6 +234,8 @@ function Body({
     case "model":
     case "image":
     case "audio":
+    case "video":
+    case "gallery":
       return renderFile?.(block) ?? null
     case "code":
       return (

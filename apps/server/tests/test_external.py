@@ -75,6 +75,16 @@ def test_its_plan_and_a_running_commands_output_are_shown(admin: TestClient) -> 
     assert read(admin, chat)["plan"] == [step]
 
 
+def test_the_pictures_its_tools_return_are_kept(admin: TestClient) -> None:
+    use_agent(admin)
+    chat = new_chat(admin)
+    seen = events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "look"}))
+    done = next(data for name, data in seen if name == "tool_result")
+    assert (done["result"], done["pictures"]) == ("crate v0001", ["data:image/png;base64,aGk="])
+    part = read(admin, chat)["messages"][-1]["parts"][0]
+    assert (part["result"], part["pictures"]) == (done["result"], done["pictures"])
+
+
 def test_a_permission_waits_for_the_admin(admin: TestClient) -> None:
     use_agent(admin)
     for approved, said, status in ((True, "Wrote it.", "done"), (False, "Left it.", "denied")):

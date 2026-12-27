@@ -87,6 +87,8 @@ class ChatPart(BaseModel):
     """Web pages a search or fetch found."""
     steps: list[ChatStep] | None = None
     """What a delegated helper did."""
+    pictures: list[str] | None = None
+    """Tool calls only: the pictures it returned, as data URLs."""
     url: str = ""
     """A picture the admin attached, as a data URL. A text file has `name` and `text`."""
     seconds: int | None = None
@@ -162,7 +164,36 @@ def interrupted(messages: list[ModelMessage], partial_text: str) -> list[ModelMe
     return messages
 
 
+PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
+MOST_PICTURES = 12
+
+
+def data_url(media_type: str, data: str) -> str:
+    return f"data:{media_type};base64,{data}"
+
+
+def pictures_of(part: ToolReturnPart | RetryPromptPart) -> list[str] | None:
+    """The pictures a call returned: in its content, or kept beside it for an external agent,
+    whose model has seen them already."""
+    content = getattr(part, "content", None)
+    found = [
+        data_url(item.media_type, base64.b64encode(item.data).decode("ascii"))
+        for item in (content if isinstance(content, list) else [content])
+        if isinstance(item, BinaryContent) and item.media_type in PICTURE_TYPES
+    ]
+    meta = getattr(part, "metadata", None)
+    if isinstance(meta, dict):
+        found += meta.get("pictures") or []
+    return found[:MOST_PICTURES] or None
+
+
 def text_of(content: Any) -> str:
+    # A file is not text: pictures are shown on their own.
+    if isinstance(content, BinaryContent):
+        content = ""
+    elif isinstance(content, list) and any(isinstance(i, BinaryContent) for i in content):
+        rest = [i for i in content if not isinstance(i, BinaryContent)]
+        content = rest[0] if len(rest) == 1 else rest
     text = content if isinstance(content, str) else json.dumps(content, default=str)
     if len(text) <= RESULT_CHARS:
         return text
@@ -274,6 +305,7 @@ def ui_messages(messages: Sequence[ModelMessage]) -> list[ChatMessage]:
                 call := calls.get(part.tool_call_id)
             ):
                 call.result = text_of(part.content)
+                call.pictures = pictures_of(part)
                 if getattr(part, "outcome", None) == "denied":
                     call.status = "denied"
                 else:

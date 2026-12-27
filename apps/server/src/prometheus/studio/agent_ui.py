@@ -38,9 +38,18 @@ class Input(BaseModel):
     max: float = 100
 
 
+class File(BaseModel):
+    asset_id: str
+    version: str
+    path: str
+    """A file of that version, as show_asset lists it."""
+    label: str = Field(default="", max_length=200)
+
+
 class Block(BaseModel):
     type: Literal[
-        "text", "stats", "table", "bars", "model", "image", "audio", "code", "form", "actions",
+        "text", "stats", "table", "bars", "model", "image", "audio", "video",
+        "gallery", "code", "form", "actions",
         "suggestions", "plan", "task", "queue", "file_tree", "terminal", "test_results",
         "stack_trace", "sources",
     ]
@@ -60,13 +69,16 @@ class Block(BaseModel):
     asset_id: str = ""
     version: str = ""
     path: str = ""
-    """model, image, audio: a file of that version, as show_asset lists it."""
+    """model, image, audio, video: a file of that version, as show_asset lists it."""
+    files: list[File] = Field(default_factory=list, max_length=48)
+    """gallery: tiles that open large, for several pictures, models, sounds or videos."""
 
 
 def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
     """Show the person an interface in the chat, when it says more than text would: numbers,
-    a comparison table, a chart, a model, picture or sound of an asset, code, a form to
-    collect settings before you make something, or buttons for the next step. It also draws
+    a comparison table, a chart, a model, picture, sound or video of an asset, a gallery of
+    several of them, code, a form to collect settings before you make something, or buttons
+    for the next step. It also draws
     the chat's own components: a plan you propose, a task with its steps, a to-do queue, a
     file tree, a terminal, test results, a stack trace and a list of sources. A form's answers
     and a button's message come back as the person's next message, so end your reply after
@@ -79,16 +91,23 @@ def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
         raise ModelRetry("Give between 1 and 20 blocks")
     project = ProjectStore(ctx.deps.data_dir).active()
     for block in blocks:
-        if block.type not in ("model", "image", "audio"):
+        if block.type == "gallery":
+            if not block.files:
+                raise ModelRetry("A gallery needs files")
+            named = block.files
+        elif block.type in ("model", "image", "audio", "video"):
+            named = [block]
+        else:
             continue
-        try:
-            found = assets.version_file(project, block.asset_id, block.version, block.path)
-        except ValueError as exc:
-            raise ModelRetry(str(exc)) from None
-        if found is None:
-            raise ModelRetry(
-                f"No file {block.path!r} in {block.asset_id} {block.version}: see show_asset"
-            )
+        for file in named:
+            try:
+                found = assets.version_file(project, file.asset_id, file.version, file.path)
+            except ValueError as exc:
+                raise ModelRetry(str(exc)) from None
+            if found is None:
+                raise ModelRetry(
+                    f"No file {file.path!r} in {file.asset_id} {file.version}: see show_asset"
+                )
     return "Shown to the person."
 
 

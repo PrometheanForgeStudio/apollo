@@ -31,7 +31,8 @@
     "done": "Hotovo",
     "denied": "Zamítnuto",
     "arguments": "Argumenty",
-    "result": "Výsledek"
+    "result": "Výsledek",
+    "picture": "Obrázek {{number}}"
   },
   "thinking": "Přemýšlení",
   "plan": "Plán",

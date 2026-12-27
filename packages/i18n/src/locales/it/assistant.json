@@ -31,7 +31,8 @@
     "done": "Fatto",
     "denied": "Rifiutato",
     "arguments": "Argomenti",
-    "result": "Risultato"
+    "result": "Risultato",
+    "picture": "Immagine {{number}}"
   },
   "thinking": "Ragionamento",
   "plan": "Piano",

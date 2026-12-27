@@ -31,7 +31,8 @@
     "done": "Xong",
     "denied": "Đã từ chối",
     "arguments": "Đối số",
-    "result": "Kết quả"
+    "result": "Kết quả",
+    "picture": "Ảnh {{number}}"
   },
   "thinking": "Suy nghĩ",
   "plan": "Kế hoạch",

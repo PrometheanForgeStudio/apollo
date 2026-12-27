@@ -6,7 +6,8 @@ import type { ChatPart } from "@workspace/assistant/use-chat"
 export type AssistantExtension = {
   /** Shown under a finished reply, such as buttons for what its calls made. */
   ReplyExtras?: React.ComponentType<{ parts: ChatPart[] }>
-  /** A file named by a `model`, `image` or `audio` block of agent-drawn UI. */
+  /** The file or files of a `model`, `image`, `audio`, `video` or `gallery` block of
+   * agent-drawn UI. */
   renderFile?: (block: Record<string, unknown>) => React.ReactNode
   /** Messages offered in an empty chat. A hook, so they can be translated. */
   useSuggestions?: () => string[]

@@ -399,6 +399,8 @@ async def run_turn(request: Request, emit: Emit) -> None:
                         elif isinstance(event, FunctionToolResultEvent):
                             result = history.text_of(event.part.content)
                             done = {"id": event.part.tool_call_id, "result": result}
+                            if pictures := history.pictures_of(event.part):
+                                done["pictures"] = pictures
                             if history.failed(event.part):
                                 done["status"] = "error"
                             emit("tool_result", done)

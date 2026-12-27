@@ -31,7 +31,8 @@
     "done": "完成",
     "denied": "已拒絕",
     "arguments": "引數",
-    "result": "結果"
+    "result": "結果",
+    "picture": "圖片 {{number}}"
   },
   "thinking": "思考",
   "plan": "計畫",

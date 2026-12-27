@@ -1,5 +1,6 @@
 "use client"
 
+import type * as React from "react"
 import { useTranslation } from "react-i18next"
 import { GlobeIcon } from "lucide-react"
 
@@ -19,10 +20,24 @@ import {
   json,
   traceback,
 } from "@workspace/assistant/results"
+import { ToolPictures } from "@workspace/assistant/parts/tool-pictures"
 import type { ChatPart } from "@workspace/assistant/use-chat"
 
+/** A tool the model called, with any pictures it returned under it. */
+export function ToolPart(props: React.ComponentProps<typeof ToolCard>) {
+  const card = <ToolCard {...props} />
+  const { pictures } = props.part
+  if (!pictures?.length) return card
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {card}
+      <ToolPictures pictures={pictures} />
+    </div>
+  )
+}
+
 /** A tool the model called, drawn for the kind of work it did. */
-export function ToolPart({
+function ToolCard({
   part,
   waiting,
   live,

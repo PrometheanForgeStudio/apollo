@@ -31,7 +31,8 @@
     "done": "Tamamlandı",
     "denied": "Reddedildi",
     "arguments": "Argümanlar",
-    "result": "Sonuç"
+    "result": "Sonuç",
+    "picture": "Görsel {{number}}"
   },
   "thinking": "Düşünme",
   "plan": "Plan",

@@ -529,7 +529,10 @@
     "filePreview": {
       "readFailed": "Could not read it: {{message}}",
       "noPreview": "No preview for this kind of file.",
-      "openRaw": "Open the raw file"
+      "openRaw": "Open the raw file",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page {{current}} of {{total}}"
     },
     "header": {
       "recent": "Recent",

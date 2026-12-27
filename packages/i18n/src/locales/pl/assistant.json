@@ -31,7 +31,8 @@
     "done": "Gotowe",
     "denied": "Odrzucono",
     "arguments": "Argumenty",
-    "result": "Wynik"
+    "result": "Wynik",
+    "picture": "Obraz {{number}}"
   },
   "thinking": "Myślenie",
   "plan": "Plan",
