@@ -1445,6 +1445,225 @@
         }
       }
     },
+    "/api/ai/skills": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "List Skills",
+        "description": "The agent's skills (admins only).",
+        "operationId": "listAiSkills",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listaiskills"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/skills/{name}": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get Skill",
+        "description": "One skill with its instructions (admins only).",
+        "operationId": "getAiSkill",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Save Skill",
+        "description": "Write one of the admin's own skills (admins only).",
+        "operationId": "saveAiSkill",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Delete Skill",
+        "description": "Delete one of the admin's own skills (admins only).",
+        "operationId": "deleteAiSkill",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/notes": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "List Notes",
+        "description": "What the assistant remembers about your chats.",
+        "operationId": "listAiNotes",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NoteOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listainotes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/notes/{note_id}": {
+      "delete": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Delete Note",
+        "description": "Make the assistant forget one note.",
+        "operationId": "deleteAiNote",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Note Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/conversations/{conversation_id}/chat": {
       "get": {
         "tags": [
@@ -7746,6 +7965,20 @@
             "type": "boolean",
             "title": "Sandbox Enabled",
             "default": false
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 8000,
+            "title": "Instructions",
+            "default": ""
+          },
+          "disabled_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Disabled Skills"
           }
         },
         "type": "object",
@@ -9849,6 +10082,24 @@
         ],
         "title": "NoteIn"
       },
+      "NoteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "NoteOut"
+      },
       "NoteStatusIn": {
         "properties": {
           "status": {
@@ -10527,6 +10778,89 @@
           "password"
         ],
         "title": "SetupRequest"
+      },
+      "SkillDetail": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "own": {
+            "type": "boolean",
+            "title": "Own"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "own",
+          "enabled",
+          "instructions"
+        ],
+        "title": "SkillDetail"
+      },
+      "SkillIn": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "title": "Instructions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "instructions"
+        ],
+        "title": "SkillIn"
+      },
+      "SkillOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "own": {
+            "type": "boolean",
+            "title": "Own"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "own",
+          "enabled"
+        ],
+        "title": "SkillOut"
       },
       "Source": {
         "properties": {

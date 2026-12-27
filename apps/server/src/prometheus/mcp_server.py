@@ -19,7 +19,9 @@ import hashlib
 import json
 import logging
 import secrets
-from collections.abc import Iterator, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
 
 import mcp_types as types
 from fastapi import FastAPI
@@ -36,6 +38,7 @@ from starlette.responses import JSONResponse
 from starlette.types import Receive, Scope, Send
 
 from prometheus import __version__, audit, mcp_api
+from prometheus.assistant.integrations import RemoteTool
 from prometheus.db.models import ApiToken, User, utcnow
 from prometheus.identity import APP
 from prometheus.tooling import ToolContext
@@ -45,7 +48,8 @@ log = logging.getLogger(__name__)
 
 INSTRUCTIONS = (
     f"{APP.name}: {APP.description}. When there is a list_skills tool, call it first and read the "
-    "skill that fits the task with read_skill before you do it."
+    "skill that fits the task with read_skill before you do it. Use these tools and skills before "
+    "your own for the same job."
 )
 
 
@@ -57,14 +61,32 @@ _temporary: dict[str, int] = {}
 """Hashes of tokens that live as long as one reply, to the admin's id. Never stored."""
 
 
+@dataclass(frozen=True)
+class Bridge:
+    """What a chat's own agent also gets for one reply: the tools that change something and the
+    admin's integrations. Each call waits for `ask`, so the agent can't skip the approval."""
+
+    ask: Callable[[str, dict[str, Any]], Awaitable[bool]]
+    gated: frozenset[str] = frozenset()
+    """This app's tools that need approval."""
+    remote: Mapping[str, RemoteTool] = field(default_factory=dict)
+
+
+_bridges: dict[str, Bridge] = {}
+"""By the hash of the temporary token they belong to."""
+
+
 @contextlib.contextmanager
-def temporary_token(user_id: int) -> Iterator[str]:
+def temporary_token(user_id: int, bridge: Bridge | None = None) -> Iterator[str]:
     token = secrets.token_urlsafe(32)
     _temporary[hash_token(token)] = user_id
+    if bridge:
+        _bridges[hash_token(token)] = bridge
     try:
         yield token
     finally:
         del _temporary[hash_token(token)]
+        _bridges.pop(hash_token(token), None)
 
 
 def _authenticate(app: FastAPI, header: str) -> tuple[ToolContext, bool, bool] | None:
@@ -113,6 +135,26 @@ def offered_tools(tools: Sequence[Tool], proposing: bool = False) -> dict[str, T
     }
 
 
+def gated_tools(tools: Sequence[Tool]) -> dict[str, Tool]:
+    """The tools only a Bridge gives out."""
+    return {
+        t.name: t
+        for t in tools
+        if (t.metadata or {}).get("remote", True)
+        and t.requires_approval
+        and not (t.metadata or {}).get("proposes")
+    }
+
+
+def _bridged(request: Request) -> tuple[dict[str, Tool], Mapping[str, RemoteTool]]:
+    """The gated tools and integration tools this request's token also gives."""
+    bridge: Bridge | None = request.state.bridge
+    if bridge is None:
+        return {}, {}
+    gated = gated_tools(request.app.state.tools)
+    return {n: t for n, t in gated.items() if n in bridge.gated}, bridge.remote
+
+
 class McpEndpoint:
     """ASGI app for /api/mcp. `run()` must be active while it serves."""
 
@@ -124,6 +166,8 @@ class McpEndpoint:
             request: Request = ctx.request
             offered = offered_tools(request.app.state.tools, request.state.proposing)
             api = mcp_api.operations(request.app) if request.state.full_control else {}
+            gated, remote = _bridged(request)
+            offered = gated | offered
             return types.ListToolsResult(
                 tools=[
                     *(mcp_api.as_tool(o) for n, o in api.items() if n not in offered),
@@ -138,6 +182,7 @@ class McpEndpoint:
                         )
                         for t in offered.values()
                     ),
+                    *(r.tool for n, r in remote.items() if n not in offered),
                 ]
             )
 
@@ -149,6 +194,21 @@ class McpEndpoint:
             request: Request = ctx.request
             context: ToolContext = request.state.context
             tool = offered_tools(request.app.state.tools, request.state.proposing).get(params.name)
+            gated, remote = _bridged(request)
+            given = params.arguments or {}
+            denied = "The admin didn't approve this. Don't call it again unless asked."
+            if tool is None and params.name in gated:
+                if not await request.state.bridge.ask(params.name, given):
+                    return answer(denied, error=True)
+                tool = gated[params.name]
+            elif tool is None and params.name in remote:
+                if not await request.state.bridge.ask(params.name, given):
+                    return answer(denied, error=True)
+                try:
+                    return await remote[params.name].call(given)
+                except Exception:
+                    log.exception("MCP call of %s failed", params.name)
+                    return answer("The tool failed; see the server's log.", error=True)
             if tool is None and request.state.full_control:
                 operation = mcp_api.operations(request.app).get(params.name)
                 if operation:
@@ -208,5 +268,6 @@ class McpEndpoint:
             return
         scope.setdefault("state", {})
         request.state.context, request.state.full_control, request.state.proposing = found
+        request.state.bridge = _bridges.get(hash_token(header.partition(" ")[2]))
         assert self.manager is not None, "the app's lifespan isn't running"
         await self.manager.handle_request(scope, receive, send)

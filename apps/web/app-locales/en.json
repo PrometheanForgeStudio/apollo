@@ -9,12 +9,48 @@
   },
   "settings": {
     "sections": {
-      "project": "Projects"
+      "project": "Projects",
+      "agent": "Agent"
     }
   },
   "ai": {
     "providers": {
       "title": "AI providers"
+    },
+    "agent": {
+      "adminOnly": "Only admins can set up the agent.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "instructions": {
+        "title": "Instructions",
+        "description": "Added to what every agent is told. External agents read them when a chat starts."
+      },
+      "skills": {
+        "title": "Skills",
+        "description": "How-to guides an agent reads before a task. Switched-off ones are hidden from agents.",
+        "add": "Add skill",
+        "builtIn": "Built in",
+        "view": "View {{name}}",
+        "edit": "Edit {{name}}",
+        "remove": "Delete {{name}}",
+        "enabled": "Use {{name}}",
+        "name": "Name",
+        "nameHelp": "Lowercase letters, digits and dashes.",
+        "when": "When to use it",
+        "instructions": "Instructions",
+        "editHelp": "Write it as Markdown.",
+        "builtInHelp": "This skill comes with the app, so it can only be read.",
+        "taken": "A skill with that name exists.",
+        "removeTitle": "Delete {{name}}?",
+        "removeDescription": "Its folder, reference files included, is deleted."
+      },
+      "notes": {
+        "title": "Memory",
+        "description": "What the assistant remembers across your chats.",
+        "empty": "Nothing saved yet.",
+        "forget": "Forget note {{number}}"
+      }
     }
   },
   "studio": {

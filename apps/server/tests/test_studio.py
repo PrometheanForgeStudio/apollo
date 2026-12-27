@@ -464,17 +464,20 @@ def test_agents_cannot_submit_blender_scripts(app, admin: TestClient) -> None:
             by_name[tool](ctx, asset_id, "create-3d", {"script": "pass"})
 
 
-def test_skills_are_read_from_their_own_folder_only() -> None:
+def test_skills_are_read_from_their_own_folder_only(app, admin: TestClient) -> None:
+    ctx = SimpleNamespace(
+        deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    )
     by_name = {t.name: t.function for t in TOOLS}
-    skills = {s["name"]: s for s in by_name["list_skills"](None)}
+    skills = {s["name"]: s for s in by_name["list_skills"](ctx)}
     assert {"create-asset", "change-asset", "review-asset", "finish-asset"} <= set(skills)
     for name, skill in skills.items():
         assert skill["description"]
         for path in skill["files"]:
-            assert by_name["read_skill"](None, name, path)
+            assert by_name["read_skill"](ctx, name, path)
     for name, path in [("..", "SKILL.md"), ("create-asset", "../NOTICE"), ("create-asset", "x.md")]:
         with pytest.raises(ModelRetry):
-            by_name["read_skill"](None, name, path)
+            by_name["read_skill"](ctx, name, path)
 
 
 def test_only_models_of_the_project_can_be_imported(app, admin: TestClient, tmp_path: Path) -> None:

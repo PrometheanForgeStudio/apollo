@@ -42,9 +42,11 @@ from pydantic_ai_harness.ask_user import TOOL_NAME as QUESTION_TOOL
 from sqlmodel import Session
 
 from prometheus import __version__, audit, mcp_server, processes, workspace
-from prometheus.assistant import harness, history, questions
+from prometheus.assistant import harness, history, integrations, questions
 from prometheus.assistant.providers import ProviderError
 from prometheus.assistant.turns import Emit
+from prometheus.crypto import SecretBox
+from prometheus.db.models import AiIntegration
 from prometheus.identity import APP
 from prometheus.tooling import LocalMcp, ToolContext
 
@@ -111,6 +113,13 @@ class Agent:
     """Where permission requests wait. None denies them all: nobody is there."""
     local_mcp: tuple[LocalMcp, ...] = ()
     """MCP servers installed here; the agent is given them, and uses their tools without asking."""
+    gated_tools: frozenset[str] = frozenset()
+    """This app's tools that change something. Offered only when the admin is there to approve."""
+    integrations: tuple[AiIntegration, ...] = ()
+    """The admin's MCP servers, offered through this app's endpoint under the same rule."""
+    box: SecretBox | None = None
+    instructions: str = ""
+    """The admin's own, told to a session when it starts."""
 
 
 class Asks:
@@ -344,17 +353,25 @@ class Reply:
     _listening: bool = False
     _app_tools: frozenset[str] = frozenset()
     """The names the agent calls the app's tools by, once it has been given them."""
+    _waiting: set[asyncio.Task[bool]] = field(default_factory=set)
+    """Approvals the app's endpoint is waiting for."""
+    _over: bool = False
 
     async def run(self) -> None:
         cwd = workspace.agent_root(self.context.data_dir)
         add_search_tool(self.agent.command, cwd)
-        with self._tools() as servers:
+        bridge = await self._bridge()
+        with self._tools(bridge) as servers:
             asks = self.agent.asks is not None
             async with _connect(self.agent.command, cwd, self, asks) as (connection, hello):
                 can = hello.agent_capabilities
                 if not (can and can.mcp_capabilities and can.mcp_capabilities.http):
                     servers = []
-                offered = [(APP.slug, self.agent.mcp_tools)] if servers else []
+                names = self.agent.mcp_tools
+                if bridge:
+                    names |= bridge.gated | frozenset(bridge.remote)
+                # The endpoint asks the admin itself, so the agent's own request is let through.
+                offered = [(APP.slug, names)] if servers else []
                 # Stdio servers are part of the protocol: every agent takes them.
                 for server in self.agent.local_mcp:
                     servers = [
@@ -408,21 +425,59 @@ class Reply:
                 if done.stop_reason not in ("end_turn", "cancelled"):
                     self.emit("error", f"The agent stopped early: {done.stop_reason}")
 
+    async def _bridge(self) -> mcp_server.Bridge | None:
+        """What the agent gets only because the admin is there to approve each call."""
+        if self.agent.asks is None or not self.agent.mcp_url:
+            return None
+        remote: dict[str, integrations.RemoteTool] = {}
+        if self.agent.box and self.agent.integrations:
+            rows = list(self.agent.integrations)
+            remote, failed = await integrations.remote_tools(rows, self.agent.box)
+            for name in failed:
+                self.emit("error", f"Couldn't use the integration “{name}”")
+        return mcp_server.Bridge(self._approve, self.agent.gated_tools, remote)
+
+    async def _approve(self, name: str, args: dict[str, Any]) -> bool:
+        """A call to the app's endpoint that needs the admin."""
+        if self._over:
+            return False
+        call_id = f"app-{uuid.uuid4().hex}"
+        call = _Call(_safe(name), harness._redact(args))
+        self._add(call_id, call)
+        asking = asyncio.create_task(self._ask(call_id, call))
+        self._waiting.add(asking)
+        try:
+            approved = await asking
+        except asyncio.CancelledError:
+            if not self._over:
+                raise
+            return False  # the reply ended first: nothing runs
+        finally:
+            self._waiting.discard(asking)
+        call.result = "Approved." if approved else "Denied."
+        self.emit("tool_result", {"id": call_id, "result": call.result})
+        return approved and not self._over
+
     @contextlib.contextmanager
-    def _tools(self):
-        """This app's read-only tools for the agent, with a token that ends with the reply."""
+    def _tools(self, bridge: mcp_server.Bridge | None = None):
+        """This app's tools for the agent, with a token that ends with the reply."""
         if not self.agent.mcp_url:
             yield []
             return
-        with mcp_server.temporary_token(self.context.user_id) as token:
-            yield [
-                schema.HttpMcpServer(
-                    type="http",
-                    name=APP.slug,
-                    url=self.agent.mcp_url,
-                    headers=[schema.HttpHeader(name="Authorization", value=f"Bearer {token}")],
-                )
-            ]
+        with mcp_server.temporary_token(self.context.user_id, bridge) as token:
+            try:
+                yield [
+                    schema.HttpMcpServer(
+                        type="http",
+                        name=APP.slug,
+                        url=self.agent.mcp_url,
+                        headers=[schema.HttpHeader(name="Authorization", value=f"Bearer {token}")],
+                    )
+                ]
+            finally:
+                self._over = True
+                for asking in self._waiting:
+                    asking.cancel()
 
     def _previous(self) -> dict[str, Any]:
         """What the last reply was, if this agent wrote it."""
@@ -470,6 +525,8 @@ class Reply:
         intro = (
             f"You are the assistant in {APP.name}: {APP.description}. You are talking with "
             "its admin in a chat window. Use Markdown. "
+            f"The {APP.name} tools, including those of the admin's MCP servers, and its skills "
+            "come first: use them before your own tools, MCP servers or skills for the same job. "
             f"When the {APP.name} tools include list_skills, read the skill that fits a task "
             "before you do it."
         )
@@ -479,6 +536,8 @@ class Reply:
             for p in m.parts
             if p.type == "text"
         ]
+        if self.agent.instructions:
+            intro += f"\n\n{self.agent.instructions}"
         if said:
             intro += "\n\nThe conversation so far:\n" + "\n".join(said)[-REPLAY_CHARS:]
         return f"{intro}\n\nThe admin's message:\n{self.prompt}"
@@ -567,6 +626,16 @@ class Reply:
             self._add(call_id, call)
         if call.reads_app:
             return _decided(options, True)
+        approved = await self._ask(call_id, call)
+        if own:
+            call.result = "Approved." if approved else "Denied."
+            self.emit("tool_result", {"id": call_id, "result": call.result})
+        return _decided(options, approved)
+
+    # ----- what to keep
+
+    async def _ask(self, call_id: str, call: _Call) -> bool:
+        """Show the Approve card for a call and wait. No one there means no."""
         approved = False
         if self.agent.asks is not None:
             part = history.ChatPart(
@@ -585,15 +654,10 @@ class Reply:
         self.emit("permission_done", {"id": call_id})
         if not approved:
             call.outcome = "denied"
-        if own:
-            call.result = "Approved." if approved else "Denied."
-            self.emit("tool_result", {"id": call_id, "result": call.result})
         with contextlib.suppress(Exception), Session(self.context.engine) as db:
             action = "assistant.approve" if approved else "assistant.deny"
             audit.record(db, self.context.username, action, f"{self.agent.name}: {call.name}"[:255])
-        return _decided(options, approved)
-
-    # ----- what to keep
+        return approved
 
     async def create_elicitation(self, message: str, mode: Any, **_: Any) -> Any:
         """The agent asks the admin something; the reply waits for the answer."""

@@ -4,7 +4,6 @@ Tools that only read are also offered over MCP, so Claude Code, omp and other ag
 library, plans and runs. Tools that change something ask an admin in the chat first.
 """
 
-import re
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +11,8 @@ from pydantic_ai import BinaryContent, ModelRetry, RunContext, Tool
 from sqlmodel import Session
 
 from prometheus import audit
+from prometheus.api.settings import load_ai_settings
+from prometheus.assistant import knowledge
 from prometheus.studio import assets
 from prometheus.studio.agent_ui import UI_TOOLS
 from prometheus.studio.env import pipeline_settings
@@ -235,33 +236,33 @@ def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
 
 PROPOSES = {"proposes": True}
 """Only queues work, or writes inside the library, so agents over MCP may have it too."""
-SKILL = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
-
 
 def _refused(exc: Exception) -> ModelRetry:
     return ModelRetry(str(exc))  # said to the model, so that it can correct itself
 
 
-def _skills() -> Path:
+def skills_root() -> Path:
     return pipeline_settings().pipeline_dir / "skills"
+
+
+def _skill_folders(ctx: RunContext[ToolContext]) -> dict[str, Path]:
+    """The skills the agent may see: the app's and the admin's own, minus the switched off."""
+    with Session(ctx.deps.engine) as db:
+        off = load_ai_settings(db).disabled_skills
+    found = knowledge.skill_folders(ctx.deps.data_dir, [skills_root()])
+    return {name: folder for name, (folder, _) in found.items() if name not in off}
 
 
 def list_skills(ctx: RunContext[ToolContext]) -> list:
     """How to work in Apollo: read the skill that fits before creating, changing, reviewing or
-    finishing an asset. Each lists its reference files.
+    finishing an asset, or a task one of the admin's own skills covers. Each lists its reference
+    files.
     """
     out = []
-    for skill in sorted(_skills().glob("*/SKILL.md")):
-        front = skill.read_text("utf-8").split("---")[1]
-        about = re.search(r"^description:\s*(.+)$", front, re.M)
-        files = sorted(p.relative_to(skill.parent).as_posix() for p in skill.parent.rglob("*.md"))
-        out.append(
-            {
-                "name": skill.parent.name,
-                "description": about.group(1) if about else "",
-                "files": files,
-            }
-        )
+    for name, folder in sorted(_skill_folders(ctx).items()):
+        files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md"))
+        about = knowledge.read_skill_file(folder)[0]
+        out.append({"name": name, "description": about, "files": files})
     return out
 
 
@@ -272,9 +273,12 @@ def read_skill(ctx: RunContext[ToolContext], name: str, path: str = "SKILL.md") 
         name: From list_skills.
         path: From that skill's files.
     """
-    root = (_skills() / name).resolve()
+    root = _skill_folders(ctx).get(name)
+    if root is None:
+        raise ModelRetry("No such skill file; see list_skills")
+    root = root.resolve()
     target = (root / path).resolve()
-    if not SKILL.fullmatch(name) or not target.is_relative_to(root) or not target.is_file():
+    if not target.is_relative_to(root) or not target.is_file():
         raise ModelRetry("No such skill file; see list_skills")
     return target.read_text("utf-8")
 

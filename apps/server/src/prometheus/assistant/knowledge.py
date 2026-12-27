@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import yaml
 from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.messages import ModelMessage, TextPart, UserPromptPart
 from pydantic_ai.workspaces import FileEntry, WorkspaceRef
@@ -30,13 +31,43 @@ from prometheus.db.models import AiConversation
 PLAN_TOOL = "write_plan"
 SKILLS_ROOT = "/skills"
 SEARCHED_CHATS = 200
+SKILL_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+def own_skills(data_dir: Path) -> Path:
+    return data_dir / "assistant" / "skills"
+
+
+def skill_folders(data_dir: Path, app_roots: Sequence[Path]) -> dict[str, tuple[Path, bool]]:
+    """Every skill by name, with whether it is the admin's own. The app's win."""
+    found: dict[str, tuple[Path, bool]] = {}
+    for root, own in [*((r, False) for r in app_roots), (own_skills(data_dir), True)]:
+        for skill in sorted(root.glob("*/SKILL.md")):
+            if SKILL_NAME.fullmatch(skill.parent.name):
+                found.setdefault(skill.parent.name, (skill.parent, own))
+    return found
+
+
+def read_skill_file(folder: Path) -> tuple[str, str]:
+    """A skill's description and instructions. A hand-written file may have no header."""
+    text = (folder / "SKILL.md").read_text("utf-8")
+    header = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
+    if not header:
+        return "", text.strip()
+    try:
+        about = yaml.safe_load(header[1])
+    except yaml.YAMLError:
+        about = None
+    description = about.get("description") if isinstance(about, dict) else None
+    return str(description or ""), header[2].strip()
 
 
 class SkillsFolder:
     """A read-only workspace over the skills folder, on every OS."""
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, hidden: Sequence[str] = ()) -> None:
         self._folder = folder.resolve()
+        self._hidden = frozenset(hidden)
         self.ref = WorkspaceRef(provider="skills", id="skills")
 
     async def working_dir(self) -> str:
@@ -49,7 +80,8 @@ class SkillsFolder:
         if not clean.startswith(SKILLS_ROOT + "/"):
             raise PermissionError(f"outside the skills folder: {path!r}")
         found = self._folder.joinpath(*clean[len(SKILLS_ROOT) + 1 :].split("/")).resolve()
-        if not found.is_relative_to(self._folder):
+        inside = found.is_relative_to(self._folder)
+        if not inside or self._hidden.intersection(found.relative_to(self._folder).parts[:1]):
             raise PermissionError(f"outside the skills folder: {path!r}")
         return found
 
@@ -72,6 +104,7 @@ class SkillsFolder:
             return [
                 self._entry(posixpath.join(base, child.name), child)
                 for child in sorted(host.iterdir(), key=lambda c: c.name)
+                if not (host == self._folder and child.name in self._hidden)
             ]
 
         return await asyncio.to_thread(entries)
@@ -96,13 +129,13 @@ class SkillsFolder:
         raise PermissionError("the skills folder is read-only")
 
 
-def skills(data_dir: Path) -> list[AbstractCapability[Any]]:
-    folder = data_dir / "assistant" / "skills"
+def skills(data_dir: Path, hidden: Sequence[str] = ()) -> list[AbstractCapability[Any]]:
+    folder = own_skills(data_dir)
     folder.mkdir(parents=True, exist_ok=True)
     return [
         Skills(
             SKILLS_ROOT,
-            workspace=SkillsFolder(folder),
+            workspace=SkillsFolder(folder, hidden),
             missing_directories="skip",
             duplicate_names="keep_first",
         )

@@ -33,7 +33,7 @@ from prometheus.assistant.turns import Turns
 from prometheus.auth.deps import AdminUser, CurrentUser, DbSession
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiConversation, AiIntegration, AiProvider
-from prometheus.mcp_server import offered_tools
+from prometheus.mcp_server import gated_tools, offered_tools
 from prometheus.tooling import ToolContext
 
 router = APIRouter(prefix="/ai/conversations", tags=["assistant"])
@@ -269,6 +269,15 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
             mcp_tools=frozenset(offered_tools(request.app.state.tools)),
             asks=request.app.state.asks,
             local_mcp=tuple(local),
+            gated_tools=frozenset(gated_tools(request.app.state.tools)),
+            # One named like the app's own server would clash with its tool names.
+            instructions=chat.own_instructions(settings.instructions),
+            integrations=tuple(
+                row
+                for row in db.exec(select(AiIntegration)).all()
+                if row.id not in {server.name for server in local}
+            ),
+            box=box,
         )
     else:
         kind, model = build_model(db, box, ref)
@@ -309,6 +318,8 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
         review_model=optional(settings.review_model) if settings.review_tool_calls else None,
         spent=row.cost_usd,
         spend_limit=limit,
+        instructions=settings.instructions,
+        disabled_skills=settings.disabled_skills,
     )
 
 

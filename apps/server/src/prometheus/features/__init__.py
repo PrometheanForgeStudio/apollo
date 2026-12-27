@@ -51,6 +51,8 @@ class Feature:
     """MCP servers installed on this machine, given the data folder, for the chat's agents."""
     agents: tuple[AgentPreset, ...] = ()
     """Other agents that can answer in the chat."""
+    skills: Callable[[], Path] | None = None
+    """A folder of skills that come with this feature, one folder with a SKILL.md each."""
 
 
 def available() -> list[str]:

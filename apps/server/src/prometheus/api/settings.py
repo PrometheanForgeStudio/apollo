@@ -154,6 +154,10 @@ class AiSettings(BaseModel):
     """Lets the assistant use files in its workspace (only with the "coding" feature)."""
     sandbox_enabled: bool = False
     """Lets the assistant ask to run commands in a container (only with "sandbox")."""
+    instructions: str = Field(default="", max_length=8000)
+    """The admin's own, added to what every agent is told."""
+    disabled_skills: list[str] = Field(default_factory=list, max_length=500)
+    """Skills no agent is shown."""
 
 
 def load_onboarding[Model: BaseModel](db: Session, model: type[Model]) -> Model:

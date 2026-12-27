@@ -17,7 +17,7 @@ from prometheus.features import Feature
 from prometheus.studio import api, blender
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore
-from prometheus.studio.tools import TOOLS
+from prometheus.studio.tools import TOOLS, skills_root
 
 log = logging.getLogger(__name__)
 
@@ -50,5 +50,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 feature = Feature(
-    routers=(api.router,), tools=TOOLS, lifespan=lifespan, local_mcp=blender.local_mcp
+    routers=(api.router,),
+    tools=TOOLS,
+    lifespan=lifespan,
+    local_mcp=blender.local_mcp,
+    skills=skills_root,
 )

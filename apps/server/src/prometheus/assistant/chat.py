@@ -94,6 +94,10 @@ permission in text first: call it. If it is denied, don't call it again unless a
 """
 
 
+def own_instructions(text: str) -> str:
+    return f"The admin's standing instructions:\n{text.strip()}" if text.strip() else ""
+
+
 @dataclass
 class Request:
     """What one reply needs, resolved before the stream starts."""
@@ -115,6 +119,8 @@ class Request:
     review_model: Model | None = None
     spent: float = 0
     spend_limit: float | None = None
+    instructions: str = ""
+    disabled_skills: Sequence[str] = ()
     transcript: list[ModelMessage] = field(default_factory=list)
     """The whole chat as the admin sees it; `messages` may have been compacted."""
     thinking: str = "auto"
@@ -211,7 +217,7 @@ def _capabilities(
         *harness.limits(REQUEST_LIMIT),
         transcript,
         *harness.compaction(request.model, served),
-        *knowledge.skills(context.data_dir),
+        *knowledge.skills(context.data_dir, request.disabled_skills),
     ]
     if request.memory:
         found += knowledge.past_chats(context.engine, context.user_id)
@@ -281,6 +287,8 @@ async def run_turn(request: Request, emit: Emit) -> None:
     context = request.context
     tools = list(request.tools)
     instructions = [INSTRUCTIONS]
+    if said := own_instructions(request.instructions):
+        instructions.append(said)
     if request.memory:
         tools += memory.TOOLS
         instructions.append(memory.notes_prompt(context))

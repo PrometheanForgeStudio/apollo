@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from functools import partial
+from typing import Any
 
+import mcp_types as types
+from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.toolsets import AbstractToolset
@@ -17,7 +23,7 @@ from prometheus.tooling import LocalMcp
 log = logging.getLogger(__name__)
 
 
-def _toolset(row: AiIntegration, box: SecretBox) -> MCPToolset:
+def _transport(row: AiIntegration, box: SecretBox) -> StdioTransport | StreamableHttpTransport:
     transport = json.loads(row.transport or "{}")
     token = unseal(box, row.secrets).get("token")
     if transport.get("type") == "http":
@@ -25,14 +31,54 @@ def _toolset(row: AiIntegration, box: SecretBox) -> MCPToolset:
         if token:
             header = row.token_header or "Authorization"
             headers[header] = f"Bearer {token}" if header == "Authorization" else token
-        client = StreamableHttpTransport(transport["url"], headers=headers)
-    else:
-        # The server gets a minimal environment, not this process's.
-        env = {row.token_env: token} if token and row.token_env else None
-        client = StdioTransport(
-            transport["command"], transport.get("args") or [], env=env, keep_alive=False
-        )
-    return MCPToolset(client, id=row.id)
+        return StreamableHttpTransport(transport["url"], headers=headers)
+    # The server gets a minimal environment, not this process's.
+    env = {row.token_env: token} if token and row.token_env else None
+    return StdioTransport(
+        transport["command"], transport.get("args") or [], env=env, keep_alive=False
+    )
+
+
+def _toolset(row: AiIntegration, box: SecretBox) -> MCPToolset:
+    return MCPToolset(_transport(row, box), id=row.id)
+
+
+@dataclass(frozen=True)
+class RemoteTool:
+    """An integration's tool, to hand on over this app's own MCP endpoint. The token it
+    needs stays here."""
+
+    tool: types.Tool
+    call: Callable[[dict[str, Any]], Awaitable[types.CallToolResult]]
+
+
+async def _call(
+    row: AiIntegration, box: SecretBox, name: str, args: dict[str, Any]
+) -> types.CallToolResult:
+    async with Client(_transport(row, box)) as client:
+        return await client.call_tool_mcp(name, args)
+
+
+async def remote_tools(
+    rows: list[AiIntegration], box: SecretBox
+) -> tuple[dict[str, RemoteTool], list[str]]:
+    """The reachable integrations' tools by prefixed name, and the names of those that aren't."""
+    ready: dict[str, RemoteTool] = {}
+    failed: list[str] = []
+    for row in rows:
+        try:
+            async with Client(_transport(row, box)) as client:
+                listed = await client.list_tools()
+        except Exception:
+            log.warning("integration %s can't be used", row.id, exc_info=True)
+            failed.append(row.name)
+            continue
+        for tool in listed:
+            name = f"{row.id}_{tool.name}"
+            ready[name] = RemoteTool(
+                tool.model_copy(update={"name": name}), partial(_call, row, box, tool.name)
+            )
+    return ready, failed
 
 
 async def toolsets(
