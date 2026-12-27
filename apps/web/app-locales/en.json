@@ -13,7 +13,8 @@
       "activity": "Activity",
       "tools": "Tools"
     },
-    "play": "Play"
+    "play": "Play",
+    "design": "Design"
   },
   "settings": {
     "sections": {
@@ -812,7 +813,8 @@
       "skipped_other": "{{count}} were already here.",
       "forgetTitle": "Forget {{title}}?",
       "forgetDescription": "Apollo takes it off the list. No files are touched.",
-      "newGame": "New Godot game",
+      "newGame": "New game",
+      "engine": "Engine",
       "chooseWhere": "Create in folder…",
       "newGameDescription": "A folder called {{name}} is made inside the one you choose.",
       "createHere": "Create here"
@@ -1001,6 +1003,12 @@
       "engine": "Engine",
       "engineNone": "None found",
       "engineNoneHint": "No project file at the top of the folder.",
+      "last": {
+        "testsOk": "Tests passed, {{when}}",
+        "testsFailed": "Tests failed, {{when}}",
+        "exportOk": "Exported, {{when}}",
+        "exportFailed": "Export failed, {{when}}"
+      },
       "engines": {
         "godot": "Godot",
         "unreal": "Unreal Engine",
@@ -1052,19 +1060,51 @@
       "branch": "Branch {{branch}}.",
       "play": "Run it"
     },
+    "design": {
+      "title": "Design",
+      "description": "The game design document: how the game works, page by page. Agents read it before they build.",
+      "noFolder": "Open a folder to write its design.",
+      "page": "Page",
+      "empty": "{{page}} (not written)",
+      "newPage": "New page name",
+      "nameHelp": "Lower case letters, digits and dashes.",
+      "add": "Add page",
+      "text": "Text of {{page}}",
+      "save": "Save page",
+      "saved": "Page saved",
+      "draft": "Write this page with the agent",
+      "withAgent": "Design the game with the agent",
+      "plan": "Plan tasks from the design",
+      "askPage": "Help me write the {{page}} page of the game design document. Read the design-game skill, look at the game, ask me what you can't tell, then write the page.",
+      "askAll": "Let's design this game. Read the design-game skill, look at what there is, ask me what you need, and write the design document page by page.",
+      "askPlan": "Turn the game design document into tasks. Read the design-game skill, compare the design with what is built, and add small tasks with how to check each one."
+    },
     "play": {
       "title": "Play",
       "description": "Run the game or a task's branch, read its log and pin notes on pictures of it.",
       "noFolder": "Open a folder to run a game.",
-      "onlyGodot": "Apollo can only run Godot games so far.",
+      "onlyGodot": "Apollo can't run this engine's games yet.",
+      "unity": "Unity support has never been run against a real Unity editor. Apollo can ask it to run tests and build a profile; press Play in Unity to play.",
+      "install": "Install packages",
+      "needsInstall": "This game's packages aren't installed yet.",
+      "installTitle": "Install the game's packages?",
+      "installDescription": "npm downloads what package.json lists into the game's node_modules, and runs the packages' install scripts with your user rights.",
+      "installed": "Installed",
+      "installFailed": "Install failed",
       "what": "What to run",
       "game": "Your game",
       "branchOf": "Branch: {{title}}",
       "run": "Run",
       "stop": "Stop",
       "tests": "Run tests",
+      "export": "Export",
+      "preset": "Export preset",
+      "noPresets": "To export from here, add a preset to a Godot game (Project, then Export), or a build script to a web game.",
+      "exported": "Exported",
+      "exportFailed": "Export failed",
+      "output": "The build is at",
       "screenshot": "Screenshot",
-      "noTests": "To run tests from here, add tests/run_tests.gd to the game. It should end with quit(0) when they pass.",
+      "noTests": "To run tests from here, add tests/run_tests.gd to a Godot game (ending with quit(0) when they pass), or a test script to a web game's package.json.",
       "running": "Running",
       "stopped": "Stopped",
       "passed": "Tests passed",

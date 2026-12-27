@@ -22,6 +22,7 @@ from prometheus.studio import (
     commands,
     connected,
     conversations,
+    design,
     files,
     market_keys,
     overview,
@@ -189,6 +190,7 @@ class Brief(BaseModel):
 
 class NewTask(BaseModel):
     title: str = Field(min_length=1, max_length=200)
+    detail: str = Field(default="", max_length=4000)
 
 
 class TaskStatus(BaseModel):
@@ -199,12 +201,13 @@ class TaskStatus(BaseModel):
 def get_overview(request: Request, project: Active) -> dict:
     """The open folder's engine, brief and tasks. `folder` is null when none is open."""
     if not project.folder or not project.folder.is_dir():
-        return {"folder": None, "engine": None, "brief": "", "tasks": []}
+        return {"folder": None, "engine": None, "brief": "", "tasks": [], "last": {}}
     branches = builds.open_builds(_data(request), project)
     return {
         "folder": str(project.folder),
         "engine": overview.engine(project),
         "brief": overview.brief(project),
+        "last": play.last_results(_data(request), project),
         "tasks": [{**t, "build": branches.get(t.get("id"))} for t in overview.tasks(project)],
     }
 
@@ -215,9 +218,42 @@ def put_brief(body: Brief, project: Active, me: AdminUser, db: DbSession) -> Non
     audit.record(db, me.user.username, "studio.project.brief", project.name)
 
 
+class DesignPage(BaseModel):
+    text: str = Field(max_length=design.MAX_CHARS)
+
+
+@router.get("/design")
+def get_design(project: Active) -> dict:
+    """The design document's pages, and the ones most games need with what goes in each."""
+    if not project.folder or not project.folder.is_dir():
+        return {"folder": None, "pages": [], "suggested": []}
+    return {
+        "folder": str(project.folder),
+        "pages": design.pages(project),
+        "suggested": [
+            {"name": n, "title": design.title(n), "about": about}
+            for n, about in design.SUGGESTED.items()
+        ],
+    }
+
+
+@router.get("/design/{name}")
+def get_design_page(name: str, project: Active) -> dict:
+    return {"name": name, "text": design.read(project, name)}
+
+
+@router.put("/design/{name}", status_code=status.HTTP_204_NO_CONTENT)
+def put_design_page(
+    name: str, body: DesignPage, project: Active, me: AdminUser, db: DbSession
+) -> None:
+    """An empty text removes the page."""
+    design.write(project, name, body.text)
+    audit.record(db, me.user.username, "studio.design.write", name)
+
+
 @router.post("/overview/tasks", status_code=status.HTTP_201_CREATED)
 def add_task(body: NewTask, project: Active) -> dict:
-    return overview.add_task(project, body.title)
+    return overview.add_task(project, body.title, detail=body.detail)
 
 
 @router.patch("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -233,12 +269,14 @@ def delete_task(task_id: str, project: Active) -> None:
 class NewGame(BaseModel):
     parent: str = Field(min_length=1, max_length=4000)
     name: str = Field(min_length=1, max_length=80)
+    engine: Literal["godot", "threejs", "unreal"] = "godot"
 
 
-@router.post("/projects/new-godot")
-def new_godot(body: NewGame, store: Projects, me: AdminUser, db: DbSession) -> dict:
-    """A minimal Godot game in a new folder, opened as a project."""
-    folder = builds.new_godot_project(Path(body.parent).expanduser(), body.name)
+@router.post("/projects/new-game")
+def new_game(body: NewGame, project: Active, store: Projects, me: AdminUser, db: DbSession) -> dict:
+    """A minimal game in a new folder, opened as a project."""
+    version = overview.unreal_version(project) if body.engine == "unreal" else ""
+    folder = builds.new_project(Path(body.parent).expanduser(), body.name, body.engine, version)
     project = store.open(str(folder))
     overview.engine(project)
     audit.record(db, me.user.username, "studio.project.new", project.name)
@@ -320,7 +358,8 @@ def discard_build(
 
 
 class RunGame(BaseModel):
-    kind: Literal["game", "tests"] = "game"
+    kind: Literal["game", "tests", "export", "install"] = "game"
+    preset: str = Field(default="", max_length=200)
     build: str | None = Field(default=None, max_length=32)
     confirm: str | None = Field(default=None, max_length=64)
 
@@ -345,7 +384,9 @@ def run_game(
     """`confirm` is set in the answer when a person has to agree to run the branch first."""
     # A call with an MCP token has no browser session, so it can't agree for the person.
     person = bool(me.session.token_hash)
-    ask = play.start(_data(request), project, body.kind, body.build, body.confirm, person)
+    ask = play.start(
+        _data(request), project, body.kind, body.build, body.confirm, person, body.preset
+    )
     if not ask:
         audit.record(db, me.user.username, f"studio.play.{body.kind}", body.build or project.name)
     return {"confirm": ask}

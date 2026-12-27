@@ -440,8 +440,9 @@ export type Integration = {
   start?: string | null
 }
 
-
 export type Task = {
+  /** What to build and how to tell it works. */
+  detail?: string
   id: string
   title: string
   status: "todo" | "doing" | "done"
@@ -452,18 +453,32 @@ export type Task = {
   notes?: { shot: string; x: number; y: number; text: string }[]
 }
 
+export type DesignPages = {
+  folder: string | null
+  pages: { name: string; title: string; size: number }[]
+  suggested: { name: string; title: string; about: string }[]
+}
+
 export type PlayState = {
   run: {
-    kind: "game" | "tests"
+    kind: "game" | "tests" | "export" | "install"
     build: string | null
     running: boolean
     exit_code: number | null
+    /** Where an export left its file. */
+    output: string | null
   } | null
   log: string
   errors: number
   /** Something is running, maybe in another project. */
   busy: boolean
   has_tests: boolean
+  /** A web game whose packages aren't there yet. */
+  needs_install: boolean
+  /** Whether Apollo can start the game itself. */
+  runnable: boolean
+  /** The export presets of what is shown. */
+  presets: { name: string; platform: string; file: string }[]
 }
 
 export type Build = {
@@ -490,4 +505,11 @@ export type Overview = {
   } | null
   brief: string
   tasks: Task[]
+  /** How the newest tests and export ended. */
+  last: Partial<
+    Record<
+      "tests" | "export",
+      { exit_code: number; at: string; build: string | null }
+    >
+  >
 }

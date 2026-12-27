@@ -46,8 +46,6 @@ def build_parser() -> argparse.ArgumentParser:
     validate_parser = subparsers.add_parser("validate", help="Validate assets")
     validate_sub = validate_parser.add_subparsers(dest="validate_cmd", required=True)
     validate_sub.add_parser("godot", help="Validate GLB imports (Godot project)")
-    validate_unreal = validate_sub.add_parser("unreal", help="Check the Unreal project's assets: budgets, materials, register")
-    validate_unreal.add_argument("--folder", default="/Game", help="Content folder to check (default: all)")
 
     # Studio core: hardware, providers, pipelines, asset library
     from tools.core.cli import add_parsers as add_core_parsers

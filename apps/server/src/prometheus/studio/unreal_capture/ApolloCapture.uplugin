@@ -1,0 +1,9 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "Apollo capture",
+	"Description": "Pictures a running game and hands it input when Apollo asks. It is loaded from outside the project.",
+	"EnabledByDefault": true,
+	"Modules": [
+		{ "Name": "ApolloCapture", "Type": "Runtime", "LoadingPhase": "Default" }
+	]
+}

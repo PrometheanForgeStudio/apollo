@@ -8,6 +8,8 @@ Unity's own batch mode with an editor script the operator supplies.
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 
 from tools.core import locate, procs
@@ -18,6 +20,22 @@ from tools.core.providers import Capability, Provider, ProviderStatus, Requireme
 def _unity() -> str | None:
     return locate.find("Unity", env_var="APOLLO_UNITY",
                        aliases=("Unity.exe", "unity"))
+
+
+HUB = {"darwin": ("/Applications/Unity/Hub/Editor", "Unity.app/Contents/MacOS/Unity"),
+       "win32": (r"C:\Program Files\Unity\Hub\Editor", "Editor/Unity.exe"),
+       "linux": ("/opt/Unity/Hub/Editor", "Editor/Unity")}
+"""Where Unity Hub puts editors, from the examples in Unity's command-line reference."""
+
+
+def editor(version: str | None = None) -> str | None:
+    """The editor program: of the version the project names, or else any installed one."""
+    named = _unity()
+    if named or os.environ.get("APOLLO_UNITY") or sys.platform not in HUB:
+        return named
+    root, program = HUB[sys.platform]
+    found = sorted(Path(root).glob("*"), key=lambda f: (f.name == version, f.name), reverse=True)
+    return next((str(f / program) for f in found if (f / program).is_file()), None)
 
 
 class UnityImport(Provider):

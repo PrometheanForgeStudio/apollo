@@ -51,6 +51,17 @@ export function EngineCard() {
               : null
       }
     >
+      {(["tests", "export"] as const).map((kind) => {
+        const result = data?.last[kind]
+        if (!result) return null
+        return (
+          <p key={kind} className="text-xs text-muted-foreground">
+            {t(`overview.last.${kind}${result.exit_code ? "Failed" : "Ok"}`, {
+              when: new Date(result.at).toLocaleString(),
+            })}
+          </p>
+        )
+      })}
       {data?.folder && !engine ? (
         <p className="text-xs text-muted-foreground">
           {t("overview.engineNoneHint")}
@@ -200,6 +211,11 @@ export function TasksCard() {
                   }
                 >
                   {task.title}
+                  {task.detail ? (
+                    <span className="line-clamp-2 text-muted-foreground">
+                      {task.detail}
+                    </span>
+                  ) : null}
                 </span>
                 {task.build ? (
                   <Button

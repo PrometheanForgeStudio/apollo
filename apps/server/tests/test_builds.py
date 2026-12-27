@@ -28,7 +28,7 @@ def git(folder: Path, *args: str) -> str:
 @pytest.fixture
 def game(admin: TestClient, tmp_path: Path) -> Path:
     res = admin.post(
-        "/api/studio/projects/new-godot", json={"parent": str(tmp_path), "name": "Dungeon"}
+        "/api/studio/projects/new-game", json={"parent": str(tmp_path), "name": "Dungeon"}
     )
     assert res.status_code == 200, res.text
     return tmp_path / "Dungeon"
@@ -58,10 +58,10 @@ def merge(admin: TestClient, build_id: str, version: str):
 
 
 def test_a_new_game_is_a_godot_repository(admin: TestClient, game: Path) -> None:
-    assert git(game, "log", "--format=%s") == "chore: new Godot game"
+    assert git(game, "log", "--format=%s") == "chore: new game"
     assert admin.get("/api/studio/overview").json()["engine"]["id"] == "godot"
     again = admin.post(
-        "/api/studio/projects/new-godot", json={"parent": str(game.parent), "name": game.name}
+        "/api/studio/projects/new-game", json={"parent": str(game.parent), "name": game.name}
     )
     assert again.status_code == 400
 

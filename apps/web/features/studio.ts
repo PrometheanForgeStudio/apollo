@@ -1,6 +1,7 @@
 import {
   ClipboardCheckIcon,
   CpuIcon,
+  BookOpenIcon,
   FolderTreeIcon,
   GamepadIcon,
   ListChecksIcon,
@@ -30,14 +31,26 @@ export const studio: Feature = {
   id: "studio",
   nav: [
     {
+      titleKey: "design",
+      area: "build",
+      url: "/design/",
+      icon: BookOpenIcon,
+      adminOnly: true,
+    },
+    {
       titleKey: "play",
       area: "build",
       url: "/play/",
       icon: PlayIcon,
       adminOnly: true,
     },
-    { titleKey: "assets",
-      area: "assets", url: "/assets/", icon: PackageIcon, adminOnly: true },
+    {
+      titleKey: "assets",
+      area: "assets",
+      url: "/assets/",
+      icon: PackageIcon,
+      adminOnly: true,
+    },
     {
       titleKey: "reviews",
       area: "activity",
@@ -45,8 +58,13 @@ export const studio: Feature = {
       icon: ClipboardCheckIcon,
       adminOnly: true,
     },
-    { titleKey: "runs",
-      area: "activity", url: "/runs/", icon: ListChecksIcon, adminOnly: true },
+    {
+      titleKey: "runs",
+      area: "activity",
+      url: "/runs/",
+      icon: ListChecksIcon,
+      adminOnly: true,
+    },
     {
       titleKey: "tools",
       area: "tools",

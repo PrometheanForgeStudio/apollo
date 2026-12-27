@@ -26,6 +26,7 @@ import { apiUrl, studio, useStudio } from "@/lib/studio/api"
 import type { Overview, PlayState, Task } from "@/lib/studio/types"
 
 type Pin = { x: number; y: number }
+type Kind = NonNullable<PlayState["run"]>["kind"]
 
 /** A picture of the running game: click a spot, say what is wrong. */
 function Shot({ name, build }: { name: string; build: string | null }) {
@@ -128,6 +129,17 @@ function Shot({ name, build }: { name: string; build: string | null }) {
   )
 }
 
+/** The message for how a run stands. */
+function outcome({ kind, running, exit_code }: NonNullable<PlayState["run"]>) {
+  if (running) return "play.running"
+  if (kind === "game" || exit_code === null) return "play.stopped"
+  if (kind === "tests") return exit_code ? "play.failed" : "play.passed"
+  if (kind === "install") {
+    return exit_code ? "play.installFailed" : "play.installed"
+  }
+  return exit_code ? "play.exportFailed" : "play.exported"
+}
+
 function Play() {
   const { t } = useTranslation("studio")
   const [build, setBuild] = React.useState(useSearchParams().get("build") ?? "")
@@ -138,23 +150,36 @@ function Play() {
     build: string | null
   }>()
   const [busy, setBusy] = React.useState(false)
+  const [preset, setPreset] = React.useState("")
+  const [installing, setInstalling] = React.useState(false)
   const [asking, setAsking] = React.useState<{
-    kind: "game" | "tests"
+    kind: Kind
     version: string
   } | null>(null)
   if (!overview || !data) return <Problem error={error} />
   if (!overview.folder) return <Muted>{t("play.noFolder")}</Muted>
-  if (overview.engine?.id !== "godot") {
+  if (
+    !["godot", "threejs", "unreal", "unity"].includes(overview.engine?.id ?? "")
+  ) {
     return <Muted>{t("play.onlyGodot")}</Muted>
   }
   const branches = overview.tasks.filter((task) => task.build)
   const running = data.run?.running
   const game = running && data.run?.kind === "game"
 
-  async function run(kind: "game" | "tests", confirm?: string) {
+  // A branch can have other presets than the game.
+  const presets = data.presets.map((p) => p.name)
+  const chosen = presets.includes(preset) ? preset : (presets[0] ?? "")
+
+  async function run(kind: Kind, confirm?: string) {
     const answer = await studio<{ confirm: string | null }>("/play", {
       method: "POST",
-      body: { kind, build: build || null, confirm },
+      body: {
+        kind,
+        build: build || null,
+        confirm,
+        preset: kind === "export" ? chosen : undefined,
+      },
     })
     if (answer.confirm) setAsking({ kind, version: answer.confirm })
     else setShot(undefined)
@@ -187,9 +212,16 @@ function Play() {
           >
             {t("play.stop")}
           </Button>
+        ) : data.needs_install ? (
+          <Button onClick={() => setInstalling(true)}>
+            {t("play.install")}
+          </Button>
         ) : (
           <>
-            <Button onClick={() => run("game").catch(failed)}>
+            <Button
+              disabled={!data.runnable}
+              onClick={() => run("game").catch(failed)}
+            >
               {t("play.run")}
             </Button>
             {data.has_tests ? (
@@ -199,6 +231,27 @@ function Play() {
               >
                 {t("play.tests")}
               </Button>
+            ) : null}
+            {chosen ? (
+              <>
+                <NativeSelect
+                  aria-label={t("play.preset")}
+                  value={chosen}
+                  onChange={(e) => setPreset(e.target.value)}
+                >
+                  {presets.map((name) => (
+                    <NativeSelectOption key={name} value={name}>
+                      {name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <Button
+                  variant="outline"
+                  onClick={() => run("export").catch(failed)}
+                >
+                  {t("play.export")}
+                </Button>
+              </>
             ) : null}
           </>
         )}
@@ -221,20 +274,24 @@ function Play() {
         </Button>
         {data.run ? (
           <Badge variant={data.errors ? "destructive" : "outline"}>
-            {running
-              ? t("play.running")
-              : data.run.kind === "tests" && data.run.exit_code === 0
-                ? t("play.passed")
-                : data.run.kind === "tests" && data.run.exit_code !== null
-                  ? t("play.failed")
-                  : t("play.stopped")}
+            {t(outcome(data.run))}
             {data.errors
               ? ` · ${t("play.errors", { count: data.errors })}`
               : ""}
           </Badge>
         ) : null}
       </div>
+      {overview.engine?.id === "unity" ? (
+        <Muted>{t("play.unity")}</Muted>
+      ) : null}
+      {data.needs_install ? <Muted>{t("play.needsInstall")}</Muted> : null}
       {data.has_tests ? null : <Muted>{t("play.noTests")}</Muted>}
+      {presets.length ? null : <Muted>{t("play.noPresets")}</Muted>}
+      {data.run?.output ? (
+        <p className="text-sm break-all">
+          {t("play.output")} <code>{data.run.output}</code>
+        </p>
+      ) : null}
       {shot ? <Shot key={shot.name} {...shot} /> : null}
       {data.log ? (
         <pre
@@ -251,6 +308,14 @@ function Play() {
           {t("play.review")}
         </Link>
       ) : null}
+      <Confirm
+        open={installing}
+        title={t("play.installTitle")}
+        description={t("play.installDescription")}
+        action={t("play.install")}
+        onClose={() => setInstalling(false)}
+        onConfirm={() => run("install")}
+      />
       <Confirm
         open={!!asking}
         title={t("play.confirmTitle")}

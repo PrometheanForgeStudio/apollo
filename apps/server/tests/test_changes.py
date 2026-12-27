@@ -18,6 +18,8 @@ def test_a_run_and_its_heartbeat():
     assert of(RUNS / "abc" / "log") == {"runs", "run:abc"}
     assert of(RUNS / "abc" / "alive") == set()
     assert of(RUNS / "abc" / "record.tmp") == set()
+    assert of(RUNS / "abc") == set()
+    assert topics(RUNS / "abc", RUNS, LIBRARY, added=True) == {"runs", "run:abc"}
 
 
 def test_the_library():

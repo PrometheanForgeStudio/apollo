@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "__VERSION__",
+  "Modules": [
+    { "Name": "__NAME__", "Type": "Runtime", "LoadingPhase": "Default" }
+  ]
+}

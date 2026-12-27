@@ -270,11 +270,17 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
         "update_asset",
         "make_variations",
         "create_batch",
+        "write_design",
+        "plan_task",
+        "update_task",
     }
-    # Running a whole pipeline and publishing are never offered outside the chat.
-    assert changing == proposing | {"run_pipeline", "publish_asset"}
+    # Running a pipeline or the game and publishing are never offered outside the chat.
+    chat_only = {"run_pipeline", "publish_asset", "start_game", "export_game", "install_packages"}
+    assert changing == proposing | chat_only
     assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing | {
-        "run_build_script"  # no card: see test_a_build_script_needs_no_card
+        "run_build_script",  # no card: see test_a_build_script_needs_no_card
+        "game_input",  # no card: the game it plays was started with one
+        "stop_game",
     }
     context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     ctx = SimpleNamespace(deps=context)

@@ -172,6 +172,8 @@ def add_parsers(subparsers) -> None:
     adir.add_argument("--json", action="store_true")
     aen = asub.add_parser("engine", help="Detect the project folder's game engine and record it")
     aen.add_argument("--json", action="store_true")
+    aue = asub.add_parser("unreal-engines", help="The installed Unreal Engine versions")
+    aue.add_argument("--json", action="store_true")
     apu = asub.add_parser("publish", help="Publish a version's package to the game of its project folder")
     apu.add_argument("id")
     apu.add_argument("--version", help="Default: latest exported version")
@@ -762,6 +764,12 @@ def _handle(args: argparse.Namespace) -> int:
             return 1
         _print({"assets_dir": value}, args.json, value)
         return 0
+    if cmd == "unreal-engines":
+        from tools.core.providers.unreal import engines as installed
+
+        versions = [version for version, _ in installed()]
+        _print({"engines": versions}, args.json, "\n".join(versions) or "None found")
+        return 0
     if cmd == "engine":
         folder = publish.project_folder(lib.root)
         if not folder:
@@ -778,6 +786,14 @@ def _handle(args: argparse.Namespace) -> int:
             from tools.core.providers.godot import godot_exe
 
             program = godot_exe()
+        elif found and found["id"] == "unreal":
+            from tools.core.providers.unreal import editor
+
+            program = editor(found["version"], commandlet=False)
+        elif found and found["id"] == "unity":
+            from tools.core.providers.unity import editor as unity_editor
+
+            program = unity_editor(found["version"])
         _print({"engine": found, "program": program}, args.json,
                f"{found['id']} {found['version'] or ''}".strip() if found else "No engine project found")
         return 0

@@ -2830,6 +2830,184 @@
         }
       }
     },
+    "/api/studio/design": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Get Design",
+        "description": "The design document's pages, and the ones most games need with what goes in each.",
+        "operationId": "get_design_api_studio_design_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Design Api Studio Design Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/design/{name}": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Get Design Page",
+        "operationId": "get_design_page_api_studio_design__name__get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Design Page Api Studio Design  Name  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Put Design Page",
+        "description": "An empty text removes the page.",
+        "operationId": "put_design_page_api_studio_design__name__put",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignPage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/overview/tasks": {
       "post": {
         "tags": [
@@ -3007,23 +3185,43 @@
         }
       }
     },
-    "/api/studio/projects/new-godot": {
+    "/api/studio/projects/new-game": {
       "post": {
         "tags": [
           "studio"
         ],
-        "summary": "New Godot",
-        "description": "A minimal Godot game in a new folder, opened as a project.",
-        "operationId": "new_godot_api_studio_projects_new_godot_post",
+        "summary": "New Game",
+        "description": "A minimal game in a new folder, opened as a project.",
+        "operationId": "new_game_api_studio_projects_new_game_post",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NewGame"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -3031,9 +3229,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
                   "type": "object",
-                  "title": "Response New Godot Api Studio Projects New Godot Post"
+                  "additionalProperties": true,
+                  "title": "Response New Game Api Studio Projects New Game Post"
                 }
               }
             }
@@ -10157,6 +10355,20 @@
         "type": "object",
         "title": "DefaultsIn"
       },
+      "DesignPage": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "DesignPage"
+      },
       "DetailsIn": {
         "properties": {
           "name": {
@@ -10894,6 +11106,16 @@
             "maxLength": 80,
             "minLength": 1,
             "title": "Name"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "godot",
+              "threejs",
+              "unreal"
+            ],
+            "title": "Engine",
+            "default": "godot"
           }
         },
         "type": "object",
@@ -10910,6 +11132,12 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Detail",
+            "default": ""
           }
         },
         "type": "object",
@@ -11787,10 +12015,18 @@
             "type": "string",
             "enum": [
               "game",
-              "tests"
+              "tests",
+              "export",
+              "install"
             ],
             "title": "Kind",
             "default": "game"
+          },
+          "preset": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Preset",
+            "default": ""
           },
           "build": {
             "anyOf": [

@@ -1,7 +1,8 @@
 # Game studio plan
 
 Written 2026-12-26, checked against the code 2026-12-27. Decision:
-`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 3 are built; the rest is not.
+`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 3, 5 and 7 are built; phase 4 is under way;
+phase 8 is written but never run; phase 6 waits for the owner to read Fab's terms.
 
 ## Goal
 
@@ -34,6 +35,7 @@ All of it inside the open project.
 | Area | What it holds | Today |
 |---|---|---|
 | Overview | game brief, task list, engine, last build and test result | brief, tasks, engine (no build or test yet) |
+| Design | game design document, page by page; tasks planned from it | built: `apollo/design/*.md` |
 | Build | agents working on code and scenes, one branch per task, diff review | chat, external agents |
 | Play | run the game, logs, screenshots, pinned notes, "fix this" | notes on models only |
 | Assets | 3D, 2D, audio, later VFX | Assets, Files |
@@ -55,6 +57,17 @@ Extend `packages/pipeline/tools/core/engines.py`, which today only describes imp
 | Agent tools | godot-mcp | Epic's Unreal MCP plugin |
 
 Commands and flags above are to be confirmed by running them; none has been run for this plan.
+
+## What an agent can do with a game
+
+One set of tools for every engine (`studio/game_tools.py`), so an agent knows the game and can
+try it: `game_overview` and `read_design` to read it all; `write_design`, `plan_task` and
+`update_task` to design and plan; `start_game`, `export_game`, `install_packages` to run it (an
+Approve card each time); `game_picture`, `game_input`, `game_log`, `stop_game` to play it. The
+`design-game` and `build-game` skills say how.
+
+Limit: Godot gives no way to tell a game where an injected mouse is, so a game that calls
+`get_mouse_position()` sees the real cursor. Reading the event's position works.
 
 ## three.js and Unity
 
@@ -115,7 +128,7 @@ The editor was not started.
   **unverified: the owner reads the current EULA before agents work on engine code.** MetaHuman
   content is reported to have its own limits.
 
-### What is wrong in Apollo's Unreal support today
+### What was wrong in Apollo's Unreal support (all four fixed 2026-12-27)
 
 1. `providers/unreal.py` runs `-run=apollo_unreal_check`. No such commandlet is in this
    repository, so the import check cannot work. Its tests use a fake provider.
@@ -239,11 +252,24 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 - Run, stop, logs, screenshot, tests. Pinned note on a screenshot becomes a task.
 - Done when: a bug is found, noted, fixed and re-run inside Apollo.
 
-### 4. Godot: a whole small game
+### 4. Godot: a whole small game (under way, 2026-12-27)
+- Export is built: the Play page exports with the game's own presets to
+  `<data dir>/studio/exports/`. Dungeon Heart's macOS build, made on a throwaway clone, runs
+  outside Apollo.
+- A headless balance simulation (`tests/run_tests.gd`, idea 6) is on the game's branch.
+- Ideas 1 to 5 have a first version on that branch: synergies and cards, trap upgrades, three hero
+  kinds, three dungeons, synthesized music.
+- Left: the person playtests (balance, feel, sound) and merges.
 - Dungeon Heart: tasks from its idea queue, playtests, sound, export. New art stays hand-made.
 - Done when: the exported build runs outside Apollo. Gaps found here are fixed before phase 5.
 
-### 5. Unreal
+### 5. Unreal (built 2026-12-27)
+- How: the import check is `tools/core/unreal_check.py`; engines are found where the Epic
+  Launcher puts them; a C++ template; Play compiles, runs `-game`, runs `Project.` automation
+  tests and packages for this machine. The dead `validate unreal` command is removed.
+- Pictures and input come from Apollo's own plugin (`studio/unreal_capture/`), loaded from outside
+  the game.
+- Left: Epic's MCP plugin (editor control) is not wired in.
 - Fix the four problems above; replace the import check with an editor Python script that lives in
   this repository and is run against a real project.
 - Detect installed engines. Enable and start Epic's MCP plugin in the project only after asking.
@@ -259,11 +285,18 @@ The Unreal fixes (1 to 4 above) do not depend on phases 2 to 4 and can be pulled
 - Done when: an owned and a free asset reach a project with their licence recorded, and a paid,
   unowned one is refused.
 
-### 7. three.js
-- Template, run in Apollo's page, Playwright for logs, screenshots and input, build.
+### 7. three.js (built 2026-12-27)
+- How: a template (`studio/web_template/`), `web_capture.mjs` with the game's own Vite and
+  `playwright-core`, in the installed Chrome. The game runs in a browser window of its own, not
+  inside Apollo's page. Tests are `npm test`, the export is `npm run build`.
+- Left: only Vite games run; Playwright MCP is not wired in.
+- Template, run, Playwright for logs, screenshots and input, build.
 - Done when: the phase 4 loop works for a small web game. Small enough to move before Unreal if wanted.
 
-### 8. Unity
+### 8. Unity (written, never run)
+- Detection, tests (`-runTests`) and build profiles (`-build`) are written from Unity's
+  documentation and tested with a stand-in. Playing needs the Unity editor.
+- Left: install Unity (ask first) and a licence, run it for real, unity-mcp, the import check.
 - Install Unity (ask first). Adapter, unity-mcp, replace the unproven import check.
 - Done when: the phase 4 loop works in a Unity project.
 

@@ -52,6 +52,7 @@ export function BuildButton({
         })
         ask = [
           t("build.ask", { title: task.title, branch: build.branch }),
+          task.detail ?? "",
           brief.trim() ? t("build.askBrief", { brief: brief.trim() }) : "",
           ...(task.notes ?? []).map((note) =>
             t("play.noteAsk", {

@@ -16,6 +16,7 @@ from prometheus.assistant import knowledge
 from prometheus.studio import assets
 from prometheus.studio.agent_ui import UI_TOOLS
 from prometheus.studio.env import pipeline_settings
+from prometheus.studio.game_tools import GAME_TOOLS
 from prometheus.studio.page_tools import PAGE_TOOLS
 from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import ProjectStore
@@ -255,6 +256,7 @@ def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
 
 PROPOSES = {"proposes": True}
 """Only queues work, or writes inside the library, so agents over MCP may have it too."""
+
 
 def _refused(exc: Exception) -> ModelRetry:
     return ModelRetry(str(exc))  # said to the model, so that it can correct itself
@@ -916,6 +918,7 @@ TOOLS = (
             create_batch,
         )
     ),
+    *GAME_TOOLS,
     *PAGE_TOOLS,
     *UI_TOOLS,
     Tool(run_pipeline, requires_approval=True),

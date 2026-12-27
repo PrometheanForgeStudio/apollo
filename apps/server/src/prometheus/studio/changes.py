@@ -13,17 +13,20 @@ import asyncio
 from collections.abc import AsyncIterator
 from pathlib import Path
 
-from watchfiles import DefaultFilter, awatch
+from watchfiles import Change, DefaultFilter, awatch
 
 RECHECK_MS = 1000
 """How often a folder that did not exist yet is looked for."""
 
 
-def topics(path: Path, runs: Path, library: Path) -> set[str]:
+def topics(path: Path, runs: Path, library: Path, added: bool = False) -> set[str]:
     """The topics one changed file stands for. Paths are resolved."""
     if path.is_relative_to(runs):
         parts = path.relative_to(runs).parts
         # `alive` is a heartbeat, touched twice a second.
+        # A new run's folder counts: on Linux what is written into it right away can go unseen.
+        if added and len(parts) == 1:
+            return {"runs", f"run:{parts[0]}"}
         if len(parts) < 2 or parts[-1] == "alive" or parts[-1].endswith(".tmp"):
             return set()
         return {"runs", f"run:{parts[0]}"}
@@ -59,7 +62,9 @@ async def watch(runs: Path, library: Path, stop: asyncio.Event) -> AsyncIterator
             yield_on_timeout=True,
             stop_event=stop,
         ):
-            found = set().union(*(topics(Path(p), runs, library) for _, p in changes))
+            found = set().union(
+                *(topics(Path(p), runs, library, c == Change.added) for c, p in changes)
+            )
             if found or not started:
                 started = True
                 yield found

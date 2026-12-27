@@ -14,6 +14,10 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@workspace/ui/components/native-select"
 import { Label } from "@workspace/ui/components/label"
 
 import {
@@ -28,12 +32,7 @@ import {
   OpenProjectDialog,
   switchProject,
 } from "@/components/studio/open-project"
-import {
-  currentProject,
-  pinProject,
-  studio,
-  useStudio,
-} from "@/lib/studio/api"
+import { currentProject, pinProject, studio, useStudio } from "@/lib/studio/api"
 import type { Project, Projects } from "@/lib/studio/types"
 
 function AssetsDir({
@@ -86,6 +85,7 @@ function AssetsDir({
 function NewGame() {
   const { t } = useTranslation("studio")
   const [name, setName] = React.useState("")
+  const [engine, setEngine] = React.useState("godot")
   const [choosing, setChoosing] = React.useState(false)
   return (
     <form
@@ -97,6 +97,15 @@ function NewGame() {
     >
       <Label htmlFor="new-game">{t("projectPage.newGame")}</Label>
       <div className="flex gap-2">
+        <NativeSelect
+          aria-label={t("projectPage.engine")}
+          value={engine}
+          onChange={(e) => setEngine(e.target.value)}
+        >
+          <NativeSelectOption value="godot">Godot</NativeSelectOption>
+          <NativeSelectOption value="threejs">three.js</NativeSelectOption>
+          <NativeSelectOption value="unreal">Unreal (C++)</NativeSelectOption>
+        </NativeSelect>
         <Input
           id="new-game"
           value={name}
@@ -114,9 +123,9 @@ function NewGame() {
           action={t("projectPage.createHere")}
           onClose={() => setChoosing(false)}
           onChoose={async (parent) => {
-            const project = await studio<Project>("/projects/new-godot", {
+            const project = await studio<Project>("/projects/new-game", {
               method: "POST",
-              body: { parent, name },
+              body: { parent, name, engine },
             })
             pinProject(project.name)
             window.location.assign("/")

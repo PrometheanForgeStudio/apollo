@@ -1,4 +1,5 @@
-The agent skills in this folder are adapted from the skill of blender-kiln 3.0.0 (MIT licence),
+The asset skills in this folder (all but design-game and build-game, which are Apollo's own) are
+adapted from the skill of blender-kiln 3.0.0 (MIT licence),
 for Apollo: rewritten around Apollo's tools and its approve-then-run scripts.
 
 blender-kiln's licence:

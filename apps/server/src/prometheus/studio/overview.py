@@ -2,6 +2,7 @@
 
     <folder>/apollo/brief.md     what the game is, in the person's words
     <folder>/apollo/tasks.json   what is left to do
+    <folder>/apollo/design/      how it works (see design.py)
 
 Both are files in the project, so they can be committed with the game.
 """
@@ -46,6 +47,16 @@ def engine(project: Project) -> dict | None:
         return None
 
 
+def unreal_version(project: Project) -> str:
+    """The newest installed Unreal, for a new game; empty when there is none."""
+    try:
+        found = run_json(project, "asset", "unreal-engines")["engines"]
+    except PipelineError:
+        log.warning("couldn't look for Unreal", exc_info=True)
+        return ""
+    return found[0] if found else ""
+
+
 def brief(project: Project) -> str:
     path = _home(project) / "brief.md"
     try:
@@ -80,7 +91,7 @@ def _save(project: Project, items: list[dict]) -> None:
     _write(_home(project) / "tasks.json", text + "\n")
 
 
-def add_task(project: Project, title: str, note: dict | None = None) -> dict:
+def add_task(project: Project, title: str, note: dict | None = None, detail: str = "") -> dict:
     title = title.strip()
     if not title:
         raise ProjectError("Give the task a title")
@@ -90,6 +101,8 @@ def add_task(project: Project, title: str, note: dict | None = None) -> dict:
         "status": "todo",
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
+    if detail.strip():
+        task["detail"] = detail.strip()[:4000]
     if note:
         task["notes"] = [note]
     with _lock:

@@ -1143,6 +1143,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Design
+         * @description The design document's pages, and the ones most games need with what goes in each.
+         */
+        get: operations["get_design_api_studio_design_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/design/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Design Page */
+        get: operations["get_design_page_api_studio_design__name__get"];
+        /**
+         * Put Design Page
+         * @description An empty text removes the page.
+         */
+        put: operations["put_design_page_api_studio_design__name__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/overview/tasks": {
         parameters: {
             query?: never;
@@ -1178,7 +1219,7 @@ export interface paths {
         patch: operations["update_task_api_studio_overview_tasks__task_id__patch"];
         trace?: never;
     };
-    "/api/studio/projects/new-godot": {
+    "/api/studio/projects/new-game": {
         parameters: {
             query?: never;
             header?: never;
@@ -1188,10 +1229,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * New Godot
-         * @description A minimal Godot game in a new folder, opened as a project.
+         * New Game
+         * @description A minimal game in a new folder, opened as a project.
          */
-        post: operations["new_godot_api_studio_projects_new_godot_post"];
+        post: operations["new_game_api_studio_projects_new_game_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3214,6 +3255,11 @@ export interface components {
             /** Style */
             style?: string | null;
         };
+        /** DesignPage */
+        DesignPage: {
+            /** Text */
+            text: string;
+        };
         /** DetailsIn */
         DetailsIn: {
             /** Name */
@@ -3430,11 +3476,22 @@ export interface components {
             parent: string;
             /** Name */
             name: string;
+            /**
+             * Engine
+             * @default godot
+             * @enum {string}
+             */
+            engine: "godot" | "threejs" | "unreal";
         };
         /** NewTask */
         NewTask: {
             /** Title */
             title: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
         };
         /** NewToken */
         NewToken: {
@@ -3750,7 +3807,12 @@ export interface components {
              * @default game
              * @enum {string}
              */
-            kind: "game" | "tests";
+            kind: "game" | "tests" | "export" | "install";
+            /**
+             * Preset
+             * @default
+             */
+            preset: string;
             /** Build */
             build?: string | null;
             /** Confirm */
@@ -6181,6 +6243,112 @@ export interface operations {
             };
         };
     };
+    get_design_api_studio_design_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_design_page_api_studio_design__name__get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_design_page_api_studio_design__name__put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesignPage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_task_api_studio_overview_tasks_post: {
         parameters: {
             query?: {
@@ -6287,9 +6455,12 @@ export interface operations {
             };
         };
     };
-    new_godot_api_studio_projects_new_godot_post: {
+    new_game_api_studio_projects_new_game_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;

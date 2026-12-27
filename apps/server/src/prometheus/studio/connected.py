@@ -19,14 +19,14 @@ def _tool(id: str, name: str, role: str, state: str, detail: str, **extra: str |
 
 
 def integrations() -> list[dict]:
-    sprite_up, unreal_up = _port(7860), _port(8737)
+    sprite_up, unreal_up = _port(7860), _port(8000)
     return [
         _tool(
             "unreal",
             "Unreal Editor",
             "The game. Installs need it closed",
             "running" if unreal_up else "unknown",
-            "MCP server on port 8737" if unreal_up else "No MCP server on port 8737",
+            "MCP server on port 8000" if unreal_up else "No MCP server on port 8000",
         ),
         _tool(
             "ngensprite",
