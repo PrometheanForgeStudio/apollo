@@ -764,6 +764,7 @@ def export_model(
     coupon_shape: str | None = None,
     coupon_peg_mm: float | None = None,
     coupon_clear_mm: list[float] | None = None,
+    max_texture: int | None = None,
 ) -> dict:
     """Write a version as a file to take elsewhere, kept with the asset. Publishing into the
     game is publish_asset.
@@ -785,10 +786,19 @@ def export_model(
             standing up).
         coupon_peg_mm: With coupon: the peg's side or diameter.
         coupon_clear_mm: With coupon: the clearances per face to try, like [0.1, 0.2, 0.3].
+        max_texture: With web: no texture wider or taller than this many pixels, like 1024.
     """
     try:
         coupon = {"shape": coupon_shape, "peg_mm": coupon_peg_mm, "clear_mm": coupon_clear_mm}
-        out = assets.convert(_project(ctx), asset_id, version, format, formats, coupon=coupon)
+        out = assets.convert(
+            _project(ctx),
+            asset_id,
+            version,
+            format,
+            formats,
+            coupon=coupon,
+            max_texture=max_texture,
+        )
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
     _record(ctx, "studio.asset.convert", asset_id)

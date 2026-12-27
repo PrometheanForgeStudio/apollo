@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { MapPinIcon } from "lucide-react"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -19,6 +18,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { apiUrl, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { Note, NoteState, VersionRecord } from "@/lib/studio/types"
 import type { Hit } from "./glb-view"
+import { AssetChat } from "./asset-chat"
 import { Muted, failed } from "./common"
 
 /** A note being written. `point` is set by clicking the model. */
@@ -105,6 +105,8 @@ export function ChangeNotes({
             object: hit.object,
             material: hit.material,
             camera: hit.camera,
+            node: hit.node,
+            local: hit.local,
           },
         },
       })
@@ -244,19 +246,7 @@ export function ChangeNotes({
             </div>
           </div>
         ))}
-        {open.length ? (
-          <Button
-            size="sm"
-            className="w-fit"
-            nativeButton={false}
-            render={
-              <Link href={`/assistant/?ask=${encodeURIComponent(request)}`} />
-            }
-          >
-            Work on {open.length === 1 ? "this note" : "these notes"} with the
-            assistant
-          </Button>
-        ) : null}
+        <AssetChat asset={asset} ask={open.length ? request : undefined} />
         {draft ? (
           <form
             className="grid gap-2"

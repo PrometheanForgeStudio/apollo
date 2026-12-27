@@ -219,6 +219,8 @@ export type Note = {
   normal?: [number, number, number]
   object?: string
   material?: string
+  node?: string
+  local?: [number, number, number]
   camera?: {
     position: [number, number, number]
     target: [number, number, number]

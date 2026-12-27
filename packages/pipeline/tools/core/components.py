@@ -27,6 +27,7 @@ from tools.core import pixal3d_setup as pixal
 from tools.core import realesrgan_setup as esrgan
 from tools.core import sdcpp_setup as sdcpp
 from tools.core import sf3d_setup as sf3d
+from tools.core import usd_check_setup as usd_check
 from tools.core.providers import pixelize
 from tools.core.providers.kiln_rig import KILN, unimate_home
 from tools.core.storage import FileLock
@@ -239,6 +240,15 @@ def _validator() -> Component:
                      hint="" if node else "It runs with Node.js: install that too.")
 
 
+def _usd_check() -> Component:
+    here = usd_check.installed()
+    return Component("usd-check", "USDZ checker (usd-core)", "tool",
+                     "checks a USDZ export against Apple's AR Quick Look rules", "TOST-1.0",
+                     "https://pypi.org/project/usd-core/", usd_check.SIZE_GB, here, str(usd_check.folder()),
+                     _used(usd_check.folder()) if here else None, ["uv"], "" if here else "not downloaded",
+                     installable=not here, removable=here)
+
+
 def _blender_mcp() -> Component:
     found = blender_mcp.status()["installed"]
     return Component("blender-mcp", "Blender MCP (Blender Lab)", "tool",
@@ -376,7 +386,7 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _validator(), _blender_mcp(), _unimate(),
+    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _validator(), _usd_check(), _blender_mcp(), _unimate(),
             _python_env(), _python()]
     return [*listed, *_warned(listed)]
 
@@ -409,6 +419,8 @@ def _command(c: Component) -> list[str]:
         return [sys.executable, "-u", "-m", "tools.core.gltfpack_setup", "--yes"]
     if c.id == "blender-mcp":
         return [sys.executable, "-u", "-m", "tools.core.blender_mcp", "--yes"]
+    if c.id == "usd-check":
+        return [sys.executable, "-u", "-m", "tools.core.usd_check_setup", "--yes"]
     if c.id == "gltf-validator":
         return [sys.executable, "-u", "-m", "tools.core.gltf_validator_setup", "--yes"]
     if c.id == "hunyuan3d":
@@ -494,6 +506,9 @@ def remove(component_id: str) -> Component:
         return get(component_id)
     if c.id == "blender-mcp":
         blender_mcp.remove()
+        return get(component_id)
+    if c.id == "usd-check":
+        usd_check.remove()
         return get(component_id)
     if c.id == "gltf-validator":
         for name in gltf_validator.FILES:      # only the files Apollo wrote

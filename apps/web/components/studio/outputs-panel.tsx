@@ -29,6 +29,9 @@ type Converted = {
   bytes: number
   licence: Classification
   warnings?: string[]
+  format?: string
+  arkit_checked?: boolean
+  arkit_skipped?: string[]
   report?: FlattenReport
 }
 type Made = {
@@ -207,6 +210,7 @@ export function OutputsPanel({
     {}
   )
   const [chosen, setChosen] = React.useState<string[]>(["glb"])
+  const [maxTexture, setMaxTexture] = React.useState("full")
   const [coupon, setCoupon] = React.useState({ shape: "diamond", peg_mm: "" })
   const [print, setPrint] = React.useState<PrintOptions>({
     process: "fdm",
@@ -271,6 +275,7 @@ export function OutputsPanel({
         body: {
           format,
           formats,
+          max_texture: Number(maxTexture) || null,
           coupon: {
             shape: coupon.shape,
             peg_mm: Number(coupon.peg_mm) || null,
@@ -545,6 +550,22 @@ export function OutputsPanel({
               </label>
             ))}
           </div>
+          {chosen.includes("web") ? (
+            <div className="grid content-start gap-1.5">
+              <Label htmlFor="max-texture">Largest texture for the web</Label>
+              <Choice
+                id="max-texture"
+                value={maxTexture}
+                choices={[
+                  { value: "full", label: "As it is" },
+                  { value: "2048", label: "2048 px" },
+                  { value: "1024", label: "1024 px" },
+                  { value: "512", label: "512 px" },
+                ]}
+                onChange={setMaxTexture}
+              />
+            </div>
+          ) : null}
           {chosen.includes("coupon") ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid content-start gap-1.5">
@@ -598,6 +619,17 @@ export function OutputsPanel({
                   {file.name}, Apple’s AR check: {w}
                 </p>
               ))}
+              {file.format === "usdz" ? (
+                <Muted>
+                  {!file.arkit_checked
+                    ? `${file.name} was not checked for Apple AR. Add the USDZ checker from Models & tools.`
+                    : `${file.name} was checked for Apple AR${
+                        file.arkit_skipped?.length
+                          ? `, except ${file.arkit_skipped.join(", ")}`
+                          : ""
+                      }.`}
+                </Muted>
+              ) : null}
               {file.report ? (
                 <p>
                   {file.name}: {file.report.regions_flattened} face(s) flattened

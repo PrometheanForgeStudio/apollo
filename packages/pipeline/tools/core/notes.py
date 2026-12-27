@@ -50,7 +50,8 @@ def parse_point(value: str | None) -> list[float] | None:
 
 def parse_detail(value: str | None) -> dict:
     """What a pin hit and where it was seen from. Only the known parts, each checked; a JSON object
-    with `normal` [x,y,z], `object` and `material` names, and `camera` {position, target}."""
+    with `normal` [x,y,z], `object` and `material` names, `camera` {position, target}, and for a pin on
+    a moving part `node` (a bone or mesh name) with `local` [x,y,z] in that node's own space."""
     if not value:
         return {}
     try:
@@ -71,6 +72,9 @@ def parse_detail(value: str | None) -> dict:
     for name in ("object", "material"):
         if isinstance(data.get(name), str) and data[name]:
             out[name] = data[name][:200]
+    local = triple(data.get("local"))
+    if local and isinstance(data.get("node"), str) and data["node"]:
+        out["node"], out["local"] = data["node"][:200], local
     camera = data.get("camera")
     if isinstance(camera, dict):
         position, target = triple(camera.get("position")), triple(camera.get("target"))

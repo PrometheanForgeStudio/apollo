@@ -279,7 +279,8 @@ function Asset({ id }: { id: string }) {
           return []
         const tone =
           n.state === "done" || n.state === "declined" ? "done" : n.state
-        return [{ id: n.id, label: n.id.slice(1), point: n.point, tone }]
+        const { point, node, local } = n
+        return [{ id: n.id, label: n.id.slice(1), point, node, local, tone }]
       }),
     [notes, version, pinsShown]
   )

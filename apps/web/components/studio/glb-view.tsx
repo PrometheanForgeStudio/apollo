@@ -47,6 +47,9 @@ export type Hit = {
   object?: string
   material?: string
   camera: Camera
+  /** On a moving part: the bone or mesh the pin stays with, and where on it. */
+  node?: string
+  local?: Point
 }
 
 export type Background = "checker" | "dark" | "mid" | "light"
@@ -63,6 +66,9 @@ export type Pin = {
   /** What the pin reads, its number. */
   label: string
   point: Point
+  /** Where it is on a moving part; `point` when the version has no such node. */
+  node?: string
+  local?: Point
   tone: "open" | "waiting" | "changed" | "done"
 }
 
@@ -113,6 +119,33 @@ const KEY_VIEWS: View[] = [
   "top",
   "bottom",
 ]
+
+/** What a pin stays with as the model moves: on a skinned mesh the bone that moves the hit face
+ * most, otherwise the mesh. Only a name that is unique in the model, so it is found again. */
+function anchorOf(root: THREE.Object3D, found: THREE.Intersection) {
+  let node: THREE.Object3D = found.object
+  const skin = node as THREE.SkinnedMesh
+  if (skin.isSkinnedMesh && found.face) {
+    const joints = skin.geometry.getAttribute("skinIndex")
+    const weights = skin.geometry.getAttribute("skinWeight")
+    let most = 0
+    for (let k = 0; k < 4; k++) {
+      const weight = weights.getComponent(found.face.a, k)
+      if (weight <= most) continue
+      most = weight
+      node = skin.skeleton.bones[joints.getComponent(found.face.a, k)] ?? node
+    }
+  }
+  let named = 0
+  root.traverse((o) => {
+    if (o.name === node.name) named++
+  })
+  if (!node.name || named !== 1) return {}
+  return {
+    node: node.name,
+    local: node.worldToLocal(found.point.clone()).toArray() as Point,
+  }
+}
 
 function bonesOf(root: THREE.Object3D) {
   root.updateMatrixWorld(true)
@@ -341,7 +374,15 @@ export function GlbView({
       for (const button of layer.children as HTMLCollectionOf<HTMLElement>) {
         const pin = live.current.pins?.find((p) => p.id === button.dataset.pin)
         if (!pin) continue
-        const at = new THREE.Vector3(...pin.point).project(camera)
+        const node =
+          pin.local && pin.node
+            ? models[0].root.getObjectByName(pin.node)
+            : undefined
+        const at = (
+          node
+            ? node.localToWorld(new THREE.Vector3(...pin.local!))
+            : new THREE.Vector3(...pin.point)
+        ).project(camera)
         const half = side ? 0.5 : 1
         button.style.display = at.z > 1 || at.z < -1 ? "none" : ""
         button.style.left = `${(side ? 50 : 0) + ((at.x + 1) / 2) * 100 * half}%`
@@ -446,6 +487,14 @@ export function GlbView({
         ),
         camera
       )
+      // A skinned mesh is hit where it is posed now, not where its first bounds were.
+      model.root.updateMatrixWorld(true)
+      model.root.traverse((o) => {
+        const skin = o as THREE.SkinnedMesh
+        if (!skin.isSkinnedMesh) return
+        skin.computeBoundingSphere()
+        skin.computeBoundingBox()
+      })
       const found = ray.intersectObject(model.root, true)[0]
       if (!found) return
       const mesh = found.object as THREE.Mesh
@@ -459,6 +508,7 @@ export function GlbView({
         object: (mesh.userData.name as string) || mesh.name,
         material: materials[found.face?.materialIndex ?? 0]?.name,
         camera: cameraOf(camera, controls.target),
+        ...(model.clips.length ? anchorOf(model.root, found) : {}),
       }
       select?.(hit)
       if (pick) {

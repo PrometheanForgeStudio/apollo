@@ -19,6 +19,7 @@ from prometheus.studio import (
     assets,
     commands,
     connected,
+    conversations,
     files,
     market_keys,
     page_api,
@@ -349,6 +350,36 @@ def set_note(
     return assets.set_note(project, asset_id, note_id, body.status)
 
 
+class ConversationIn(BaseModel):
+    conversation_id: str = Field(min_length=1, max_length=32)
+
+
+@router.get("/assets/{asset_id}/conversation")
+def get_conversation(
+    asset_id: str, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """The signed-in user's chat about an asset, and what asset chats have cost so far."""
+    data = _data(request)
+    return {
+        "conversation_id": conversations.get(db, data, me.user.id, project.name, asset_id),
+        "estimate": conversations.estimate(db, data),
+    }
+
+
+@router.put("/assets/{asset_id}/conversation", status_code=status.HTTP_204_NO_CONTENT)
+def set_conversation(
+    asset_id: str,
+    body: ConversationIn,
+    request: Request,
+    project: Active,
+    me: AdminUser,
+    db: DbSession,
+) -> None:
+    conversations.keep(
+        db, _data(request), me.user.id, project.name, asset_id, body.conversation_id
+    )
+
+
 # ------------------------------------------------------------------ checks, files, pictures
 # These names differ from the assistant's tools: over MCP a route would hide a tool of its name.
 
@@ -427,6 +458,9 @@ class ConvertIn(BaseModel):
     ]
     formats: list[str] = Field(default=[], max_length=14, description="For bundle")
     coupon: CouponIn | None = None
+    max_texture: int | None = Field(
+        default=None, ge=64, le=8192, description="For web: no texture larger than this, in pixels"
+    )
 
 
 class ProjectionIn(BaseModel):
@@ -549,7 +583,15 @@ def convert_version(
 ) -> dict:
     """Write a version in another format. Returns the file's name, for `output_file`."""
     coupon = body.coupon.model_dump() if body.coupon else None
-    out = assets.convert(project, asset_id, version, body.format, body.formats, coupon=coupon)
+    out = assets.convert(
+        project,
+        asset_id,
+        version,
+        body.format,
+        body.formats,
+        coupon=coupon,
+        max_texture=body.max_texture,
+    )
     audit.record(db, me.user.username, "studio.asset.convert", f"{asset_id} {body.format}")
     return out | {"name": Path(out["path"]).name}
 

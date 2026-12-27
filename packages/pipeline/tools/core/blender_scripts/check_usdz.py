@@ -13,6 +13,14 @@ except (ImportError, AttributeError):
 else:
     checker = UsdUtils.ComplianceChecker(arkit=True, skipARKitRootLayerCheck=False, rootPackageOnly=False,
                                          skipVariants=False, verbose=False)
+    try:
+        from pxr import Sdr
+        known = Sdr.Registry().GetShaderNodeByIdentifier("UsdPreviewSurface") is not None
+    except Exception:    # usd-core's wheels carry no shader definitions, and asking raises
+        known = False
+    if not known:    # that rule would fail every shader of every file
+        checker._rules = [r for r in checker._rules if type(r).__name__ != "ShaderPropertyTypeConformanceChecker"]
+        print("ARKIT skipped shader property types")
     checker.CheckCompliance(sys.argv[-1])
     bad = list(checker.GetErrors()) + list(checker.GetFailedChecks())
     for problem in bad:

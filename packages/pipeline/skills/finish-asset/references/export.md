@@ -26,7 +26,8 @@ millimetres, Z up: 1 unit = 1 m in Blender, so an 80 mm object is 0.08.
 ## What each format drops
 - **glb**: nothing Apollo had. Only Principled BSDF values and image textures were ever in it:
   procedural nodes, colour ramps and mix shaders were lost when the model was made.
-- **web**: WebP textures (quality 85) and Draco. Textures keep their size. Needs a decoder; some
+- **web**: WebP textures (quality 85) and Draco; identical textures are written once. Textures keep
+  their size unless you pass `max_texture`. Needs a decoder; some
   previewers (Mac Quick Look) open neither: give a plain `glb` for previewing.
 - **fbx**: materials often need rebuilding in Unity and Unreal. Written with FBX_SCALE_ALL, deform
   bones only, no leaf bones, textures embedded. Finishes are lost.
@@ -36,7 +37,8 @@ millimetres, Z up: 1 unit = 1 m in Blender, so an 80 mm object is 0.08.
 - **usdz**: PNG and JPEG only (WebP is converted), vertex colours are baked into a texture, Y up,
   one active clip, default finish only, no custom shaders. Textures at most 4096, 2048 recommended.
   The result says `arkit_checked` and lists ARKit `warnings`: report them, and if it was not
-  checked, say so.
+  checked, say so (Models & tools has the USDZ checker). Report `arkit_skipped` too: it names what
+  the check left out.
 - **stl**: one mesh, no colour, no parts. **3mf**: one object per part, so a slicer can move and
   colour them; no textures. A rigged model is written in its rest pose. `stl-parts` is a zip with
   one STL per object. Draco, meshopt or quantized geometry (an imported web copy) is refused: pass

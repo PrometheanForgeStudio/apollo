@@ -10,7 +10,7 @@ and keep the original: every step here is a new version or a new file.
 - **Reducing triangles, LODs and smaller textures** are proposals: show what will be lost and let
   the person say yes. After each step give before and after and ask: keep, undo or adjust.
 - For the web, textures of 1024 are the default whatever the tier (2048 for close-ups or desktop).
-  The web copy does not resize: propose the resize below first when textures are larger.
+  When textures are larger, propose `export_model(..., "web", max_texture=1024)`.
 - Hand over a plain `glb` beside every compressed file and say which is for the site and which opens
   on a Mac: Quick Look opened neither Draco nor WebP.
 - Also report `show_asset`'s validation warnings (triangles, ground contact, texture sizes,

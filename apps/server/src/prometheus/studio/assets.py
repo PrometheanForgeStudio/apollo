@@ -171,6 +171,7 @@ def convert(
     formats: list[str] | None = None,
     finish: str | None = None,
     coupon: dict[str, Any] | None = None,
+    max_texture: int | None = None,
 ) -> dict:
     args = [check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")]
     options = [f"--to={check(PIPELINE, to, 'format')}"]
@@ -178,7 +179,8 @@ def convert(
         options.append("--formats=" + ",".join(check(PIPELINE, f, "format") for f in formats))
     if finish:
         options.append(f"--finish={finish[:100]}")
-    wanted = {k: v for k, v in (coupon or {}).items() if v not in (None, "", [])}
+    given = {**(coupon or {}), "max_texture": max_texture}
+    wanted = {k: v for k, v in given.items() if v not in (None, "", [])}
     if wanted:
         text = json.dumps(wanted)
         if len(text) > PARAM_LIMIT:

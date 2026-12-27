@@ -103,6 +103,14 @@ function AdminChat({ panel }: { panel?: Panel }) {
           4000
         )
   )
+  // And which chat to ask it in (`?chat=`).
+  const select = React.useRef(state.select)
+  const inPanel = !!panel
+  React.useEffect(() => {
+    if (inPanel) return
+    const id = new URLSearchParams(window.location.search).get("chat")
+    if (id) select.current(id)
+  }, [inPanel])
   // Approve or deny for a tool, answers (or null, skipped) for a question.
   const [choices, setChoices] = React.useState<
     Record<string, boolean | Answers | null>

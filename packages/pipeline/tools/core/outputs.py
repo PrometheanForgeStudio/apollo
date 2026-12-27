@@ -10,7 +10,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from tools.core import finishes, glb, gltf_validator_setup, gltfpack_setup, procs, threemf
+from tools.core import finishes, glb, gltf_validator_setup, gltfpack_setup, procs, threemf, usd_check_setup
 from tools.core.assets import Library
 from tools.core.providers.blender import blender_exe, script_error
 from tools.core.storage import now, read_json, write_json
@@ -298,7 +298,11 @@ def convert(library: Library, asset_id: str, version: str, to: str, finish: str 
     elif to == "stl-parts":
         threemf.glb_to_stl_parts(model, partial)
     elif to == "web":
-        _blender(Path(__file__).parent / "blender_scripts" / "web_copy.py", [model, partial], work)
+        most = (options or {}).get("max_texture")
+        if most is not None and not 64 <= int(most) <= 8192:
+            raise ValueError("max_texture is from 64 to 8192")
+        _blender(Path(__file__).parent / "blender_scripts" / "web_copy.py",
+                 [model, partial, *([int(most)] if most is not None else [])], work)
         finishes.carry_over(model, partial)    # Blender's export knows no variants
     elif to == "lods":
         script = Path(__file__).parent / "blender_scripts" / "lods.py"    # absolute: not a Kiln one
@@ -318,12 +322,15 @@ def convert(library: Library, asset_id: str, version: str, to: str, finish: str 
     if to == "stl-flat" and (work / "flatten.json").is_file():
         made["report"] = read_json(work / "flatten.json")
     if to == "usdz":
-        try:    # advice about a file that is already written: it never takes the file away
-            said = _blender(Path(__file__).parent / "blender_scripts" / "check_usdz.py", [out], work)
-        except ValueError:
-            said = ""
+        said = usd_check_setup.check(out)
+        if not said:
+            try:    # advice about a file that is already written: it never takes the file away
+                said = _blender(Path(__file__).parent / "blender_scripts" / "check_usdz.py", [out], work)
+            except ValueError:
+                said = ""
         made["warnings"] = [ln[len("ARKIT FAIL "):] for ln in said.splitlines() if ln.startswith("ARKIT FAIL ")]
         made["arkit_checked"] = "ARKIT ok" in said or bool(made["warnings"])
+        made["arkit_skipped"] = [ln[len("ARKIT skipped "):] for ln in said.splitlines() if ln.startswith("ARKIT skipped ")]
     return made
 
 
