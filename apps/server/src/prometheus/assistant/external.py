@@ -62,6 +62,7 @@ STORED_CHARS = 20_000
 REPLAY_CHARS = 30_000
 LISTED_FOR = 600
 """Seconds a model list is reused, because getting one starts the agent."""
+SEARCH_PLUGIN = Path(__file__).with_name("opencode_search.js")
 
 
 def argv(command: str) -> list[str]:
@@ -76,6 +77,22 @@ def argv(command: str) -> list[str]:
     if program is None:
         raise ProviderError(f"“{parts[0]}” isn't installed on the server")
     return [program, *parts[1:]]
+
+
+def add_search_tool(command: str, cwd: Path) -> None:
+    """Give OpenCode a `search` tool its models can call. The protocol has no way to pass a
+    tool, and OpenCode's background server doesn't see our environment, so it is a plugin
+    file in the folder the agent works in."""
+    if Path(next(iter(shlex.split(command)), "")).stem != "opencode":
+        return
+    source = SEARCH_PLUGIN.read_text(encoding="utf-8")
+    target = cwd / ".opencode" / "plugins" / "app-tool-search.js"
+    try:
+        if not target.is_file() or target.read_text(encoding="utf-8") != source:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(source, encoding="utf-8")
+    except OSError:
+        log.warning("couldn't add the search tool in %s", cwd, exc_info=True)
 
 
 @dataclass(frozen=True)
@@ -330,6 +347,7 @@ class Reply:
 
     async def run(self) -> None:
         cwd = workspace.agent_root(self.context.data_dir)
+        add_search_tool(self.agent.command, cwd)
         with self._tools() as servers:
             asks = self.agent.asks is not None
             async with _connect(self.agent.command, cwd, self, asks) as (connection, hello):

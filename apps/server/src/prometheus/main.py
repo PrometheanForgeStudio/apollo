@@ -23,6 +23,7 @@ from prometheus.auth.deps import require_admin, require_user
 from prometheus.auth.service import LoginThrottle
 from prometheus.config import Settings as SettingsConfig
 from prometheus.core_tools import TOOLS as CORE_TOOLS
+from prometheus.core_tools import search_tool
 from prometheus.crypto import SecretBox
 from prometheus.db import create_database
 from prometheus.identity import APP
@@ -81,6 +82,7 @@ def create_app(
     app.include_router(jobs.router, prefix="/api", dependencies=[require_user])
     loaded = features.load(APP.features if enabled is None else enabled)
     app.state.tools = [*CORE_TOOLS, *(tool for feature in loaded for tool in feature.tools)]
+    app.state.tools.append(search_tool(tuple(app.state.tools)))
     app.state.features = loaded
     app.state.actions = {a.id: a for feature in loaded for a in feature.actions}
     app.state.agents = {a.id: a for feature in loaded for a in feature.agents}

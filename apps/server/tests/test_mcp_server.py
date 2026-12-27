@@ -90,3 +90,12 @@ def test_full_control_ends_with_admin_rights(admin: TestClient) -> None:
     secret = token(bob, full_control=True)
     admin.patch(f"/api/users/{user_id(admin, 'bob')}", json={"is_admin": False})
     assert rpc(admin, secret, "tools/list").status_code == 401
+
+
+def test_search_finds_only_tools_a_token_may_call(admin: TestClient) -> None:
+    secret = token(admin)
+    assert "search" in names(admin, secret)
+    assert "list_users" in str(call(admin, secret, "search", query="accounts"))
+    every = str(call(admin, secret, "search"))
+    assert "list_audit_entries" in every
+    assert "run_pipeline" not in every
