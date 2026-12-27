@@ -49,6 +49,8 @@ A GitHub Actions matrix (ubuntu, windows, macos) runs the TS checks and the Pyth
 engine tests. No model downloads in CI. Blender/Godot integration tests run in CI only if a
 cached install step is added later. *(designed: `.github/workflows/ci.yml`)*
 
+macOS is slow, so it is optional: it runs only when the CI workflow is started by hand.
+
 ## 6. Baseline (2026-12-18, before this work)
 
 typecheck pass · lint 24 errors (one file) · vitest 21/21 · Python 10/11 (cwd-dependent test).
