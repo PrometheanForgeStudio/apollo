@@ -620,9 +620,10 @@ export interface paths {
         put?: never;
         /**
          * Send Message
-         * @description Events: `text` and `thinking` (more of the reply), `tool`, `tool_result`, `plan`,
-         *     `permission` and `permission_done` (an external agent asks to use a tool), `error` and
-         *     `done`.
+         * @description Events: `text` and `thinking` (more of the reply), `thought` (how long the last thinking
+         *     took), `tool`, `tool_output` (what a running call has printed so far), `tool_result`,
+         *     `steps` (what a delegated helper does), `plan`, `permission` and `permission_done` (an
+         *     external agent asks to use a tool), `error` and `done`.
          */
         post: operations["sendChatMessage"];
         delete?: never;
@@ -645,6 +646,46 @@ export interface paths {
          * @description Approve or deny the waiting tool calls and answer questions; the reply then goes on.
          */
         post: operations["decideChatApprovals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations/{conversation_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rate Reply
+         * @description Say whether a reply was good. It is kept with the chat and sent nowhere.
+         */
+        post: operations["rateChatReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations/{conversation_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Chat
+         * @description Drop every message after a checkpoint. What tools already changed stays changed.
+         */
+        post: operations["restoreChat"];
         delete?: never;
         options?: never;
         head?: never;
@@ -989,6 +1030,60 @@ export interface paths {
         put?: never;
         /** Create Asset */
         post: operations["create_asset_api_studio_assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/preview/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Latest */
+        get: operations["preview_latest_api_studio_preview_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/preview/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Files */
+        get: operations["preview_files_api_studio_preview_files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/preview/blender": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Blender
+         * @description The open Blender's 3D viewport as a PNG. 404 when no Blender is open.
+         */
+        get: operations["preview_blender_api_studio_preview_blender_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2500,6 +2595,8 @@ export interface components {
             role: "user" | "assistant";
             /** Parts */
             parts: components["schemas"]["ChatPart"][];
+            /** Rating */
+            rating?: ("good" | "bad") | null;
         };
         /** ChatOption */
         ChatOption: {
@@ -2521,6 +2618,9 @@ export interface components {
             plan: components["schemas"]["PlanStep"][];
             /** Asking */
             asking: components["schemas"]["ChatPart"][];
+            context: components["schemas"]["ContextUse"] | null;
+            /** Cost */
+            cost: number;
         };
         /** ChatPart */
         ChatPart: {
@@ -2528,7 +2628,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "text" | "thinking" | "tool";
+            type: "text" | "thinking" | "tool" | "file";
             /**
              * Text
              * @default
@@ -2552,9 +2652,20 @@ export interface components {
             /** Result */
             result?: string | null;
             /** Status */
-            status?: ("pending" | "done" | "denied") | null;
+            status?: ("pending" | "done" | "denied" | "error") | null;
             /** Questions */
             questions?: components["schemas"]["ChatQuestion"][] | null;
+            /** Sources */
+            sources?: components["schemas"]["Source"][] | null;
+            /** Steps */
+            steps?: components["schemas"]["ChatStep"][] | null;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /** Seconds */
+            seconds?: number | null;
         };
         /** ChatQuestion */
         ChatQuestion: {
@@ -2566,6 +2677,25 @@ export interface components {
             options: components["schemas"]["ChatOption"][];
             /** Multi Select */
             multi_select: boolean;
+        };
+        /**
+         * ChatStep
+         * @description A call a helper the assistant delegated to made.
+         */
+        ChatStep: {
+            /** Name */
+            name: string;
+            /**
+             * Args
+             * @default
+             */
+            args: string;
+            /**
+             * Status
+             * @default running
+             * @enum {string}
+             */
+            status: "running" | "done" | "error";
         };
         /** CheckIn */
         CheckIn: {
@@ -2626,6 +2756,13 @@ export interface components {
             values: {
                 [key: string]: string | boolean;
             };
+        };
+        /** ContextUse */
+        ContextUse: {
+            /** Used */
+            used: number;
+            /** Limit */
+            limit: number;
         };
         /** ConversationIn */
         ConversationIn: {
@@ -2740,6 +2877,13 @@ export interface components {
              * @enum {string}
              */
             format: "both" | "json" | "md";
+        };
+        /** FeedbackIn */
+        FeedbackIn: {
+            /** Turn */
+            turn: number;
+            /** Rating */
+            rating: ("good" | "bad") | null;
         };
         /** FinishesIn */
         FinishesIn: {
@@ -2880,6 +3024,12 @@ export interface components {
             /** Text */
             text: string;
             model?: components["schemas"]["ModelRef"] | null;
+            /** Thinking */
+            thinking?: ("auto" | "off" | "low" | "medium" | "high") | null;
+            /** Pictures */
+            pictures?: components["schemas"]["Picture"][];
+            /** Files */
+            files?: components["schemas"]["TextFile"][];
         };
         /** ModelImportIn */
         ModelImportIn: {
@@ -3012,6 +3162,13 @@ export interface components {
             call_id: string;
             /** Approved */
             approved: boolean;
+        };
+        /** Picture */
+        Picture: {
+            /** Media Type */
+            media_type: string;
+            /** Data */
+            data: string;
         };
         /** PlanIn */
         PlanIn: {
@@ -3173,6 +3330,11 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** RestoreIn */
+        RestoreIn: {
+            /** Keep */
+            keep: number;
+        };
         /** RobloxIn */
         RobloxIn: {
             /** To */
@@ -3213,6 +3375,13 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** Source */
+        Source: {
+            /** Url */
+            url: string;
+            /** Title */
+            title?: string | null;
+        };
         /** SystemSettings */
         SystemSettings: {
             /**
@@ -3220,6 +3389,13 @@ export interface components {
              * @default true
              */
             terminal_enabled: boolean;
+        };
+        /** TextFile */
+        TextFile: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
         };
         /** TokenIn */
         TokenIn: {
@@ -4623,6 +4799,72 @@ export interface operations {
             };
         };
     };
+    rateChatReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restoreChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     answerChatPermission: {
         parameters: {
             query?: never;
@@ -5314,6 +5556,94 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    preview_latest_api_studio_preview_latest_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_files_api_studio_preview_files_get: {
+        parameters: {
+            query: {
+                asset: string;
+                version: string;
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_blender_api_studio_preview_blender_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

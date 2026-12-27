@@ -24,6 +24,7 @@ from prometheus.studio import (
     market_keys,
     page_api,
     phone,
+    preview,
 )
 from prometheus.studio import projects as project_store
 from prometheus.studio.pipeline import PipelineError, run_json
@@ -234,6 +235,30 @@ def create_asset(body: AssetIn, project: Active, me: AdminUser, db: DbSession) -
     return record
 
 
+@router.get("/preview/latest")
+def preview_latest(project: Active) -> dict:
+    return preview.latest(project)
+
+
+@router.get("/preview/files")
+def preview_files(asset: str, version: str, project: Active) -> dict:
+    assets.check(assets.ASSET_ID, asset, "asset id")
+    assets.check(assets.VERSION, version, "version")
+    return preview.files(project, asset, version)
+
+
+@router.get("/preview/blender", response_class=Response)
+def preview_blender() -> Response:
+    """The open Blender's 3D viewport as a PNG. 404 when no Blender is open."""
+    try:
+        image = preview.screenshot()
+    except preview.Busy as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
+    if image is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Blender is not open")
+    return Response(image, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
 @router.get("/assets/{asset_id}")
 def show_asset(asset_id: str, project: Active) -> dict:
     return assets.show(project, asset_id)
@@ -375,9 +400,7 @@ def set_conversation(
     me: AdminUser,
     db: DbSession,
 ) -> None:
-    conversations.keep(
-        db, _data(request), me.user.id, project.name, asset_id, body.conversation_id
-    )
+    conversations.keep(db, _data(request), me.user.id, project.name, asset_id, body.conversation_id)
 
 
 # ------------------------------------------------------------------ checks, files, pictures
@@ -453,8 +476,20 @@ class CouponIn(BaseModel):
 
 class ConvertIn(BaseModel):
     format: Literal[
-        "glb", "fbx", "usdz", "stl", "stl-parts", "3mf", "stl-flat", "coupon", "lods", "web",
-        "meshopt", "ktx2", "blend", "bundle",
+        "glb",
+        "fbx",
+        "usdz",
+        "stl",
+        "stl-parts",
+        "3mf",
+        "stl-flat",
+        "coupon",
+        "lods",
+        "web",
+        "meshopt",
+        "ktx2",
+        "blend",
+        "bundle",
     ]
     formats: list[str] = Field(default=[], max_length=14, description="For bundle")
     coupon: CouponIn | None = None

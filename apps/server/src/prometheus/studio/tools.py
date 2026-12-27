@@ -13,6 +13,7 @@ from sqlmodel import Session
 
 from prometheus import audit
 from prometheus.studio import assets
+from prometheus.studio.agent_ui import UI_TOOLS
 from prometheus.studio.env import pipeline_settings
 from prometheus.studio.page_tools import PAGE_TOOLS
 from prometheus.studio.pipeline import PipelineError, run_json
@@ -626,9 +627,7 @@ def duplicate_model(ctx: RunContext[ToolContext], asset_id: str, version: str, n
     return out
 
 
-def update_asset(
-    ctx: RunContext[ToolContext], asset_id: str, changes: dict[str, Any]
-) -> dict:
+def update_asset(ctx: RunContext[ToolContext], asset_id: str, changes: dict[str, Any]) -> dict:
     """Change an asset's details: name, category, tags, brief, kind (hero, prop, background),
     target (web, desktop, print), tier (lightweight, balanced, detailed) or style. The target and
     tier decide what validation warns about.
@@ -892,6 +891,7 @@ TOOLS = (
         )
     ),
     *PAGE_TOOLS,
+    *UI_TOOLS,
     Tool(run_pipeline, requires_approval=True),
     Tool(publish_asset, requires_approval=True),
 )

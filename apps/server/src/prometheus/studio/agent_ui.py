@@ -1,0 +1,95 @@
+"""Interface an agent asks Apollo to draw in the chat, from a fixed set of blocks.
+
+The agent describes what to show; the web app draws it with its own components
+(components/studio/agent-ui.tsx) from the call's arguments. Nothing the model writes is run
+as HTML or script, and files are only ever this project's asset files, named by id.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+from pydantic_ai import ModelRetry, RunContext, Tool
+
+from prometheus.studio import assets
+from prometheus.studio.projects import ProjectStore
+from prometheus.tooling import ToolContext
+
+
+class Entry(BaseModel):
+    label: str = Field(max_length=200)
+    value: str | float = ""
+    message: str = Field(default="", max_length=2000)
+    """actions and suggestions: what is sent as the person's message when they press it.
+    test_results: why it failed."""
+    status: Literal["", "pending", "running", "done", "passed", "failed", "skipped"] = ""
+    """plan, task, queue and test_results: where this one stands."""
+    url: str = Field(default="", max_length=2000, pattern=r"^(https?://.*)?$")
+    """sources: the page."""
+
+
+class Input(BaseModel):
+    name: str = Field(max_length=60)
+    label: str = Field(max_length=200)
+    kind: Literal["text", "number", "select", "slider", "toggle"] = "text"
+    options: list[str] = Field(default_factory=list, max_length=20)
+    """select: what can be picked."""
+    default: str | float | bool = ""
+    min: float = 0
+    max: float = 100
+
+
+class Block(BaseModel):
+    type: Literal[
+        "text", "stats", "table", "bars", "model", "image", "audio", "code", "form", "actions",
+        "suggestions", "plan", "task", "queue", "file_tree", "terminal", "test_results",
+        "stack_trace", "sources",
+    ]
+    title: str = Field(default="", max_length=200)
+    text: str = Field(default="", max_length=20_000)
+    """text: Markdown. code: the source. form: the label of its button. terminal: the output.
+    stack_trace: the whole traceback. terminal takes its command from `title`."""
+    language: str = Field(default="", max_length=30)
+    items: list[Entry] = Field(default_factory=list, max_length=50)
+    """stats and bars: label and value. actions and suggestions: label and message. plan,
+    task, queue: label and status. test_results: label, status (passed, failed or skipped)
+    and message. file_tree: a
+    label per file path. sources: label and url."""
+    columns: list[str] = Field(default_factory=list, max_length=12)
+    rows: list[list[str | float]] = Field(default_factory=list, max_length=200)
+    fields: list[Input] = Field(default_factory=list, max_length=12)
+    asset_id: str = ""
+    version: str = ""
+    path: str = ""
+    """model, image, audio: a file of that version, as show_asset lists it."""
+
+
+def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
+    """Show the person an interface in the chat, when it says more than text would: numbers,
+    a comparison table, a chart, a model, picture or sound of an asset, code, a form to
+    collect settings before you make something, or buttons for the next step. It also draws
+    the chat's own components: a plan you propose, a task with its steps, a to-do queue, a
+    file tree, a terminal, test results, a stack trace and a list of sources. A form's answers
+    and a button's message come back as the person's next message, so end your reply after
+    calling this. It can't ask for approval: tools that need it ask by themselves.
+
+    Args:
+        blocks: Shown top to bottom.
+    """
+    if not 0 < len(blocks) <= 20:
+        raise ModelRetry("Give between 1 and 20 blocks")
+    project = ProjectStore(ctx.deps.data_dir).active()
+    for block in blocks:
+        if block.type not in ("model", "image", "audio"):
+            continue
+        try:
+            found = assets.version_file(project, block.asset_id, block.version, block.path)
+        except ValueError as exc:
+            raise ModelRetry(str(exc)) from None
+        if found is None:
+            raise ModelRetry(
+                f"No file {block.path!r} in {block.asset_id} {block.version}: see show_asset"
+            )
+    return "Shown to the person."
+
+
+UI_TOOLS = (Tool(show_ui),)

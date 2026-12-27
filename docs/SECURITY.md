@@ -35,6 +35,12 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 - **Model weights**: prefer `safetensors`/GGUF; refuse pickle (`.ckpt`, `.pt`, `.bin` pickles) unless
   the user approves that specific file. Record the sha256 of weights a provider used when known.
 
+Interface an agent asks for (`show_ui`) is data for a fixed set of components: no HTML or script,
+files only by asset, version and path inside the version. A button or form sends a chat message as
+the person when they press it. Replies do not load pictures from other sites. A text
+file attached to a message goes to the model and is not counted as the person's own words when a
+call is judged for approval.
+
 ## 4. Downloads and installs
 
 - No provider downloads anything from `detect()` or `run()`.

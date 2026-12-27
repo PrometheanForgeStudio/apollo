@@ -1493,7 +1493,7 @@
           "assistant"
         ],
         "summary": "Send Message",
-        "description": "Events: `text` and `thinking` (more of the reply), `tool`, `tool_result`, `plan`,\n`permission` and `permission_done` (an external agent asks to use a tool), `error` and\n`done`.",
+        "description": "Events: `text` and `thinking` (more of the reply), `thought` (how long the last thinking\ntook), `tool`, `tool_output` (what a running call has printed so far), `tool_result`,\n`steps` (what a delegated helper does), `plan`, `permission` and `permission_done` (an\nexternal agent asks to use a tool), `error` and `done`.",
         "operationId": "sendChatMessage",
         "parameters": [
           {
@@ -1571,6 +1571,98 @@
             "content": {
               "text/event-stream": {}
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/conversations/{conversation_id}/feedback": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Rate Reply",
+        "description": "Say whether a reply was good. It is kept with the chat and sent nowhere.",
+        "operationId": "rateChatReply",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/conversations/{conversation_id}/restore": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Restore Chat",
+        "description": "Drop every message after a checkpoint. What tools already changed stays changed.",
+        "operationId": "restoreChat",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -2521,6 +2613,145 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/studio/preview/latest": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Preview Latest",
+        "operationId": "preview_latest_api_studio_preview_latest_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Preview Latest Api Studio Preview Latest Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/preview/files": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Preview Files",
+        "operationId": "preview_files_api_studio_preview_files_get",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Preview Files Api Studio Preview Files Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/preview/blender": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Preview Blender",
+        "description": "The open Blender's 3D viewport as a PNG. 404 when no Blender is open.",
+        "operationId": "preview_blender_api_studio_preview_blender_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
           }
         }
       }
@@ -7969,6 +8200,21 @@
             },
             "type": "array",
             "title": "Parts"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "good",
+                  "bad"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
           }
         },
         "type": "object",
@@ -8042,6 +8288,20 @@
             },
             "type": "array",
             "title": "Asking"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost": {
+            "type": "number",
+            "title": "Cost"
           }
         },
         "type": "object",
@@ -8051,7 +8311,9 @@
           "messages",
           "running",
           "plan",
-          "asking"
+          "asking",
+          "context",
+          "cost"
         ],
         "title": "ChatOut"
       },
@@ -8062,7 +8324,8 @@
             "enum": [
               "text",
               "thinking",
-              "tool"
+              "tool",
+              "file"
             ],
             "title": "Type"
           },
@@ -8104,7 +8367,8 @@
                 "enum": [
                   "pending",
                   "done",
-                  "denied"
+                  "denied",
+                  "error"
                 ]
               },
               {
@@ -8126,6 +8390,50 @@
               }
             ],
             "title": "Questions"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Source"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChatStep"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
           }
         },
         "type": "object",
@@ -8164,6 +8472,35 @@
           "multi_select"
         ],
         "title": "ChatQuestion"
+      },
+      "ChatStep": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "args": {
+            "type": "string",
+            "title": "Args",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "error"
+            ],
+            "title": "Status",
+            "default": "running"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ChatStep",
+        "description": "A call a helper the assistant delegated to made."
       },
       "CheckIn": {
         "properties": {
@@ -8310,6 +8647,24 @@
           "command"
         ],
         "title": "CommandIn"
+      },
+      "ContextUse": {
+        "properties": {
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "used",
+          "limit"
+        ],
+        "title": "ContextUse"
       },
       "ConversationIn": {
         "properties": {
@@ -8696,6 +9051,36 @@
           "to"
         ],
         "title": "DisclosureIn"
+      },
+      "FeedbackIn": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Turn"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "good",
+                  "bad"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "rating"
+        ],
+        "title": "FeedbackIn"
       },
       "FinishesIn": {
         "properties": {
@@ -9137,6 +9522,40 @@
                 "type": "null"
               }
             ]
+          },
+          "thinking": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "off",
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thinking"
+          },
+          "pictures": {
+            "items": {
+              "$ref": "#/components/schemas/Picture"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Pictures"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/TextFile"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Files"
           }
         },
         "type": "object",
@@ -9522,6 +9941,25 @@
           "approved"
         ],
         "title": "PermissionIn"
+      },
+      "Picture": {
+        "properties": {
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "data": {
+            "type": "string",
+            "maxLength": 6990510,
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "media_type",
+          "data"
+        ],
+        "title": "Picture"
       },
       "PlanIn": {
         "properties": {
@@ -9949,6 +10387,20 @@
         ],
         "title": "ReplyIn"
       },
+      "RestoreIn": {
+        "properties": {
+          "keep": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Keep"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keep"
+        ],
+        "title": "RestoreIn"
+      },
       "RobloxIn": {
         "properties": {
           "to": {
@@ -10056,6 +10508,30 @@
         ],
         "title": "SetupRequest"
       },
+      "Source": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "Source"
+      },
       "SystemSettings": {
         "properties": {
           "terminal_enabled": {
@@ -10066,6 +10542,28 @@
         },
         "type": "object",
         "title": "SystemSettings"
+      },
+      "TextFile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n:]+$",
+            "title": "Name"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "text"
+        ],
+        "title": "TextFile"
       },
       "TokenIn": {
         "properties": {

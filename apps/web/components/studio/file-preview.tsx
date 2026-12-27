@@ -82,7 +82,7 @@ function TextFile({ url, markdown }: { url: string; markdown: boolean }) {
   )
 }
 
-function FileView({ file }: { file: Shown }) {
+export function FileView({ file }: { file: Shown }) {
   switch (fileKind(file.name)) {
     case "image":
       // eslint-disable-next-line @next/next/no-img-element

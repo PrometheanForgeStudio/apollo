@@ -28,6 +28,7 @@ export function topicsFor(path: string): string[] {
   if (kind === "runs") return id ? (rest ? [] : [`run:${id}`]) : ["runs"]
   if (kind === "assets")
     return id ? [`asset:${decodeURIComponent(id)}`] : ["assets"]
+  if (kind === "preview") return id === "latest" ? ["assets"] : []
   if (kind === "reviews") return ["versions"]
   if (kind === "batches") return ["batches", "versions"]
   return []

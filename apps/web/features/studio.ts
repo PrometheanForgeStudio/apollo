@@ -14,6 +14,7 @@ import {
   RunsCard,
 } from "@/components/dashboard/studio-cards"
 import { Notifier, ProjectSwitcher } from "@/components/studio/header"
+import { PreviewPanel, PreviewToggle } from "@/components/studio/live-preview"
 
 import type { Feature } from "./types"
 
@@ -60,5 +61,6 @@ export const studio: Feature = {
     { Card: ReviewsCard, adminOnly: true },
     { Card: RunsCard, adminOnly: true },
   ],
-  header: [ProjectSwitcher, Notifier],
+  header: [ProjectSwitcher, Notifier, PreviewToggle],
+  panels: [PreviewPanel],
 }

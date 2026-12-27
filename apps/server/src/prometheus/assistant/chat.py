@@ -11,12 +11,15 @@ from decimal import Decimal
 from pydantic_ai import (
     Agent,
     AgentRunResultEvent,
+    AgentStreamEvent,
+    BinaryContent,
     DeferredToolRequests,
     DeferredToolResults,
     FunctionToolCallEvent,
     FunctionToolResultEvent,
     FunctionToolset,
     PartDeltaEvent,
+    PartEndEvent,
     PartStartEvent,
     RunContext,
     RunUsage,
@@ -35,10 +38,15 @@ from pydantic_ai.capabilities import (
 from pydantic_ai.messages import (
     ModelMessage,
     ModelRequest,
+    NativeToolCallPart,
+    NativeToolReturnPart,
+    RetryPromptPart,
     TextPart,
     TextPartDelta,
     ThinkingPart,
     ThinkingPartDelta,
+    ToolCallPart,
+    ToolReturnPart,
     UserPromptPart,
 )
 from pydantic_ai.models import Model
@@ -57,6 +65,7 @@ from prometheus.assistant import (
     providers,
     review,
 )
+from prometheus.assistant.timing import Timed
 from prometheus.assistant.turns import Emit
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiConversation, AiIntegration, utcnow
@@ -118,6 +127,13 @@ class Request:
     agent: external.Agent | None = None
     local_mcp: list[LocalMcp] = field(default_factory=list)
     """MCP servers installed here; their tools need no approval."""
+    attachments: list[str | BinaryContent] = field(default_factory=list)
+    """Text files and pictures sent with `prompt`."""
+
+    def content(self) -> str | list[str | BinaryContent] | None:
+        if self.prompt is None or not self.attachments:
+            return self.prompt
+        return [self.prompt, *self.attachments]
 
 
 INVESTIGATOR = """\
@@ -129,7 +145,13 @@ DELEGATIONS = 3
 SMALL_CONTEXT = 16_000
 
 
-def _delegation(request: Request, limits: UsageLimits) -> AbstractCapability[ToolContext]:
+Steps = dict[str, list[dict[str, str]]]
+"""What the helper did, by the task it was given."""
+
+
+def _delegation(
+    request: Request, limits: UsageLimits, steps: Steps, emit: Emit
+) -> AbstractCapability[ToolContext]:
     """`delegate_task` with one read-only helper. It never sees the chat."""
     investigator = Agent(
         request.model,
@@ -140,7 +162,26 @@ def _delegation(request: Request, limits: UsageLimits) -> AbstractCapability[Too
         toolsets=[FunctionToolset([t for t in request.tools if not t.requires_approval])],
         capabilities=[*harness.robustness(request.context.data_dir), *harness.safety()],
     )
+
+    async def follow(ctx: RunContext[ToolContext], events) -> None:
+        task = ctx.prompt if isinstance(ctx.prompt, str) else ""
+        mine: dict[str, dict[str, str]] = {}
+        event: AgentStreamEvent
+        async for event in events:
+            if isinstance(event, FunctionToolCallEvent):
+                call = event.part
+                step = {"name": call.tool_name, "args": call.args_as_json_str()}
+                mine[call.tool_call_id] = step | {"status": "running"}
+                steps.setdefault(task, []).append(mine[call.tool_call_id])
+            elif isinstance(event, FunctionToolResultEvent) and event.part.tool_call_id in mine:
+                error = isinstance(event.part, RetryPromptPart)
+                mine[event.part.tool_call_id]["status"] = "error" if error else "done"
+            else:
+                continue
+            emit("steps", {"task": task, "steps": steps[task]})
+
     return SubAgents(
+        event_stream_handler=follow,
         agents=[
             SubAgent(
                 investigator,
@@ -156,7 +197,12 @@ def _delegation(request: Request, limits: UsageLimits) -> AbstractCapability[Too
 
 
 def _capabilities(
-    request: Request, limits: UsageLimits, transcript: harness.Transcript, served: int | None
+    request: Request,
+    limits: UsageLimits,
+    transcript: harness.Transcript,
+    served: int | None,
+    steps: Steps,
+    emit: Emit,
 ) -> list[AbstractCapability[ToolContext]]:
     context = request.context
     found = [
@@ -174,7 +220,7 @@ def _capabilities(
     if request.ask_user:
         found.append(AskUser(answerer=None))
     if request.delegation:
-        found.append(_delegation(request, limits))
+        found.append(_delegation(request, limits, steps, emit))
     if request.fallback_model:
         found.append(ModelFallback(request.fallback_model))
     if request.thinking != "auto":
@@ -205,7 +251,7 @@ def _advisor(model: Model) -> Tool[ToolContext]:
     return Tool(ask_advisor)
 
 
-async def _run_agent(request: Request, agent: external.Agent, emit: Emit) -> None:
+async def _run_agent(request: Request, agent: external.Agent, emit: Timed) -> None:
     """Another agent writes the reply, with its own tools and instructions."""
     reply = external.Reply(
         agent,
@@ -214,17 +260,20 @@ async def _run_agent(request: Request, agent: external.Agent, emit: Emit) -> Non
         request.messages,
         request.prompt or "",
         emit,
+        attachments=request.attachments,
     )
     try:
         await reply.run()
     finally:  # also when stopped or failed: keep what there is
         added = reply.messages()
+        emit.note(added)
         usage = RunUsage(cost=Decimal(str(request.spent + reply.cost)))
         kept = harness.Transcript(added={(i,): m for i, m in enumerate(added)})
         _save(request.context.engine, request, [*request.messages, *added], kept, usage)
 
 
 async def run_turn(request: Request, emit: Emit) -> None:
+    emit = Timed(emit)
     if request.agent:
         await _run_agent(request, request.agent, emit)
         await _title(request)
@@ -257,17 +306,23 @@ async def run_turn(request: Request, emit: Emit) -> None:
         cost_limit=Decimal(str(request.spend_limit)) if request.spend_limit else None,
     )
     transcript = harness.Transcript()
+    steps: Steps = {}
     agent = Agent(
         output_type=[str, DeferredToolRequests],
         deps_type=ToolContext,
         instructions=instructions,
         capabilities=_capabilities(
-            request, limits, transcript, await providers.served_context(request.model)
+            request,
+            limits,
+            transcript,
+            await providers.served_context(request.model),
+            steps,
+            emit,
         ),
     )
     reviewable = {t.name for t in tools if (t.metadata or {}).get("reviewable", True)}
     messages = request.messages
-    prompt, approvals = request.prompt, request.approvals
+    prompt, approvals = request.content(), request.approvals
     text = ""
     captured: list[ModelMessage] = []
     try:
@@ -302,14 +357,43 @@ async def run_turn(request: Request, emit: Emit) -> None:
                         ):
                             if event.delta.content_delta:
                                 emit("thinking", event.delta.content_delta)
+                        elif isinstance(event, PartEndEvent) and isinstance(
+                            event.part, NativeToolCallPart
+                        ):
+                            call = event.part
+                            emit(
+                                "tool",
+                                {
+                                    "id": call.tool_call_id,
+                                    "name": call.tool_name,
+                                    "args": call.args_as_json_str(),
+                                },
+                            )
+                        elif isinstance(event, PartEndEvent) and isinstance(
+                            event.part, NativeToolReturnPart
+                        ):
+                            found = history.sources_of(event.part.content)
+                            emit(
+                                "tool_result",
+                                {
+                                    "id": event.part.tool_call_id,
+                                    "result": history.text_of(event.part.content),
+                                    "sources": [s.model_dump() for s in found] or None,
+                                },
+                            )
                         elif isinstance(event, FunctionToolCallEvent):
                             part = event.part
                             args = part.args_as_json_str()
-                            emit("tool", {"id": part.tool_call_id, "name": part.tool_name,
-                                          "args": args})
+                            emit(
+                                "tool",
+                                {"id": part.tool_call_id, "name": part.tool_name, "args": args},
+                            )
                         elif isinstance(event, FunctionToolResultEvent):
                             result = history.text_of(event.part.content)
-                            emit("tool_result", {"id": event.part.tool_call_id, "result": result})
+                            done = {"id": event.part.tool_call_id, "result": result}
+                            if history.failed(event.part):
+                                done["status"] = "error"
+                            emit("tool_result", done)
                             if event.part.tool_name == knowledge.PLAN_TOOL:
                                 items = await knowledge.plan_of(
                                     context.data_dir, request.conversation_id
@@ -319,6 +403,9 @@ async def run_turn(request: Request, emit: Emit) -> None:
                             messages = event.result.all_messages()
                             output = event.result.output
                             transcript.collect(messages, event.result.run_id)
+                            kept = [*messages, *transcript.added.values()]
+                            _keep_steps(kept, steps)
+                            emit.note(kept)
                             _save(context.engine, request, messages, transcript, usage)
             if not (
                 request.review_model
@@ -361,12 +448,28 @@ async def run_turn(request: Request, emit: Emit) -> None:
     await _title(request)
 
 
+def _keep_steps(messages: Sequence[ModelMessage], steps: Steps) -> None:
+    """Put the helper's calls on the result of the delegation, which the model never sees."""
+    tasks: dict[str, str] = {}
+    for message in messages:
+        for part in message.parts:
+            if isinstance(part, ToolCallPart) and part.tool_name == "delegate_task":
+                tasks[part.tool_call_id] = str(part.args_as_dict().get("task", ""))
+            elif isinstance(part, ToolReturnPart) and (
+                found := steps.get(tasks.get(part.tool_call_id, ""))
+            ):
+                before = part.metadata if isinstance(part.metadata, dict) else {}
+                part.metadata = before | {"steps": found}
+
+
 def _asked(messages: Sequence[ModelMessage]) -> str:
     """The admin's latest message."""
     for message in reversed(messages):
         for part in message.parts:
-            if isinstance(part, UserPromptPart) and isinstance(part.content, str):
-                return part.content
+            if isinstance(part, UserPromptPart):
+                content = [part.content] if isinstance(part.content, str) else part.content
+                # Only what was typed: an attached file's text is not the admin asking.
+                return next((c for c in content if isinstance(c, str)), "")
     return ""
 
 
@@ -384,9 +487,7 @@ def _save(
         if row is None:  # deleted while the reply ran
             return
         row.history = history.dump(messages)
-        row.transcript = history.dump(
-            [*request.transcript, *transcript.added.values(), *extra]
-        )
+        row.transcript = history.dump([*request.transcript, *transcript.added.values(), *extra])
         row.cost_usd = float(usage.cost or 0)
         row.updated_at = utcnow()
         if row.title == NEW_CHAT and request.prompt:
@@ -424,7 +525,7 @@ def _save_interrupted(
         _save(engine, request, kept, transcript, usage, extra=kept[len(captured) :])
     elif request.prompt and before is request.messages and not history.unanswered(before):
         # Nothing ran: keep the question. (A waiting approval stays waiting.)
-        question = ModelRequest(parts=[UserPromptPart(request.prompt)])
+        question = ModelRequest(parts=[UserPromptPart(request.content())])
         _save(engine, request, [*before, question], transcript, usage, extra=[question])
 
 

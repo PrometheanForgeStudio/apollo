@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
+import re
 from collections.abc import Sequence
 from typing import Any, Literal
 
 from pydantic import BaseModel
 from pydantic_ai.messages import (
+    BinaryContent,
     ModelMessage,
     ModelMessagesTypeAdapter,
     ModelRequest,
     ModelResponse,
+    NativeToolCallPart,
+    NativeToolReturnPart,
     RetryPromptPart,
     TextPart,
     ThinkingPart,
@@ -26,7 +31,7 @@ from pydantic_ai_harness.planning import PlanItem
 
 log = logging.getLogger(__name__)
 
-RESULT_CHARS = 4000
+RESULT_CHARS = 16_000
 """Tool results shown in the UI are cut to this; the model still gets all of it."""
 
 
@@ -52,17 +57,38 @@ def plan_step(item: PlanItem) -> PlanStep:
     return PlanStep(id=item.id, content=item.content, status=item.status.value)
 
 
+class Source(BaseModel):
+    url: str
+    title: str | None = None
+
+
+class ChatStep(BaseModel):
+    """A call a helper the assistant delegated to made."""
+
+    name: str
+    args: str = ""
+    status: Literal["running", "done", "error"] = "running"
+
+
 class ChatPart(BaseModel):
-    type: Literal["text", "thinking", "tool"]
+    type: Literal["text", "thinking", "tool", "file"]
     text: str = ""
     id: str = ""
     name: str = ""
     args: str = ""
     result: str | None = None
-    status: Literal["pending", "done", "denied"] | None = None
+    status: Literal["pending", "done", "denied", "error"] | None = None
     """Tool calls only. "pending" waits for Approve or Deny, or for an answer."""
     questions: list[ChatQuestion] | None = None
     """What the assistant asks, for a call of its question tool."""
+    sources: list[Source] | None = None
+    """Web pages a search or fetch found."""
+    steps: list[ChatStep] | None = None
+    """What a delegated helper did."""
+    url: str = ""
+    """A picture the admin attached, as a data URL. A text file has `name` and `text`."""
+    seconds: int | None = None
+    """How long the thinking took."""
 
 
 def _questions(call: ToolCallPart) -> list[ChatQuestion] | None:
@@ -78,6 +104,8 @@ def _questions(call: ToolCallPart) -> list[ChatQuestion] | None:
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     parts: list[ChatPart]
+    rating: Literal["good", "bad"] | None = None
+    """What the admin said of a reply."""
 
 
 def load(stored: str | None) -> list[ModelMessage]:
@@ -106,7 +134,8 @@ def unanswered(messages: Sequence[ModelMessage]) -> list[ToolCallPart]:
                 if isinstance(part, ToolReturnPart | RetryPromptPart)
             }
             return [
-                p for p in message.parts
+                p
+                for p in message.parts
                 if isinstance(p, ToolCallPart) and p.tool_call_id not in answered
             ]
     return []
@@ -121,8 +150,10 @@ def interrupted(messages: list[ModelMessage], partial_text: str) -> list[ModelMe
             for c in calls
         ]
         messages = [*messages, ModelRequest(parts=parts)]
-    said = messages and isinstance(messages[-1], ModelResponse) and any(
-        isinstance(p, TextPart) and p.content == partial_text for p in messages[-1].parts
+    said = (
+        messages
+        and isinstance(messages[-1], ModelResponse)
+        and any(isinstance(p, TextPart) and p.content == partial_text for p in messages[-1].parts)
     )
     if partial_text and not said:
         messages = [*messages, ModelResponse(parts=[TextPart(partial_text)])]
@@ -131,7 +162,50 @@ def interrupted(messages: list[ModelMessage], partial_text: str) -> list[ModelMe
 
 def text_of(content: Any) -> str:
     text = content if isinstance(content, str) else json.dumps(content, default=str)
-    return text if len(text) <= RESULT_CHARS else text[:RESULT_CHARS] + "…"
+    if len(text) <= RESULT_CHARS:
+        return text
+    # The end is kept too: that is where a traceback names its error.
+    return f"{text[: RESULT_CHARS // 2]}\n…\n{text[-RESULT_CHARS // 2 :]}"
+
+
+def sources_of(content: Any) -> list[Source]:
+    """The web pages in a search or fetch result. Providers shape them differently."""
+    found: dict[str, Source] = {}
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            url = value.get("url") or value.get("uri")
+            if isinstance(url, str) and url.startswith(("https://", "http://")):
+                title = value.get("title")
+                found.setdefault(url, Source(url=url, title=title if title else None))
+            value = list(value.values())
+        if isinstance(value, list | tuple):
+            for item in value:
+                walk(item)
+
+    walk(content)
+    return list(found.values())[:20]
+
+
+def failed(part: ToolReturnPart | RetryPromptPart) -> bool:
+    return isinstance(part, RetryPromptPart) or part.outcome in ("failed", "retried")
+
+
+ATTACHED = re.compile(r"\AAttached file (.{1,200}?):\n```\n(.*)\n```\Z", re.DOTALL)
+
+
+def attached(name: str, text: str) -> str:
+    """A text file as the model gets it."""
+    return f"Attached file {name}:\n```\n{text}\n```"
+
+
+def turns(messages: Sequence[ModelMessage]) -> list[int]:
+    """Where each of the admin's messages is."""
+    return [
+        i
+        for i, message in enumerate(messages)
+        if any(isinstance(p, UserPromptPart) for p in message.parts)
+    ]
 
 
 def ui_messages(messages: Sequence[ModelMessage]) -> list[ChatMessage]:
@@ -144,13 +218,46 @@ def ui_messages(messages: Sequence[ModelMessage]) -> list[ChatMessage]:
         out[-1].parts.append(part)
 
     for message in messages:
+        times: list[int | None] = []
+        if isinstance(message, ModelResponse):
+            times = list((message.metadata or {}).get("thought", []))
         for part in message.parts:
-            if isinstance(part, UserPromptPart) and isinstance(part.content, str):
-                add("user", ChatPart(type="text", text=part.content))
+            if isinstance(part, UserPromptPart):
+                content = [part.content] if isinstance(part.content, str) else part.content
+                # One message per prompt: a checkpoint counts them.
+                out.append(ChatMessage(role="user", parts=[]))
+                for at, item in enumerate(content):
+                    # The first text is what was typed; a file can only follow it.
+                    if isinstance(item, str) and at and (file := ATTACHED.match(item)):
+                        add("user", ChatPart(type="file", name=file[1], text=file[2]))
+                    elif isinstance(item, str):
+                        add("user", ChatPart(type="text", text=item))
+                    elif isinstance(item, BinaryContent) and item.is_image:
+                        data = base64.b64encode(item.data).decode("ascii")
+                        url = f"data:{item.media_type};base64,{data}"
+                        add("user", ChatPart(type="file", url=url))
             elif isinstance(part, TextPart) and part.content:
                 add("assistant", ChatPart(type="text", text=part.content))
-            elif isinstance(part, ThinkingPart) and part.content:
-                add("assistant", ChatPart(type="thinking", text=part.content))
+            elif isinstance(part, ThinkingPart):
+                seconds = times.pop(0) if times else None
+                if part.content:
+                    add(
+                        "assistant",
+                        ChatPart(type="thinking", text=part.content, seconds=seconds),
+                    )
+            elif isinstance(part, NativeToolCallPart):
+                calls[part.tool_call_id] = ChatPart(
+                    type="tool",
+                    id=part.tool_call_id,
+                    name=part.tool_name,
+                    args=part.args_as_json_str(),
+                    status="done",
+                )
+                add("assistant", calls[part.tool_call_id])
+            elif isinstance(part, NativeToolReturnPart):
+                if call := calls.get(part.tool_call_id):
+                    call.result = text_of(part.content)
+                    call.sources = sources_of(part.content) or None
             elif isinstance(part, ToolCallPart):
                 calls[part.tool_call_id] = ChatPart(
                     type="tool",
@@ -165,5 +272,13 @@ def ui_messages(messages: Sequence[ModelMessage]) -> list[ChatMessage]:
                 call := calls.get(part.tool_call_id)
             ):
                 call.result = text_of(part.content)
-                call.status = "denied" if getattr(part, "outcome", None) == "denied" else "done"
+                if getattr(part, "outcome", None) == "denied":
+                    call.status = "denied"
+                else:
+                    call.status = "error" if failed(part) else "done"
+                meta = getattr(part, "metadata", None)
+                if isinstance(meta, dict) and meta.get("steps"):
+                    call.steps = [ChatStep.model_validate(s) for s in meta["steps"]]
+        if isinstance(message, ModelResponse) and out and out[-1].role == "assistant":
+            out[-1].rating = (message.metadata or {}).get("rating") or out[-1].rating
     return out

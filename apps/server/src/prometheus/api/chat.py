@@ -3,15 +3,18 @@ tools can see and change the app."""
 
 from __future__ import annotations
 
+import base64
+import binascii
 import functools
 import json
 from dataclasses import replace
+from typing import Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from pydantic_ai import DeferredToolResults, ToolDenied
-from pydantic_ai.messages import ToolCallPart
+from pydantic_ai import BinaryContent, DeferredToolResults, ToolDenied
+from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models import Model
 from pydantic_ai_harness.ask_user import TOOL_NAME as QUESTION_TOOL
 from pydantic_ai_harness.ask_user import (
@@ -39,6 +42,16 @@ SSE = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 STREAM = {200: {"content": {"text/event-stream": {}}}}
 
 
+IMAGE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
+IMAGE_BYTES = 5 * 1024 * 1024
+
+
+class ContextUse(BaseModel):
+    used: int
+    """Tokens the chat takes, as of its latest reply."""
+    limit: int
+
+
 class ChatOut(BaseModel):
     title: str
     model: ModelRef | None
@@ -49,12 +62,45 @@ class ChatOut(BaseModel):
     plan: list[history.PlanStep]
     asking: list[history.ChatPart]
     """Tool calls an external agent is waiting for permission to make, while it replies."""
+    context: ContextUse | None
+    """None when the model doesn't say how much it takes."""
+    cost: float
+    """US dollars, for models with known prices."""
+
+
+class Picture(BaseModel):
+    media_type: str
+    data: str = Field(max_length=IMAGE_BYTES * 4 // 3 + 4)
+    """Base64."""
+
+
+TEXT_CHARS = 100_000
+
+
+class TextFile(BaseModel):
+    name: str = Field(min_length=1, max_length=200, pattern=r"^[^\r\n:]+$")
+    text: str = Field(max_length=TEXT_CHARS)
+
+
+class FeedbackIn(BaseModel):
+    turn: int = Field(ge=0)
+    """Which of the admin's messages the reply answers, from 0."""
+    rating: Literal["good", "bad"] | None
+
+
+class RestoreIn(BaseModel):
+    keep: int = Field(ge=0)
+    """How many of the admin's messages, with their replies, stay."""
 
 
 class MessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=100_000)
     model: ModelRef | None = None
     """Switch the chat to this model."""
+    thinking: Literal["auto", "off", "low", "medium", "high"] | None = None
+    """How hard to think about this one; None is the setting."""
+    pictures: list[Picture] = Field(default_factory=list, max_length=4)
+    files: list[TextFile] = Field(default_factory=list, max_length=4)
 
 
 class PermissionIn(BaseModel):
@@ -93,6 +139,50 @@ def _answer(call: ToolCallPart, answers: list[QuestionAnswer] | None) -> object:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Those answers don't fit the questions"
         ) from exc
+
+
+def _pictures(given: list[Picture]) -> list[BinaryContent]:
+    found = []
+    for picture in given:
+        try:
+            data = base64.b64decode(picture.data, validate=True)
+        except binascii.Error:
+            data = b""
+        if picture.media_type not in IMAGE_TYPES or not 0 < len(data) <= IMAGE_BYTES:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Attach PNG, JPEG, WebP or GIF pictures of up to 5 MB",
+            )
+        found.append(BinaryContent(data, media_type=picture.media_type))
+    return found
+
+
+async def _context(
+    request: Request, db: Session, ref: ModelRef | None, messages: list[ModelMessage]
+) -> ContextUse | None:
+    last = next((m for m in reversed(messages) if isinstance(m, ModelResponse)), None)
+    if last is None:
+        return None
+    if told := (last.provider_details or {}).get("context"):  # an external agent says
+        return ContextUse(**told) if told.get("limit") else None
+    used = last.usage.input_tokens + last.usage.output_tokens
+    if not used or ref is None or db.get(AiProvider, ref.provider_id) is None:
+        return None
+    if build_agent(request.app, db, ref):
+        return None
+    try:
+        _, model = build_model(db, request.app.state.secret_box, ref)
+    except HTTPException:
+        return None
+    window = await providers.served_context(model) or model.context_window
+    return ContextUse(used=used, limit=window) if window else None
+
+
+def _agent_plan(messages: list[ModelMessage]) -> list[history.PlanStep]:
+    """An external agent's steps, if it wrote the latest reply."""
+    last = next((m for m in reversed(messages) if isinstance(m, ModelResponse)), None)
+    found = (last.provider_details or {}).get("plan", []) if last else []
+    return [history.PlanStep.model_validate(step) for step in found]
 
 
 def _turns(request: Request) -> Turns:
@@ -147,9 +237,7 @@ def _mcp_url(request: Request) -> str | None:
     return f"http://{host}:{server[1]}/api/mcp"
 
 
-def _request(
-    request: Request, db: Session, me: CurrentUser, row: AiConversation
-) -> chat.Request:
+def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation) -> chat.Request:
     """Everything a reply needs. Fails here, before the stream, if no model is set."""
     if _turns(request).running(row.id):
         raise HTTPException(status.HTTP_409_CONFLICT, "A reply is still being written")
@@ -228,17 +316,19 @@ def _stream(request: Request, turn: chat.Request) -> StreamingResponse:
 
 
 @router.get("/{conversation_id}/chat", operation_id="getChat")
-async def get_chat(
-    conversation_id: str, request: Request, me: AdminUser, db: DbSession
-) -> ChatOut:
+async def get_chat(conversation_id: str, request: Request, me: AdminUser, db: DbSession) -> ChatOut:
     row = _conversation(db, conversation_id, me)
+    ref = _model_ref(row, load_ai_settings(db))
     return ChatOut(
         title=row.title,
-        model=_model_ref(row, load_ai_settings(db)),
+        model=ref,
+        context=await _context(request, db, ref, history.load(row.history)),
+        cost=row.cost_usd,
         messages=history.ui_messages(history.load(row.transcript or row.history)),
         running=_turns(request).running(row.id),
         asking=request.app.state.asks.waiting(row.id),
-        plan=[
+        plan=_agent_plan(history.load(row.history))
+        or [
             history.plan_step(item)
             for item in await knowledge.plan_of(request.app.state.settings.data_dir, row.id)
         ],
@@ -256,16 +346,21 @@ async def get_chat(
 async def send_message(
     conversation_id: str, body: MessageIn, request: Request, me: AdminUser, db: DbSession
 ) -> StreamingResponse:
-    """Events: `text` and `thinking` (more of the reply), `tool`, `tool_result`, `plan`,
-    `permission` and `permission_done` (an external agent asks to use a tool), `error` and
-    `done`."""
+    """Events: `text` and `thinking` (more of the reply), `thought` (how long the last thinking
+    took), `tool`, `tool_output` (what a running call has printed so far), `tool_result`,
+    `steps` (what a delegated helper does), `plan`, `permission` and `permission_done` (an
+    external agent asks to use a tool), `error` and `done`."""
     row = _conversation(db, conversation_id, me)
     if body.model:
         row.provider_id, row.model = body.model.provider_id, body.model.model
         db.add(row)
         db.commit()
+    pictures = _pictures(body.pictures)
     turn = _request(request, db, me, row)
     turn.prompt = body.text
+    turn.attachments = [*(history.attached(f.name, f.text) for f in body.files), *pictures]
+    if body.thinking:
+        turn.thinking = body.thinking
     if waiting := history.unanswered(turn.messages):
         denied = ToolDenied("Not approved: the admin sent a new message instead.")
         unanswered = "The admin didn't answer; they sent a new message instead."
@@ -310,6 +405,64 @@ async def decide_approvals(
     return _stream(request, turn)
 
 
+# `async`: a reply that finishes would write over the rating.
+@router.post(
+    "/{conversation_id}/feedback",
+    operation_id="rateChatReply",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def rate_reply(
+    conversation_id: str, body: FeedbackIn, request: Request, me: AdminUser, db: DbSession
+) -> None:
+    """Say whether a reply was good. It is kept with the chat and sent nowhere."""
+    row = _conversation(db, conversation_id, me)
+    if _turns(request).running(row.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Wait for the reply, or stop it")
+    messages = history.load(row.transcript or row.history)
+    starts = [*history.turns(messages), len(messages)]
+    reply = None
+    if body.turn < len(starts) - 1:
+        within = messages[starts[body.turn] : starts[body.turn + 1]]
+        reply = next((m for m in reversed(within) if isinstance(m, ModelResponse)), None)
+    if reply is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "There is no such reply")
+    reply.metadata = (reply.metadata or {}) | {"rating": body.rating}
+    row.transcript = history.dump(messages)
+    db.add(row)
+    db.commit()
+
+
+# `async`: no reply may start between the check and the write.
+@router.post(
+    "/{conversation_id}/restore",
+    operation_id="restoreChat",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def restore_chat(
+    conversation_id: str, body: RestoreIn, request: Request, me: AdminUser, db: DbSession
+) -> None:
+    """Drop every message after a checkpoint. What tools already changed stays changed."""
+    row = _conversation(db, conversation_id, me)
+    if _turns(request).running(row.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Wait for the reply, or stop it")
+    messages = history.load(row.transcript or row.history)
+    starts = history.turns(messages)
+    if body.keep >= len(starts):
+        raise HTTPException(status.HTTP_409_CONFLICT, "There is nothing after that")
+    kept = messages[: starts[body.keep]]
+    for message in kept:
+        # An agent's own session still holds what is dropped here: start a new one.
+        if isinstance(message, ModelResponse) and message.provider_details:
+            details = dict(message.provider_details)
+            details.pop("session", None)
+            message.provider_details = details
+    kept = history.interrupted(kept, "")
+    row.history = row.transcript = history.dump(kept)
+    db.add(row)
+    db.commit()
+    audit.record(db, me.user.username, "assistant.restore", row.id)
+
+
 # `async`: the waiting reply lives on the event loop.
 @router.post(
     "/{conversation_id}/permissions",
@@ -328,9 +481,7 @@ async def answer_permission(
 @router.post(
     "/{conversation_id}/stop", operation_id="stopChat", status_code=status.HTTP_202_ACCEPTED
 )
-async def stop_chat(
-    conversation_id: str, request: Request, me: AdminUser, db: DbSession
-) -> None:
+async def stop_chat(conversation_id: str, request: Request, me: AdminUser, db: DbSession) -> None:
     """Stop the reply being written, keeping what it has so far."""
     row = _conversation(db, conversation_id, me)
     if not _turns(request).stop(row.id):

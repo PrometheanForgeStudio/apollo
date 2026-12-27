@@ -64,6 +64,16 @@ def test_it_answers_and_resumes_its_session(admin: TestClient) -> None:
     assert parts(admin, chat)[-1] == ("assistant", "text", "fresh plain", None)
 
 
+def test_its_plan_and_a_running_commands_output_are_shown(admin: TestClient) -> None:
+    use_agent(admin)
+    chat = new_chat(admin)
+    seen = events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "plan"}))
+    step = {"id": "0", "content": "Look", "status": "in_progress"}
+    assert ("plan", [step]) in seen
+    assert ("tool_output", {"id": "r1", "result": "building"}) in seen
+    assert read(admin, chat)["plan"] == [step]
+
+
 def test_a_permission_waits_for_the_admin(admin: TestClient) -> None:
     use_agent(admin)
     for approved, said, status in ((True, "Wrote it.", "done"), (False, "Left it.", "denied")):
@@ -81,18 +91,14 @@ def test_a_permission_waits_for_the_admin(admin: TestClient) -> None:
         assert read(admin, chat)["asking"] == []
 
 
-def test_a_chat_can_move_between_an_agent_and_a_model(
-    admin: TestClient, script: Script
-) -> None:
+def test_a_chat_can_move_between_an_agent_and_a_model(admin: TestClient, script: Script) -> None:
     chat = new_chat_on_model(admin)
     script.steps = ["From the model."]
     send(admin, chat, "Hi")
 
     agent = use_agent(admin)
     ref = {"provider_id": agent, "model": "default"}
-    events(
-        admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "Hi", "model": ref})
-    )
+    events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "Hi", "model": ref}))
     # A new session gets what was said before as text.
     assert parts(admin, chat)[-1] == ("assistant", "text", "fresh with history", None)
 
@@ -113,7 +119,7 @@ def test_stopping_while_it_asks_keeps_the_call_as_not_run(admin: TestClient) -> 
     send(admin, chat, "write")
     thread.join()
     [tool] = read(admin, chat)["messages"][-1]["parts"]
-    assert tool["status"] == "done" and "Interrupted" in tool["result"]
+    assert tool["status"] == "error" and "Interrupted" in tool["result"]
     assert read(admin, chat)["asking"] == []
 
 

@@ -158,8 +158,8 @@ def test_delegation_uses_read_only_tools(admin: TestClient, script: Script) -> N
 
     set_ai(admin, delegation_enabled=True)
     task = {"agent_name": "investigator", "task": "List the users"}
-    script.side_answer = "One admin."  # the helper doesn't stream
-    script.steps = [("delegate_task", task), "The helper says one."]
+    # The helper streams too, so the chat can show what it does.
+    script.steps = [("delegate_task", task), "One admin.", "The helper says one."]
     seen = send(admin, chat, "Ask the helper")
     assert "One admin." in results(seen)
     assert parts(admin, chat)[-1][2] == "The helper says one."

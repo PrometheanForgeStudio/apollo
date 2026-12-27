@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 
 import { api, errorMessage, type Schemas } from "@workspace/api-client"
+import { args } from "@/components/assistant/results"
 import type { ModelRef } from "@/components/assistant/use-models"
 
 export type Conversation = Schemas["AiConversationOut"]
@@ -11,13 +12,34 @@ export type ChatMessage = Schemas["ChatMessage"]
 export type ChatPart = Schemas["ChatPart"]
 export type PlanStep = Schemas["PlanStep"]
 export type Answers = Schemas["QuestionAnswer"][]
+export type Picture = Schemas["Picture"]
+export type TextFile = Schemas["TextFile"]
+export type Rating = ChatMessage["rating"]
+export type Effort = NonNullable<Schemas["MessageIn"]["thinking"]>
+/** What goes with a message. */
+export type Extras = {
+  effort?: Effort
+  pictures?: Picture[]
+  files?: TextFile[]
+}
 
 type StreamEvent =
   | { event: "text"; data: string }
   | { event: "thinking"; data: string }
   | { event: "plan"; data: PlanStep[] }
   | { event: "tool"; data: { id: string; name: string; args: string } }
-  | { event: "tool_result"; data: { id: string; result: string } }
+  | {
+      event: "tool_result"
+      data: {
+        id: string
+        result: string
+        status?: "done" | "error"
+        sources?: ChatPart["sources"]
+      }
+    }
+  | { event: "thought"; data: { seconds: number } }
+  | { event: "tool_output"; data: { id: string; result: string } }
+  | { event: "steps"; data: { task: string; steps: ChatPart["steps"] } }
   | { event: "permission"; data: ChatPart }
   | { event: "permission_done"; data: { id: string } }
   | { event: "error"; data: string }
@@ -57,6 +79,10 @@ function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
     result: null,
     status: null,
     questions: null,
+    sources: null,
+    steps: null,
+    url: "",
+    seconds: null,
   }
   if (e.event === "text" || e.event === "thinking") {
     const last = parts.at(-1)
@@ -75,8 +101,28 @@ function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
     return [...parts, e.data]
   }
   if (e.event === "tool_result") {
+    const { id, result, status = "done", sources = null } = e.data
     return parts.map((p) =>
-      p.id === e.data.id ? { ...p, result: e.data.result, status: "done" } : p
+      p.id === id ? { ...p, result, status, sources } : p
+    )
+  }
+  if (e.event === "thought") {
+    const last = parts.filter((p) => p.type === "thinking").at(-1)
+    return parts.map((p) =>
+      p === last ? { ...p, seconds: e.data.seconds } : p
+    )
+  }
+  if (e.event === "tool_output") {
+    return parts.map((p) =>
+      p.id === e.data.id ? { ...p, result: e.data.result } : p
+    )
+  }
+  if (e.event === "steps") {
+    // The delegation is found by the task it was given.
+    return parts.map((p) =>
+      p.name === "delegate_task" && args(p.args).task === e.data.task
+        ? { ...p, steps: e.data.steps }
+        : p
     )
   }
   return parts
@@ -84,6 +130,8 @@ function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
 
 type Reply = {
   prompt: string | null
+  pictures: Picture[]
+  files: TextFile[]
   parts: ChatPart[]
   plan?: PlanStep[]
   /** Calls an external agent is waiting for permission to make. */
@@ -153,9 +201,10 @@ export function useChat() {
   async function follow(
     id: string,
     prompt: string | null,
-    request: Promise<{ response: Response; error?: unknown }>
+    request: Promise<{ response: Response; error?: unknown }>,
+    { pictures = [], files = [] }: Extras = {}
   ) {
-    setReply({ prompt, parts: [], asking: [] })
+    setReply({ prompt, pictures, files, parts: [], asking: [] })
     setErrors([])
     try {
       const { response, error } = await request
@@ -197,7 +246,10 @@ export function useChat() {
   }
 
   /** False when the message couldn't be sent, so the caller keeps the text. */
-  async function send(text: string): Promise<boolean> {
+  async function send(
+    text: string,
+    { effort = "auto", pictures = [], files = [] }: Extras = {}
+  ): Promise<boolean> {
     let id = chatId
     if (!id) {
       const { data, error } = await api.POST("/api/ai/conversations", {
@@ -220,9 +272,16 @@ export function useChat() {
       text,
       api.POST("/api/ai/conversations/{conversation_id}/messages", {
         params: { path: { conversation_id: id } },
-        body: { text, model },
+        body: {
+          text,
+          model,
+          thinking: effort === "auto" ? null : effort,
+          pictures,
+          files,
+        },
         parseAs: "stream",
-      })
+      }),
+      { pictures, files }
     )
     return true
   }
@@ -264,6 +323,31 @@ export function useChat() {
     })
   }
 
+  /** Keeps the first `keep` messages of the admin's, with their replies. */
+  async function restore(keep: number): Promise<boolean> {
+    if (!chatId) return false
+    const { error } = await api.POST(
+      "/api/ai/conversations/{conversation_id}/restore",
+      { params: { path: { conversation_id: chatId } }, body: { keep } }
+    )
+    if (error) setErrors([errorMessage(error)])
+    await loadChat(chatId)
+    return !error
+  }
+
+  async function rate(turn: number, rating: Rating) {
+    if (!chatId) return
+    const { error } = await api.POST(
+      "/api/ai/conversations/{conversation_id}/feedback",
+      {
+        params: { path: { conversation_id: chatId } },
+        body: { turn, rating: rating ?? null },
+      }
+    )
+    if (error) setErrors([errorMessage(error)])
+    await loadChat(chatId)
+  }
+
   async function remove(id: string) {
     const { error } = await api.DELETE(
       "/api/ai/conversations/{conversation_id}",
@@ -288,6 +372,8 @@ export function useChat() {
     decide,
     allow,
     stop,
+    restore,
+    rate,
     remove,
   }
 }

@@ -31,7 +31,8 @@
     "done": "Done",
     "denied": "Denied",
     "arguments": "Arguments",
-    "result": "Result"
+    "result": "Result",
+    "failed": "Failed"
   },
   "thinking": "Thinking",
   "plan": "Plan",
@@ -47,5 +48,101 @@
     "other": "Or type your own answer",
     "answer": "Answer",
     "skip": "Skip"
+  },
+  "chain": {
+    "working": "Working…",
+    "running": "Running {{name}}…",
+    "worked_one": "Worked in {{count}} step",
+    "worked_other": "Worked in {{count}} steps",
+    "failed_one": ", {{count}} failed",
+    "failed_other": ", {{count}} failed"
+  },
+  "thought": "Thought",
+  "subagent": "Helper: {{name}}",
+  "tests": {
+    "title_one": "Ran {{count}} check, {{failed}} failed",
+    "title_other": "Ran {{count}} checks, {{failed}} failed",
+    "skipped": "Skipped"
+  },
+  "trace": {
+    "failed": "Failed: {{error}}"
+  },
+  "sources_one": "Used {{count}} source",
+  "sources_other": "Used {{count}} sources",
+  "planDone": "{{done}} of {{total}} done",
+  "queue": {
+    "title_one": "{{count}} message to send",
+    "title_other": "{{count}} messages to send",
+    "remove": "Remove from the queue",
+    "send": "Send now",
+    "add": "Add to the queue",
+    "placeholder": "Write the next message"
+  },
+  "attach": {
+    "add": "Attach pictures or text files",
+    "remove": "Remove {{name}}",
+    "refused": "Attach up to 4 files: pictures of up to 5 MB, or text of up to 100 KB"
+  },
+  "effort": {
+    "label": "Thinking effort",
+    "auto": "Auto",
+    "off": "Off",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "context": {
+    "percent": "{{percent}}% context",
+    "title": "Context",
+    "cost": "Cost so far: ${{cost}}"
+  },
+  "actions": {
+    "copy": "Copy",
+    "edit": "Edit and send again",
+    "retry": "Retry",
+    "view": "View {{asset}} {{version}}",
+    "good": "Good response",
+    "bad": "Bad response"
+  },
+  "checkpoint": {
+    "label": "Checkpoint",
+    "restore": "Restore",
+    "description": "Every later message is removed from this chat. Files and assets that were already changed stay as they are."
+  },
+  "suggestions": {
+    "make": "Make a wooden crate prop",
+    "latest": "Show me my newest asset",
+    "library": "Compare the assets in my library"
+  },
+  "thoughtFor": "Thought for {{seconds}}s",
+  "todo": {
+    "todo_one": "{{count}} to do",
+    "todo_other": "{{count}} to do",
+    "done_one": "{{count}} completed",
+    "done_other": "{{count}} completed"
+  },
+  "task": {
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "blender": {
+      "running": "Working in Blender",
+      "done": "Worked in Blender"
+    },
+    "look": {
+      "running": "Looking things up",
+      "done": "Looked things up"
+    },
+    "change": {
+      "running": "Making changes",
+      "done": "Made changes"
+    },
+    "page": {
+      "running": "Changing the view",
+      "done": "Changed the view"
+    },
+    "other": {
+      "running": "Using tools",
+      "done": "Used tools"
+    }
   }
 }

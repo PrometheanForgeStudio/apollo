@@ -9,6 +9,7 @@ chat someone else answered in between, gets the earlier conversation as text.
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextlib
 import json
 import logging
@@ -26,6 +27,7 @@ from typing import Any
 import acp
 from acp import schema
 from pydantic_ai.messages import (
+    BinaryContent,
     ModelMessage,
     ModelRequest,
     ModelResponse,
@@ -184,9 +186,7 @@ async def _connect(
 
 
 def _model_option(options: Sequence[Any] | None) -> Any | None:
-    return next(
-        (o for o in options or () if o.category == "model" and hasattr(o, "options")), None
-    )
+    return next((o for o in options or () if o.category == "model" and hasattr(o, "options")), None)
 
 
 def _values(option: Any) -> list[str]:
@@ -218,9 +218,7 @@ async def list_models(command: str, data_dir: Path, fresh: bool = False) -> list
     if not fresh and (found := _listed.get(command)) and time.monotonic() - found[0] < LISTED_FOR:
         return found[1]
     cwd = workspace.agent_root(data_dir)
-    async with _connect(command, cwd, _Silent()) as (connection, _), asyncio.timeout(
-        START_TIMEOUT
-    ):
+    async with _connect(command, cwd, _Silent()) as (connection, _), asyncio.timeout(START_TIMEOUT):
         session = await connection.new_session(cwd=str(cwd), mcp_servers=[])
         option = _model_option(session.config_options)
     models = [DEFAULT_MODEL, *(_values(option) if option else [])]
@@ -304,6 +302,11 @@ class Reply:
     prompt: str
     emit: Emit
     session_id: str | None = None
+    attachments: list[str | BinaryContent] = field(default_factory=list)
+    plan: list[dict[str, str]] | None = None
+    """The agent's own steps, if it says."""
+    window: dict[str, int] | None = None
+    """Tokens in the agent's context and how many fit, if it says."""
     cost: float = 0
     """What this reply added, in US dollars, if the agent says."""
     session_cost: float = 0
@@ -324,8 +327,12 @@ class Reply:
                 offered = [(APP.slug, self.agent.mcp_tools)] if servers else []
                 # Stdio servers are part of the protocol: every agent takes them.
                 for server in self.agent.local_mcp:
-                    servers = [*servers, schema.McpServerStdio(
-                        name=server.name, command=server.command, args=[], env=[])]
+                    servers = [
+                        *servers,
+                        schema.McpServerStdio(
+                            name=server.name, command=server.command, args=[], env=[]
+                        ),
+                    ]
                     offered.append((server.name, server.tools))
                 # Exact names: another server could be called like one of these.
                 self._app_tools = frozenset(
@@ -339,12 +346,29 @@ class Reply:
                     options, resumed = await self._open(connection, can, str(cwd), servers)
                     await self._pick_model(connection, options)
                 text = self.prompt if resumed else self._with_context()
+                text = "\n\n".join([text, *(a for a in self.attachments if isinstance(a, str))])
+                pictures = [a for a in self.attachments if isinstance(a, BinaryContent)]
+                if pictures and not (
+                    can and can.prompt_capabilities and can.prompt_capabilities.image
+                ):
+                    self.emit("error", "This agent takes no pictures; only the text was sent")
+                    pictures = []
                 self._listening = True
                 try:
                     async with asyncio.timeout(REPLY_TIMEOUT):
                         done = await connection.prompt(
                             session_id=self.session_id,
-                            prompt=[schema.TextContentBlock(type="text", text=text)],
+                            prompt=[
+                                schema.TextContentBlock(type="text", text=text),
+                                *(
+                                    schema.ImageContentBlock(
+                                        type="image",
+                                        data=base64.b64encode(p.data).decode("ascii"),
+                                        mime_type=p.media_type,
+                                    )
+                                    for p in pictures
+                                ),
+                            ],
                         )
                 except asyncio.CancelledError:
                     with contextlib.suppress(Exception):
@@ -445,7 +469,18 @@ class Reply:
                 self.emit("thinking" if thinking else "text", update.content.text)
         elif kind in ("tool_call", "tool_call_update"):
             self._tool(update)
-        elif kind == "usage_update" and update.cost and update.cost.currency == "USD":
+        elif kind in ("plan", "plan_update"):
+            entries = getattr(getattr(update, "plan", update), "entries", None)
+            if entries is not None:
+                self.plan = [
+                    {"id": str(i), "content": _clip(e.content), "status": e.status}
+                    for i, e in enumerate(entries[:100])
+                ]
+                self.emit("plan", self.plan)
+        elif kind == "usage_update":
+            self.window = {"used": update.used, "limit": update.size}
+            if not (update.cost and update.cost.currency == "USD"):
+                return
             self.cost += max(0, update.cost.amount - self.session_cost)
             self.session_cost = update.cost.amount
 
@@ -470,11 +505,16 @@ class Reply:
             reads_app = getattr(update, "name", None) in self._app_tools
             call = _Call(_name(update), _arguments(update), reads_app=reads_app)
             self._add(call_id, call)
+        if update.status not in ("completed", "failed") and update.content:
+            self.emit("tool_output", {"id": call_id, "result": history.text_of(_result(update))})
         if update.status in ("completed", "failed"):
             if call.outcome != "denied":
                 call.outcome = "failed" if update.status == "failed" else "success"
             call.result = _result(update) or call.result or ""
-            self.emit("tool_result", {"id": call_id, "result": history.text_of(call.result)})
+            done = {"id": call_id, "result": history.text_of(call.result)}
+            if call.outcome == "failed":
+                done["status"] = "error"
+            self.emit("tool_result", done)
 
     async def request_permission(
         self, session_id: str, tool_call: Any, options: list[Any], **_: Any
@@ -529,10 +569,15 @@ class Reply:
                     ]
                 )
             )
-        out.append(ModelRequest(parts=[UserPromptPart(self.prompt)]))
+        content = [self.prompt, *self.attachments] if self.attachments else self.prompt
+        out.append(ModelRequest(parts=[UserPromptPart(content)]))
         details: dict[str, Any] = {"agent": self.agent.provider_id}
         if self.session_id:
             details |= {"session": self.session_id, "cost": self.session_cost}
+        if self.window:
+            details["context"] = self.window
+        if self.plan is not None:
+            details["plan"] = self.plan
         parts: list[Any] = []
 
         def respond() -> None:
