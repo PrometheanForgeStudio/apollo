@@ -36,7 +36,7 @@ import { args, record, traceback } from "@workspace/assistant/results"
 import type { PlanStep } from "@workspace/assistant/use-chat"
 import type { AssistantExtension } from "@workspace/assistant/extension"
 
-// Draws what an agent asked for with show_ui (studio/agent_ui.py), from a fixed set of
+// Draws what an agent asked for with a `show_ui` tool, from a fixed set of
 // blocks. The arguments are the model's text: read them as that, and never as HTML.
 
 type Block = Record<string, unknown>
