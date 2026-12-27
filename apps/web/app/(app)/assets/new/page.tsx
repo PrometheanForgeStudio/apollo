@@ -56,6 +56,12 @@ const CATEGORIES = [
   "vfx",
   "other",
 ]
+// What the create-asset skill can make, so what the assistant is offered for.
+const MODEL_CATEGORIES = ["prop", "environment", "character"]
+const WAYS = [
+  { value: "assistant", label: "The assistant models it in Blender" },
+  { value: "pipeline", label: "A pipeline, run once" },
+]
 const ENGINES = [
   { value: "godot", label: "Godot 4" },
   { value: "unreal", label: "Unreal (import check + package)" },
@@ -104,6 +110,12 @@ function NewAsset() {
   // An asset whose creation worked but whose run didn't: don't create it twice.
   const [created, setCreated] = React.useState<string | null>(null)
 
+  const [way, setWay] = React.useState("assistant")
+
+  // A new version starts from an earlier run's settings, so it stays with pipelines.
+  const isModel = !reviseId && MODEL_CATEGORIES.includes(category)
+  const byAssistant = isModel && way === "assistant"
+
   const pipelineId = picked ?? source?.pipeline ?? "prop-3d"
   const pipeline = pipelines?.find((p) => p.id === pipelineId)
   const values = React.useMemo<ParamValues>(() => {
@@ -131,9 +143,10 @@ function NewAsset() {
       params.brief = brief || asset?.brief || ""
     return { pipeline: pipeline.id, params }
   }, [pipeline, values, brief, asset])
-  const key = request
-    ? JSON.stringify({ ...request, engine: asset?.engine ?? engine })
-    : ""
+  const key =
+    request && !byAssistant
+      ? JSON.stringify({ ...request, engine: asset?.engine ?? engine })
+      : ""
 
   React.useEffect(() => {
     if (!key) return
@@ -243,11 +256,19 @@ function NewAsset() {
         description={
           reviseId
             ? `${fromVersion ? `Starts from ${fromVersion}'s settings. ` : ""}Earlier versions stay as they are.`
-            : "Describe it, pick a pipeline, check the plan, run."
+            : byAssistant
+              ? "Describe it and the assistant builds it."
+              : "Describe it, pick a pipeline, check the plan, run."
         }
       />
       <Problem error={error} />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
+      <div
+        className={
+          byAssistant
+            ? "grid max-w-3xl gap-4"
+            : "grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)]"
+        }
+      >
         <div className="grid content-start gap-4">
           {!reviseId ? (
             <Card>
@@ -310,92 +331,114 @@ function NewAsset() {
                     onChange={(e) => setPicture(e.target.files?.[0] ?? null)}
                   />
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="justify-self-start sm:col-span-2"
-                  disabled={busy || !name.trim()}
-                  onClick={ask}
-                >
-                  Make it with the assistant
-                </Button>
+                {isModel ? (
+                  <div className="grid gap-1.5 sm:col-span-2">
+                    <Label htmlFor="way">How to make it</Label>
+                    <Choice
+                      id="way"
+                      value={way}
+                      choices={WAYS}
+                      onChange={setWay}
+                    />
+                    <Muted>
+                      {byAssistant
+                        ? "It builds the model in Blender, looks at renders and fixes what is wrong."
+                        : "Makes the mesh once from the source you pick, then cleans and checks it."}
+                    </Muted>
+                  </div>
+                ) : null}
+                {byAssistant ? (
+                  <Button
+                    type="button"
+                    className="justify-self-start sm:col-span-2"
+                    disabled={busy || !name.trim()}
+                    onClick={ask}
+                  >
+                    {busy ? <Spinner data-icon="inline-start" /> : null}
+                    Make it with the assistant
+                  </Button>
+                ) : null}
               </CardContent>
             </Card>
           ) : null}
-          <Card>
+          {byAssistant ? null : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Pipeline</CardTitle>
+                <CardDescription>{pipeline?.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                {pipelines ? (
+                  <Choice
+                    value={pipelineId}
+                    choices={pipelines.map((p) => ({
+                      value: p.id,
+                      label: p.title,
+                    }))}
+                    onChange={(id) => {
+                      setPicked(id)
+                      setEdits({})
+                    }}
+                  />
+                ) : null}
+                {pipeline ? (
+                  <ParamForm
+                    params={pipeline.params}
+                    values={values}
+                    onChange={setEdits}
+                  />
+                ) : null}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+        {byAssistant ? null : (
+          <Card className="h-fit">
             <CardHeader>
-              <CardTitle>Pipeline</CardTitle>
-              <CardDescription>{pipeline?.description}</CardDescription>
+              <CardTitle>Plan</CardTitle>
+              <CardDescription>
+                What will run, with which tool, and whether this machine can run
+                it. Nothing runs until you start.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4">
-              {pipelines ? (
-                <Choice
-                  value={pipelineId}
-                  choices={pipelines.map((p) => ({
-                    value: p.id,
-                    label: p.title,
-                  }))}
-                  onChange={(id) => {
-                    setPicked(id)
-                    setEdits({})
-                  }}
-                />
+            <CardContent className="grid gap-3">
+              {!plan ? <Muted>Working out the plan…</Muted> : null}
+              <Problem error={plan?.ok === false ? plan.error : undefined} />
+              {plan?.plan ? <StageTimeline plan={plan.plan} /> : null}
+              {plan?.past_minutes ? (
+                <Muted>
+                  Here this took about {plan.past_minutes.typical} min (
+                  {plan.past_minutes.shortest} to {plan.past_minutes.longest},
+                  over {plan.past_minutes.runs} runs).
+                </Muted>
               ) : null}
-              {pipeline ? (
-                <ParamForm
-                  params={pipeline.params}
-                  values={values}
-                  onChange={setEdits}
+              <div className="flex items-start gap-2">
+                <Switch
+                  id="remote"
+                  checked={remote}
+                  onCheckedChange={setRemote}
                 />
+                <Label htmlFor="remote" className="leading-snug">
+                  Allow remote services for this run (your inputs leave this
+                  machine, and it may cost money)
+                </Label>
+              </div>
+              {usesRemote ? (
+                <p className="text-xs text-amber-600 dark:text-amber-300">
+                  This plan uses a remote service.
+                </p>
               ) : null}
+              <Button onClick={start} disabled={busy || !ready}>
+                {busy ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <PlayIcon data-icon="inline-start" />
+                )}
+                {reviseId ? "Run the new version" : "Create and run"}
+              </Button>
             </CardContent>
           </Card>
-        </div>
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle>Plan</CardTitle>
-            <CardDescription>
-              What will run, with which tool, and whether this machine can run
-              it. Nothing runs until you start.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3">
-            {!plan ? <Muted>Working out the plan…</Muted> : null}
-            <Problem error={plan?.ok === false ? plan.error : undefined} />
-            {plan?.plan ? <StageTimeline plan={plan.plan} /> : null}
-            {plan?.past_minutes ? (
-              <Muted>
-                Here this took about {plan.past_minutes.typical} min (
-                {plan.past_minutes.shortest} to {plan.past_minutes.longest},
-                over {plan.past_minutes.runs} runs).
-              </Muted>
-            ) : null}
-            <div className="flex items-start gap-2">
-              <Switch
-                id="remote"
-                checked={remote}
-                onCheckedChange={setRemote}
-              />
-              <Label htmlFor="remote" className="leading-snug">
-                Allow remote services for this run (your inputs leave this
-                machine, and it may cost money)
-              </Label>
-            </div>
-            {usesRemote ? (
-              <p className="text-xs text-amber-600 dark:text-amber-300">
-                This plan uses a remote service.
-              </p>
-            ) : null}
-            <Button onClick={start} disabled={busy || !ready}>
-              {busy ? (
-                <Spinner data-icon="inline-start" />
-              ) : (
-                <PlayIcon data-icon="inline-start" />
-              )}
-              {reviseId ? "Run the new version" : "Create and run"}
-            </Button>
-          </CardContent>
-        </Card>
+        )}
       </div>
     </div>
   )
