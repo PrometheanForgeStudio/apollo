@@ -3007,6 +3007,352 @@
         }
       }
     },
+    "/api/studio/projects/new-godot": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "New Godot",
+        "description": "A minimal Godot game in a new folder, opened as a project.",
+        "operationId": "new_godot_api_studio_projects_new_godot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGame"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response New Godot Api Studio Projects New Godot Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/overview/tasks/{task_id}/build": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Start Build",
+        "description": "The task's branch and the user's chat on it, if there is one.",
+        "operationId": "start_build_api_studio_overview_tasks__task_id__build_post",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Start Build Api Studio Overview Tasks  Task Id  Build Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/builds/{build_id}": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Get Build",
+        "operationId": "get_build_api_studio_builds__build_id__get",
+        "parameters": [
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Build Api Studio Builds  Build Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Discard Build",
+        "operationId": "discard_build_api_studio_builds__build_id__delete",
+        "parameters": [
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/builds/{build_id}/conversation": {
+      "put": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Set Build Chat",
+        "operationId": "set_build_chat_api_studio_builds__build_id__conversation_put",
+        "parameters": [
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildChat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/builds/{build_id}/merge": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Merge Build",
+        "operationId": "merge_build_api_studio_builds__build_id__merge_post",
+        "parameters": [
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/assets": {
       "get": {
         "tags": [
@@ -8667,6 +9013,21 @@
         ],
         "title": "Brief"
       },
+      "BuildChat": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Conversation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation_id"
+        ],
+        "title": "BuildChat"
+      },
       "Capability": {
         "properties": {
           "id": {
@@ -10072,6 +10433,21 @@
         ],
         "title": "MarketModelIn"
       },
+      "MergeIn": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "MergeIn"
+      },
       "MessageIn": {
         "properties": {
           "text": {
@@ -10191,6 +10567,28 @@
           "model"
         ],
         "title": "ModelRef"
+      },
+      "NewGame": {
+        "properties": {
+          "parent": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Parent"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parent",
+          "name"
+        ],
+        "title": "NewGame"
       },
       "NewTask": {
         "properties": {

@@ -446,6 +446,23 @@ export type Task = {
   title: string
   status: "todo" | "doing" | "done"
   created_at: string
+  /** The open branch for this task, if any. */
+  build?: string | null
+}
+
+export type Build = {
+  id: string
+  task_id: string
+  title: string
+  branch: string
+  base_branch: string
+  status: "open" | "merged" | "discarded"
+  files: { status: string; path: string }[]
+  diff: string
+  truncated: boolean
+  /** Names exactly the change shown; merging sends it back. */
+  version: string
+  conversation_id: string | null
 }
 
 export type Overview = {

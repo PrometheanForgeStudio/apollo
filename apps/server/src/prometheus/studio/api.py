@@ -15,8 +15,10 @@ from pydantic import BaseModel, Field
 
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession, require_admin
+from prometheus.db.models import AiConversation
 from prometheus.studio import (
     assets,
+    builds,
     commands,
     connected,
     conversations,
@@ -193,15 +195,16 @@ class TaskStatus(BaseModel):
 
 
 @router.get("/overview")
-def get_overview(project: Active) -> dict:
+def get_overview(request: Request, project: Active) -> dict:
     """The open folder's engine, brief and tasks. `folder` is null when none is open."""
     if not project.folder or not project.folder.is_dir():
         return {"folder": None, "engine": None, "brief": "", "tasks": []}
+    branches = builds.open_builds(_data(request), project)
     return {
         "folder": str(project.folder),
         "engine": overview.engine(project),
         "brief": overview.brief(project),
-        "tasks": overview.tasks(project),
+        "tasks": [{**t, "build": branches.get(t.get("id"))} for t in overview.tasks(project)],
     }
 
 
@@ -224,6 +227,92 @@ def update_task(task_id: str, body: TaskStatus, project: Active) -> None:
 @router.delete("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_task(task_id: str, project: Active) -> None:
     overview.remove_task(project, task_id)
+
+
+class NewGame(BaseModel):
+    parent: str = Field(min_length=1, max_length=4000)
+    name: str = Field(min_length=1, max_length=80)
+
+
+@router.post("/projects/new-godot")
+def new_godot(body: NewGame, store: Projects, me: AdminUser, db: DbSession) -> dict:
+    """A minimal Godot game in a new folder, opened as a project."""
+    folder = builds.new_godot_project(Path(body.parent).expanduser(), body.name)
+    project = store.open(str(folder))
+    overview.engine(project)
+    audit.record(db, me.user.username, "studio.project.new", project.name)
+    return _project_out(project)
+
+
+# -------------------------------------------------------------------------------------- builds
+
+
+class BuildChat(BaseModel):
+    conversation_id: str = Field(min_length=1, max_length=32)
+
+
+class MergeIn(BaseModel):
+    version: str = Field(min_length=64, max_length=64)
+
+
+@router.post("/overview/tasks/{task_id}/build")
+def start_build(
+    task_id: str, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """The task's branch and the user's chat on it, if there is one."""
+    data = _data(request)
+    build = builds.start(data, project, task_id)
+    audit.record(db, me.user.username, "studio.build.start", build["branch"])
+    chat = build["conversations"].get(str(me.user.id))
+    row = db.get(AiConversation, chat) if chat else None
+    return {
+        "id": build["id"],
+        "branch": build["branch"],
+        "conversation_id": row.id if row and row.user_id == me.user.id else None,
+    }
+
+
+@router.get("/builds/{build_id}")
+def get_build(build_id: str, request: Request, project: Active, me: AdminUser) -> dict:
+    data = _data(request)
+    chat = builds.get(data, project, build_id)["conversations"].get(str(me.user.id))
+    return {**builds.changes(data, project, build_id), "conversation_id": chat}
+
+
+@router.put("/builds/{build_id}/conversation", status_code=status.HTTP_204_NO_CONTENT)
+def set_build_chat(
+    build_id: str,
+    body: BuildChat,
+    request: Request,
+    project: Active,
+    me: AdminUser,
+    db: DbSession,
+) -> None:
+    row = db.get(AiConversation, body.conversation_id)
+    if not row or row.user_id != me.user.id:
+        raise ValueError("no such conversation")
+    builds.link(_data(request), project, build_id, me.user.id, row.id)
+
+
+@router.post("/builds/{build_id}/merge", status_code=status.HTTP_204_NO_CONTENT)
+def merge_build(
+    build_id: str,
+    body: MergeIn,
+    request: Request,
+    project: Active,
+    me: AdminUser,
+    db: DbSession,
+) -> None:
+    builds.merge(_data(request), project, build_id, body.version)
+    audit.record(db, me.user.username, "studio.build.merge", build_id)
+
+
+@router.delete("/builds/{build_id}", status_code=status.HTTP_204_NO_CONTENT)
+def discard_build(
+    build_id: str, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> None:
+    builds.discard(_data(request), project, build_id)
+    audit.record(db, me.user.username, "studio.build.discard", build_id)
 
 
 # ------------------------------------------------------------------------------ assets, reviews

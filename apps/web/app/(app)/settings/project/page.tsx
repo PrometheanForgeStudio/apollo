@@ -28,7 +28,12 @@ import {
   OpenProjectDialog,
   switchProject,
 } from "@/components/studio/open-project"
-import { currentProject, studio, useStudio } from "@/lib/studio/api"
+import {
+  currentProject,
+  pinProject,
+  studio,
+  useStudio,
+} from "@/lib/studio/api"
 import type { Project, Projects } from "@/lib/studio/types"
 
 function AssetsDir({
@@ -78,6 +83,50 @@ function AssetsDir({
   )
 }
 
+function NewGame() {
+  const { t } = useTranslation("studio")
+  const [name, setName] = React.useState("")
+  const [choosing, setChoosing] = React.useState(false)
+  return (
+    <form
+      className="grid gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        setChoosing(true)
+      }}
+    >
+      <Label htmlFor="new-game">{t("projectPage.newGame")}</Label>
+      <div className="flex gap-2">
+        <Input
+          id="new-game"
+          value={name}
+          maxLength={80}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <Button type="submit" variant="outline" disabled={!name.trim()}>
+          {t("projectPage.chooseWhere")}
+        </Button>
+      </div>
+      {choosing ? (
+        <FolderDialog
+          title={t("projectPage.newGame")}
+          description={() => t("projectPage.newGameDescription", { name })}
+          action={t("projectPage.createHere")}
+          onClose={() => setChoosing(false)}
+          onChoose={async (parent) => {
+            const project = await studio<Project>("/projects/new-godot", {
+              method: "POST",
+              body: { parent, name },
+            })
+            pinProject(project.name)
+            window.location.assign("/")
+          }}
+        />
+      ) : null}
+    </form>
+  )
+}
+
 export default function ProjectSettingsPage() {
   const { t } = useTranslation("studio")
   const { data, error, reload } = useStudio<Projects>("/projects")
@@ -94,6 +143,7 @@ export default function ProjectSettingsPage() {
           {t("projectPage.openFolder")}
         </Button>
       </div>
+      <NewGame />
       {data?.projects.map((p) => (
         <Card key={p.name}>
           <CardHeader>

@@ -358,7 +358,9 @@ class Reply:
     _over: bool = False
 
     async def run(self) -> None:
-        cwd = workspace.agent_root(self.context.data_dir)
+        cwd = workspace.agent_root(self.context.data_dir, self.conversation_id)
+        if not cwd.is_dir():
+            raise ProviderError("The folder this chat works in is gone, so the agent can't work")
         add_search_tool(self.agent.command, cwd)
         bridge = await self._bridge()
         with self._tools(bridge) as servers:

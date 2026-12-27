@@ -1,7 +1,7 @@
 # Game studio plan
 
 Written 2026-12-26, checked against the code 2026-12-27. Decision:
-`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 and 1 are built; the rest is not.
+`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 2 are built; the rest is not.
 
 ## Goal
 
@@ -220,7 +220,11 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 - Navigation by area. Overview with brief and tasks. No new behaviour.
 - Done when: Godot, Unreal, three.js and Unity folders open and show the right engine.
 
-### 2. Godot: build
+### 2. Godot: build (built 2026-12-27)
+- How: `studio/builds.py`. A task's branch lives in a Git worktree under Apollo's data folder; the
+  task's chat runs its outside agent there; the Build page shows the diff and merges it as one
+  commit. A task's agent gets the same Apollo tools as any chat.
+- Left: godot-mcp in Models & tools (not tried), and the Done-when below on Dungeon Heart itself.
 - Open an existing project (Dungeon Heart); a new one from a minimal template. godot-mcp installable.
 - A task starts an agent on a branch; diff review and merge in Apollo.
 - The chat's external agents already start in the project folder, ask the admin for permission and

@@ -21,7 +21,21 @@ def set_agent_root(data_dir: Path, where: Callable[[], Path | None] | None) -> N
         _agent_roots[data_dir] = where
 
 
-def agent_root(data_dir: Path) -> Path:
+_chat_roots: dict[Path, Callable[[str], Path | None]] = {}
+
+
+def set_chat_root(data_dir: Path, where: Callable[[str], Path | None] | None) -> None:
+    """A feature may give one chat's external agent a folder of its own."""
+    if where is None:
+        _chat_roots.pop(data_dir, None)
+    else:
+        _chat_roots[data_dir] = where
+
+
+def agent_root(data_dir: Path, conversation_id: str | None = None) -> Path:
+    own = _chat_roots.get(data_dir)
+    if own and conversation_id and (found := own(conversation_id)):
+        return found
     where = _agent_roots.get(data_dir)
     return (where() if where else None) or root(data_dir)
 

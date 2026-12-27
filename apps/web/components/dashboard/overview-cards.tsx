@@ -20,6 +20,7 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { StatCard } from "@/components/dashboard/stat-card"
+import { BuildButton } from "@/components/studio/build-button"
 import { Muted, Problem, done, failed } from "@/components/studio/common"
 import { studio, useStudio } from "@/lib/studio/api"
 import type { Overview, Task } from "@/lib/studio/types"
@@ -200,10 +201,25 @@ export function TasksCard() {
                 >
                   {task.title}
                 </span>
+                {task.build ? (
+                  <Button
+                    size="sm"
+                    nativeButton={false}
+                    render={
+                      <Link href={`/build/?id=${task.build}`}>
+                        {t("build.review")}
+                      </Link>
+                    }
+                  />
+                ) : null}
+                {task.status === "done" ? null : (
+                  <BuildButton task={task} brief={data.brief} />
+                )}
                 <Button
                   size="icon-sm"
                   variant="ghost"
                   aria-label={t("overview.remove", { title: task.title })}
+                  disabled={!!task.build}
                   onClick={() => change(`/${task.id}`, "DELETE")}
                 >
                   <Trash2Icon />

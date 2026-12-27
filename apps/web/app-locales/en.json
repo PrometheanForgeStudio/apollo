@@ -807,7 +807,11 @@
       "skipped_one": "{{count}} were already here.",
       "skipped_other": "{{count}} were already here.",
       "forgetTitle": "Forget {{title}}?",
-      "forgetDescription": "Apollo takes it off the list. No files are touched."
+      "forgetDescription": "Apollo takes it off the list. No files are touched.",
+      "newGame": "New Godot game",
+      "chooseWhere": "Create in folder…",
+      "newGameDescription": "A folder called {{name}} is made inside the one you choose.",
+      "createHere": "Create here"
     },
     "filesPage": {
       "title": "Files",
@@ -1015,6 +1019,33 @@
       },
       "statusOf": "Status of {{title}}",
       "remove": "Remove {{title}}"
+    },
+    "build": {
+      "title": "Build",
+      "description": "A task's changes, on a branch of the game, for you to read before they land.",
+      "start": "Build",
+      "chat": "Open chat",
+      "review": "Review",
+      "noChat": "The chat couldn't be made",
+      "ask": "Work on this task: {{title}}\n\nYou are in a copy of the game on the branch {{branch}}. Make the change there. Don't merge or push: I review the diff in Apollo.",
+      "askBrief": "The game brief:\n{{brief}}",
+      "branches": "Branch {{branch}}, to be merged into {{base}}.",
+      "notSandboxed": "The agent works in a copy of the game, but it isn't a sandbox: it runs with your own rights. Pick an agent such as Claude Code or Codex as the chat's model; a plain model can't edit files.",
+      "nothing": "Nothing has changed yet.",
+      "truncated": "The diff is too long to show in full. Read the rest with Git before you merge.",
+      "merge": "Merge",
+      "mergeTitle": "Merge this task?",
+      "mergeDescription": "The changes shown here become one commit on {{base}}. Nothing is pushed.",
+      "merged": "Merged",
+      "discard": "Discard",
+      "discardTitle": "Discard this branch?",
+      "discardDescription": "The branch and every change on it are deleted. This cannot be undone.",
+      "status": {
+        "open": "Open",
+        "merged": "Merged",
+        "discarded": "Discarded"
+      },
+      "branch": "Branch {{branch}}."
     }
   },
   "assistant": {
