@@ -1,5 +1,6 @@
 """Replies written by another agent over ACP (a real process, see fake_agent.py)."""
 
+import json
 import shlex
 import sys
 import threading
@@ -148,3 +149,45 @@ def test_the_command_must_exist(admin: TestClient) -> None:
     assert res.status_code == 502 and "isn't installed" in res.text
     body = {"kind": "acp", "name": "Empty", "values": {}}
     assert admin.post("/api/ai/providers", json=body).status_code == 422
+
+
+def test_its_question_waits_for_the_answer(admin: TestClient) -> None:
+    use_agent(admin)
+    chat = new_chat(admin)
+    answers = [
+        {"header": "Colour", "custom": "Blue"},
+        {"header": "Question 2", "selected": ["Lid"]},
+        {"header": "Question 3", "custom": "4"},
+    ]
+    thread = reply_to_question(admin, chat, answers)
+    send(admin, chat, "question")
+    thread.join()
+    said = parts(admin, chat)[-1][2]
+    assert json.loads(said) == ["accept", {"q0__other": "Blue", "q1": ["lid"], "q2": 4}]
+
+
+def test_its_question_can_be_skipped(admin: TestClient) -> None:
+    use_agent(admin)
+    chat = new_chat(admin)
+    thread = reply_to_question(admin, chat, None)
+    send(admin, chat, "question")
+    thread.join()
+    assert json.loads(parts(admin, chat)[-1][2]) == ["decline", None]
+
+
+def reply_to_question(admin: TestClient, chat: str, answers: list | None) -> threading.Thread:
+    def run() -> None:
+        for _ in range(300):
+            if asking := read(admin, chat)["asking"]:
+                first, *_ = asking[0]["questions"]
+                assert [o["label"] for o in first["options"]] == ["Red", "Green"]
+                assert first["custom"] and not asking[0]["questions"][1]["custom"]
+                body = {"call_id": asking[0]["id"], "answers": answers}
+                res = admin.post(f"/api/ai/conversations/{chat}/permissions", json=body)
+                assert res.status_code == 204, res.text
+                return
+            time.sleep(0.1)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    return thread

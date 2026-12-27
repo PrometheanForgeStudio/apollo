@@ -519,13 +519,17 @@ function AdminChat({ panel }: { panel?: Panel }) {
         )
       }
       const { part } = block
-      if (part.questions && waiting.includes(part.id)) {
+      if (part.questions && waits(part.id)) {
         return (
           <QuestionCard
             key={part.id}
             part={part}
             choice={choices[part.id] as Answers | null | undefined}
-            onAnswer={(answers) => decide(part.id, answers)}
+            onAnswer={(answers) =>
+              asking.includes(part.id)
+                ? void state.answer(part.id, answers)
+                : decide(part.id, answers)
+            }
           />
         )
       }

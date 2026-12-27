@@ -39,7 +39,9 @@ Interface an agent asks for (`show_ui`) is data for a fixed set of components: n
 files only by asset, version and path inside the version. A button or form sends a chat message as
 the person when they press it. Replies do not load pictures from other sites. A text
 file attached to a message goes to the model and is not counted as the person's own words when a
-call is judged for approval.
+call is judged for approval. An
+external agent's question is shown as text and buttons only; what is answered goes to that agent and
+is kept in the chat, so don't type a password or key into one.
 
 ## 4. Downloads and installs
 

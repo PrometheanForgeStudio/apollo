@@ -703,7 +703,7 @@ export interface paths {
         put?: never;
         /**
          * Answer Permission
-         * @description Allow or refuse a tool call an external agent is waiting on; its reply then goes on.
+         * @description Allow or refuse a tool call, or answer a question, an external agent is waiting on.
          */
         post: operations["answerChatPermission"];
         delete?: never;
@@ -2677,6 +2677,11 @@ export interface components {
             options: components["schemas"]["ChatOption"][];
             /** Multi Select */
             multi_select: boolean;
+            /**
+             * Custom
+             * @default true
+             */
+            custom: boolean;
         };
         /**
          * ChatStep
@@ -3160,8 +3165,13 @@ export interface components {
         PermissionIn: {
             /** Call Id */
             call_id: string;
-            /** Approved */
+            /**
+             * Approved
+             * @default false
+             */
             approved: boolean;
+            /** Answers */
+            answers?: components["schemas"]["QuestionAnswer"][] | null;
         };
         /** Picture */
         Picture: {

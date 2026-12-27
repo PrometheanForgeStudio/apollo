@@ -19,6 +19,7 @@ import shlex
 import shutil
 import signal
 import time
+import uuid
 from collections.abc import AsyncIterator, Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,10 +38,11 @@ from pydantic_ai.messages import (
     ToolReturnPart,
     UserPromptPart,
 )
+from pydantic_ai_harness.ask_user import TOOL_NAME as QUESTION_TOOL
 from sqlmodel import Session
 
 from prometheus import __version__, audit, mcp_server, processes, workspace
-from prometheus.assistant import harness, history
+from prometheus.assistant import harness, history, questions
 from prometheus.assistant.providers import ProviderError
 from prometheus.assistant.turns import Emit
 from prometheus.identity import APP
@@ -95,33 +97,34 @@ class Agent:
 
 
 class Asks:
-    """Permission requests waiting for the admin, per conversation."""
+    """Permission requests and questions waiting for the admin, per conversation."""
 
     def __init__(self) -> None:
-        self._waiting: dict[str, dict[str, tuple[history.ChatPart, asyncio.Future[bool]]]] = {}
+        self._waiting: dict[str, dict[str, tuple[history.ChatPart, asyncio.Future[Any]]]] = {}
 
     def waiting(self, conversation_id: str) -> list[history.ChatPart]:
         return [part for part, _ in self._waiting.get(conversation_id, {}).values()]
 
-    def answer(self, conversation_id: str, call_id: str, approved: bool) -> str | None:
+    def answer(self, conversation_id: str, call_id: str, given: Any) -> str | None:
         """The tool's name, or None if nothing was waiting under that id."""
         found = self._waiting.get(conversation_id, {}).get(call_id)
         if found is None or found[1].done():
             return None
-        found[1].set_result(approved)
+        found[1].set_result(given)
         return found[0].name
 
     async def wait(
         self, conversation_id: str, part: history.ChatPart, announce: Callable[[], None]
-    ) -> bool:
-        future: asyncio.Future[bool] = asyncio.get_running_loop().create_future()
+    ) -> Any:
+        """What the admin answered, or None if nobody did in time."""
+        future: asyncio.Future[Any] = asyncio.get_running_loop().create_future()
         here = self._waiting.setdefault(conversation_id, {})
         here[part.id] = (part, future)
         announce()
         try:
             return await asyncio.wait_for(future, ANSWER_TIMEOUT)
         except TimeoutError:
-            return False
+            return None
         finally:
             here.pop(part.id, None)
             if not here:
@@ -133,7 +136,7 @@ class Asks:
 
 @contextlib.asynccontextmanager
 async def _connect(
-    command: str, cwd: Path, client: Any
+    command: str, cwd: Path, client: Any, asks: bool = False
 ) -> AsyncIterator[tuple[Any, schema.InitializeResponse]]:
     """Start the agent and shake hands. It and its children are killed on the way out."""
     try:
@@ -159,11 +162,19 @@ async def _connect(
             del errors[:-4000]
 
     drained = asyncio.create_task(drain())
-    connection = acp.connect_to_agent(client, process.stdin, process.stdout)
+    # Questions are still an unstable part of the protocol.
+    connection = acp.connect_to_agent(
+        client, process.stdin, process.stdout, use_unstable_protocol=True
+    )
+    # Only said when someone is there to answer.
+    can_ask = schema.ClientCapabilities(
+        elicitation=schema.ElicitationCapabilities(form=schema.ElicitationFormCapabilities())
+    )
     try:
         async with asyncio.timeout(START_TIMEOUT):
             hello = await connection.initialize(
                 protocol_version=acp.PROTOCOL_VERSION,
+                client_capabilities=can_ask if asks else None,
                 client_info=schema.Implementation(name=APP.slug, version=__version__),
             )
         yield connection, hello
@@ -320,7 +331,8 @@ class Reply:
     async def run(self) -> None:
         cwd = workspace.agent_root(self.context.data_dir)
         with self._tools() as servers:
-            async with _connect(self.agent.command, cwd, self) as (connection, hello):
+            asks = self.agent.asks is not None
+            async with _connect(self.agent.command, cwd, self, asks) as (connection, hello):
                 can = hello.agent_capabilities
                 if not (can and can.mcp_capabilities and can.mcp_capabilities.http):
                     servers = []
@@ -537,11 +549,12 @@ class Reply:
                 args=json.dumps(call.args, default=str),
                 status="pending",
             )
-            approved = await self.agent.asks.wait(
+            given = await self.agent.asks.wait(
                 self.conversation_id,
                 part,
                 lambda: self.emit("permission", part.model_dump()),
             )
+            approved = bool(given and given.approved)
         self.emit("permission_done", {"id": call_id})
         if not approved:
             call.outcome = "denied"
@@ -554,6 +567,47 @@ class Reply:
         return _decided(options, approved)
 
     # ----- what to keep
+
+    async def create_elicitation(self, message: str, mode: Any, **_: Any) -> Any:
+        """The agent asks the admin something; the reply waits for the answer."""
+        form = getattr(mode, "root", mode)
+        asked = questions.fields(message, getattr(form, "requested_schema", None))
+        if not asked or self.agent.asks is None:
+            return schema.DeclineElicitationResponse(action="decline")
+        shown = [f.question.model_dump() for f in asked]
+        call_id = f"question-{uuid.uuid4().hex}"
+        call = _Call(QUESTION_TOOL, {"questions": shown})
+        # Not `_add`: the card needs the questions, which the "tool" event doesn't carry.
+        self._calls[call_id] = call
+        self._items.append(call_id)
+        part = history.ChatPart(
+            type="tool",
+            id=call_id,
+            name=call.name,
+            args=json.dumps(call.args),
+            status="pending",
+            questions=[f.question for f in asked],
+        )
+        given = await self.agent.asks.wait(
+            self.conversation_id, part, lambda: self.emit("permission", part.model_dump())
+        )
+        self.emit("permission_done", {"id": call_id})
+        answers = given.answers if given else None
+        call.outcome = "success"
+        if answers is None:
+            call.result = "Skipped." if given else "Nobody answered."
+        else:
+            call.result = questions.told(asked, answers)
+        self.emit("tool_result", {"id": call_id, "result": call.result})
+        if answers is None:
+            return (
+                schema.DeclineElicitationResponse(action="decline")
+                if given
+                else schema.CancelElicitationResponse(action="cancel")
+            )
+        return schema.AcceptElicitationResponse(
+            action="accept", content=questions.content(asked, answers)
+        )
 
     def messages(self) -> list[ModelMessage]:
         """This reply in the chat's format: each tool call followed by its result."""

@@ -103,17 +103,19 @@ class MessageIn(BaseModel):
     files: list[TextFile] = Field(default_factory=list, max_length=4)
 
 
-class PermissionIn(BaseModel):
-    call_id: str = Field(min_length=1, max_length=64)
-    approved: bool
-
-
 class QuestionAnswer(BaseModel):
     header: str = Field(min_length=1, max_length=100)
-    selected: list[str] = Field(default_factory=list, max_length=6)
+    selected: list[str] = Field(default_factory=list, max_length=100)
     """The labels picked; ignored when `custom` is given."""
     custom: str | None = Field(default=None, max_length=1000)
     """The admin's own answer instead of an option."""
+
+
+class PermissionIn(BaseModel):
+    call_id: str = Field(min_length=1, max_length=64)
+    approved: bool = False
+    answers: list[QuestionAnswer] | None = Field(default=None, max_length=20)
+    """For a question: the answers, or null to skip it."""
 
 
 class ApprovalsIn(BaseModel):
@@ -472,9 +474,9 @@ async def restore_chat(
 async def answer_permission(
     conversation_id: str, body: PermissionIn, request: Request, me: AdminUser, db: DbSession
 ) -> None:
-    """Allow or refuse a tool call an external agent is waiting on; its reply then goes on."""
+    """Allow or refuse a tool call, or answer a question, an external agent is waiting on."""
     row = _conversation(db, conversation_id, me)
-    if request.app.state.asks.answer(row.id, body.call_id, body.approved) is None:
+    if request.app.state.asks.answer(row.id, body.call_id, body) is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Those approvals are no longer waiting")
 
 

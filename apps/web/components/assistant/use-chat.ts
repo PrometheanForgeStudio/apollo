@@ -302,14 +302,23 @@ export function useChat() {
     )
   }
 
+  /** Answer a question of an external agent, or skip it with null. */
+  async function answer(callId: string, answers: Answers | null) {
+    await respond({ call_id: callId, approved: false, answers })
+  }
+
   /** Answer an external agent, whose reply is waiting for it. */
   async function allow(callId: string, approved: boolean) {
+    await respond({ call_id: callId, approved })
+  }
+
+  async function respond(body: Schemas["PermissionIn"]) {
     if (!chatId) return
     const { error } = await api.POST(
       "/api/ai/conversations/{conversation_id}/permissions",
       {
         params: { path: { conversation_id: chatId } },
-        body: { call_id: callId, approved },
+        body,
       }
     )
     if (error) setErrors((all) => [...all, errorMessage(error)])
@@ -371,6 +380,7 @@ export function useChat() {
     send,
     decide,
     allow,
+    answer,
     stop,
     restore,
     rate,

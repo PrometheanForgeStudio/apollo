@@ -80,6 +80,7 @@ export function QuestionCard({
               )
             })}
           </div>
+          {q.custom !== false && (
           <Input
             aria-label={t("question.other")}
             placeholder={t("question.other")}
@@ -90,6 +91,7 @@ export function QuestionCard({
               setSelected({ ...selected, [q.header]: [] })
             }}
           />
+          )}
         </fieldset>
       ))}
       <div className="flex gap-2">

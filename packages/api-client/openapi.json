@@ -1683,7 +1683,7 @@
           "assistant"
         ],
         "summary": "Answer Permission",
-        "description": "Allow or refuse a tool call an external agent is waiting on; its reply then goes on.",
+        "description": "Allow or refuse a tool call, or answer a question, an external agent is waiting on.",
         "operationId": "answerChatPermission",
         "parameters": [
           {
@@ -8462,6 +8462,11 @@
           "multi_select": {
             "type": "boolean",
             "title": "Multi Select"
+          },
+          "custom": {
+            "type": "boolean",
+            "title": "Custom",
+            "default": true
           }
         },
         "type": "object",
@@ -9932,13 +9937,28 @@
           },
           "approved": {
             "type": "boolean",
-            "title": "Approved"
+            "title": "Approved",
+            "default": false
+          },
+          "answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/QuestionAnswer"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
           }
         },
         "type": "object",
         "required": [
-          "call_id",
-          "approved"
+          "call_id"
         ],
         "title": "PermissionIn"
       },
@@ -10335,7 +10355,7 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 6,
+            "maxItems": 100,
             "title": "Selected"
           },
           "custom": {

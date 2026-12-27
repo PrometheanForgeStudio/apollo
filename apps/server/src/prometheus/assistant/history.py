@@ -45,6 +45,8 @@ class ChatQuestion(BaseModel):
     question: str
     options: list[ChatOption]
     multi_select: bool
+    custom: bool = True
+    """Whether an answer of the admin's own is taken."""
 
 
 class PlanStep(BaseModel):
