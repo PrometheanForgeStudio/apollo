@@ -24,6 +24,7 @@ import { toast } from "@workspace/ui/components/toast"
 
 import { useAuth } from "@/components/auth-provider"
 import { currentProject, pinProject, useStudio } from "@/lib/studio/api"
+import { NOTIFY_KEY } from "@/lib/studio/live"
 import type { Gate, Projects, Run } from "@/lib/studio/types"
 import { failed } from "./common"
 import { OpenProjectDialog, switchProject } from "./open-project"
@@ -90,19 +91,19 @@ export function ProjectSwitcher() {
   )
 }
 
-const KEY = "apollo.notify"
-
 /** Says when a run ends or a gate waits: a toast, and a desktop notification if turned on. */
 export function Notifier() {
   const { user } = useAuth()
   const router = useRouter()
   const { data: runs } = useStudio<Run[]>(
     user.is_admin ? "/runs?limit=40" : null,
-    5000
+    5000,
+    true
   )
   const { data: reviews } = useStudio<{ pending: Gate[] }>(
     user.is_admin ? "/reviews" : null,
-    15000
+    15000,
+    true
   )
   const [enabled, setEnabled] = React.useState(false)
   const seenRuns = React.useRef<Map<string, string>>(null)
@@ -111,7 +112,7 @@ export function Notifier() {
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- only the browser knows
     setEnabled(
-      localStorage.getItem(KEY) === "on" &&
+      localStorage.getItem(NOTIFY_KEY) === "on" &&
         window.Notification?.permission === "granted"
     )
   }, [])
@@ -190,7 +191,7 @@ export function Notifier() {
           return failed(
             new Error("This browser blocks notifications for this page")
           )
-        localStorage.setItem(KEY, enabled ? "off" : "on")
+        localStorage.setItem(NOTIFY_KEY, enabled ? "off" : "on")
         setEnabled(!enabled)
       }}
     >

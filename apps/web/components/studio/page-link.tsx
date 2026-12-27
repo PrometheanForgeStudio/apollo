@@ -4,7 +4,8 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 
 import { useAuth } from "@/components/auth-provider"
-import { apiUrl, assetHref, studio } from "@/lib/studio/api"
+import { apiUrl, assetHref, currentProject, studio } from "@/lib/studio/api"
+import { NOTIFY_KEY, tell } from "@/lib/studio/live"
 import { TAB, page, report } from "@/lib/studio/page-link"
 
 type Command = { id: number; kind: string; args: Record<string, unknown> }
@@ -12,8 +13,9 @@ type Command = { id: number; kind: string; args: Record<string, unknown> }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /**
- * Lets agents see and drive this tab: says what it shows and carries out what they ask.
- * Nothing it does changes a file; the worst it can do is turn the view.
+ * The page's one stream from the server. Lets agents see and drive this tab: says what it shows
+ * and carries out what they ask (nothing it does changes a file; the worst it can do is turn the
+ * view). Also passes on what changed, so data is loaded again (lib/studio/live).
  */
 export function PageLink() {
   const router = useRouter()
@@ -58,19 +60,34 @@ export function PageLink() {
     }
 
     // Each open stream takes one of the browser's few connections to the server, so a tab that
-    // stays hidden gives its up and takes a new one when it shows again.
+    // stays hidden gives its up and takes a new one when it shows again. With notifications on,
+    // one tab per project keeps its stream, to hear of finished runs.
     let source: EventSource | null = null
     let idle: ReturnType<typeof setTimeout> | undefined
-    const connect = () => {
-      clearTimeout(idle)
-      if (document.visibilityState === "hidden") {
-        idle = setTimeout(() => {
-          source?.close()
-          source = null
-        }, 5 * 60_000)
-      }
-      if (source || document.visibilityState === "hidden") return
+    let retry: ReturnType<typeof setTimeout> | undefined
+    let keeper = false
+    let release: (() => void) | undefined
+    const keeps = () => keeper && localStorage.getItem(NOTIFY_KEY) === "on"
+    const disconnect = () => {
+      source?.close()
+      source = null
+      tell("lost")
+    }
+    const open = () => {
+      clearTimeout(retry)
       source = new EventSource(apiUrl(`/page/commands?tab=${TAB}`))
+      source.addEventListener("ready", () => tell("ready"))
+      source.addEventListener("change", (event) => {
+        const changed = JSON.parse((event as MessageEvent).data) as string[]
+        tell({ changed })
+      })
+      source.addEventListener("error", () => {
+        tell("lost")
+        // The browser reconnects by itself, but not after a refusal.
+        if (source?.readyState !== EventSource.CLOSED) return
+        source = null
+        retry = setTimeout(connect, 10_000)
+      })
       source.addEventListener("command", (event) => {
         const command = JSON.parse((event as MessageEvent).data) as Command
         void handle(command)
@@ -86,8 +103,31 @@ export function PageLink() {
           .catch(() => undefined) // the agent has stopped waiting
       })
     }
+    const connect = () => {
+      clearTimeout(idle)
+      const hidden = document.visibilityState === "hidden"
+      if (hidden)
+        idle = setTimeout(() => {
+          if (!keeps()) disconnect()
+        }, 5 * 60_000)
+      if (!source && (!hidden || keeps())) open()
+    }
     connect()
     document.addEventListener("visibilitychange", connect)
+    // Not there over plain HTTP from another machine: then hidden tabs all let go.
+    const abort = new AbortController()
+    navigator.locks
+      ?.request(
+        `apollo.stream.${currentProject() ?? ""}`,
+        { signal: abort.signal },
+        () =>
+          new Promise<void>((done) => {
+            keeper = true
+            release = done
+            connect()
+          })
+      )
+      .catch(() => undefined) // left the page before its turn
 
     const used = () => report(true)
     // A hidden tab that has given up its stream stops saying it is there.
@@ -96,8 +136,11 @@ export function PageLink() {
     window.addEventListener("pointerup", used)
     report()
     return () => {
-      source?.close()
+      abort.abort()
+      release?.()
+      disconnect()
       clearTimeout(idle)
+      clearTimeout(retry)
       clearInterval(beat)
       document.removeEventListener("visibilitychange", connect)
       window.removeEventListener("focus", used)

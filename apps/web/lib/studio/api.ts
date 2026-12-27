@@ -4,6 +4,8 @@ import * as React from "react"
 
 import { errorMessage, getCsrfToken } from "@workspace/api-client"
 
+import { keepFresh, topicsFor } from "@/lib/studio/live"
+
 const q = encodeURIComponent
 const PROJECT = "apollo.project"
 
@@ -48,8 +50,12 @@ export async function studio<T>(
   return data as T
 }
 
-/** Loads `path`, again every `every` ms while the tab is visible. A null path loads nothing. */
-export function useStudio<T>(path: string | null, every = 0) {
+/**
+ * Loads `path`. With `every`, keeps it fresh: again when the server says it changed, or every
+ * `every` ms where it can't (see lib/studio/live). `hidden` keeps that up in a hidden tab. A null
+ * path loads nothing.
+ */
+export function useStudio<T>(path: string | null, every = 0, hidden = false) {
   const [state, setState] = React.useState<{
     path: string | null
     data?: T
@@ -59,29 +65,27 @@ export function useStudio<T>(path: string | null, every = 0) {
   React.useEffect(() => {
     if (!path) return
     let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
     const load = async () => {
-      if (document.visibilityState === "visible" || every === 0) {
-        try {
-          const data = await studio<T>(path)
-          if (!cancelled) setState({ path, data })
-        } catch (e) {
-          if (!cancelled)
-            setState((s) => ({
-              path,
-              data: s.path === path ? s.data : undefined,
-              error: (e as Error).message,
-            }))
-        }
+      try {
+        const data = await studio<T>(path)
+        if (!cancelled) setState({ path, data })
+      } catch (e) {
+        if (!cancelled)
+          setState((s) => ({
+            path,
+            data: s.path === path ? s.data : undefined,
+            error: (e as Error).message,
+          }))
       }
-      if (!cancelled && every > 0) timer = setTimeout(load, every)
     }
-    void load()
+    let stop: (() => void) | undefined
+    if (every > 0) stop = keepFresh(load, every, topicsFor(path), hidden)
+    else void load()
     return () => {
       cancelled = true
-      clearTimeout(timer)
+      stop?.()
     }
-  }, [path, every, tick])
+  }, [path, every, hidden, tick])
   const reload = React.useCallback(() => setTick((n) => n + 1), [])
   // What was loaded for another path isn't this one's.
   const current = state.path === path

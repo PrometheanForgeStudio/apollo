@@ -5,6 +5,7 @@ import * as React from "react"
 import { Muted } from "@/components/studio/common"
 import { GlbView } from "@/components/studio/file-preview"
 import { versionUrl } from "@/lib/studio/api"
+import { keepFresh } from "@/lib/studio/live"
 
 /** The model as a running change script last showed it (`common.live()`). Nothing until it does. */
 export function LiveModel({
@@ -26,13 +27,12 @@ export function LiveModel({
           (r) => !stopped && r.ok && setAt(r.headers.get("last-modified") ?? "")
         )
         .catch(() => {})
-    look()
-    const timer = setInterval(look, 2000)
+    const stop = keepFresh(look, 2000, [`asset:${asset}`])
     return () => {
       stopped = true
-      clearInterval(timer)
+      stop()
     }
-  }, [url])
+  }, [url, asset])
 
   if (!at) return null
   return (

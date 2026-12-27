@@ -2153,7 +2153,8 @@ export interface paths {
         };
         /**
          * Page Commands
-         * @description Server-Sent Events: one `command` per thing an agent asks the page to do.
+         * @description Server-Sent Events, the page's one stream: `command` per thing an agent asks the page to
+         *     do, `ready` once files are watched, then `change` with the topics that have something new.
          */
         get: operations["page_commands_api_studio_page_commands_get"];
         put?: never;

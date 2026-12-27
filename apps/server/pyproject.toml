@@ -21,6 +21,7 @@ dependencies = [
     "croniter>=6",
     "pydantic-ai-harness[prompt-injection-defender,repair-tool-arguments,skills]>=1.0,<2",
     "agent-client-protocol>=1.1,<2",
+    "watchfiles>=1.3",
 ]
 
 [project.scripts]

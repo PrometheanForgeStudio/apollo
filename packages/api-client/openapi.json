@@ -7105,7 +7105,7 @@
           "studio"
         ],
         "summary": "Page Commands",
-        "description": "Server-Sent Events: one `command` per thing an agent asks the page to do.",
+        "description": "Server-Sent Events, the page's one stream: `command` per thing an agent asks the page to\ndo, `ready` once files are watched, then `change` with the topics that have something new.",
         "operationId": "page_commands_api_studio_page_commands_get",
         "parameters": [
           {
