@@ -875,6 +875,22 @@ class RealUprightTest(unittest.TestCase):
         self.assertEqual(self.process(tilted_box(tmp / "box.glb", 30, 0, 0))[0], False)
         self.assertEqual(self.process(tilted_box(tmp / "box.glb", 0, 25, 0), upright=False)[0], False)
 
+    def test_a_brief_is_approved_as_concept_then_views_before_the_mesh(self):
+        from tools.core import pipelines
+
+        def build(**params):
+            return {s.id: s for s in pipelines.get("prop-3d-from-brief").build({"name": "x", **params})}
+
+        with mock.patch.object(pipelines.Pixal3D, "detect", return_value=ProviderStatus(False)):
+            stages = build()
+            single = build(views="none")
+        self.assertEqual("after", stages["concept"].approval)
+        self.assertEqual("before", stages["source"].approval)
+        self.assertEqual({"image", "back", "right"}, set(stages["source"].inputs))
+        self.assertEqual("after", single["concept"].approval)
+        self.assertIsNone(single["source"].approval)
+        self.assertEqual(["image"], list(single["source"].inputs))
+
     def test_only_generated_models_are_straightened_unless_asked(self):
         from tools.core import pipelines
 

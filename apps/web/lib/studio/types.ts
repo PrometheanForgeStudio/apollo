@@ -153,6 +153,7 @@ export type PlanRow = {
   id: string
   title: string
   capability: string | null
+  inputs?: Record<string, string>
   provider?: string
   provider_name?: string
   provider_version?: string | null

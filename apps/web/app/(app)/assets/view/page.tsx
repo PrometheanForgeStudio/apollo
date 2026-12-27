@@ -1005,6 +1005,9 @@ function Asset({ id }: { id: string }) {
                               path={rec.artifacts["listing:listing"].path}
                             />
                           ) : null}
+                          {a.when === "before" ? (
+                            <GatePictures record={rec} stage={a.stage_id} />
+                          ) : null}
                           {rec.artifacts[`${a.stage_id}:image`] ? (
                             // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
                             <img
@@ -1115,5 +1118,36 @@ export default function AssetPage() {
     <React.Suspense>
       <FromQuery />
     </React.Suspense>
+  )
+}
+
+/** The pictures a gated stage is about to be made from. */
+function GatePictures({
+  record,
+  stage,
+}: {
+  record: VersionRecord
+  stage: string
+}) {
+  const inputs = record.plan.find((row) => row.id === stage)?.inputs ?? {}
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {Object.entries(inputs).map(([name, ref]) => {
+        const art = record.artifacts[ref]
+        return art?.kind.startsWith("image.") ? (
+          <figure key={name} className="grid gap-1 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is */}
+            <img
+              src={versionUrl(record.asset_id, record.version, art.path)}
+              alt={`The ${name === "image" ? "front" : name} picture`}
+              className="checker max-h-64 justify-self-center rounded-md"
+            />
+            <figcaption className="text-xs text-muted-foreground">
+              {name === "image" ? "front" : name}
+            </figcaption>
+          </figure>
+        ) : null
+      })}
+    </div>
   )
 }

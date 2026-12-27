@@ -11,8 +11,9 @@ condition.
   be inside the project folder or the library (ask the person to put the picture there; a path
   relative to the project folder works).
 - `propose_run(asset_id, "prop-3d-from-brief", {"brief": "...", ...})`: draws a concept image from
-  the words (FLUX.2 Klein), removes the background (BiRefNet), then builds the model; the person
-  also approves the mesh before it is processed. Pass `brief` in the parameters: the asset's brief is
+  the words (FLUX.2 Klein) and removes the background (BiRefNet). The person approves that concept;
+  the back and right side are then drawn from it, and the person approves those before the model is
+  built (`views=none` skips them). Pass `brief` in the parameters: the asset's brief is
   not taken on its own.
 - Online generation on public Hugging Face Spaces (`hf-flux` concept image, `hf-trellis`
   image-to-3D) **uploads the picture or the words**. You cannot start it: `propose_run` never uses a

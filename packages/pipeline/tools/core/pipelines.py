@@ -17,7 +17,9 @@ from tools.core.providers.birefnet import BirefNet
 from tools.core.providers.importer import take_model
 from tools.core.providers import kiln_rig
 from tools.core.providers.blender import RECIPES, blender_exe
+from tools.core.providers.pixal3d import Pixal3D
 from tools.core.providers.pixel_match import PixelMatch
+from tools.core.pixal3d_setup import MANIFEST, mv_models_dir
 from tools.core.providers.spot_fix import parse_spots
 from tools.core.storage import now, read_json, slug, write_json
 
@@ -718,7 +720,10 @@ def _prop3d_stages(p: dict) -> list[Stage]:
 
 
 def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
-    """brief -> concept image (mflux FLUX.2 Klein) -> cutout (BiRefNet) -> prop-3d tail."""
+    """brief -> concept image -> cutout -> back and side views -> mesh -> prop-3d tail.
+
+    A person approves the concept, then the views, before the mesh is made from them. hf-trellis
+    takes one picture, so it has no views and only the concept is approved."""
     name = slug(p.get("name") or "prop").replace("-", "_")
     seed = p.get("seed")
     if seed is None:
@@ -729,17 +734,33 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
     width = _number(p, "image_width", 768 if qwen else 512, whole=True)
     height = _number(p, "image_height", 768 if qwen else 512, whole=True)
     steps = _number(p, "image_steps", 8 if qwen else 4, whole=True)
+    views = p.get("views") or "draw"
+    if views not in ("draw", "none"):
+        raise ValueError(f"views must be draw or none, not {views!r}")
+    provider = p.get("provider.source") or "pixal3d"
+    views = views if provider == "pixal3d" else "none"
+    if views == "draw" and Pixal3D().detect().installed and not (mv_models_dir() / MANIFEST).is_file():
+        raise ValueError("drawing the back and sides needs Pixal3D's front + back weights: run "
+                         "python -m tools.core.pixal3d_setup --multiview, or set views=none")
+    # Recorded, so a later skin or fix of this version knows which pictures made it.
+    p["back_view"] = p["side_view"] = views
     stages: list[Stage] = [
         Stage("concept", capability="image.generate", provider=_painter(p, False), title="Concept image from brief",
               params={"prompt": p.get("brief") or name, "seed": seed, "width": width, "height": height, "steps": steps},
-              marks="generated"),
+              marks="generated", approval="after"),
         Stage("cutout", capability="image.remove-background", provider="birefnet", title="Remove the background",
               inputs={"image": "concept:image"}, marks="generated"),
-        Stage("source", capability="mesh.generate.from-image", provider="pixal3d",
-              title="Make the mesh from the cutout", inputs={"image": "cutout:image"}, marks="generated",
-              approval="after"),
     ]
-    paint = _pixel_match(p, p.get("provider.source") or "pixal3d")
+    pictures = {"image": "cutout:image"}
+    back = views == "draw"
+    if back:
+        sides, wired = _side_stages(p, seed, "cutout:image")
+        stages += _back_stages(p, seed, "cutout:image") + sides
+        pictures |= {"back": "back-cutout:image", **wired}
+    stages.append(Stage("source", capability="mesh.generate.from-views" if back else "mesh.generate.from-image",
+                        provider="pixal3d", title="Make the mesh", inputs=pictures, marks="generated",
+                        approval="before" if back else None))
+    paint = _pixel_match(p, provider, back)
     stages += paint
     stages += _prop3d_tail_stages(p, mesh_name="mesh", start_from="pixel-match" if paint else "source", generated=True)
     return stages
@@ -842,6 +863,10 @@ PROP_3D_FROM_BRIEF = Pipeline(
         ParamSpec("provider.source", "Image-to-3D provider", "choice", "pixal3d", ["pixal3d", "hf-trellis"],
                   help="Pixal3D runs on this machine; hf-trellis is TRELLIS on a public Hugging Face Space, "
                        "which is sent the picture"),
+        ParamSpec("views", "Back and sides", "choice", "draw", ["draw", "none"],
+                  help="draw: the back and right side are drawn from the concept (left mirrors right), you approve "
+                       "them, and they shape the mesh (Pixal3D only; skins cannot repaint such a model) · "
+                       "none: the mesh is made from the concept alone"),
         ParamSpec("image_steps", "Concept steps", "number", None, help="empty: 4 for FLUX, 8 for Qwen-Image"),
         ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],
                   help="auto: the generated model is straightened"),
