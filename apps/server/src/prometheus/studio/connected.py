@@ -5,9 +5,6 @@ Models, engines and command-line tools belong to the pipeline's providers and co
 
 import socket
 
-from prometheus.studio.models import kiln_url
-from prometheus.studio.projects import Project
-
 
 def _port(port: int) -> bool:
     try:
@@ -21,20 +18,9 @@ def _tool(id: str, name: str, role: str, state: str, detail: str, **extra: str |
     return {"id": id, "name": name, "role": role, "state": state, "detail": detail, **extra}
 
 
-def integrations(project: Project) -> list[dict]:
-    kiln = kiln_url(project)
-    kiln_up = bool(kiln) and _port(int(kiln.rsplit(":", 1)[1]))
+def integrations() -> list[dict]:
     sprite_up, unreal_up = _port(7860), _port(8737)
     return [
-        _tool(
-            "kiln",
-            "Kiln Studio",
-            "Review models, pin notes, compare builds, approve",
-            "running" if kiln_up else "unknown",
-            f"Serving at {kiln}" if kiln_up else "Not running for this project",
-            url=kiln if kiln_up else None,
-            start="/kiln studio (in Claude Code), from the game repository",
-        ),
         _tool(
             "unreal",
             "Unreal Editor",

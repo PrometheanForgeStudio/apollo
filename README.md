@@ -40,7 +40,6 @@ Godot 4.3+, ffmpeg.
 | Runs | Pipeline runs with live logs and the files they wrote; heavy work queues |
 | Providers | What each tool or model can do, whether it runs here, its licence; and the connected apps |
 | Files | Source assets, and the game repository's docs, manifests and screenshots |
-| Models | Kiln models: builds, review sheets and Kiln Studio notes |
 | Commands | A form for every `python -m tools` command |
 | Assistant | Chat with a model, or with Claude Code, Codex, omp, Hermes, OpenCode and other agents working in your game repository |
 

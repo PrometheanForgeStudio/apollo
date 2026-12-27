@@ -437,33 +437,3 @@ export type Integration = {
   start?: string | null
 }
 
-export type ModelSummary = {
-  name: string
-  type: string
-  brief: string
-  height: number | null
-  approved: {
-    file?: string
-    date?: string
-    round?: string
-    evidence?: string
-  } | null
-  rounds: string[]
-  refs: string[]
-  thumbnail: string | null
-}
-export type ModelDetail = {
-  model: ModelSummary & {
-    rounds_detail: {
-      name: string
-      sheets: string[]
-      models: string[]
-      logs: string[]
-    }[]
-    finals: string[]
-  }
-  kiln: {
-    url: string
-    notes: { id: string; text: string; status: string; on: string }[]
-  } | null
-}

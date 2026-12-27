@@ -21,7 +21,6 @@ from prometheus.studio import (
     connected,
     files,
     market_keys,
-    models,
     page_api,
     phone,
 )
@@ -904,7 +903,7 @@ def remove_component(component_id: str, project: Active, me: AdminUser, db: DbSe
 
 @router.get("/connected")
 def get_connected(project: Active) -> list:
-    return connected.integrations(project)
+    return connected.integrations()
 
 
 # ------------------------------------------------------------------------------ commands, runs
@@ -1054,19 +1053,6 @@ async def upload(
         target.unlink(missing_ok=True)
         raise
     return {"path": str(target)}
-
-
-@router.get("/models")
-def list_models(project: Active) -> list:
-    return models.list_models(project)
-
-
-@router.get("/models/{name}")
-def read_model(name: str, project: Active) -> dict:
-    model = models.read_model(project, name)
-    if model is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such model")
-    return {"model": model, "kiln": models.kiln_notes(project, name)}
 
 
 router.include_router(page_api.router)

@@ -1,5 +1,4 @@
 import {
-  BoxesIcon,
   ClipboardCheckIcon,
   CpuIcon,
   FolderTreeIcon,
@@ -41,7 +40,6 @@ export const studio: Feature = {
       icon: FolderTreeIcon,
       adminOnly: true,
     },
-    { titleKey: "models", url: "/models/", icon: BoxesIcon, adminOnly: true },
     {
       titleKey: "commands",
       url: "/commands/",
