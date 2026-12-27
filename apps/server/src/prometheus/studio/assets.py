@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from statistics import median
@@ -20,6 +21,7 @@ PIPELINE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PARAM = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 PARAM_LIMIT = 20_000
 SLOW = 1900
+BUILD = 3600  # a script and its pictures
 """Seconds for a command that runs Blender."""
 
 
@@ -254,6 +256,22 @@ def add_to_log(project: Project, asset_id: str, text: str) -> str:
     new = f"{old}{chr(10) if old else ''}{text}{chr(10)}"
     (project.library / asset_id / "log.md").write_text(new, "utf-8")
     return new
+
+
+def build(
+    project: Project, asset_id: str, name: str, code: str, start: str, look: bool
+) -> dict:
+    """Run an agent's build script on the asset's work file, in a background Blender."""
+    if start not in ("", "new"):
+        check(VERSION, start, "version")
+    with tempfile.TemporaryDirectory(prefix="apollo-build-") as folder:
+        script = Path(folder) / "script.py"
+        script.write_text(code, "utf-8")
+        args = ["blender", check(ASSET_ID, asset_id, "asset id"), str(script)]
+        args += [f"--name={name[:60]}"]
+        args += [f"--start={start}"] if start else []
+        args += [] if look else ["--no-look"]
+        return run_json(project, *args, timeout=BUILD)
 
 
 def reference(project: Project, asset_id: str) -> Path | None:

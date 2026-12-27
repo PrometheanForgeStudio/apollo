@@ -7,7 +7,7 @@ from pydantic_ai import RunContext, Tool
 from sqlmodel import Session, col, select
 
 from prometheus.db.models import AuditEntry, User
-from prometheus.tooling import ToolContext
+from prometheus.tooling import ToolContext, changes
 
 
 def list_users(ctx: RunContext[ToolContext]) -> list[dict]:
@@ -55,7 +55,7 @@ def search_tool(tools: Sequence[Tool[ToolContext]]) -> Tool[ToolContext]:
             if not over_mcp
             or (
                 (t.metadata or {}).get("remote", True)
-                and (not t.requires_approval or (t.metadata or {}).get("proposes"))
+                and (not changes(t) or (t.metadata or {}).get("proposes"))
             )
         ]
         words = re.findall(r"[a-z0-9]+", query.lower())

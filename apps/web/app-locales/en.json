@@ -539,8 +539,8 @@
       "open": "Open live preview",
       "unreachable": "Could not reach the server",
       "asset": "Asset",
-      "closed": "Blender is not open. It shows here when an agent works in it.",
-      "view": "Blender's 3D view",
+      "closed": "No build yet. It shows here when an agent builds a model.",
+      "view": "The latest build",
       "title": "Live preview"
     },
     "historyFeed": {
@@ -842,7 +842,7 @@
       "created": "Batch created",
       "resuming": "Resuming {{name}}",
       "title": "Batches",
-      "description": "Several assets with one look. Your agent makes them in Blender through Blender MCP, without asking before each step.",
+      "description": "Several assets with one look. Your agent makes them with scripts run in Blender, without asking before each step.",
       "newBatch": "New batch",
       "lineHint": "One asset a line: name | what it is | method ({{methods}}).",
       "titleLabel": "Title",

@@ -11,7 +11,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Server → commands | the browser sends a command *path* + form values; argv is built from the CLI schema (`studio/commands.py`); ids that could read as options are refused; no shell strings | built |
 | Server → files | `studio/files.py` confines reads to the readable folders, following links first; files are served sandboxed | built |
 | Core → providers | argv lists only (`tools.core.procs`), never `shell=True`; each run writes in its own stage folder | in progress |
-| Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts | in progress |
+| Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts and, unsandboxed and unapproved, agents' build scripts (ADR 0011), without `*_API_KEY`, `*_TOKEN` and `*_SECRET` variables | in progress |
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |
 | Agents | run as the server's user, in the game repository. The chat shows Approve/Deny only for what the agent asks permission for. Apollo's assistant tools that change things need approval; none can decide an approval gate | built |

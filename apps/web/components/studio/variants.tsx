@@ -243,7 +243,7 @@ export function Variants({
               </Link>
               <Link
                 href={`/assistant/?ask=${encodeURIComponent(
-                  `Work on the open notes of the asset ${m.asset_id}. Read its notes first, then change it in Blender through Blender MCP and import the result.`
+                  `Work on the open notes of the asset ${m.asset_id}. Read its notes first, then change it in Blender with run_build_script and import the result.`
                 )}`}
                 className="text-muted-foreground underline underline-offset-4"
               >

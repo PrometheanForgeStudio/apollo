@@ -76,7 +76,7 @@ Layout (agreed, ADR 0008):
 | Live view while building | the open Blender itself; scripts show on the asset's page | none on screen |
 | Auto-rig, preset motions, quadrupeds, bind rigid parts, motion check | ported, scripts now in Apollo | test and small rigs; no real auto-rig on a character |
 | Text-to-motion (UniMate, non-commercial) | ported behind a licence a person approves | fake only; not installed; no Windows |
-| Work in the person's own open Blender | agents, through Blender MCP (ADR 0010) | install, opening Blender and a call through the server; no agent build yet |
+| Work in the person's own open Blender | dropped: agents build with scripts in a background Blender (ADR 0011) | the runner with a real Blender; no agent build yet |
 | Unattended batch without approvals | not ported (ADR 0008) | |
 
 ### Skill files
@@ -93,7 +93,7 @@ animate-asset; no agent has followed every file.
 | ai-generation | create-asset/ai-generation | ported without provider code |
 | animation | animate-asset/animation, change-asset/animation-props | ported |
 | batch-mode | finish-asset/batch | partly: approvals stay per script |
-| blender-mcp | change-asset/blender-mcp | ported; agents bring work back by import |
+| blender-mcp | change-asset/blender | ported; agents bring work back by import |
 | characters | animate-asset/characters | ported; paid and manual tools only mentioned |
 | cli-tools | finish-asset/optimize | partly: meshopt, KTX2 and validation are exports and checks; the web copy resizes textures and writes identical ones once; no other gltf-transform commands |
 | commands | change-asset, review-asset, finish-asset | ported as tool uses |
@@ -124,7 +124,7 @@ Each phase ends with a real run, recorded, its page in the studio and its MCP to
 2. **Asset workspace:** one page per asset with the viewer (Draco decoder, modes, sizes, bones),
    versions and compare.
 3. **Change:** pinned notes, an agent acts on them, a new version, before and after.
-4. **Create:** from a brief or a picture, with the neutral skill, Blender MCP setup from the app and
+4. **Create:** from a brief or a picture, with the neutral skill, build scripts and
    review rounds.
 5. **Finish and hand off:** checks, optimize and convert, AR, print, FBX, download sheet, phone
    preview.

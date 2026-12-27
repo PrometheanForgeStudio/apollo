@@ -248,14 +248,11 @@ def preview_files(asset: str, version: str, project: Active) -> dict:
 
 
 @router.get("/preview/blender", response_class=Response)
-def preview_blender() -> Response:
-    """The open Blender's 3D viewport as a PNG. 404 when no Blender is open."""
-    try:
-        image = preview.screenshot()
-    except preview.Busy as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
+def preview_blender(project: Active) -> Response:
+    """The newest build script's picture as a PNG. 404 when none ran lately."""
+    image = preview.build_picture(project)
     if image is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Blender is not open")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No build picture yet")
     return Response(image, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 

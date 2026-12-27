@@ -1,16 +1,11 @@
-"""What an agent is making, to look at while it works: the open Blender's viewport, and the
+"""What an agent is making, to look at while it works: the last build picture, and the
 newest files in the library. Both are read-only, and work whichever agent is doing the making."""
 
 import json
-import socket
-import tempfile
-import threading
-from pathlib import Path
+import time
 
 from prometheus.studio.projects import Project
 
-PORT = 9876  # where the Blender MCP add-on listens (tools/core/blender_mcp.py)
-WAIT_S = 5.0
 SHOWN = {
     ".glb",
     ".gltf",
@@ -27,61 +22,19 @@ SHOWN = {
     ".mov",
 }
 MOST = 50
-
-# Sent to the add-on, which runs it on Blender's main thread.
-CAPTURE = """
-import bpy
-window = bpy.context.window_manager.windows[0]
-areas = [a for a in window.screen.areas if a.type == "VIEW_3D"]
-if areas:
-    area = max(areas, key=lambda a: a.width * a.height)
-    with bpy.context.temp_override(window=window, area=area):
-        bpy.ops.screen.screenshot_area(filepath={path!r})
-result = {{"views": len(areas)}}
-"""
-
-_one_at_a_time = threading.Lock()
+RECENT_S = 15 * 60
 
 
-class Busy(Exception):
-    """Blender is there but gave no picture now."""
-
-
-def screenshot(port: int = PORT) -> bytes | None:
-    """The largest 3D viewport of the open Blender as a PNG, or None when no Blender listens."""
-    # One capture at a time, however many tabs ask: each one stops Blender for a moment.
-    if not _one_at_a_time.acquire(blocking=False):
-        raise Busy("Another picture is being taken")
-    try:
-        with tempfile.TemporaryDirectory(prefix="apollo-viewport-") as folder:
-            target = Path(folder) / "viewport.png"
-            request = {
-                "type": "execute",
-                "code": CAPTURE.format(path=str(target)),
-                "strict_json": True,
-            }
-            reply = bytearray()
-            with socket.socket() as connection:
-                connection.settimeout(WAIT_S)
-                try:
-                    connection.connect(("127.0.0.1", port))
-                except OSError:
-                    return None
-                try:
-                    connection.sendall(json.dumps(request).encode() + b"\0")
-                    while b"\0" not in reply and (chunk := connection.recv(65536)):
-                        reply.extend(chunk)
-                except OSError:
-                    raise Busy("Blender is busy") from None
-            try:
-                answer = json.loads(reply.partition(b"\0")[0])
-            except ValueError:
-                raise Busy("Blender gave no answer") from None
-            if answer.get("status") != "ok" or not target.is_file():
-                raise Busy("Blender has no 3D view to show")
-            return target.read_bytes()
-    finally:
-        _one_at_a_time.release()
+def build_picture(project: Project) -> bytes | None:
+    """The picture of the newest build script's result, or None when none ran lately."""
+    newest = max(
+        project.library.glob("*/scripts/look/views.png"),
+        key=lambda p: p.stat().st_mtime,
+        default=None,
+    )
+    if not newest or time.time() - newest.stat().st_mtime > RECENT_S:
+        return None
+    return newest.read_bytes()
 
 
 def files(project: Project, asset: str, version: str) -> dict:

@@ -1,12 +1,13 @@
 ---
 name: change-asset
-description: Change, fix, optimise, clean up, convert or inspect an existing 3D model in Apollo (a pinned note, reshape, recolour, wrong scale or origin, broken normals, too many triangles, a moving door or lid, an imported file) by working in Blender through Blender MCP, then importing the result as a new version.
+description: Change, fix, optimise, clean up, convert or inspect an existing 3D model in Apollo (a pinned note, reshape, recolour, wrong scale or origin, broken normals, too many triangles, a moving door or lid, an imported file) with scripts run in Blender, then importing the result as a new version.
 ---
 
 # Change an asset
 
-You work in Blender through your Blender MCP tools, then import the result as a **new** version.
-Read `references/blender-mcp.md` before your first call: what you send runs at once, with no
+You work with `run_build_script`, which runs your Python in a background Blender and keeps each
+script in the model's folder, then you import the result as a **new** version.
+Read `references/blender.md` before your first call: what you send runs at once, with no
 approval, on the person's own computer.
 
 Answer in the language the person wrote the request in.
@@ -38,8 +39,8 @@ Answer in the language the person wrote the request in.
 4. `inspect_model(asset_id, version)`: each object's size, triangles, open and non-manifold edges,
    pieces, UVs, materials; textures; bones and clips. Use its names in the script.
 5. A note you cannot understand: ask with `reply_to_note(asset_id, note_id, question)` and stop.
-6. `open_blender()`, then set up and bring the version in as `references/blender-mcp.md` says.
-7. Make the change with `execute_blender_code`, in steps, and `look` after each.
+6. Read `references/blender.md`. Your first run takes `start=` the version you are changing.
+7. Make the change in steps with `run_build_script`, and look at its pictures after each.
 8. Export and `import_project_model(path, name, asset_id=..., version=..., note_ids=[...])`. Pass
    `max_triangles` when the budget is not the default 20000. The import stops if bones or clips
    were lost.
@@ -67,7 +68,7 @@ Answer in the language the person wrote the request in.
 | Doors, lids, wheels, levers | `references/animation-props.md` |
 
 ## In Blender
-- Work only in your own scene (the setup makes it). Import `math`, `numpy` as needed.
+- Import `math`, `numpy` as needed.
 - **Never look up an object or material by a guessed name.** Use `common.mesh_objects()` and
   choose by position, size or material, or use the names `inspect_model` gave.
 - Metres, Z up, origin at the base. Keep it so. Measure from vertices (`common.bounds`), not
@@ -75,7 +76,7 @@ Answer in the language the person wrote the request in.
 - The export applies modifiers (bigger files for Array and Mirror), except on a rigged model, where
   a modifier left in place is lost: apply it yourself.
 - Never remove or rename bones or animations.
-- Scanned textures: see `references/blender-mcp.md` § Poly Haven and the finish-asset skill's `references/texturing.md`.
+- Scanned textures: see `references/blender.md` § Poly Haven and the finish-asset skill's `references/texturing.md`.
 
 ## Traps with an imported model
 - Vertices are split along hard edges and UV seams. Merging them can make a faceted model look
@@ -132,4 +133,4 @@ If the model is one joined mesh, `target` is the whole model: select vertices ne
 ## References (load with `read_skill("change-asset", path)`)
 - `references/import-cleanup.md`: checking and cleaning a model brought in or generated.
 - `references/animation-props.md`: doors, lids, wheels.
-- `references/blender-mcp.md`: Blender MCP, the setup code, bringing work back.
+- `references/blender.md`: build scripts, looking, bringing work back.

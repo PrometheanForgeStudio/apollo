@@ -91,12 +91,12 @@ matches it. Optional, and only with the person's yes: `references/photo-projecti
 
 ## Textures from Poly Haven (CC0, free)
 `search_polyhaven(query, "textures")`, show a few choices, then
-fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven). See `references/texturing.md`. Credit "Poly Haven
+fetch it with `polyhaven.fetch` (change-asset skill, `references/blender.md` § Poly Haven). See `references/texturing.md`. Credit "Poly Haven
 (polyhaven.com), CC0" in your answer and on the note.
 
 ## A model from Poly Haven
 `search_polyhaven(query, "models")`, then
-fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven), import its glTF, then export and import as any model.
+fetch it with `polyhaven.fetch` (change-asset skill, `references/blender.md` § Poly Haven), import its glTF, then export and import as any model.
 
 ## Several assets
 `references/batch.md`.

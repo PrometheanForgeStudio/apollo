@@ -37,7 +37,7 @@ Say what you read in the picture ("red = seat, wood; blue = legs, wood; green = 
 On a monolithic generated mesh the zones may need hand adjustment.
 
 ## A Poly Haven set
-Fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven), id from `search_polyhaven`; names of maps differ between assets, so print them.
+Fetch it with `polyhaven.fetch` (change-asset skill, `references/blender.md` § Poly Haven), id from `search_polyhaven`; names of maps differ between assets, so print them.
 Use the OpenGL normal map (`nor_gl`), never `nor_dx`.
 ```python
 maps = {name.lower(): path for name, path in TEXTURES["<id>"].items()}

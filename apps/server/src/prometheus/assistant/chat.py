@@ -70,7 +70,7 @@ from prometheus.assistant.turns import Emit
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiConversation, AiIntegration, utcnow
 from prometheus.identity import APP
-from prometheus.tooling import LocalMcp, ToolContext
+from prometheus.tooling import LocalMcp, ToolContext, changes
 
 log = logging.getLogger(__name__)
 
@@ -165,7 +165,7 @@ def _delegation(
         description="Looks things up with the app's read-only tools and reports back.",
         deps_type=ToolContext,
         instructions=INVESTIGATOR,
-        toolsets=[FunctionToolset([t for t in request.tools if not t.requires_approval])],
+        toolsets=[FunctionToolset([t for t in request.tools if not changes(t)])],
         capabilities=[*harness.robustness(request.context.data_dir), *harness.safety()],
     )
 

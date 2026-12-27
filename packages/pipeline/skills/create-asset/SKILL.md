@@ -43,7 +43,7 @@ Copy this list into your answer for a full build and tick it as you go:
 - [ ] Brief                       references/brief.md       confirmed, assumptions logged
 - [ ] Source                      references/sourcing.md    marketplace, script, file or AI
 - [ ] Intent                      palette, materials, finishes (below), logged
-- [ ] Build                       in Blender (Blender MCP), then import
+- [ ] Build                       in Blender (run_build_script), then import
 - [ ] Look                        view_model, inspect_model
 - [ ] Clean                       change-asset skill
 - [ ] Texture                     finish-asset skill, references/texturing.md
@@ -69,10 +69,9 @@ Copy this list into your answer for a full build and tick it as you go:
    (three at least on an object of several parts), each with its finish (matte, satin, gloss,
    worn metal...) — one material per physical material. For a character, a design sheet: silhouette,
    proportions in heads, hair, face, hands, clothes.
-7. `open_blender()`, then set up as the change-asset skill's `references/blender-mcp.md` says
-   (`read_skill`), with an empty scene of your own. What you send runs at once, without approval.
-8. Build with `execute_blender_code`, in steps, and `look` after each. Do not guess Blender's API
-   names twice: print what exists (`print(dir(x))`).
+7. Read the change-asset skill's `references/blender.md` (`read_skill`).
+8. Build in steps with `run_build_script`, the first with `start="new"`, and look at its pictures
+   after each. Do not guess Blender's API names twice: print what exists (`print(dir(x))`).
 9. Export and `import_project_model(path, name, category, asset_id=...)`. The budget reported
    against is 20000 triangles unless you pass `max_triangles`; pass it for a detailed, background or
    print model (see `references/topology.md`).
@@ -85,10 +84,9 @@ Copy this list into your answer for a full build and tick it as you go:
 
 ## In Blender
 
-- Run the setup code first: it gives `bpy`, `bmesh`, `mathutils` and `common`, in an empty scene of
-  your own. Import `math`, `numpy` as needed.
+- Each script starts with `bpy`, `bmesh`, `mathutils` and `common` imported. Import `math`, `numpy` as needed.
 - Metres. **Z up**, front -Y. The model stands on Z = 0, centred on X = 0, Y = 0.
-- Export only at the end, as the setup says. Do not add cameras or lights to the export.
+- Export only at the end, as `blender.md` says. Do not add cameras or lights to the export.
 - `print()` whatever you want to check.
 - Helpers:
 

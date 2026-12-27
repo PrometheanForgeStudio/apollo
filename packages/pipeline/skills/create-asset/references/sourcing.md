@@ -8,8 +8,8 @@ marketplaces or build it from scratch?"**
 | A file already in the project | `list_project_models`, `import_project_model` | the person's own work | licence is unknown until they say |
 | Poly Haven (CC0) | `search_polyhaven(query, "models")` | common props, scanned | fewer subjects |
 | Sketchfab / Poly Pizza | `search_market`, `get_market_model` | anything that exists | licences vary; a download needs the person's key and approval |
-| Python you write | Blender MCP | furniture, architecture, stylised, low poly, printed objects | more geometric |
-| Geometry Nodes, from Python | Blender MCP | railings, stone walls, scattering, patterns | powerful but complex |
+| Python you write | `run_build_script` | furniture, architecture, stylised, low poly, printed objects | more geometric |
+| Geometry Nodes, from Python | `run_build_script` | railings, stone walls, scattering, patterns | powerful but complex |
 | AI image-to-3D | `propose_run` or the person's New version form | organic and realistic forms | one dense mesh that needs repair (`ai-generation.md`) |
 
 ## Search a marketplace
@@ -25,7 +25,7 @@ marketplaces or build it from scratch?"**
    again. After two or three misses, offer to build it instead.
 5. `get_market_model(source, model_id, name, category)`. The person sees author, licence and size
    and approves the download: you cannot approve it.
-6. A Poly Haven model: fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven) and import its glTF. Take 1k unless a close-up or a
+6. A Poly Haven model: fetch it with `polyhaven.fetch` (change-asset skill, `references/blender.md` § Poly Haven) and import its glTF. Take 1k unless a close-up or a
    console target needs 2k (measured on one chair: 16 MB from 2k maps, 0.5 MB from 1k).
 
 ### Licences

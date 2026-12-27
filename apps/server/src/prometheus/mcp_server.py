@@ -41,7 +41,7 @@ from prometheus import __version__, audit, mcp_api
 from prometheus.assistant.integrations import RemoteTool
 from prometheus.db.models import ApiToken, User, utcnow
 from prometheus.identity import APP
-from prometheus.tooling import ToolContext
+from prometheus.tooling import ToolContext, changes
 
 log = logging.getLogger(__name__)
 
@@ -131,7 +131,7 @@ def offered_tools(tools: Sequence[Tool], proposing: bool = False) -> dict[str, T
         t.name: t
         for t in tools
         if (t.metadata or {}).get("remote", True)
-        and (not t.requires_approval or (proposing and (t.metadata or {}).get("proposes")))
+        and (not changes(t) or (proposing and (t.metadata or {}).get("proposes")))
     }
 
 
@@ -177,7 +177,7 @@ class McpEndpoint:
                             description=t.tool_def.description,
                             input_schema=t.tool_def.parameters_json_schema,
                             annotations=types.ToolAnnotations(
-                                read_only_hint=not t.requires_approval
+                                read_only_hint=not changes(t)
                             ),
                         )
                         for t in offered.values()

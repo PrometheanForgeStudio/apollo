@@ -278,5 +278,5 @@ at most 2 m each. The model at rest looks the same; only where the skin bends ch
 ## Posing a generated Rigify rig
 
 Its limbs ship in IK, so the FK controls do nothing until flipped, with no error
-(`references/characters.md` § FK and IK). And do not generate Rigify through Blender MCP: every
+(`references/characters.md` § FK and IK). And do not generate Rigify with `run_build_script`: every
 control bone would be exported as a joint. Use `character-3d` with `provider.rig=blender-rigify`.

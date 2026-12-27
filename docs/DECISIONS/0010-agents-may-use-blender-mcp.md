@@ -1,6 +1,6 @@
 # 0010: Agents may work in the person's open Blender through Blender MCP
 
-Status: Accepted (owner, 2026-12-26)
+Status: Replaced by [0011](0011-agents-build-with-scripts-run-by-apollo.md)
 
 ## Context
 

@@ -151,8 +151,8 @@ def read_run_log(ctx: RunContext[ToolContext], run_id: str) -> str:
 def _no_scripts(pipeline: str) -> None:
     if pipeline in ("change-3d", "create-3d"):
         raise ModelRetry(
-            "Agents make and change models in the person's open Blender with Blender MCP, then "
-            "import the result with import_project_model (see read_skill change-asset)."
+            "Agents make and change models with run_build_script, then import the result with "
+            "import_project_model (see read_skill change-asset)."
         )
 
 
@@ -193,17 +193,36 @@ def run_pipeline(
     return {"run_id": run["id"], "status": run["status"]}
 
 
-def open_blender(ctx: RunContext[ToolContext]) -> dict:
-    """Open Blender with the Blender MCP server running, on the computer Apollo runs on. Call it
-    before making or changing a model when your Blender MCP tools get no answer. Does nothing when
-    one is already open and serving. Then use your Blender MCP tools (read_skill change-asset).
+def run_build_script(
+    ctx: RunContext[ToolContext],
+    asset_id: str,
+    name: str,
+    code: str,
+    start: str = "",
+    look: bool = True,
+) -> list:
+    """Build or change a model: your Python runs in a background Blender, and the script is kept in
+    the model's own folder. Each run goes on from what the last one left. Returns what it printed,
+    its `result`, the scene's size and triangles, and pictures of it (colour, then grey). A script
+    that fails changes nothing. Read the change-asset skill's references/blender.md first. This
+    makes no version: export a GLB and import it with import_project_model.
+
+    Args:
+        asset_id: From list_assets or create_asset.
+        name: What the step does, like "legs" or "darker seat".
+        code: The script. bpy, bmesh, mathutils and common are imported. To get data back, set
+            `result` to a dict.
+        start: Leave out to go on from the last run. "new" for an empty scene; a version like
+            v0002 to start from that version's model.
+        look: False to skip the pictures, for a step that changes nothing to see.
     """
     try:
-        out = run_json(_project(ctx), "blender", "open", timeout=120)
+        out = assets.build(_project(ctx), asset_id, name, code, start, look)
     except (ValueError, PipelineError) as exc:
         raise _refused(exc) from None
-    _record(ctx, "studio.blender.open", "blender")
-    return out
+    _record(ctx, "studio.asset.script", asset_id)
+    pictures = out.pop("images")
+    return [out, *(_picture(p) for p in pictures)]
 
 
 def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> dict:
@@ -225,7 +244,7 @@ def publish_asset(ctx: RunContext[ToolContext], asset_id: str, version: str) -> 
 def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
     """The change requests a person pinned on an asset. `state` is open, waiting (a change is
     queued or waits for approval), changed (made, not yet accepted), done or declined.
-    `last_error` says why the newest try failed: fix it in the open Blender and import it again.
+    `last_error` says why the newest try failed: fix it with run_build_script and import it again.
     `point_blender` is the pinned spot in Blender's axes (z up), in metres.
 
     Args:
@@ -517,7 +536,7 @@ def list_project_models(ctx: RunContext[ToolContext]) -> list:
 
 def search_polyhaven(ctx: RunContext[ToolContext], query: str, type: str = "textures") -> list:
     """Free CC0 scans on polyhaven.com. Fetch one inside Blender by its id (read_skill change-asset
-    references/blender-mcp.md).
+    references/blender.md).
 
     Args:
         query: Words, like "rusty metal".
@@ -658,7 +677,7 @@ def make_variations(
     copy_notes: bool = True,
 ) -> list:
     """Variations of a version, each a new asset copied from it, with what should be different
-    pinned as its first note. Then work through each one's notes in the open Blender (Blender MCP)
+    pinned as its first note. Then work through each one's notes with run_build_script
     and import each result. The original is
     not touched.
 
@@ -736,7 +755,7 @@ def import_project_model(
     max_triangles: int | None = None,
 ) -> dict:
     """Make an asset from a model file in the project folder, or a new version of an asset you
-    name. This is how models you make or change in the open Blender (Blender MCP) come back:
+    name. This is how models you make or change with run_build_script come back:
     export a GLB to apollo/incoming/ in the project folder and import it. The file is copied.
 
     Args:
@@ -876,11 +895,12 @@ TOOLS = (
     Tool(inspect_project_model),
     Tool(search_polyhaven),
     Tool(search_market),
+    # No Approve card (ADR 0011). It runs code, so only who may propose gets it.
+    Tool(run_build_script, metadata={"proposes": True, "changes": True}),
     *(
         Tool(f, requires_approval=True, metadata=PROPOSES)
         for f in (
             create_asset,
-            open_blender,
             get_market_model,
             add_note,
             reply_to_note,

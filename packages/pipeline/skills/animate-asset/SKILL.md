@@ -8,7 +8,7 @@ description: Rig a character or creature in Apollo and give it motion (skeleton 
 Two kinds of run do the heavy work, and you only **ask** for them: `propose_run(asset_id,
 pipeline, params)` queues it, a person reads it on the asset's page and approves it, then Apollo
 runs it and saves a new version. **You cannot approve it.** Changes to the mesh or skeleton that
-no pipeline does you make in Blender through Blender MCP (change-asset skill), without approval.
+no pipeline does you make with `run_build_script` (change-asset skill), without approval.
 
 Answer in the language the person wrote the request in.
 

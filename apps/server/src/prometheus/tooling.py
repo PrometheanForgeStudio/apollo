@@ -8,7 +8,14 @@ Approve and Deny, and runs it only once approved.
 from dataclasses import dataclass
 from pathlib import Path
 
+from pydantic_ai import Tool
 from sqlalchemy import Engine
+
+
+def changes(tool: Tool) -> bool:
+    """Whether a tool changes anything. `metadata={"changes": True}` says so for one that runs
+    with no Approve card, which is then kept from whatever may only look."""
+    return tool.requires_approval or bool((tool.metadata or {}).get("changes"))
 
 
 @dataclass(frozen=True)

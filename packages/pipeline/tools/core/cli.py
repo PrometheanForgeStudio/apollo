@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tools.core import addons, batch, blender_mcp, blender_helpers, market, notes, optin, outputs, polyhaven, publish, roblox
+from tools.core import addons, batch, blender_helpers, build_scripts, market, notes, optin, outputs, polyhaven, publish, roblox
 from tools.core.storage import read_json, write_json
 
 
@@ -86,12 +86,13 @@ def add_parsers(subparsers) -> None:
     pip.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     pip.add_argument("--json", action="store_true")
 
-    bl = subparsers.add_parser("blender", help="Open Blender with the Blender MCP server running")
-
-    bl.add_argument("action", choices=["open", "status"])
-
+    bl = subparsers.add_parser("blender", help="Run an agent's build script in a background Blender")
+    bl.add_argument("asset_id")
+    bl.add_argument("code_file", help="The script; a copy is kept in the asset's scripts folder")
+    bl.add_argument("--name", default="script")
+    bl.add_argument("--start", default="", help="new, or a version; default: go on from the last run")
+    bl.add_argument("--no-look", action="store_true", help="Render no pictures")
     bl.add_argument("--json", action="store_true")
-
 
     upg = subparsers.add_parser("upgrade", help="Upgrade guidance: check installed tools against the supported minimums")
     usub = upg.add_subparsers(dest="upgrade_cmd", required=True)
@@ -476,9 +477,14 @@ def _handle(args: argparse.Namespace) -> int:
     if args.domain == "benchmark":
         return _benchmark(args)
     if args.domain == "blender":
+        from tools.core.assets import AssetNotFound, Library
         try:
-            data = blender_mcp.status() if args.action == "status" else blender_mcp.open_blender()
-        except (ValueError, OSError) as e:
+            data = build_scripts.run(Library(), args.asset_id, args.name,
+                                     Path(args.code_file).read_text(encoding="utf-8"), args.start, not args.no_look)
+        except AssetNotFound:
+            _print({"ok": False, "error": f"no asset or version {args.asset_id} {args.start}"}, args.json, "✗ not found")
+            return 1
+        except (ValueError, OSError, RuntimeError) as e:     # RuntimeError: another run holds the lock
             _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
             return 1
         _print(data, args.json, json.dumps(data))

@@ -231,7 +231,7 @@ dark, mid and light, not from a general figure about the material.
 
 **Start from a scanned set whenever the family has one** (rust, chipped paint, galvanised metal, wood,
 plaster, stone, fabric): noise makes a smear where a scan has flakes, pits, runs and chips.
-`search_polyhaven(query)`, fetch it with `polyhaven.fetch` (change-asset skill, `references/blender-mcp.md` § Poly Haven); `TEXTURES["<id>"]` maps names to paths. **Look before choosing**: each set has a thumbnail at
+`search_polyhaven(query)`, fetch it with `polyhaven.fetch` (change-asset skill, `references/blender.md` § Poly Haven); `TEXTURES["<id>"]` maps names to paths. **Look before choosing**: each set has a thumbnail at
 `https://cdn.polyhaven.com/asset_img/thumbs/<id>.png?width=256&height=256`; compare it with the crop of
 that region (if you cannot open links, give the person the two or three candidates). Box projection needs no UVs while building; bake to UVs before the end (glTF carries textures,
 not node trees):

@@ -1167,7 +1167,7 @@ export interface paths {
         };
         /**
          * Preview Blender
-         * @description The open Blender's 3D viewport as a PNG. 404 when no Blender is open.
+         * @description The newest build script's picture as a PNG. 404 when none ran lately.
          */
         get: operations["preview_blender_api_studio_preview_blender_get"];
         put?: never;
@@ -5938,7 +5938,10 @@ export interface operations {
     };
     preview_blender_api_studio_preview_blender_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5951,6 +5954,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

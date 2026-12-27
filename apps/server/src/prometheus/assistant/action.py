@@ -13,7 +13,7 @@ from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import chat, history
 from prometheus.db.models import AiConversation
 from prometheus.jobs import Job
-from prometheus.tooling import ToolContext
+from prometheus.tooling import ToolContext, changes
 
 
 async def ask_assistant(app: FastAPI, who: ToolContext, prompt: str, job: Job) -> None:
@@ -51,7 +51,7 @@ async def ask_assistant(app: FastAPI, who: ToolContext, prompt: str, job: Job) -
             agent=agent,
             title_model=None,
             advisor_model=None,
-            tools=[t for t in app.state.tools if not t.requires_approval],
+            tools=[t for t in app.state.tools if not changes(t)],
             integrations=[],
             box=app.state.secret_box,
             memory=False,

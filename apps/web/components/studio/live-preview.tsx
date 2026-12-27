@@ -52,7 +52,7 @@ export function PreviewToggle() {
   )
 }
 
-/** A picture of the open Blender's viewport, taken again while this is on screen. */
+/** The newest build picture, fetched again while this is on screen. */
 function useViewport() {
   const [image, setImage] = React.useState<string>()
   const [state, setState] = React.useState<"looking" | "open" | "closed">(
@@ -83,7 +83,7 @@ function useViewport() {
             setImage(undefined)
             setState("closed")
           } else {
-            // Busy: the last picture stays.
+            // The last picture stays.
             const body = (await res.json().catch(() => null)) as {
               detail?: string
             } | null
@@ -116,7 +116,7 @@ function Preview() {
   const { t } = useTranslation("studio")
   const viewport = useViewport()
   const [chosen, setChosen] = React.useState<"blender" | "asset">()
-  // Blender while it is open, until the person picks.
+  // Blender while a build is recent, until the person picks.
   const tab = chosen ?? (viewport.state === "open" ? "blender" : "asset")
   return (
     <>

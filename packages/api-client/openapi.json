@@ -2966,11 +2966,41 @@
           "studio"
         ],
         "summary": "Preview Blender",
-        "description": "The open Blender's 3D viewport as a PNG. 404 when no Blender is open.",
+        "description": "The newest build script's picture as a PNG. 404 when none ran lately.",
         "operationId": "preview_blender_api_studio_preview_blender_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }

@@ -1,22 +1,12 @@
-"""The MCP server this app installed (Blender): every agent gets it, and is not asked about it."""
+"""An MCP server this app installed: every agent gets it, and is not asked about it."""
 
 import asyncio
 import contextlib
-import dataclasses
 
 from prometheus.assistant import external
-from prometheus.studio import blender
 from prometheus.tooling import LocalMcp
 
 SERVER = LocalMcp("blender", "/x/blender-mcp", ("execute_blender_code",), "note")
-
-
-def test_only_an_installed_server_is_offered(monkeypatch, tmp_path) -> None:
-    found = {"installed": False, "command": "", "tools": []}
-    monkeypatch.setattr(blender, "run_json", lambda *a, **k: found)
-    assert blender.local_mcp(tmp_path) == []
-    found.update(installed=True, command=SERVER.command, tools=list(SERVER.tools))
-    assert blender.local_mcp(tmp_path) == [dataclasses.replace(SERVER, note=blender.NOTE)]
 
 
 def test_an_external_agent_is_given_the_server_and_not_asked(monkeypatch, tmp_path) -> None:

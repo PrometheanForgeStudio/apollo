@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
 from test_mcp_server import names, rpc, token
 
-from prometheus.mcp_server import temporary_token
+from prometheus.mcp_server import offered_tools, temporary_token
 from prometheus.studio import assets, commands, tools
 from prometheus.studio.runs import RunStore, parse_progress
 from prometheus.studio.tools import TOOLS
@@ -256,7 +256,6 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     changing = {n for n, t in by_name.items() if t.requires_approval}
     proposing = {
         "create_asset",
-        "open_blender",
         "get_market_model",
         "add_note",
         "reply_to_note",
@@ -273,7 +272,9 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     }
     # Running a whole pipeline and publishing are never offered outside the chat.
     assert changing == proposing | {"run_pipeline", "publish_asset"}
-    assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing
+    assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing | {
+        "run_build_script"  # no card: see test_a_build_script_needs_no_card
+    }
     context = ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     ctx = SimpleNamespace(deps=context)
     record = by_name["create_asset"].function(ctx, "Barrel")
@@ -460,7 +461,7 @@ def test_agents_cannot_submit_blender_scripts(app, admin: TestClient) -> None:
     by_name = {t.name: t.function for t in TOOLS}
     assert not {"create_model", "change_model"} & set(by_name)
     for tool in ("run_pipeline", "propose_run"):
-        with pytest.raises(ModelRetry, match="Blender MCP"):
+        with pytest.raises(ModelRetry, match="run_build_script"):
             by_name[tool](ctx, asset_id, "create-3d", {"script": "pass"})
 
 
@@ -542,3 +543,18 @@ def test_an_agent_is_told_why_and_reads_no_scripts_back(app, admin: TestClient) 
         by_name["show_asset"](ctx, "nope")
     shown = tools._without_scripts({"params": {"script": "x" * 300}, "stages": [{"script": "a"}]})
     assert "left out" in shown["params"]["script"] and shown["stages"] == [{"script": "a"}]
+
+
+def test_a_build_script_needs_no_card_and_stays_from_those_who_only_look(monkeypatch) -> None:
+    tool = next(t for t in TOOLS if t.name == "run_build_script")
+    assert not tool.requires_approval
+    assert "run_build_script" not in offered_tools(TOOLS)
+    assert "run_build_script" in offered_tools(TOOLS, proposing=True)
+
+    ran: list[str] = []
+    monkeypatch.setattr(assets, "run_json", lambda project, *args, **k: ran.extend(args) or {})
+    assets.build(None, "crate", "lid", "pass", "v0001", look=False)
+    assert ran[:2] == ["blender", "crate"]
+    assert ran[3:] == ["--name=lid", "--start=v0001", "--no-look"]
+    with pytest.raises(ValueError):
+        assets.build(None, "crate", "lid", "pass", "../x", look=True)
