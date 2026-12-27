@@ -887,6 +887,12 @@ class RealUprightTest(unittest.TestCase):
         self.assertEqual("after", stages["concept"].approval)
         self.assertEqual("before", stages["source"].approval)
         self.assertEqual({"image", "back", "right"}, set(stages["source"].inputs))
+        # The concept may be at any angle: it is only the reference for the front the others start from.
+        self.assertEqual("cutout:image", stages["front"].inputs["image"])
+        for view in ("back", "right"):
+            self.assertEqual("front-cutout:image", stages[view].inputs["image"])
+        self.assertEqual("front-cutout:image", stages["source"].inputs["image"])
+        self.assertNotIn("front", single)
         self.assertEqual("after", single["concept"].approval)
         self.assertIsNone(single["source"].approval)
         self.assertEqual(["image"], list(single["source"].inputs))

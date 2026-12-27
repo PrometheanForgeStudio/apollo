@@ -720,7 +720,10 @@ def _prop3d_stages(p: dict) -> list[Stage]:
 
 
 def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
-    """brief -> concept image -> cutout -> back and side views -> mesh -> prop-3d tail.
+    """brief -> concept image -> cutout -> front, back and side views -> mesh -> prop-3d tail.
+
+    The concept may show the subject from any angle, so it never shapes a mesh of several views: a
+    straight front view is drawn from it, and the other views from that front.
 
     A person approves the concept, then the views, before the mesh is made from them. hf-trellis
     takes one picture, so it has no views and only the concept is approved."""
@@ -754,9 +757,15 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
     pictures = {"image": "cutout:image"}
     back = views == "draw"
     if back:
-        sides, wired = _side_stages(p, seed, "cutout:image")
-        stages += _back_stages(p, seed, "cutout:image") + sides
-        pictures |= {"back": "back-cutout:image", **wired}
+        stages += [
+            Stage("front", capability="image.draw-front", provider=_painter(p), title="Draw the front",
+                  params={"seed": seed}, inputs={"image": "cutout:image"}, marks="generated", timeout_s=1800),
+            Stage("front-cutout", capability="image.remove-background", provider="birefnet",
+                  title="Cut out the front", inputs={"image": "front:image"}),
+        ]
+        sides, wired = _side_stages(p, seed, "front-cutout:image")
+        stages += _back_stages(p, seed, "front-cutout:image") + sides
+        pictures |= {"image": "front-cutout:image", "back": "back-cutout:image", **wired}
     stages.append(Stage("source", capability="mesh.generate.from-views" if back else "mesh.generate.from-image",
                         provider="pixal3d", title="Make the mesh", inputs=pictures, marks="generated",
                         approval="before" if back else None))
@@ -864,8 +873,8 @@ PROP_3D_FROM_BRIEF = Pipeline(
                   help="Pixal3D runs on this machine; hf-trellis is TRELLIS on a public Hugging Face Space, "
                        "which is sent the picture"),
         ParamSpec("views", "Back and sides", "choice", "draw", ["draw", "none"],
-                  help="draw: the back and right side are drawn from the concept (left mirrors right), you approve "
-                       "them, and they shape the mesh (Pixal3D only; skins cannot repaint such a model) · "
+                  help="draw: the front is drawn from the concept, then the back and right side from the front "
+                       "(left mirrors right), you approve them, and they shape the mesh (Pixal3D only; skins cannot repaint such a model) · "
                        "none: the mesh is made from the concept alone"),
         ParamSpec("image_steps", "Concept steps", "number", None, help="empty: 4 for FLUX, 8 for Qwen-Image"),
         ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],

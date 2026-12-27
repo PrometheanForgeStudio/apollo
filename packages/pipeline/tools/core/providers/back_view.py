@@ -1,4 +1,4 @@
-"""The back or the right side of a subject, drawn from its front picture by FLUX.2 Klein in edit mode.
+"""The front, back or right side of a subject, drawn from a picture of it by FLUX.2 Klein in edit mode.
 
 The wording and the grey backdrop are adapted from image-to-3dlab (Apache-2.0, commit 019edc4,
 image_to_3dlab/back_view.py), which drew them with Qwen-Image. Runs on cached weights only.
@@ -32,6 +32,14 @@ SIDE_PROMPT = ("The side view from a turnaround sheet of the same subject as in 
                "lighting, plain light grey background.")
 
 
+FRONT_PROMPT = ("The front view from a turnaround sheet of the same subject as in the reference image: the "
+                "camera stands directly in front of it, level with its middle, looking straight at its front "
+                "face. Flat orthographic elevation: horizontal edges of the front are level, upright edges are "
+                "vertical. The whole subject is in the frame. Same parts, same pose, same proportions, same "
+                "colours, materials and design as in the reference. Flat even lighting, plain light grey "
+                "background.")
+
+
 def brush_prompt(instruction: str) -> str:
     """What goes in the painted area, set in the picture it belongs to."""
     words = " ".join(str(instruction or "").split())[:500].strip().rstrip(".")
@@ -58,7 +66,9 @@ class BackView(MfluxFlux2):
     id = "flux2-back-view"
     progress = staticmethod(diffusion_step)
     name = "FLUX.2 Klein views"
-    capabilities = [Capability("image.draw-back", "Draw the back of a subject from its front picture",
+    capabilities = [Capability("image.draw-front", "Draw a subject straight from the front, from any picture of it",
+                               inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),
+                    Capability("image.draw-back", "Draw the back of a subject from its front picture",
                                inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),
                     Capability("image.recolour", "Change the colours and materials of a subject, keeping its shape",
                                inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),
@@ -83,11 +93,12 @@ class BackView(MfluxFlux2):
         if ctx.capability == "image.recolour":
             return self._recolour(ctx, seed)
         reference = ctx.work_dir / "reference.png"
-        side = ctx.capability == "image.draw-side"
-        out = ctx.work_dir / ("right.png" if side else "back.png")
+        name, prompt = {"image.draw-front": ("front.png", FRONT_PROMPT), "image.draw-back": ("back.png", PROMPT),
+                        "image.draw-side": ("right.png", SIDE_PROMPT)}[ctx.capability]
+        out = ctx.work_dir / name
         procs.run([mlx_venv_python(), SCRIPT, "grey", ctx.inputs["image"], reference], ctx.log,
                   cwd=ctx.work_dir, timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
-        argv, env = klein.command(SIDE_PROMPT if side else PROMPT, seed, self.default_steps, out,
+        argv, env = klein.command(prompt, seed, self.default_steps, out,
                                   reference=reference, model=self.model)
         procs.run(argv, ctx.log, cwd=ctx.work_dir, env=env,
                   timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)

@@ -174,6 +174,10 @@ deep the subject is. Without `left_image` the left side is the right one mirrore
 detail ends up on both. All views are framed at one height. Pixel Match paints from the front and
 the back only: a drawn side never lines up well enough to paint.
 
+From a brief (`prop-3d-from-brief` with `views=draw`), the concept can show the subject from any
+angle, so it is not used as the front: `front → front-cutout` draws a straight front view from it,
+and the back and right side are drawn from that front.
+
 ## 2f. Spot fix
 
 `prop-3d` and `character-3d` with `fix_version=v000N` and `spots` replace everything up to
