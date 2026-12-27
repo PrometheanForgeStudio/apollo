@@ -1,10 +1,18 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { BrushIcon } from "lucide-react"
 
+import { Slider } from "@workspace/ui/components/slider"
 import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 
 import { studio, versionUrl } from "@/lib/studio/api"
@@ -20,13 +28,26 @@ function picture(v: VersionRecord, side: Side) {
     .sort((a, b) => Number(a.split(/[-:]/)[2]) - Number(b.split(/[-:]/)[2]))
     .at(-1)
   if (brushed) return v.artifacts[brushed]
-  return side === "front" ? v.artifacts["reference:source"] : (v.artifacts["back:image"] ?? v.artifacts["back:source"])
+  return side === "front"
+    ? v.artifacts["reference:source"]
+    : (v.artifacts["back:image"] ?? v.artifacts["back:source"])
 }
 
 /** Whether this version was made from a picture that can still be changed. */
-export const canBrush = (v: VersionRecord) => ["prop-3d", "character-3d"].includes(v.pipeline) && Boolean(picture(v, "front"))
+export const canBrush = (v: VersionRecord) =>
+  ["prop-3d", "character-3d"].includes(v.pipeline) &&
+  Boolean(picture(v, "front"))
 
-export function PictureBrush({ asset, record, onStarted }: { asset: string; record: VersionRecord; onStarted: (run: string) => void }) {
+export function PictureBrush({
+  asset,
+  record,
+  onStarted,
+}: {
+  asset: string
+  record: VersionRecord
+  onStarted: (run: string) => void
+}) {
+  const { t } = useTranslation("studio")
   const [open, setOpen] = React.useState(false)
   const [side, setSide] = React.useState<Side>("front")
   const [size, setSize] = React.useState(48)
@@ -59,9 +80,15 @@ export function PictureBrush({ asset, record, onStarted }: { asset: string; reco
     const view = shown.current
     if (!view || !mask.current) return
     const box = view.getBoundingClientRect()
-    const to: [number, number] = [((e.clientX - box.left) * view.width) / box.width, ((e.clientY - box.top) * view.height) / box.height]
+    const to: [number, number] = [
+      ((e.clientX - box.left) * view.width) / box.width,
+      ((e.clientY - box.top) * view.height) / box.height,
+    ]
     const from = last.current ?? to
-    for (const [canvas, colour] of [[view, "#ff3b30"], [mask.current, "#fff"]] as const) {
+    for (const [canvas, colour] of [
+      [view, "#ff3b30"],
+      [mask.current, "#fff"],
+    ] as const) {
       const g = canvas.getContext("2d")!
       g.strokeStyle = colour
       g.lineWidth = (size * view.width) / 1024
@@ -87,20 +114,37 @@ export function PictureBrush({ asset, record, onStarted }: { asset: string; reco
   async function run() {
     setBusy(true)
     try {
-      const blob = await new Promise<Blob>((ok, no) => mask.current!.toBlob((b) => (b ? ok(b) : no(new Error("no mask"))), "image/png"))
-      const { path } = await studio<{ path: string }>("/uploads?name=brush-mask.png", {
-        method: "PUT",
-        file: new File([blob], "brush-mask.png", { type: "image/png" }),
-      })
+      const blob = await new Promise<Blob>((ok, no) =>
+        mask.current!.toBlob(
+          (b) => (b ? ok(b) : no(new Error(t("pictureBrush.noMask")))),
+          "image/png"
+        )
+      )
+      const { path } = await studio<{ path: string }>(
+        "/uploads?name=brush-mask.png",
+        {
+          method: "PUT",
+          file: new File([blob], "brush-mask.png", { type: "image/png" }),
+        }
+      )
       // A version keeps them as a list; one typed into the form may still be text.
       const saved: unknown = record.params.brushes
-      const before = (typeof saved === "string" ? JSON.parse(saved || "[]") : (saved ?? [])) as object[]
+      const before = (
+        typeof saved === "string" ? JSON.parse(saved || "[]") : (saved ?? [])
+      ) as object[]
       const started = await studio<Run>(`/assets/${asset}/run`, {
         method: "POST",
         body: {
           pipeline: record.pipeline,
           from_version: record.version,
-          params: { brushes: JSON.stringify([...before, { on: side, mask: path, text }]), fix_version: "", spots: "" },
+          params: {
+            brushes: JSON.stringify([
+              ...before,
+              { on: side, mask: path, text },
+            ]),
+            fix_version: "",
+            spots: "",
+          },
         },
       })
       setOpen(false)
@@ -115,24 +159,42 @@ export function PictureBrush({ asset, record, onStarted }: { asset: string; reco
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <BrushIcon data-icon="inline-start" /> Brush the picture
+        <BrushIcon data-icon="inline-start" /> {t("pictureBrush.trigger")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Brush the picture of {record.version}</DialogTitle>
+            <DialogTitle>
+              {t("pictureBrush.title", { version: record.version })}
+            </DialogTitle>
             <DialogDescription>
-              Paint over the part to change and say what belongs there. Only that part is drawn again, then a new version
-              waits for you to approve the picture before it builds the model.
+              {t("pictureBrush.description")}
             </DialogDescription>
           </DialogHeader>
           {picture(record, "back") ? (
-            <Choice value={side} choices={[{ value: "front", label: "Front picture" }, { value: "back", label: "Back picture" }]} onChange={(v) => setSide(v as Side)} />
+            <Choice
+              value={side}
+              choices={[
+                { value: "front", label: t("pictureBrush.front") },
+                { value: "back", label: t("pictureBrush.back") },
+              ]}
+              onChange={(v) => setSide(v as Side)}
+            />
           ) : null}
           {art ? (
             <div className="checker relative mx-auto w-fit">
               {/* eslint-disable-next-line @next/next/no-img-element -- a version's own file, shown as it is */}
-              <img key={art.path} src={versionUrl(asset, record.version, art.path)} alt={`The ${side} picture`} onLoad={(e) => prepare(e.currentTarget)} className="block max-h-[55vh]" />
+              <img
+                key={art.path}
+                src={versionUrl(asset, record.version, art.path)}
+                alt={
+                  side === "front"
+                    ? t("pictureBrush.frontAlt")
+                    : t("pictureBrush.backAlt")
+                }
+                onLoad={(e) => prepare(e.currentTarget)}
+                className="block max-h-[55vh]"
+              />
               <canvas
                 ref={shown}
                 className="absolute inset-0 size-full cursor-crosshair touch-none opacity-50"
@@ -147,18 +209,39 @@ export function PictureBrush({ asset, record, onStarted }: { asset: string; reco
               />
             </div>
           ) : (
-            <Muted>This version has no such picture.</Muted>
+            <Muted>{t("pictureBrush.none")}</Muted>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 text-xs">
-              Brush size
-              <input type="range" min={12} max={160} value={size} onChange={(e) => setSize(Number(e.target.value))} />
+              {t("pictureBrush.brushSize")}
+              <Slider
+                min={12}
+                max={160}
+                value={[size]}
+                onValueChange={(value) =>
+                  setSize(Array.isArray(value) ? value[0]! : value)
+                }
+                aria-label={t("pictureBrush.brushSize")}
+                className="data-horizontal:w-40"
+              />
             </label>
-            <Button variant="ghost" size="sm" onClick={clear}>Clear</Button>
+            <Button variant="ghost" size="sm" onClick={clear}>
+              {t("pictureBrush.clear")}
+            </Button>
           </div>
-          <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label="What goes there" placeholder="What goes there, e.g. a small brown leather pouch" />
-          <Button className="w-fit" onClick={run} disabled={!painted || !text.trim() || busy}>
-            Draw it as a new version
+          <Input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={500}
+            aria-label={t("pictureBrush.whatLabel")}
+            placeholder={t("pictureBrush.whatPlaceholder")}
+          />
+          <Button
+            className="w-fit"
+            onClick={run}
+            disabled={!painted || !text.trim() || busy}
+          >
+            {t("pictureBrush.draw")}
           </Button>
         </DialogContent>
       </Dialog>

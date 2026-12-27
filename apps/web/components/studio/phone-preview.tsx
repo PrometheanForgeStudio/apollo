@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { SmartphoneIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -31,6 +32,7 @@ export function PhonePreview({
   asset: string
   version: string
 }) {
+  const { t } = useTranslation("studio")
   const [open, setOpen] = React.useState(false)
   const [link, setLink] = React.useState<Link>()
 
@@ -57,15 +59,14 @@ export function PhonePreview({
   return (
     <>
       <Button variant="outline" size="sm" onClick={share}>
-        <SmartphoneIcon data-icon="inline-start" /> View on a phone
+        <SmartphoneIcon data-icon="inline-start" /> {t("phonePreview.trigger")}
       </Button>
       <Dialog open={open} onOpenChange={(next) => (next ? share() : close())}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>View in AR on a phone</DialogTitle>
+            <DialogTitle>{t("phonePreview.title")}</DialogTitle>
             <DialogDescription>
-              While this is open, anyone on your network who has the address can
-              see this model. It closes with this window, or after 15 minutes.
+              {t("phonePreview.description")}
             </DialogDescription>
           </DialogHeader>
           {link ? (
@@ -73,22 +74,26 @@ export function PhonePreview({
               {/* eslint-disable-next-line @next/next/no-img-element -- an SVG made here */}
               <img
                 src={`data:image/svg+xml,${encodeURIComponent(link.qr)}`}
-                alt="QR code to the model"
+                alt={t("phonePreview.qrAlt")}
                 className="size-64 rounded-md"
               />
               <span className="font-mono text-xs break-all">{link.url}</span>
               <Muted>
-                {link.ios ? "iPhone, iPad and Android." : "Android only."} The
-                phone must be on the same network.
+                {link.ios
+                  ? t("phonePreview.allPhones")
+                  : t("phonePreview.androidOnly")}{" "}
+                {t("phonePreview.sameNetwork")}
               </Muted>
               {link.finishes?.length ? (
                 <Muted>
-                  Pick a finish on the phone: {link.finishes.join(", ")}.
+                  {t("phonePreview.finishes", {
+                    finishes: link.finishes.join(", "),
+                  })}
                 </Muted>
               ) : null}
             </div>
           ) : (
-            <Muted>Preparing the files…</Muted>
+            <Muted>{t("phonePreview.preparing")}</Muted>
           )}
         </DialogContent>
       </Dialog>

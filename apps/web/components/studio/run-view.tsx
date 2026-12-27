@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -71,6 +73,7 @@ export function RunView({
   compact?: boolean
   onFinished?: () => void
 }) {
+  const { t } = useTranslation("studio")
   const { data, error, reload } = useStudio<{
     run: Run
     outputs: { files: { path: string; size: number }[] }
@@ -103,7 +106,11 @@ export function RunView({
     return (
       <Card>
         <CardContent>
-          {error ? <Problem error={error} /> : <Muted>Loading the run…</Muted>}
+          {error ? (
+            <Problem error={error} />
+          ) : (
+            <Muted>{t("runView.loading")}</Muted>
+          )}
         </CardContent>
       </Card>
     )
@@ -116,7 +123,9 @@ export function RunView({
           <StatusBadge status={run.status} />
           <span>{elapsed(run)}</span>
           {run.exit_code !== null && run.exit_code !== 0 ? (
-            <span className="text-destructive">exit {run.exit_code}</span>
+            <span className="text-destructive">
+              {t("runView.exit", { code: run.exit_code })}
+            </span>
           ) : null}
         </CardTitle>
         <CardDescription className="font-mono text-xs break-all">
@@ -130,7 +139,7 @@ export function RunView({
               nativeButton={false}
               render={<Link href={runHref(id)} />}
             >
-              Open
+              {t("runView.open")}
             </Button>
           ) : null}
           {run.status === "queued" ? (
@@ -139,7 +148,7 @@ export function RunView({
               variant="outline"
               onClick={() => setAsking("run-now")}
             >
-              Run now
+              {t("runView.runNow")}
             </Button>
           ) : null}
           {active ? (
@@ -148,29 +157,22 @@ export function RunView({
               variant="destructive"
               onClick={() => setAsking("cancel")}
             >
-              Stop
+              {t("runView.stop")}
             </Button>
           ) : null}
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-3">
-        {run.status === "queued" ? (
-          <Muted>Waiting for other heavy work to finish.</Muted>
-        ) : null}
+        {run.status === "queued" ? <Muted>{t("runView.waiting")}</Muted> : null}
         {run.status === "running" ? (
           <RunProgress run={run} className="w-full" />
         ) : null}
-        {run.status === "lost" ? (
-          <Muted>
-            The process ended without saying how, for example after a restart of
-            the machine.
-          </Muted>
-        ) : null}
+        {run.status === "lost" ? <Muted>{t("runView.lost")}</Muted> : null}
         <pre
           ref={box}
           className={`overflow-auto rounded-lg bg-muted/40 p-3 font-mono text-xs whitespace-pre-wrap ${compact ? "max-h-56" : "max-h-[60vh]"}`}
         >
-          {log || "No output yet."}
+          {log || t("runView.noOutput")}
         </pre>
         {data.outputs.files.length > 0 ? (
           <FileGrid
@@ -180,19 +182,25 @@ export function RunView({
       </CardContent>
       <Confirm
         open={asking !== null}
-        title={asking === "cancel" ? "Stop this run?" : "Run it now?"}
+        title={
+          asking === "cancel" ? t("runView.stopTitle") : t("runView.runTitle")
+        }
         description={
           asking === "cancel"
-            ? "Its processes are asked to end. Finished stages are kept, and the asset version can be resumed."
-            : "Another heavy run is using this machine. Running two at once can exhaust its memory."
+            ? t("runView.stopDescription")
+            : t("runView.runDescription")
         }
-        action={asking === "cancel" ? "Stop the run" : "Run now"}
+        action={
+          asking === "cancel" ? t("runView.stopAction") : t("runView.runNow")
+        }
         destructive={asking === "cancel"}
         onClose={() => setAsking(null)}
         onConfirm={async () => {
           try {
             await studio(`/runs/${id}/${asking}`, { method: "POST" })
-            done(asking === "cancel" ? "Stopping" : "Started")
+            done(
+              asking === "cancel" ? t("runView.stopping") : t("runView.started")
+            )
             reload()
           } catch (e) {
             failed(e)
@@ -203,18 +211,29 @@ export function RunView({
   )
 }
 
-function timeLeft(progress: NonNullable<Run["progress"]>): string | null {
-  const slow = progress.slow ? "taking longer than usual" : null
+function timeLeft(
+  progress: NonNullable<Run["progress"]>,
+  t: TFunction<"studio">
+): string | null {
+  const slow = progress.slow ? t("runView.slow") : null
   const seconds = progress.remaining_s
   if (seconds === null || seconds === undefined)
-    return slow ?? (progress.remaining ? `${progress.remaining} left` : null)
-  const time = seconds < 60 ? "a minute" : formatDuration(seconds)
+    return (
+      slow ??
+      (progress.remaining
+        ? t("runView.remaining", { remaining: progress.remaining })
+        : null)
+    )
+  const time = seconds < 60 ? t("runView.aMinute") : formatDuration(seconds)
   const bound = progress.at_least
-    ? "at least"
+    ? "runView.atLeast"
     : seconds < 60
-      ? "less than"
-      : "about"
-  const left = `${bound} ${time} left${progress.until_approval ? " until your approval" : ""}`
+      ? "runView.lessThan"
+      : "runView.about"
+  const estimate = t(bound, { time })
+  const left = progress.until_approval
+    ? t("runView.untilApproval", { estimate })
+    : estimate
   return slow ? `${slow}, ${left}` : left
 }
 
@@ -225,15 +244,16 @@ export function RunProgress({
   run: Run
   className?: string
 }) {
+  const { t } = useTranslation("studio")
   if (run.queue_position)
     return (
       <span className="text-xs text-muted-foreground">
-        number {run.queue_position} in line
+        {t("runView.inLine", { position: run.queue_position })}
       </span>
     )
   const progress = run.status === "running" ? run.progress : null
   if (!progress) return null
-  const under = [progress.detail, timeLeft(progress)].filter(Boolean)
+  const under = [progress.detail, timeLeft(progress, t)].filter(Boolean)
   return (
     <div className={`grid gap-1 ${className}`}>
       {progress.fraction !== null ? (

@@ -1,9 +1,9 @@
 // Every language is checked against English: no unknown keys, same placeholders. A missing
 // string falls back to English, so it is reported without failing. The template's strings are
-// in locales/, the app's own in app-locales/.
+// in packages/i18n, the app's own in app-locales/.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 
-const root = new URL("../apps/web/locales/", import.meta.url)
+const root = new URL("../packages/i18n/src/locales/", import.meta.url)
 const appRoot = new URL("../apps/web/app-locales/", import.meta.url)
 const flat = (node, prefix = "") =>
   Object.entries(node).flatMap(([key, value]) =>

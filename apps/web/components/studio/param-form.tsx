@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { UploadIcon } from "lucide-react"
 
 import { Input } from "@workspace/ui/components/input"
@@ -39,13 +40,14 @@ function FileField({
   value: string
   onChange: (v: string) => void
 }) {
+  const { t } = useTranslation("studio")
   const [busy, setBusy] = React.useState(false)
   async function upload(files: File[]) {
     setBusy(true)
     try {
       onChange(await uploadModel(files))
     } catch (e) {
-      failed(e, "Upload failed")
+      failed(e, t("paramForm.uploadFailed"))
     } finally {
       setBusy(false)
     }
@@ -56,11 +58,12 @@ function FileField({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="A path on the server, or upload"
+        placeholder={t("paramForm.placeholder")}
         className="font-mono text-xs"
       />
       <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs hover:bg-muted">
-        {busy ? <Spinner /> : <UploadIcon className="size-3.5" />} Upload
+        {busy ? <Spinner /> : <UploadIcon className="size-3.5" />}{" "}
+        {t("paramForm.upload")}
         <input
           type="file"
           className="sr-only"

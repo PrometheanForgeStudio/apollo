@@ -99,13 +99,35 @@ class Fake(acp.Agent):
                 ),
             ):
                 await self.client.session_update(session_id=session_id, update=update)
-        elif asked == "question":  # the shape omp sends
+        elif asked in ("question", "tool question"):  # the shapes omp and OpenCode send
+            own = asked == "tool question"  # OpenCode: through its own tool, named later
+            if own:
+                await self.client.session_update(
+                    session_id=session_id,
+                    update=schema.ToolCallStart(
+                        session_update="tool_call",
+                        tool_call_id="q-call",
+                        title="question",
+                        status="pending",
+                        raw_input={},
+                    ),
+                )
+                await self.client.session_update(
+                    session_id=session_id,
+                    update=schema.ToolCallProgress(
+                        session_update="tool_call_update",
+                        tool_call_id="q-call",
+                        status="in_progress",
+                        raw_input={"questions": [{"question": "Which colour?"}]},
+                    ),
+                )
             if not self.asks:
                 await self._say(session_id, "Cannot ask.")
                 return schema.PromptResponse(stop_reason="end_turn")
             colours = [{"const": "r", "title": "Red"}, {"const": "g", "title": "Green"}]
             form = schema.ElicitationFormSessionMode(
                 session_id=session_id,
+                tool_call_id="q-call" if own else None,
                 requested_schema=schema.ElicitationSchema.model_validate(
                     {
                         "type": "object",
@@ -129,7 +151,36 @@ class Fake(acp.Agent):
             )
             answer = await self.client.create_elicitation(message="Answer 3", mode=form)
             got = getattr(answer, "content", None)
+            if own:
+                await self.client.session_update(
+                    session_id=session_id,
+                    update=schema.ToolCallProgress(
+                        session_update="tool_call_update",
+                        tool_call_id="q-call",
+                        status="completed",
+                    ),
+                )
             await self._say(session_id, json.dumps([answer.action, got], sort_keys=True))
+        elif asked == "late input":
+            await self.client.session_update(
+                session_id=session_id,
+                update=schema.ToolCallStart(
+                    session_update="tool_call",
+                    tool_call_id="late",
+                    title="execute",
+                    status="pending",
+                    raw_input={},
+                ),
+            )
+            await self.client.session_update(
+                session_id=session_id,
+                update=schema.ToolCallProgress(
+                    session_update="tool_call_update",
+                    tool_call_id="late",
+                    status="completed",
+                    raw_input={"path": "a.txt"},
+                ),
+            )
         elif asked.startswith("call "):  # "call <tool name>": asks to use it
             allowed = await self._ask(session_id, asked.removeprefix("call "))
             await self._say(session_id, "Used it." if allowed else "Left it.")

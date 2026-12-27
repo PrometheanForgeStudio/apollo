@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -14,10 +15,12 @@ type AssetChatState = {
   estimate: { low: number; high: number; chats: number } | null
 }
 
-const usd = (value: number) => `$${value < 0.01 ? value.toFixed(4) : value.toFixed(2)}`
+const usd = (value: number) =>
+  `$${value < 0.01 ? value.toFixed(4) : value.toFixed(2)}`
 
 /** Opens the asset's own assistant chat, made the first time, with `ask` typed in but not sent. */
 export function AssetChat({ asset, ask }: { asset: string; ask?: string }) {
+  const { t } = useTranslation("studio")
   const [busy, setBusy] = React.useState(false)
   const { data } = useStudio<AssetChatState>(`/assets/${asset}/conversation`)
 
@@ -37,7 +40,7 @@ export function AssetChat({ asset, ask }: { asset: string; ask?: string }) {
             model: model?.model,
           },
         })
-        if (!made.data) throw new Error("The chat could not be made.")
+        if (!made.data) throw new Error(t("assetChat.notMade"))
         id = made.data.id
         await studio(`/assets/${asset}/conversation`, {
           method: "PUT",
@@ -59,13 +62,16 @@ export function AssetChat({ asset, ask }: { asset: string; ask?: string }) {
     <div className="grid gap-1">
       <Button size="sm" className="w-fit" disabled={busy} onClick={open}>
         {busy ? <Spinner data-icon="inline-start" /> : null}
-        {ask ? "Work on the open notes with the assistant" : "Chat about this model"}
+        {t(ask ? "assetChat.work" : "assetChat.chat")}
       </Button>
       {estimate ? (
         <Muted>
-          Past model chats cost {usd(estimate.low)}
-          {estimate.high > estimate.low ? `–${usd(estimate.high)}` : ""} each (
-          {estimate.chats} chats with a known price).
+          {t("assetChat.estimate", {
+            cost:
+              usd(estimate.low) +
+              (estimate.high > estimate.low ? `–${usd(estimate.high)}` : ""),
+            count: estimate.chats,
+          })}
         </Muted>
       ) : null}
     </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { useRouter } from "next/navigation"
 import { ImportIcon } from "lucide-react"
 
@@ -19,6 +20,7 @@ import { Muted, Problem, failed } from "./common"
 
 /** Make assets from model files the project folder already has. */
 export function ProjectModels() {
+  const { t } = useTranslation("studio")
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
@@ -47,20 +49,19 @@ export function ProjectModels() {
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        <ImportIcon data-icon="inline-start" /> From this project
+        <ImportIcon data-icon="inline-start" /> {t("projectModels.open")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Models in this project</DialogTitle>
+            <DialogTitle>{t("projectModels.title")}</DialogTitle>
             <DialogDescription>
-              The file is copied into a new asset; the original stays where it
-              is. Its rights are recorded as unknown.
+              {t("projectModels.description")}
             </DialogDescription>
           </DialogHeader>
           <Problem error={error} />
           {data?.length === 0 ? (
-            <Muted>No model files outside Apollo’s own folder.</Muted>
+            <Muted>{t("projectModels.empty")}</Muted>
           ) : null}
           <div className="grid max-h-96 gap-1 overflow-y-auto">
             {data?.map((model) => (
@@ -75,7 +76,7 @@ export function ProjectModels() {
                   disabled={busy}
                   onClick={() => add(model.path)}
                 >
-                  Add · {formatBytes(model.bytes)}
+                  {t("projectModels.add", { size: formatBytes(model.bytes) })}
                 </Button>
               </div>
             ))}

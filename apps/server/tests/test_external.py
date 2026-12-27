@@ -175,6 +175,24 @@ def test_its_question_can_be_skipped(admin: TestClient) -> None:
     assert json.loads(parts(admin, chat)[-1][2]) == ["decline", None]
 
 
+def test_the_card_takes_the_place_of_the_agents_question_call(admin: TestClient) -> None:
+    use_agent(admin)
+    chat = new_chat(admin)
+    thread = reply_to_question(admin, chat, None)
+    send(admin, chat, "tool question")
+    thread.join()
+    calls = [p[2] for p in parts(admin, chat) if p[1] == "tool"]
+    assert calls == ["ask_user_question"]
+
+
+def test_input_sent_after_a_call_is_announced_is_kept(admin: TestClient) -> None:
+    use_agent(admin)
+    chat = new_chat(admin)
+    send(admin, chat, "late input")
+    [call] = [p for p in read(admin, chat)["messages"][-1]["parts"] if p["type"] == "tool"]
+    assert json.loads(call["args"]) == {"path": "a.txt"}
+
+
 def reply_to_question(admin: TestClient, chat: str, answers: list | None) -> threading.Thread:
     def run() -> None:
         for _ in range(300):

@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { PackageIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
@@ -40,23 +41,32 @@ import { PublishButton } from "@/components/studio/publish-button"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetSummary } from "@/lib/studio/types"
 
-const FILTERS: [string, (a: AssetSummary) => boolean][] = [
-  ["All", () => true],
-  ["Exported", (a) => a.latest_version?.level === "exported"],
+type Filter =
+  | "all"
+  | "exported"
+  | "needsWork"
+  | "running"
+  | "rightsUnknown"
+  | "openNotes"
+  | "waiting"
+
+const FILTERS: [Filter, (a: AssetSummary) => boolean][] = [
+  ["all", () => true],
+  ["exported", (a) => a.latest_version?.level === "exported"],
   [
-    "Needs work",
+    "needsWork",
     (a) =>
       ["failed", "cancelled", "rejected"].includes(
         a.latest_version?.status ?? ""
       ),
   ],
-  ["Running", (a) => a.latest_version?.status === "running"],
+  ["running", (a) => a.latest_version?.status === "running"],
   [
-    "Rights unknown",
+    "rightsUnknown",
     (a) => (a.latest_version?.licence ?? "unknown") === "unknown",
   ],
-  ["With open notes", (a) => (a.open_notes ?? 0) > 0],
-  ["Waiting for you", (a) => a.latest_version?.status === "awaiting-approval"],
+  ["openNotes", (a) => (a.open_notes ?? 0) > 0],
+  ["waiting", (a) => a.latest_version?.status === "awaiting-approval"],
 ]
 
 const SORTS: Record<string, (a: AssetSummary, b: AssetSummary) => number> = {
@@ -76,19 +86,20 @@ const statusOf = (a: AssetSummary) =>
     : "planned"
 
 export default function AssetsPage() {
+  const { t } = useTranslation("studio")
   const { data, error, reload } = useStudio<{
     library: string
     publish_to: string | null
     assets: AssetSummary[]
   }>("/assets", 6000)
   const [query, setQuery] = React.useState("")
-  const [filter, setFilter] = React.useState("All")
+  const [filter, setFilter] = React.useState<Filter>("all")
   const [view, setView] = React.useState("grid")
   const [selected, setSelected] = React.useState<string[]>([])
   const [deleting, setDeleting] = React.useState<string[] | null>(null)
 
   const all = data?.assets ?? []
-  const test = FILTERS.find(([label]) => label === filter)?.[1] ?? (() => true)
+  const test = FILTERS.find(([id]) => id === filter)?.[1] ?? (() => true)
   const searched = all.filter((a) =>
     `${a.name} ${a.category} ${a.brief} ${a.tags.join(" ")}`
       .toLowerCase()
@@ -103,28 +114,36 @@ export default function AssetsPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageTitle
-        title="Assets"
+        title={t("assetsPage.title")}
         description={
           data?.publish_to ? (
             <>
-              {all.length} assets · published to {data.publish_to}/ ·{" "}
+              {t("assetsPage.publishedTo", {
+                count: all.length,
+                folder: data.publish_to,
+              })}{" "}
+              ·{" "}
               <Link
                 href="/settings/project/"
                 className="underline underline-offset-4"
               >
-                change
+                {t("assetsPage.change")}
               </Link>
             </>
           ) : data ? (
-            `${all.length} assets · library: ${data.library}`
+            t("assetsPage.library", {
+              count: all.length,
+              library: data.library,
+            })
           ) : (
-            "The asset library"
+            t("assetsPage.description")
           )
         }
       >
         {chosen.length > 0 ? (
           <Button variant="destructive" onClick={() => setDeleting(chosen)}>
-            <Trash2Icon data-icon="inline-start" /> Delete {chosen.length}
+            <Trash2Icon data-icon="inline-start" />{" "}
+            {t("assetsPage.deleteSelected", { number: chosen.length })}
           </Button>
         ) : null}
         <Button
@@ -132,12 +151,12 @@ export default function AssetsPage() {
           nativeButton={false}
           render={<Link href="/assets/batch/" />}
         >
-          Batches
+          {t("assetsPage.batches")}
         </Button>
         <ProjectModels />
         <MarketSearch />
         <Button nativeButton={false} render={<Link href="/assets/new/" />}>
-          <PlusIcon data-icon="inline-start" /> New asset
+          <PlusIcon data-icon="inline-start" /> {t("assetsPage.newAsset")}
         </Button>
       </PageTitle>
 
@@ -145,20 +164,20 @@ export default function AssetsPage() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, category, brief, tags"
+          placeholder={t("assetsPage.searchPlaceholder")}
           className="w-72"
-          aria-label="Search assets"
+          aria-label={t("assetsPage.search")}
         />
         <ToggleGroup
           value={[filter]}
-          onValueChange={(v) => v[0] && setFilter(String(v[0]))}
+          onValueChange={(v) => v[0] && setFilter(v[0] as Filter)}
           variant="outline"
           size="sm"
           className="max-w-full flex-wrap"
         >
-          {FILTERS.map(([label, matches]) => (
-            <ToggleGroupItem key={label} value={label}>
-              {label}{" "}
+          {FILTERS.map(([id, matches]) => (
+            <ToggleGroupItem key={id} value={id}>
+              {t(`assetsPage.filter.${id}`)}{" "}
               <span className="text-muted-foreground">
                 {searched.filter(matches).length}
               </span>
@@ -169,10 +188,10 @@ export default function AssetsPage() {
           <Choice
             value={sort}
             choices={[
-              { value: "updated", label: "Recent first" },
-              { value: "name", label: "By name" },
-              { value: "notes", label: "Most notes" },
-              { value: "heaviest", label: "Heaviest" },
+              { value: "updated", label: t("assetsPage.sortRecent") },
+              { value: "name", label: t("assetsPage.sortName") },
+              { value: "notes", label: t("assetsPage.sortNotes") },
+              { value: "heaviest", label: t("assetsPage.sortHeaviest") },
             ]}
             onChange={setSort}
           />
@@ -183,21 +202,21 @@ export default function AssetsPage() {
           variant="outline"
           size="sm"
         >
-          <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
-          <ToggleGroupItem value="list">List</ToggleGroupItem>
+          <ToggleGroupItem value="grid">{t("assetsPage.grid")}</ToggleGroupItem>
+          <ToggleGroupItem value="list">{t("assetsPage.list")}</ToggleGroupItem>
         </ToggleGroup>
       </div>
 
       <Problem error={error} />
-      {!data && !error ? <Muted>Loading the library…</Muted> : null}
+      {!data && !error ? <Muted>{t("assetsPage.loading")}</Muted> : null}
       {data && assets.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <PackageIcon className="size-8 text-muted-foreground" />
             <Muted>
               {all.length === 0
-                ? "No assets yet. Start with a 3D prop: a Blender recipe, a KILN model, a picture through Pixal3D, or a GLB you already have."
-                : "No assets match."}
+                ? t("assetsPage.empty")
+                : t("assetsPage.noMatch")}
             </Muted>
           </CardContent>
         </Card>
@@ -228,7 +247,7 @@ export default function AssetsPage() {
                     <Checkbox
                       checked={chosen.includes(a.id)}
                       onCheckedChange={(on) => toggle(a.id, on === true)}
-                      aria-label={`Select ${a.name}`}
+                      aria-label={t("assetsPage.select", { name: a.name })}
                       className="relative z-10"
                     />
                     <Link
@@ -241,10 +260,10 @@ export default function AssetsPage() {
                   <p className="text-xs text-muted-foreground">
                     {a.category} · {a.engine}
                     {a.open_notes
-                      ? ` · ${a.open_notes} open note${a.open_notes === 1 ? "" : "s"}`
+                      ? ` · ${t("assetsPage.openNotes", { count: a.open_notes })}`
                       : ""}
                     {a.derived_from
-                      ? ` · variation of ${a.derived_from.asset}`
+                      ? ` · ${t("assetsPage.variationOf", { asset: a.derived_from.asset })}`
                       : ""}
                   </p>
                   <div className="flex flex-wrap gap-1">
@@ -283,15 +302,17 @@ export default function AssetsPage() {
                   onCheckedChange={(on) =>
                     setSelected(on === true ? assets.map((a) => a.id) : [])
                   }
-                  aria-label="Select all"
+                  aria-label={t("assetsPage.selectAll")}
                 />
               </TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Category · engine</TableHead>
-              <TableHead>Level</TableHead>
-              <TableHead>Licence</TableHead>
-              <TableHead>Status</TableHead>
-              {data?.publish_to ? <TableHead>Game</TableHead> : null}
+              <TableHead>{t("assetsPage.name")}</TableHead>
+              <TableHead>{t("assetsPage.categoryEngine")}</TableHead>
+              <TableHead>{t("assetsPage.level")}</TableHead>
+              <TableHead>{t("assetsPage.licence")}</TableHead>
+              <TableHead>{t("assetsPage.status")}</TableHead>
+              {data?.publish_to ? (
+                <TableHead>{t("assetsPage.game")}</TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -301,7 +322,7 @@ export default function AssetsPage() {
                   <Checkbox
                     checked={chosen.includes(a.id)}
                     onCheckedChange={(on) => toggle(a.id, on === true)}
-                    aria-label={`Select ${a.name}`}
+                    aria-label={t("assetsPage.select", { name: a.name })}
                   />
                 </TableCell>
                 <TableCell>
@@ -344,16 +365,22 @@ export default function AssetsPage() {
 
       <Confirm
         open={!!deleting}
-        title={`Delete ${deleting?.length === 1 ? "this asset" : `${deleting?.length} assets`}?`}
-        description={`${deleting?.join(", ")}: every version and file is removed from the library. This cannot be undone. Packages already copied into your game stay.`}
-        action="Delete"
+        title={
+          deleting?.length === 1
+            ? t("assetsPage.deleteOneTitle")
+            : t("assetsPage.deleteManyTitle", { count: deleting?.length ?? 0 })
+        }
+        description={t("assetsPage.deleteDescription", {
+          names: deleting?.join(", "),
+        })}
+        action={t("assetsPage.delete")}
         destructive
         onClose={() => setDeleting(null)}
         onConfirm={async () => {
           try {
             for (const id of deleting ?? [])
               await studio(`/assets/${id}`, { method: "DELETE" })
-            done("Deleted")
+            done(t("assetsPage.deleted"))
           } finally {
             setSelected([])
             reload()

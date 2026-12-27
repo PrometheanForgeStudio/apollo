@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
 import { useRouter } from "next/navigation"
 import { StoreIcon } from "lucide-react"
 
@@ -41,11 +43,11 @@ type Listing = {
   size?: number | null
 }
 
-const facts = (m: Listing) =>
+const facts = (m: Listing, t: TFunction<"studio">) =>
   [
     m.author,
-    m.licence || "no licence stated",
-    m.faces ? `${m.faces} faces` : "",
+    m.licence || t("market.noLicence"),
+    m.faces ? t("market.faces", { count: m.faces }) : "",
     m.size ? formatBytes(m.size) : "",
   ]
     .filter(Boolean)
@@ -53,6 +55,7 @@ const facts = (m: Listing) =>
 
 /** Search Sketchfab or Poly Pizza and make an asset from a result. The download waits for approval. */
 export function MarketSearch() {
+  const { t } = useTranslation("studio")
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
   const [source, setSource] = React.useState("sketchfab")
@@ -96,16 +99,13 @@ export function MarketSearch() {
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        <StoreIcon data-icon="inline-start" /> From a marketplace
+        <StoreIcon data-icon="inline-start" /> {t("market.open")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Find a model</DialogTitle>
-            <DialogDescription>
-              Your search words are sent to the marketplace. Nothing is
-              downloaded until you approve it on the asset’s page.
-            </DialogDescription>
+            <DialogTitle>{t("market.title")}</DialogTitle>
+            <DialogDescription>{t("market.description")}</DialogDescription>
           </DialogHeader>
           <form
             className="flex flex-wrap gap-2"
@@ -127,15 +127,15 @@ export function MarketSearch() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="wooden barrel"
-              aria-label="Search words"
+              placeholder={t("market.placeholder")}
+              aria-label={t("market.searchWords")}
               className="min-w-40 flex-1"
             />
             <Button type="submit" disabled={busy || !query.trim()}>
-              Search
+              {t("market.search")}
             </Button>
           </form>
-          {found?.length === 0 ? <Muted>Nothing found.</Muted> : null}
+          {found?.length === 0 ? <Muted>{t("market.nothing")}</Muted> : null}
           <div className="grid max-h-96 gap-2 overflow-y-auto">
             {found?.map((model) => (
               <div
@@ -152,7 +152,7 @@ export function MarketSearch() {
                     {model.name}
                   </a>
                   <span className="truncate text-xs text-muted-foreground">
-                    {facts(model)}
+                    {facts(model, t)}
                   </span>
                 </span>
                 <Button
@@ -161,7 +161,7 @@ export function MarketSearch() {
                   disabled={busy}
                   onClick={() => add(model)}
                 >
-                  Add
+                  {t("market.add")}
                 </Button>
               </div>
             ))}
@@ -182,6 +182,7 @@ export function MarketListing({
   version: string
   path: string
 }) {
+  const { t } = useTranslation("studio")
   const [listing, setListing] = React.useState<Listing>()
   React.useEffect(() => {
     let cancelled = false
@@ -193,7 +194,7 @@ export function MarketListing({
       cancelled = true
     }
   }, [asset, version, path])
-  if (!listing) return <Muted>Loading…</Muted>
+  if (!listing) return <Muted>{t("market.loading")}</Muted>
   return (
     <div className="grid gap-1 rounded-lg bg-muted/40 p-3 text-sm">
       <a
@@ -204,31 +205,17 @@ export function MarketListing({
       >
         {listing.name}
       </a>
-      <span className="text-muted-foreground">{facts(listing)}</span>
-      <Muted>
-        The licence is what the uploader declared. Nobody has checked it.
-      </Muted>
+      <span className="text-muted-foreground">{facts(listing, t)}</span>
+      <Muted>{t("market.declared")}</Muted>
     </div>
   )
 }
 
-const SERVICES: Record<string, { label: string; about: string }> = {
-  sketchfab: {
-    label: "Sketchfab",
-    about:
-      "Searching needs no key; downloading needs your API token. Downloads have not been tried with a real account.",
-  },
-  polypizza: {
-    label: "Poly Pizza",
-    about:
-      "Searching and downloading need your API key. Neither has been tried with a real account.",
-  },
-  huggingface: {
-    label: "Hugging Face",
-    about:
-      "Optional. Without a token, its online models allow very little use per day. It is sent only to Hugging Face, only on runs you opt in to.",
-  },
-}
+const SERVICES = {
+  sketchfab: { label: "Sketchfab", about: "market.aboutSketchfab" },
+  polypizza: { label: "Poly Pizza", about: "market.aboutPolypizza" },
+  huggingface: { label: "Hugging Face", about: "market.aboutHuggingface" },
+} as const
 
 type KeyState = {
   source: string
@@ -238,6 +225,7 @@ type KeyState = {
 
 /** The person's own marketplace keys. They are stored encrypted and never shown again. */
 export function MarketKeys() {
+  const { t } = useTranslation("studio")
   const [changed, setChanged] = React.useState<KeyState[]>()
   const [typed, setTyped] = React.useState<Record<string, string>>({})
   const { data, error } = useStudio<KeyState[]>("/market")
@@ -251,8 +239,8 @@ export function MarketKeys() {
           body: { key },
         })
       )
-      setTyped((t) => ({ ...t, [source]: "" }))
-      done(key ? "Key saved" : "Key forgotten")
+      setTyped((all) => ({ ...all, [source]: "" }))
+      done(t(key ? "market.keySaved" : "market.keyForgotten"))
     } catch (e) {
       failed(e)
     }
@@ -260,62 +248,69 @@ export function MarketKeys() {
 
   return (
     <section className="grid gap-2">
-      <h2 className="text-sm font-semibold">Online services</h2>
+      <h2 className="text-sm font-semibold">{t("market.services")}</h2>
       <Problem error={error} />
       <div className="grid gap-3 md:grid-cols-2">
-        {rows?.map((row) => (
-          <Card key={row.source}>
-            <CardHeader>
-              <CardTitle className="text-sm">
-                {SERVICES[row.source]?.label}
-              </CardTitle>
-              <CardDescription>{SERVICES[row.source]?.about}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-2">
-              <Muted>
-                {row.key === "apollo"
-                  ? "A key is saved."
-                  : row.key === "environment"
-                    ? `Taken from ${row.variable}.`
-                    : "No key."}
-              </Muted>
-              <form
-                className="flex gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (typed[row.source]?.trim())
-                    save(row.source, typed[row.source]!)
-                }}
-              >
-                <Input
-                  type="password"
-                  autoComplete="off"
-                  value={typed[row.source] ?? ""}
-                  onChange={(e) =>
-                    setTyped((t) => ({ ...t, [row.source]: e.target.value }))
-                  }
-                  aria-label={`${row.source} key`}
-                />
-                <Button
-                  type="submit"
-                  variant="outline"
-                  disabled={!typed[row.source]?.trim()}
+        {rows?.map((row) => {
+          const service = SERVICES[row.source as keyof typeof SERVICES] as
+            (typeof SERVICES)[keyof typeof SERVICES] | undefined
+          return (
+            <Card key={row.source}>
+              <CardHeader>
+                <CardTitle className="text-sm">{service?.label}</CardTitle>
+                <CardDescription>
+                  {service ? t(service.about) : null}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-2">
+                <Muted>
+                  {row.key === "apollo"
+                    ? t("market.hasKey")
+                    : row.key === "environment"
+                      ? t("market.fromEnvironment", { variable: row.variable })
+                      : t("market.noKey")}
+                </Muted>
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    if (typed[row.source]?.trim())
+                      save(row.source, typed[row.source]!)
+                  }}
                 >
-                  Save
-                </Button>
-                {row.key === "apollo" ? (
+                  <Input
+                    type="password"
+                    autoComplete="off"
+                    value={typed[row.source] ?? ""}
+                    onChange={(e) =>
+                      setTyped((all) => ({
+                        ...all,
+                        [row.source]: e.target.value,
+                      }))
+                    }
+                    aria-label={t("market.keyLabel", { source: row.source })}
+                  />
                   <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => save(row.source, "")}
+                    type="submit"
+                    variant="outline"
+                    disabled={!typed[row.source]?.trim()}
                   >
-                    Forget
+                    {t("save", { ns: "common" })}
                   </Button>
-                ) : null}
-              </form>
-            </CardContent>
-          </Card>
-        ))}
+                  {row.key === "apollo" ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => save(row.source, "")}
+                    >
+                      {t("market.forget")}
+                    </Button>
+                  ) : null}
+                </form>
+              </CardContent>
+            </Card>
+          )
+        })}
       </div>
     </section>
   )

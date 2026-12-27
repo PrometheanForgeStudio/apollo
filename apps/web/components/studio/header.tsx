@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { useRouter } from "next/navigation"
 import {
   BellIcon,
@@ -31,6 +32,7 @@ import { OpenProjectDialog, switchProject } from "./open-project"
 
 /** The folder this tab works on, the recent ones, and opening another. */
 export function ProjectSwitcher() {
+  const { t } = useTranslation("studio")
   const { user } = useAuth()
   const { data } = useStudio<Projects>(user.is_admin ? "/projects" : null)
   const [opening, setOpening] = React.useState(false)
@@ -62,7 +64,7 @@ export function ProjectSwitcher() {
           {others.length ? (
             <>
               <DropdownMenuGroup>
-                <DropdownMenuLabel>Recent</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("header.recent")}</DropdownMenuLabel>
                 {others.slice(0, 8).map((p) => (
                   <DropdownMenuItem
                     key={p.name}
@@ -82,7 +84,7 @@ export function ProjectSwitcher() {
           ) : null}
           <DropdownMenuItem onClick={() => setOpening(true)}>
             <FolderOpenIcon />
-            Open folder…
+            {t("header.openFolder")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -93,6 +95,7 @@ export function ProjectSwitcher() {
 
 /** Says when a run ends or a gate waits: a toast, and a desktop notification if turned on. */
 export function Notifier() {
+  const { t } = useTranslation("studio")
   const { user } = useAuth()
   const router = useRouter()
   const { data: runs } = useStudio<Run[]>(
@@ -122,7 +125,10 @@ export function Notifier() {
       toast.add({
         title,
         description: body,
-        actionProps: { children: "Open", onClick: () => router.push(href) },
+        actionProps: {
+          children: t("header.openAction"),
+          onClick: () => router.push(href),
+        },
       })
       if (document.visibilityState !== "visible" && enabled) {
         const n = new Notification(title, { body, tag: href })
@@ -132,7 +138,7 @@ export function Notifier() {
         }
       }
     },
-    [enabled, router]
+    [enabled, router, t]
   )
 
   React.useEffect(() => {
@@ -148,7 +154,11 @@ export function Notifier() {
         (run.status === "completed" || run.status === "failed")
       ) {
         notify(
-          run.status === "completed" ? "Run finished" : "Run failed",
+          t(
+            run.status === "completed"
+              ? "header.runFinished"
+              : "header.runFailed"
+          ),
           run.title,
           `/runs/view/?id=${run.id}`
         )
@@ -164,13 +174,13 @@ export function Notifier() {
       const key = `${gate.asset}/${gate.version}/${gate.stage_id}`
       if (!first && !seen.has(key))
         notify(
-          "Waiting on your decision",
+          t("header.waiting"),
           `${gate.asset_name}: ${gate.stage_id}`,
           "/reviews/"
         )
       seen.add(key)
     }
-  }, [reviews, notify])
+  }, [reviews, notify, t])
 
   if (!user.is_admin) return null
   return (
@@ -178,19 +188,13 @@ export function Notifier() {
       variant="ghost"
       size="icon-sm"
       aria-pressed={enabled}
-      title={
-        enabled
-          ? "Desktop notifications are on"
-          : "Turn on desktop notifications"
-      }
+      title={enabled ? t("header.notificationsOn") : t("header.turnOn")}
       onClick={async () => {
         const permission = enabled
           ? null
           : await window.Notification?.requestPermission()
         if (!enabled && permission !== "granted")
-          return failed(
-            new Error("This browser blocks notifications for this page")
-          )
+          return failed(new Error(t("header.blocked")))
         localStorage.setItem(NOTIFY_KEY, enabled ? "off" : "on")
         setEnabled(!enabled)
       }}

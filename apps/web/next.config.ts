@@ -9,7 +9,14 @@ const API_DEV_ORIGIN =
   "http://localhost:8420"
 
 const shared: NextConfig = {
-  transpilePackages: ["@workspace/ui", "@workspace/api-client"],
+  transpilePackages: [
+    "@workspace/ui",
+    "@workspace/chat",
+    "@workspace/assistant",
+    "@workspace/i18n",
+    "@workspace/viewer",
+    "@workspace/api-client",
+  ],
   // Every route becomes <route>/index.html, served as static files.
   trailingSlash: true,
   images: { unoptimized: true },

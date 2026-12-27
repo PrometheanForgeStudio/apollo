@@ -81,8 +81,8 @@ import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { toast } from "@workspace/ui/components/toast"
 
-import { ModelPicker } from "@/components/assistant/model-picker"
-import { useModels, type ModelRef } from "@/components/assistant/use-models"
+import { ModelSelector } from "@workspace/chat/elements/model-selector"
+import { useModels, type ModelRef } from "@workspace/assistant/use-models"
 import { useAuth } from "@/components/auth-provider"
 import { APP } from "@/lib/app"
 import { IntegrationDialog } from "@/components/settings/ai-integration-dialog"
@@ -454,7 +454,7 @@ function DefaultsCard({
               <FieldLabel htmlFor="default-model">
                 {t("defaults.defaultModel")}
               </FieldLabel>
-              <ModelPicker
+              <ModelSelector
                 id="default-model"
                 variant="field"
                 providers={providers}
@@ -474,7 +474,7 @@ function DefaultsCard({
               <FieldLabel htmlFor="title-model">
                 {t("defaults.titleModel")}
               </FieldLabel>
-              <ModelPicker
+              <ModelSelector
                 id="title-model"
                 variant="field"
                 providers={models}
@@ -495,7 +495,7 @@ function DefaultsCard({
                 {t("defaults.advisorModel")}
               </FieldLabel>
               <div className="flex gap-2">
-                <ModelPicker
+                <ModelSelector
                   id="advisor-model"
                   variant="field"
                   className="flex-1"
@@ -529,7 +529,7 @@ function DefaultsCard({
                 {t("defaults.fallbackModel")}
               </FieldLabel>
               <div className="flex gap-2">
-                <ModelPicker
+                <ModelSelector
                   id="fallback-model"
                   variant="field"
                   className="flex-1"
@@ -768,7 +768,7 @@ function ReviewCard({
                 {t("review.model")}
               </FieldLabel>
               <div className="flex gap-2">
-                <ModelPicker
+                <ModelSelector
                   id="review-model"
                   variant="field"
                   className="flex-1"

@@ -522,6 +522,9 @@ class Reply:
     def _add(self, call_id: str, call: _Call) -> None:
         self._calls[call_id] = call
         self._items.append(call_id)
+        self._announce(call_id, call)
+
+    def _announce(self, call_id: str, call: _Call) -> None:
         args = json.dumps(call.args, default=str)
         self.emit("tool", {"id": call_id, "name": call.name, "args": args})
 
@@ -535,6 +538,12 @@ class Reply:
             reads_app = getattr(update, "name", None) in self._app_tools
             call = _Call(_name(update), _arguments(update), reads_app=reads_app)
             self._add(call_id, call)
+        elif call.name == QUESTION_TOOL:
+            return  # the card took this call's place, and keeps the answer
+        elif getattr(update, "raw_input", None) and (args := _arguments(update)) != call.args:
+            # Some agents announce a call empty and send what it was given afterwards.
+            call.args = args
+            self._announce(call_id, call)
         if update.status not in ("completed", "failed") and update.content:
             self.emit("tool_output", {"id": call_id, "result": history.text_of(_result(update))})
         if update.status in ("completed", "failed"):
@@ -593,11 +602,17 @@ class Reply:
         if not asked or self.agent.asks is None:
             return schema.DeclineElicitationResponse(action="decline")
         shown = [f.question.model_dump() for f in asked]
-        call_id = f"question-{uuid.uuid4().hex}"
+        # An agent's own question tool asks through here: the card replaces that call, so the
+        # question shows once. Another tool that stops to ask keeps its own entry.
+        call_id = _safe(getattr(form, "tool_call_id", None) or "")
+        asker = self._calls.get(call_id)
+        if asker is None or asker.name == QUESTION_TOOL or "questions" not in asker.args:
+            call_id = f"question-{uuid.uuid4().hex}"
         call = _Call(QUESTION_TOOL, {"questions": shown})
         # Not `_add`: the card needs the questions, which the "tool" event doesn't carry.
+        if call_id not in self._calls:
+            self._items.append(call_id)
         self._calls[call_id] = call
-        self._items.append(call_id)
         part = history.ChatPart(
             type="tool",
             id=call_id,

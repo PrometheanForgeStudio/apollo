@@ -1,0 +1,34 @@
+{
+  "extends": "@workspace/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@workspace/ui/*": [
+        "../ui/src/*"
+      ],
+      "@workspace/chat/*": [
+        "../chat/src/*"
+      ],
+      "@workspace/assistant/*": [
+        "../assistant/src/*"
+      ],
+      "@workspace/api-client/*": [
+        "../api-client/src/*"
+      ],
+      "@workspace/i18n": [
+        "../i18n/src/index.ts"
+      ],
+      "@workspace/i18n/*": [
+        "../i18n/src/*"
+      ],
+      "@workspace/viewer/*": [
+        "../viewer/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

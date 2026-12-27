@@ -13,7 +13,9 @@ import {
   ReviewsCard,
   RunsCard,
 } from "@/components/dashboard/studio-cards"
+import { DropModel } from "@/components/studio/drop-model"
 import { Notifier, ProjectSwitcher } from "@/components/studio/header"
+import { PageLink } from "@/components/studio/page-link"
 import { PreviewPanel, PreviewToggle } from "@/components/studio/live-preview"
 
 import type { Feature } from "./types"
@@ -62,5 +64,6 @@ export const studio: Feature = {
     { Card: RunsCard, adminOnly: true },
   ],
   header: [ProjectSwitcher, Notifier, PreviewToggle],
+  overlays: [PageLink, DropModel],
   panels: [PreviewPanel],
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { EyeIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -33,9 +34,10 @@ function useOpen() {
 }
 
 export function PreviewToggle() {
+  const { t } = useTranslation("studio")
   const { available, open } = useOpen()
   if (!available) return null
-  const label = open ? "Close live preview" : "Open live preview"
+  const label = t(open ? "livePreview.close" : "livePreview.open")
   return (
     <Button
       variant={open ? "secondary" : "ghost"}
@@ -56,7 +58,8 @@ function useViewport() {
   const [state, setState] = React.useState<"looking" | "open" | "closed">(
     "looking"
   )
-  const [problem, setProblem] = React.useState<string>()
+  // null: the server was not reached.
+  const [problem, setProblem] = React.useState<string | null>()
   React.useEffect(() => {
     let stopped = false
     let shown: string | undefined
@@ -88,7 +91,7 @@ function useViewport() {
             setProblem(body?.detail ?? res.statusText)
           }
         } catch {
-          setProblem("Could not reach the server")
+          setProblem(null)
         }
       }
       if (!stopped) timer = setTimeout(take, wait)
@@ -110,6 +113,7 @@ function AssetPreview() {
 }
 
 function Preview() {
+  const { t } = useTranslation("studio")
   const viewport = useViewport()
   const [chosen, setChosen] = React.useState<"blender" | "asset">()
   // Blender while it is open, until the person picks.
@@ -125,7 +129,7 @@ function Preview() {
             aria-pressed={tab === id}
             onClick={() => setChosen(id)}
           >
-            {id === "blender" ? "Blender" : "Asset"}
+            {id === "blender" ? "Blender" : t("livePreview.asset")}
           </Button>
         ))}
       </div>
@@ -133,7 +137,7 @@ function Preview() {
         <AssetPreview />
       ) : viewport.state === "closed" ? (
         <p className="text-sm text-muted-foreground">
-          Blender is not open. It shows here when an agent works in it.
+          {t("livePreview.closed")}
         </p>
       ) : (
         <>
@@ -141,12 +145,14 @@ function Preview() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={viewport.image}
-              alt="Blender's 3D view"
+              alt={t("livePreview.view")}
               className="w-full rounded-lg"
             />
           ) : null}
-          {viewport.problem ? (
-            <p className="text-xs text-muted-foreground">{viewport.problem}</p>
+          {viewport.problem !== undefined && viewport.problem !== "" ? (
+            <p className="text-xs text-muted-foreground">
+              {viewport.problem ?? t("livePreview.unreachable")}
+            </p>
           ) : null}
         </>
       )}
@@ -155,19 +161,20 @@ function Preview() {
 }
 
 export function PreviewPanel() {
+  const { t } = useTranslation("studio")
   const { open } = useOpen()
   if (!open) return null
   return (
     <aside
-      aria-label="Live preview"
+      aria-label={t("livePreview.title")}
       className="fixed inset-0 z-40 flex flex-col gap-3 overflow-y-auto bg-background p-3 lg:sticky lg:top-2 lg:z-auto lg:my-2 lg:mr-2 lg:h-[calc(100svh-1rem)] lg:w-80 lg:shrink-0 lg:rounded-xl lg:shadow-sm xl:w-96"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium">Live preview</h2>
+        <h2 className="text-sm font-medium">{t("livePreview.title")}</h2>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Close live preview"
+          aria-label={t("livePreview.close")}
           onClick={() => setOpen(false)}
         >
           <XIcon />

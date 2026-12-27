@@ -1,0 +1,82 @@
+{
+  "space": "Space",
+  "commands": "Commands",
+  "commandsHint": "Commands (Ctrl or Cmd+K)",
+  "keys": "Keys",
+  "keyHint": "Key {{key}}",
+  "palette": {
+    "placeholder": "Type a command…",
+    "input": "Command",
+    "empty": "Nothing matches."
+  },
+  "shading": {
+    "lit": "Lit",
+    "unlit": "Unlit",
+    "clay": "Clay",
+    "normals": "Normals",
+    "uv": "UV",
+    "faces": "Faces"
+  },
+  "facesHint": "Backs of surfaces in red",
+  "toggle": {
+    "wire": "Wire",
+    "grid": "Grid",
+    "size": "Size",
+    "bones": "Bones"
+  },
+  "view": {
+    "angle": "angle",
+    "front": "front",
+    "back": "back",
+    "left": "left",
+    "right": "right",
+    "top": "top",
+    "bottom": "bottom"
+  },
+  "frame": "Frame",
+  "backgroundLabel": "Background",
+  "background": {
+    "checker": "checker",
+    "dark": "dark",
+    "mid": "mid",
+    "light": "light"
+  },
+  "command": {
+    "view": "View: {{view}}",
+    "frame": "Frame the model",
+    "nextShading": "Next shading",
+    "shading": "Shading: {{shading}}",
+    "toggle": "Show or hide: {{name}}",
+    "background": "Background: {{background}}",
+    "playPause": "Play or pause",
+    "nextFinish": "Next finish",
+    "previousFinish": "Previous finish"
+  },
+  "present": "Present",
+  "stopPresenting": "Stop presenting",
+  "presentHint": "Present (p)",
+  "finish": "Finish",
+  "noFinish": "No finish",
+  "note": "Note {{number}}",
+  "triangles_one": "{{number}} triangles",
+  "triangles_other": "{{number}} triangles",
+  "since": "since {{version}}: {{triangles}} triangles, {{height}} m high",
+  "time": "Time in the animation",
+  "pause": "Pause",
+  "play": "Play",
+  "animation": "Animation",
+  "speed": "Speed",
+  "loadFailed": "Could not show this model: {{error}}",
+  "details": {
+    "title": "Details of the file",
+    "vertices": "Vertices",
+    "objects": "Objects",
+    "materials": "Materials",
+    "animations": "Animations",
+    "extensions": "glTF extensions",
+    "writtenBy": "Written by",
+    "none": "none",
+    "unnamed": "(unnamed)"
+  },
+  "divider": "Divider between the two versions"
+}

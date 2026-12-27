@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import dynamic from "next/dynamic"
 import Markdown from "react-markdown"
 import { BoxIcon, FileIcon, FileTextIcon, MusicIcon } from "lucide-react"
@@ -20,7 +21,7 @@ import { fileUrl } from "@/lib/studio/api"
 import "./studio.css"
 
 export const GlbView = dynamic(
-  () => import("./glb-view").then((m) => m.GlbView),
+  () => import("@workspace/viewer/glb-view").then((m) => m.GlbView),
   {
     ssr: false,
     loading: () => <Skeleton className="h-[60vh] w-full" />,
@@ -49,12 +50,13 @@ export const repoFile = (path: string, bytes?: number): Shown => ({
 })
 
 function TextFile({ url, markdown }: { url: string; markdown: boolean }) {
+  const { t } = useTranslation("studio")
   const [loaded, setLoaded] = React.useState<{ url: string; text: string }>()
   React.useEffect(() => {
     let cancelled = false
     fetch(url)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.statusText))))
-      .catch((e: Error) => `Could not read it: ${e.message}`)
+      .catch((e: Error) => t("filePreview.readFailed", { message: e.message }))
       .then(
         (t) =>
           !cancelled &&
@@ -66,7 +68,7 @@ function TextFile({ url, markdown }: { url: string; markdown: boolean }) {
     return () => {
       cancelled = true
     }
-  }, [url])
+  }, [url, t])
   if (loaded?.url !== url) return <Skeleton className="h-40 w-full" />
   if (markdown) {
     return (
@@ -83,6 +85,7 @@ function TextFile({ url, markdown }: { url: string; markdown: boolean }) {
 }
 
 export function FileView({ file }: { file: Shown }) {
+  const { t } = useTranslation("studio")
   switch (fileKind(file.name)) {
     case "image":
       // eslint-disable-next-line @next/next/no-img-element
@@ -112,7 +115,7 @@ export function FileView({ file }: { file: Shown }) {
     default:
       return (
         <p className="text-sm text-muted-foreground">
-          No preview for this kind of file.
+          {t("filePreview.noPreview")}
         </p>
       )
   }
@@ -125,6 +128,7 @@ export function FileDialog({
   file: Shown | null
   onClose: () => void
 }) {
+  const { t } = useTranslation("studio")
   return (
     <Dialog open={!!file} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-5xl">
@@ -144,7 +148,7 @@ export function FileDialog({
             rel="noreferrer"
             className="text-sm underline underline-offset-4"
           >
-            Open the raw file
+            {t("filePreview.openRaw")}
           </a>
         ) : null}
       </DialogContent>

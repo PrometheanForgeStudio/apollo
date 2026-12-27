@@ -1,7 +1,7 @@
 # This app's strings
 
 The template never changes these files after creating the app. Its own strings are in
-`../locales`.
+`packages/i18n/src/locales`.
 
 A file holds one language, keyed by namespace. A template namespace (`nav`, `settings`, ...)
 gets your keys added to it, and a key the template already has is replaced. Any other name is

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "react-i18next"
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,6 +12,12 @@ import {
   MinusCircle,
   XCircle,
 } from "lucide-react"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { StatusBadge } from "./badges"
 import { Badge } from "@workspace/ui/components/badge"
 import type {
@@ -31,6 +38,7 @@ export function HardwareSummary({
   hw: Hardware
   className?: string
 }) {
+  const { t } = useTranslation("studio")
   const gpus = hw.accelerators.map(
     (a) => `${a.name}${a.memory_gb ? ` · ${a.memory_gb} GB` : ""}`
   )
@@ -38,19 +46,24 @@ export function HardwareSummary({
     <div className={cn("grid gap-2 text-sm", className)}>
       <div className="flex items-center gap-2">
         <Cpu className="size-4 text-muted-foreground" />
-        {hw.cpu} · {hw.cpu_count} cores · {hw.os} {hw.os_version} ({hw.arch})
+        {hw.cpu} · {t("panels.cores", { count: hw.cpu_count })} · {hw.os}{" "}
+        {hw.os_version} ({hw.arch})
       </div>
       <div className="flex items-center gap-2">
         <MemoryStick className="size-4 text-muted-foreground" />
-        {hw.memory_gb ?? "?"} GB {hw.unified_memory ? "unified memory" : "RAM"}
+        {t(hw.unified_memory ? "panels.unifiedMemory" : "panels.ram", {
+          size: hw.memory_gb ?? "?",
+        })}
         {hw.gpu_memory_gb ? (
           <span className="text-muted-foreground">
-            · ≈{hw.gpu_memory_gb} GB usable by the GPU
+            {t("panels.gpuMemory", { size: hw.gpu_memory_gb })}
           </span>
         ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-muted-foreground">Accelerators:</span>
+        <span className="text-xs text-muted-foreground">
+          {t("panels.accelerators")}
+        </span>
         {hw.accelerator_kinds.map((k) => (
           <Badge key={k} variant="outline" className="uppercase">
             {k}
@@ -64,7 +77,7 @@ export function HardwareSummary({
       </div>
       <div className="flex items-center gap-2">
         <HardDrive className="size-4 text-muted-foreground" />
-        {hw.disk_free_gb ?? "?"} GB free
+        {t("panels.diskFree", { size: hw.disk_free_gb ?? "?" })}
       </div>
       {hw.notes.map((n) => (
         <p key={n} className="text-xs text-amber-600 dark:text-amber-300">
@@ -111,6 +124,7 @@ export function StageTimeline({
   onOpenLog?: (stage: string) => void
   onDecide?: (stageId: string, approve: boolean) => void
 }) {
+  const { t } = useTranslation("studio")
   return (
     <ol className="grid gap-1">
       {plan.map((row) => {
@@ -134,7 +148,7 @@ export function StageTimeline({
                 </span>
                 {row.optional && (
                   <Badge variant="outline" className="text-[10px]">
-                    optional
+                    {t("panels.optional")}
                   </Badge>
                 )}
                 {row.marks && (
@@ -153,7 +167,11 @@ export function StageTimeline({
                     variant="outline"
                     className="text-[10px] text-muted-foreground"
                   >
-                    asks for approval ({row.approval})
+                    {t(
+                      row.approval === "before"
+                        ? "panels.asksApprovalBefore"
+                        : "panels.asksApprovalAfter"
+                    )}
                   </Badge>
                 )}
               </div>
@@ -176,20 +194,22 @@ export function StageTimeline({
               )}
               {row.approval && gate && gate.note && (
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Note: {gate.note}
+                  {t("panels.note", { note: gate.note })}
                 </p>
               )}
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               {st?.seconds !== undefined && <span>{st.seconds}s</span>}
-              {(st?.attempts ?? 0) > 1 && <span>{st?.attempts} tries</span>}
+              {(st?.attempts ?? 0) > 1 && (
+                <span>{t("panels.tries", { count: st?.attempts })}</span>
+              )}
               {st?.log && onOpenLog && (
                 <button
                   type="button"
                   className="underline-offset-2 hover:underline"
                   onClick={() => onOpenLog(row.id)}
                 >
-                  log
+                  {t("panels.log")}
                 </button>
               )}
               {st && <StatusBadge status={st.status} />}
@@ -200,14 +220,14 @@ export function StageTimeline({
                     className="text-[10px] underline underline-offset-2 hover:text-emerald-400"
                     onClick={() => onDecide(row.id, true)}
                   >
-                    Approve
+                    {t("panels.approve")}
                   </button>
                   <button
                     type="button"
                     className="ml-1 text-[10px] underline underline-offset-2 hover:text-red-400"
                     onClick={() => onDecide(row.id, false)}
                   >
-                    Reject
+                    {t("panels.reject")}
                   </button>
                 </>
               )}
@@ -226,6 +246,7 @@ function ApprovalChip({
   state: "pending" | "approved" | "rejected"
   when: "before" | "after"
 }) {
+  const { t } = useTranslation("studio")
   const cls = {
     pending: "border-amber-500/40 text-amber-600 dark:text-amber-400",
     approved: "border-emerald-500/40 text-emerald-600 dark:text-emerald-400",
@@ -233,15 +254,15 @@ function ApprovalChip({
   }[state]
   const label =
     state === "pending"
-      ? `awaiting approval (${when})`
+      ? t(when === "before" ? "panels.awaitingBefore" : "panels.awaitingAfter")
       : state === "approved"
-        ? "approved"
-        : "rejected"
+        ? t("panels.approved")
+        : t("panels.rejected")
   return (
     <Badge
       variant="outline"
       className={cn("text-[10px]", cls)}
-      title={`Gate: ${when}`}
+      title={t(when === "before" ? "panels.gateBefore" : "panels.gateAfter")}
     >
       {label}
     </Badge>
@@ -268,6 +289,7 @@ const CHECK_ICON = (c: ValidationCheck) =>
 
 /** Errors first, then warnings, then measurements: hard failures are never mixed with advice. */
 export function ValidationTable({ report }: { report: ValidationReport }) {
+  const { t } = useTranslation("studio")
   const order = { error: 0, warning: 1, info: 2 } as const
   const rows = [...report.checks].sort(
     (a, b) =>
@@ -285,54 +307,60 @@ export function ValidationTable({ report }: { report: ValidationReport }) {
               : "border-destructive/40 text-red-600 dark:text-red-300"
           }
         >
-          {report.passed ? "Passed" : "Failed"} · {report.profile}
+          {t(report.passed ? "panels.passed" : "panels.failed")} ·{" "}
+          {report.profile}
         </Badge>
         <span className="text-red-600 dark:text-red-300">
-          {report.counts.error} errors
+          {t("panels.errors", { count: report.counts.error })}
         </span>
         <span className="text-amber-600 dark:text-amber-300">
-          {report.counts.warning} warnings
+          {t("panels.warnings", { count: report.counts.warning })}
         </span>
         <span className="text-muted-foreground">
-          {report.counts.info} measurements · {report.counts.skipped} skipped
+          {t("panels.measurements", { count: report.counts.info })} ·{" "}
+          {t("panels.skipped", { count: report.counts.skipped })}
         </span>
       </div>
-      <table className="w-full text-sm">
-        <tbody>
+      <Table>
+        <TableBody>
           {rows.map((c) => (
-            <tr key={c.id} className="border-t border-border/50 align-top">
-              <td className="w-6 py-1.5">{CHECK_ICON(c)}</td>
-              <td className="py-1.5 pr-3">
+            <TableRow
+              key={c.id}
+              className="border-t border-border/50 align-top"
+            >
+              <TableCell className="w-6 py-1.5">{CHECK_ICON(c)}</TableCell>
+              <TableCell className="py-1.5 pr-3 whitespace-normal">
                 <div>{c.label}</div>
                 {c.message && (
                   <div className="text-xs text-muted-foreground">
                     {c.message}
                   </div>
                 )}
-              </td>
-              <td className="py-1.5 pr-3 font-mono text-xs">
+              </TableCell>
+              <TableCell className="py-1.5 pr-3 font-mono text-xs break-all whitespace-normal">
                 {show(c.measured)}
-              </td>
-              <td className="py-1.5 font-mono text-xs text-muted-foreground">
+              </TableCell>
+              <TableCell className="py-1.5 font-mono text-xs break-all whitespace-normal text-muted-foreground">
                 {show(c.expected)}
-              </td>
-              <td className="py-1.5 pl-2 text-right text-[10px] text-muted-foreground uppercase">
+              </TableCell>
+              <TableCell className="py-1.5 pl-2 text-right text-[10px] text-muted-foreground uppercase">
                 {c.severity}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }
 
 export function LicencePanel({ licence }: { licence: LicenceSummary }) {
+  const { t } = useTranslation("studio")
   return (
     <div className="grid gap-3 text-sm">
       {licence.conditions.length > 0 && (
         <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-200">
-          <div className="font-medium">Conditions</div>
+          <div className="font-medium">{t("panels.conditions")}</div>
           <ul className="list-disc pl-4">
             {licence.conditions.map((c) => (
               <li key={c}>{c}</li>
@@ -350,9 +378,17 @@ export function LicencePanel({ licence }: { licence: LicenceSummary }) {
               </Badge>
             </div>
             <div className="mt-1 grid gap-0.5 text-xs text-muted-foreground">
-              {c.code_licence && <span>Code: {c.code_licence}</span>}
-              {c.weights_licence && <span>Weights: {c.weights_licence}</span>}
-              {c.output_terms && <span>Output: {c.output_terms}</span>}
+              {c.code_licence && (
+                <span>{t("panels.code", { licence: c.code_licence })}</span>
+              )}
+              {c.weights_licence && (
+                <span>
+                  {t("panels.weights", { licence: c.weights_licence })}
+                </span>
+              )}
+              {c.output_terms && (
+                <span>{t("panels.output", { terms: c.output_terms })}</span>
+              )}
               {c.source_url && (
                 <a
                   className="truncate underline-offset-2 hover:underline"
@@ -364,20 +400,21 @@ export function LicencePanel({ licence }: { licence: LicenceSummary }) {
                 </a>
               )}
               <span>
-                {c.verified_on ? `Verified ${c.verified_on}` : "Not verified"}
+                {c.verified_on
+                  ? t("panels.verified", { date: c.verified_on })
+                  : t("panels.notVerified")}
               </span>
             </div>
           </div>
         ))}
         {licence.components.length === 0 && (
           <p className="text-xs text-muted-foreground">
-            No licence records: rights unknown.
+            {t("panels.noLicences")}
           </p>
         )}
       </div>
       <p className="text-[11px] text-muted-foreground">
-        A record of what Apollo knows, not legal advice. Unknown means nobody
-        has checked.
+        {t("panels.licenceDisclaimer")}
       </p>
     </div>
   )

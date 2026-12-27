@@ -1,17 +1,19 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import Link from "next/link"
 import { ZoomInIcon, ZoomOutIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { FileTree } from "@/components/assistant/file-tree"
+import { FileTree } from "@workspace/chat/elements/file-tree"
 import { assetHref, useStudio, versionUrl } from "@/lib/studio/api"
 import { FileView, GlbView, fileKind } from "./file-preview"
 
 /** A picture to fit the space, or at full size to look closely. */
 export function ImageView({ src, alt }: { src: string; alt: string }) {
+  const { t } = useTranslation("studio")
   const [full, setFull] = React.useState(false)
   return (
     <div className="relative">
@@ -27,7 +29,7 @@ export function ImageView({ src, alt }: { src: string; alt: string }) {
         variant="secondary"
         size="icon-sm"
         className="absolute top-2 right-2"
-        aria-label={full ? "Fit the picture" : "Show at full size"}
+        aria-label={t(full ? "assetFiles.fit" : "assetFiles.fullSize")}
         aria-pressed={full}
         onClick={() => setFull(!full)}
       >
@@ -66,13 +68,12 @@ export type Listed = {
 
 /** A version's files: the one picked, and a tree to pick another. */
 export function AssetFiles({ listed }: { listed: Listed }) {
+  const { t } = useTranslation("studio")
   const [picked, setPicked] = React.useState<string>()
   const { asset, version, files } = listed
   if (!asset || !version || !files?.length)
     return (
-      <p className="text-sm text-muted-foreground">
-        No model, picture or sound yet.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("assetFiles.empty")}</p>
     )
   const file =
     files.find((f) => f.path === picked) ??

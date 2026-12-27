@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
@@ -28,6 +29,7 @@ export function DecideDialog({
   /** `run` is the resumed run, when this was the last decision it waited for. */
   onDecided: (run: Run | null) => void
 }) {
+  const { t } = useTranslation("studio")
   const [note, setNote] = React.useState("")
   const close = () => {
     setNote("")
@@ -37,36 +39,50 @@ export function DecideDialog({
     <Confirm
       open={!!gate}
       title={
-        gate ? `${gate.approve ? "Approve" : "Reject"} ${gate.stage}?` : ""
+        gate
+          ? t(gate.approve ? "gates.approveTitle" : "gates.rejectTitle", {
+              stage: gate.stage,
+            })
+          : ""
       }
       description={
         gate
-          ? `${gate.asset} ${gate.version}. ${gate.approve ? "The run continues once nothing else waits for a decision." : "The version stops at this stage for good; start a new version to try again."}`
+          ? t(
+              gate.approve
+                ? "gates.approveDescription"
+                : "gates.rejectDescription",
+              { asset: gate.asset, version: gate.version }
+            )
           : ""
       }
-      action={gate?.approve ? "Approve" : "Reject"}
+      action={t(gate?.approve ? "gates.approve" : "gates.reject")}
       destructive={!gate?.approve}
       onClose={close}
       onConfirm={async () => {
         if (!gate) return
-        const { run } = await studio<{ run?: Run | null }>(`/assets/${gate.asset}/decide`, {
-          method: "POST",
-          body: {
-            version: gate.version,
-            stage: gate.stage,
-            approve: gate.approve,
-            note,
-          },
-        })
+        const { run } = await studio<{ run?: Run | null }>(
+          `/assets/${gate.asset}/decide`,
+          {
+            method: "POST",
+            body: {
+              version: gate.version,
+              stage: gate.stage,
+              approve: gate.approve,
+              note,
+            },
+          }
+        )
         done(
-          `${gate.stage} ${gate.approve ? "approved" : "rejected"}`,
-          run ? "The run continues." : undefined
+          t(gate.approve ? "gates.approved" : "gates.rejected", {
+            stage: gate.stage,
+          }),
+          run ? t("gates.continues") : undefined
         )
         onDecided(run ?? null)
       }}
     >
       <div className="grid gap-1.5">
-        <Label htmlFor="decision-note">Note (optional)</Label>
+        <Label htmlFor="decision-note">{t("gates.note")}</Label>
         <Textarea
           id="decision-note"
           rows={2}
@@ -83,13 +99,14 @@ export function DecideButtons({
 }: {
   onDecide: (approve: boolean) => void
 }) {
+  const { t } = useTranslation("studio")
   return (
     <div className="flex gap-2">
       <Button size="sm" onClick={() => onDecide(true)}>
-        Approve
+        {t("gates.approve")}
       </Button>
       <Button size="sm" variant="destructive" onClick={() => onDecide(false)}>
-        Reject
+        {t("gates.reject")}
       </Button>
     </div>
   )

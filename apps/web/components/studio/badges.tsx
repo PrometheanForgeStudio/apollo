@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -33,99 +35,61 @@ function Toned({
   )
 }
 
-const LEVELS: Record<Level, [string, Tone, string]> = {
-  draft: ["Draft", "muted", "Nothing made yet"],
-  generated: [
-    "Generated",
-    "info",
-    "A provider made the source; not processed or checked",
-  ],
-  processed: ["Processed", "info", "Cleaned up; not validated"],
-  validated: [
-    "Validated",
-    "ok",
-    "Passed every error-level check of its profile",
-  ],
-  "engine-verified": [
-    "Engine-verified",
-    "ok",
-    "The game engine imported and loaded it",
-  ],
-  exported: [
-    "Exported",
-    "primary",
-    "Validated, engine-verified and packaged with its manifest",
-  ],
-}
+const LEVELS = {
+  draft: ["badges.draft", "muted"],
+  generated: ["badges.generated", "info"],
+  processed: ["badges.processed", "info"],
+  validated: ["badges.validated", "ok"],
+  "engine-verified": ["badges.engineVerified", "ok"],
+  exported: ["badges.exported", "primary"],
+} as const satisfies Record<Level, readonly [string, Tone]>
 
 export function LevelBadge({ level }: { level: Level }) {
-  const [label, tone, hint] = LEVELS[level] ?? LEVELS.draft
+  const { t } = useTranslation("studio")
+  const [key, tone] = LEVELS[level] ?? LEVELS.draft
   return (
-    <Toned tone={tone} title={hint}>
-      {label}
+    <Toned tone={tone} title={t(`${key}Hint`)}>
+      {t(key)}
     </Toned>
   )
 }
 
-const LICENCES: Record<Classification, [string, Tone, string]> = {
-  "not-applicable": [
-    "Yours",
-    "ok",
-    "Made with tools that claim no rights over the output",
-  ],
-  "commercial-clear": [
-    "Commercial OK",
-    "ok",
-    "Every component verified for commercial use",
-  ],
-  conditional: [
-    "Conditions",
-    "warn",
-    "Commercial use allowed with conditions (attribution, revenue cap...)",
-  ],
-  unknown: [
-    "Rights unknown",
-    "muted",
-    "Nobody has verified the rights: not cleared",
-  ],
-  "non-commercial": [
-    "Non-commercial",
-    "bad",
-    "Not licensed for a commercial game: approval needed",
-  ],
-  "territory-restricted": [
-    "Territory-restricted",
-    "bad",
-    "Licence excludes some territories: approval needed",
-  ],
-}
+const LICENCES = {
+  "not-applicable": ["badges.yours", "ok"],
+  "commercial-clear": ["badges.commercialOk", "ok"],
+  conditional: ["badges.conditional", "warn"],
+  unknown: ["badges.unknown", "muted"],
+  "non-commercial": ["badges.nonCommercial", "bad"],
+  "territory-restricted": ["badges.territoryRestricted", "bad"],
+} as const satisfies Record<Classification, readonly [string, Tone]>
 
 export function LicenceBadge({
   classification,
 }: {
   classification: Classification | null | undefined
 }) {
-  const [label, tone, hint] =
-    LICENCES[classification ?? "unknown"] ?? LICENCES.unknown
+  const { t } = useTranslation("studio")
+  const [key, tone] = LICENCES[classification ?? "unknown"] ?? LICENCES.unknown
   return (
-    <Toned tone={tone} title={hint}>
-      {label}
+    <Toned tone={tone} title={t(`${key}Hint`)}>
+      {t(key)}
     </Toned>
   )
 }
 
-const FIT: Record<AssessmentLevel, [string, Tone]> = {
-  suitable: ["Runs here", "ok"],
-  reduced: ["Runs here, slowly", "warn"],
-  "not-installed": ["Not installed", "muted"],
-  "other-machine": ["Needs another machine", "info"],
-  external: ["Remote service", "info"],
-  unsupported: ["Blocked", "bad"],
-}
+const FIT = {
+  suitable: ["badges.suitable", "ok"],
+  reduced: ["badges.reduced", "warn"],
+  "not-installed": ["badges.notInstalled", "muted"],
+  "other-machine": ["badges.otherMachine", "info"],
+  external: ["badges.external", "info"],
+  unsupported: ["badges.unsupported", "bad"],
+} as const satisfies Record<AssessmentLevel, readonly [string, Tone]>
 
 export function FitBadge({ level }: { level: AssessmentLevel }) {
-  const [label, tone] = FIT[level] ?? FIT["not-installed"]
-  return <Toned tone={tone}>{label}</Toned>
+  const { t } = useTranslation("studio")
+  const [key, tone] = FIT[level] ?? FIT["not-installed"]
+  return <Toned tone={tone}>{t(key)}</Toned>
 }
 
 const STATUS: Record<string, Tone> = {

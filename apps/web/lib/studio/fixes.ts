@@ -1,6 +1,7 @@
 /** What to do about a check that did not pass, and for the mechanical ones a script that does it.
  * A script is only queued: it runs after a person has read and approved it, as any other. */
 
+import i18n from "@/lib/i18n"
 import type { ValidationCheck, ValidationReport } from "@/lib/studio/types"
 
 export type Fix = {
@@ -75,24 +76,22 @@ for o in objs:
 print("triangles", have, "->", common.triangles(objs))
 `
 
-const HOW: Record<string, string> = {
-  "glb.parse": "The file cannot be read. Make it again or bring in another.",
-  "glb.structure": "Export it again from the tool that made it.",
-  "mesh.present": "The file holds no triangles. Make or bring in a model.",
-  "mesh.finite": "Delete or rebuild the vertices with broken positions.",
-  "mesh.triangles":
-    "Use fewer triangles if the game needs it. Look at the shape after: thin parts suffer first.",
-  "mesh.normals": "Recalculate the normals so every face points outwards.",
-  "mesh.uvs": "Unwrap the parts that have no UVs.",
-  "material.assigned": "Give every part a material.",
-  "texture.size": "Resize the textures to a power of two within the limit.",
-  "texture.external": "Pack the textures into the file.",
-  "scale.height": "Scale the model to its real size in metres.",
-  "origin.base": "Move it so the lowest point is on the floor.",
-  "origin.centred": "Move it so it stands over the origin.",
-  "extensions.required":
-    "Export without the extensions the engine does not read.",
-}
+const HOW = {
+  "glb.parse": "studio:fixes.glbParse",
+  "glb.structure": "studio:fixes.glbStructure",
+  "mesh.present": "studio:fixes.meshPresent",
+  "mesh.finite": "studio:fixes.meshFinite",
+  "mesh.triangles": "studio:fixes.meshTriangles",
+  "mesh.normals": "studio:fixes.meshNormals",
+  "mesh.uvs": "studio:fixes.meshUvs",
+  "material.assigned": "studio:fixes.materialAssigned",
+  "texture.size": "studio:fixes.textureSize",
+  "texture.external": "studio:fixes.textureExternal",
+  "scale.height": "studio:fixes.scaleHeight",
+  "origin.base": "studio:fixes.originBase",
+  "origin.centred": "studio:fixes.originCentred",
+  "extensions.required": "studio:fixes.extensionsRequired",
+} as const
 
 function script(check: ValidationCheck, rigged: boolean) {
   const expected = String(check.expected ?? "")
@@ -119,12 +118,12 @@ export function fixesFor(report: ValidationReport): Fix[] {
     { joints?: number } | undefined
   const rigged = !!skin?.joints
   return report.checks
-    .filter((c) => c.status === "fail" && HOW[c.id])
+    .filter((c) => c.status === "fail" && c.id in HOW)
     .map((c) => ({
       id: c.id,
       label: c.label,
       found: `measured ${JSON.stringify(c.measured)}, expected ${JSON.stringify(c.expected)}`,
-      how: HOW[c.id]!,
+      how: i18n.t(HOW[c.id as keyof typeof HOW]),
       script: script(c, rigged),
     }))
 }

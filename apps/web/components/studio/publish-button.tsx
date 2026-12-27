@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { CheckIcon, UploadIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -23,6 +24,7 @@ export function PublishButton({
   published: AssetSummary["published"]
   onPublished: () => void
 }) {
+  const { t } = useTranslation("studio")
   const [busy, setBusy] = React.useState(false)
   const current =
     !!version && published?.version === version && !published.missing.length
@@ -33,10 +35,10 @@ export function PublishButton({
       disabled={busy || !version}
       title={
         !version
-          ? "Nothing packaged to publish yet"
+          ? t("publishButton.nothing")
           : published
-            ? `The game has ${published.version}`
-            : "Not in the game yet"
+            ? t("publishButton.gameHas", { version: published.version })
+            : t("publishButton.notInGame")
       }
       onClick={async () => {
         setBusy(true)
@@ -45,7 +47,7 @@ export function PublishButton({
             `/assets/${asset}/publish`,
             { method: "POST", body: { version } }
           )
-          done(`Published ${version}`, found.folder)
+          done(t("publishButton.published", { version }), found.folder)
           onPublished()
         } catch (e) {
           failed(e)
@@ -61,7 +63,9 @@ export function PublishButton({
       ) : (
         <UploadIcon data-icon="inline-start" />
       )}
-      {current ? `Published ${version}` : `Publish ${version ?? ""}`}
+      {current
+        ? t("publishButton.published", { version })
+        : t("publishButton.publish", { version: version ?? "" })}
     </Button>
   )
 }

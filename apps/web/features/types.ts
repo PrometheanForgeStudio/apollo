@@ -34,6 +34,8 @@ export type Feature = {
   dashboard?: DashboardCard[]
   /** Controls shown at the right of the page header. */
   header?: ComponentType[]
+  /** Shown above the page on every page: banners, drop targets. */
+  overlays?: ComponentType[]
   /** Panels docked at the right of the page. */
   panels?: ComponentType[]
 }

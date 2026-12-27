@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { ArrowUpIcon, FolderIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -36,6 +37,7 @@ export function FolderDialog({
   onChoose: (path: string) => Promise<void>
   onClose: () => void
 }) {
+  const { t } = useTranslation("studio")
   const [path, setPath] = React.useState("")
   const [typed, setTyped] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
@@ -64,14 +66,14 @@ export function FolderDialog({
             type="button"
             size="icon"
             variant="outline"
-            aria-label="Up one folder"
+            aria-label={t("openFolder.up")}
             disabled={!data?.parent}
             onClick={() => data?.parent && go(data.parent)}
           >
             <ArrowUpIcon />
           </Button>
           <Input
-            aria-label="Folder path"
+            aria-label={t("openFolder.path")}
             className="font-mono text-xs"
             value={typed ?? data?.path ?? path}
             onChange={(e) => setTyped(e.target.value)}
@@ -94,13 +96,13 @@ export function FolderDialog({
           ))}
           {data && !data.folders.length ? (
             <li className="p-2">
-              <Muted>No folders in here.</Muted>
+              <Muted>{t("openFolder.empty")}</Muted>
             </li>
           ) : null}
         </ul>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancel
+            {t("cancel", { ns: "common" })}
           </Button>
           <Button
             // What is typed but not gone to isn't what is shown: don't act on either.

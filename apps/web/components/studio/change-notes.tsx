@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { MapPinIcon } from "lucide-react"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -17,7 +18,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 
 import { apiUrl, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { Note, NoteState, VersionRecord } from "@/lib/studio/types"
-import type { Hit } from "./glb-view"
+import type { Hit } from "@workspace/viewer/glb-view"
 import { AssetChat } from "./asset-chat"
 import { Muted, failed } from "./common"
 
@@ -30,14 +31,6 @@ export type Draft = {
   close?: string
   /** What the pin hit. */
   hit?: Hit
-}
-
-const STATES: Record<NoteState, string> = {
-  open: "Open",
-  waiting: "Waiting for approval",
-  changed: "Changed, to check",
-  done: "Done",
-  declined: "Dropped",
 }
 
 export function ChangeNotes({
@@ -58,6 +51,8 @@ export function ChangeNotes({
   /** Show a note's version beside the one made for it. */
   onCompare: (before: string, after: string) => void
 }) {
+  const { t } = useTranslation("studio")
+  const { t: common } = useTranslation("common")
   const [replies, setReplies] = React.useState<Record<string, string>>({})
   const [busy, setBusy] = React.useState(false)
   const open = notes.filter((n) => n.state === "open")
@@ -125,10 +120,9 @@ export function ChangeNotes({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Changes to make</CardTitle>
+        <CardTitle>{t("changeNotes.title")}</CardTitle>
         <CardDescription>
-          Write what is wrong, then ask the assistant to change {asset}. You
-          read its script before it runs, and the result is a new version.
+          {t("changeNotes.description", { asset })}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
@@ -141,11 +135,13 @@ export function ChangeNotes({
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <span className="font-mono">{note.id}</span>
               <Badge variant={note.state === "open" ? "default" : "secondary"}>
-                {STATES[note.state]}
+                {t(`changeNotes.states.${note.state}`)}
               </Badge>
               <span>
-                on {note.version}
-                {note.changed_in ? `, changed in ${note.changed_in}` : ""}
+                {t("changeNotes.on", { version: note.version })}
+                {note.changed_in
+                  ? `, ${t("changeNotes.changedIn", { version: note.changed_in })}`
+                  : ""}
               </span>
               {note.point ? <MapPinIcon className="size-3" /> : null}
               {note.object ? (
@@ -177,8 +173,8 @@ export function ChangeNotes({
                         )}
                         alt={
                           query
-                            ? `Close-up of ${note.id}`
-                            : `The view ${note.id} was written from`
+                            ? t("changeNotes.closeUp", { note: note.id })
+                            : t("changeNotes.viewFrom", { note: note.id })
                         }
                         className="checker max-h-24 rounded-md"
                       />
@@ -212,8 +208,8 @@ export function ChangeNotes({
                 onChange={(e) =>
                   setReplies((all) => ({ ...all, [note.id]: e.target.value }))
                 }
-                placeholder="Reply…"
-                aria-label={`Reply to ${note.id}`}
+                placeholder={t("changeNotes.reply")}
+                aria-label={t("changeNotes.replyTo", { note: note.id })}
               />
             </form>
             <div className="flex flex-wrap gap-1">
@@ -223,15 +219,15 @@ export function ChangeNotes({
                   variant="outline"
                   onClick={() => onCompare(note.version, note.changed_in!)}
                 >
-                  Before and after
+                  {t("changeNotes.beforeAfter")}
                 </Button>
               ) : null}
               {(note.status === "open"
                 ? ([
-                    ["done", "Done"],
-                    ["declined", "Drop"],
+                    ["done", "done"],
+                    ["declined", "drop"],
                   ] as const)
-                : ([["open", "Reopen"]] as const)
+                : ([["open", "reopen"]] as const)
               ).map(([status, label]) => (
                 <Button
                   key={status}
@@ -240,7 +236,7 @@ export function ChangeNotes({
                   disabled={busy}
                   onClick={() => send(`/${note.id}`, "PUT", { status })}
                 >
-                  {label}
+                  {t(`changeNotes.${label}`)}
                 </Button>
               ))}
             </div>
@@ -259,13 +255,11 @@ export function ChangeNotes({
               autoFocus
               value={draft.text}
               onChange={(e) => onDraft({ ...draft, text: e.target.value })}
-              placeholder="What should change?"
-              aria-label="What should change"
+              placeholder={t("changeNotes.whatShouldChangeQuestion")}
+              aria-label={t("changeNotes.whatShouldChange")}
             />
             <Muted>
-              {draft.point
-                ? "Pinned. Click the model again to move the pin."
-                : "Click the model to pin the spot, if the note is about one."}
+              {draft.point ? t("changeNotes.pinned") : t("changeNotes.pin")}
             </Muted>
             <div className="flex gap-2">
               <Button
@@ -273,7 +267,7 @@ export function ChangeNotes({
                 size="sm"
                 disabled={busy || !draft.text.trim()}
               >
-                Add the note
+                {t("changeNotes.addTheNote")}
               </Button>
               <Button
                 type="button"
@@ -281,7 +275,7 @@ export function ChangeNotes({
                 variant="ghost"
                 onClick={() => onDraft(null)}
               >
-                Cancel
+                {common("cancel")}
               </Button>
             </div>
           </form>
@@ -292,7 +286,7 @@ export function ChangeNotes({
             className="w-fit"
             onClick={() => onDraft({ text: "", point: null })}
           >
-            <MapPinIcon data-icon="inline-start" /> Add a note
+            <MapPinIcon data-icon="inline-start" /> {t("changeNotes.addNote")}
           </Button>
         )}
       </CardContent>
@@ -310,6 +304,7 @@ function AfterShot({
   note: Note
   version: string
 }) {
+  const { t } = useTranslation("studio")
   const { data } = useStudio<VersionRecord>(
     `/assets/${asset}/versions/${version}`
   )
@@ -325,7 +320,7 @@ function AfterShot({
   React.useEffect(() => {
     if (!asked || !url) return
     let cancelled = false
-    void import("@/lib/studio/three-view")
+    void import("@workspace/viewer/three-view")
       .then((m) => m.renderShot(url, note.camera, note.point))
       .then((shot) => !cancelled && setImage(shot))
       .catch(() => !cancelled && setImage(""))
@@ -340,7 +335,7 @@ function AfterShot({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={image}
-      alt={`${version} seen from where ${note.id} was written`}
+      alt={t("changeNotes.afterAlt", { version, note: note.id })}
       className="max-h-32 w-fit rounded-md"
     />
   ) : (
@@ -354,7 +349,9 @@ function AfterShot({
         setAsked(true)
       }}
     >
-      {asked && image === undefined ? "Drawing…" : `Show ${version} from there`}
+      {asked && image === undefined
+        ? t("changeNotes.drawing")
+        : t("changeNotes.showFrom", { version })}
     </Button>
   )
 }
@@ -372,6 +369,7 @@ export function ChangeScript({
   /** Poly Haven "id:1k,…" the run downloads once approved. */
   textures: string
 }) {
+  const { t } = useTranslation("studio")
   const [script, setScript] = React.useState<string>()
   React.useEffect(() => {
     let cancelled = false
@@ -385,18 +383,15 @@ export function ChangeScript({
   }, [asset, version, path])
   return (
     <div className="grid min-w-0 gap-1.5">
-      <p className="text-sm text-destructive">
-        Read it first: Blender runs this on this computer with the rights of the
-        account Apollo runs under. Nothing contains it.
-      </p>
+      <p className="text-sm text-destructive">{t("changeNotes.readFirst")}</p>
       {textures ? (
         <p className="text-sm">
-          Approving also downloads from Poly Haven (CC0):{" "}
+          {t("changeNotes.alsoDownloads")}{" "}
           <span className="font-mono">{textures}</span>
         </p>
       ) : null}
       <pre className="max-h-96 overflow-auto rounded-lg bg-muted/40 p-2 text-xs">
-        {script ?? "Loading the script…"}
+        {script ?? t("changeNotes.loadingScript")}
       </pre>
     </div>
   )

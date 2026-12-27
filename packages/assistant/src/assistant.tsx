@@ -1,0 +1,493 @@
+"use client"
+
+import * as React from "react"
+import { useTranslation } from "react-i18next"
+import { BotIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react"
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import { MessageScrollerItem } from "@workspace/ui/components/message-scroller"
+import {
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@workspace/ui/components/trace"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { dataUrl, extras, type Attached } from "@workspace/chat/attachments"
+import { ChatHeader } from "@workspace/assistant/chat-header"
+import {
+  ChatMessageView,
+  type MessageActions,
+} from "@workspace/assistant/chat-message"
+import { Chat as Thread } from "@workspace/chat/elements/chat"
+import { Checkpoint } from "@workspace/chat/elements/checkpoint"
+import { Context } from "@workspace/chat/elements/context"
+import {
+  EffortSelector,
+  ModelSelector,
+} from "@workspace/chat/elements/model-selector"
+import { Plan } from "@workspace/chat/elements/plan"
+import { PromptInput } from "@workspace/chat/elements/prompt-input"
+import { Suggestions } from "@workspace/chat/elements/suggestion"
+import {
+  attachedTo,
+  blocks,
+  EMPTY_PART,
+  textOf,
+} from "@workspace/assistant/message-parts"
+import { MessageQueue } from "@workspace/assistant/message-queue"
+import {
+  useChat,
+  type Answers,
+  type ChatMessage,
+  type Conversation,
+  type Effort,
+} from "@workspace/assistant/use-chat"
+import { useModels } from "@workspace/assistant/use-models"
+import type { AssistantExtension } from "@workspace/assistant/extension"
+
+/** Set when the chat is in the side panel, not on its own page. */
+export type Panel = { open: boolean; onClose: () => void }
+
+type Queued = {
+  chat: string
+  text: string
+  effort: Effort
+  pictures: Attached[]
+}
+
+const useNoSuggestions = (): string[] => []
+
+/** The whole chat. The server lets only admins use it: the app decides who sees it. */
+export function Assistant({
+  panel,
+  extension = {},
+}: {
+  panel?: Panel
+  extension?: AssistantExtension
+}) {
+  const { t } = useTranslation("assistant")
+  const { t: tc } = useTranslation("common")
+  const state = useChat()
+  const { chats, chatId, chat, reply, errors, busy } = state
+  const { providers, reload } = useModels()
+  const useSuggestions = extension.useSuggestions ?? useNoSuggestions
+  const suggestions = useSuggestions().map((message) => ({
+    label: message,
+    message,
+  }))
+  // A page can hand over what to ask (`?ask=`); the person still reads it and sends it.
+  const [text, setText] = React.useState(() =>
+    panel || typeof window === "undefined"
+      ? ""
+      : (new URLSearchParams(window.location.search).get("ask") ?? "").slice(
+          0,
+          4000
+        )
+  )
+  // And which chat to ask it in (`?chat=`).
+  const select = React.useRef(state.select)
+  const inPanel = !!panel
+  React.useEffect(() => {
+    if (inPanel) return
+    const id = new URLSearchParams(window.location.search).get("chat")
+    if (id) select.current(id)
+  }, [inPanel])
+  // Approve or deny for a tool, answers (or null, skipped) for a question.
+  const [choices, setChoices] = React.useState<
+    Record<string, boolean | Answers | null>
+  >({})
+  const [effort, setEffort] = React.useState<Effort>("auto")
+  const [pictures, setPictures] = React.useState<Attached[]>([])
+  const [queue, setQueue] = React.useState<Queued[]>([])
+  const [paused, setPaused] = React.useState(false)
+  // Asked before messages are dropped.
+  const [dropping, setDropping] = React.useState<(() => void) | null>(null)
+  const [removing, setRemoving] = React.useState<Conversation | null>(null)
+  // Kept apart, so the dialog still names the chat while it closes.
+  const [confirming, setConfirming] = React.useState(false)
+  const input = React.useRef<HTMLTextAreaElement>(null)
+  const shown = panel?.open
+
+  const messages: ChatMessage[] = [...(chat?.messages ?? [])]
+  if (reply?.prompt) {
+    messages.push({
+      role: "user",
+      parts: [
+        { ...EMPTY_PART, type: "text", text: reply.prompt },
+        ...reply.files.map((f) => ({
+          ...EMPTY_PART,
+          type: "file" as const,
+          ...f,
+        })),
+        ...reply.pictures.map((p) => ({
+          ...EMPTY_PART,
+          type: "file" as const,
+          url: dataUrl(p),
+        })),
+      ],
+    })
+  }
+  // Without the reply's stream (the page was reloaded), only what is waiting.
+  const parts = reply ? reply.parts : (chat?.asking ?? [])
+  if (parts.length) {
+    messages.push({ role: "assistant", parts })
+  }
+  const asking = reply ? reply.asking : (chat?.asking.map((p) => p.id) ?? [])
+  const pending = busy
+    ? []
+    : messages
+        .flatMap((m) => m.parts)
+        .filter((p) => p.type === "tool" && p.status === "pending")
+  const waiting = pending.map((p) => p.id)
+  const plan = reply?.plan ?? chat?.plan ?? []
+
+  // The panel stays loaded while closed: providers may have changed since.
+  React.useEffect(() => {
+    if (!shown) return
+    input.current?.focus()
+    void reload()
+  }, [shown, reload])
+
+  function askToRemove(conversation: Conversation) {
+    setRemoving(conversation)
+    setConfirming(true)
+  }
+
+  function decide(id: string, choice: boolean | Answers | null) {
+    const next = { ...choices, [id]: choice }
+    // The reply goes on once every waiting call has an answer.
+    if (waiting.every((call) => call in next)) {
+      setChoices({})
+      const decisions: Record<string, boolean> = {}
+      const answers: Record<string, Answers | null> = {}
+      for (const call of waiting) {
+        const value = next[call]!
+        if (typeof value === "boolean") decisions[call] = value
+        else answers[call] = value
+      }
+      state.decide(decisions, answers)
+    } else setChoices(next)
+  }
+
+  // While a reply is going or waits for an answer, what is written waits its turn.
+  const blocked = busy || waiting.length > 0
+  const queued = queue.filter((q) => q.chat === chatId)
+
+  async function submit(message = text.trim(), fromBox = true) {
+    if (!message) return
+    const sent = fromBox ? pictures : []
+    if (fromBox) {
+      setText("")
+      setPictures([])
+    }
+    if (blocked && chatId) {
+      setQueue((all) => [
+        ...all,
+        { chat: chatId, text: message, effort, pictures: sent },
+      ])
+      return
+    }
+    setPaused(false)
+    const ok = await state.send(message, { effort, ...extras(sent) })
+    if (!ok && fromBox) {
+      setText(message)
+      setPictures(sent)
+    }
+  }
+
+  const sendNext = React.useEffectEvent(() => {
+    const next = queued[0]
+    if (!next) return
+    setQueue((all) => all.filter((q) => q !== next))
+    void state.send(next.text, {
+      effort: next.effort,
+      ...extras(next.pictures),
+    })
+  })
+  const ready =
+    !blocked && !paused && !errors.length && !!chat && queued.length > 0
+  React.useEffect(() => {
+    if (ready) sendNext()
+  }, [ready])
+
+  /** Drops the message numbered `turn` and all after it; asks if more than one goes. */
+  function drop(turn: number, then?: () => void, ask = false) {
+    const go = () =>
+      void state.restore(turn).then((ok) => {
+        if (ok) then?.()
+      })
+    const turns = messages.filter((m) => m.role === "user").length
+    if (ask || turn < turns - 1) setDropping(() => go)
+    else go()
+  }
+
+  const waits = (id: string) => waiting.includes(id) || asking.includes(id)
+  // A chain that is running already says the reply is going.
+  const last = messages.at(-1)
+  const tail =
+    last?.role === "assistant" ? blocks(last.parts, waits).at(-1) : undefined
+  const working = !!tail && "steps" in tail
+
+  const actions: MessageActions = {
+    waits,
+    choice: (id) => choices[id],
+    onDecide: (id, approved) =>
+      asking.includes(id)
+        ? void state.allow(id, approved)
+        : decide(id, approved),
+    onAnswer: (id, answers) =>
+      asking.includes(id)
+        ? void state.answer(id, answers)
+        : decide(id, answers),
+    onSend: (message) => void submit(message, false),
+    extension,
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex flex-col",
+        panel
+          ? "h-full gap-3"
+          : "h-[calc(100svh-var(--header-height)-4rem)] min-h-80 gap-4 lg:flex-row"
+      )}
+    >
+      <ChatHeader
+        chats={chats}
+        chatId={chatId}
+        onSelect={state.select}
+        onRemove={askToRemove}
+        onClose={panel?.onClose}
+      />
+
+      <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3">
+        <div className="min-h-0 flex-1">
+          {!messages.length && !chatId ? (
+            <Empty className="h-full">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BotIcon />
+                </EmptyMedia>
+                <EmptyTitle>{t("title")}</EmptyTitle>
+                <EmptyDescription>{t("empty")}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            // A new scroller for each chat, so it starts at that chat's end.
+            <Thread key={chatId} busy={busy}>
+              {messages.map((message, i) => {
+                const mine = message.role === "user"
+                // Which of the admin's messages this is, or replies to.
+                const turn =
+                  messages.slice(0, i + 1).filter((m) => m.role === "user")
+                    .length - 1
+                const live = busy && i === messages.length - 1
+                const asked = messages
+                  .slice(0, i)
+                  .filter((m) => m.role === "user")
+                  .at(-1)
+                // The reply can be judged and asked again once it has ended.
+                const ended = !mine && !busy && !waiting.length
+                return (
+                  <MessageScrollerItem
+                    key={i}
+                    messageId={String(i)}
+                    scrollAnchor={mine}
+                    // The message just sent slides up into its place.
+                    className={
+                      mine && busy && i >= messages.length - 2
+                        ? "animate-in duration-300 fade-in slide-in-from-bottom-4 motion-reduce:animate-none"
+                        : undefined
+                    }
+                  >
+                    <ChatMessageView
+                      message={message}
+                      live={live}
+                      latest={i === messages.length - 1}
+                      busy={busy}
+                      actions={actions}
+                      onEdit={
+                        mine && !busy && turn >= 0
+                          ? () =>
+                              drop(turn, () => {
+                                setText(textOf(message))
+                                setPictures(attachedTo(message))
+                                input.current?.focus()
+                              })
+                          : undefined
+                      }
+                      onRetry={
+                        ended && asked
+                          ? () =>
+                              drop(
+                                turn,
+                                () =>
+                                  void state.send(textOf(asked), {
+                                    effort,
+                                    ...extras(attachedTo(asked)),
+                                  })
+                              )
+                          : undefined
+                      }
+                      onRate={
+                        ended && turn >= 0
+                          ? (rating) => void state.rate(turn, rating)
+                          : undefined
+                      }
+                    />
+                    {!mine && !busy && i < messages.length - 1 && (
+                      <Checkpoint
+                        onRestore={() => drop(turn + 1, undefined, true)}
+                      />
+                    )}
+                  </MessageScrollerItem>
+                )
+              })}
+              {busy && !working && (
+                <MessageScrollerItem messageId="replying">
+                  <p role="status">
+                    <TraceLine status="running">
+                      <TraceIcon>
+                        <LoaderCircleIcon className="animate-spin" />
+                      </TraceIcon>
+                      <TraceTitle>{t("replying")}</TraceTitle>
+                    </TraceLine>
+                  </p>
+                </MessageScrollerItem>
+              )}
+              {errors.map((error, i) => (
+                <MessageScrollerItem key={i} messageId={`error-${i}`}>
+                  <Alert variant="destructive">
+                    <TriangleAlertIcon />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                </MessageScrollerItem>
+              ))}
+            </Thread>
+          )}
+        </div>
+
+        {plan.length > 0 && (
+          <div className="rounded-xl border p-2">
+            <Plan steps={plan} live={busy} />
+          </div>
+        )}
+
+        <MessageQueue
+          messages={queued.map((q) => q.text)}
+          paused={paused || errors.length > 0}
+          onRemove={(i) =>
+            setQueue((all) => all.filter((q) => q !== queued[i]))
+          }
+          onResume={() => {
+            setPaused(false)
+            if (!blocked) {
+              const next = queued[0]!
+              setQueue((all) => all.filter((q) => q !== next))
+              void state.send(next.text, {
+                effort: next.effort,
+                ...extras(next.pictures),
+              })
+            }
+          }}
+        />
+
+        {!messages.length && !chatId && suggestions.length > 0 && (
+          <Suggestions
+            items={suggestions}
+            onPick={(message) => void submit(message, false)}
+          />
+        )}
+
+        <PromptInput
+          ref={input}
+          text={text}
+          onText={setText}
+          pictures={pictures}
+          onPictures={setPictures}
+          busy={blocked}
+          onSubmit={() => void submit()}
+          onStop={() => {
+            setPaused(true)
+            state.stop()
+          }}
+        >
+          {chat?.context && <Context {...chat.context} cost={chat.cost} />}
+          <ModelSelector
+            providers={providers}
+            value={state.model}
+            onChange={state.setModel}
+          />
+          <EffortSelector effort={effort} onEffort={setEffort} />
+        </PromptInput>
+      </section>
+
+      <AlertDialog
+        open={!!dropping}
+        onOpenChange={(open) => !open && setDropping(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("checkpoint.restore")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("checkpoint.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                dropping?.()
+                setDropping(null)
+              }}
+            >
+              {t("checkpoint.restore")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("deleteChat", { title: removing?.title ?? "" })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("deleteDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (removing) void state.remove(removing.id)
+                setConfirming(false)
+              }}
+            >
+              {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+}

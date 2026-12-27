@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 
@@ -27,6 +28,7 @@ export function Findings({
   onNoted: () => void
   onStarted: (run: string) => void
 }) {
+  const { t } = useTranslation("studio")
   const [busy, setBusy] = React.useState(false)
   const fixes = fixesFor(report)
 
@@ -47,7 +49,7 @@ export function Findings({
         method: "POST",
         body: { version, text: `${fix.label}: ${fix.found}. ${fix.how}` },
       })
-      done("Added to the changes to make")
+      done(t("findings.added"))
       onNoted()
     })
 
@@ -66,7 +68,7 @@ export function Findings({
           },
         },
       })
-      done("Queued. Read the script and approve it before it runs.")
+      done(t("findings.queued"))
       onStarted(started.id)
     })
 
@@ -82,7 +84,7 @@ export function Findings({
             <div className="flex flex-wrap gap-1">
               {fix.script ? (
                 <Button size="xs" disabled={busy} onClick={() => run(fix)}>
-                  Prepare the fix
+                  {t("findings.prepare")}
                 </Button>
               ) : null}
               <Button
@@ -91,7 +93,7 @@ export function Findings({
                 disabled={busy}
                 onClick={() => note(fix)}
               >
-                Add as a note
+                {t("findings.addNote")}
               </Button>
             </div>
           ) : null}

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -24,7 +25,7 @@ import { Muted } from "./common"
 type Facts = {
   triangles?: number
   height?: number
-  checks?: string
+  checks?: { passed: boolean; count: number }
   picture?: string
 }
 
@@ -50,9 +51,10 @@ async function factsOf(asset: string, version: string): Promise<Facts> {
     ...facts,
     triangles: measured("mesh.triangles") as number | undefined,
     height: size?.[1],
-    checks: report.passed
-      ? `checks passed, ${report.counts.warning} warnings`
-      : `${report.counts.error} checks failed`,
+    checks: {
+      passed: report.passed,
+      count: report.passed ? report.counts.warning : report.counts.error,
+    },
   }
 }
 
@@ -73,6 +75,7 @@ export function HistoryFeed({
   notes: Note[]
   onOpen: (version: string) => void
 }) {
+  const { t } = useTranslation("studio")
   const [facts, setFacts] = React.useState<Record<string, Facts>>({})
   // Told by name, so the page's polling does not read every version again.
   const finished = versions
@@ -95,18 +98,20 @@ export function HistoryFeed({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>History</CardTitle>
+        <CardTitle>{t("historyFeed.title")}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
-        {versions.length ? null : <Muted>No versions yet.</Muted>}
+        {versions.length ? null : <Muted>{t("historyFeed.empty")}</Muted>}
         {[...versions].reverse().map((v) => {
           const now = facts[v.version]
           const then = v.parent ? facts[v.parent] : undefined
           const said = notes.flatMap((n) => [
-            ...(n.version === v.version ? [`${n.id} written: ${n.text}`] : []),
+            ...(n.version === v.version
+              ? [t("historyFeed.written", { id: n.id, text: n.text })]
+              : []),
             ...(n.changed_in === v.version
               ? [
-                  `answers ${n.id}: ${n.text}`,
+                  t("historyFeed.answers", { id: n.id, text: n.text }),
                   ...n.replies.map((r) => `${r.by}: ${r.text}`),
                 ]
               : []),
@@ -123,7 +128,10 @@ export function HistoryFeed({
                 </Button>
                 <span className="text-xs text-muted-foreground">
                   {v.pipeline}
-                  {v.parent ? ` from ${v.parent}` : ""} ·{" "}
+                  {v.parent
+                    ? t("historyFeed.from", { parent: v.parent })
+                    : ""}{" "}
+                  ·{" "}
                   {parseServerTime(v.created_at).toLocaleString(
                     currentLocale()
                   )}{" "}
@@ -133,12 +141,19 @@ export function HistoryFeed({
               {now?.triangles !== undefined || now?.checks ? (
                 <p className="font-mono text-xs">
                   {now.triangles !== undefined
-                    ? `${now.triangles.toLocaleString()} triangles${delta(now.triangles, then?.triangles)}`
+                    ? `${t("historyFeed.triangles", { count: now.triangles, value: now.triangles.toLocaleString() })}${delta(now.triangles, then?.triangles)}`
                     : ""}
                   {now.height !== undefined
-                    ? ` · ${now.height.toFixed(3)} m high${delta(now.height, then?.height, 3)}`
+                    ? `${t("historyFeed.high", { height: now.height.toFixed(3) })}${delta(now.height, then?.height, 3)}`
                     : ""}
-                  {now.checks ? ` · ${now.checks}` : ""}
+                  {now.checks
+                    ? ` · ${t(
+                        now.checks.passed
+                          ? "historyFeed.checksPassed"
+                          : "historyFeed.checksFailed",
+                        { count: now.checks.count }
+                      )}`
+                    : ""}
                 </p>
               ) : null}
               {v.error ? (

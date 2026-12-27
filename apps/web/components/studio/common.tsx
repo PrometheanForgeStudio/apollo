@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -21,8 +22,12 @@ import {
 import { Spinner } from "@workspace/ui/components/spinner"
 import { toast } from "@workspace/ui/components/toast"
 
-export const failed = (error: unknown, title = "That didn't work") =>
-  toast.add({ type: "error", title, description: (error as Error).message })
+import i18n from "@/lib/i18n"
+
+export const failed = (
+  error: unknown,
+  title: string = i18n.t("studio:common.failed")
+) => toast.add({ type: "error", title, description: (error as Error).message })
 
 export const done = (title: string, description?: string) =>
   toast.add({ type: "success", title, description })
@@ -83,6 +88,7 @@ export function Confirm({
   onClose: () => void
   children?: React.ReactNode
 }) {
+  const { t } = useTranslation("studio")
   const [busy, setBusy] = React.useState(false)
   async function confirm() {
     setBusy(true)
@@ -105,7 +111,7 @@ export function Confirm({
         {children}
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancel
+            {t("cancel", { ns: "common" })}
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}

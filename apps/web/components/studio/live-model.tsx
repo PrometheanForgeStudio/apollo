@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Muted } from "@/components/studio/common"
 import { GlbView } from "@/components/studio/file-preview"
@@ -15,6 +16,7 @@ export function LiveModel({
   asset: string
   version: string
 }) {
+  const { t } = useTranslation("studio")
   const url = versionUrl(asset, version, "stages/change/live.glb")
   const [at, setAt] = React.useState("")
 
@@ -37,7 +39,7 @@ export function LiveModel({
   if (!at) return null
   return (
     <div className="grid gap-1">
-      <Muted>Being built: as the script last showed it.</Muted>
+      <Muted>{t("liveModel.building")}</Muted>
       <GlbView src={`${url}&at=${encodeURIComponent(at)}`} className="h-80" />
     </div>
   )

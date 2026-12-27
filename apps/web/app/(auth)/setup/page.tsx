@@ -72,9 +72,9 @@ export default function SetupPage() {
       </CardContent>
       <CardFooter>
         <p className="px-6 text-center text-sm text-balance text-muted-foreground">
-          Already have an account?{" "}
+          {t("setup.haveAccount")}{" "}
           <a href="/login/" className="font-medium underline underline-offset-4">
-            Sign in
+            {t("setup.signIn")}
           </a>
         </p>
       </CardFooter>

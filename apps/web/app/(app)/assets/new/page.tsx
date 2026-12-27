@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { PlayIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -58,16 +59,8 @@ const CATEGORIES = [
 ]
 // What the create-asset skill can make, so what the assistant is offered for.
 const MODEL_CATEGORIES = ["prop", "environment", "character"]
-const WAYS = [
-  { value: "assistant", label: "The assistant models it in Blender" },
-  { value: "pipeline", label: "A pipeline, run once" },
-]
-const ENGINES = [
-  { value: "godot", label: "Godot 4" },
-  { value: "unreal", label: "Unreal (import check + package)" },
-  { value: "unity", label: "Unity 6 (import check + package)" },
-  { value: "generic", label: "Generic GLB" },
-]
+const WAYS = ["assistant", "pipeline"] as const
+const ENGINES = ["godot", "unreal", "unity", "generic"] as const
 
 type Past = { runs: number; typical: number; shortest: number; longest: number }
 type Plan = {
@@ -78,6 +71,7 @@ type Plan = {
 }
 
 function NewAsset() {
+  const { t } = useTranslation("studio")
   const router = useRouter()
   const search = useSearchParams()
   const reviseId = search.get("asset")
@@ -236,7 +230,9 @@ function NewAsset() {
         body: { ...request, from_version: fromVersion, allow_remote: remote },
       })
       done(
-        run.status === "queued" ? "Queued behind other heavy work" : "Started"
+        run.status === "queued"
+          ? t("newAssetPage.queued")
+          : t("newAssetPage.started")
       )
       router.push(assetHref(id, { run: run.id }))
     } catch (e) {
@@ -251,14 +247,16 @@ function NewAsset() {
     <div className="flex flex-col gap-4">
       <PageTitle
         title={
-          reviseId ? `New version of ${asset?.name ?? reviseId}` : "New asset"
+          reviseId
+            ? t("newAssetPage.newVersionOf", { name: asset?.name ?? reviseId })
+            : t("newAssetPage.title")
         }
         description={
           reviseId
-            ? `${fromVersion ? `Starts from ${fromVersion}'s settings. ` : ""}Earlier versions stay as they are.`
+            ? `${fromVersion ? `${t("newAssetPage.startsFrom", { version: fromVersion })} ` : ""}${t("newAssetPage.earlierStay")}`
             : byAssistant
-              ? "Describe it and the assistant builds it."
-              : "Describe it, pick a pipeline, check the plan, run."
+              ? t("newAssetPage.describeAssistant")
+              : t("newAssetPage.describePipeline")
         }
       />
       <Problem error={error} />
@@ -273,21 +271,21 @@ function NewAsset() {
           {!reviseId ? (
             <Card>
               <CardHeader>
-                <CardTitle>The asset</CardTitle>
+                <CardTitle>{t("newAssetPage.theAsset")}</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-1.5 sm:col-span-2">
-                  <Label htmlFor="name">Name</Label>
+                  <Label htmlFor="name">{t("newAssetPage.name")}</Label>
                   <Input
                     id="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Oak crate"
+                    placeholder={t("newAssetPage.namePlaceholder")}
                     autoFocus
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="category">Category</Label>
+                  <Label htmlFor="category">{t("newAssetPage.category")}</Label>
                   <Choice
                     id="category"
                     value={category}
@@ -296,22 +294,25 @@ function NewAsset() {
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="engine">Engine</Label>
+                  <Label htmlFor="engine">{t("newAssetPage.engine")}</Label>
                   <Choice
                     id="engine"
                     value={engine}
-                    choices={ENGINES}
+                    choices={ENGINES.map((e) => ({
+                      value: e,
+                      label: t(`newAssetPage.engines.${e}`),
+                    }))}
                     onChange={setEngine}
                   />
                 </div>
                 <div className="grid gap-1.5 sm:col-span-2">
-                  <Label htmlFor="brief">Brief</Label>
+                  <Label htmlFor="brief">{t("newAssetPage.brief")}</Label>
                   <Textarea
                     id="brief"
                     value={brief}
                     onChange={(e) => setBrief(e.target.value)}
                     rows={2}
-                    placeholder="What it is and where it is used (kept with the asset)"
+                    placeholder={t("newAssetPage.briefPlaceholder")}
                   />
                 </div>
                 <MeantFields value={meant} onChange={setMeant} />
@@ -320,10 +321,10 @@ function NewAsset() {
                     checked={asDefault}
                     onCheckedChange={(on) => setAsDefault(on === true)}
                   />
-                  Keep target, detail and style as the project’s default
+                  {t("newAssetPage.keepDefault")}
                 </label>
                 <div className="grid gap-1.5 sm:col-span-2">
-                  <Label htmlFor="picture">Reference picture</Label>
+                  <Label htmlFor="picture">{t("newAssetPage.picture")}</Label>
                   <Input
                     id="picture"
                     type="file"
@@ -333,17 +334,20 @@ function NewAsset() {
                 </div>
                 {isModel ? (
                   <div className="grid gap-1.5 sm:col-span-2">
-                    <Label htmlFor="way">How to make it</Label>
+                    <Label htmlFor="way">{t("newAssetPage.howToMake")}</Label>
                     <Choice
                       id="way"
                       value={way}
-                      choices={WAYS}
+                      choices={WAYS.map((w) => ({
+                        value: w,
+                        label: t(`newAssetPage.way.${w}`),
+                      }))}
                       onChange={setWay}
                     />
                     <Muted>
                       {byAssistant
-                        ? "It builds the model in Blender, looks at renders and fixes what is wrong."
-                        : "Makes the mesh once from the source you pick, then cleans and checks it."}
+                        ? t("newAssetPage.assistantHint")
+                        : t("newAssetPage.pipelineHint")}
                     </Muted>
                   </div>
                 ) : null}
@@ -355,7 +359,7 @@ function NewAsset() {
                     onClick={ask}
                   >
                     {busy ? <Spinner data-icon="inline-start" /> : null}
-                    Make it with the assistant
+                    {t("newAssetPage.makeWithAssistant")}
                   </Button>
                 ) : null}
               </CardContent>
@@ -364,7 +368,7 @@ function NewAsset() {
           {byAssistant ? null : (
             <Card>
               <CardHeader>
-                <CardTitle>Pipeline</CardTitle>
+                <CardTitle>{t("newAssetPage.pipeline")}</CardTitle>
                 <CardDescription>{pipeline?.description}</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4">
@@ -395,21 +399,21 @@ function NewAsset() {
         {byAssistant ? null : (
           <Card className="h-fit">
             <CardHeader>
-              <CardTitle>Plan</CardTitle>
-              <CardDescription>
-                What will run, with which tool, and whether this machine can run
-                it. Nothing runs until you start.
-              </CardDescription>
+              <CardTitle>{t("newAssetPage.plan")}</CardTitle>
+              <CardDescription>{t("newAssetPage.planHint")}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3">
-              {!plan ? <Muted>Working out the plan…</Muted> : null}
+              {!plan ? <Muted>{t("newAssetPage.planning")}</Muted> : null}
               <Problem error={plan?.ok === false ? plan.error : undefined} />
               {plan?.plan ? <StageTimeline plan={plan.plan} /> : null}
               {plan?.past_minutes ? (
                 <Muted>
-                  Here this took about {plan.past_minutes.typical} min (
-                  {plan.past_minutes.shortest} to {plan.past_minutes.longest},
-                  over {plan.past_minutes.runs} runs).
+                  {t("newAssetPage.tookAbout", {
+                    count: plan.past_minutes.runs,
+                    typical: plan.past_minutes.typical,
+                    shortest: plan.past_minutes.shortest,
+                    longest: plan.past_minutes.longest,
+                  })}
                 </Muted>
               ) : null}
               <div className="flex items-start gap-2">
@@ -419,13 +423,12 @@ function NewAsset() {
                   onCheckedChange={setRemote}
                 />
                 <Label htmlFor="remote" className="leading-snug">
-                  Allow remote services for this run (your inputs leave this
-                  machine, and it may cost money)
+                  {t("newAssetPage.allowRemote")}
                 </Label>
               </div>
               {usesRemote ? (
                 <p className="text-xs text-amber-600 dark:text-amber-300">
-                  This plan uses a remote service.
+                  {t("newAssetPage.usesRemote")}
                 </p>
               ) : null}
               <Button onClick={start} disabled={busy || !ready}>
@@ -434,7 +437,9 @@ function NewAsset() {
                 ) : (
                   <PlayIcon data-icon="inline-start" />
                 )}
-                {reviseId ? "Run the new version" : "Create and run"}
+                {reviseId
+                  ? t("newAssetPage.runNewVersion")
+                  : t("newAssetPage.createAndRun")}
               </Button>
             </CardContent>
           </Card>

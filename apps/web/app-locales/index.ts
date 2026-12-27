@@ -1,4 +1,4 @@
-import type { LanguageCode } from "@/lib/i18n"
+import type { LanguageCode } from "@workspace/i18n"
 
 import en from "./en.json"
 

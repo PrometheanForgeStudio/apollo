@@ -1,10 +1,17 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { BoneIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
@@ -14,7 +21,7 @@ import { Choice, Muted, failed } from "./common"
 import { GlbView } from "./file-preview"
 
 // The model's own axes, which are also the order the pipeline reads them in.
-const AXES = ["Left (+) / right (−)", "Up (+) / down (−)", "Forward (+) / back (−)"]
+const AXES = ["leftRight", "upDown", "forwardBack"] as const
 type Point = [number, number, number]
 // As typed, so that "-" or "1." on the way to a number is not wiped.
 type Typed = [string, string, string]
@@ -23,9 +30,19 @@ type Bone = { name: string; point: Point }
 
 /** Whether this version has a rig to correct. */
 export const canMoveJoints = (v: VersionRecord) =>
-  v.pipeline === "character-3d" && Boolean(v.artifacts["rig:mesh"] && v.artifacts["rig:report"])
+  v.pipeline === "character-3d" &&
+  Boolean(v.artifacts["rig:mesh"] && v.artifacts["rig:report"])
 
-export function MoveJoints({ asset, record, onStarted }: { asset: string; record: VersionRecord; onStarted: (run: string) => void }) {
+export function MoveJoints({
+  asset,
+  record,
+  onStarted,
+}: {
+  asset: string
+  record: VersionRecord
+  onStarted: (run: string) => void
+}) {
+  const { t } = useTranslation("studio")
   const [open, setOpen] = React.useState(false)
   const [bones, setBones] = React.useState<Bone[]>([])
   const [chosen, setChosen] = React.useState("")
@@ -46,16 +63,25 @@ export function MoveJoints({ asset, record, onStarted }: { asset: string; record
   }, [bone, moves])
   if (!mesh) return null
   const moved = Object.entries(moves)
-    .map(([name, t]) => [name, centimetres(t)] as const)
+    .map(([name, value]) => [name, centimetres(value)] as const)
     .filter(([, d]) => d.some(Boolean))
 
   async function apply() {
     setBusy(true)
     try {
-      const joints = moved.map(([name, d]) => `${name}=${d.map((v) => (v / 100).toFixed(4)).join(",")}`).join("; ")
+      const joints = moved
+        .map(
+          ([name, d]) =>
+            `${name}=${d.map((v) => (v / 100).toFixed(4)).join(",")}`
+        )
+        .join("; ")
       const run = await studio<Run>(`/assets/${asset}/run`, {
         method: "POST",
-        body: { pipeline: record.pipeline, from_version: record.version, params: { joint_version: record.version, joints } },
+        body: {
+          pipeline: record.pipeline,
+          from_version: record.version,
+          params: { joint_version: record.version, joints },
+        },
       })
       setOpen(false)
       setMoves({})
@@ -70,25 +96,37 @@ export function MoveJoints({ asset, record, onStarted }: { asset: string; record
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <BoneIcon data-icon="inline-start" /> Move joints
+        <BoneIcon data-icon="inline-start" /> {t("moveJoints.trigger")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Move joints on {record.version}</DialogTitle>
+            <DialogTitle>
+              {t("moveJoints.title", { version: record.version })}
+            </DialogTitle>
             <DialogDescription>
-              Pick a joint and shift it to where the body bends. The motions play again on the corrected rig, as a new
-              version; {record.version} stays as it is.
+              {t("moveJoints.description", { version: record.version })}
             </DialogDescription>
           </DialogHeader>
-          <GlbView src={versionUrl(asset, record.version, mesh.path)} className="h-[50vh]" marks={marks} onBones={found} />
+          <GlbView
+            src={versionUrl(asset, record.version, mesh.path)}
+            className="h-[50vh]"
+            marks={marks}
+            onBones={found}
+          />
           {bones.length ? (
             <>
-              <Choice value={chosen} choices={bones.map((b) => ({ value: b.name, label: b.name }))} onChange={setChosen} />
+              <Choice
+                value={chosen}
+                choices={bones.map((b) => ({ value: b.name, label: b.name }))}
+                onChange={setChosen}
+              />
               <div className="grid gap-3 sm:grid-cols-3">
-                {AXES.map((label, i) => (
-                  <Label key={label} className="grid gap-1">
-                    <span className="text-xs text-muted-foreground">{label}, cm</span>
+                {AXES.map((axis, i) => (
+                  <Label key={axis} className="grid gap-1">
+                    <span className="text-xs text-muted-foreground">
+                      {t(`moveJoints.${axis}`)}
+                    </span>
                     <Input
                       type="number"
                       step="0.5"
@@ -105,7 +143,7 @@ export function MoveJoints({ asset, record, onStarted }: { asset: string; record
               </div>
             </>
           ) : (
-            <Muted>Reading the skeleton…</Muted>
+            <Muted>{t("moveJoints.reading")}</Muted>
           )}
           {moved.length ? (
             <ul className="flex flex-wrap gap-2">
@@ -114,8 +152,14 @@ export function MoveJoints({ asset, record, onStarted }: { asset: string; record
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => setMoves((all) => Object.fromEntries(Object.entries(all).filter(([n]) => n !== name)))}
-                    aria-label={`Put ${name} back`}
+                    onClick={() =>
+                      setMoves((all) =>
+                        Object.fromEntries(
+                          Object.entries(all).filter(([n]) => n !== name)
+                        )
+                      )
+                    }
+                    aria-label={t("moveJoints.putBack", { name })}
                   >
                     {name}: {d.join(", ")} cm <XIcon data-icon="inline-end" />
                   </Button>
@@ -123,10 +167,14 @@ export function MoveJoints({ asset, record, onStarted }: { asset: string; record
               ))}
             </ul>
           ) : (
-            <Muted>No joint moved yet.</Muted>
+            <Muted>{t("moveJoints.none")}</Muted>
           )}
-          <Button className="w-fit" onClick={apply} disabled={!moved.length || busy}>
-            Apply as a new version
+          <Button
+            className="w-fit"
+            onClick={apply}
+            disabled={!moved.length || busy}
+          >
+            {t("moveJoints.apply")}
           </Button>
         </DialogContent>
       </Dialog>

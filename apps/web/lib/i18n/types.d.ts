@@ -1,7 +1,7 @@
 import "i18next"
 
 import type { appEnglish } from "@/app-locales"
-import type en from "@/locales/en"
+import type en from "@workspace/i18n/locales/en"
 
 type Template = typeof en
 type App = typeof appEnglish

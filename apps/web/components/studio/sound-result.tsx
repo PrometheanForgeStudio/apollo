@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { RepeatIcon, SquareIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -18,6 +19,7 @@ export const soundsOf = (v: VersionRecord | null | undefined) =>
 /** Repeats a file sample for sample. The audio element leaves a gap when it loops, which would
  *  hide whether the loop itself is clean. */
 function LoopButton({ url }: { url: string }) {
+  const { t } = useTranslation("studio")
   const [playing, setPlaying] = React.useState(false)
   const [problem, setProblem] = React.useState<string>()
   const context = React.useRef<AudioContext | null>(null)
@@ -58,15 +60,29 @@ function LoopButton({ url }: { url: string }) {
   return (
     <>
       <Button variant="outline" size="sm" className="w-fit" onClick={toggle}>
-        {playing ? <SquareIcon data-icon="inline-start" /> : <RepeatIcon data-icon="inline-start" />}
-        {playing ? "Stop" : "Play on repeat"}
+        {playing ? (
+          <SquareIcon data-icon="inline-start" />
+        ) : (
+          <RepeatIcon data-icon="inline-start" />
+        )}
+        {playing ? t("soundResult.stop") : t("soundResult.repeat")}
       </Button>
-      {problem ? <p className="text-xs text-destructive">Could not play it: {problem}</p> : null}
+      {problem ? (
+        <p className="text-xs text-destructive">
+          {t("soundResult.problem", { problem })}
+        </p>
+      ) : null}
     </>
   )
 }
 
-export function SoundResult({ asset, record }: { asset: string; record: VersionRecord }) {
+export function SoundResult({
+  asset,
+  record,
+}: {
+  asset: string
+  record: VersionRecord
+}) {
   const loops = record.pipeline === "music" && record.params.loop !== "no"
   return (
     <ul className="grid gap-4">
@@ -76,7 +92,9 @@ export function SoundResult({ asset, record }: { asset: string; record: VersionR
           <li key={key} className="grid min-w-0 gap-2">
             <audio src={url} controls preload="metadata" className="w-full" />
             {loops ? <LoopButton url={url} /> : null}
-            <span className="font-mono text-xs text-muted-foreground">{a.path} · {formatBytes(a.bytes)}</span>
+            <span className="font-mono text-xs text-muted-foreground">
+              {a.path} · {formatBytes(a.bytes)}
+            </span>
           </li>
         )
       })}

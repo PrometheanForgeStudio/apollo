@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -79,6 +80,7 @@ const ask = (batch: Batch, only?: Item) =>
   )}`
 
 export default function BatchPage() {
+  const { t } = useTranslation("studio")
   const { data, error, reload } = useStudio<Batch[]>("/batches", 6000)
   const [title, setTitle] = React.useState("")
   const [lines, setLines] = React.useState("")
@@ -103,7 +105,7 @@ export default function BatchPage() {
       })
       setTitle("")
       setLines("")
-      done("Batch created")
+      done(t("batchPage.created"))
       reload()
     } catch (e) {
       failed(e)
@@ -118,7 +120,7 @@ export default function BatchPage() {
         method: "POST",
         body: { version: item.version },
       })
-      done(`Resuming ${item.name}`)
+      done(t("batchPage.resuming", { name: item.name }))
       reload()
     } catch (e) {
       failed(e)
@@ -128,44 +130,44 @@ export default function BatchPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageTitle
-        title="Batches"
-        description="Several assets with one look. Your agent makes them in Blender through Blender MCP, without asking before each step."
+        title={t("batchPage.title")}
+        description={t("batchPage.description")}
       />
       <Card>
         <CardHeader>
-          <CardTitle>New batch</CardTitle>
+          <CardTitle>{t("batchPage.newBatch")}</CardTitle>
           <CardDescription>
-            One asset a line: name | what it is | method ({METHODS.join(", ")}).
+            {t("batchPage.lineHint", { methods: METHODS.join(", ") })}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label htmlFor="batch-title">Title</Label>
+            <Label htmlFor="batch-title">{t("batchPage.titleLabel")}</Label>
             <Input
               id="batch-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Tavern props"
+              placeholder={t("batchPage.titlePlaceholder")}
             />
           </div>
           <MeantFields value={meant} onChange={setMeant} kind={false} />
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label htmlFor="batch-palette">Shared colours and materials</Label>
+            <Label htmlFor="batch-palette">{t("batchPage.palette")}</Label>
             <Input
               id="batch-palette"
               value={palette}
               onChange={(e) => setPalette(e.target.value)}
-              placeholder="dark oak, black iron, warm brass"
+              placeholder={t("batchPage.palettePlaceholder")}
             />
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label htmlFor="batch-items">Assets</Label>
+            <Label htmlFor="batch-items">{t("batchPage.assets")}</Label>
             <Textarea
               id="batch-items"
               rows={6}
               value={lines}
               onChange={(e) => setLines(e.target.value)}
-              placeholder={"Stool | three-legged oak stool\nMug | pewter mug"}
+              placeholder={t("batchPage.itemsPlaceholder")}
             />
           </div>
           <Button
@@ -173,13 +175,15 @@ export default function BatchPage() {
             disabled={busy || !title.trim() || !items.length}
             onClick={create}
           >
-            Create {items.length || ""} asset{items.length === 1 ? "" : "s"}
+            {items.length
+              ? t("batchPage.createAssets", { count: items.length })
+              : t("batchPage.createNone")}
           </Button>
         </CardContent>
       </Card>
 
       <Problem error={error} />
-      {data && !data.length ? <Muted>No batches yet.</Muted> : null}
+      {data && !data.length ? <Muted>{t("batchPage.empty")}</Muted> : null}
       {data?.map((batch) => (
         <Card key={batch.id}>
           <CardHeader>
@@ -188,9 +192,11 @@ export default function BatchPage() {
               {Object.entries(batch.counts)
                 .map(([state, n]) => `${n} ${state}`)
                 .join(" · ")}{" "}
-              · about {Math.round(batch.tokens_estimate[0] / 1000)}–
-              {Math.round(batch.tokens_estimate[1] / 1000)}K tokens of agent
-              work
+              ·{" "}
+              {t("batchPage.tokens", {
+                low: Math.round(batch.tokens_estimate[0] / 1000),
+                high: Math.round(batch.tokens_estimate[1] / 1000),
+              })}
               {batch.style ? ` · ${batch.style}` : ""}
             </CardDescription>
           </CardHeader>
@@ -198,9 +204,9 @@ export default function BatchPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Asset</TableHead>
-                  <TableHead>Method</TableHead>
-                  <TableHead>State</TableHead>
+                  <TableHead>{t("batchPage.asset")}</TableHead>
+                  <TableHead>{t("batchPage.method")}</TableHead>
+                  <TableHead>{t("batchPage.state")}</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -233,7 +239,7 @@ export default function BatchPage() {
                           variant="outline"
                           onClick={() => resume(item)}
                         >
-                          Retry
+                          {t("batchPage.retry")}
                         </Button>
                       ) : null}
                       {["to do", "failed", "rejected"].includes(item.state) ? (
@@ -243,7 +249,7 @@ export default function BatchPage() {
                           nativeButton={false}
                           render={<Link href={ask(batch, item)} />}
                         >
-                          Ask the assistant
+                          {t("batchPage.ask")}
                         </Button>
                       ) : null}
                     </TableCell>
@@ -257,7 +263,7 @@ export default function BatchPage() {
               nativeButton={false}
               render={<Link href={ask(batch)} />}
             >
-              Work through it with the assistant
+              {t("batchPage.workThrough")}
             </Button>
           </CardContent>
         </Card>

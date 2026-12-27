@@ -1,6 +1,6 @@
 /** What this tab shows, for the agents that look at it (see components/studio/page-link.tsx). */
 
-import type { Controller, Hit } from "@/components/studio/glb-view"
+import type { Controller, Hit } from "@workspace/viewer/glb-view"
 import { studio } from "@/lib/studio/api"
 
 export const TAB =

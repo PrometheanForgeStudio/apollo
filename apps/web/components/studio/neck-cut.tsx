@@ -1,10 +1,17 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { ScissorsIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 
 import { studio, versionUrl } from "@/lib/studio/api"
@@ -12,11 +19,24 @@ import type { Run, VersionRecord } from "@/lib/studio/types"
 import { failed } from "./common"
 
 /** Whether this version put a separately built head on a body, so the join can be redone. */
-export const canRecut = (v: VersionRecord) => Boolean(v.artifacts["graft:report"])
+export const canRecut = (v: VersionRecord) =>
+  Boolean(v.artifacts["graft:report"])
 
-type GraftReport = { head_region_percent?: [number, number]; neck_cut_percent?: number | null }
+type GraftReport = {
+  head_region_percent?: [number, number]
+  neck_cut_percent?: number | null
+}
 
-export function NeckCut({ asset, record, onStarted }: { asset: string; record: VersionRecord; onStarted: (run: string) => void }) {
+export function NeckCut({
+  asset,
+  record,
+  onStarted,
+}: {
+  asset: string
+  record: VersionRecord
+  onStarted: (run: string) => void
+}) {
+  const { t } = useTranslation("studio")
   const [open, setOpen] = React.useState(false)
   const [cut, setCut] = React.useState("")
   const [report, setReport] = React.useState<GraftReport | null>(null)
@@ -55,27 +75,46 @@ export function NeckCut({ asset, record, onStarted }: { asset: string; record: V
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <ScissorsIcon data-icon="inline-start" /> Neck cut
+        <ScissorsIcon data-icon="inline-start" /> {t("neckCut.trigger")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Neck cut for {record.version}</DialogTitle>
-            <DialogDescription>
-              Sets where the new head ends and the body&apos;s own collar begins, to tidy a ragged neckline. The body and head
-              are not built again, so this takes minutes. It makes a new version.
-            </DialogDescription>
+            <DialogTitle>
+              {t("neckCut.title", { version: record.version })}
+            </DialogTitle>
+            <DialogDescription>{t("neckCut.description")}</DialogDescription>
           </DialogHeader>
           {report?.head_region_percent ? (
             <p className="text-sm text-muted-foreground">
-              The head runs from {report.head_region_percent[0]}% to {report.head_region_percent[1]}% of the model&apos;s height
-              {report.neck_cut_percent != null ? `; this version was cut at ${report.neck_cut_percent}%` : "; this version has no cut"}.
-              Start a little above the lower figure. Higher values cut into the chin.
+              {report.neck_cut_percent != null
+                ? t("neckCut.headWasCut", {
+                    from: report.head_region_percent[0],
+                    to: report.head_region_percent[1],
+                    cut: report.neck_cut_percent,
+                  })
+                : t("neckCut.headNoCut", {
+                    from: report.head_region_percent[0],
+                    to: report.head_region_percent[1],
+                  })}
             </p>
           ) : null}
-          <Input type="number" step="0.5" min={1} max={99} value={cut} onChange={(e) => setCut(e.target.value)} aria-label="Cut height, percent of the model's height" placeholder="Cut height, % of the model's height" />
-          <Button className="w-fit" onClick={run} disabled={!(value > 0 && value < 100) || busy}>
-            Join again
+          <Input
+            type="number"
+            step="0.5"
+            min={1}
+            max={99}
+            value={cut}
+            onChange={(e) => setCut(e.target.value)}
+            aria-label={t("neckCut.cutHeightLabel")}
+            placeholder={t("neckCut.cutHeightPlaceholder")}
+          />
+          <Button
+            className="w-fit"
+            onClick={run}
+            disabled={!(value > 0 && value < 100) || busy}
+          >
+            {t("neckCut.join")}
           </Button>
         </DialogContent>
       </Dialog>

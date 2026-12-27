@@ -1,0 +1,5 @@
+/* A chequerboard behind pictures and models, so transparency shows. */
+.checker {
+  background-image: repeating-conic-gradient(color-mix(in oklab, var(--muted) 85%, transparent) 0% 25%, transparent 0% 50%);
+  background-size: 20px 20px;
+}

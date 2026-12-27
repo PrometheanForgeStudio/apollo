@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { GitBranchIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -69,7 +70,7 @@ import type {
   Controller,
   Hit,
   Pin,
-} from "@/components/studio/glb-view"
+} from "@workspace/viewer/glb-view"
 import { Findings } from "@/components/studio/findings"
 import { HistoryFeed } from "@/components/studio/history-feed"
 import {
@@ -167,6 +168,7 @@ function CompareSide({
   versions: string[]
   initial: string
 }) {
+  const { t } = useTranslation("studio")
   const [version, setVersion] = React.useState(initial)
   const { data } = useStudio<VersionRecord>(
     `/assets/${asset}/versions/${version}`
@@ -190,14 +192,14 @@ function CompareSide({
         <SoundResult asset={asset} record={data} />
       ) : (
         <Muted>
-          {data ? "No model, picture or sound in this version." : "Loading…"}
+          {data ? t("assetViewPage.noContent") : t("assetViewPage.loading")}
         </Muted>
       )}
       {data && glb ? (
         <Muted>
           {data.pipeline} · {formatBytes(glb.bytes)}
           {data.validation
-            ? ` · ${data.validation.passed ? "passed" : "failed"} checks`
+            ? ` · ${data.validation.passed ? t("assetViewPage.checksPassed") : t("assetViewPage.checksFailed")}`
             : ""}
         </Muted>
       ) : null}
@@ -220,6 +222,7 @@ function spherical(camera: NonNullable<Note["camera"]>) {
 }
 
 function Asset({ id }: { id: string }) {
+  const { t } = useTranslation("studio")
   const router = useRouter()
   const search = useSearchParams()
   const [run, setRun] = React.useState(search.get("run"))
@@ -340,7 +343,7 @@ function Asset({ id }: { id: string }) {
   }, [reload, reloadVersion])
 
   if (error && !asset) return <Problem error={error} />
-  if (!asset) return <Muted>Loading…</Muted>
+  if (!asset) return <Muted>{t("assetViewPage.loading")}</Muted>
 
   const file = (path: string): Shown => ({
     name: path,
@@ -382,7 +385,7 @@ function Asset({ id }: { id: string }) {
         body: { version },
       })
       setRun(started.id)
-      done("Resuming from the first unfinished stage")
+      done(t("assetViewPage.resuming"))
     } catch (e) {
       failed(e)
     }
@@ -403,7 +406,7 @@ function Asset({ id }: { id: string }) {
       })
       setRun(started.id)
       setPicked(null)
-      done(`Copying ${version} as the newest version`)
+      done(t("assetViewPage.copying", { version }))
     } catch (e) {
       failed(e)
     }
@@ -415,7 +418,7 @@ function Asset({ id }: { id: string }) {
         method: "POST",
         body: { version, to: dest },
       })
-      done("Report written", dest)
+      done(t("assetViewPage.reportWritten"), dest)
     } catch (e) {
       failed(e)
     }
@@ -437,7 +440,8 @@ function Asset({ id }: { id: string }) {
         ) : null}
         {resumable ? (
           <Button variant="outline" onClick={resume}>
-            <RotateCcwIcon data-icon="inline-start" /> Resume {version}
+            <RotateCcwIcon data-icon="inline-start" />{" "}
+            {t("assetViewPage.resume", { version })}
           </Button>
         ) : null}
         <Button
@@ -448,10 +452,11 @@ function Asset({ id }: { id: string }) {
             />
           }
         >
-          <GitBranchIcon data-icon="inline-start" /> New version
+          <GitBranchIcon data-icon="inline-start" />{" "}
+          {t("assetViewPage.newVersion")}
         </Button>
         <Button variant="destructive" onClick={() => setDeleting(true)}>
-          <Trash2Icon data-icon="inline-start" /> Delete
+          <Trash2Icon data-icon="inline-start" /> {t("assetViewPage.delete")}
         </Button>
       </PageTitle>
 
@@ -460,7 +465,9 @@ function Asset({ id }: { id: string }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <Card className="h-fit">
           <CardHeader>
-            <CardTitle className="text-sm">Versions</CardTitle>
+            <CardTitle className="text-sm">
+              {t("assetViewPage.versions")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-1">
             {[...asset.versions_detail].reverse().map((v) => (
@@ -482,7 +489,7 @@ function Asset({ id }: { id: string }) {
                   {v.parent ? (
                     <span className="text-xs text-muted-foreground">
                       {" "}
-                      from {v.parent}
+                      {t("assetViewPage.from", { version: v.parent })}
                     </span>
                   ) : null}
                 </span>
@@ -497,7 +504,7 @@ function Asset({ id }: { id: string }) {
               </button>
             ))}
             {asset.versions_detail.length === 0 ? (
-              <Muted>No versions yet.</Muted>
+              <Muted>{t("assetViewPage.noVersions")}</Muted>
             ) : null}
           </CardContent>
         </Card>
@@ -510,13 +517,17 @@ function Asset({ id }: { id: string }) {
               <StatusBadge status={status} />
               {rec.exported && rec.level !== "exported" ? (
                 <span className="text-xs text-amber-600 dark:text-amber-300">
-                  Packaged, but not engine-verified
+                  {t("assetViewPage.notVerified")}
                 </span>
               ) : null}
               <span className="text-xs text-muted-foreground">
-                {rec.pipeline} · started{" "}
-                {rec.started_at ? when(rec.started_at) : "—"}
-                {rec.ended_at ? ` · ended ${when(rec.ended_at)}` : ""}
+                {rec.pipeline} ·{" "}
+                {t("assetViewPage.started", {
+                  time: rec.started_at ? when(rec.started_at) : "—",
+                })}
+                {rec.ended_at
+                  ? ` · ${t("assetViewPage.ended", { time: when(rec.ended_at) })}`
+                  : ""}
               </span>
             </div>
             <Problem error={rec.error ?? undefined} />
@@ -527,8 +538,8 @@ function Asset({ id }: { id: string }) {
                   <CardHeader>
                     <CardTitle>
                       {glb || spritesOf(rec).length || soundsOf(rec).length
-                        ? "Result"
-                        : "No result yet"}
+                        ? t("assetViewPage.result")
+                        : t("assetViewPage.noResult")}
                     </CardTitle>
                     {glb ? (
                       <CardDescription className="font-mono text-xs">
@@ -542,19 +553,19 @@ function Asset({ id }: { id: string }) {
                             size="sm"
                             variant="outline"
                             onClick={makeCurrent}
-                            title="A new version copied from this one. Nothing is overwritten."
+                            title={t("assetViewPage.makeNewestHint")}
                           >
-                            Make this the newest
+                            {t("assetViewPage.makeNewest")}
                           </Button>
                         ) : null}
                         <span className="text-xs text-muted-foreground">
-                          Compare with
+                          {t("assetViewPage.compareWith")}
                         </span>
                         <div className="w-28">
                           <Choice
                             value={against === version ? "" : against}
                             choices={[
-                              { value: "", label: "Nothing" },
+                              { value: "", label: t("assetViewPage.nothing") },
                               ...asset.versions
                                 .filter((v) => v !== version)
                                 .map((v) => ({ value: v, label: v })),
@@ -567,8 +578,14 @@ function Asset({ id }: { id: string }) {
                             <Choice
                               value={mode}
                               choices={[
-                                { value: "slider", label: "Slider" },
-                                { value: "side", label: "Side by side" },
+                                {
+                                  value: "slider",
+                                  label: t("assetViewPage.slider"),
+                                },
+                                {
+                                  value: "side",
+                                  label: t("assetViewPage.sideBySide"),
+                                },
                               ]}
                               onChange={(v) => setMode(v as Comparison["mode"])}
                             />
@@ -579,7 +596,9 @@ function Asset({ id }: { id: string }) {
                   </CardHeader>
                   <CardContent className="grid gap-3">
                     {against && against !== version && otherRec && !otherGlb ? (
-                      <Muted>{against} has no model to compare with.</Muted>
+                      <Muted>
+                        {t("assetViewPage.noModel", { version: against })}
+                      </Muted>
                     ) : null}
                     {rec.stages.change?.status === "running" ? (
                       <LiveModel key={version} asset={id} version={version} />
@@ -599,7 +618,7 @@ function Asset({ id }: { id: string }) {
                         actions={[
                           {
                             key: "n",
-                            label: "Add a note",
+                            label: t("assetViewPage.addNote"),
                             run: () =>
                               setDraft((d) => d ?? { text: "", point: null }),
                           },
@@ -607,14 +626,16 @@ function Asset({ id }: { id: string }) {
                             ? [
                                 {
                                   key: "c",
-                                  label: `Compare with ${rec.parent}`,
+                                  label: t("assetViewPage.compareWithVersion", {
+                                    version: rec.parent,
+                                  }),
                                   run: () =>
                                     setAgainst((v) => (v ? "" : rec.parent!)),
                                 },
                               ]
                             : []),
-                          ...["open", "all", "none"].map((v) => ({
-                            label: `Note pins: ${v}`,
+                          ...(["open", "all", "none"] as const).map((v) => ({
+                            label: t(`assetViewPage.notePins.${v}`),
                             run: () => setPinsShown(v),
                           })),
                         ]}
@@ -687,7 +708,7 @@ function Asset({ id }: { id: string }) {
                         size="sm"
                         onClick={() => setOpened(file(raw.path))}
                       >
-                        Show the raw source
+                        {t("assetViewPage.showRaw")}
                       </Button>
                     ) : null}
                   </CardContent>
@@ -696,19 +717,29 @@ function Asset({ id }: { id: string }) {
                   <TabsList className="max-w-full justify-start overflow-x-auto">
                     {glb ? (
                       <TabsTrigger value="checks">
-                        Checks &amp; downloads
+                        {t("assetViewPage.checks")}
                       </TabsTrigger>
                     ) : null}
                     <TabsTrigger value="validation">
-                      Validation
+                      {t("assetViewPage.validation")}
                       {rec.validation && !rec.validation.passed ? " ✗" : ""}
                     </TabsTrigger>
-                    <TabsTrigger value="licence">Licence</TabsTrigger>
-                    <TabsTrigger value="history">History</TabsTrigger>
-                    <TabsTrigger value="provenance">Provenance</TabsTrigger>
-                    <TabsTrigger value="export">Export</TabsTrigger>
+                    <TabsTrigger value="licence">
+                      {t("assetViewPage.licence")}
+                    </TabsTrigger>
+                    <TabsTrigger value="history">
+                      {t("assetViewPage.history")}
+                    </TabsTrigger>
+                    <TabsTrigger value="provenance">
+                      {t("assetViewPage.provenance")}
+                    </TabsTrigger>
+                    <TabsTrigger value="export">
+                      {t("assetViewPage.export")}
+                    </TabsTrigger>
                     {glb ? null : (
-                      <TabsTrigger value="compare">Compare</TabsTrigger>
+                      <TabsTrigger value="compare">
+                        {t("assetViewPage.compare")}
+                      </TabsTrigger>
                     )}
                   </TabsList>
 
@@ -726,10 +757,9 @@ function Asset({ id }: { id: string }) {
                   <TabsContent value="validation" className="grid gap-4 pt-2">
                     <Card>
                       <CardHeader>
-                        <CardTitle>Asset checks</CardTitle>
+                        <CardTitle>{t("assetViewPage.assetChecks")}</CardTitle>
                         <CardDescription>
-                          Measured on the processed file. Errors block
-                          “validated”; warnings do not.
+                          {t("assetViewPage.assetChecksHint")}
                         </CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -737,7 +767,7 @@ function Asset({ id }: { id: string }) {
                           asset={id}
                           version={version}
                           path={rec.validation?.report}
-                          absent="Not validated yet."
+                          absent={t("assetViewPage.notValidated")}
                           fix={glb && status === "completed" ? rec : undefined}
                           onNoted={reloadNotes}
                           onStarted={setRun}
@@ -746,9 +776,9 @@ function Asset({ id }: { id: string }) {
                     </Card>
                     <Card>
                       <CardHeader>
-                        <CardTitle>Engine check</CardTitle>
+                        <CardTitle>{t("assetViewPage.engineCheck")}</CardTitle>
                         <CardDescription>
-                          Imported and loaded by the engine itself, headless.
+                          {t("assetViewPage.engineCheckHint")}
                         </CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -759,7 +789,7 @@ function Asset({ id }: { id: string }) {
                           absent={
                             rec.stages["engine-import"]?.reason ??
                             rec.stages["engine-import"]?.error ??
-                            "Not run."
+                            t("assetViewPage.notRun")
                           }
                           fix={glb && status === "completed" ? rec : undefined}
                           onNoted={reloadNotes}
@@ -775,7 +805,7 @@ function Asset({ id }: { id: string }) {
                         {rec.licence ? (
                           <LicencePanel licence={rec.licence} />
                         ) : (
-                          <Muted>No result yet, so no licence summary.</Muted>
+                          <Muted>{t("assetViewPage.noLicence")}</Muted>
                         )}
                       </CardContent>
                     </Card>
@@ -796,10 +826,9 @@ function Asset({ id }: { id: string }) {
                   <TabsContent value="provenance" className="grid gap-4 pt-2">
                     <Card>
                       <CardHeader>
-                        <CardTitle>Artifacts</CardTitle>
+                        <CardTitle>{t("assetViewPage.artifacts")}</CardTitle>
                         <CardDescription>
-                          Every file each stage made, with its checksum, tool
-                          and what it came from.
+                          {t("assetViewPage.artifactsHint")}
                         </CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -807,12 +836,12 @@ function Asset({ id }: { id: string }) {
                           <TableHeader>
                             <TableRow>
                               {[
-                                "Artifact",
-                                "Kind",
-                                "Provider",
-                                "Model / seed",
-                                "From",
-                                "Licence",
+                                t("assetViewPage.artifact"),
+                                t("assetViewPage.kind"),
+                                t("assetViewPage.provider"),
+                                t("assetViewPage.modelSeed"),
+                                t("assetViewPage.fromColumn"),
+                                t("assetViewPage.licence"),
                                 "sha256",
                               ].map((h) => (
                                 <TableHead key={h}>{h}</TableHead>
@@ -864,7 +893,7 @@ function Asset({ id }: { id: string }) {
                     </Card>
                     <Card>
                       <CardHeader>
-                        <CardTitle>Settings</CardTitle>
+                        <CardTitle>{t("assetViewPage.settings")}</CardTitle>
                       </CardHeader>
                       <CardContent className="grid gap-2">
                         <pre className="overflow-x-auto rounded-lg bg-muted/40 p-3 text-xs">
@@ -876,7 +905,7 @@ function Asset({ id }: { id: string }) {
                           className="w-fit"
                           onClick={() => setOpened(file("version.json"))}
                         >
-                          Full manifest
+                          {t("assetViewPage.fullManifest")}
                         </Button>
                       </CardContent>
                     </Card>
@@ -885,11 +914,13 @@ function Asset({ id }: { id: string }) {
                   <TabsContent value="export" className="pt-2">
                     <Card>
                       <CardHeader>
-                        <CardTitle>Package</CardTitle>
+                        <CardTitle>{t("assetViewPage.package")}</CardTitle>
                         <CardDescription>
                           {rec.exported
-                            ? `The ${asset.engine} package: the files, manifest, validation reports and LICENSES.md.`
-                            : "Not packaged: the pipeline has not reached the package stage."}
+                            ? t("assetViewPage.packaged", {
+                                engine: asset.engine,
+                              })
+                            : t("assetViewPage.notPackaged")}
                         </CardDescription>
                       </CardHeader>
                       {rec.exported ? (
@@ -901,16 +932,13 @@ function Asset({ id }: { id: string }) {
                             }))}
                           />
                           <div className="grid gap-1.5">
-                            <Muted>
-                              A folder on the server for the Steam AI-content
-                              disclosure or a Roblox copy.
-                            </Muted>
+                            <Muted>{t("assetViewPage.destinationHint")}</Muted>
                             <div className="flex flex-wrap gap-2">
                               <Input
                                 value={dest}
                                 onChange={(e) => setDest(e.target.value)}
                                 placeholder="/path/to/game/assets/props"
-                                aria-label="Destination folder"
+                                aria-label={t("assetViewPage.destination")}
                                 className="min-w-64 flex-1 font-mono text-xs"
                               />
                               <Button
@@ -918,7 +946,7 @@ function Asset({ id }: { id: string }) {
                                 onClick={disclose}
                                 disabled={!dest}
                               >
-                                Write disclosure
+                                {t("assetViewPage.writeDisclosure")}
                               </Button>
                             </div>
                           </div>
@@ -936,7 +964,9 @@ function Asset({ id }: { id: string }) {
                   <TabsContent value="compare" className="pt-2">
                     <Card>
                       <CardHeader>
-                        <CardTitle>Compare versions</CardTitle>
+                        <CardTitle>
+                          {t("assetViewPage.compareVersions")}
+                        </CardTitle>
                       </CardHeader>
                       <CardContent className="grid gap-4 md:grid-cols-2">
                         <CompareSide
@@ -958,10 +988,11 @@ function Asset({ id }: { id: string }) {
                 {pending.length ? (
                   <Card>
                     <CardHeader>
-                      <CardTitle>Waiting on your decision</CardTitle>
+                      <CardTitle>
+                        {t("assetViewPage.waitingDecision")}
+                      </CardTitle>
                       <CardDescription>
-                        Look at the result, then approve or reject. Approving
-                        the last one continues the run.
+                        {t("assetViewPage.decisionHint")}
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-2">
@@ -1016,7 +1047,9 @@ function Asset({ id }: { id: string }) {
                                 version,
                                 rec.artifacts[`${a.stage_id}:image`]!.path
                               )}
-                              alt={`What ${a.stage_id} drew`}
+                              alt={t("assetViewPage.stageDrew", {
+                                stage: a.stage_id,
+                              })}
                               className="checker max-h-96 justify-self-center rounded-md"
                             />
                           ) : null}
@@ -1053,7 +1086,7 @@ function Asset({ id }: { id: string }) {
                 <AssetDetails key={asset.id} asset={asset} onSaved={reload} />
                 <Card>
                   <CardHeader>
-                    <CardTitle>Stages</CardTitle>
+                    <CardTitle>{t("assetViewPage.stages")}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <StageTimeline
@@ -1066,7 +1099,7 @@ function Asset({ id }: { id: string }) {
                       }
                     />
                     {rec.plan.length === 0 ? (
-                      <Muted>Waiting for the run to start…</Muted>
+                      <Muted>{t("assetViewPage.waitingRun")}</Muted>
                     ) : null}
                   </CardContent>
                 </Card>
@@ -1087,14 +1120,14 @@ function Asset({ id }: { id: string }) {
       />
       <Confirm
         open={deleting}
-        title={`Delete ${asset.name}?`}
-        description={`${asset.id} and all its versions are removed from the library. This cannot be undone. Packages already copied into your game stay.`}
-        action="Delete"
+        title={t("assetViewPage.deleteTitle", { name: asset.name })}
+        description={t("assetViewPage.deleteDescription", { id: asset.id })}
+        action={t("assetViewPage.delete")}
         destructive
         onClose={() => setDeleting(false)}
         onConfirm={async () => {
           await studio(`/assets/${id}`, { method: "DELETE" })
-          done("Deleted")
+          done(t("assetViewPage.deleted"))
           router.push("/assets/")
         }}
       />
@@ -1103,12 +1136,13 @@ function Asset({ id }: { id: string }) {
 }
 
 function FromQuery() {
+  const { t } = useTranslation("studio")
   const id = useSearchParams().get("id")
   return id ? (
     <Asset key={id} id={id} />
   ) : (
     <Link href="/assets/" className="underline">
-      Pick an asset
+      {t("assetViewPage.pickAsset")}
     </Link>
   )
 }
@@ -1129,6 +1163,7 @@ function GatePictures({
   record: VersionRecord
   stage: string
 }) {
+  const { t } = useTranslation("studio")
   const inputs = record.plan.find((row) => row.id === stage)?.inputs ?? {}
   return (
     <div className="grid grid-cols-2 gap-2">
@@ -1139,11 +1174,13 @@ function GatePictures({
             {/* eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is */}
             <img
               src={versionUrl(record.asset_id, record.version, art.path)}
-              alt={`The ${name === "image" ? "front" : name} picture`}
+              alt={t("assetViewPage.picture", {
+                name: name === "image" ? t("assetViewPage.front") : name,
+              })}
               className="checker max-h-64 justify-self-center rounded-md"
             />
             <figcaption className="text-xs text-muted-foreground">
-              {name === "image" ? "front" : name}
+              {name === "image" ? t("assetViewPage.front") : name}
             </figcaption>
           </figure>
         ) : null

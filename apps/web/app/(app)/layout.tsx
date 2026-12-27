@@ -5,8 +5,6 @@ import { CapabilitiesProvider } from "@/components/capabilities-provider"
 import { FeatureGate } from "@/components/feature-gate"
 import { OnboardingRedirect } from "@/components/onboarding/onboarding-redirect"
 import { SiteHeader } from "@/components/site-header"
-import { DropModel } from "@/components/studio/drop-model"
-import { PageLink } from "@/components/studio/page-link"
 import { FEATURES } from "@/features"
 import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
 
@@ -30,8 +28,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SiteHeader />
               <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
                 <OnboardingRedirect />
-                <PageLink />
-                <DropModel />
+                {FEATURES.flatMap((f) => f.overlays ?? []).map((Overlay, i) => (
+                  <Overlay key={i} />
+                ))}
                 <FeatureGate>{children}</FeatureGate>
               </div>
             </SidebarInset>

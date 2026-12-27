@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import Link from "next/link"
 import { PlusIcon, XIcon } from "lucide-react"
 
@@ -93,6 +94,7 @@ export function Variants({
   src: string
   onStarted: (run: string) => void
 }) {
+  const { t } = useTranslation("studio")
   const [model, setModel] = React.useState<Awaited<ReturnType<typeof read>>>()
   const [finishes, setFinishes] = React.useState<Finish[]>([EMPTY])
   const [variations, setVariations] = React.useState<Variation[]>([
@@ -144,8 +146,10 @@ export function Variants({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Variations and finishes</CardTitle>
-        <CardDescription>Neither changes {version}.</CardDescription>
+        <CardTitle>{t("variants.title")}</CardTitle>
+        <CardDescription>
+          {t("variants.unchanged", { version })}
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <form
@@ -162,25 +166,25 @@ export function Variants({
                 },
               })
               setMade(out)
-              done(`${out.length} variation(s) made`)
+              done(t("variants.made", { count: out.length }))
             })
           }}
         >
-          <Muted>A variation is a new asset copied from this one.</Muted>
+          <Muted>{t("variants.about")}</Muted>
           {variations.map((v, i) => (
             <div key={i} className="grid gap-1.5 rounded-lg border p-2">
               <div className="flex gap-2">
                 <Input
                   value={v.name}
                   onChange={(e) => vary(i, { name: e.target.value })}
-                  aria-label={`Name of variation ${i + 1}`}
+                  aria-label={t("variants.name", { number: i + 1 })}
                 />
                 {variations.length > 1 ? (
                   <Button
                     type="button"
                     size="icon"
                     variant="ghost"
-                    aria-label={`Remove variation ${i + 1}`}
+                    aria-label={t("variants.remove", { number: i + 1 })}
                     onClick={() =>
                       setVariations((all) => all.filter((_, j) => j !== i))
                     }
@@ -193,8 +197,8 @@ export function Variants({
                 rows={2}
                 value={v.change}
                 onChange={(e) => vary(i, { change: e.target.value })}
-                placeholder="What should be different"
-                aria-label={`What changes in variation ${i + 1}`}
+                placeholder={t("variants.changePlaceholder")}
+                aria-label={t("variants.change", { number: i + 1 })}
               />
             </div>
           ))}
@@ -203,7 +207,7 @@ export function Variants({
               checked={copyNotes}
               onCheckedChange={(on) => setCopyNotes(on === true)}
             />
-            Copy the open notes over
+            {t("variants.copyNotes")}
           </label>
           <div className="flex gap-2">
             <Button
@@ -218,7 +222,7 @@ export function Variants({
                 ])
               }
             >
-              <PlusIcon data-icon="inline-start" /> Another
+              <PlusIcon data-icon="inline-start" /> {t("variants.another")}
             </Button>
             <Button
               type="submit"
@@ -226,7 +230,7 @@ export function Variants({
               variant="outline"
               disabled={busy || !variations.some((v) => v.name.trim())}
             >
-              Make
+              {t("variants.make")}
             </Button>
           </div>
           {made.map((m) => (
@@ -243,7 +247,7 @@ export function Variants({
                 )}`}
                 className="text-muted-foreground underline underline-offset-4"
               >
-                Hand to the assistant
+                {t("variants.hand")}
               </Link>
             </div>
           ))}
@@ -265,19 +269,21 @@ export function Variants({
             }}
           >
             <Muted>
-              Finishes live in one model file.
+              {t("variants.finishesAbout")}
               {model.finishes.length
-                ? ` It has: ${model.finishes.join(", ")}.`
+                ? t("variants.finishesHas", {
+                    finishes: model.finishes.join(", "),
+                  })
                 : ""}{" "}
-              Set what each changes; leave the rest.
+              {t("variants.finishesSet")}
             </Muted>
             {finishes.map((f, i) => (
               <div key={i} className="grid gap-2 rounded-lg border p-2">
                 <Input
                   value={f.name}
                   onChange={(e) => finish(i, { ...f, name: e.target.value })}
-                  placeholder="Finish name"
-                  aria-label={`Name of finish ${i + 1}`}
+                  placeholder={t("variants.finishPlaceholder")}
+                  aria-label={t("variants.finishName", { number: i + 1 })}
                 />
                 {model.materials.map((material) => (
                   <fieldset
@@ -286,9 +292,10 @@ export function Variants({
                   >
                     <legend className="sr-only">{material}</legend>
                     <span className="truncate">{material}</span>
-                    <input
+                    <Input
                       type="color"
-                      aria-label={`Colour of ${material}`}
+                      className="w-10 p-1"
+                      aria-label={t("variants.colour", { material })}
                       value={f.materials[material]?.color ?? "#808080"}
                       onChange={(e) =>
                         paint(i, material, { color: e.target.value })
@@ -301,8 +308,8 @@ export function Variants({
                         min="0"
                         max="1"
                         step="0.05"
-                        placeholder={key.slice(0, 5)}
-                        aria-label={`${key} of ${material}`}
+                        placeholder={t(`variants.${key}Short`)}
+                        aria-label={t(`variants.${key}Of`, { material })}
                         value={f.materials[material]?.[key] ?? ""}
                         onChange={(e) =>
                           paint(i, material, { [key]: e.target.value })
@@ -320,7 +327,8 @@ export function Variants({
                 size="sm"
                 onClick={() => setFinishes((all) => [...all, EMPTY])}
               >
-                <PlusIcon data-icon="inline-start" /> Another finish
+                <PlusIcon data-icon="inline-start" />{" "}
+                {t("variants.anotherFinish")}
               </Button>
               <Button
                 type="submit"
@@ -328,12 +336,14 @@ export function Variants({
                 variant="outline"
                 disabled={busy || !ready.length}
               >
-                Add {ready.length > 1 ? `${ready.length} finishes` : "finish"}
+                {ready.length > 1
+                  ? t("variants.addFinishes", { count: ready.length })
+                  : t("variants.addFinish")}
               </Button>
             </div>
           </form>
         ) : model ? (
-          <Muted>No finishes here: the model has no named materials.</Muted>
+          <Muted>{t("variants.noFinishes")}</Muted>
         ) : null}
       </CardContent>
     </Card>

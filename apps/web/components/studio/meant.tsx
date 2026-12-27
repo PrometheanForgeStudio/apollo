@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Trans, useTranslation } from "react-i18next"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -38,13 +39,14 @@ export function MeantFields({
   value,
   onChange,
   kind = true,
-  none = "Project default",
+  none,
 }: {
   value: Meant
   onChange: (next: Meant) => void
   kind?: boolean
   none?: string
 }) {
+  const { t } = useTranslation("studio")
   const id = React.useId()
   const field = (key: keyof Meant, label: string, values: string[]) => (
     <div className="grid content-start gap-1.5">
@@ -52,22 +54,27 @@ export function MeantFields({
       <Choice
         id={`${id}-${key}`}
         value={value[key] ?? ""}
-        choices={options(key === "kind" ? "From the category" : none, values)}
+        choices={options(
+          key === "kind"
+            ? t("meant.fromCategory")
+            : (none ?? t("meant.projectDefault")),
+          values
+        )}
         onChange={(v) => onChange({ ...value, [key]: v })}
       />
     </div>
   )
   return (
     <>
-      {field("target", "Target", TARGETS)}
-      {field("tier", "Detail", TIERS)}
-      {kind ? field("kind", "Type", KINDS) : null}
+      {field("target", t("meant.target"), TARGETS)}
+      {field("tier", t("meant.detail"), TIERS)}
+      {kind ? field("kind", t("meant.type"), KINDS) : null}
       <div className="grid content-start gap-1.5">
-        <Label htmlFor={`${id}-style`}>Style</Label>
+        <Label htmlFor={`${id}-style`}>{t("meant.style")}</Label>
         <Input
           id={`${id}-style`}
           value={value.style ?? ""}
-          placeholder="low poly, hand painted…"
+          placeholder={t("meant.stylePlaceholder")}
           onChange={(e) => onChange({ ...value, style: e.target.value })}
         />
       </div>
@@ -83,6 +90,8 @@ export function AssetDetails({
   asset: AssetSummary
   onSaved: () => void
 }) {
+  const { t } = useTranslation("studio")
+  const { t: common } = useTranslation("common")
   const [edit, setEdit] = React.useState<Meant & { tags?: string }>({})
   const [busy, setBusy] = React.useState(false)
   const { data } = useStudio<{ assets: AssetSummary[] }>("/assets")
@@ -111,13 +120,13 @@ export function AssetDetails({
             : {
                 tags: tags
                   .split(",")
-                  .map((t) => t.trim())
+                  .map((tag) => tag.trim())
                   .filter(Boolean),
               }),
         },
       })
       setEdit({})
-      done("Saved")
+      done(t("meant.saved"))
       onSaved()
     } catch (e) {
       failed(e)
@@ -129,24 +138,32 @@ export function AssetDetails({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Details</CardTitle>
+        <CardTitle>{t("meant.details")}</CardTitle>
         <CardDescription>
           {asset.derived_from ? (
             <>
-              A variation of{" "}
-              <Link
-                href={assetHref(asset.derived_from.asset)}
-                className="underline underline-offset-4"
-              >
-                {asset.derived_from.asset}
-              </Link>{" "}
-              {asset.derived_from.version}
+              <Trans
+                t={t}
+                i18nKey="meant.variationOf"
+                values={{
+                  asset: asset.derived_from.asset,
+                  version: asset.derived_from.version,
+                }}
+                components={{
+                  assetLink: (
+                    <Link
+                      href={assetHref(asset.derived_from.asset)}
+                      className="underline underline-offset-4"
+                    />
+                  ),
+                }}
+              />
               {asset.derived_from.change
                 ? `: ${asset.derived_from.change}`
                 : ""}
             </>
           ) : (
-            "What this asset is for."
+            t("meant.purpose")
           )}
         </CardDescription>
       </CardHeader>
@@ -158,11 +175,11 @@ export function AssetDetails({
           }
         />
         <div className="grid gap-1.5">
-          <Label htmlFor="asset-tags">Tags</Label>
+          <Label htmlFor="asset-tags">{t("meant.tags")}</Label>
           <Input
             id="asset-tags"
             value={value.tags}
-            placeholder="tavern, wood"
+            placeholder={t("meant.tagsPlaceholder")}
             onChange={(e) =>
               setEdit((all) => ({ ...all, tags: e.target.value }))
             }
@@ -175,11 +192,11 @@ export function AssetDetails({
           disabled={busy || !Object.keys(edit).length}
           onClick={save}
         >
-          Save
+          {common("save")}
         </Button>
         {variations.length ? (
           <div className="grid gap-1 text-sm">
-            <Muted>Variations of this asset</Muted>
+            <Muted>{t("meant.variations")}</Muted>
             {variations.map((v) => (
               <Link
                 key={v.id}
@@ -198,14 +215,22 @@ export function AssetDetails({
 
 /** What an agent asked to run, to read before deciding. */
 export function RunRequest({ record }: { record: VersionRecord }) {
+  const { t } = useTranslation("studio")
   const params = Object.entries(record.params).filter(
     ([key, v]) => v !== null && v !== "" && key !== "name"
   )
   return (
     <div className="grid gap-1 rounded-lg border p-2 text-sm">
       <p>
-        {record.requested_by} asks to run <b>{record.pipeline}</b>. Nothing runs
-        until you approve.
+        <Trans
+          t={t}
+          i18nKey="meant.request"
+          values={{
+            requester: record.requested_by,
+            pipeline: record.pipeline,
+          }}
+          components={{ strong: <b /> }}
+        />
       </p>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 font-mono text-xs">
         {params.map(([key, v]) => (

@@ -8,6 +8,7 @@
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
+@source "../../../*/src/**/*.{ts,tsx}";
 
 @theme inline {
     /* Switched at runtime by data-font-heading (themes.css); defaults to Libre Baskerville. */

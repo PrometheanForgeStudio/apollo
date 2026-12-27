@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslation } from "react-i18next"
+
 import { pinProject, studio } from "@/lib/studio/api"
 import type { Project } from "@/lib/studio/types"
 import { FolderDialog } from "./open-folder"
@@ -14,15 +16,18 @@ export async function switchProject(name: string) {
 }
 
 export function OpenProjectDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation("studio")
   return (
     <FolderDialog
-      title="Open folder"
+      title={t("openProject.title")}
       description={(folders) =>
-        folders?.is_project
-          ? "This folder is already an Apollo project."
-          : "Apollo creates an apollo/ folder inside the one you open to keep every version. Publishing an asset puts it in the game's assets folder."
+        t(
+          folders?.is_project
+            ? "openProject.isProject"
+            : "openProject.willCreate"
+        )
       }
-      action="Open this folder"
+      action={t("openProject.action")}
       onClose={onClose}
       onChoose={async (path) => {
         const project = await studio<Project>("/projects/open", {

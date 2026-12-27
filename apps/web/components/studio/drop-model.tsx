@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { useRouter } from "next/navigation"
 
 import { useAuth } from "@/components/auth-provider"
@@ -11,6 +12,7 @@ import { done, failed } from "./common"
 
 /** A model file dropped anywhere becomes a new asset. The file is copied, never moved. */
 export function DropModel() {
+  const { t } = useTranslation("studio")
   const router = useRouter()
   const admin = useAuth().user.is_admin
   const [over, setOver] = React.useState(false)
@@ -30,7 +32,7 @@ export function DropModel() {
           method: "POST",
           body: { pipeline: "copy-3d", params: { path, engine: "godot" } },
         })
-        done(`Bringing in ${file.name}`)
+        done(t("dropModel.bringing", { name: file.name }))
         router.push(assetHref(asset.id, { run: run.id }))
       } catch (e) {
         failed(e)
@@ -55,7 +57,7 @@ export function DropModel() {
       const found = [...(e.dataTransfer?.files ?? [])]
       const models = found.filter((f) => MODEL_FILE.test(f.name))
       if (!models.length) {
-        failed(new Error("Drop a GLB, glTF, FBX, OBJ, STL or blend file."))
+        failed(new Error(t("dropModel.wrongType")))
         return
       }
       // One model: what else was dropped with it belongs to it.
@@ -71,11 +73,11 @@ export function DropModel() {
       window.removeEventListener("dragleave", onLeave)
       window.removeEventListener("drop", onDrop)
     }
-  }, [router, admin])
+  }, [router, admin, t])
 
   return over ? (
     <div className="pointer-events-none fixed inset-3 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-background/80 text-sm">
-      Drop a model to make an asset from it
+      {t("dropModel.overlay")}
     </div>
   ) : null
 }
