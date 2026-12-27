@@ -2,6 +2,9 @@
 //
 // OpenCode's Code Mode tells the model to "use search", but `search` only exists inside
 // `execute`. Models call it directly and get 'No tool named "search"'. This is that tool.
+//
+// It also takes away `generate_image` and `generate_video`: they bill the OpenCode account,
+// even for models listed at cost 0, and nobody in the app approves them.
 
 const LIMIT = 10
 
@@ -45,6 +48,8 @@ export default {
   id: "app-tool-search",
   async setup(ctx) {
     await ctx.tool.transform((editor) => {
+      editor.remove("generate_image")
+      editor.remove("generate_video")
       editor.add({
         name: "search",
         description:

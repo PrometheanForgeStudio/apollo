@@ -58,6 +58,9 @@ BiRefNet (MIT); do not use RMBG-2.0 (CC BY-NC, non-commercial). Sending an alrea
 
 ## Concept images
 
+Draw them with Apollo, not with an image tool of your own: those bill the person's account and
+skip their approval.
+
 Prompt: `<asset>, <style>, centered, isolated on a plain white background, three-quarter view,
 single object`. Concept pictures have **no environment, ground or context**: transparent, or plain
 white. For something that will be generated, ask for no ink outlines: a drawn concept's lines are

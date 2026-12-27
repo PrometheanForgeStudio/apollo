@@ -488,6 +488,8 @@ def propose_run(
     character. A person approves it on the asset's page before anything runs: you cannot approve
     it. Files it names must be inside the project. Never uses remote services.
 
+    Concept art is drawn here too, on this machine: run prop-3d-from-brief with a `brief`.
+
     Args:
         asset_id: From list_assets or create_asset.
         pipeline: From list_pipelines.

@@ -80,9 +80,9 @@ def argv(command: str) -> list[str]:
 
 
 def add_search_tool(command: str, cwd: Path) -> None:
-    """Give OpenCode a `search` tool its models can call. The protocol has no way to pass a
-    tool, and OpenCode's background server doesn't see our environment, so it is a plugin
-    file in the folder the agent works in."""
+    """Give OpenCode a `search` tool its models can call, and take away its paid media tools.
+    The protocol has no way to do either, and OpenCode's background server doesn't see our
+    environment, so it is a plugin file in the folder the agent works in."""
     if Path(next(iter(shlex.split(command)), "")).stem != "opencode":
         return
     source = SEARCH_PLUGIN.read_text(encoding="utf-8")
