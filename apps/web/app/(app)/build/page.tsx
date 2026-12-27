@@ -88,6 +88,13 @@ function Review() {
         ) : null}
         {open ? (
           <>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <Link href={`/play/?build=${data.id}`}>{t("build.play")}</Link>
+              }
+            />
             <Button variant="destructive" onClick={() => setConfirming("discard")}>
               {t("build.discard")}
             </Button>

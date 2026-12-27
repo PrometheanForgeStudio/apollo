@@ -12,7 +12,8 @@
       "assets": "Assets",
       "activity": "Activity",
       "tools": "Tools"
-    }
+    },
+    "play": "Play"
   },
   "settings": {
     "sections": {
@@ -1045,7 +1046,42 @@
         "merged": "Merged",
         "discarded": "Discarded"
       },
-      "branch": "Branch {{branch}}."
+      "branch": "Branch {{branch}}.",
+      "play": "Run it"
+    },
+    "play": {
+      "title": "Play",
+      "description": "Run the game or a task's branch, read its log and pin notes on pictures of it.",
+      "noFolder": "Open a folder to run a game.",
+      "onlyGodot": "Apollo can only run Godot games so far.",
+      "what": "What to run",
+      "game": "Your game",
+      "branchOf": "Branch: {{title}}",
+      "run": "Run",
+      "stop": "Stop",
+      "tests": "Run tests",
+      "screenshot": "Screenshot",
+      "noTests": "To run tests from here, add tests/run_tests.gd to the game. It should end with quit(0) when they pass.",
+      "running": "Running",
+      "stopped": "Stopped",
+      "passed": "Tests passed",
+      "failed": "Tests failed",
+      "errors_one": "{{count}} error",
+      "errors_other": "{{count}} errors",
+      "log": "Log",
+      "shot": "Picture of the running game",
+      "pin": "Pin a note on the picture",
+      "pinHint": "Click a spot on the picture to pin a note.",
+      "note": "What is wrong here?",
+      "save": "Save note",
+      "noted": "Note saved",
+      "tellAgent": "Tell the agent in the task's chat",
+      "seeTasks": "See the new task on the Overview",
+      "noteAsk": "Seen in the running game: {{text}}\nPicture: {{path}} (the spot is {{x}}% from the left, {{y}}% from the top)",
+      "review": "Review this branch",
+      "confirmTitle": "Run this branch?",
+      "confirmDescription": "It holds code an agent wrote. Running it runs that code with your own user rights: Apollo can't sandbox a game engine.",
+      "confirmAction": "Run it"
     }
   },
   "assistant": {

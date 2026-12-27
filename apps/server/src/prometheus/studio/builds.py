@@ -23,7 +23,7 @@ from prometheus.studio.projects import HOME, Project
 
 TIMEOUT = 120
 SHOWN_CHARS = 400_000
-OURS = (HOME, ".opencode/plugins/app-tool-search.js")
+OURS = (HOME, ".opencode/plugins/app-tool-search.js", ".godot")
 """What Apollo writes itself, so never part of a task's change."""
 _THEIRS = (".", *(f":(exclude){path}" for path in OURS))
 # Without these, the person's own settings could change the shape of a patch.
@@ -174,6 +174,14 @@ def link(data_dir: Path, project: Project, build_id: str, user_id: int, chat: st
     with _lock:
         build = get(data_dir, project, build_id)
         build["conversations"][str(user_id)] = chat
+        _save(data_dir, build)
+
+
+def ran(data_dir: Path, project: Project, build_id: str, version: str) -> None:
+    """A person agreed to run the branch as it was then."""
+    with _lock:
+        build = get(data_dir, project, build_id)
+        build["run_version"] = version
         _save(data_dir, build)
 
 

@@ -448,6 +448,22 @@ export type Task = {
   created_at: string
   /** The open branch for this task, if any. */
   build?: string | null
+  /** Pinned on pictures of the running game. */
+  notes?: { shot: string; x: number; y: number; text: string }[]
+}
+
+export type PlayState = {
+  run: {
+    kind: "game" | "tests"
+    build: string | null
+    running: boolean
+    exit_code: number | null
+  } | null
+  log: string
+  errors: number
+  /** Something is running, maybe in another project. */
+  busy: boolean
+  has_tests: boolean
 }
 
 export type Build = {

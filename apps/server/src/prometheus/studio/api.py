@@ -27,6 +27,7 @@ from prometheus.studio import (
     overview,
     page_api,
     phone,
+    play,
     preview,
 )
 from prometheus.studio import projects as project_store
@@ -313,6 +314,73 @@ def discard_build(
 ) -> None:
     builds.discard(_data(request), project, build_id)
     audit.record(db, me.user.username, "studio.build.discard", build_id)
+
+
+# ---------------------------------------------------------------------------------------- play
+
+
+class RunGame(BaseModel):
+    kind: Literal["game", "tests"] = "game"
+    build: str | None = Field(default=None, max_length=32)
+    confirm: str | None = Field(default=None, max_length=64)
+
+
+class ShotNote(BaseModel):
+    shot: str = Field(max_length=64)
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+    text: str = Field(min_length=1, max_length=2000)
+    build: str | None = Field(default=None, max_length=32)
+
+
+@router.get("/play")
+def play_status(request: Request, project: Active) -> dict:
+    return play.status(_data(request), project)
+
+
+@router.post("/play")
+def run_game(
+    body: RunGame, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """`confirm` is set in the answer when a person has to agree to run the branch first."""
+    # A call with an MCP token has no browser session, so it can't agree for the person.
+    person = bool(me.session.token_hash)
+    ask = play.start(_data(request), project, body.kind, body.build, body.confirm, person)
+    if not ask:
+        audit.record(db, me.user.username, f"studio.play.{body.kind}", body.build or project.name)
+    return {"confirm": ask}
+
+
+@router.post("/play/stop", status_code=status.HTTP_204_NO_CONTENT)
+def stop_game(request: Request) -> None:
+    play.stop(_data(request))
+
+
+@router.post("/play/shots")
+def take_shot(request: Request, project: Active) -> dict:
+    return play.screenshot(_data(request), project)
+
+
+@router.get("/play/shots/{name}", response_class=FileResponse)
+def get_shot(name: str, project: Active) -> FileResponse:
+    return _file(play.shot(project, name))
+
+
+@router.post("/play/notes", status_code=status.HTTP_201_CREATED)
+def add_shot_note(body: ShotNote, request: Request, project: Active, me: AdminUser) -> dict:
+    """A note on a picture. On a branch it goes to the branch's task, otherwise it is a new one."""
+    path = play.shot(project, body.shot)
+    if not path or not path.is_file():
+        raise ValueError("That picture is gone")
+    text = body.text.strip()
+    note = {"shot": body.shot, "x": body.x, "y": body.y, "text": text}
+    build = builds.get(_data(request), project, body.build) if body.build else None
+    if build:
+        task = overview.add_note(project, build["task_id"], note)
+    else:
+        task = overview.add_task(project, text[:200], note)
+    chat = build["conversations"].get(str(me.user.id)) if build else None
+    return {"task": task, "conversation_id": chat, "path": str(path)}
 
 
 # ------------------------------------------------------------------------------ assets, reviews

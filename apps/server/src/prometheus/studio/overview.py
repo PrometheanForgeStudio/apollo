@@ -80,7 +80,7 @@ def _save(project: Project, items: list[dict]) -> None:
     _write(_home(project) / "tasks.json", text + "\n")
 
 
-def add_task(project: Project, title: str) -> dict:
+def add_task(project: Project, title: str, note: dict | None = None) -> dict:
     title = title.strip()
     if not title:
         raise ProjectError("Give the task a title")
@@ -90,9 +90,22 @@ def add_task(project: Project, title: str) -> dict:
         "status": "todo",
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
+    if note:
+        task["notes"] = [note]
     with _lock:
         _save(project, [*tasks(project), task])
     return task
+
+
+def add_note(project: Project, task_id: str, note: dict) -> dict:
+    with _lock:
+        items = tasks(project)
+        for task in items:
+            if task.get("id") == task_id:
+                task["notes"] = [*task.get("notes", []), note]
+                _save(project, items)
+                return task
+    raise ProjectError("That task is gone")
 
 
 def set_status(project: Project, task_id: str, status: str) -> None:

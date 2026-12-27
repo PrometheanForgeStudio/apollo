@@ -5,6 +5,7 @@ import {
   GamepadIcon,
   ListChecksIcon,
   PackageIcon,
+  PlayIcon,
   TerminalIcon,
 } from "lucide-react"
 
@@ -28,6 +29,13 @@ import type { Feature } from "./types"
 export const studio: Feature = {
   id: "studio",
   nav: [
+    {
+      titleKey: "play",
+      area: "build",
+      url: "/play/",
+      icon: PlayIcon,
+      adminOnly: true,
+    },
     { titleKey: "assets",
       area: "assets", url: "/assets/", icon: PackageIcon, adminOnly: true },
     {

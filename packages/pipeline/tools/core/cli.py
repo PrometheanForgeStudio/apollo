@@ -773,7 +773,12 @@ def _handle(args: argparse.Namespace) -> int:
         data = read_json(marker)
         if data.get("engine") != found:
             write_json(marker, {**data, "engine": found})
-        _print({"engine": found}, args.json,
+        program = None
+        if found and found["id"] == "godot":
+            from tools.core.providers.godot import godot_exe
+
+            program = godot_exe()
+        _print({"engine": found, "program": program}, args.json,
                f"{found['id']} {found['version'] or ''}".strip() if found else "No engine project found")
         return 0
     if cmd == "publish":

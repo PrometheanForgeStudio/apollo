@@ -12,7 +12,15 @@ import type { Task } from "@/lib/studio/types"
 import { failed } from "./common"
 
 /** Opens the task's chat, on the task's own branch, with the work typed in but not sent. */
-export function BuildButton({ task, brief }: { task: Task; brief: string }) {
+export function BuildButton({
+  task,
+  brief,
+  folder,
+}: {
+  task: Task
+  brief: string
+  folder: string
+}) {
   const { t } = useTranslation("studio")
   const [busy, setBusy] = React.useState(false)
 
@@ -45,6 +53,14 @@ export function BuildButton({ task, brief }: { task: Task; brief: string }) {
         ask = [
           t("build.ask", { title: task.title, branch: build.branch }),
           brief.trim() ? t("build.askBrief", { brief: brief.trim() }) : "",
+          ...(task.notes ?? []).map((note) =>
+            t("play.noteAsk", {
+              text: note.text,
+              path: `${folder}/apollo/shots/${note.shot}`,
+              x: Math.round(note.x * 100),
+              y: Math.round(note.y * 100),
+            })
+          ),
         ]
           .filter(Boolean)
           .join("\n\n")

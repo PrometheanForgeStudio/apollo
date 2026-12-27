@@ -213,7 +213,11 @@ export function TasksCard() {
                   />
                 ) : null}
                 {task.status === "done" ? null : (
-                  <BuildButton task={task} brief={data.brief} />
+                  <BuildButton
+                    task={task}
+                    brief={data.brief}
+                    folder={data.folder!}
+                  />
                 )}
                 <Button
                   size="icon-sm"

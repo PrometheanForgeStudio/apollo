@@ -1,7 +1,7 @@
 # Game studio plan
 
 Written 2026-12-26, checked against the code 2026-12-27. Decision:
-`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 2 are built; the rest is not.
+`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 3 are built; the rest is not.
 
 ## Goal
 
@@ -231,7 +231,11 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
   get Apollo's tools (above). Decide which of them a task's agent gets.
 - Done when: an agent makes one small change to Dungeon Heart, and the person reviews and merges it.
 
-### 3. Godot: play
+### 3. Godot: play (built 2026-12-27)
+- How: `studio/play.py` and the Play page. Pictures come from `godot_capture.gd`, passed to Godot
+  from outside the project. Tests are `tests/run_tests.gd`, if the game has one. A branch runs only
+  after a person agrees, and again after it changes.
+- Left: an agent sending player input, and godot-mcp.
 - Run, stop, logs, screenshot, tests. Pinned note on a screenshot becomes a task.
 - Done when: a bug is found, noted, fixed and re-run inside Apollo.
 
