@@ -85,9 +85,9 @@ export function Assistant({
 }) {
   const { t } = useTranslation("assistant")
   const { t: tc } = useTranslation("common")
-  const state = useChat()
-  const { chats, chatId, chat, reply, errors, busy } = state
   const { providers, reload } = useModels()
+  const state = useChat(providers)
+  const { chats, chatId, chat, reply, errors, busy } = state
   const useSuggestions = extension.useSuggestions ?? useNoSuggestions
   const suggestions = useSuggestions().map((message) => ({
     label: message,
