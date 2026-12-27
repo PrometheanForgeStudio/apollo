@@ -5,7 +5,14 @@
     "runs": "Runs",
     "tools": "Models & tools",
     "files": "Files",
-    "commands": "Commands"
+    "commands": "Commands",
+    "dashboard": "Overview",
+    "areas": {
+      "build": "Build",
+      "assets": "Assets",
+      "activity": "Activity",
+      "tools": "Tools"
+    }
   },
   "settings": {
     "sections": {
@@ -981,6 +988,33 @@
       "pickAsset": "Pick an asset",
       "picture": "The {{name}} picture",
       "front": "front"
+    },
+    "overview": {
+      "engine": "Engine",
+      "engineNone": "None found",
+      "engineNoneHint": "No project file at the top of the folder.",
+      "engines": {
+        "godot": "Godot",
+        "unreal": "Unreal Engine",
+        "unity": "Unity",
+        "threejs": "three.js"
+      },
+      "noFolder": "Open a folder to keep a brief and tasks with your game.",
+      "openFolder": "Open a folder",
+      "brief": "Game brief",
+      "briefPlaceholder": "What is the game? Who is it for? What matters most?",
+      "briefSaved": "Brief saved",
+      "tasks": "Tasks",
+      "noTasks": "No tasks yet.",
+      "newTask": "New task",
+      "add": "Add",
+      "status": {
+        "todo": "To do",
+        "doing": "Doing",
+        "done": "Done"
+      },
+      "statusOf": "Status of {{title}}",
+      "remove": "Remove {{title}}"
     }
   },
   "assistant": {

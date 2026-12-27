@@ -22,6 +22,7 @@ from prometheus.studio import (
     conversations,
     files,
     market_keys,
+    overview,
     page_api,
     phone,
     preview,
@@ -138,6 +139,7 @@ def browse_folders(path: Annotated[str | None, Query(max_length=4000)] = None) -
 def open_project(body: FolderPath, store: Projects, me: AdminUser, db: DbSession) -> dict:
     """Open a folder as a project. The first time, `<folder>/apollo/` is created."""
     project = store.open(body.path)
+    overview.engine(project)  # recorded in project.json from the start
     audit.record(db, me.user.username, "studio.project.open", project.name)
     return _project_out(project)
 
@@ -173,6 +175,55 @@ def activate_project(name: str, store: Projects) -> None:
 def remove_project(name: str, store: Projects, me: AdminUser, db: DbSession) -> None:
     store.remove(name)
     audit.record(db, me.user.username, "studio.project.remove", name)
+
+
+# ------------------------------------------------------------------------------------ overview
+
+
+class Brief(BaseModel):
+    text: str = Field(max_length=20_000)
+
+
+class NewTask(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class TaskStatus(BaseModel):
+    status: Literal["todo", "doing", "done"]
+
+
+@router.get("/overview")
+def get_overview(project: Active) -> dict:
+    """The open folder's engine, brief and tasks. `folder` is null when none is open."""
+    if not project.folder or not project.folder.is_dir():
+        return {"folder": None, "engine": None, "brief": "", "tasks": []}
+    return {
+        "folder": str(project.folder),
+        "engine": overview.engine(project),
+        "brief": overview.brief(project),
+        "tasks": overview.tasks(project),
+    }
+
+
+@router.put("/overview/brief", status_code=status.HTTP_204_NO_CONTENT)
+def put_brief(body: Brief, project: Active, me: AdminUser, db: DbSession) -> None:
+    overview.set_brief(project, body.text)
+    audit.record(db, me.user.username, "studio.project.brief", project.name)
+
+
+@router.post("/overview/tasks", status_code=status.HTTP_201_CREATED)
+def add_task(body: NewTask, project: Active) -> dict:
+    return overview.add_task(project, body.title)
+
+
+@router.patch("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def update_task(task_id: str, body: TaskStatus, project: Active) -> None:
+    overview.set_status(project, task_id, body.status)
+
+
+@router.delete("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(task_id: str, project: Active) -> None:
+    overview.remove_task(project, task_id)
 
 
 # ------------------------------------------------------------------------------ assets, reviews

@@ -1,12 +1,16 @@
 # Product vision
 
-Status: agreed direction, 2026-12-18. Owner: project owner. Changes go through an ADR in `docs/DECISIONS/`.
+Status: agreed direction, 2026-12-18; widened to a game studio 2026-12-26 (ADR 0009). Owner: project owner. Changes go through an ADR in `docs/DECISIONS/`.
 
 ## One sentence
 
-Apollo is a local-first game-asset studio: you describe an asset or a package of assets, and
-it plans, runs, checks, versions and packages the work across the best available tools, telling
-you truthfully what ran where, under which licence, and whether the result is game-ready.
+Apollo is a local-first game studio: agents and structured tools around your game engine
+(Godot, Unreal, three.js or Unity), taking a game from brief to exported build, and telling you
+truthfully what ran where, under which licence, and what you have checked.
+
+A game project is the unit. Assets are one area inside it: Apollo plans, runs, checks, versions and
+packages them across the best available tools. The loop is brief, task, agent change, run, capture,
+pinned note, fix. What is built and what is planned: `GAME_STUDIO.md`.
 
 ## Users
 
@@ -19,7 +23,7 @@ you truthfully what ran where, under which licence, and whether the result is ga
 
 ## Principles
 
-1. **Integrate, don't recreate.** Blender, Godot, ComfyUI, pixal3d.cpp, ACE-Step and others are
+1. **Integrate, don't recreate.** Apollo is not an engine or an editor. Blender, Godot, Unreal, ComfyUI, pixal3d.cpp, ACE-Step and others are
    providers. Apollo builds the orchestration, asset management, validation and UX around them.
 2. **Truthful status.** An asset is *generated*, *processed*, *validated*, *engine-verified* or
    *exported*, and the UI says which. A mock never counts as a real run. Unknown licences stay unknown.
@@ -45,7 +49,7 @@ when tools are combined:
 - Hardware- and licence-aware planning before anything runs.
 - Provenance for every artifact (inputs, provider, model, version, seed, checksums, licences).
 - Post-processing and validation as standard stages, with hard failures separated from warnings.
-- Engine packaging (Godot first, Unreal next) with automated import checks.
+- Engine packaging with automated import checks (Godot's has run for real; Unreal's and Unity's have not).
 - Offline by default; cloud services (Meshy included) are optional adapters.
 
 ## Completion levels (shared vocabulary)

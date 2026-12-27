@@ -1106,6 +1106,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description The open folder's engine, brief and tasks. `folder` is null when none is open.
+         */
+        get: operations["get_overview_api_studio_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/overview/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Brief */
+        put: operations["put_brief_api_studio_overview_brief_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/overview/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Task */
+        post: operations["add_task_api_studio_overview_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/overview/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Task */
+        delete: operations["delete_task_api_studio_overview_tasks__task_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Task */
+        patch: operations["update_task_api_studio_overview_tasks__task_id__patch"];
+        trace?: never;
+    };
     "/api/studio/assets": {
         parameters: {
             query?: never;
@@ -2658,6 +2730,11 @@ export interface components {
              */
             method: "scripted" | "marketplace" | "ai" | "geometry-nodes";
         };
+        /** Brief */
+        Brief: {
+            /** Text */
+            text: string;
+        };
         /** Capability */
         Capability: {
             /** Id */
@@ -3151,6 +3228,11 @@ export interface components {
             /** Model */
             model: string;
         };
+        /** NewTask */
+        NewTask: {
+            /** Title */
+            title: string;
+        };
         /** NewToken */
         NewToken: {
             /** Id */
@@ -3532,6 +3614,14 @@ export interface components {
              * @default true
              */
             terminal_enabled: boolean;
+        };
+        /** TaskStatus */
+        TaskStatus: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "doing" | "done";
         };
         /** TextFile */
         TextFile: {
@@ -5775,6 +5865,180 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_overview_api_studio_overview_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_brief_api_studio_overview_brief_put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Brief"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_task_api_studio_overview_tasks_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewTask"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_task_api_studio_overview_tasks__task_id__delete: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_task_api_studio_overview_tasks__task_id__patch: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskStatus"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

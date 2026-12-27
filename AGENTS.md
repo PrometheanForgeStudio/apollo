@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Apollo: rules for coding agents
 
-Start every session by reading `docs/AGENT_HANDOFF.md` (current state, next steps), then the doc for
+Apollo is a game studio; assets are one area of it (`docs/GAME_STUDIO.md`). Start every session by reading `docs/AGENT_HANDOFF.md` (current state, next steps), then the doc for
 the area you touch: `docs/ARCHITECTURE.md`, `docs/INTEGRATION_CONTRACT.md`, `docs/PIPELINES.md`,
 `docs/ASSET_QUALITY.md`, `docs/SECURITY.md`. The roadmap and task contracts are in `docs/ROADMAP.md`.
 
@@ -43,9 +43,13 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.
 7. **Deterministic stages.** Agents may plan; asset processing runs through explicit, tested pipeline stages.
-   Two exceptions, for making and changing a model: a script run by Apollo is saved, approved first and
-   written as a new version (ADR 0008); an agent may also work directly in the person's open Blender
-   through Blender MCP, with no approval, and import the result as a new version (ADR 0010).
+   Two exceptions, for making and changing a model, each ending as a new version: a script from the web
+   app's own buttons is saved and approved first (ADR 0008); an agent's `run_build_script` is saved and
+   run by Apollo in a background Blender without approval (ADR 0011). No Blender MCP.
+8. **Game code** (ADR 0009). An agent works on a Git branch of the game project, never its main branch;
+   the person reviews the diff and merges. Apollo does not merge or push on its own. A folder that is
+   not a Git repository gets no agent code changes. The first run of a changed branch asks first.
+   Unreal gameplay code is C++. Fab and Quixel only through Epic's own interfaces; never buy or claim.
 
 ## Conventions
 

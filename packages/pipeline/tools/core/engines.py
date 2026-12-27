@@ -14,7 +14,10 @@ skipped (recorded as skipped), never a hard failure.
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable
 
 from tools.core.pipeline import RunState, Stage, StageContext, StageOutput
@@ -102,6 +105,55 @@ def get(engine_id: str) -> Engine:
         return _ALL[engine_id]
     except KeyError:
         raise KeyError(f"no engine {engine_id!r}; known: {', '.join(sorted(_ALL))}") from None
+
+
+# --- which engine a game folder is for ---------------------------------------
+
+def _text(path: Path) -> str:
+    try:
+        return path.read_text("utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _json(path: Path) -> dict:
+    try:
+        data = json.loads(_text(path))
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _found(engine_id: str, version: object = None) -> dict:
+    return {"id": engine_id, "version": str(version) if version else None}
+
+
+def detect(folder: Path) -> dict | None:
+    """The engine of the game in `folder`, read from the engine's own project file.
+
+    `{"id": "godot"|"unreal"|"unity"|"threejs", "version": str | None}`, or None
+    when the folder's top level has no project file Apollo knows.
+    """
+    if (folder / "project.godot").is_file():
+        features = re.search(r'^config/features=PackedStringArray\((.*)\)',
+                             _text(folder / "project.godot"), re.MULTILINE)
+        version = features and re.search(r'"(\d+\.\d+)"', features.group(1))
+        return _found("godot", version and version.group(1))
+    uprojects = sorted(folder.glob("*.uproject"))
+    if uprojects:
+        version = str(_json(uprojects[0]).get("EngineAssociation") or "")
+        # A source build is named by a GUID, which says nothing about the version.
+        return _found("unreal", None if version.startswith("{") else version)
+    unity = folder / "ProjectSettings" / "ProjectVersion.txt"
+    if unity.is_file():
+        version = re.search(r"^m_EditorVersion:\s*(\S+)", _text(unity), re.MULTILINE)
+        return _found("unity", version and version.group(1))
+    package = _json(folder / "package.json")
+    for key in ("dependencies", "devDependencies"):
+        wanted = package.get(key)
+        if isinstance(wanted, dict) and "three" in wanted:
+            return _found("threejs", wanted["three"])
+    return None
 
 
 # --- engine tail stages: import check -> verdict -> package ------------------

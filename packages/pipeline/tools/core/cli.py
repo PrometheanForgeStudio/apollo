@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tools.core import addons, batch, blender_helpers, build_scripts, market, notes, optin, outputs, polyhaven, publish, roblox
+from tools.core import addons, batch, blender_helpers, build_scripts, engines, market, notes, optin, outputs, polyhaven, publish, roblox
 from tools.core.storage import read_json, write_json
 
 
@@ -170,6 +170,8 @@ def add_parsers(subparsers) -> None:
     adir = asub.add_parser("assets-dir", help="Where the project folder's finished assets go")
     adir.add_argument("--set", help="A folder inside the project, such as assets")
     adir.add_argument("--json", action="store_true")
+    aen = asub.add_parser("engine", help="Detect the project folder's game engine and record it")
+    aen.add_argument("--json", action="store_true")
     apu = asub.add_parser("publish", help="Publish a version's package to the game of its project folder")
     apu.add_argument("id")
     apu.add_argument("--version", help="Default: latest exported version")
@@ -759,6 +761,20 @@ def _handle(args: argparse.Namespace) -> int:
             _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
             return 1
         _print({"assets_dir": value}, args.json, value)
+        return 0
+    if cmd == "engine":
+        folder = publish.project_folder(lib.root)
+        if not folder:
+            error = "This library isn't inside a project folder"
+            _print({"ok": False, "error": error}, args.json, f"✗ {error}")
+            return 1
+        marker = folder / "apollo" / "project.json"
+        found = engines.detect(folder)
+        data = read_json(marker)
+        if data.get("engine") != found:
+            write_json(marker, {**data, "engine": found})
+        _print({"engine": found}, args.json,
+               f"{found['id']} {found['version'] or ''}".strip() if found else "No engine project found")
         return 0
     if cmd == "publish":
         version, src = _exported(lib, args.id, args.version)

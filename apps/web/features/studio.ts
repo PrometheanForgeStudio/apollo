@@ -13,6 +13,11 @@ import {
   ReviewsCard,
   RunsCard,
 } from "@/components/dashboard/studio-cards"
+import {
+  BriefCard,
+  EngineCard,
+  TasksCard,
+} from "@/components/dashboard/overview-cards"
 import { DropModel } from "@/components/studio/drop-model"
 import { Notifier, ProjectSwitcher } from "@/components/studio/header"
 import { PageLink } from "@/components/studio/page-link"
@@ -23,28 +28,34 @@ import type { Feature } from "./types"
 export const studio: Feature = {
   id: "studio",
   nav: [
-    { titleKey: "assets", url: "/assets/", icon: PackageIcon, adminOnly: true },
+    { titleKey: "assets",
+      area: "assets", url: "/assets/", icon: PackageIcon, adminOnly: true },
     {
       titleKey: "reviews",
+      area: "activity",
       url: "/reviews/",
       icon: ClipboardCheckIcon,
       adminOnly: true,
     },
-    { titleKey: "runs", url: "/runs/", icon: ListChecksIcon, adminOnly: true },
+    { titleKey: "runs",
+      area: "activity", url: "/runs/", icon: ListChecksIcon, adminOnly: true },
     {
       titleKey: "tools",
+      area: "tools",
       url: "/tools/",
       icon: CpuIcon,
       adminOnly: true,
     },
     {
       titleKey: "files",
+      area: "assets",
       url: "/files/",
       icon: FolderTreeIcon,
       adminOnly: true,
     },
     {
       titleKey: "commands",
+      area: "tools",
       url: "/commands/",
       icon: TerminalIcon,
       adminOnly: true,
@@ -59,9 +70,12 @@ export const studio: Feature = {
     },
   ],
   dashboard: [
+    { Card: EngineCard, adminOnly: true },
     { Card: AssetsCard, adminOnly: true },
     { Card: ReviewsCard, adminOnly: true },
     { Card: RunsCard, adminOnly: true },
+    { Card: BriefCard, adminOnly: true },
+    { Card: TasksCard, adminOnly: true },
   ],
   header: [ProjectSwitcher, Notifier, PreviewToggle],
   overlays: [PageLink, DropModel],

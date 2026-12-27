@@ -1,7 +1,7 @@
 # Game studio plan
 
-Written 2026-12-26. Decision: `DECISIONS/0009-apollo-becomes-a-game-studio.md`. Nothing here is
-built yet.
+Written 2026-12-26, checked against the code 2026-12-27. Decision:
+`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 and 1 are built; the rest is not.
 
 ## Goal
 
@@ -12,16 +12,31 @@ Apollo is the harness and the structured tools around the engine. What the engin
 with the engine: Apollo builds the export presets and platforms the project already has, and keeps
 no platform list of its own.
 
+## What exists already: build on it, don't replace it
+
+Checked 2026-12-27. Much of this arrived after the plan was first written.
+
+| Already there | What it means for the phases |
+|---|---|
+| External agents in the chat get Apollo's tools that change things, behind the Approve card, and the admin's MCP servers and skills | Phase 2 does not need a new tool bridge. godot-mcp can be an admin MCP server |
+| Agents model with `run_build_script` in a background Blender, without a card; Blender MCP is removed (ADR 0011) | Do not bring back Blender MCP or a viewport picture |
+| Chat page, side panel, chats on an asset, questions from agents, live preview, change events (`studio/changes.py`) | Phases 2 and 3 show agent work and run results with these, not new views or polling |
+| Pinned notes with pictures on models, and the change they start (`change-3d`) | Phase 3's notes on screenshots extend these |
+| Concept and views approved before a model is made; front view drawn; New asset starts in the assistant | Asset flow stays as it is |
+| Music and sound effects (`music`, `sfx` pipelines) | Phase 4's sound is already there |
+| The Models page and the Kiln Studio card are removed | The Assets area is Assets and Files |
+| Export targets are godot, unreal, unity and generic; a new asset defaults to godot | Detecting the engine changes neither. three.js has no export target yet |
+
 ## The app, by area
 
 All of it inside the open project.
 
 | Area | What it holds | Today |
 |---|---|---|
-| Overview | game brief, task list, engine, last build and test result | dashboard cards |
+| Overview | game brief, task list, engine, last build and test result | brief, tasks, engine (no build or test yet) |
 | Build | agents working on code and scenes, one branch per task, diff review | chat, external agents |
 | Play | run the game, logs, screenshots, pinned notes, "fix this" | notes on models only |
-| Assets | 3D, 2D, audio, later VFX | Assets, Models, Files |
+| Assets | 3D, 2D, audio, later VFX | Assets, Files |
 | Reviews, Runs, Tools | cover code and builds as well as assets | exist |
 
 ## Engine adapter
@@ -195,12 +210,12 @@ Until both are settled, route B serves Godot, three.js and Unity.
 
 Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` saying what was run.
 
-### 0. Ground
-- Merge or park `feat/kiln-full-parity` (uncommitted work in the same server and pipeline files).
-- Dungeon Heart's game files are committed and reviewed in its repository.
-- Update `PRODUCT_VISION.md` and `AGENTS.md`.
+### 0. Ground (done 2026-12-27)
+- Kiln work is merged. Dungeon Heart's game files are committed (working tree clean); whether they
+  were reviewed was not checked.
+- `PRODUCT_VISION.md` and `AGENTS.md` describe the game studio.
 
-### 1. Project knows its engine
+### 1. Project knows its engine (built 2026-12-27)
 - `apollo/project.json` records engine and version; detected from each engine's project file.
 - Navigation by area. Overview with brief and tasks. No new behaviour.
 - Done when: Godot, Unreal, three.js and Unity folders open and show the right engine.
@@ -208,8 +223,8 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 ### 2. Godot: build
 - Open an existing project (Dungeon Heart); a new one from a minimal template. godot-mcp installable.
 - A task starts an agent on a branch; diff review and merge in Apollo.
-- Today the chat's external agents start in the project folder with a read-only Apollo token, and
-  ask the admin for permission. Decide which asset actions a task's agent may also call.
+- The chat's external agents already start in the project folder, ask the admin for permission and
+  get Apollo's tools (above). Decide which of them a task's agent gets.
 - Done when: an agent makes one small change to Dungeon Heart, and the person reviews and merges it.
 
 ### 3. Godot: play

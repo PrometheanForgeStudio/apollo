@@ -1,6 +1,6 @@
 # Apollo
 
-Apollo is the asset pipeline and studio web app for the game repository.
+Apollo is a local-first game studio (ADR 0009): the asset pipeline and the studio web app around a game project.
 
 ## Project layout
 - `apps/web/` — Next.js 16 static app (from the prometheus-shadcn template) with Apollo's pages.

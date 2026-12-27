@@ -1,0 +1,111 @@
+"""The open project's overview: its engine, the game's brief and its task list.
+
+    <folder>/apollo/brief.md     what the game is, in the person's words
+    <folder>/apollo/tasks.json   what is left to do
+
+Both are files in the project, so they can be committed with the game.
+"""
+
+import json
+import logging
+import threading
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+from prometheus.studio.pipeline import PipelineError, run_json
+from prometheus.studio.projects import HOME, Project, ProjectError
+
+log = logging.getLogger(__name__)
+
+SCHEMA = "apollo.tasks/1"
+STATUSES = ("todo", "doing", "done")
+_lock = threading.Lock()
+
+
+def _home(project: Project) -> Path:
+    if not project.folder or not project.folder.is_dir():
+        raise ProjectError("Open a folder first")
+    return project.folder / HOME
+
+
+def _write(path: Path, text: str) -> None:
+    tmp = path.with_name(f"{path.name}.tmp")
+    tmp.write_text(text, "utf-8")
+    tmp.replace(path)
+
+
+def engine(project: Project) -> dict | None:
+    """The game's engine, detected by the pipeline, which also records it in project.json."""
+    if not project.folder or not project.folder.is_dir():
+        return None
+    try:
+        return run_json(project, "asset", "engine")["engine"]
+    except PipelineError:
+        log.warning("couldn't detect the engine of %s", project.folder, exc_info=True)
+        return None
+
+
+def brief(project: Project) -> str:
+    path = _home(project) / "brief.md"
+    try:
+        return path.read_text("utf-8")
+    except FileNotFoundError:
+        return ""
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ProjectError(f"Can't read {path}") from exc
+
+
+def set_brief(project: Project, text: str) -> None:
+    _write(_home(project) / "brief.md", text)
+
+
+def tasks(project: Project) -> list[dict]:
+    path = _home(project) / "tasks.json"
+    try:
+        data = json.loads(path.read_text("utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        # Never treated as empty: the next change would write over the person's list.
+        raise ProjectError(f"Can't read {path}: fix or move it") from exc
+    found = data.get("tasks") if isinstance(data, dict) else None
+    if not isinstance(found, list) or data.get("schema") != SCHEMA:
+        raise ProjectError(f"{path} isn't an Apollo task list: fix or move it")
+    return found
+
+
+def _save(project: Project, items: list[dict]) -> None:
+    text = json.dumps({"schema": SCHEMA, "tasks": items}, indent=2, ensure_ascii=False)
+    _write(_home(project) / "tasks.json", text + "\n")
+
+
+def add_task(project: Project, title: str) -> dict:
+    title = title.strip()
+    if not title:
+        raise ProjectError("Give the task a title")
+    task = {
+        "id": uuid.uuid4().hex[:8],
+        "title": title,
+        "status": "todo",
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    with _lock:
+        _save(project, [*tasks(project), task])
+    return task
+
+
+def set_status(project: Project, task_id: str, status: str) -> None:
+    with _lock:
+        items = tasks(project)
+        for task in items:
+            if task.get("id") == task_id:
+                task["status"] = status
+                _save(project, items)
+                return
+    raise ProjectError("That task is gone")
+
+
+def remove_task(project: Project, task_id: str) -> None:
+    with _lock:
+        _save(project, [t for t in tasks(project) if t.get("id") != task_id])

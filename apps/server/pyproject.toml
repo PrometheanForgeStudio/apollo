@@ -1,7 +1,7 @@
 [project]
 name = "apollo-server"
 version = "0.1.0"
-description = "Local-first studio for game assets: plan, run, check, version and package them"
+description = "Local-first game studio: agents and tools around your game engine, from brief to build"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"

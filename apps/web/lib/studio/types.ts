@@ -440,3 +440,21 @@ export type Integration = {
   start?: string | null
 }
 
+
+export type Task = {
+  id: string
+  title: string
+  status: "todo" | "doing" | "done"
+  created_at: string
+}
+
+export type Overview = {
+  /** Null when no folder is open. */
+  folder: string | null
+  engine: {
+    id: "godot" | "unreal" | "unity" | "threejs"
+    version: string | null
+  } | null
+  brief: string
+  tasks: Task[]
+}

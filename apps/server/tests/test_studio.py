@@ -558,3 +558,69 @@ def test_a_build_script_needs_no_card_and_stays_from_those_who_only_look(monkeyp
     assert ran[3:] == ["--name=lid", "--start=v0001", "--no-look"]
     with pytest.raises(ValueError):
         assets.build(None, "crate", "lid", "pass", "../x", look=True)
+
+
+@pytest.mark.parametrize(
+    ("path", "content", "engine"),
+    [
+        (
+            "project.godot",
+            'config/features=PackedStringArray("4.4", "Forward Plus")\n',
+            {"id": "godot", "version": "4.4"},
+        ),
+        (
+            "Game.uproject",
+            '{"EngineAssociation": "5.9"}',
+            {"id": "unreal", "version": "5.9"},
+        ),
+        (
+            "ProjectSettings/ProjectVersion.txt",
+            "m_EditorVersion: 6000.0.23f1\n",
+            {"id": "unity", "version": "6000.0.23f1"},
+        ),
+        (
+            "package.json",
+            '{"dependencies": {"three": "^0.168.0"}}',
+            {"id": "threejs", "version": "^0.168.0"},
+        ),
+        ("package.json", '{"dependencies": {"react": "19"}}', None),
+    ],
+)
+def test_a_project_knows_its_engine(
+    admin: TestClient, tmp_path: Path, path: str, content: str, engine: dict | None
+) -> None:
+    folder = tmp_path / "my-game"
+    (folder / path).parent.mkdir(parents=True)
+    (folder / path).write_text(content, "utf-8")
+    open_folder(admin, folder)
+    marker = json.loads((folder / "apollo" / "project.json").read_text("utf-8"))
+    assert marker.get("engine") == engine
+    assert admin.get("/api/studio/overview").json()["engine"] == engine
+
+
+def test_brief_and_tasks_live_in_the_project(admin: TestClient, tmp_path: Path) -> None:
+    assert admin.get("/api/studio/overview").json()["folder"] is None
+    assert admin.post("/api/studio/overview/tasks", json={"title": "x"}).status_code == 400
+    folder = tmp_path / "my-game"
+    folder.mkdir()
+    open_folder(admin, folder)
+    assert admin.put("/api/studio/overview/brief", json={"text": "A dungeon."}).is_success
+    task = admin.post("/api/studio/overview/tasks", json={"title": " Add a door "}).json()
+    assert task["title"] == "Add a door"
+    url = f"/api/studio/overview/tasks/{task['id']}"
+    assert admin.patch(url, json={"status": "done"}).is_success
+    shown = admin.get("/api/studio/overview").json()
+    assert shown["brief"] == "A dungeon."
+    assert [t["status"] for t in shown["tasks"]] == ["done"]
+    assert (folder / "apollo" / "brief.md").read_text("utf-8") == "A dungeon."
+    assert admin.delete(url).is_success
+    assert admin.get("/api/studio/overview").json()["tasks"] == []
+
+
+def test_a_damaged_task_list_is_left_alone(admin: TestClient, tmp_path: Path) -> None:
+    folder = tmp_path / "my-game"
+    folder.mkdir()
+    open_folder(admin, folder)
+    (folder / "apollo" / "tasks.json").write_text("{oops", "utf-8")
+    assert admin.post("/api/studio/overview/tasks", json={"title": "x"}).status_code == 400
+    assert (folder / "apollo" / "tasks.json").read_text("utf-8") == "{oops"

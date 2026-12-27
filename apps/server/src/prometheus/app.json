@@ -1,7 +1,7 @@
 {
   "name": "Apollo",
   "slug": "apollo",
-  "description": "Local-first studio for game assets: plan, run, check, version and package them",
+  "description": "Local-first game studio: agents and tools around your game engine, from brief to build",
   "repo": "PrometheanForgeStudio/apollo",
   "features": [
     "assistant",
