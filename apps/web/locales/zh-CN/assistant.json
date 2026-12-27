@@ -1,5 +1,7 @@
 {
   "title": "助手",
+  "openPanel": "打开助手面板",
+  "closePanel": "关闭助手面板",
   "model": {
     "pick": "选择模型",
     "label": "模型：{{label}}",

@@ -1,5 +1,7 @@
 {
   "title": "Trợ lý",
+  "openPanel": "Mở bảng trợ lý",
+  "closePanel": "Đóng bảng trợ lý",
   "model": {
     "pick": "Chọn mô hình",
     "label": "Mô hình: {{label}}",

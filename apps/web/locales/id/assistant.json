@@ -1,5 +1,7 @@
 {
   "title": "Asisten",
+  "openPanel": "Buka panel asisten",
+  "closePanel": "Tutup panel asisten",
   "model": {
     "pick": "Pilih model",
     "label": "Model: {{label}}",

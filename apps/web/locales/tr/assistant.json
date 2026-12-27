@@ -1,5 +1,7 @@
 {
   "title": "Asistan",
+  "openPanel": "Asistan panelini aç",
+  "closePanel": "Asistan panelini kapat",
   "model": {
     "pick": "Bir model seçin",
     "label": "Model: {{label}}",

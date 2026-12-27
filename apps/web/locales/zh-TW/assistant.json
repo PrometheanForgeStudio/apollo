@@ -1,5 +1,7 @@
 {
   "title": "助理",
+  "openPanel": "開啟助理面板",
+  "closePanel": "關閉助理面板",
   "model": {
     "pick": "選擇模型",
     "label": "模型：{{label}}",

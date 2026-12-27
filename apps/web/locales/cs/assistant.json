@@ -1,5 +1,7 @@
 {
   "title": "Asistent",
+  "openPanel": "Otevřít panel asistenta",
+  "closePanel": "Zavřít panel asistenta",
   "model": {
     "pick": "Vyberte model",
     "label": "Model: {{label}}",

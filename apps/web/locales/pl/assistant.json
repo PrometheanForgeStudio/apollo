@@ -1,5 +1,7 @@
 {
   "title": "Asystent",
+  "openPanel": "Otwórz panel asystenta",
+  "closePanel": "Zamknij panel asystenta",
   "model": {
     "pick": "Wybierz model",
     "label": "Model: {{label}}",

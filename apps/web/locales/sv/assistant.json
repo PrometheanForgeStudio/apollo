@@ -1,5 +1,7 @@
 {
   "title": "Assistent",
+  "openPanel": "Öppna assistentpanelen",
+  "closePanel": "Stäng assistentpanelen",
   "model": {
     "pick": "Välj en modell",
     "label": "Modell: {{label}}",

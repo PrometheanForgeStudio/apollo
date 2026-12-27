@@ -34,4 +34,6 @@ export type Feature = {
   dashboard?: DashboardCard[]
   /** Controls shown at the right of the page header. */
   header?: ComponentType[]
+  /** Panels docked at the right of the page. */
+  panels?: ComponentType[]
 }
