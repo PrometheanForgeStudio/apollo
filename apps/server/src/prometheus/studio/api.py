@@ -348,9 +348,11 @@ def start_build(
     audit.record(db, me.user.username, "studio.build.start", build["branch"])
     chat = build["conversations"].get(str(me.user.id))
     row = db.get(AiConversation, chat) if chat else None
+    task = next((t for t in overview.tasks(project) if t.get("id") == task_id), {})
     return {
         "id": build["id"],
         "branch": build["branch"],
+        "checks": play.criteria_states(task.get("criteria", []), None),
         "conversation_id": row.id if row and row.user_id == me.user.id else None,
     }
 
@@ -366,7 +368,8 @@ def get_build(build_id: str, request: Request, project: Active, me: AdminUser) -
         tests = play.compared({"tests": tests}, copy)["tests"]
     else:
         tests = None
-    return {**shown, "tests": tests, "conversation_id": chat}
+    checks = play.criteria_states(shown["criteria"], tests)
+    return {**shown, "tests": tests, "checks": checks, "conversation_id": chat}
 
 
 @router.put("/builds/{build_id}/conversation", status_code=status.HTTP_204_NO_CONTENT)

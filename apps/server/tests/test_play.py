@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
 
 from prometheus.mcp_server import offered_tools
-from prometheus.studio import builds, game_tools, play
+from prometheus.studio import builds, game_tools, overview, play
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext, preapproved
 
@@ -50,6 +50,11 @@ elif "res://tests/simulate.gd" in args:
     open(saved, "w").write("x")
     print("runs " + os.environ.get("APOLLO_SIM_RUNS", ""))
 elif "res://tests/run_tests.gd" in args:
+    said = os.path.join(folder, "tests/checks.txt")
+    if os.path.exists(said):
+        printed = open(said).read()
+        print(printed)
+        sys.exit(int(" fail" in printed))
     print("SCRIPT ERROR: a test failed")
     # A real runner ends well when the script it tests never loaded.
     sys.exit(0 if open(os.path.join(folder, "tests/run_tests.gd")).read() else 1)
@@ -492,6 +497,55 @@ def test_a_task_keeps_its_acceptance_criteria(admin: TestClient, game: Path) -> 
     assert admin.patch(path, json={"criteria": []}).status_code == 204
     found = admin.get("/api/studio/overview").json()["tasks"][0]
     assert found["criteria"] == [] and found["status"] == "doing"
+
+
+def test_a_test_run_marks_each_criterion(admin: TestClient, app, game: Path) -> None:
+    wanted = ["No double jump", "Jump clears a gap", "Coins are counted"]
+    task = admin.post(
+        "/api/studio/overview/tasks", json={"title": "Jump", "criteria": wanted}
+    ).json()
+    keys = [overview.check_key(c) for c in wanted]
+    # The stand-in runs the tests of the folder it is given; this one says what to print.
+    (game / "tests").mkdir(exist_ok=True)
+    (game / "tests" / "run_tests.gd").write_text("extends SceneTree\n", "utf-8")
+    run_log = f"APOLLO-CHECK {keys[0]} ok\nAPOLLO-CHECK {keys[1]} fail\n"
+    (game / "tests" / "checks.txt").write_text(run_log, "utf-8")
+    build = admin.post(f"/api/studio/overview/tasks/{task['id']}/build").json()
+    assert [c["key"] for c in build["checks"]] == keys
+    assert {c["state"] for c in build["checks"]} == {"unchecked"}
+    copy = app.state.settings.data_dir.resolve() / "studio" / "worktrees" / build["id"]
+    (copy / "tests").mkdir(exist_ok=True)
+    shutil.copytree(game / "tests", copy / "tests", dirs_exist_ok=True)
+
+    def states() -> list[str]:
+        found = admin.get(f"/api/studio/builds/{build['id']}").json()["checks"]
+        return [c["state"] for c in found]
+
+    def test_branch() -> None:
+        ask = run(admin, kind="tests", build=build["id"])
+        if ask["confirm"]:
+            run(admin, kind="tests", build=build["id"], confirm=ask["confirm"])
+        wait(admin, lambda s: not s["busy"])
+
+    # One criterion failed the run, so the other's "ok" isn't taken.
+    test_branch()
+    assert states() == ["unchecked", "failed", "unchecked"]
+    (copy / "tests" / "checks.txt").write_text(f"APOLLO-CHECK {keys[0]} ok\n", "utf-8")
+    assert states() == ["unchecked"] * 3  # changed code, not tested yet
+    test_branch()
+    assert states() == ["passed", "unchecked", "unchecked"]
+
+
+def test_an_ok_from_a_failed_run_is_not_a_pass(tmp_path: Path) -> None:
+    log = tmp_path / "log.txt"
+    log.write_text(
+        "APOLLO-CHECK 0000000a ok\nLogTemp: Display: APOLLO-CHECK 0000000b fail\n"
+        "APOLLO-CHECK 0000000b ok\n",
+        "utf-8",
+    )
+    check = play.Run("tests", "Dungeon", None, log, log, log)
+    assert play._checks(check, 0, True) == {"0000000a": "ok", "0000000b": "fail"}
+    assert play._checks(check, 0, False) == {"0000000b": "fail"}
 
 
 def test_a_branch_keeps_its_test_result_after_the_game_is_tested(tmp_path: Path) -> None:

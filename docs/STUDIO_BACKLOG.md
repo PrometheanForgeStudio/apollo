@@ -78,7 +78,8 @@ from the docs, keyword searches and the code touched while writing this, not fro
 - [ ] Idempotent dispatch and retries; no duplicate work or conflicting approvals.
 - [ ] Consider SQLite only if file records can't give atomic state changes. A server database only for shared use.
 - [~] Acceptance criteria and dependencies with a versioned or compatible `tasks.json`. apollo#62 adds `criteria` to `apollo.tasks/1`; older builds keep the field.
-- [ ] Acceptance criteria that run where possible. apollo#62 records them as text only.
+- [~] Acceptance criteria that run where possible: a test on the branch reports each one. The agent
+  writes that test, so a person still reads it.
 - [ ] An evaluator that runs the existing checks against the criteria and reports missing evidence, never assumed success.
 - [ ] Game tasks, asset runs and exports linked: each attempt and its evidence point to a task and revision.
 

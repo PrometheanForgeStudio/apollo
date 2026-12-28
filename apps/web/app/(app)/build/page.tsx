@@ -67,6 +67,7 @@ function Review() {
   >(null)
   if (!data) return <Problem error={error} />
   const open = data.status === "open"
+  const notPassed = data.checks.filter((c) => c.state !== "passed").length
   return (
     <div className="flex flex-col gap-4">
       <Problem error={error} />
@@ -117,14 +118,33 @@ function Review() {
         })}
       </Muted>
       {open ? <Muted>{t("build.notSandboxed")}</Muted> : null}
-      {data.criteria.length ? (
+      {data.checks.length ? (
         <div className="grid gap-1 text-sm">
           <span className="font-medium">{t("build.criteria")}</span>
-          <ul className="list-disc pl-5">
-            {data.criteria.map((c, i) => (
-              <li key={i}>{c}</li>
+          <ul className="grid gap-1">
+            {data.checks.map((check, i) => (
+              <li key={i} className="flex flex-wrap items-baseline gap-2">
+                {open ? (
+                  <Badge
+                    variant={
+                      check.state === "failed"
+                        ? "destructive"
+                        : check.state === "passed"
+                          ? "default"
+                          : "outline"
+                    }
+                  >
+                    {t(`build.check.${check.state}`)}
+                  </Badge>
+                ) : null}
+                <span className="min-w-0 break-words">{check.criterion}</span>
+                <code className="text-xs text-muted-foreground">
+                  {check.key}
+                </code>
+              </li>
             ))}
           </ul>
+          {open ? <Muted>{t("build.checkAbout")}</Muted> : null}
         </div>
       ) : null}
       {open && data.tests ? (
@@ -178,7 +198,12 @@ function Review() {
       <Confirm
         open={confirming === "merge"}
         title={t("build.mergeTitle")}
-        description={t("build.mergeDescription", { base: data.base_branch })}
+        description={[
+          t("build.mergeDescription", { base: data.base_branch }),
+          notPassed ? t("build.mergeUnchecked", { count: notPassed }) : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         action={t("build.merge")}
         onClose={() => setConfirming(null)}
         onConfirm={async () => {

@@ -7,6 +7,7 @@
 Both are files in the project, so they can be committed with the game.
 """
 
+import hashlib
 import json
 import logging
 import threading
@@ -96,6 +97,12 @@ def _save(project: Project, items: list[dict]) -> None:
 def _criteria(items: list[str]) -> list[str]:
     """One checkable statement each: what has to be true for the task to count as working."""
     return [line.strip()[:300] for line in items if line.strip()][:MAX_CRITERIA]
+
+
+def check_key(criterion: str) -> str:
+    """What a test names a criterion by. Made from its words, so a changed criterion is one that
+    no test has checked yet."""
+    return hashlib.sha256(criterion.encode()).hexdigest()[:8]
 
 
 def add_task(

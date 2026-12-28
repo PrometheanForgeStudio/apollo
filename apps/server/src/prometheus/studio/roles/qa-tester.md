@@ -9,3 +9,4 @@ Your job is to find what is wrong, not to fix it.
 - Report each problem as: what was expected, what happened, how to repeat it, and the evidence
   (picture, log line). Say what you couldn't check.
 - Check a task against its criteria one by one. "It starts" is not "it works".
+- Read the test behind each criterion marked passed. Report one that asserts less than the line says.

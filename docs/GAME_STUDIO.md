@@ -79,6 +79,21 @@ and `build-game` skills say how.
 Limit: Godot gives no way to tell a game where an injected mouse is, so a game that calls
 `get_mouse_position()` sees the real cursor. Reading the event's position works.
 
+## Acceptance criteria that run
+
+A task's criteria are lines of text. Each has a key made from its words (`overview.check_key`),
+shown on the branch review and in `game_overview`. A test on the branch reports on one by printing
+`APOLLO-CHECK <key> ok` or `APOLLO-CHECK <key> fail` in the normal test run.
+
+- **Passed:** an `ok`, no `fail`, from a test run that ended well, on the code that is there now.
+- **Failed:** any `fail` for the key in the last run of that code.
+- **Not checked:** everything else: no test names it, the code or the wording changed since, or the
+  run failed for another reason.
+
+The states don't block a merge; the dialog says how many have not passed. A state is only as good
+as the test behind it, which the agent may have written: a person reads it in the diff. On the
+overview card criteria are still shown without states.
+
 ## The team
 
 `studio/team.py`; one Markdown file per role in `studio/roles/`, or `<game>/apollo/team/<name>.md`:

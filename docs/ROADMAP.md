@@ -29,7 +29,8 @@ Items 1 to 4 are merged (apollo#62, #65, #67). Each row keeps its "done when" an
 
 Proposed next, for the owner to order:
 
-- Acceptance criteria that run. They are text only, so "done" still rests on tests written per task.
+- Acceptance criteria that run (built: a test reports each one, `GAME_STUDIO.md`; not tried with a
+  real agent, or with npm, Unity or Unreal tests).
 - Install `claude-agent-acp` from the app; the benchmark needed it installed by hand.
 - Decide whether `get_polyhaven` should show an approval card before it downloads.
 

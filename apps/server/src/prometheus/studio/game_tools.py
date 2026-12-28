@@ -86,6 +86,7 @@ def game_overview(ctx: RunContext[ToolContext]) -> dict:
         stuck = builds.blocked(ctx.deps.data_dir, project)
         status = play.status(ctx.deps.data_dir, project)
         items = overview.tasks(project)
+        checks = play.task_checks(ctx.deps.data_dir, project, items)
         return {
             "folder": str(project.folder),
             "engine": _engine(project),
@@ -100,6 +101,7 @@ def game_overview(ctx: RunContext[ToolContext]) -> dict:
                     "build": branches.get(t.get("id")),
                     "waits_for": overview.waiting_for(t, items),
                     "blocked": branches.get(t.get("id")) in stuck,
+                    **({"checks": checks[t["id"]]} if t.get("id") in checks else {}),
                 }
                 for t in items
             ],
@@ -292,6 +294,18 @@ def _finished(ctx: RunContext[ToolContext]) -> dict:
         time.sleep(0.5)
 
 
+def _with_checks(ctx: RunContext[ToolContext], build: str, result: dict) -> dict:
+    """A test run's result, with where the criteria it ran for now stand."""
+    project = _project(ctx)
+    items = overview.tasks(project)
+    if build:
+        task_id = builds.get(ctx.deps.data_dir, project, build)["task_id"]
+        items = [t for t in items if t.get("id") == task_id]
+    found = play.task_checks(ctx.deps.data_dir, project, items)
+    checks = [c for states in found.values() for c in states]
+    return {**result, "checks": checks} if checks else result
+
+
 def start_game(
     ctx: RunContext[ToolContext],
     kind: Literal["game", "tests"] = "game",
@@ -304,6 +318,11 @@ def start_game(
     game_log, and stop_game when done. Saves made by runs from Apollo are kept apart from the
     person's own.
 
+    A test says whether an acceptance criterion holds by printing "APOLLO-CHECK <key> ok" or
+    "APOLLO-CHECK <key> fail", with the criterion's key from game_overview's checks. Print ok only
+    after asserting what the criterion states. The tests' result lists each criterion as passed,
+    failed or unchecked; an unchecked one is not met, whatever else passed.
+
     Args:
         kind: game or tests.
         build: A task's build id from game_overview, to run that branch. Leave out for the game.
@@ -314,7 +333,7 @@ def start_game(
     try:
         _start(ctx, kind, build, fresh=fresh, seed=seed)
         if kind == "tests":
-            return _finished(ctx)
+            return _with_checks(ctx, build, _finished(ctx))
     except _REFUSALS as exc:
         raise ModelRetry(str(exc)) from None
     return "Started. Give it a few seconds, then look with game_picture."

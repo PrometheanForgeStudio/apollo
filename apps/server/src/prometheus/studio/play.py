@@ -30,7 +30,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from prometheus import processes
-from prometheus.studio import builds
+from prometheus.studio import builds, overview
 from prometheus.studio.env import pipeline_settings
 from prometheus.studio.pipeline import run_json
 from prometheus.studio.projects import HOME, Project
@@ -61,6 +61,8 @@ SHOT_NAME = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}\.png")
 _ERROR = re.compile(r"^(?:SCRIPT |USER SCRIPT |USER )?(?:ERROR|Parse Error)\b", re.MULTILINE)
 # Godot goes on after a script fails to load or run, and a test runner can then end well.
 _SCRIPT_ERROR = re.compile(r"^SCRIPT ERROR:", re.MULTILINE)
+# A test's word on one acceptance criterion. Not anchored: Unreal puts its own words before it.
+_CHECK = re.compile(r"APOLLO-CHECK ([0-9a-f]{8}) (ok|fail)\b")
 _PRESET_VALUE = re.compile(r'(name|platform|export_path)="(.*)"')
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 # Said by every sandboxed run: Godot looks for certificates it has no network to use.
@@ -110,6 +112,8 @@ class Run:
     folder: Path | None = None
     code: dict | None = None
     """Which code ran, from `builds.code`."""
+    checks: dict[str, str] = field(default_factory=dict)
+    """What the tests said about acceptance criteria, "ok" or "fail" by `overview.check_key`."""
     process: subprocess.Popen | None = None
     exit_code: int | None = None
     done: bool = False
@@ -467,6 +471,37 @@ def compared(results: dict, folder: Path) -> dict:
     }
 
 
+def criteria_states(criteria: list[str], result: dict | None) -> list[dict]:
+    """Each criterion with what the tests said of it, from a result of `compared`. One that no test
+    reported, or that was reported for other code than is there now, is not checked."""
+    said = result.get("checks", {}) if result and result.get("current") else {}
+    states = {"ok": "passed", "fail": "failed"}
+    keyed = [(overview.check_key(c), c) for c in criteria]
+    return [
+        {"key": key, "criterion": c, "state": states.get(said.get(key), "unchecked")}
+        for key, c in keyed
+    ]
+
+
+def task_checks(data_dir: Path, project: Project, items: list[dict]) -> dict[str, list[dict]]:
+    """The criteria states of each task that has criteria: from its branch while it has one, and
+    from the game's own tests otherwise."""
+    wanted = [t for t in items if t.get("criteria")]
+    if not wanted or not project.folder:
+        return {}
+    branches = builds.open_builds(data_dir, project)
+    game = compared(last_results(data_dir, project), project.folder).get("tests")
+    found = {}
+    for task in wanted:
+        result = game
+        if build_id := branches.get(task["id"]):
+            result = branch_tests(data_dir, project, build_id)
+            copy = Path(builds.get(data_dir, project, build_id)["worktree"])
+            result = compared({"tests": result}, copy)["tests"] if result else None
+        found[task["id"]] = criteria_states(task["criteria"], result)
+    return found
+
+
 def _remember(run: Run) -> None:
     """Keep how tests and exports ended. Called by the one thread that drives the run."""
     if run.kind not in ("tests", "simulate", "export") or run.exit_code is None:
@@ -478,6 +513,8 @@ def _remember(run: Run) -> None:
         found = {}
     at = datetime.now(UTC).isoformat(timespec="seconds")
     result = {"exit_code": run.exit_code, "at": at, "build": run.build, "code": run.code}
+    if run.kind == "tests":
+        result["checks"] = run.checks
     mine = found.setdefault(run.project, {})
     mine[run.kind] = result
     if run.kind == "tests" and run.build:
@@ -501,14 +538,29 @@ def _kept_apart(saves: Path) -> dict[str, str]:
     return {name: str(saves)}
 
 
+def _printed(run: Run, start: int) -> str:
+    """What the log holds from `start`, without colours."""
+    with run.log.open("rb") as log_file:
+        log_file.seek(start)
+        text = log_file.read().decode("utf-8", errors="replace")
+    return _COLOUR.sub("", text)
+
+
 def _script_failed(run: Run, start: int) -> bool:
     """Whether a Godot game's script failed in what the log holds from `start`."""
     if not run.folder or not (run.folder / "project.godot").is_file():
         return False
-    with run.log.open("rb") as log_file:
-        log_file.seek(start)
-        text = log_file.read().decode("utf-8", errors="replace")
-    return bool(_SCRIPT_ERROR.search(_COLOUR.sub("", text)))
+    return bool(_SCRIPT_ERROR.search(_printed(run, start)))
+
+
+def _checks(run: Run, start: int, ended_well: bool) -> dict[str, str]:
+    """What the tests said of each criterion. One "fail" outweighs any "ok", and an "ok" from a run
+    that failed counts for nothing: a test may have passed on code that never loaded."""
+    found: dict[str, str] = {}
+    for key, said in _CHECK.findall(_printed(run, start)):
+        if said == "fail" or (ended_well and key not in found):
+            found[key] = said
+    return found
 
 
 def _sandbox(run: Run, steps: list[Step]) -> list[Step] | None:
@@ -587,6 +639,8 @@ def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False
             with run.log.open("a", encoding="utf-8") as out:
                 out.write("ERROR: Godot reported script errors, so this run failed.\n")
             code = 1
+        if run.kind == "tests" and run.log.is_file():
+            run.checks = _checks(run, last, code == 0)
         # Godot can end well without having written anything.
         if code == 0 and run.output and not _made(run.output) and not run.stopped.is_set():
             with run.log.open("a", encoding="utf-8") as out:

@@ -1,6 +1,7 @@
 # What to do next
 
-Written 2026-12-25, for a new session. Status of what exists: `FEATURE_PARITY.md`, `PIPELINES.md`,
+Written 2026-12-25, for a new session. This is the asset work; the game studio's order is in
+`ROADMAP.md`. Status of what exists: `FEATURE_PARITY.md`, `PIPELINES.md`,
 `AGENT_HANDOFF.md`.
 
 Added 2026-12-26: Apollo is to become a game studio: Godot first, then Unreal, three.js and Unity. See
@@ -26,7 +27,7 @@ It does at least everything AssetFurnace does, natively, and more.
 
 1. ~~Pull request for `feat/feature-parity`~~ (merged, apollo#6).
 2. **Music and sound effects:** built on `feat/audio` (below); MOSS is slow here (`PIPELINES.md` §2n).
-3. **Textures and materials** (`texture-pbr` in `PIPELINES.md` §3).
+3. ~~Textures and materials~~ (built: `texture-pbr`, `PIPELINES.md` §2q; only made-up pictures tried).
 4. **2D, to finish:** parts for pixel art; rig, walk cycles and engine export for the parts.
 5. **VFX** (`vfx-godot`).
 6. **3D, still open:** FBX, OBJ, STL and USDZ export; one text-to-character flow; MCP tools for the

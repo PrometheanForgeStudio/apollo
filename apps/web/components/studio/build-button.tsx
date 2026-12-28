@@ -8,7 +8,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import { studio } from "@/lib/studio/api"
-import type { Task } from "@/lib/studio/types"
+import type { CriterionCheck, Task } from "@/lib/studio/types"
 import { failed } from "./common"
 
 /** Opens the task's chat, on the task's own branch, with the work typed in but not sent. */
@@ -31,6 +31,7 @@ export function BuildButton({
         id: string
         branch: string
         conversation_id: string | null
+        checks: CriterionCheck[]
       }>(`/overview/tasks/${task.id}/build`, { method: "POST" })
       let chat = build.conversation_id
       let ask = ""
@@ -53,9 +54,11 @@ export function BuildButton({
         ask = [
           t("build.ask", { title: task.title, branch: build.branch }),
           task.detail ?? "",
-          task.criteria?.length
+          build.checks.length
             ? t("build.askCriteria", {
-                criteria: task.criteria.map((c) => `- ${c}`).join("\n"),
+                criteria: build.checks
+                  .map((c) => `- [${c.key}] ${c.criterion}`)
+                  .join("\n"),
               })
             : "",
           brief.trim() ? t("build.askBrief", { brief: brief.trim() }) : "",

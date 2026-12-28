@@ -440,6 +440,13 @@ export type Integration = {
   start?: string | null
 }
 
+export type CriterionCheck = {
+  /** What a test names the criterion by. */
+  key: string
+  criterion: string
+  state: "passed" | "failed" | "unchecked"
+}
+
 export type Task = {
   /** What to build and how to tell it works. */
   detail?: string
@@ -532,6 +539,8 @@ export type Build = {
   version: string
   conversation_id: string | null
   criteria: string[]
+  /** The criteria, with what the tests said of each about the code shown here. */
+  checks: CriterionCheck[]
   /** The newest tests that ran on this branch. */
   tests?: Result | null
 }
