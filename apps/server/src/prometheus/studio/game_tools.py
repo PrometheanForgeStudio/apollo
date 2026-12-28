@@ -318,6 +318,9 @@ def start_game(
     game_log, and stop_game when done. Saves made by runs from Apollo are kept apart from the
     person's own.
 
+    Run a task's tests with this tool, not by running the engine yourself: only a run made here is
+    recorded against the branch and its criteria.
+
     A test says whether an acceptance criterion holds by printing "APOLLO-CHECK <key> ok" or
     "APOLLO-CHECK <key> fail", with the criterion's key from game_overview's checks. Print ok only
     after asserting what the criterion states. The tests' result lists each criterion as passed,

@@ -56,6 +56,7 @@ export function BuildButton({
           task.detail ?? "",
           build.checks.length
             ? t("build.askCriteria", {
+                build: build.id,
                 criteria: build.checks
                   .map((c) => `- [${c.key}] ${c.criterion}`)
                   .join("\n"),
