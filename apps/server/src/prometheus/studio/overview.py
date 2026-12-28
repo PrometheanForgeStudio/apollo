@@ -21,6 +21,7 @@ log = logging.getLogger(__name__)
 
 SCHEMA = "apollo.tasks/1"
 STATUSES = ("todo", "doing", "done")
+MAX_CRITERIA = 20
 _lock = threading.Lock()
 
 
@@ -91,7 +92,18 @@ def _save(project: Project, items: list[dict]) -> None:
     _write(_home(project) / "tasks.json", text + "\n")
 
 
-def add_task(project: Project, title: str, note: dict | None = None, detail: str = "") -> dict:
+def _criteria(items: list[str]) -> list[str]:
+    """One checkable statement each: what has to be true for the task to count as working."""
+    return [line.strip()[:300] for line in items if line.strip()][:MAX_CRITERIA]
+
+
+def add_task(
+    project: Project,
+    title: str,
+    note: dict | None = None,
+    detail: str = "",
+    criteria: list[str] | None = None,
+) -> dict:
     title = title.strip()
     if not title:
         raise ProjectError("Give the task a title")
@@ -103,6 +115,8 @@ def add_task(project: Project, title: str, note: dict | None = None, detail: str
     }
     if detail.strip():
         task["detail"] = detail.strip()[:4000]
+    if found := _criteria(criteria or []):
+        task["criteria"] = found
     if note:
         task["notes"] = [note]
     with _lock:
@@ -132,8 +146,14 @@ def set_status(project: Project, task_id: str, status: str) -> None:
     raise ProjectError("That task is gone")
 
 
-def edit_task(project: Project, task_id: str, title: str = "", detail: str = "") -> None:
-    """Reword a task. What is left out stays as it was."""
+def edit_task(
+    project: Project,
+    task_id: str,
+    title: str = "",
+    detail: str = "",
+    criteria: list[str] | None = None,
+) -> None:
+    """Reword a task. What is left out stays as it was; an empty list of criteria clears them."""
     with _lock:
         items = tasks(project)
         for task in items:
@@ -142,6 +162,8 @@ def edit_task(project: Project, task_id: str, title: str = "", detail: str = "")
                     task["title"] = title.strip()
                 if detail.strip():
                     task["detail"] = detail.strip()[:4000]
+                if criteria is not None:
+                    task["criteria"] = _criteria(criteria)
                 _save(project, items)
                 return
     raise ProjectError("That task is gone")

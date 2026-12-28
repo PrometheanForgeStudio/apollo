@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 import uuid
 from pathlib import Path
@@ -44,7 +45,9 @@ class BuildError(ValueError):
     pass
 
 
-def _git(cwd: Path, *args: str, stdin: bytes | None = None, ok: bool = True) -> bytes:
+def _git(
+    cwd: Path, *args: str, stdin: bytes | None = None, ok: bool = True, index: Path | None = None
+) -> bytes:
     """Run git. Hooks are off: an agent can write one, and committing would then run it."""
     program = shutil.which("git")
     if not program:
@@ -52,6 +55,8 @@ def _git(cwd: Path, *args: str, stdin: bytes | None = None, ok: bool = True) -> 
     argv = [program, "-c", f"core.hooksPath={os.devnull}", "-c", "core.quotepath=false", *args]
     # A GIT_DIR from whoever started the server would point every command somewhere else.
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    if index:
+        env["GIT_INDEX_FILE"] = str(index)
     try:
         done = subprocess.run(
             argv, cwd=cwd, input=stdin, capture_output=True, timeout=TIMEOUT, env=env, check=False
@@ -66,6 +71,31 @@ def _git(cwd: Path, *args: str, stdin: bytes | None = None, ok: bool = True) -> 
 
 def _line(cwd: Path, *args: str, ok: bool = True) -> str:
     return _git(cwd, *args, ok=ok).decode(errors="replace").strip()
+
+
+def code(folder: Path) -> dict | None:
+    """Which code is in `folder`: its commit, whether files differ from it, and a fingerprint of
+    what is there, committed or not. None when the folder isn't a Git repository with a commit.
+    The same files give the same fingerprint in the game folder and in a branch's copy."""
+    try:
+        top = _line(folder, "rev-parse", "--show-toplevel", ok=False)
+        commit = _line(folder, "rev-parse", "--verify", "--quiet", "HEAD", ok=False)
+        if not top or Path(top).resolve() != folder.resolve() or not commit:
+            return None
+        real = folder / _line(folder, "rev-parse", "--git-path", "index")
+        with tempfile.TemporaryDirectory() as tmp:
+            # A copy of the index, so the person's staged files stay as they are. It keeps its
+            # time, so Git only reads the files that changed.
+            index = Path(tmp) / "index"
+            if real.is_file():
+                shutil.copy2(real, index)
+            _git(folder, "add", "--all", index=index)
+            _git(folder, "rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", *OURS, index=index)
+            tree = _git(folder, "write-tree", index=index).decode().strip()
+        changed = _git(folder, "status", "--porcelain", "--", *_THEIRS)
+    except (BuildError, OSError):
+        return None
+    return {"commit": commit, "tree": tree, "uncommitted": bool(changed)}
 
 
 def _file(data_dir: Path) -> Path:
@@ -206,6 +236,8 @@ def changes(data_dir: Path, project: Project, build_id: str) -> dict:
     """What the branch changes, for review. `version` names exactly this, for `merge`."""
     build = get(data_dir, project, build_id)
     shown = {k: build[k] for k in ("id", "task_id", "title", "branch", "base_branch", "status")}
+    task = next((t for t in overview.tasks(project) if t.get("id") == build["task_id"]), {})
+    shown["criteria"] = task.get("criteria", [])
     if build["status"] != "open":
         return {**shown, "files": [], "diff": "", "truncated": False, "version": ""}
     build, _game, copy = _open(data_dir, project, build_id)

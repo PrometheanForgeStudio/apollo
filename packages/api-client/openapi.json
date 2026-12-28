@@ -3112,7 +3112,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskStatus"
+                "$ref": "#/components/schemas/TaskChange"
               }
             }
           }
@@ -11194,6 +11194,15 @@
             "maxLength": 4000,
             "title": "Detail",
             "default": ""
+          },
+          "criteria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Criteria",
+            "default": []
           }
         },
         "type": "object",
@@ -12331,23 +12340,43 @@
         "type": "object",
         "title": "SystemSettings"
       },
-      "TaskStatus": {
+      "TaskChange": {
         "properties": {
           "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "doing",
-              "done"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "todo",
+                  "doing",
+                  "done"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Status"
+          },
+          "criteria": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criteria"
           }
         },
         "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "TaskStatus"
+        "title": "TaskChange",
+        "description": "What is left out stays as it was."
       },
       "TextFile": {
         "properties": {

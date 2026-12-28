@@ -63,6 +63,10 @@ takes minutes; print what you need to check with `UE_LOG`.
 The design pages are the game's, not the branch's: on a task's branch, change a page only for what
 the person decided, and put other changes it needs in your report.
 
+Go through the task's `criteria` one by one: met, not met or not checked, and what showed it. Don't
+reword them to fit what you built. Results name the code they ran (`code`); after a later change,
+run the tests again.
+
 Say what changed, what you ran and saw, and what you did not check. The person reviews the diff and
 merges it. Never merge or push.
 

@@ -100,6 +100,9 @@ class Run:
     """The editor script of a "script" run."""
     temporary: list[Path] = field(default_factory=list)
     """What was put into the game's folder for this run, and goes when it ends."""
+    folder: Path | None = None
+    code: dict | None = None
+    """Which code ran, from `builds.code`."""
     process: subprocess.Popen | None = None
     exit_code: int | None = None
     done: bool = False
@@ -430,13 +433,31 @@ def _made(output: Path) -> bool:
     return output.exists() or any(output.parent.glob("*/*"))
 
 
-def last_results(data_dir: Path, project: Project) -> dict:
-    """The newest finished tests and export of the project, by kind."""
+def _results(data_dir: Path, project: Project) -> dict:
     try:
         found = json.loads((data_dir / "studio" / "play" / "results.json").read_text("utf-8"))
         return found.get(project.name, {})
     except (OSError, ValueError, AttributeError):
         return {}
+
+
+def last_results(data_dir: Path, project: Project) -> dict:
+    """The newest finished tests and export of the project, by kind."""
+    return {k: r for k, r in _results(data_dir, project).items() if k != "branches"}
+
+
+def branch_tests(data_dir: Path, project: Project, build_id: str) -> dict | None:
+    """The newest finished tests of one branch, whatever ran elsewhere since."""
+    return _results(data_dir, project).get("branches", {}).get(build_id)
+
+
+def compared(results: dict, folder: Path) -> dict:
+    """The results, each saying whether `folder` still holds the code it ran."""
+    now = builds.code(folder) if any(r.get("code") for r in results.values()) else None
+    return {
+        kind: {**r, "current": r["code"]["tree"] == now["tree"] if r.get("code") and now else None}
+        for kind, r in results.items()
+    }
 
 
 def _remember(run: Run) -> None:
@@ -449,8 +470,11 @@ def _remember(run: Run) -> None:
     except (OSError, ValueError):
         found = {}
     at = datetime.now(UTC).isoformat(timespec="seconds")
-    result = {"exit_code": run.exit_code, "at": at, "build": run.build}
-    found.setdefault(run.project, {})[run.kind] = result
+    result = {"exit_code": run.exit_code, "at": at, "build": run.build, "code": run.code}
+    mine = found.setdefault(run.project, {})
+    mine[run.kind] = result
+    if run.kind == "tests" and run.build:
+        mine.setdefault("branches", {})[run.build] = result
     try:
         path.write_text(json.dumps(found), "utf-8")
     except OSError:
@@ -473,8 +497,12 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
     }
     code: int | None = 1
     try:
+        run.code = builds.code(run.folder) if run.folder else None
         with run.log.open("ab") as out:
             for index, (argv, timeout) in enumerate(steps):
+                # Again just before the game itself: Godot's import can add files to the project.
+                if run.folder and index and index == len(steps) - 1:
+                    run.code = builds.code(run.folder)
                 # Only the game itself: what comes before it, like Godot's import, needs the
                 # person's own settings.
                 apart = _kept_apart(run.saves) if own_saves and index == len(steps) - 1 else {}
@@ -584,6 +612,7 @@ def start(
             kind, project.name, build_id, work / "log.txt", work / "shot-request", work / "input"
         )
         run.preset, run.output = preset, output
+        run.folder = folder
         if kind == "script":
             run.script = work / f"script.{SCRIPTS[found['id']]}"
             if found["id"] == "unity":
@@ -698,6 +727,7 @@ def status(data_dir: Path, project: Project) -> dict:
             "running": not run.done,
             "exit_code": run.exit_code,
             "output": str(made) if made else None,
+            "code": run.code,
         },
         "log": text,
         "errors": len(_ERROR.findall(text)),

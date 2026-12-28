@@ -1010,7 +1010,8 @@
         "testsOk": "Tests passed, {{when}}",
         "testsFailed": "Tests failed, {{when}}",
         "exportOk": "Exported, {{when}}",
-        "exportFailed": "Export failed, {{when}}"
+        "exportFailed": "Export failed, {{when}}",
+        "changedSince": "the code has changed since"
       },
       "engines": {
         "godot": "Godot",
@@ -1033,7 +1034,11 @@
         "done": "Done"
       },
       "statusOf": "Status of {{title}}",
-      "remove": "Remove {{title}}"
+      "remove": "Remove {{title}}",
+      "criteriaAdd": "Add acceptance criteria",
+      "criteriaEdit": "Edit criteria",
+      "criteriaOf": "Acceptance criteria of {{title}}",
+      "criteriaPlaceholder": "What has to be true for this to work? One per line."
     },
     "build": {
       "title": "Build",
@@ -1044,6 +1049,12 @@
       "noChat": "The chat couldn't be made",
       "ask": "Work on this task: {{title}}\n\nYou are in a copy of the game on the branch {{branch}}. Make the change there. Don't merge or push: I review the diff in Apollo.",
       "askBrief": "The game brief:\n{{brief}}",
+      "askCriteria": "It works when:\n{{criteria}}\nReport each as met, not met or not checked, with what showed it.",
+      "criteria": "Check before you merge",
+      "testsPassed": "Tests passed on the code shown here.",
+      "testsFailed": "Tests failed.",
+      "testsStale": "The code has changed since the tests ran.",
+      "testsUnknown": "Tests passed, but which code they ran can't be told.",
       "branches": "Branch {{branch}}, to be merged into {{base}}.",
       "notSandboxed": "The agent works in a copy of the game, but it isn't a sandbox: it runs with your own rights. Pick an agent such as Claude Code or Codex as the chat's model; a plain model can't edit files.",
       "nothing": "Nothing has changed yet.",

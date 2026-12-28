@@ -95,7 +95,10 @@ function Review() {
                 <Link href={`/play/?build=${data.id}`}>{t("build.play")}</Link>
               }
             />
-            <Button variant="destructive" onClick={() => setConfirming("discard")}>
+            <Button
+              variant="destructive"
+              onClick={() => setConfirming("discard")}
+            >
               {t("build.discard")}
             </Button>
             <Button
@@ -114,6 +117,29 @@ function Review() {
         })}
       </Muted>
       {open ? <Muted>{t("build.notSandboxed")}</Muted> : null}
+      {data.criteria.length ? (
+        <div className="grid gap-1 text-sm">
+          <span className="font-medium">{t("build.criteria")}</span>
+          <ul className="list-disc pl-5">
+            {data.criteria.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {open && data.tests ? (
+        <Muted>
+          {t(
+            data.tests.current === false
+              ? "build.testsStale"
+              : data.tests.exit_code
+                ? "build.testsFailed"
+                : data.tests.current
+                  ? "build.testsPassed"
+                  : "build.testsUnknown"
+          )}
+        </Muted>
+      ) : null}
       {open && !data.files.length ? <Muted>{t("build.nothing")}</Muted> : null}
       {data.files.length ? (
         <ul className="grid gap-1 font-mono text-xs">
@@ -171,7 +197,10 @@ export default function BuildPage() {
   const { t } = useTranslation("studio")
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle title={t("build.title")} description={t("build.description")} />
+      <PageTitle
+        title={t("build.title")}
+        description={t("build.description")}
+      />
       <React.Suspense>
         <Review />
       </React.Suspense>

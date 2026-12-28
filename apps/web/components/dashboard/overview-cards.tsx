@@ -59,6 +59,12 @@ export function EngineCard() {
             {t(`overview.last.${kind}${result.exit_code ? "Failed" : "Ok"}`, {
               when: new Date(result.at).toLocaleString(),
             })}
+            {result.code
+              ? ` · ${result.code.commit.slice(0, 7)}${result.code.uncommitted ? "+" : ""}`
+              : ""}
+            {result.current === false
+              ? ` · ${t("overview.last.changedSince")}`
+              : ""}
           </p>
         )
       })}
@@ -142,6 +148,72 @@ export function BriefCard() {
   )
 }
 
+/** A task's acceptance criteria, edited one to a line. */
+function Criteria({
+  task,
+  save,
+}: {
+  task: Task
+  save: (criteria: string[]) => Promise<boolean>
+}) {
+  const { t } = useTranslation(["studio", "common"])
+  const [text, setText] = React.useState<string | null>(null)
+  if (text === null)
+    return (
+      <div className="grid justify-items-start gap-1 text-muted-foreground">
+        {task.criteria?.length ? (
+          <ul className="list-disc pl-5">
+            {task.criteria.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ul>
+        ) : null}
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          onClick={() => setText((task.criteria ?? []).join("\n"))}
+        >
+          {t(
+            task.criteria?.length
+              ? "overview.criteriaEdit"
+              : "overview.criteriaAdd"
+          )}
+        </Button>
+      </div>
+    )
+  return (
+    <form
+      className="grid gap-1"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (await save(text.split("\n").filter((line) => line.trim())))
+          setText(null)
+      }}
+    >
+      <Textarea
+        aria-label={t("overview.criteriaOf", { title: task.title })}
+        placeholder={t("overview.criteriaPlaceholder")}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="flex justify-end gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => setText(null)}
+        >
+          {t("common:cancel")}
+        </Button>
+        <Button type="submit" size="sm" variant="outline">
+          {t("common:save")}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
 export function TasksCard() {
   const { t } = useTranslation("studio")
   const { data, error, reload } = useOverview()
@@ -188,7 +260,7 @@ export function TasksCard() {
         {data.tasks.length ? (
           <ul className="grid gap-2">
             {data.tasks.map((task) => (
-              <li key={task.id} className="flex items-center gap-2">
+              <li key={task.id} className="flex items-start gap-2">
                 <NativeSelect
                   size="sm"
                   aria-label={t("overview.statusOf", { title: task.title })}
@@ -203,20 +275,28 @@ export function TasksCard() {
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <span
-                  className={
-                    task.status === "done"
-                      ? "min-w-0 flex-1 text-sm break-words text-muted-foreground line-through"
-                      : "min-w-0 flex-1 text-sm break-words"
-                  }
-                >
-                  {task.title}
+                <div className="min-w-0 flex-1 text-sm break-words">
+                  <span
+                    className={
+                      task.status === "done"
+                        ? "text-muted-foreground line-through"
+                        : undefined
+                    }
+                  >
+                    {task.title}
+                  </span>
                   {task.detail ? (
                     <span className="line-clamp-2 text-muted-foreground">
                       {task.detail}
                     </span>
                   ) : null}
-                </span>
+                  <Criteria
+                    task={task}
+                    save={(criteria) =>
+                      change(`/${task.id}`, "PATCH", { criteria })
+                    }
+                  />
+                </div>
                 {task.build ? (
                   <Button
                     size="sm"

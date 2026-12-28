@@ -443,6 +443,8 @@ export type Integration = {
 export type Task = {
   /** What to build and how to tell it works. */
   detail?: string
+  /** What has to be true for the task to count as working. */
+  criteria?: string[]
   id: string
   title: string
   status: "todo" | "doing" | "done"
@@ -459,6 +461,18 @@ export type DesignPages = {
   suggested: { name: string; title: string; about: string }[]
 }
 
+/** Which code a run used. */
+export type Code = { commit: string; tree: string; uncommitted: boolean }
+
+export type Result = {
+  exit_code: number
+  at: string
+  build: string | null
+  code?: Code | null
+  /** Whether the folder still holds that code; null when it can't be told. */
+  current: boolean | null
+}
+
 export type PlayState = {
   run: {
     kind: "game" | "tests" | "simulate" | "script" | "export" | "install"
@@ -467,6 +481,7 @@ export type PlayState = {
     exit_code: number | null
     /** Where an export left its file. */
     output: string | null
+    code: Code | null
   } | null
   log: string
   errors: number
@@ -495,6 +510,9 @@ export type Build = {
   /** Names exactly the change shown; merging sends it back. */
   version: string
   conversation_id: string | null
+  criteria: string[]
+  /** The newest tests that ran on this branch. */
+  tests?: Result | null
 }
 
 export type Overview = {
@@ -507,10 +525,5 @@ export type Overview = {
   brief: string
   tasks: Task[]
   /** How the newest tests and export ended. */
-  last: Partial<
-    Record<
-      "tests" | "export",
-      { exit_code: number; at: string; build: string | null }
-    >
-  >
+  last: Partial<Record<"tests" | "export", Result>>
 }

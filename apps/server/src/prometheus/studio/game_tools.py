@@ -167,15 +167,19 @@ def edit_design(ctx: RunContext[ToolContext], page: str, old: str, new: str) -> 
     return "Saved."
 
 
-def plan_task(ctx: RunContext[ToolContext], title: str, detail: str = "") -> dict:
+def plan_task(
+    ctx: RunContext[ToolContext], title: str, detail: str = "", criteria: list[str] | None = None
+) -> dict:
     """Add a task to the game's list. Make each one small enough to build and check on its own.
 
     Args:
         title: What to do, in one line.
-        detail: The design page it comes from, what to build, and how to tell that it works.
+        detail: The design page it comes from and what to build.
+        criteria: What has to be true for it to work, one checkable statement each, like
+            "the player cannot jump again before landing".
     """
     try:
-        task = overview.add_task(_project(ctx), title, detail=detail)
+        task = overview.add_task(_project(ctx), title, detail=detail, criteria=criteria)
     except _REFUSALS as exc:
         raise ModelRetry(str(exc)) from None
     _record(ctx, "studio.task.add", task["id"])
@@ -189,6 +193,7 @@ def update_task(
     title: str = "",
     detail: str = "",
     remove: bool = False,
+    criteria: list[str] | None = None,
 ) -> str:
     """Change a task: where it stands, its words, or take it off the list. A task built on a branch
     is marked done when the person merges it, so don't mark that one yourself. Leave out what
@@ -200,6 +205,8 @@ def update_task(
         title: A new title.
         detail: A new detail, replacing the old one.
         remove: Take the task off the list.
+        criteria: The new acceptance criteria, replacing the old ones. Not for a task that has a
+            branch: then only the person changes what it is judged by.
     """
     project = _project(ctx)
     try:
@@ -211,8 +218,10 @@ def update_task(
                 raise ModelRetry("That task is gone")
             overview.remove_task(project, task_id)
         else:
-            if title or detail:
-                overview.edit_task(project, task_id, title, detail)
+            if criteria is not None and task_id in builds.open_builds(ctx.deps.data_dir, project):
+                raise ModelRetry("That task has a branch: only the person changes its criteria")
+            if title or detail or criteria is not None:
+                overview.edit_task(project, task_id, title, detail, criteria)
             if status:
                 overview.set_status(project, task_id, status)
     except _REFUSALS as exc:

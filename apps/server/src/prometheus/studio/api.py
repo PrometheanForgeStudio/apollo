@@ -191,10 +191,14 @@ class Brief(BaseModel):
 class NewTask(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     detail: str = Field(default="", max_length=4000)
+    criteria: list[str] = Field(default=[], max_length=overview.MAX_CRITERIA)
 
 
-class TaskStatus(BaseModel):
-    status: Literal["todo", "doing", "done"]
+class TaskChange(BaseModel):
+    """What is left out stays as it was."""
+
+    status: Literal["todo", "doing", "done"] | None = None
+    criteria: list[str] | None = Field(default=None, max_length=overview.MAX_CRITERIA)
 
 
 @router.get("/overview")
@@ -207,7 +211,7 @@ def get_overview(request: Request, project: Active) -> dict:
         "folder": str(project.folder),
         "engine": overview.engine(project),
         "brief": overview.brief(project),
-        "last": play.last_results(_data(request), project),
+        "last": play.compared(play.last_results(_data(request), project), project.folder),
         "tasks": [{**t, "build": branches.get(t.get("id"))} for t in overview.tasks(project)],
     }
 
@@ -253,12 +257,15 @@ def put_design_page(
 
 @router.post("/overview/tasks", status_code=status.HTTP_201_CREATED)
 def add_task(body: NewTask, project: Active) -> dict:
-    return overview.add_task(project, body.title, detail=body.detail)
+    return overview.add_task(project, body.title, detail=body.detail, criteria=body.criteria)
 
 
 @router.patch("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def update_task(task_id: str, body: TaskStatus, project: Active) -> None:
-    overview.set_status(project, task_id, body.status)
+def update_task(task_id: str, body: TaskChange, project: Active) -> None:
+    if body.criteria is not None:
+        overview.edit_task(project, task_id, criteria=body.criteria)
+    if body.status:
+        overview.set_status(project, task_id, body.status)
 
 
 @router.delete("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -315,7 +322,14 @@ def start_build(
 def get_build(build_id: str, request: Request, project: Active, me: AdminUser) -> dict:
     data = _data(request)
     chat = builds.get(data, project, build_id)["conversations"].get(str(me.user.id))
-    return {**builds.changes(data, project, build_id), "conversation_id": chat}
+    shown = builds.changes(data, project, build_id)
+    tests = play.branch_tests(data, project, build_id)
+    if tests and shown["status"] == "open":
+        copy = Path(builds.get(data, project, build_id)["worktree"])
+        tests = play.compared({"tests": tests}, copy)["tests"]
+    else:
+        tests = None
+    return {**shown, "tests": tests, "conversation_id": chat}
 
 
 @router.put("/builds/{build_id}/conversation", status_code=status.HTTP_204_NO_CONTENT)

@@ -2,6 +2,7 @@
 
 import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -12,7 +13,7 @@ from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
 
 from prometheus.mcp_server import offered_tools
-from prometheus.studio import game_tools, play
+from prometheus.studio import builds, game_tools, play
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext, preapproved
 
@@ -440,3 +441,49 @@ def test_unreal_compiles_then_tests(
     run(admin, kind="tests")
     state = wait(admin, lambda s: not s["busy"])
     assert state["run"]["exit_code"] == 1 and "UnrealEditor-Cmd " not in state["log"]
+
+
+def test_a_result_names_the_code_it_ran(admin: TestClient, game: Path) -> None:
+    before = builds.code(game)
+    assert before and not before["uncommitted"]
+    (game / "new.gd").write_text("extends Node\n", "utf-8")
+    after = builds.code(game)
+    assert after and after["uncommitted"] and after["tree"] != before["tree"]
+    # Apollo's own files aren't the game's code, and the person's index is left as it was.
+    (game / "apollo").mkdir(exist_ok=True)
+    (game / "apollo" / "brief.md").write_text("A dungeon", "utf-8")
+    assert builds.code(game)["tree"] == after["tree"]
+    staged = subprocess.run(
+        ["git", "diff", "--cached", "--name-only"], cwd=game, capture_output=True, check=True
+    )
+    assert not staged.stdout
+    result = {"tests": {"exit_code": 0, "code": after}}
+    assert play.compared(result, game)["tests"]["current"] is True
+    (game / "new.gd").write_text("extends Node2D\n", "utf-8")
+    assert play.compared(result, game)["tests"]["current"] is False
+    assert play.compared({"tests": {"exit_code": 0}}, game)["tests"]["current"] is None
+
+
+def test_a_task_keeps_its_acceptance_criteria(admin: TestClient, game: Path) -> None:
+    task = admin.post(
+        "/api/studio/overview/tasks",
+        json={"title": "Jump", "criteria": ["No double jump", "  "]},
+    ).json()
+    assert task["criteria"] == ["No double jump"]
+    path = f"/api/studio/overview/tasks/{task['id']}"
+    assert admin.patch(path, json={"status": "doing"}).status_code == 204
+    assert admin.get("/api/studio/overview").json()["tasks"][0]["criteria"] == ["No double jump"]
+    assert admin.patch(path, json={"criteria": []}).status_code == 204
+    found = admin.get("/api/studio/overview").json()["tasks"][0]
+    assert found["criteria"] == [] and found["status"] == "doing"
+
+
+def test_a_branch_keeps_its_test_result_after_the_game_is_tested(tmp_path: Path) -> None:
+    project = SimpleNamespace(name="Dungeon")
+    log = tmp_path / "studio" / "play" / "log.txt"
+    log.parent.mkdir(parents=True)
+    for build, code in (("abc", 1), (None, 0)):
+        run = play.Run("tests", "Dungeon", build, log, log, log, exit_code=code)
+        play._remember(run)
+    assert play.branch_tests(tmp_path, project, "abc")["exit_code"] == 1
+    assert list(play.last_results(tmp_path, project)) == ["tests"]

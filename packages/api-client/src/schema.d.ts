@@ -3512,6 +3512,11 @@ export interface components {
              * @default
              */
             detail: string;
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: string[];
         };
         /** NewToken */
         NewToken: {
@@ -3926,13 +3931,15 @@ export interface components {
              */
             terminal_enabled: boolean;
         };
-        /** TaskStatus */
-        TaskStatus: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "todo" | "doing" | "done";
+        /**
+         * TaskChange
+         * @description What is left out stays as it was.
+         */
+        TaskChange: {
+            /** Status */
+            status?: ("todo" | "doing" | "done") | null;
+            /** Criteria */
+            criteria?: string[] | null;
         };
         /** TextFile */
         TextFile: {
@@ -6458,7 +6465,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TaskStatus"];
+                "application/json": components["schemas"]["TaskChange"];
             };
         };
         responses: {
