@@ -60,6 +60,8 @@ class ChatOut(BaseModel):
     running: bool
     """A reply is being written; read again shortly."""
     plan: list[history.PlanStep]
+    errors: list[str]
+    """What went wrong in the latest reply."""
     asking: list[history.ChatPart]
     """Tool calls an external agent is waiting for permission to make, while it replies."""
     context: ContextUse | None
@@ -349,22 +351,33 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
     )
 
 
-def _stream(request: Request, turn: chat.Request) -> StreamingResponse:
-    events = _turns(request).start(turn.conversation_id, functools.partial(chat.run_turn, turn))
-    return StreamingResponse(events, media_type="text/event-stream", headers=SSE)
+def _start(request: Request, me: CurrentUser, turn: chat.Request, said: dict) -> None:
+    _turns(request).start(
+        turn.conversation_id,
+        me.user.id,
+        functools.partial(chat.run_turn, turn),
+        said,
+        history.ui_messages(turn.transcript),
+    )
 
 
 @router.get("/{conversation_id}/chat", operation_id="getChat")
 async def get_chat(conversation_id: str, request: Request, me: AdminUser, db: DbSession) -> ChatOut:
     row = _conversation(db, conversation_id, me)
     ref = _model_ref(row, load_ai_settings(db))
+    turn = _turns(request).get(row.id)
+    running = _turns(request).running(row.id)
     return ChatOut(
         title=row.title,
         model=ref,
         context=await _context(request, db, ref, history.load(row.history)),
         cost=row.cost_usd,
-        messages=history.ui_messages(history.load(row.transcript or row.history)),
-        running=_turns(request).running(row.id),
+        # While a reply is written, its events add to the chat as it was when it started.
+        messages=turn.messages
+        if turn and running
+        else history.ui_messages(history.load(row.transcript or row.history)),
+        running=running,
+        errors=turn.errors if turn and not running else [],
         asking=request.app.state.asks.waiting(row.id),
         plan=_agent_plan(history.load(row.history))
         or [
@@ -374,21 +387,41 @@ async def get_chat(conversation_id: str, request: Request, me: AdminUser, db: Db
     )
 
 
+# `async`: the reply lives on the event loop.
+@router.get(
+    "/{conversation_id}/events",
+    operation_id="followChatReply",
+    response_class=StreamingResponse,
+    responses=STREAM,
+    openapi_extra={"x-mcp": False},
+)
+async def follow_reply(
+    conversation_id: str, request: Request, me: AdminUser, db: DbSession
+) -> StreamingResponse:
+    """Server-Sent Events of the reply being written, or the one that ended last, from its
+    start or after `Last-Event-ID`: `start` (the message it answers), `text` and `thinking`
+    (more of the reply), `thought` (how long the last thinking took), `tool`, `tool_output`
+    (what a running call has printed so far), `tool_result`, `steps` (what a delegated helper
+    does), `plan`, `permission` and `permission_done` (an external agent asks to use a tool),
+    `error` and `done`."""
+    row = _conversation(db, conversation_id, me)
+    events = _turns(request).follow(row.id, request.headers.get("last-event-id", ""))
+    # Not held open for as long as the reply takes.
+    db.close()
+    return StreamingResponse(events, media_type="text/event-stream", headers=SSE)
+
+
 # `async`: a reply is a task on the event loop, and checking that none is running and
 # starting one must happen without another request in between.
 @router.post(
     "/{conversation_id}/messages",
     operation_id="sendChatMessage",
-    response_class=StreamingResponse,
-    responses=STREAM,
+    status_code=status.HTTP_202_ACCEPTED,
 )
 async def send_message(
     conversation_id: str, body: MessageIn, request: Request, me: AdminUser, db: DbSession
-) -> StreamingResponse:
-    """Events: `text` and `thinking` (more of the reply), `thought` (how long the last thinking
-    took), `tool`, `tool_output` (what a running call has printed so far), `tool_result`,
-    `steps` (what a delegated helper does), `plan`, `permission` and `permission_done` (an
-    external agent asks to use a tool), `error` and `done`."""
+) -> None:
+    """Start a reply. Follow it with `followChatReply`."""
     row = _conversation(db, conversation_id, me)
     if body.model:
         row.provider_id, row.model = body.model.provider_id, body.model.model
@@ -407,18 +440,17 @@ async def send_message(
             approvals={c.tool_call_id: denied for c in waiting if c.tool_name != QUESTION_TOOL},
             calls={c.tool_call_id: unanswered for c in waiting if c.tool_name == QUESTION_TOOL},
         )
-    return _stream(request, turn)
+    _start(request, me, turn, body.model_dump(include={"text", "pictures", "files"}))
 
 
 @router.post(
     "/{conversation_id}/approvals",
     operation_id="decideChatApprovals",
-    response_class=StreamingResponse,
-    responses=STREAM,
+    status_code=status.HTTP_202_ACCEPTED,
 )
 async def decide_approvals(
     conversation_id: str, body: ApprovalsIn, request: Request, me: AdminUser, db: DbSession
-) -> StreamingResponse:
+) -> None:
     """Approve or deny the waiting tool calls and answer questions; the reply then goes on."""
     row = _conversation(db, conversation_id, me)
     turn = _request(request, db, me, row)
@@ -441,7 +473,7 @@ async def decide_approvals(
         },
         calls=answers,
     )
-    return _stream(request, turn)
+    _start(request, me, turn, {"text": None, "pictures": [], "files": []})
 
 
 # `async`: a reply that finishes would write over the rating.

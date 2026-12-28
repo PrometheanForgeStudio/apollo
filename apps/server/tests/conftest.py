@@ -41,6 +41,14 @@ def admin(anon: TestClient) -> TestClient:
     return anon
 
 
+def say(client: TestClient, url: str, **kwargs):
+    """Posts to a chat and returns the reply's event stream, or the refusal."""
+    res = client.post(url, **kwargs)
+    if res.status_code != 202:
+        return res
+    return client.get(url.rsplit("/", 1)[0] + "/events")
+
+
 def add_user(admin: TestClient, name: str = "alice", is_admin: bool = False) -> TestClient:
     """Create an account and return a client signed in as it."""
     password = "another long password"

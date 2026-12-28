@@ -398,8 +398,28 @@ async def _run_agent(request: Request, agent: external.Agent, emit: Timed) -> No
         _save(request.context.engine, request, [*request.messages, *added], kept, usage)
 
 
+def _name(row: AiConversation, prompt: str) -> None:
+    """A new chat is called after its first message."""
+    if row.title == NEW_CHAT:
+        row.title = " ".join(prompt.split())[:TITLE_CHARS]
+
+
+def _keep_question(request: Request) -> None:
+    """The message is saved before the reply is written, so it outlives a process that dies."""
+    if request.prompt is None or request.approvals:
+        return
+    with Session(request.context.engine) as db:
+        if row := db.get(AiConversation, request.conversation_id):
+            question = ModelRequest(parts=[UserPromptPart(request.content())])
+            row.transcript = history.dump([*request.transcript, question])
+            _name(row, request.prompt)
+            db.add(row)
+            db.commit()
+
+
 async def run_turn(request: Request, emit: Emit) -> None:
     emit = Timed(emit)
+    _keep_question(request)
     if request.agent:
         await _run_agent(request, request.agent, emit)
         await _title(request)
@@ -600,6 +620,8 @@ async def run_turn(request: Request, emit: Emit) -> None:
         )
         raise
     _save_cost(context.engine, request, usage)
+    if isinstance(output, DeferredToolRequests):
+        emit("waiting", None)
     # Asked again: the model is loaded now, if it wasn't before. Only someone there to
     # read it is told; an automation would count it as a failure.
     served = await providers.served_context(request.model)
@@ -680,8 +702,8 @@ def _save(
         row.transcript = history.dump([*request.transcript, *transcript.added.values(), *extra])
         row.cost_usd = float(usage.cost or 0)
         row.updated_at = utcnow()
-        if row.title == NEW_CHAT and request.prompt:
-            row.title = " ".join(request.prompt.split())[:TITLE_CHARS]
+        if request.prompt:
+            _name(row, request.prompt)
         db.add(row)
         db.commit()
 

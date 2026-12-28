@@ -10,6 +10,25 @@ const SAFETY = 60_000
 /** The longest a change waits because the data was loaded just before. */
 const GAP = 5000
 
+/** News of a chat reply of the person's: it ended, or waits for them. */
+export type Reply = {
+  number: number
+  conversation: string
+  title: string
+  kind: "replied" | "failed" | "waiting"
+}
+
+const repliesTo = new Set<(reply: Reply) => void>()
+
+export function onReply(listener: (reply: Reply) => void) {
+  repliesTo.add(listener)
+  return () => void repliesTo.delete(listener)
+}
+
+export function tellReply(reply: Reply) {
+  repliesTo.forEach((listener) => listener(reply))
+}
+
 type Message = { changed: string[] } | "ready" | "lost"
 
 let connected = false

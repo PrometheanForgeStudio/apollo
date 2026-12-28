@@ -23,9 +23,11 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/toast"
 
+import { isWatching, openChat } from "@workspace/assistant/chat-store"
+
 import { useAuth } from "@/components/auth-provider"
 import { currentProject, pinProject, useStudio } from "@/lib/studio/api"
-import { NOTIFY_KEY } from "@/lib/studio/live"
+import { NOTIFY_KEY, onReply } from "@/lib/studio/live"
 import type { Gate, Projects, Run } from "@/lib/studio/types"
 import { failed } from "./common"
 import { OpenProjectDialog, switchProject } from "./open-project"
@@ -93,7 +95,13 @@ export function ProjectSwitcher() {
   )
 }
 
-/** Says when a run ends or a gate waits: a toast, and a desktop notification if turned on. */
+const REPLY_TITLES = {
+  replied: "header.replyFinished",
+  failed: "header.replyFailed",
+  waiting: "header.replyWaiting",
+} as const
+
+/** Says when a run or a chat reply ends, or a chat or gate waits: a toast, and a desktop notification if turned on. */
 export function Notifier() {
   const { t } = useTranslation("studio")
   const { user } = useAuth()
@@ -121,24 +129,42 @@ export function Notifier() {
   }, [])
 
   const notify = React.useCallback(
-    (title: string, body: string, href: string) => {
+    (title: string, body: string, href: string, opened?: () => void) => {
+      const go = () => {
+        opened?.()
+        router.push(href)
+      }
       toast.add({
         title,
         description: body,
         actionProps: {
           children: t("header.openAction"),
-          onClick: () => router.push(href),
+          onClick: go,
         },
       })
       if (document.visibilityState !== "visible" && enabled) {
         const n = new Notification(title, { body, tag: href })
         n.onclick = () => {
           window.focus()
-          router.push(href)
+          go()
         }
       }
     },
     [enabled, router, t]
+  )
+
+  React.useEffect(
+    () =>
+      onReply(({ conversation, title, kind }) => {
+        if (isWatching(conversation)) return
+        notify(
+          t(REPLY_TITLES[kind]),
+          title,
+          `/assistant/?chat=${conversation}`,
+          () => openChat(conversation)
+        )
+      }),
+    [notify, t]
   )
 
   React.useEffect(() => {

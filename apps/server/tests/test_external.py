@@ -7,6 +7,7 @@ import threading
 import time
 from pathlib import Path
 
+from conftest import say
 from fastapi.testclient import TestClient
 from test_assistant import Script, events, parts, read, script, send
 from test_assistant import new_chat as new_chat_on_model
@@ -69,7 +70,7 @@ def test_it_answers_and_resumes_its_session(admin: TestClient) -> None:
 def test_its_tool_calls_may_take_as_long_as_the_reply(admin: TestClient) -> None:
     use_agent(admin)
     reply = events(
-        admin.post(f"/api/ai/conversations/{new_chat(admin)}/messages", json={"text": "waits"})
+        say(admin, f"/api/ai/conversations/{new_chat(admin)}/messages", json={"text": "waits"})
     )
     assert "1800000 1800000" in str(reply)
 
@@ -77,7 +78,7 @@ def test_its_tool_calls_may_take_as_long_as_the_reply(admin: TestClient) -> None
 def test_its_plan_and_a_running_commands_output_are_shown(admin: TestClient) -> None:
     use_agent(admin)
     chat = new_chat(admin)
-    seen = events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "plan"}))
+    seen = events(say(admin, f"/api/ai/conversations/{chat}/messages", json={"text": "plan"}))
     step = {"id": "0", "content": "Look", "status": "in_progress"}
     assert ("plan", [step]) in seen
     assert ("tool_output", {"id": "r1", "result": "building"}) in seen
@@ -87,7 +88,7 @@ def test_its_plan_and_a_running_commands_output_are_shown(admin: TestClient) -> 
 def test_the_pictures_its_tools_return_are_kept(admin: TestClient) -> None:
     use_agent(admin)
     chat = new_chat(admin)
-    seen = events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "look"}))
+    seen = events(say(admin, f"/api/ai/conversations/{chat}/messages", json={"text": "look"}))
     done = next(data for name, data in seen if name == "tool_result")
     assert (done["result"], done["pictures"]) == ("crate v0001", ["data:image/png;base64,aGk="])
     part = read(admin, chat)["messages"][-1]["parts"][0]
@@ -99,7 +100,7 @@ def test_a_permission_waits_for_the_admin(admin: TestClient) -> None:
     for approved, said, status in ((True, "Wrote it.", "done"), (False, "Left it.", "denied")):
         chat = new_chat(admin)
         thread = answer_when_asked(admin, chat, approved)
-        seen = events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "write"}))
+        seen = events(say(admin, f"/api/ai/conversations/{chat}/messages", json={"text": "write"}))
         thread.join()
         assert [name for name, _ in seen if name.startswith("permission")] == [
             "permission",
@@ -118,7 +119,7 @@ def test_a_chat_can_move_between_an_agent_and_a_model(admin: TestClient, script:
 
     agent = use_agent(admin)
     ref = {"provider_id": agent, "model": "default"}
-    events(admin.post(f"/api/ai/conversations/{chat}/messages", json={"text": "Hi", "model": ref}))
+    events(say(admin, f"/api/ai/conversations/{chat}/messages", json={"text": "Hi", "model": ref}))
     # A new session gets what was said before as text.
     assert parts(admin, chat)[-1] == ("assistant", "text", "fresh with history", None)
 

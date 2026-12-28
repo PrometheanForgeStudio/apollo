@@ -697,6 +697,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/conversations/{conversation_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Follow Reply
+         * @description Server-Sent Events of the reply being written, or the one that ended last, from its
+         *     start or after `Last-Event-ID`: `start` (the message it answers), `text` and `thinking`
+         *     (more of the reply), `thought` (how long the last thinking took), `tool`, `tool_output`
+         *     (what a running call has printed so far), `tool_result`, `steps` (what a delegated helper
+         *     does), `plan`, `permission` and `permission_done` (an external agent asks to use a tool),
+         *     `error` and `done`.
+         */
+        get: operations["followChatReply"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/conversations/{conversation_id}/messages": {
         parameters: {
             query?: never;
@@ -708,10 +733,7 @@ export interface paths {
         put?: never;
         /**
          * Send Message
-         * @description Events: `text` and `thinking` (more of the reply), `thought` (how long the last thinking
-         *     took), `tool`, `tool_output` (what a running call has printed so far), `tool_result`,
-         *     `steps` (what a delegated helper does), `plan`, `permission` and `permission_done` (an
-         *     external agent asks to use a tool), `error` and `done`.
+         * @description Start a reply. Follow it with `followChatReply`.
          */
         post: operations["sendChatMessage"];
         delete?: never;
@@ -2695,6 +2717,8 @@ export interface paths {
          * Page Commands
          * @description Server-Sent Events, the page's one stream: `command` per thing an agent asks the page to
          *     do, `ready` once files are watched, then `change` with the topics that have something new.
+         *     `reply` says one of the person's chat replies ended or waits for them, after `replies_after`
+         *     or the last id seen; `cursor` says where that count stands.
          */
         get: operations["page_commands_api_studio_page_commands_get"];
         put?: never;
@@ -3078,6 +3102,8 @@ export interface components {
             running: boolean;
             /** Plan */
             plan: components["schemas"]["PlanStep"][];
+            /** Errors */
+            errors: string[];
             /** Asking */
             asking: components["schemas"]["ChatPart"][];
             context: components["schemas"]["ContextUse"] | null;
@@ -5503,6 +5529,37 @@ export interface operations {
             };
         };
     };
+    followChatReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sendChatMessage: {
         parameters: {
             query?: never;
@@ -5519,12 +5576,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/event-stream": unknown;
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -5554,12 +5611,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/event-stream": unknown;
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -9788,6 +9845,7 @@ export interface operations {
         parameters: {
             query: {
                 tab: string;
+                replies_after?: number | null;
                 project?: string | null;
             };
             header?: never;

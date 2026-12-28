@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation"
 
 import { useAuth } from "@/components/auth-provider"
 import { apiUrl, assetHref, currentProject, studio } from "@/lib/studio/api"
-import { NOTIFY_KEY, tell } from "@/lib/studio/live"
+import { NOTIFY_KEY, tell, tellReply, type Reply } from "@/lib/studio/live"
 import { TAB, page, report } from "@/lib/studio/page-link"
 
 type Command = { id: number; kind: string; args: Record<string, unknown> }
+
+/** Where this tab's count of ended chat replies stands, so none is missed or told twice. */
+const REPLIES = "apollo.replies"
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -75,7 +78,17 @@ export function PageLink() {
     }
     const open = () => {
       clearTimeout(retry)
-      source = new EventSource(apiUrl(`/page/commands?tab=${TAB}`))
+      const seen = sessionStorage.getItem(REPLIES)
+      const after = seen ? `&replies_after=${seen}` : ""
+      source = new EventSource(apiUrl(`/page/commands?tab=${TAB}${after}`))
+      source.addEventListener("cursor", (event) =>
+        sessionStorage.setItem(REPLIES, (event as MessageEvent).data)
+      )
+      source.addEventListener("reply", (event) => {
+        const reply = JSON.parse((event as MessageEvent).data) as Reply
+        sessionStorage.setItem(REPLIES, String(reply.number))
+        tellReply(reply)
+      })
       source.addEventListener("ready", () => tell("ready"))
       source.addEventListener("change", (event) => {
         const changed = JSON.parse((event as MessageEvent).data) as string[]

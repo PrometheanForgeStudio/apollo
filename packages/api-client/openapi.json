@@ -1706,13 +1706,53 @@
         }
       }
     },
+    "/api/ai/conversations/{conversation_id}/events": {
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Follow Reply",
+        "description": "Server-Sent Events of the reply being written, or the one that ended last, from its\nstart or after `Last-Event-ID`: `start` (the message it answers), `text` and `thinking`\n(more of the reply), `thought` (how long the last thinking took), `tool`, `tool_output`\n(what a running call has printed so far), `tool_result`, `steps` (what a delegated helper\ndoes), `plan`, `permission` and `permission_done` (an external agent asks to use a tool),\n`error` and `done`.",
+        "operationId": "followChatReply",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-mcp": false
+      }
+    },
     "/api/ai/conversations/{conversation_id}/messages": {
       "post": {
         "tags": [
           "assistant"
         ],
         "summary": "Send Message",
-        "description": "Events: `text` and `thinking` (more of the reply), `thought` (how long the last thinking\ntook), `tool`, `tool_output` (what a running call has printed so far), `tool_result`,\n`steps` (what a delegated helper does), `plan`, `permission` and `permission_done` (an\nexternal agent asks to use a tool), `error` and `done`.",
+        "description": "Start a reply. Follow it with `followChatReply`.",
         "operationId": "sendChatMessage",
         "parameters": [
           {
@@ -1736,10 +1776,12 @@
           }
         },
         "responses": {
-          "200": {
+          "202": {
             "description": "Successful Response",
             "content": {
-              "text/event-stream": {}
+              "application/json": {
+                "schema": {}
+              }
             }
           },
           "422": {
@@ -1785,10 +1827,12 @@
           }
         },
         "responses": {
-          "200": {
+          "202": {
             "description": "Successful Response",
             "content": {
-              "text/event-stream": {}
+              "application/json": {
+                "schema": {}
+              }
             }
           },
           "422": {
@@ -8879,7 +8923,7 @@
           "studio"
         ],
         "summary": "Page Commands",
-        "description": "Server-Sent Events, the page's one stream: `command` per thing an agent asks the page to\ndo, `ready` once files are watched, then `change` with the topics that have something new.",
+        "description": "Server-Sent Events, the page's one stream: `command` per thing an agent asks the page to\ndo, `ready` once files are watched, then `change` with the topics that have something new.\n`reply` says one of the person's chat replies ended or waits for them, after `replies_after`\nor the last id seen; `cursor` says where that count stands.",
         "operationId": "page_commands_api_studio_page_commands_get",
         "parameters": [
           {
@@ -8890,6 +8934,23 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9-]{8,64}$",
               "title": "Tab"
+            }
+          },
+          {
+            "name": "replies_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Replies After"
             }
           },
           {
@@ -9868,6 +9929,13 @@
             "type": "array",
             "title": "Plan"
           },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
           "asking": {
             "items": {
               "$ref": "#/components/schemas/ChatPart"
@@ -9897,6 +9965,7 @@
           "messages",
           "running",
           "plan",
+          "errors",
           "asking",
           "context",
           "cost"

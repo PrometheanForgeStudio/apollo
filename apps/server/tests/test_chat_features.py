@@ -2,6 +2,7 @@
 
 import base64
 
+from conftest import say
 from pydantic_ai.messages import (
     BinaryContent,
     ModelRequest,
@@ -30,7 +31,7 @@ def chat(admin) -> str:
 
 
 def send(admin, chat_id: str, **body) -> str:
-    reply = admin.post(f"/api/ai/conversations/{chat_id}/messages", json=body)
+    reply = say(admin, f"/api/ai/conversations/{chat_id}/messages", json=body)
     assert reply.status_code == 200, reply.text
     return reply.text
 
@@ -53,8 +54,10 @@ def test_a_picture_goes_to_the_model_and_shows(admin, script: Script) -> None:  
 def test_only_pictures_are_taken(admin, script: Script) -> None:  # noqa: F811
     chat_id = chat(admin)
     for bad in ({"media_type": "text/html", "data": PNG}, {"media_type": "image/png", "data": "!"}):
-        reply = admin.post(
-            f"/api/ai/conversations/{chat_id}/messages", json={"text": "x", "pictures": [bad]}
+        reply = say(
+            admin,
+            f"/api/ai/conversations/{chat_id}/messages",
+            json={"text": "x", "pictures": [bad]},
         )
         assert reply.status_code == 422
 

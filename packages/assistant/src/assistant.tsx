@@ -31,6 +31,11 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import { dataUrl, extras, type Attached } from "@workspace/chat/attachments"
+import {
+  recall,
+  remember,
+  watching,
+} from "@workspace/assistant/chat-store"
 import { ChatHeader } from "@workspace/assistant/chat-header"
 import {
   ChatMessageView,
@@ -118,8 +123,23 @@ export function Assistant({
   >({})
   const [effort, setEffort] = React.useState<Effort>("auto")
   const [pictures, setPictures] = React.useState<Attached[]>([])
-  const [queue, setQueue] = React.useState<Queued[]>([])
-  const [paused, setPaused] = React.useState(false)
+  const [queue, setQueued] = React.useState(() =>
+    recall<Queued[]>("queue", [])
+  )
+  const [paused, setStopped] = React.useState(() => recall("paused", false))
+  // Written to the store at once: a send can fail after the chat has left the screen.
+  const setQueue = React.useCallback(
+    (change: (all: Queued[]) => Queued[]) => {
+      const next = change(recall<Queued[]>("queue", []))
+      remember("queue", next)
+      setQueued(next)
+    },
+    []
+  )
+  function setPaused(next: boolean) {
+    remember("paused", next)
+    setStopped(next)
+  }
   // Asked before messages are dropped.
   const [dropping, setDropping] = React.useState<(() => void) | null>(null)
   const [removing, setRemoving] = React.useState<Conversation | null>(null)
@@ -127,6 +147,11 @@ export function Assistant({
   const [confirming, setConfirming] = React.useState(false)
   const input = React.useRef<HTMLTextAreaElement>(null)
   const shown = panel?.open
+  const visible = !panel || panel.open
+  React.useEffect(() => {
+    watching(visible ? chatId : null)
+    return () => watching(null)
+  }, [visible, chatId])
 
   const messages: ChatMessage[] = [...(chat?.messages ?? [])]
   if (reply?.prompt) {

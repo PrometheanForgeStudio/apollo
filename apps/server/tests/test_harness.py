@@ -5,6 +5,7 @@ from pathlib import Path
 
 import httpx2
 import pytest
+from conftest import say
 from fastapi.testclient import TestClient
 from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.models.function import FunctionModel
@@ -30,7 +31,7 @@ def results(seen: list[tuple[str, object]]) -> str:
 
 
 def answer(admin: TestClient, chat: str, answers: dict):
-    return admin.post(f"/api/ai/conversations/{chat}/approvals", json={"answers": answers})
+    return say(admin, f"/api/ai/conversations/{chat}/approvals", json={"answers": answers})
 
 
 def test_a_question_waits_for_its_answer(admin: TestClient, script: Script) -> None:

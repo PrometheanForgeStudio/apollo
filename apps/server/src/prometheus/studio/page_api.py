@@ -10,8 +10,10 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from sqlmodel import Session
 
 from prometheus.auth.deps import AdminUser
+from prometheus.db.models import AiConversation
 from prometheus.studio import changes
 from prometheus.studio.page import HUB, SHOT_LIMIT, STATE_LIMIT
 from prometheus.studio.projects import Project, ProjectStore
@@ -78,15 +80,39 @@ def put_page_result(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nothing is waiting for that")
 
 
+def _title(request: Request, conversation_id: str) -> str | None:
+    with Session(request.app.state.db.engine) as db:
+        row = db.get(AiConversation, conversation_id)
+        return row.title if row else None
+
+
 @router.get("/commands", dependencies=PERSON, openapi_extra={"x-mcp": False})
 async def page_commands(
-    request: Request, tab: Tab, name: Name, project: Opened
+    request: Request,
+    tab: Tab,
+    name: Name,
+    project: Opened,
+    me: AdminUser,
+    replies_after: Annotated[int | None, Query(ge=0)] = None,
 ) -> StreamingResponse:
     """Server-Sent Events, the page's one stream: `command` per thing an agent asks the page to
-    do, `ready` once files are watched, then `change` with the topics that have something new."""
+    do, `ready` once files are watched, then `change` with the topics that have something new.
+    `reply` says one of the person's chat replies ended or waits for them, after `replies_after`
+    or the last id seen; `cursor` says where that count stands."""
     runs = RunStore(request.app.state.settings.data_dir).root
 
+    turns = request.app.state.turns
+    user_id = me.user.id
+    seen = request.headers.get("last-event-id", "")
+    after = int(seen) if seen.isdigit() else replies_after
+    if after is None:
+        after = turns.count
+    elif after > turns.count:  # counted by a server that has since restarted
+        after = 0
+
     async def events() -> AsyncIterator[str]:
+        nonlocal after
+        yield f"id: {after}\nevent: cursor\ndata: {after}\n\n"
         changed: set[str] = set()
         watching = asyncio.Event()
         stop = asyncio.Event()
@@ -108,6 +134,18 @@ async def page_commands(
                 for command in HUB.take(name, tab):
                     quiet = 0.0
                     yield f"event: command\ndata: {json.dumps(command)}\n\n"
+                for news in [n for n in turns.news if n.number > after]:
+                    after = news.number
+                    title = _title(request, news.conversation_id)
+                    if news.user_id == user_id and title is not None:
+                        quiet = 0.0
+                        said = {
+                            "number": news.number,
+                            "conversation": news.conversation_id,
+                            "title": title,
+                            "kind": news.kind,
+                        }
+                        yield f"id: {after}\nevent: reply\ndata: {json.dumps(said)}\n\n"
                 if not ready and watching.is_set():
                     ready = True
                     yield "event: ready\ndata: {}\n\n"
