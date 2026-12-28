@@ -11,6 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 from pydantic_ai import ModelRetry, RunContext, Tool
+from pydantic_ai.messages import ModelMessage, ToolCallPart, ToolReturnPart
 
 from prometheus.studio import assets
 from prometheus.studio.projects import Project, ProjectStore
@@ -51,11 +52,32 @@ class File(BaseModel):
 
 class Block(BaseModel):
     type: Literal[
-        "text", "stats", "table", "bars", "line", "model", "image", "audio", "video",
-        "gallery", "code", "form", "actions",
-        "suggestions", "plan", "task", "queue", "file_tree", "terminal", "test_results",
-        "stack_trace", "sources", "custom",
+        "text",
+        "stats",
+        "table",
+        "bars",
+        "line",
+        "model",
+        "image",
+        "audio",
+        "video",
+        "gallery",
+        "code",
+        "form",
+        "actions",
+        "suggestions",
+        "plan",
+        "task",
+        "queue",
+        "file_tree",
+        "terminal",
+        "test_results",
+        "stack_trace",
+        "sources",
+        "custom",
     ]
+    id: str = Field(default="", max_length=40)
+    """What a later change names the block by. One is given if left empty."""
     title: str = Field(default="", max_length=200)
     half: bool = False
     """Half the width: blocks in a row with this sit side by side."""
@@ -92,11 +114,26 @@ MAX_SERIES = 4
 
 # What each type of block draws. Without it the person gets an empty box.
 NEEDS = {
-    "text": "text", "code": "text", "terminal": "text", "stack_trace": "text",
-    "table": "rows", "form": "fields", "gallery": "files", "custom": "text",
+    "text": "text",
+    "code": "text",
+    "terminal": "text",
+    "stack_trace": "text",
+    "table": "rows",
+    "form": "fields",
+    "gallery": "files",
+    "custom": "text",
     **dict.fromkeys(
-        ("stats", "actions", "suggestions", "plan", "task", "queue", "file_tree",
-         "test_results", "sources"),
+        (
+            "stats",
+            "actions",
+            "suggestions",
+            "plan",
+            "task",
+            "queue",
+            "file_tree",
+            "test_results",
+            "sources",
+        ),
         "items",
     ),
 }
@@ -151,7 +188,57 @@ def _check(project: Project, block: Block) -> None:
             )
 
 
-def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
+def applied(surface: list[dict], blocks: list[dict], remove: list[str]) -> list[dict]:
+    """A surface with a change on it: a block with a known id takes that one's place, any other
+    goes at the end. The web app does the same (packages/assistant/src/surfaces.ts)."""
+    found = [b for b in surface if b["id"] not in remove]
+    used = {b["id"] for b in found} | {b.get("id") for b in blocks}
+    for block in blocks:
+        name, number = block.get("id"), 1
+        if not name:
+            while f"b{number}" in used:
+                number += 1
+            name = f"b{number}"
+            used.add(name)
+        at = next((i for i, b in enumerate(found) if b["id"] == name), len(found))
+        found[at : at + 1] = [{**block, "id": name}]
+    return found
+
+
+def current(messages: list[ModelMessage]) -> list[dict]:
+    """The surface the chat's earlier calls left, as far as the history still holds them. A
+    question alone stays in the chat, so it is not one."""
+    # A call that was sent back has a return too, marked as such.
+    shown = {
+        p.tool_call_id
+        for m in messages
+        for p in m.parts
+        if isinstance(p, ToolReturnPart) and p.outcome not in ("failed", "retried", "denied")
+    }
+    surface: list[dict] = []
+    for message in messages:
+        for part in message.parts:
+            if not isinstance(part, ToolCallPart) or part.tool_name != "show_ui":
+                continue
+            if part.tool_call_id not in shown:
+                continue
+            try:
+                args = part.args_as_dict()
+                base = surface if args.get("change") is True else []
+                found = applied(base, args.get("blocks") or [], args.get("remove") or [])
+            except (ValueError, TypeError, AttributeError, KeyError):
+                continue
+            if any(b.get("type") != "form" for b in found):
+                surface = found
+    return surface
+
+
+def show_ui(
+    ctx: RunContext[ToolContext],
+    change: bool = False,
+    blocks: list[Block] | None = None,
+    remove: list[str] | None = None,
+) -> str:
     """Show the person an interface in the chat, when it says more than text would: numbers,
     a comparison table, a chart, a model, picture, sound or video of an asset, a gallery of
     several of them, code, a form to collect settings before you make something, or buttons
@@ -162,20 +249,52 @@ def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
     calling this. It can't ask for approval: tools that need it ask by themselves.
 
     Args:
-        blocks: Shown top to bottom.
+        change: Change the interface already shown instead of showing a new one. Send only the
+            blocks that differ or are new.
+        blocks: Shown top to bottom. In a change, a block takes the place of the one with its
+            id, and one with a new id is added at the end.
+        remove: In a change, the ids of blocks to take away.
     """
-    if not 0 < len(blocks) <= 20:
+    given = [b.model_dump(exclude_unset=True) for b in blocks or []]
+    named = [b["id"] for b in given if b.get("id")]
+    if len(named) != len(set(named)):
+        raise ModelRetry("Each block needs its own id")
+    before = current(ctx.messages) if change else []
+    # An agent outside Apollo's own models brings no history: its change can't be checked.
+    known = not change or bool(before)
+    if known and (missing := set(remove or []) - {b["id"] for b in before}):
+        raise ModelRetry(f"No block {sorted(missing)}: there are {[b['id'] for b in before]}")
+    for block in given:
+        # Without an id it would be added beside the one it was meant to replace.
+        same = [b["id"] for b in before if b["type"] == block["type"]]
+        if same and not block.get("id"):
+            raise ModelRetry(
+                f"To replace a {block['type']} block give its id ({', '.join(same)}). "
+                "To add another, give it a new id"
+            )
+    after = applied(before, given, remove or [])
+    if not (0 < len(after) <= 20 if known else len(after) <= 20 and (given or remove)):
         raise ModelRetry("Give between 1 and 20 blocks")
     project = ProjectStore(ctx.deps.data_dir).active()
-    for block in blocks:
+    for block in blocks or []:
         _check(project, block)
-    return "Shown to the person."
+    if not known:
+        return "Shown to the person."
+    listed = ", ".join(
+        f"{b['id']} ({b['type']}{': ' + b['title'] if b.get('title') else ''})" for b in after
+    )
+    return (
+        f"Shown to the person. Blocks, by id: {listed}. To change it, call show_ui with "
+        "change=true and only the blocks that differ."
+    )
 
 
 def ready(context: ToolContext, args: dict, complete: bool) -> dict | None:
     """What of a call still being written can be drawn: the blocks from the top that are whole
     and would be accepted."""
-    blocks = args.get("blocks")
+    change = args.get("change") is True
+    remove = args.get("remove") if change and complete else None
+    blocks = args.get("blocks", [] if remove else None)
     if not isinstance(blocks, list):
         return None
     # Until the call is complete, its last block may still grow.
@@ -188,7 +307,11 @@ def ready(context: ToolContext, args: dict, complete: bool) -> dict | None:
         except (ValueError, ModelRetry):
             break
         drawn.append(given)
-    return {"blocks": drawn} if drawn else None
+    if not change:
+        return {"blocks": drawn} if drawn else None
+    if not drawn and not remove:
+        return None
+    return {"change": True, "blocks": drawn, **({"remove": remove} if remove else {})}
 
 
 # Told to every agent that has the tool: without it, models answer in text, or read the
@@ -208,8 +331,9 @@ use a custom block: a self-contained page. It has no network and no libraries, c
 project, and nothing comes back from it, so ask for choices with a form instead.
 - Keep it short to scroll: set half on two small blocks to put them side by side, and tab to \
 keep alternatives or details apart.
-- The newest interface may stay on a canvas beside the chat. To change it, call show_ui again \
-with the whole of it as it should be now, not only what changed.
+- The newest interface may stay on a canvas beside the chat. To change it, call show_ui with \
+change set and only the blocks that differ or are new, by their ids; name ids in `remove` to \
+take blocks away. Leave change unset for something else altogether.
 - When asked what to do next, look at the project first, then offer actions.
 Use this app's tools to read the library, not the files in its folder."""
 

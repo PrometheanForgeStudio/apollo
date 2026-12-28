@@ -8,6 +8,7 @@ import pytest
 from conftest import add_user, user_id
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry, RunContext, RunUsage
+from pydantic_ai.messages import ModelRequest, ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.test import TestModel
 from test_mcp_server import names, rpc, token
 
@@ -410,10 +411,10 @@ def test_the_chat_gallery_takes_only_the_projects_files(admin: TestClient, tmp_p
         agent_ui.Block(type="video", **film.model_dump(exclude={"label"})),
         agent_ui.Block(type="gallery", files=[film]),
     ):
-        assert agent_ui.show_ui(run, [block]) == "Shown to the person."
+        assert agent_ui.show_ui(run, blocks=[block]).startswith("Shown to the person.")
     for files in ([], [film, film.model_copy(update={"path": "../../secret.txt"})]):
         with pytest.raises(ModelRetry):
-            agent_ui.show_ui(run, [agent_ui.Block(type="gallery", files=files)])
+            agent_ui.show_ui(run, blocks=[agent_ui.Block(type="gallery", files=files)])
 
 
 def test_notes_are_kept_on_the_asset(admin: TestClient, tmp_path: Path) -> None:
@@ -663,7 +664,7 @@ def test_a_block_with_nothing_to_draw_is_sent_back(tmp_path: Path) -> None:
     ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
     wrong = agent_ui.Block(type="stats", fields=[agent_ui.Input(name="a", label="A")])
     with pytest.raises(ModelRetry, match="needs `items`"):
-        agent_ui.show_ui(ctx, [wrong])
+        agent_ui.show_ui(ctx, blocks=[wrong])
 
 
 @pytest.mark.parametrize(
@@ -679,12 +680,56 @@ def test_a_chart_or_field_that_would_draw_wrong_is_sent_back(
 ) -> None:
     ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
     with pytest.raises(ModelRetry, match=said):
-        agent_ui.show_ui(ctx, [agent_ui.Block(**given)])
+        agent_ui.show_ui(ctx, blocks=[agent_ui.Block(**given)])
 
 
 def test_a_page_of_the_agents_own_needs_its_code_and_a_sensible_height(tmp_path: Path) -> None:
     ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
     with pytest.raises(ModelRetry, match="needs `text`"):
-        agent_ui.show_ui(ctx, [agent_ui.Block(type="custom")])
+        agent_ui.show_ui(ctx, blocks=[agent_ui.Block(type="custom")])
     with pytest.raises(ValueError, match="height"):
         agent_ui.Block(type="custom", text="<p>hi</p>", height=5000)
+
+
+def _calls(*args: dict) -> list:
+    """A history with these show_ui calls, each shown."""
+    history: list = []
+    for number, given in enumerate(args):
+        call = f"call-{number}"
+        history.append(ModelResponse(parts=[ToolCallPart("show_ui", given, call)]))
+        history.append(ModelRequest(parts=[ToolReturnPart("show_ui", "Shown", call)]))
+    return history
+
+
+def test_a_change_names_only_what_differs(tmp_path: Path) -> None:
+    text = {"type": "text", "text": "a"}
+    history = _calls(
+        {"blocks": [{**text, "title": "One"}, {**text, "id": "notes"}]},
+        # A question alone is not what gets changed.
+        {"blocks": [{"type": "form", "fields": [{"name": "n", "label": "N"}]}]},
+        {"change": True, "blocks": [{**text, "text": "b", "id": "notes"}, {**text}]},
+    )
+    assert [(b["id"], b["text"]) for b in agent_ui.current(history)] == [
+        ("b1", "a"),
+        ("notes", "b"),
+        ("b2", "a"),
+    ]
+    # A call that was sent back never reached the person.
+    refused = ToolReturnPart("show_ui", "needs `items`", "no", outcome="retried")
+    history += [
+        ModelResponse(parts=[ToolCallPart("show_ui", {"blocks": [text]}, "no")]),
+        ModelRequest(parts=[refused]),
+    ]
+    assert len(agent_ui.current(history)) == 3
+    ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path), messages=history)
+    said = agent_ui.show_ui(ctx, change=True, remove=["b1", "b2"])
+    assert said.startswith("Shown to the person. Blocks, by id: notes (text).")
+    with pytest.raises(ModelRetry, match="give its id"):
+        agent_ui.show_ui(ctx, change=True, blocks=[agent_ui.Block(**text)])
+    with pytest.raises(ModelRetry, match="No block"):
+        agent_ui.show_ui(ctx, change=True, remove=["gone"])
+    with pytest.raises(ModelRetry, match="its own id"):
+        agent_ui.show_ui(ctx, blocks=[agent_ui.Block(id="x", **text)] * 2)
+    # An agent that brings no history is taken at its word.
+    ctx.messages = []
+    assert agent_ui.show_ui(ctx, change=True, remove=["b1"]) == "Shown to the person."

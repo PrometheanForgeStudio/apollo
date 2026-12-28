@@ -1,19 +1,12 @@
 import type { Attached } from "@workspace/chat/attachments"
 import { args, family } from "@workspace/assistant/results"
 import type { ChatMessage } from "@workspace/assistant/use-chat"
-import { isSurface, isUiCall } from "@workspace/assistant/agent-ui"
+import { isUiCall } from "@workspace/assistant/agent-ui"
 
 /** An interface the agent asked for that can be shown: whole, or what of it has arrived. */
 export const isDrawn = (part: ChatMessage["parts"][number]) =>
   isUiCall(part.name ?? "") &&
   (part.status === "done" || part.status === "streaming")
-
-/** The chat's interfaces that can go on the canvas, oldest first. */
-export const surfacesOf = (messages: ChatMessage[]) =>
-  messages
-    .flatMap((m) => m.parts)
-    .filter((p) => isDrawn(p) && isSurface(p.args ?? ""))
-    .map((p) => ({ id: p.id, call: p.args ?? "" }))
 
 /** The parts to draw: not the plan's calls, which show above the message box, and
  * thinking from either side of one as a single block. */

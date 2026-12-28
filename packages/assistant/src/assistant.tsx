@@ -50,10 +50,10 @@ import {
   attachedTo,
   blocks,
   EMPTY_PART,
-  surfacesOf,
   textOf,
 } from "@workspace/assistant/message-parts"
 import { Canvas, useCanvas } from "@workspace/assistant/canvas"
+import { isSurface, surfacesOf } from "@workspace/assistant/surfaces"
 import { MessageQueue } from "@workspace/assistant/message-queue"
 import {
   useChat,
@@ -160,8 +160,12 @@ export function Assistant({
         .filter((p) => p.type === "tool" && p.status === "pending")
   const waiting = pending.map((p) => p.id)
   const plan = reply?.plan ?? chat?.plan ?? []
+  const drawn = surfacesOf(messages.flatMap((m) => m.parts))
   // The side panel is too narrow for one.
-  const canvas = useCanvas(surfacesOf(messages), !panel)
+  const canvas = useCanvas(
+    [...drawn.values()].filter((s) => isSurface(s.call)),
+    !panel
+  )
 
   // The panel stays loaded while closed: providers may have changed since.
   React.useEffect(() => {
@@ -264,6 +268,7 @@ export function Assistant({
     onSend: (message) => void submit(message, false),
     extension,
     canvas,
+    drawn,
   }
 
   return (

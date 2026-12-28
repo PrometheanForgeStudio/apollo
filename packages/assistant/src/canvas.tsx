@@ -15,9 +15,7 @@ import { Button } from "@workspace/ui/components/button"
 
 import { AgentUI, surfaceTitle } from "@workspace/assistant/agent-ui"
 import type { AssistantExtension } from "@workspace/assistant/extension"
-
-/** One interface the agent drew: the call's id and arguments. */
-export type Surface = { id: string; call: string }
+import type { Surface } from "@workspace/assistant/surfaces"
 
 // Room for the list of chats, the chat and the canvas side by side.
 const WIDE = "(min-width: 80rem)"
@@ -162,7 +160,8 @@ export function Canvas({
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <AgentUI
-          key={surface.id}
+          // A change keeps it in place, with what was typed into it.
+          key={surface.root}
           call={surface.call}
           disabled={busy || old}
           onSend={onSend}

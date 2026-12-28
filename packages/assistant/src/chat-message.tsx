@@ -43,7 +43,8 @@ import type {
   ChatMessage,
   Rating,
 } from "@workspace/assistant/use-chat"
-import { AgentUI, isSurface } from "@workspace/assistant/agent-ui"
+import { AgentUI } from "@workspace/assistant/agent-ui"
+import { isSurface, type Surface } from "@workspace/assistant/surfaces"
 import { CanvasLink, type CanvasState } from "@workspace/assistant/canvas"
 import type { AssistantExtension } from "@workspace/assistant/extension"
 
@@ -56,6 +57,8 @@ export type MessageActions = {
   onSend: (message: string) => void
   extension: AssistantExtension
   canvas: CanvasState
+  /** What each call that draws shows, by the call's id. */
+  drawn: Map<string, Surface>
 }
 
 function sourcesOf(parts: Part[]) {
@@ -183,10 +186,12 @@ export function ChatMessageView({
       )
     if (part.type === "tool") {
       if (!isDrawn(part)) return toolCall(part)
-      const call = part.args ?? ""
+      const shown = actions.drawn.get(part.id)
+      if (!shown) return toolCall(part)
+      const call = shown.call
       const surface = actions.canvas.available && isSurface(call)
       const link = surface && (
-        <CanvasLink surface={{ id: part.id, call }} canvas={actions.canvas} />
+        <CanvasLink surface={shown} canvas={actions.canvas} />
       )
       // On the canvas it is not drawn a second time here.
       if (surface && actions.canvas.open)
