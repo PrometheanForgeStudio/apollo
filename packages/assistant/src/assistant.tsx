@@ -321,7 +321,7 @@ export function Assistant({
       <section
         className={cn(
           "mx-auto flex min-h-0 w-full flex-col gap-3",
-          canvas.open ? "w-80 flex-none 2xl:w-[26rem]" : "max-w-3xl flex-1"
+          canvas.open ? "w-96 flex-none 2xl:w-[32rem]" : "max-w-5xl flex-1"
         )}
       >
         <div className="min-h-0 flex-1">

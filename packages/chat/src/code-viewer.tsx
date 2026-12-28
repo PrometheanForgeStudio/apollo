@@ -9,7 +9,6 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@workspace/ui/components/code-block"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { useHighlightedCode } from "@workspace/ui/hooks/use-highlighted-code"
 
@@ -19,14 +18,12 @@ export function CodeViewer({
   title,
   lines,
   language,
-  className,
 }: {
   code: string
   title?: string
   lines?: boolean
   /** Coloured when the highlighter knows it. */
   language?: string
-  className?: string
 }) {
   const highlighted = useHighlightedCode(code, language ?? "text")
   return (
@@ -43,11 +40,8 @@ export function CodeViewer({
           <CodeBlockCopyButton value={code} />
         </CodeBlockActions>
       )}
-      <CodeBlockContent
-        wrap={!lines}
-        lineNumbers={lines}
-        className={cn("max-h-72", className)}
-      >
+      {/* Never scrolls by itself: only the thread does. */}
+      <CodeBlockContent wrap lineNumbers={lines}>
         {highlighted.map((line, i) => (
           <CodeBlockLine key={i}>{line}</CodeBlockLine>
         ))}

@@ -53,7 +53,7 @@ function TestLine({ check }: { check: Check }) {
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
       <TraceCollapsibleContent>
         <CodeBlock size="sm">
-          <CodeBlockContent wrap className="max-h-64">
+          <CodeBlockContent wrap>
             {check.message}
           </CodeBlockContent>
         </CodeBlock>

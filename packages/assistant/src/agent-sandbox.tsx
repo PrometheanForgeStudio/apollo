@@ -87,9 +87,7 @@ export function AgentSandbox({
       </div>
       <p className="text-xs text-muted-foreground">{t("custom.note")}</p>
       {reading && (
-        <div className="max-h-80 w-full overflow-auto">
-          <CodeViewer code={page} language="html" />
-        </div>
+        <CodeViewer code={page} language="html" />
       )}
       {running && (
         <iframe

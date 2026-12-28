@@ -89,7 +89,7 @@ export function Plan({
           </TraceLine>
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent>
-          <Trace className="max-h-48 overflow-y-auto">
+          <Trace>
             {steps.map((step) => (
               <StepLine key={step.id} step={step} live={live} />
             ))}

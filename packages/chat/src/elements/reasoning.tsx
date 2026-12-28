@@ -37,7 +37,7 @@ export function Reasoning({
   return (
     <TraceCollapsible open={open ?? live} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-      <TraceCollapsibleContent className="max-h-60 overflow-auto whitespace-pre-wrap">
+      <TraceCollapsibleContent className="break-words whitespace-pre-wrap">
         {text}
       </TraceCollapsibleContent>
     </TraceCollapsible>

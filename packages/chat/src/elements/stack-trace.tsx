@@ -70,9 +70,9 @@ export function StackTrace({
                 </TraceLine>
               </TraceCollapsibleTrigger>
               <TraceCollapsibleContent>
-                <ol className="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+                <ol className="flex flex-col gap-1 rounded-md bg-muted p-3 font-mono text-xs">
                   {library.map((frame, i) => (
-                    <li key={i} className="whitespace-nowrap">
+                    <li key={i} className="break-all">
                       {frame}
                     </li>
                   ))}

@@ -71,7 +71,7 @@ export function AssistantPanel() {
     <aside
       aria-label={t("title")}
       hidden={!open}
-      className="fixed inset-0 z-40 bg-background p-3 lg:sticky lg:top-2 lg:z-auto lg:my-2 lg:mr-2 lg:h-[calc(100svh-1rem)] lg:w-80 lg:shrink-0 lg:rounded-xl lg:shadow-sm xl:w-96"
+      className="fixed inset-0 z-40 bg-background p-3 lg:sticky lg:top-2 lg:z-auto lg:my-2 lg:mr-2 lg:h-[calc(100svh-1rem)] lg:w-96 lg:shrink-0 lg:rounded-xl lg:shadow-sm xl:w-[30rem]"
     >
       <Chat panel={{ open, onClose: () => setOpen(false) }} />
     </aside>
