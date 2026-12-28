@@ -176,7 +176,7 @@ export function FileDialog({
 const pictures = new Map<string, Promise<string>>()
 
 /** A picture of a model for its tile, made when the tile first comes into view. */
-function ModelThumbnail({ url, bytes }: { url: string; bytes?: number }) {
+export function ModelThumbnail({ url, bytes }: { url: string; bytes?: number }) {
   const box = React.useRef<HTMLDivElement>(null)
   const key = `${url} ${bytes ?? ""}`
   const [drawn, setDrawn] = React.useState<{ key: string; src: string }>()
@@ -208,7 +208,7 @@ function ModelThumbnail({ url, bytes }: { url: string; bytes?: number }) {
     <div ref={box} className="flex size-full items-center justify-center">
       {drawn?.key === key ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={drawn.src} alt="" className="size-full object-cover" />
+        <img src={drawn.src} alt="" className="size-full object-contain" />
       ) : (
         <BoxIcon className="size-8" />
       )}

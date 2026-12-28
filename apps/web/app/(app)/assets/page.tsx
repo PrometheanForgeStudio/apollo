@@ -35,6 +35,7 @@ import {
   Problem,
   done,
 } from "@/components/studio/common"
+import { ModelThumbnail, fileKind } from "@/components/studio/file-preview"
 import { MarketSearch } from "@/components/studio/market"
 import { ProjectModels } from "@/components/studio/project-models"
 import { PublishButton } from "@/components/studio/publish-button"
@@ -225,17 +226,30 @@ export default function AssetsPage() {
       {view === "grid" && assets.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {assets.map((a) => {
-            const thumbnail = a.latest_version?.thumbnail
+            // The pipeline's picture, else the result itself: not every pipeline renders one.
+            const shown =
+              a.latest_version?.thumbnail ?? a.latest_version?.main_artifact
+            const url =
+              shown && a.latest ? versionUrl(a.id, a.latest, shown.path) : null
+            const kind = shown ? fileKind(shown.path) : null
             return (
               <Card key={a.id} className="relative pt-0">
                 <div className="checker aspect-[4/3] overflow-hidden rounded-t-xl">
-                  {thumbnail && a.latest ? (
+                  {url && kind === "image" ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={versionUrl(a.id, a.latest, thumbnail.path)}
+                      src={url}
                       alt=""
                       className="size-full object-contain"
                     />
+                  ) : url && kind === "model" ? (
+                    // The render's own grey, so the whole model shows with no edges.
+                    <div className="size-full text-muted-foreground has-[img]:bg-[#2a2a2a]">
+                      <ModelThumbnail
+                        url={url}
+                        bytes={a.latest_version?.main_artifact?.bytes}
+                      />
+                    </div>
                   ) : (
                     <div className="flex size-full items-center justify-center">
                       <PackageIcon className="size-8 text-muted-foreground" />
