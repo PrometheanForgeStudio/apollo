@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from conftest import add_user, user_id
 from fastapi.testclient import TestClient
-from pydantic_ai import ModelRetry, RunContext, RunUsage
+from pydantic_ai import ModelRetry, RunContext, RunUsage, Tool
 from pydantic_ai.messages import ModelRequest, ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.test import TestModel
 from test_mcp_server import names, rpc, token
@@ -760,6 +760,20 @@ def test_a_change_names_only_what_differs(tmp_path: Path) -> None:
     # An agent that brings no history is taken at its word.
     ctx.messages = []
     assert agent_ui.show_ui(ctx, change=True, remove=["b1"]) == "Shown to the person."
+
+
+def test_blocks_sent_as_text_are_read(tmp_path: Path) -> None:
+    block = {"type": "text", "text": "a"}
+    said = json.dumps([block]) + "}"  # as one model sent it
+    validator = Tool(agent_ui.show_ui).function_schema.validator
+    assert validator.validate_python({"blocks": said})["blocks"][0].text == "a"
+    with pytest.raises(ValueError, match="breaks at character"):
+        validator.validate_python({"blocks": said + " and more"})
+    with pytest.raises(ValueError, match="breaks at character"):
+        validator.validate_python({"blocks": '[{"rows": [["a"]}]'})
+    assert agent_ui.current(_calls({"blocks": said})) == [{**block, "id": "b1"}]
+    context = SimpleNamespace(data_dir=tmp_path)
+    assert agent_ui.ready(context, {"blocks": said}, complete=True) == {"blocks": [block]}
 
 
 def test_an_installed_agent_program_is_found_after_the_persons_own(

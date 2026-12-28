@@ -10,13 +10,29 @@ type Block = Record<string, unknown> & { id: string }
 /** One interface the agent drew, whole. `root` is shared by it and the changes made to it. */
 export type Surface = { id: string; root: string; call: string }
 
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+/** A call's list, also when the model sent it as JSON text, at times with a closing bracket
+ * too many. The server does the same (studio/agent_ui.py). */
+export function listed(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value
+  if (typeof value !== "string") return []
+  // What is after the last "]" or before it may be the extra brackets.
+  let text = value.trim()
+  while (/[\]}]$/.test(text)) {
+    try {
+      const found: unknown = JSON.parse(text)
+      return Array.isArray(found) ? found : []
+    } catch {
+      text = text.slice(0, -1).trimEnd()
+    }
+  }
+  return []
+}
 const idOf = (block: Record<string, unknown>) =>
   typeof block.id === "string" ? block.id : ""
 
 /** Whether it is worth keeping beside the chat: a question alone stays in the thread. */
 export const isSurface = (call: string) =>
-  list(args(call).blocks).some((b) => record(b).type !== "form")
+  listed(args(call).blocks).some((b) => record(b).type !== "form")
 
 function applied(surface: Block[], blocks: unknown[], remove: unknown[]) {
   const found = surface.filter((b) => !remove.includes(b.id))
@@ -47,8 +63,8 @@ export function surfacesOf(parts: Part[]) {
     const change = given.change === true && blocks.length > 0
     const whole = applied(
       change ? blocks : [],
-      list(given.blocks),
-      list(given.remove)
+      listed(given.blocks),
+      listed(given.remove)
     )
     const call = JSON.stringify({ blocks: whole })
     const id = change ? root : part.id

@@ -43,6 +43,7 @@ import { Terminal } from "@workspace/chat/elements/terminal"
 import { TestResults } from "@workspace/chat/elements/test-results"
 import { Markdown } from "@workspace/chat/markdown"
 import { args, record, traceback } from "@workspace/assistant/results"
+import { listed } from "@workspace/assistant/surfaces"
 import type { ChartData } from "@workspace/assistant/agent-chart"
 import { AgentSandbox } from "@workspace/assistant/agent-sandbox"
 import type { PlanStep } from "@workspace/assistant/use-chat"
@@ -427,7 +428,7 @@ function Body({
 export const isUiCall = (name: string) => /(^|_)show_ui$/.test(name)
 
 export const surfaceTitle = (call: string) =>
-  list(args(call).blocks)
+  listed(args(call).blocks)
     .map((b) => string(record(b).title))
     .find(Boolean) ?? ""
 
@@ -497,7 +498,7 @@ export function AgentUI({
   /** The call's arguments. `disabled` is set once the conversation has moved past it. */
   call: string
 }) {
-  const blocks = list(args(call).blocks).slice(0, 20).map(record)
+  const blocks = listed(args(call).blocks).slice(0, 20).map(record)
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
       {runs(blocks, (b) => !!string(b.tab)).map((run, i) => {

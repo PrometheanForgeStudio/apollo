@@ -6,10 +6,11 @@ asset files, named by id. Nothing the model writes is run in the app's page; a `
 a page of its own, which the person may run in a sandbox (ADR 0012: what that does not stop).
 """
 
+import json
 import math
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 from pydantic_ai import ModelRetry, RunContext, Tool
 from pydantic_ai.messages import ModelMessage, ToolCallPart, ToolReturnPart
 
@@ -188,6 +189,35 @@ def _check(project: Project, block: Block) -> None:
             )
 
 
+def listed(value: object) -> object:
+    """A list that a model sent as JSON text, which some do, at times with a closing bracket
+    too many. Anything else is given back as it is. The web app does the same
+    (packages/assistant/src/surfaces.ts)."""
+    if not isinstance(value, str):
+        return value
+    text = value.strip()
+    try:
+        found, end = json.JSONDecoder().raw_decode(text)
+    except ValueError:
+        return value
+    return found if isinstance(found, list) and not text[end:].strip("]} \n") else value
+
+
+def _list_given(value: object) -> object:
+    """`listed`, saying where the text breaks: "not a list" alone gets the same text again."""
+    found = listed(value)
+    if isinstance(found, str):
+        try:
+            json.loads(found)
+        except json.JSONDecodeError as exc:
+            near = found[max(exc.pos - 40, 0) : exc.pos + 40]
+            raise ValueError(
+                f"Send a JSON array, not text. This text also breaks at character {exc.pos} "
+                f"({exc.msg}), near: {near}"
+            ) from None
+    return found
+
+
 def applied(surface: list[dict], blocks: list[dict], remove: list[str]) -> list[dict]:
     """A surface with a change on it: a block with a known id takes that one's place, any other
     goes at the end. The web app does the same (packages/assistant/src/surfaces.ts)."""
@@ -225,7 +255,8 @@ def current(messages: list[ModelMessage]) -> list[dict]:
             try:
                 args = part.args_as_dict()
                 base = surface if args.get("change") is True else []
-                found = applied(base, args.get("blocks") or [], args.get("remove") or [])
+                blocks, remove = listed(args.get("blocks")), listed(args.get("remove"))
+                found = applied(base, blocks or [], remove or [])
             except (ValueError, TypeError, AttributeError, KeyError):
                 continue
             if any(b.get("type") != "form" for b in found):
@@ -236,8 +267,8 @@ def current(messages: list[ModelMessage]) -> list[dict]:
 def show_ui(
     ctx: RunContext[ToolContext],
     change: bool = False,
-    blocks: list[Block] | None = None,
-    remove: list[str] | None = None,
+    blocks: Annotated[list[Block] | None, BeforeValidator(_list_given)] = None,
+    remove: Annotated[list[str] | None, BeforeValidator(_list_given)] = None,
 ) -> str:
     """Show the person an interface in the chat, when it says more than text would: numbers,
     a comparison table, a chart, a model, picture, sound or video of an asset, a gallery of
@@ -293,8 +324,8 @@ def ready(context: ToolContext, args: dict, complete: bool) -> dict | None:
     """What of a call still being written can be drawn: the blocks from the top that are whole
     and would be accepted."""
     change = args.get("change") is True
-    remove = args.get("remove") if change and complete else None
-    blocks = args.get("blocks", [] if remove else None)
+    remove = listed(args.get("remove")) if change and complete else None
+    blocks = listed(args.get("blocks", [] if remove else None))
     if not isinstance(blocks, list):
         return None
     # Until the call is complete, its last block may still grow.
