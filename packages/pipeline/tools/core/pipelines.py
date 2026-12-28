@@ -37,6 +37,29 @@ SOURCES = {
 ONE_OFF = ("fix_version", "spots", "skin_version", "skin", "skin_seed", "graft_version", "neck_cut", "parts_version", "parts")
 
 
+# The pipelines that reduce a mesh to the budget, and so take it from the detail tier.
+REDUCES = ("prop-3d", "prop-3d-from-brief", "prop-sheet-3d", "character-3d")
+# Set beside a budget that came from the tier, so that a new version asks the tier again.
+FROM_TIER = "budget_from_tier"
+
+
+def run_params(pipeline_id: str, carried: dict, given: dict, asset: dict) -> dict:
+    """A run's parameters: an earlier version's `carried` over, what was `given` now, and the
+    triangle budget of the asset's detail tier where nobody typed one."""
+    # A spot fix, a skin or a moved joint keeps the mesh, so it keeps the budget it was built to.
+    reused = any(given.get(k) for k in ("fix_version", "skin_version", "joint_version"))
+    params = {k: v for k, v in carried.items() if k not in ONE_OFF}
+    if not reused and params.pop(FROM_TIER, None):
+        params.pop("max_triangles", None)
+    params.update(given)
+    if given.get("max_triangles"):
+        params.pop(FROM_TIER, None)
+    budget = quality.tier_budget(asset)
+    if budget and pipeline_id in REDUCES and not reused and not params.get("max_triangles"):
+        params.update({"max_triangles": str(budget), FROM_TIER: asset["tier"]})
+    return params
+
+
 def _number(p: dict, name: str, default: float | None, whole: bool = False) -> float | None:
     """A parameter that has to be a number above zero, or empty for the default."""
     value = p.get(name)
@@ -831,7 +854,8 @@ PROP_3D = Pipeline(
                   show_when={"source": ["image", "import"]}),
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
-        ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("max_triangles", "Triangle budget", "number", None,
+                  help="empty: the most for the asset's detail tier, else 20,000"),
         ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
                   help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
                        "textures · quads: the same with quad topology · decimate: collapse edges only"),
@@ -880,7 +904,8 @@ PROP_3D_FROM_BRIEF = Pipeline(
         ParamSpec("upright", "Stand it upright", "choice", "auto", ["auto", "yes", "no"],
                   help="auto: the generated model is straightened"),
         ParamSpec("target_height_m", "Height (m)", "number", 1.0, help="scaled to this; leave empty to keep"),
-        ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("max_triangles", "Triangle budget", "number", None,
+                  help="empty: the most for the asset's detail tier, else 20,000"),
         ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
                   help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
                        "textures · quads: the same with quad topology · decimate: collapse edges only"),
@@ -1248,7 +1273,8 @@ CHARACTER_3D = Pipeline(
         ParamSpec("licence_note", "Licence note", "text", None),
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height (m)", "number", 1.8, help="scaled to this; leave empty to keep"),
-        ParamSpec("max_triangles", "Triangle budget", "number", 20000),
+        ParamSpec("max_triangles", "Triangle budget", "number", None,
+                  help="empty: the most for the asset's detail tier, else 20,000"),
         ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
                   help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
                        "textures · quads: the same with quad topology · decimate: collapse edges only"),
@@ -1448,7 +1474,8 @@ PROP_SHEET_3D = Pipeline(
         ParamSpec("licence_note", "Licence note", "text", None),
         ParamSpec("seed", "Seed", "number", 1),
         ParamSpec("target_height_m", "Height of the tallest (m)", "number", 1.0, help="the others keep their relative size"),
-        ParamSpec("max_triangles", "Triangles per prop", "number", 5000),
+        ParamSpec("max_triangles", "Triangles per prop", "number", None,
+                  help="empty: the most for the asset's detail tier, else 5,000"),
         ParamSpec("cleanup", "Reduce by", "choice", "auto", ["auto", "rebuild", "quads", "decimate"],
                   help="auto: rebuild only a heavy, broken mesh · rebuild: a new sealed surface with baked "
                        "textures · quads: the same with quad topology · decimate: collapse edges only"),

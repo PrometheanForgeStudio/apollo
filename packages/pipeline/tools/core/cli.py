@@ -571,16 +571,14 @@ def _handle(args: argparse.Namespace) -> int:
         cancel = CancelFlag().install()
         if cmd == "run":
             asset = lib.get(args.id)
-            params = {}
-            parent = None
-            if args.from_version:
-                parent = args.from_version
-                # Choices carry over to a revision; a one-off order (a spot fix, a skin) does not.
-                params.update({k: v for k, v in lib.get_version(args.id, parent)["params"].items()
-                               if k not in pipelines.ONE_OFF})
+            parent = args.from_version
+            # Choices carry over to a revision; a one-off order (a spot fix, a skin) does not.
+            carried = lib.get_version(args.id, parent)["params"] if parent else {}
+            given = _params(args.param)
+            meant = lib.defaults() | {k: v for k, v in asset.items() if v}
+            params = pipelines.run_params(args.pipeline, carried, given, meant)
             params.setdefault("name", asset["name"])
             params.setdefault("engine", asset.get("engine", "godot"))
-            params.update(_params(args.param))
             pipe = pipelines.get(args.pipeline)
             # What a change or a finish was made from; its parameters are not carried over.
             parent = parent or params.get("change_version")

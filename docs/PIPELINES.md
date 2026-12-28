@@ -97,7 +97,7 @@ source ──► inspect-raw ──► process ──► validate ─┐
 | `engine-check` | `engine.import-check.<engine>` | `<engine>-import` | headless import check for the chosen engine (Godot, Unreal or Unity). Optional if the engine is not installed (recorded as skipped, level stays `validated`) |
 | `package` | (engine-internal) | — | writes `exports/<engine>/vNNNN/`; `approval="before"` |
 
-Parameters: `name`, `lods` (0 to 3), `texture_format` (`keep` or `webp`), `target_height_m`, `max_triangles` (default 20,000), `engine` (`godot`, `unreal`, `unity` or `generic`),
+Parameters: `name`, `lods` (0 to 3), `texture_format` (`keep` or `webp`), `target_height_m`, `max_triangles` (empty: the top of the asset's detail tier range in `quality.py`, else 20,000), `engine` (`godot`, `unreal`, `unity` or `generic`),
 `seed`, plus source-specific (`recipe`; `image`; `path`, `licence`).
 
 ### Package layout (Godot)

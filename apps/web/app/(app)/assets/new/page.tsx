@@ -117,8 +117,11 @@ function NewAsset() {
     const base = defaults(pipeline.params)
     if ("brief" in base && brief) base.brief = brief
     if (source)
-      for (const [k, v] of Object.entries(source.params))
+      for (const [k, v] of Object.entries(source.params)) {
+        // A budget that came from the detail tier is asked of the tier again.
+        if (k === "max_triangles" && source.params.budget_from_tier) continue
         if (k in base && v !== null && v !== undefined) base[k] = String(v)
+      }
     return { ...base, ...edits }
   }, [pipeline, source, edits, brief])
 

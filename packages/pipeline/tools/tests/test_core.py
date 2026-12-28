@@ -815,6 +815,41 @@ def broken_cube(path: Path, n: int = 40) -> Path:
     return make_glb(path, list(points), indices)
 
 
+class TierBudgetTest(unittest.TestCase):
+    """The triangle budget comes from the asset's detail tier unless somebody typed one."""
+
+    def run_params(self, given=None, carried=None, pipeline="prop-3d", **asset):
+        from tools.core import pipelines
+        return pipelines.run_params(pipeline, carried or {}, given or {}, {"category": "prop", **asset})
+
+    def test_the_tier_fills_an_empty_budget(self):
+        got = self.run_params({"max_triangles": ""}, tier="lightweight")
+        self.assertEqual((got["max_triangles"], got["budget_from_tier"]), ("1500", "lightweight"))
+        self.assertEqual(self.run_params(tier="balanced", category="character",
+                                         pipeline="character-3d")["max_triangles"], "20000")
+
+    def test_a_typed_budget_wins(self):
+        got = self.run_params({"max_triangles": "9000"}, tier="lightweight")
+        self.assertEqual(got, {"max_triangles": "9000"})
+
+    def test_left_alone(self):
+        self.assertEqual(self.run_params(), {})
+        self.assertEqual(self.run_params(tier="lightweight", target="print"), {})
+        self.assertEqual(self.run_params(tier="lightweight", pipeline="change-3d"), {})
+
+    def test_a_new_version_asks_the_tier_again(self):
+        first = self.run_params(tier="lightweight")
+        self.assertEqual(self.run_params(carried=first, tier="detailed")["max_triangles"], "15000")
+        self.assertEqual(self.run_params(carried=first), {})
+        self.assertEqual(self.run_params(carried={"max_triangles": "7000"}, tier="detailed"),
+                         {"max_triangles": "7000"})
+
+    def test_a_spot_fix_keeps_the_budget_of_its_mesh(self):
+        first = self.run_params(tier="detailed")
+        got = self.run_params({"fix_version": "v0001"}, carried=first, tier="lightweight")
+        self.assertEqual(got["max_triangles"], "15000")
+
+
 @unittest.skipUnless(BLENDER, "Blender not installed")
 class RealRebuildTest(unittest.TestCase):
     """A heavy broken mesh is rebuilt within budget, placed on the ground and carried to export."""

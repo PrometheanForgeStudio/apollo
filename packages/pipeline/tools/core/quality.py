@@ -24,6 +24,14 @@ def kind_of(asset: dict) -> str:
     return {"character": "hero", "environment": "background"}.get(asset.get("category"), "prop")
 
 
+def tier_budget(asset: dict) -> int | None:
+    """The top of the triangle range for the asset's detail tier, or None when it says no tier."""
+    tier = asset.get("tier")
+    if tier not in RANGES or asset.get("target") == "print":   # a slicer takes the mesh as it is
+        return None
+    return RANGES[tier][kind_of(asset)][1]
+
+
 def advise(report, model, asset: dict) -> None:
     """Add to a validation report what only the asset's target and tier can say. `model` is the
     parsed GLB; `asset` holds name, category, kind, target and tier, any of them missing."""
