@@ -421,7 +421,7 @@ def discard_build(
 
 
 class RunGame(BaseModel):
-    kind: Literal["game", "tests", "simulate", "export", "install"] = "game"
+    kind: Literal["game", "build", "tests", "simulate", "export", "install"] = "game"
     preset: str = Field(default="", max_length=200)
     build: str | None = Field(default=None, max_length=32)
     confirm: str | None = Field(default=None, max_length=64)

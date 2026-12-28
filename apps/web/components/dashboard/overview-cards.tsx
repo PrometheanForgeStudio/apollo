@@ -52,7 +52,7 @@ export function EngineCard() {
               : null
       }
     >
-      {(["tests", "export"] as const).map((kind) => {
+      {(["tests", "export", "build"] as const).map((kind) => {
         const result = data?.last[kind]
         if (!result) return null
         return (

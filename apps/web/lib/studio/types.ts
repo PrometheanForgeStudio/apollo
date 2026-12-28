@@ -499,7 +499,14 @@ export type Result = {
 
 export type PlayState = {
   run: {
-    kind: "game" | "tests" | "simulate" | "script" | "export" | "install"
+    kind:
+      | "game"
+      | "build"
+      | "tests"
+      | "simulate"
+      | "script"
+      | "export"
+      | "install"
     build: string | null
     running: boolean
     exit_code: number | null
@@ -554,6 +561,6 @@ export type Overview = {
   } | null
   brief: string
   tasks: Task[]
-  /** How the newest tests and export ended. */
-  last: Partial<Record<"tests" | "export", Result>>
+  /** How the newest tests, export and played build ended. */
+  last: Partial<Record<"tests" | "export" | "build", Result>>
 }

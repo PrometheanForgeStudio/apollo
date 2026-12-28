@@ -308,15 +308,16 @@ def _with_checks(ctx: RunContext[ToolContext], build: str, result: dict) -> dict
 
 def start_game(
     ctx: RunContext[ToolContext],
-    kind: Literal["game", "tests"] = "game",
+    kind: Literal["game", "tests", "build"] = "game",
     build: str = "",
     fresh: bool = False,
     seed: int | None = None,
+    preset: str = "",
 ) -> Any:
-    """Run the game, or its tests (Godot: tests/run_tests.gd; web: npm test) and wait for those.
-    The admin is asked first: it runs the game's code. Then use game_picture, game_input and
-    game_log, and stop_game when done. Saves made by runs from Apollo are kept apart from the
-    person's own.
+    """Run the game, an exported build of it, or its tests (Godot: tests/run_tests.gd; web: npm
+    test) and wait for the tests. The admin is asked first: it runs the game's code. Then use
+    game_picture, game_input and game_log, and stop_game when done. Saves made by runs from Apollo
+    are kept apart from the person's own.
 
     Run a task's tests with this tool, not by running the engine yourself: only a run made here is
     recorded against the branch and its criteria.
@@ -326,15 +327,20 @@ def start_game(
     after asserting what the criterion states. The tests' result lists each criterion as passed,
     failed or unchecked; an unchecked one is not met, whatever else passed.
 
+    The last check of a change is the build people get. After export_game, run it with kind
+    "build" and its preset, play it with game_picture and game_input, then stop_game: that says
+    whether it passed (it drew, printed no error and didn't crash).
+
     Args:
-        kind: game or tests.
+        kind: game, tests or build.
         build: A task's build id from game_overview, to run that branch. Leave out for the game.
         fresh: Start as a new player: forget what earlier runs from Apollo saved.
         seed: Godot: the same seed repeats the global random numbers, unless the game calls
             randomize() or uses its own generator.
+        preset: For kind build: the export preset that export_game built, on the same branch.
     """
     try:
-        _start(ctx, kind, build, fresh=fresh, seed=seed)
+        _start(ctx, kind, build, preset, fresh=fresh, seed=seed)
         if kind == "tests":
             return _with_checks(ctx, build, _finished(ctx))
     except _REFUSALS as exc:
@@ -497,9 +503,13 @@ def game_input(ctx: RunContext[ToolContext], events: list[GameEvent]) -> list:
     return game_picture(ctx)
 
 
-def stop_game(ctx: RunContext[ToolContext]) -> str:
-    """Stop the running game."""
+def stop_game(ctx: RunContext[ToolContext]) -> Any:
+    """Stop the running game. For an exported build, this also says whether it passed."""
+    project = _project(ctx)
+    run = play.status(ctx.deps.data_dir, project)["run"]
     play.stop(ctx.deps.data_dir)
+    if run and run["kind"] == "build":
+        return _finished(ctx)
     return "Stopped."
 
 

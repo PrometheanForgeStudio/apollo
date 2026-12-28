@@ -32,14 +32,33 @@ args = sys.argv[1:]
 if "--version" in args:
     print("4.7.stable")
     sys.exit(0)
-folder = args[args.index("--path") + 1]
+# With no arguments it is the program of an exported build.
+folder = args[args.index("--path") + 1] if args else "build"
+if not args:
+    print("playing the build", flush=True)
+    if os.path.exists(__file__ + ".broken"):
+        print("ERROR: the build is broken", flush=True)
+    first = os.environ["APOLLO_FIRST_SHOT"]
+    open(first, "wb").write(b"PNG")
 if "--import" in args:
     print(chr(27) + "[92mimported" + chr(27) + "[0m")
 elif "--export-release" in args:
     name, target = args[args.index("--export-release") + 1 :]
-    if name != "Nothing":
+    if name == "Play":
+        import plistlib, shutil
+
+        program = target
+        if sys.platform == "darwin":
+            program = os.path.join(target, "Contents", "MacOS", "game")
+            os.makedirs(os.path.dirname(program))
+            with open(os.path.join(target, "Contents", "Info.plist"), "wb") as f:
+                plistlib.dump({{"CFBundleExecutable": "game"}}, f)
+        shutil.copy(__file__, program)
+        if os.path.exists(os.path.join(folder, "broken")):
+            open(program + ".broken", "w").close()
+    elif name != "Nothing":
         open(target, "wb").write(b"BUILD")
-elif args[-1].endswith("script.gd"):
+elif args and args[-1].endswith("script.gd"):
     print("scripted")
 elif "res://tests/simulate.gd" in args:
     print("[  50% ] first_scan_filesystem | Loading")
@@ -208,6 +227,51 @@ def test_export_uses_the_games_presets(app, admin: TestClient, game: Path) -> No
     run(admin, kind="export", preset="Nothing")
     state = wait(admin, lambda s: not s["busy"])
     assert state["run"]["exit_code"] == 1 and state["run"]["output"] is None
+
+
+HOST_PRESET = """[preset.0]
+name="Play"
+platform="%s"
+export_path="%s"
+"""
+
+
+def test_the_exported_build_is_played(app, admin: TestClient, game: Path) -> None:
+    mac = sys.platform == "darwin"
+    platform, file = ("macOS", "game.app") if mac else ("Linux", "game.bin")
+    (game / "export_presets.cfg").write_text(HOST_PRESET % (platform, file), "utf-8")
+    body = {"kind": "build", "preset": "Play"}
+    assert "Export 'Play' first" in admin.post("/api/studio/play", json=body).text
+
+    run(admin, kind="export", preset="Play")
+    output = Path(wait(admin, lambda s: not s["busy"])["run"]["output"])
+    before = sorted(output.parent.rglob("*"))
+    run(admin, **body)
+    wait(admin, lambda s: "playing the build" in s["log"])
+    assert admin.post("/api/studio/play/shots").status_code == 200
+    # A copy loads Apollo's script; the export is as it was.
+    built = app.state.settings.data_dir.resolve() / "studio" / "play" / "built"
+    [override] = built.rglob("override.cfg")
+    assert "godot_capture_node.gd" in override.read_text("utf-8")
+    assert sorted(output.parent.rglob("*")) == before
+    admin.post("/api/studio/play/stop")
+    state = wait(admin, lambda s: not s["busy"])
+    assert state["run"]["exit_code"] == 0 and "The build passed." in state["log"]
+    last = admin.get("/api/studio/overview").json()["last"]["build"]
+    assert last["exit_code"] == 0 and last["current"] is True
+
+    # A build that prints an error fails, however it ends.
+    (game / "broken").touch()
+    run(admin, kind="export", preset="Play")
+    wait(admin, lambda s: not s["busy"])
+    ctx = context(app)
+    game_tools.start_game(ctx, kind="build", preset="Play")
+    wait(admin, lambda s: "the build is broken" in s["log"])
+    assert game_tools.stop_game(ctx)["exit_code"] == 1
+
+    # An export that fails leaves nothing to play, and another platform's build can't be.
+    (game / "export_presets.cfg").write_text(HOST_PRESET % ("Web", "index.html"), "utf-8")
+    assert "can't run a Web build" in admin.post("/api/studio/play", json=body).text
 
 
 def test_a_branch_runs_only_after_a_person_agrees(app, admin: TestClient, game: Path) -> None:

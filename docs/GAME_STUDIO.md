@@ -76,6 +76,22 @@ and `build-game` skills say how.
   only, so the diff is reviewed. godot-mcp was looked at and not added: it drives Godot's command
   line as these scripts do, and its `run_project` would skip the Approve card.
 
+## Playing the build
+
+The last check is the build people get, not the project: **Play build** on the Play page, or
+`start_game(kind="build", preset=...)`, runs the last finished export of a preset. Pictures and
+input work as on the game. Stopping it gives the verdict: passed if it drew a picture, printed no
+error and didn't end with an error of its own. The result is kept with the code the export holds.
+
+- **Godot:** a macOS (`.app`, `.zip`), Windows or Linux build, on that system. The program runs
+  from a throwaway copy with an `override.cfg` that loads Apollo's capture script and flushes the
+  log; the export is not changed. A release template ignores `--script`, hence the autoload.
+- **Web:** `vite preview` of the export, with the game's own Vite and Playwright.
+- **Not covered:** Godot's Web export, Unreal packages, Unity (its "Run" already plays a build).
+- Stopped before the first picture (about 3 s after the game starts, later on a first launch),
+  there is no verdict.
+- A picture that is all black passes: look at it.
+
 Limit: Godot gives no way to tell a game where an injected mouse is, so a game that calls
 `get_mouse_position()` sees the real cursor. Reading the event's position works.
 

@@ -21,7 +21,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 ### What an agent writes and Apollo runs
 
 On macOS these run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build scripts;
-a Godot game's tests, simulation, editor script, window and export; and a web game's tests,
+a Godot game's tests, simulation, editor script, window, export and played build; and a web game's tests,
 simulation and build. Game runs are sandboxed in the main folder and on task branches alike.
 
 | | Build script | Game run |
@@ -49,7 +49,7 @@ Still open:
 
 - Linux and Windows have no sandbox: both run with the person's rights.
 - Unity and Unreal are not sandboxed.
-- A web game's window (its browser) and `npm install` are not sandboxed. Install needs the network
+- A web game's window (its browser, the played build too) and `npm install` are not sandboxed. Install needs the network
   and runs packages' own scripts.
 - A Godot export for another platform than Web, Linux, Windows or macOS is not sandboxed: it needs
   SDKs or keys.

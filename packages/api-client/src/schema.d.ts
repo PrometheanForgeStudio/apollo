@@ -3882,7 +3882,7 @@ export interface components {
              * @default game
              * @enum {string}
              */
-            kind: "game" | "tests" | "simulate" | "export" | "install";
+            kind: "game" | "build" | "tests" | "simulate" | "export" | "install";
             /**
              * Preset
              * @default

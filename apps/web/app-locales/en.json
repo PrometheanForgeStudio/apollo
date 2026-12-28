@@ -1011,6 +1011,8 @@
         "testsFailed": "Tests failed, {{when}}",
         "exportOk": "Exported, {{when}}",
         "exportFailed": "Export failed, {{when}}",
+        "buildOk": "Build played and passed, {{when}}",
+        "buildFailed": "Build failed when played, {{when}}",
         "changedSince": "the code has changed since"
       },
       "engines": {
@@ -1144,6 +1146,9 @@
       "noPresets": "To export from here, add a preset to a Godot game (Project, then Export), or a build script to a web game.",
       "exported": "Exported",
       "exportFailed": "Export failed",
+      "playBuild": "Play build",
+      "buildPassed": "Build passed",
+      "buildFailed": "Build failed",
       "output": "The build is at",
       "screenshot": "Screenshot",
       "noTests": "To run tests from here, add tests/run_tests.gd to a Godot game (ending with quit(0) when they pass), or a test script to a web game's package.json.",

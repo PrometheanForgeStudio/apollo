@@ -16,6 +16,7 @@ import hashlib
 import json
 import logging
 import os
+import plistlib
 import re
 import shutil
 import signal
@@ -38,6 +39,7 @@ from prometheus.studio.projects import HOME, Project
 log = logging.getLogger(__name__)
 
 CAPTURE = Path(__file__).with_name("godot_capture.gd")
+CAPTURE_NODE = Path(__file__).with_name("godot_capture_node.gd")
 WEB_CAPTURE = Path(__file__).with_name("web_capture.mjs")
 UNREAL_CAPTURE = Path(__file__).with_name("unreal_capture")
 UNITY_RUN = Path(__file__).with_name("unity_run.py")
@@ -69,15 +71,27 @@ _PRESET_VALUE = re.compile(r'(name|platform|export_path)="(.*)"')
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 # Said by every sandboxed run: Godot looks for certificates it has no network to use.
 _NO_CERTIFICATES = re.compile(r'^ERROR: Condition "ret != noErr".*\n +at: get_system_ca_.*\n', re.M)
+# A sandboxed build's app asks for system services it may not have, and macOS says so hundreds of
+# times: enough to push the game's own lines out of the log that is shown.
+_REFUSED = re.compile(
+    r"^\d{4}-\d\d-\d\d [\d:.]+ [^\n]*\[\d+:\d+\] [^\n]*Connection [Ii]nvalid[^\n]*\n", re.M
+)
 # Godot's import progress: hundreds of lines that hide the game's own.
 _BLANKS = re.compile(r"\n{3,}")
 _PROGRESS = re.compile(r"^\[ *(?:\d+%|DONE) *\] .*\n", re.MULTILINE)
 SCRIPTED = ("tests", "simulate", "script")
 """Godot runs a script to its end in these."""
-SANDBOXED = {"godot": (*SCRIPTED, "game", "export"), "threejs": ("tests", "simulate", "export")}
+SANDBOXED = {
+    "godot": (*SCRIPTED, "game", "build", "export"),
+    "threejs": ("tests", "simulate", "export"),
+}
 """What runs a game's code sandboxed on macOS, on a branch or not, by engine."""
 SANDBOXED_EXPORTS = ("Web", "Linux", "Linux/X11", "Windows Desktop", "macOS")
 """The Godot platforms whose export needs only the export templates. Others need SDKs or keys."""
+HOST_PRESETS = {"darwin": ("macOS",), "win32": ("Windows Desktop",)}.get(
+    sys.platform, ("Linux", "Linux/X11")
+)
+"""The Godot platforms whose builds run on this machine."""
 _ENV = ("TMPDIR", "TEMP", "DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR")
 _ENV += ("XDG_CONFIG_HOME",)
 _ENV += ("XDG_DATA_HOME", "SystemRoot", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "APOLLO_HEADLESS")
@@ -94,7 +108,7 @@ class PlayError(ValueError):
 @dataclass
 class Run:
     kind: str
-    """game, tests, simulate, script, export or install."""
+    """game, build (an export being played), tests, simulate, script, export or install."""
     project: str
     build: str | None
     log: Path
@@ -115,6 +129,8 @@ class Run:
     """The file an export makes."""
     script: Path | None = None
     """The editor script of a "script" run."""
+    built: Path | None = None
+    """What a "build" run plays: the copy's program, or the folder of a web export."""
     temporary: list[Path] = field(default_factory=list)
     """What was put into the game's folder for this run, and goes when it ends."""
     folder: Path | None = None
@@ -286,6 +302,61 @@ def _output(data_dir: Path, project: Project, folder: Path, name: str, build: st
     return data_dir / "studio" / "exports" / project.name / place / file
 
 
+def _marker(output: Path) -> Path:
+    """Says that the export beside it ended well, and which code it holds."""
+    return output.parent.with_name(f"{output.parent.name}.json")
+
+
+def _exported(data_dir: Path, project: Project, folder: Path, name: str, build: str | None):
+    """The export of a preset that can be played here, and the code it holds."""
+    output = _output(data_dir, project, folder, name, build)
+    preset = next(p for p in presets(folder) if p["name"] == name)
+    if not _is_web(folder):
+        if preset["platform"] not in HOST_PRESETS:
+            raise PlayError(f"This machine can't run a {preset['platform']} build")
+        if sys.platform == "darwin" and output.suffix not in (".app", ".zip"):
+            raise PlayError("Apollo plays a macOS build exported as .app or .zip")
+    try:
+        code = json.loads(_marker(output).read_text("utf-8"))["code"]
+    except (OSError, ValueError, KeyError):
+        code = False
+    if code is False or not _made(output):
+        raise PlayError(f"Export {name!r} first: there is no finished build of it")
+    return output, code
+
+
+def _copy_build(output: Path, to: Path) -> Path:
+    """A throwaway copy of a Godot export that loads Apollo's capture script, and its program.
+    The export itself is not changed."""
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir(parents=True)
+    if output.suffix == ".zip":
+        subprocess.run(["/usr/bin/ditto", "-x", "-k", str(output), str(to)], check=True)
+    elif output.is_dir():
+        shutil.copytree(output, to / output.name, symlinks=True)
+    else:
+        # A program with its pack and libraries beside it.
+        shutil.copytree(output.parent, to, symlinks=True, dirs_exist_ok=True)
+    if sys.platform == "darwin":
+        app = next(to.glob("*.app"), None)
+        if not app:
+            raise PlayError("The export holds no app")
+        info = plistlib.loads((app / "Contents" / "Info.plist").read_bytes())
+        program = app / "Contents" / "MacOS" / info["CFBundleExecutable"]
+    else:
+        program = to / output.name
+    # Godot reads this beside its program and adds it to the project's settings.
+    node = json.dumps(f"*{CAPTURE_NODE.as_posix()}")
+    override = program.parent / "override.cfg"
+    if override.is_symlink():
+        override.unlink()
+    with override.open("a", encoding="utf-8") as out:
+        # A release build would otherwise lose what it printed when it is stopped.
+        out.write("\n[application]\nrun/flush_stdout_on_print=true\n")
+        out.write(f"\n[autoload]\nApolloCapture={node}\n")
+    return program
+
+
 def _web_steps(run: Run, engine: dict, folder: Path) -> list[Step]:
     npm = [engine["npm"], "--prefix", str(folder)]
     if run.kind == "install":
@@ -297,7 +368,8 @@ def _web_steps(run: Run, engine: dict, folder: Path) -> list[Step]:
     if run.kind == "export":
         out = f"--outDir={run.output.parent}"
         return [([*npm, "run", "build", "--", out, "--emptyOutDir"], EXPORT_TIMEOUT)]
-    return [([engine["program"], str(WEB_CAPTURE), str(folder)], None)]
+    built = [str(run.built)] if run.kind == "build" else []
+    return [([engine["program"], str(WEB_CAPTURE), str(folder), *built], None)]
 
 
 def _capture_built(out: Path) -> bool:
@@ -424,6 +496,8 @@ def _unity_failures(run: Run) -> str:
 
 def _steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[Step]:
     """What to run, in order, each with the longest it may take."""
+    if run.kind == "build" and engine["id"] == "godot":
+        return [([str(run.built)], None)]
     if engine["id"] == "threejs":
         return _web_steps(run, engine, folder)
     if engine["id"] == "unreal":
@@ -512,7 +586,7 @@ def task_checks(data_dir: Path, project: Project, items: list[dict]) -> dict[str
 
 def _remember(run: Run) -> None:
     """Keep how tests and exports ended. Called by the one thread that drives the run."""
-    if run.kind not in ("tests", "simulate", "export") or run.exit_code is None:
+    if run.kind not in ("tests", "simulate", "export", "build") or run.exit_code is None:
         return
     path = run.log.with_name("results.json")
     try:
@@ -626,8 +700,9 @@ def _sandbox(
         write.append(run.output.parent)
     if run.script:
         read.append(run.script)
-    if godot and run.kind == "game":
-        read.append(CAPTURE)
+    played = run.kind in ("game", "build")
+    if godot and played:
+        read += [CAPTURE, CAPTURE_NODE]
         write.append(run.request.parent)
         # A link in the game must not lead the game's writes out of it.
         if shots.resolve().is_relative_to(shots.parents[1].resolve()):
@@ -643,7 +718,7 @@ def _sandbox(
     write += [home, tmp]  # the last is what sandbox.py makes the temporary folder
     settings = pipeline_settings()
     wrap = [settings.python, "-I", str(settings.pipeline_dir / "tools" / "core" / "sandbox.py")]
-    if godot and run.kind == "game":
+    if godot and played:
         wrap.append("--window")
     # A copy's `.git` says where its repository is: Apollo runs git there, unsandboxed.
     wrap += ["--keep", r"/[.]git(/|$)"]
@@ -655,6 +730,27 @@ def _sandbox(
     return [([*wrap, "--", *argv], timeout) for argv, timeout in steps]
 
 
+def _verdict(run: Run, start: int, first: Path, code: int | None) -> int | None:
+    """Whether a build that was played passed: it drew its picture, printed no error and didn't
+    crash. None when it was stopped before it could show either way."""
+    drew = first.is_file() and first.stat().st_size > 0
+    errors = _ERROR.search(_NO_CERTIFICATES.sub("", _printed(run, start)))
+    stopped = run.stopped.is_set()
+    if stopped and not drew and not errors:
+        return None
+    wrong = []
+    if not drew:
+        wrong.append("it drew no picture")
+    if errors:
+        wrong.append("it printed errors")
+    if not stopped and code:
+        wrong.append(f"it ended with code {code}")
+    said = f"ERROR: The build failed: {', '.join(wrong)}." if wrong else "The build passed."
+    with run.log.open("a", encoding="utf-8") as out:
+        out.write(f"\n{said}\n")
+    return 1 if wrong else 0
+
+
 def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
     env = {
         **processes.environment(*_ENV),
@@ -662,14 +758,20 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
         "APOLLO_INPUT_REQUEST": str(run.inputs),
         **run.env,
     }
+    first = run.request.with_name("first.png")
+    if run.kind == "build":
+        env["APOLLO_FIRST_SHOT"] = str(first)
     code: int | None = 1
     last = 0  # where the last step's output starts in the log
     try:
-        run.code = builds.code(run.folder) if run.folder else None
+        # An export being played already says which code it holds.
+        fixed = run.kind == "build"
+        if not fixed:
+            run.code = builds.code(run.folder) if run.folder else None
         with run.log.open("ab") as out:
             for index, (argv, timeout) in enumerate(steps):
                 # Again just before the game itself: Godot's import can add files to the project.
-                if run.folder and index and index == len(steps) - 1:
+                if not fixed and run.folder and index and index == len(steps) - 1:
                     run.code = builds.code(run.folder)
                 # Only the game itself: what comes before it, like Godot's import, needs the
                 # person's own settings.
@@ -741,6 +843,10 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
         for left in run.temporary:
             shutil.rmtree(left) if left.is_dir() else left.unlink(missing_ok=True)
         run.exit_code = None if run.stopped.is_set() else code
+        if run.kind == "build":
+            run.exit_code = _verdict(run, last, first, code)
+        if run.kind == "export" and run.exit_code == 0:
+            _marker(run.output).write_text(json.dumps({"code": run.code}), "utf-8")
         _remember(run)
         run.done = True
 
@@ -758,7 +864,8 @@ def start(
     runs: int = 0,
     script: str = "",
 ) -> str | None:
-    """Start the game, its tests, a simulation, an editor script or an export. `fresh` forgets
+    """Start the game, an exported build of it, its tests, a simulation, an editor script or an
+    export. `fresh` forgets
     the saves of earlier runs; `seed` makes Godot's global random numbers repeat; `runs` is what
     a simulation is asked to play. For a branch that hasn't been run as it is now, returns the
     version a person has to confirm instead: it holds code an agent wrote."""
@@ -788,11 +895,16 @@ def start(
             raise PlayError(f"Give a script of at most {MAX_SCRIPT} characters")
         if found["id"] == "unity" and (folder / "Assets" / "Editor" / "ApolloScript.cs").exists():
             raise PlayError("The game has its own Assets/Editor/ApolloScript.cs")
+    if kind == "build" and found["id"] not in ("godot", "threejs"):
+        raise PlayError("Apollo plays the builds of Godot and web games only")
     if kind != "install" and needs_install(folder):
         raise PlayError("Install the game's packages first")
     output = None
     if kind == "export":
         output = _output(data_dir, project, folder, preset, build_id)
+    exported = None
+    if kind == "build":
+        exported = _exported(data_dir, project, folder, preset, build_id)
     if build_id:
         version = builds.changes(data_dir, project, build_id)["version"]
         if builds.get(data_dir, project, build_id).get("run_version") != version:
@@ -828,6 +940,16 @@ def start(
         if fresh:
             shutil.rmtree(run.saves, ignore_errors=True)
         run.saves.mkdir(parents=True, exist_ok=True)
+        if exported:
+            export, run.code = exported
+            if found["id"] == "godot":
+                try:
+                    run.built = _copy_build(export, work / "built")
+                except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+                    raise PlayError(f"Couldn't copy the build: {exc}") from None
+                run.folder = work / "built"
+            else:
+                run.built = export.parent
         if seed is not None:
             run.env["APOLLO_SEED"] = str(seed)
         if fresh:
@@ -838,11 +960,13 @@ def start(
         if output:
             # An older export must not pass for this one.
             shutil.rmtree(output.parent, ignore_errors=True)
+            _marker(output).unlink(missing_ok=True)
             output.parent.mkdir(parents=True)
         run.log.write_bytes(b"")
         _unity_results(run).unlink(missing_ok=True)
         run.request.unlink(missing_ok=True)
         run.inputs.unlink(missing_ok=True)
+        run.request.with_name("first.png").unlink(missing_ok=True)
         _runs[data_dir] = run
     own_saves = found["id"] == "godot" and kind != "export"
     steps = _steps(run, found, folder, data_dir)
@@ -910,11 +1034,13 @@ def status(data_dir: Path, project: Project) -> dict:
         }
     try:
         with run.log.open("rb") as f:
-            f.seek(max(0, run.log.stat().st_size - TAIL_BYTES))
+            # More than is shown: what is taken out below would otherwise leave little.
+            f.seek(max(0, run.log.stat().st_size - TAIL_BYTES * 10))
             # Godot colours its import progress even into a file.
             text = _PROGRESS.sub("", _COLOUR.sub("", f.read().decode(errors="replace")))
+            text = _REFUSED.sub("", text)
             text = _NO_CERTIFICATES.sub("", text)
-            text = _BLANKS.sub("\n\n", text)
+            text = _BLANKS.sub("\n\n", text)[-TAIL_BYTES:]
     except OSError:
         text = ""
     folder = project.folder
@@ -946,7 +1072,7 @@ def status(data_dir: Path, project: Project) -> dict:
 
 def _game(data_dir: Path, project: Project) -> Run:
     run = _runs.get(data_dir)
-    if not run or run.done or run.kind != "game" or run.project != project.name:
+    if not run or run.done or run.kind not in ("game", "build") or run.project != project.name:
         raise PlayError("Run the game first")
     return run
 

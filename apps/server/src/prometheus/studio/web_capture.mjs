@@ -10,6 +10,10 @@ import { pathToFileURL } from "node:url"
 const folder = path.resolve(process.argv[2])
 const shots = process.env.APOLLO_SHOT_REQUEST
 const inputs = process.env.APOLLO_INPUT_REQUEST
+// The folder of an export, to serve that instead of the source, and where to save one picture
+// unasked.
+const built = process.argv[3]
+const first = process.env.APOLLO_FIRST_SHOT
 const size = { width: 1280, height: 720 }
 const require = createRequire(path.join(folder, "package.json"))
 
@@ -29,16 +33,15 @@ async function load(name) {
   return module.default ?? module
 }
 
-const { createServer } = await load("vite")
+const vite = await load("vite")
 const { chromium } = await load("playwright-core")
 
 process.chdir(folder)
-const server = await createServer({
-  root: folder,
-  clearScreen: false,
-  server: { host: "127.0.0.1", open: false },
-})
-await server.listen()
+const serve = { host: "127.0.0.1", open: false }
+const server = built
+  ? await vite.preview({ root: folder, build: { outDir: built }, preview: serve })
+  : await vite.createServer({ root: folder, clearScreen: false, server: serve })
+if (!built) await server.listen()
 const url = server.resolvedUrls.local[0]
 console.log(`Serving ${url}`)
 
@@ -49,6 +52,8 @@ const browser = await chromium
   .catch((error) => fail(`No browser to run the game in: ${error.message}`))
 const page = await browser.newPage({ viewport: size })
 page.on("console", (message) => {
+  // The browser asks for an icon on its own: a game without one is not broken.
+  if (message.location().url.endsWith("/favicon.ico")) return
   console.log(`${message.type() === "error" ? "ERROR: " : ""}${message.text()}`)
 })
 page.on("pageerror", (error) => console.log(`ERROR: ${error.stack ?? error}`))
@@ -57,6 +62,10 @@ const end = () => server.close().finally(() => process.exit(0))
 page.on("close", end)
 browser.on("disconnected", end)
 await page.goto(url)
+if (first)
+  sleep(3000)
+    .then(() => page.screenshot({ path: first }))
+    .catch((error) => console.log(`ERROR: Apollo: ${error.message}`))
 
 async function take(event) {
   const x = (event.x ?? 0) * size.width

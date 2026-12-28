@@ -136,6 +136,9 @@ function outcome({ kind, running, exit_code }: NonNullable<PlayState["run"]>) {
   if (running) return "play.running"
   if (kind === "game" || exit_code === null) return "play.stopped"
   if (kind === "tests") return exit_code ? "play.failed" : "play.passed"
+  if (kind === "build") {
+    return exit_code ? "play.buildFailed" : "play.buildPassed"
+  }
   if (kind === "script") {
     return exit_code ? "play.scriptFailed" : "play.scriptRan"
   }
@@ -174,7 +177,10 @@ function Play() {
   }
   const branches = overview.tasks.filter((task) => task.build)
   const running = data.run?.running
-  const game = running && data.run?.kind === "game"
+  const game =
+    running && (data.run?.kind === "game" || data.run?.kind === "build")
+  // Unity's "Run" already builds and plays; Unreal builds can't be played here.
+  const playsBuilds = ["godot", "threejs"].includes(overview.engine?.id ?? "")
 
   // A branch can have other presets than the game.
   const presets = data.presets.map((p) => p.name)
@@ -192,7 +198,7 @@ function Play() {
         kind,
         build: build || null,
         confirm,
-        preset: kind === "export" ? chosen : undefined,
+        preset: kind === "export" || kind === "build" ? chosen : undefined,
       },
     })
     if (answer.confirm) setAsking({ kind, version: answer.confirm })
@@ -270,6 +276,14 @@ function Play() {
                 >
                   {t("play.export")}
                 </Button>
+                {playsBuilds ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => run("build").catch(failed)}
+                  >
+                    {t("play.playBuild")}
+                  </Button>
+                ) : null}
               </>
             ) : null}
           </>

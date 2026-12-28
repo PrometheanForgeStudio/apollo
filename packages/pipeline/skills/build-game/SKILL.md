@@ -57,6 +57,9 @@ takes minutes; print what you need to check with `UE_LOG`.
   before and after.
 - **Export**: `export_game(preset)` uses the game's own presets. None yet: add
   `export_presets.cfg` as a task.
+- **The build, last**: after an export, `start_game(kind="build", preset=...)` runs what people get.
+  Play it with `game_picture` and `game_input`, then `stop_game` for the verdict. A project that
+  runs can still export without a file it needs.
 
 ## Report
 

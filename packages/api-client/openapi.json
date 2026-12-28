@@ -12202,6 +12202,7 @@
             "type": "string",
             "enum": [
               "game",
+              "build",
               "tests",
               "simulate",
               "export",
