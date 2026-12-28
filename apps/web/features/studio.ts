@@ -7,7 +7,6 @@ import {
   ListChecksIcon,
   PackageIcon,
   PlayIcon,
-  TerminalIcon,
 } from "lucide-react"
 
 import {
@@ -77,13 +76,6 @@ export const studio: Feature = {
       area: "assets",
       url: "/files/",
       icon: FolderTreeIcon,
-      adminOnly: true,
-    },
-    {
-      titleKey: "commands",
-      area: "tools",
-      url: "/commands/",
-      icon: TerminalIcon,
       adminOnly: true,
     },
   ],

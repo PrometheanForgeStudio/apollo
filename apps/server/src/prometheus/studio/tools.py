@@ -13,7 +13,7 @@ from sqlmodel import Session
 from prometheus import audit
 from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import knowledge
-from prometheus.studio import assets, team
+from prometheus.studio import assets, commands, team
 from prometheus.studio.agent_ui import UI_TOOLS
 from prometheus.studio.env import pipeline_settings
 from prometheus.studio.game_tools import GAME_TOOLS
@@ -253,6 +253,58 @@ def list_notes(ctx: RunContext[ToolContext], asset_id: str) -> list:
         asset_id: From list_assets.
     """
     return assets.notes(_project(ctx), asset_id)
+
+
+def list_commands(ctx: RunContext[ToolContext], name: str = "") -> Any:
+    """The pipeline commands run_command can run. Without a name, every command and what it
+    does; with one, the values it takes.
+
+    Args:
+        name: A command from this list, like "polyhaven search".
+    """
+    found = commands.for_agents(commands.tree(_project(ctx)))
+    if not name:
+        return [{"name": n, "help": c.get("help") or ""} for n, c in found.items()]
+    command = _command(found, name)
+    keys = ("dest", "help", "kind", "required", "default", "choices")
+    return {
+        "name": name,
+        "help": command.get("help") or "",
+        "values": [{k: o.get(k) for k in keys} for o in command["options"]],
+    }
+
+
+def _command(found: dict[str, dict], name: str) -> dict:
+    if name in commands.NOT_FOR_AGENTS:
+        raise ModelRetry(commands.NOT_FOR_AGENTS[name])
+    if name not in found:
+        raise ModelRetry("No such command. See list_commands.")
+    return found[name]
+
+
+def run_command(
+    ctx: RunContext[ToolContext], command: str, values: dict[str, str | bool] | None = None
+) -> dict:
+    """Run a pipeline command from list_commands. It shows under Runs: check its status with
+    list_runs and read what it printed with read_run_log. Never uses remote services.
+
+    Args:
+        command: Its name, like "polyhaven search".
+        values: Values by `dest`, from list_commands with this command's name.
+    """
+    project = _project(ctx)
+    found = _command(commands.for_agents(commands.tree(project)), command)
+    values = values or {}
+    unknown = set(values) - {o["dest"] for o in found["options"]}
+    if unknown:
+        raise ModelRetry(f"{command} takes no {', '.join(sorted(unknown))}")
+    try:
+        runs = RunStore(ctx.deps.data_dir)
+        run = assets.start_command(runs, project, found["path"], values)
+    except (ValueError, PipelineError) as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.command.run", run["title"][:200])
+    return {"run_id": run["id"], "status": run["status"]}
 
 
 PROPOSES = {"proposes": True}
@@ -934,6 +986,7 @@ TOOLS = (
     Tool(list_pipelines),
     Tool(plan_pipeline),
     Tool(list_providers),
+    Tool(list_commands),
     Tool(list_runs),
     Tool(read_run_log),
     Tool(read_script_log),
@@ -977,4 +1030,5 @@ TOOLS = (
     *UI_TOOLS,
     Tool(run_pipeline, requires_approval=True),
     Tool(publish_asset, requires_approval=True),
+    Tool(run_command, requires_approval=True),
 )

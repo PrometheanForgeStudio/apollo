@@ -15,6 +15,25 @@ HEAVY = (("asset", "run"), ("asset", "resume"), ("benchmark", "run"), ("validate
 # A licence approval, or installing someone else's code, is a person's decision with its own dialog.
 # The command runner is also an agent's tool, so it does not run these.
 PERSON_ONLY = (["component", "accept"], ["addon", "add"])
+# What the chat's run_command tool leaves out: a person's decisions, and commands that another
+# tool runs with more checks.
+_TOOLS_PAGE = "A person does this on the Models & tools page."
+_PIPELINE = "Use run_pipeline or propose_run, which check what a pipeline is given."
+NOT_FOR_AGENTS = {
+    "component accept": _TOOLS_PAGE,
+    "component revoke": _TOOLS_PAGE,
+    "component install": _TOOLS_PAGE,
+    "component remove": _TOOLS_PAGE,
+    "provider install": _TOOLS_PAGE,
+    "addon add": _TOOLS_PAGE,
+    "addon remove": _TOOLS_PAGE,
+    "asset approve": "A person decides this on the asset's page.",
+    "asset delete": "A person deletes assets.",
+    "asset run": _PIPELINE,
+    "asset resume": _PIPELINE,
+    "benchmark run": _PIPELINE,
+    "blender": "Use run_build_script.",
+}
 _cache: tuple[float, dict] | None = None
 
 
@@ -38,6 +57,14 @@ def find(root: dict, path: list[str]) -> dict:
     if node is root or node["commands"]:
         raise CommandError("No such command")
     return node
+
+
+def for_agents(root: dict) -> dict[str, dict]:
+    """The commands an agent may run, by name."""
+    if not root["commands"]:
+        name = " ".join(root["path"])
+        return {} if name in NOT_FOR_AGENTS else {name: root}
+    return {n: c for child in root["commands"] for n, c in for_agents(child).items()}
 
 
 def lane(path: list[str]) -> str:

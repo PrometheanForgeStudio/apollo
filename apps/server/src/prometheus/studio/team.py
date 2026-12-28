@@ -47,6 +47,8 @@ TOOL_GROUPS = {
         "list_pipelines",
         "plan_pipeline",
         "list_providers",
+        "list_commands",
+        "run_command",
         "list_runs",
         "read_run_log",
         "read_script_log",

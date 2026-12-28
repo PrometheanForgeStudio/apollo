@@ -1,7 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { PlusIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
+
+import { Button } from "@workspace/ui/components/button"
 
 import {
   Table,
@@ -29,6 +32,14 @@ export default function RunsPage() {
         title={t("runsPage.title")}
         description={t("runsPage.description")}
       />
+      <Button
+        size="sm"
+        className="self-start"
+        render={<Link href="/runs/new/" />}
+        nativeButton={false}
+      >
+        <PlusIcon data-icon="inline-start" /> {t("runsPage.new")}
+      </Button>
       <Problem error={error} />
       {data?.length === 0 ? <Muted>{t("runsPage.empty")}</Muted> : null}
       {data?.length ? (

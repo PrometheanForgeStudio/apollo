@@ -5,7 +5,6 @@
     "runs": "Runs",
     "tools": "Models & tools",
     "files": "Files",
-    "commands": "Commands",
     "dashboard": "Overview",
     "areas": {
       "build": "Build",
@@ -833,12 +832,13 @@
       "required": "required",
       "notSet": "(not set)",
       "run": "Run",
-      "title": "Commands",
-      "description": "Every pipeline command, drawn from the command line itself. Running one here shows up under Runs.",
+      "title": "New run",
+      "description": "Pick a pipeline command and run it. Its result shows under Runs.",
       "search": "Search commands",
       "pick": "Pick a command."
     },
     "runsPage": {
+      "new": "New run",
       "title": "Runs",
       "description": "Pipeline runs and commands. They keep running if Apollo restarts. Heavy work runs one at a time; the rest waits its turn.",
       "empty": "Nothing has run yet.",

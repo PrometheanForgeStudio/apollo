@@ -8,6 +8,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Boundary | Control | Status |
 |---|---|---|
 | Browser → server | accounts with Argon2 passwords, session cookie (ends at sign-out: each visit renews it for 400 days) + CSRF header on writes, login throttle; every `/api/studio` route needs an admin. Binds `127.0.0.1` by default; serve other machines behind a TLS proxy. Create the first account right after first start: until then whoever reaches the port can. The old Host/Origin allow-list (`proxy.ts`) is gone | built |
+| Agent → commands | `run_command` asks an admin before each run, and leaves out what only a person decides or another tool checks harder (`commands.NOT_FOR_AGENTS`) |
 | Server → commands | the browser sends a command *path* + form values; argv is built from the CLI schema (`studio/commands.py`); ids that could read as options are refused; no shell strings | built |
 | Server → files | `studio/files.py` confines reads to the readable folders, following links first; files are served sandboxed | built |
 | Core → providers | argv lists only (`tools.core.procs`), never `shell=True`; each run writes in its own stage folder | in progress |

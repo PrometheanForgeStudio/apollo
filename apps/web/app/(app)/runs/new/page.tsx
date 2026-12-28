@@ -147,7 +147,7 @@ function CommandForm({ command }: { command: CliCommand }) {
   )
 }
 
-export default function CommandsPage() {
+export default function NewRunPage() {
   const { t } = useTranslation("studio")
   const { data, error } = useStudio<CliCommand>("/commands")
   const [filter, setFilter] = React.useState("")

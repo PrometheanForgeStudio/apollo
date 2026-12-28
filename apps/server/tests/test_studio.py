@@ -16,6 +16,7 @@ from prometheus.assistant import chat
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
 from prometheus.studio import agent_ui, assets, commands, tools
+from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore, parse_progress
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext
@@ -225,6 +226,31 @@ def test_form_values_become_arguments() -> None:
                             {"name": "-rf"})  # fmt: skip
 
 
+def test_an_agent_runs_commands_but_not_a_persons_decisions(app, admin: TestClient) -> None:
+    ctx = SimpleNamespace(
+        deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    )
+    by_name = {t.name: t for t in TOOLS}
+    assert by_name["run_command"].requires_approval
+    list_commands = by_name["list_commands"].function
+    run_command = by_name["run_command"].function
+
+    listed = {c["name"] for c in list_commands(ctx)}
+    assert "manifest list" in listed and not listed & set(commands.NOT_FOR_AGENTS)
+    # Every name in the list of exceptions is still a command.
+    project = ProjectStore(app.state.settings.data_dir).active()
+    for name in commands.NOT_FOR_AGENTS:
+        commands.find(commands.tree(project), name.split())
+        with pytest.raises(ModelRetry):
+            run_command(ctx, name, {})
+    assert list_commands(ctx, "polyhaven search")["values"]
+    with pytest.raises(ModelRetry, match="takes no nonsense"):
+        run_command(ctx, "manifest list", {"nonsense": "1"})
+
+    run = run_command(ctx, "manifest list")
+    assert run["run_id"] in [r["id"] for r in admin.get("/api/studio/runs").json()]
+
+
 def test_ids_cannot_be_options() -> None:
     for value in ("--yes", "../x", ""):
         with pytest.raises(ValueError):
@@ -280,6 +306,7 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     }
     # Running a pipeline or the game and publishing are never offered outside the chat.
     chat_only = {"run_pipeline", "publish_asset", "start_game", "simulate_game", "export_game"}
+    chat_only |= {"run_command"}
     chat_only |= {"install_packages", "run_editor_script", "get_polyhaven"}
     assert changing == proposing | chat_only
     assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing | {
