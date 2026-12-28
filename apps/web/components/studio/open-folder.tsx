@@ -76,6 +76,8 @@ export function FolderDialog({
             aria-label={t("openFolder.path")}
             className="font-mono text-xs"
             value={typed ?? data?.path ?? path}
+            // The first listing fills the box: text typed before it lands after the home folder.
+            readOnly={!path && typed === null && !data && !error}
             onChange={(e) => setTyped(e.target.value)}
           />
         </form>

@@ -110,3 +110,19 @@ test("design pages are written, added and read back", async ({ page, apollo }) =
   await expect(page).toHaveURL(/\/assistant\//)
   await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(/Turn the game design document into tasks/)
 })
+
+test("the folder path can't be typed before the first listing fills it", async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/\/api\/studio\/folders/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto("/settings/project/")
+  await page.getByRole("button", { name: "Open folder" }).click()
+  const box = page.getByRole("dialog").getByRole("textbox", { name: "Folder path" })
+  await expect(box).not.toBeEditable()
+  release()
+  await expect(box).toBeEditable()
+  await expect(box).not.toHaveValue("")
+})

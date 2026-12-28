@@ -275,7 +275,10 @@ async function approveGates(page: Page, apollo: Apollo) {
     await expect(nothing.or(button)).toBeVisible()
     if (await nothing.isVisible()) return
     await button.click()
-    await page.getByRole("dialog").getByRole("button", { name: "Approve", exact: true }).click()
-    await expect(page.getByRole("dialog")).toHaveCount(0)
+    // Toasts are dialogs too: take the one with Cancel, whose name stays while it's busy.
+    const cancel = page.getByRole("button", { name: "Cancel", exact: true })
+    const asking = page.getByRole("dialog").filter({ has: cancel })
+    await asking.getByRole("button", { name: "Approve", exact: true }).click()
+    await expect(asking).toHaveCount(0)
   }
 }
