@@ -63,7 +63,8 @@ _ERROR = re.compile(r"^(?:SCRIPT |USER SCRIPT |USER )?(?:ERROR|Parse Error)\b", 
 # Godot goes on after a script fails to load or run, and a test runner can then end well.
 _SCRIPT_ERROR = re.compile(r"^SCRIPT ERROR:", re.MULTILINE)
 # A test's word on one acceptance criterion. Not anchored: Unreal puts its own words before it.
-_CHECK = re.compile(r"APOLLO-CHECK ([0-9a-f]{8}) (ok|fail)\b")
+# The list an agent reads shows keys in brackets, so one may print them that way.
+_CHECK = re.compile(r"APOLLO-CHECK \[?([0-9a-f]{8})\]? (ok|fail)\b")
 _PRESET_VALUE = re.compile(r'(name|platform|export_path)="(.*)"')
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 # Said by every sandboxed run: Godot looks for certificates it has no network to use.

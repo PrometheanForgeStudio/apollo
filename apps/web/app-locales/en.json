@@ -1057,7 +1057,7 @@
       "noChat": "The chat couldn't be made",
       "ask": "Work on this task: {{title}}\n\nYou are in a copy of the game on the branch {{branch}}. Make the change there. Don't merge or push: I review the diff in Apollo.",
       "askBrief": "The game brief:\n{{brief}}",
-      "askCriteria": "It works when:\n{{criteria}}\nFor each, write a test that asserts it and then prints APOLLO-CHECK <key> ok, or APOLLO-CHECK <key> fail, with the key in brackets. Run the tests with Apollo's start_game tool (kind tests, build {{build}}), not by running the engine yourself: only Apollo's runs are recorded. Report each as passed, failed or unchecked.",
+      "askCriteria": "It works when:\n{{criteria}}\nFor each, write a test that asserts it and then prints APOLLO-CHECK <key> ok, or APOLLO-CHECK <key> fail, where <key> is the code shown before that criterion, without the brackets. Run the tests with Apollo's start_game tool (kind tests, build {{build}}), not by running the engine yourself: only Apollo's runs are recorded. Report each as passed, failed or unchecked.",
       "criteria": "Check before you merge",
       "check": {
         "passed": "Passed",

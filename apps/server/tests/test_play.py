@@ -554,11 +554,11 @@ def test_an_ok_from_a_failed_run_is_not_a_pass(tmp_path: Path) -> None:
     log = tmp_path / "log.txt"
     log.write_text(
         "APOLLO-CHECK 0000000a ok\nLogTemp: Display: APOLLO-CHECK 0000000b fail\n"
-        "APOLLO-CHECK 0000000b ok\n",
+        "APOLLO-CHECK 0000000b ok\nAPOLLO-CHECK [0000000c] ok\n",
         "utf-8",
     )
     check = play.Run("tests", "Dungeon", None, log, log, log)
-    assert play._checks(check, 0, True) == {"0000000a": "ok", "0000000b": "fail"}
+    assert play._checks(check, 0, True) == {"0000000a": "ok", "0000000b": "fail", "0000000c": "ok"}
     assert play._checks(check, 0, False) == {"0000000b": "fail"}
 
 
