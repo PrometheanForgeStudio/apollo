@@ -601,10 +601,50 @@ def test_a_branch_run_reaches_only_the_branch_and_its_saves(
     log = tmp_path / "log.txt"
     run = play.Run("tests", "Dungeon", "abc", log, log, log, saves=saves, folder=copy)
     steps = play._steps(run, {"id": "godot", "program": shutil.which("godot")}, copy, tmp_path)
-    wrapped = play._sandbox(run, steps)
+    engine = {"id": "godot", "program": shutil.which("godot")}
+    wrapped = play._sandbox(run, steps, tmp_path, engine, copy / "apollo" / "shots")
     assert wrapped
-    play._drive(run, wrapped, True, True)
+    play._drive(run, wrapped, True)
     out = log.read_text("utf-8", errors="replace")
     assert run.exit_code == 0, out
     for line in ("read false", "wrote false", "saved true", "git false"):
         assert line in out
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="the sandbox is macOS only")
+def test_what_is_sandboxed_and_what_it_may_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("APOLLO_SANDBOX")
+    game, saves, work = tmp_path / "game", tmp_path / "saves", tmp_path / "work"
+    shots = game / "apollo" / "shots"
+    for folder in (game, saves, work / "io"):
+        folder.mkdir(parents=True)
+    (game / play.PRESETS).write_text(
+        '[preset.0]\nname="Web"\nplatform="Web"\n\n[preset.1]\nname="Phone"\nplatform="Android"\n'
+    )
+    godot = {"id": "godot", "program": "godot"}
+
+    def wrapped(kind: str, engine: dict = godot, preset: str = "") -> list[str] | None:
+        log, request = work / "log.txt", work / "io" / "shot-request"
+        run = play.Run(kind, "g", None, log, request, request, saves=saves, folder=game)
+        run.preset = preset
+        steps = play._sandbox(run, [(["true"], 1)], tmp_path, engine, shots)
+        return steps and steps[0][0]
+
+    window = wrapped("game")
+    assert window and "--window" in window
+    written = [window[i + 1] for i, a in enumerate(window) if a == "--write"]
+    # Never the folder that holds the log and the results.
+    assert str(work / "io") in written and str(shots) in written and str(work) not in written
+    for kind, preset in (("tests", ""), ("export", "Web")):
+        assert (argv := wrapped(kind, preset=preset)) and "--window" not in argv
+    assert wrapped("export", preset="Phone") is None
+    web = {"id": "threejs", "program": "/usr/local/bin/node"}
+    assert wrapped("tests", web) and not wrapped("install", web) and not wrapped("game", web)
+    assert wrapped("game", {"id": "unity", "program": "unity"}) is None
+
+    # A link in the game doesn't lead the game's writes out of it.
+    shutil.rmtree(shots)
+    shots.symlink_to(tmp_path)
+    assert str(shots) not in wrapped("game")

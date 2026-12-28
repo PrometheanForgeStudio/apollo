@@ -19,28 +19,41 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 
 ### What an agent writes and Apollo runs
 
-On macOS two things run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build
-scripts, and a task branch's Godot runs without a window (tests, simulation, editor script).
+On macOS these run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build scripts;
+a Godot game's tests, simulation, editor script, window and export; and a web game's tests,
+simulation and build. Game runs are sandboxed in the main folder and on task branches alike.
 
-| | Build script | Branch run |
+| | Build script | Game run |
 |---|---|---|
-| Reads | the library, the project folder, Blender | the branch copy, the game's saves, Godot |
-| Writes | the model's `scripts/` (not earlier scripts), `apollo/incoming/` | the branch copy (not its `.git`), the saves |
-| Environment | `PATH`, locale; `HOME` and `TMPDIR` inside what it writes | what Apollo gives a run; `HOME` and `TMPDIR` inside the saves |
+| Reads | the library, the project folder, Blender | the game folder or branch copy, the run's home, the engine (Node's folder for a web game) |
+| Writes | the model's `scripts/` (not earlier scripts), `apollo/incoming/` | the game folder or branch copy (not its `.git`), the run's home (the saves), an export's output |
+| Environment | `PATH`, locale; `HOME` and `TMPDIR` inside what it writes | what Apollo gives a run; `HOME` and `TMPDIR` inside the run's home |
+
+A Godot window also reads Apollo's capture script and writes the pictures folder and the folder
+Apollo passes requests in; not the folder with the log and results. A Godot export gets a new home
+with only a link to the export templates, which it can read.
 
 Neither has network, can start programs through the system, send Apple events, ask the Keychain or
-make links. Under `/Users`, `/Volumes` and the temporary folders it reads only what is listed. The
-rest of the disk (system folders, `/opt`, `/usr`, `/Applications`) stays readable: this is not a
-container. `APOLLO_SANDBOX=0` turns it off. A Blender or Godot started through a wrapper script in a
-home folder can't run sandboxed.
+make links. A Godot window may also use the system services for windows, drawing, input and sound;
+the clipboard stays closed. Under `/Users`, `/Volumes` and the temporary folders a program reads
+only what is listed. The rest of the disk (system folders, `/opt`, `/usr`, `/Applications`) stays
+readable: this is not a container. `APOLLO_SANDBOX=0` turns it off.
+
+What can fail inside it: a game that needs the network (online play, a web test that opens a port),
+a game controller, the clipboard, files linked from outside the game's folder, a Godot editor
+setting kept in the home folder, and a Blender or Godot started through a wrapper script in a home
+folder.
 
 Still open:
 
 - Linux and Windows have no sandbox: both run with the person's rights.
-- A branch's windowed game and its export are not sandboxed (the window and export templates need
-  more of the system). Apollo asks a person to confirm the branch's version first, unless the
-  project is unattended.
-- The main folder's runs, Unity, Unreal and web games (`npm` scripts) are not sandboxed.
+- Unity and Unreal are not sandboxed.
+- A web game's window (its browser) and `npm install` are not sandboxed. Install needs the network
+  and runs packages' own scripts.
+- A Godot export for another platform than Web, Linux, Windows or macOS is not sandboxed: it needs
+  SDKs or keys.
+- A sandboxed window talks to the window server. What that allows with the person's screen
+  recording or accessibility permissions has not been tested.
 - External agents (Claude Code and the like) run as the person, with their own network and keys;
   only what they ask permission for is shown.
 - A build script can read the whole project folder, and what it prints goes to the model.

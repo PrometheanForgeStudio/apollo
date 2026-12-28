@@ -23,7 +23,7 @@ Items 1 to 4 are merged (apollo#62, #65, #67). Each row keeps its "done when" an
 | # | Work | Depends | Done when |
 |---|---|---|---|
 | 1 | Planted-bug benchmark on a throwaway clone of Dungeon Heart (done: two runs on easy bugs, one through Apollo's chat; nobody played the game) | apollo#62 | An agent gets a task with criteria and a broken rule; it finds the bug, fixes it in a set number of tries, the tests pass on the merged code, and the game exports. The report lists what was and was not checked. The person's saves are untouched |
-| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials (done on macOS for what agents write; open: the agent programs, windowed runs, exports, the main folder, Linux, Windows) | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
+| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials (done on macOS for what agents write and for Godot and web game runs; open: the agent programs, Unity, Unreal, Linux, Windows) | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
 | 3 | Repair limit and task dependencies (done for Apollo's tools; open: an agent running the engine itself isn't counted, and can mark a dependency with no branch done) | 1 | After the set number of failed tries a task shows as blocked, with its evidence; a task whose dependencies are open is not started |
 | 4 | Tilesets and textures or materials (built: `tileset-2d`, `texture-pbr`; only made-up pictures tried, material maps estimated from brightness) | - | Each has a pipeline, checks and an import in a real Godot project |
 
@@ -69,7 +69,7 @@ Proposed next, for the owner to order:
 | Local or paid provider chosen per run, with consent | built |
 | Automatic fallback and ranking by quality, time and cost | missing |
 | Reuse of stage results keyed on inputs, tool and model versions | partly |
-| Sandbox for agents and scripts | partly: macOS, build scripts and headless branch runs (`SECURITY.md`) |
+| Sandbox for agents and scripts | partly: macOS, build scripts, Godot and web game runs (`SECURITY.md`) |
 | Each engine tested on each operating system before it is called supported | partly (`GAME_STUDIO.md`) |
 | Measures: accepted results, time to a playable feature, human fixes needed, false successes | missing |
 

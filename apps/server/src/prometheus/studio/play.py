@@ -72,8 +72,12 @@ _NO_CERTIFICATES = re.compile(r'^ERROR: Condition "ret != noErr".*\n +at: get_sy
 # Godot's import progress: hundreds of lines that hide the game's own.
 _BLANKS = re.compile(r"\n{3,}")
 _PROGRESS = re.compile(r"^\[ *(?:\d+%|DONE) *\] .*\n", re.MULTILINE)
-SANDBOXED = ("tests", "simulate", "script")
-"""What runs an agent's Godot code without a window: on macOS a branch of these is sandboxed."""
+SCRIPTED = ("tests", "simulate", "script")
+"""Godot runs a script to its end in these."""
+SANDBOXED = {"godot": (*SCRIPTED, "game", "export"), "threejs": ("tests", "simulate", "export")}
+"""What runs a game's code sandboxed on macOS, on a branch or not, by engine."""
+SANDBOXED_EXPORTS = ("Web", "Linux", "Linux/X11", "Windows Desktop", "macOS")
+"""The Godot platforms whose export needs only the export templates. Others need SDKs or keys."""
 _ENV = ("TMPDIR", "TEMP", "DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR")
 _ENV += ("XDG_CONFIG_HOME",)
 _ENV += ("XDG_DATA_HOME", "SystemRoot", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "APOLLO_HEADLESS")
@@ -101,6 +105,8 @@ class Run:
     preset: str = ""
     saves: Path | None = None
     """Where the game being run keeps its save files."""
+    home: Path | None = None
+    """The home folder of a sandboxed run, None for one that isn't."""
     env: dict[str, str] = field(default_factory=dict)
     """What this run tells the game."""
     strict: bool = False
@@ -589,24 +595,67 @@ def _checks(run: Run, start: int, ended_well: bool) -> dict[str, str]:
     return found
 
 
-def _sandbox(run: Run, steps: list[Step]) -> list[Step] | None:
+def _export_home(data_dir: Path) -> Path:
+    """A new home folder that holds only the way to the person's export templates."""
+    home = data_dir / "studio" / "export-home"
+    shutil.rmtree(home, ignore_errors=True)  # removes the link, not what it leads to
+    templates = Path("Library/Application Support/Godot/export_templates")
+    (home / templates).parent.mkdir(parents=True)
+    (home / templates).symlink_to(Path.home() / templates)
+    return home
+
+
+def _sandbox(
+    run: Run, steps: list[Step], data_dir: Path, engine: dict, shots: Path
+) -> list[Step] | None:
     """The steps inside the pipeline's sandbox: no network, nothing of the person's to read, and
-    writes only to the branch and its saves. None where it can't be done."""
+    writes only to the game's folder and what this run makes. None where it isn't done."""
     if sys.platform != "darwin" or os.environ.get("APOLLO_SANDBOX") == "0":
         return None
+    if run.kind not in SANDBOXED.get(engine["id"], ()):
+        return None
+    godot = engine["id"] == "godot"
+    read, write, home = [], [run.folder], run.saves
+    if godot and run.kind == "export":
+        platform = next(p["platform"] for p in presets(run.folder) if p["name"] == run.preset)
+        if platform not in SANDBOXED_EXPORTS:
+            return None
+        home = _export_home(data_dir)
+        read.append(Path.home() / "Library/Application Support/Godot/export_templates")
+    if run.output:
+        write.append(run.output.parent)
+    if run.script:
+        read.append(run.script)
+    if godot and run.kind == "game":
+        read.append(CAPTURE)
+        write.append(run.request.parent)
+        # A link in the game must not lead the game's writes out of it.
+        if shots.resolve().is_relative_to(shots.parents[1].resolve()):
+            shots.mkdir(parents=True, exist_ok=True)
+            write.append(shots)
+    if not godot:
+        # Node often lives in the person's home, where nothing else may be read.
+        node = Path(engine["program"]).resolve().parents[1]
+        if not Path.home().resolve().is_relative_to(node):
+            read.append(node)
+    tmp = home / ".tmp"
+    tmp.mkdir(exist_ok=True)
+    write += [home, tmp]  # the last is what sandbox.py makes the temporary folder
     settings = pipeline_settings()
     wrap = [settings.python, "-I", str(settings.pipeline_dir / "tools" / "core" / "sandbox.py")]
-    if run.script:
-        wrap += ["--read", str(run.script)]
-    # The copy's `.git` says where its repository is: Apollo runs git there, unsandboxed.
-    wrap += ["--keep", r"/[.]git(/|$)", "--write", str(run.folder)]
-    tmp = run.saves / ".tmp"
-    tmp.mkdir(exist_ok=True)
-    wrap += ["--write", str(run.saves), "--write", str(tmp), "--"]
-    return [([*wrap, *argv], timeout) for argv, timeout in steps]
+    if godot and run.kind == "game":
+        wrap.append("--window")
+    # A copy's `.git` says where its repository is: Apollo runs git there, unsandboxed.
+    wrap += ["--keep", r"/[.]git(/|$)"]
+    for path in read:
+        wrap += ["--read", str(path)]
+    for path in write:
+        wrap += ["--write", str(path)]
+    run.home = home
+    return [([*wrap, "--", *argv], timeout) for argv, timeout in steps]
 
 
-def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False) -> None:
+def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
     env = {
         **processes.environment(*_ENV),
         "APOLLO_SHOT_REQUEST": str(run.request),
@@ -625,10 +674,10 @@ def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False
                 # Only the game itself: what comes before it, like Godot's import, needs the
                 # person's own settings.
                 apart = _kept_apart(run.saves) if own_saves and index == len(steps) - 1 else {}
-                if sandboxed:
+                if run.home:
                     # The person's home can't be read or written, for the import either.
-                    apart = {"HOME": str(run.saves), "TMPDIR": str(run.saves / ".tmp")}
-                script = index == len(steps) - 1 and run.kind in SANDBOXED
+                    apart = {"HOME": str(run.home), "TMPDIR": str(run.home / ".tmp")}
+                script = index == len(steps) - 1 and run.kind in SCRIPTED
                 if index == len(steps) - 1:
                     out.flush()
                     last = run.log.stat().st_size
@@ -641,6 +690,8 @@ def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False
                         stdout=out,
                         stderr=subprocess.STDOUT,
                         env=env | apart,
+                        # A sandboxed program can't read the server's own folder.
+                        cwd=run.folder if run.home else None,
                         start_new_session=True,
                     )
                 try:
@@ -744,13 +795,15 @@ def start(
                 return version
             builds.ran(data_dir, project, build_id, version)
     work = data_dir / "studio" / "play"
-    work.mkdir(parents=True, exist_ok=True)
+    # What a sandboxed game may write, apart from the log and the results.
+    io = work / "io"
+    io.mkdir(parents=True, exist_ok=True)
     with _lock:
         current = _runs.get(data_dir)
         if current and not current.done:
             raise PlayError("Stop what is running first")
         run = Run(
-            kind, project.name, build_id, work / "log.txt", work / "shot-request", work / "input"
+            kind, project.name, build_id, work / "log.txt", io / "shot-request", io / "input"
         )
         run.preset, run.output = preset, output
         run.folder = folder
@@ -788,15 +841,11 @@ def start(
         _runs[data_dir] = run
     own_saves = found["id"] == "godot" and kind != "export"
     steps = _steps(run, found, folder, data_dir)
-    sandboxed = None
-    if found["id"] == "godot" and build_id and kind in SANDBOXED:
-        sandboxed = _sandbox(run, steps)
+    sandboxed = _sandbox(run, steps, data_dir, found, _shots(project))
     if sandboxed:
-        note = "Apollo runs this branch sandboxed: no network, writes only to it and its saves.\n"
+        note = "Apollo runs this sandboxed: no network, writes only to the game and this run.\n"
         run.log.write_text(note, "utf-8")
-    thread = threading.Thread(
-        target=_drive, args=(run, sandboxed or steps, own_saves, bool(sandboxed))
-    )
+    thread = threading.Thread(target=_drive, args=(run, sandboxed or steps, own_saves))
     thread.daemon = True
     thread.start()
     return None

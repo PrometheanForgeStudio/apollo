@@ -9,7 +9,7 @@ sandbox here yet: `available()` is false there, and callers must say so rather t
 
 Also a program of its own, for callers outside the pipeline:
 
-    python3 sandbox.py --write DIR [--read PATH] [--keep PATTERN] -- program args...
+    python3 sandbox.py [--window] --write DIR [--read PATH] [--keep PATTERN] -- program args...
 """
 
 from __future__ import annotations
@@ -25,6 +25,16 @@ OFF = "APOLLO_SANDBOX"
 """Set to 0 by a person whose game or script can't run sandboxed."""
 _HIDDEN = ("/Users", "/Volumes", "/private/tmp", "/private/var/folders")
 _KEPT = ("PATH", "LANG", "LC_ALL", "LC_CTYPE")
+_WINDOW = (
+    "com.apple.windowserver.active", "com.apple.CARenderServer", "com.apple.MTLCompilerService",
+    "com.apple.coreservices.launchservicesd", "com.apple.CoreServices.coreservicesd",
+    "com.apple.distributed_notifications@Uv3", "com.apple.system.notification_center",
+    "com.apple.iohideventsystem", "com.apple.bsd.dirhelper",
+    "com.apple.system.opendirectoryd.libinfo", "com.apple.system.opendirectoryd.membership",
+    "com.apple.audio.audiohald", "com.apple.audio.AudioComponentRegistrar",
+)
+"""The system services a window, its drawing and its sound need. The clipboard, the Keychain,
+the permission service and the Launch Services database are not among them."""
 
 
 def available() -> bool:
@@ -42,9 +52,9 @@ def _install(program: str) -> Path:
     return next((p for p in path.parents if p.suffix == ".app"), path)
 
 
-def profile(read: Sequence[Path], write: Sequence[Path], keep: str = "") -> str:
+def profile(read: Sequence[Path], write: Sequence[Path], keep: str = "", window: bool = False) -> str:
     """The sandbox profile. `keep` is a pattern of files that may not be written even inside
-    `write`."""
+    `write`. `window` lets the program open one."""
     hidden = dict.fromkeys([*_HIDDEN, str(Path.home().resolve())])
     allowed = [Path(p).resolve() for p in (*read, *write)]
     lines = [
@@ -67,16 +77,19 @@ def profile(read: Sequence[Path], write: Sequence[Path], keep: str = "") -> str:
         # A link left behind would send what Apollo writes later, unsandboxed, somewhere else.
         "(deny file-write-create (vnode-type SYMLINK))",
     ]
+    if window:
+        lines.append("(allow mach-lookup " + " ".join(f"(global-name {_quoted(n)})" for n in _WINDOW) + ")")
     if keep:
         # A regex string is read as written: escaping it as a path would change what it matches.
         lines.append(f'(deny file-write* (regex #"{keep}"))')
     return "\n".join(lines)
 
 
-def command(argv: Sequence[str], read: Sequence[Path] = (), write: Sequence[Path] = (), keep: str = "") -> list[str]:
+def command(argv: Sequence[str], read: Sequence[Path] = (), write: Sequence[Path] = (), keep: str = "",
+            window: bool = False) -> list[str]:
     """`argv` to run sandboxed. The first item is the program."""
     program = shutil.which(str(argv[0])) or str(argv[0])
-    rules = profile([_install(program), *read], write, keep)
+    rules = profile([_install(program), *read], write, keep, window)
     return [SANDBOX, "-p", rules, program, *map(str, argv[1:])]
 
 
@@ -88,11 +101,15 @@ def environment(home: Path) -> dict[str, str]:
 
 def main(args: list[str]) -> None:
     split = args.index("--")
+    window = "--window" in args[:split]
+    if window:
+        args = [a for i, a in enumerate(args) if i >= split or a != "--window"]
+        split -= 1
     given: dict[str, list[str]] = {"--read": [], "--write": [], "--keep": []}
     for flag, value in zip(args[:split:2], args[1:split:2]):
         given[flag].append(value)
     wrapped = command(args[split + 1:], [Path(p) for p in given["--read"]],
-                      [Path(p) for p in given["--write"]], "|".join(given["--keep"]))
+                      [Path(p) for p in given["--write"]], "|".join(given["--keep"]), window)
     # The caller made the environment: only the temporary folder has to be one of ours.
     os.execve(SANDBOX, wrapped, os.environ | {"TMPDIR": given["--write"][-1]})
 
