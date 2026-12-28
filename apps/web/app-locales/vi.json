@@ -979,6 +979,8 @@
       "compareVersions": "So sánh phiên bản",
       "waitingDecision": "Đang chờ quyết định của bạn",
       "stages": "Các bước",
+      "stagesCanvas": "Sơ đồ",
+      "canvasLabel": "Các giai đoạn pipeline dạng đồ thị",
       "assetChecksHint": "Được đo trên tệp đã xử lý. Lỗi chặn \"đã xác thực\", cảnh báo không.",
       "notValidated": "Chưa được xác thực.",
       "engineCheckHint": "Động cơ tự nó nhập và tải, không đầu.",

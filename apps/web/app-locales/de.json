@@ -979,6 +979,8 @@
       "compareVersions": "Versionen vergleichen",
       "waitingDecision": "Auf deine Entscheidung wartend",
       "stages": "Stufen",
+      "stagesCanvas": "Arbeitsfläche",
+      "canvasLabel": "Pipeline-Stufen als Graph",
       "assetChecksHint": "Am verarbeiteten File gemessen. Fehler blocken „validiert“; Warnungen nicht.",
       "notValidated": "Noch nicht validiert.",
       "engineCheckHint": "Von der Engine selbst importiert und geladen, headless.",

@@ -44,6 +44,14 @@ test("a sound is synthesised, listed, listened to and deleted", async ({ page, a
   await expect(page.getByRole("heading", { name: "Coin" })).toBeVisible()
   await expect(page.locator("audio").first()).toBeAttached()
 
+  // The stages as a graph: a node for each, joined by what they read.
+  await page.getByRole("button", { name: "Canvas", exact: true }).click()
+  const canvas = page.getByRole("group", { name: "Pipeline stages as a graph" })
+  await expect(canvas.locator(".react-flow__node").first()).toBeVisible()
+  await expect(canvas.locator(".react-flow__edge").first()).toBeAttached()
+  await page.keyboard.press("Escape")
+  await expect(canvas).toHaveCount(0)
+
   for (const tab of ["Validation", "Licence", "History", "Provenance", "Export"]) {
     await page.getByRole("tab", { name: tab }).click()
     await expect(page.getByRole("tabpanel", { name: tab })).toBeVisible()

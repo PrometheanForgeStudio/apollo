@@ -979,6 +979,8 @@
       "compareVersions": "バージョンを比較",
       "waitingDecision": "あなたの決定を待っています",
       "stages": "ステージ",
+      "stagesCanvas": "キャンバス",
+      "canvasLabel": "パイプラインの各段階のグラフ",
       "assetChecksHint": "処理済みファイルで測定。エラーは「バリデーション済み」をブロックし、警告はブロックしません。",
       "notValidated": "まだバリデーションされていません。",
       "engineCheckHint": "エンジン自体がインポートしロード、ヘッドレス。",

@@ -15,6 +15,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import {
   Table,
@@ -63,6 +70,7 @@ import { AssetDetails, RunRequest } from "@/components/studio/meant"
 import { OutputsPanel } from "@/components/studio/outputs-panel"
 import { Variants } from "@/components/studio/variants"
 import { LicencePanel, StageTimeline } from "@/components/studio/panels"
+import { PipelineCanvas } from "@/components/studio/pipeline-canvas"
 import { PublishButton } from "@/components/studio/publish-button"
 import { RobloxExport } from "@/components/studio/roblox-export"
 import type {
@@ -1087,6 +1095,29 @@ function Asset({ id }: { id: string }) {
                 <Card>
                   <CardHeader>
                     <CardTitle>{t("assetViewPage.stages")}</CardTitle>
+                    {rec.plan.length > 0 ? (
+                      <CardAction>
+                        <Dialog>
+                          <DialogTrigger
+                            render={<Button variant="outline" size="sm" />}
+                          >
+                            {t("assetViewPage.stagesCanvas")}
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-[92vw]">
+                            <DialogHeader>
+                              <DialogTitle>
+                                {t("assetViewPage.stages")}
+                              </DialogTitle>
+                            </DialogHeader>
+                            <PipelineCanvas
+                              plan={rec.plan}
+                              stages={rec.stages}
+                              approvals={rec.approvals}
+                            />
+                          </DialogContent>
+                        </Dialog>
+                      </CardAction>
+                    ) : null}
                   </CardHeader>
                   <CardContent>
                     <StageTimeline

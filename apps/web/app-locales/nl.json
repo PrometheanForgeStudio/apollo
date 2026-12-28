@@ -979,6 +979,8 @@
       "compareVersions": "Versies vergelijken",
       "waitingDecision": "Wacht op uw beslissing",
       "stages": "Fasen",
+      "stagesCanvas": "Canvas",
+      "canvasLabel": "Pipelinefasen als graaf",
       "assetChecksHint": "Gemeten op het verwerkte bestand. Fouten blokkeren «gevalideerd»; waarschuwingen niet.",
       "notValidated": "Nog niet gevalideerd.",
       "engineCheckHint": "Door de engine zelf geïmporteerd en geladen, headless.",

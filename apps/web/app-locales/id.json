@@ -979,6 +979,8 @@
       "compareVersions": "Bandingkan Versi",
       "waitingDecision": "Menunggu keputusan Anda",
       "stages": "Tahap",
+      "stagesCanvas": "Kanvas",
+      "canvasLabel": "Tahap pipeline sebagai graf",
       "assetChecksHint": "Diukur pada berkas yang diproses. Kesalahan memblokir \"divalidasi\", peringatan tidak.",
       "notValidated": "Belum divalidasi.",
       "engineCheckHint": "Mesin itu sendiri mengimpor dan memuat, tanpa head.",

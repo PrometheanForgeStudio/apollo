@@ -979,6 +979,8 @@
       "compareVersions": "Confronta versioni",
       "waitingDecision": "In attesa della tua decisione",
       "stages": "Fasi",
+      "stagesCanvas": "Tela",
+      "canvasLabel": "Fasi della pipeline come grafo",
       "assetChecksHint": "Misurato sul file elaborato. Gli errori bloccano «validato»; gli avvertimenti no.",
       "notValidated": "Non ancora validato.",
       "engineCheckHint": "Importato e caricato dal motore stesso, headless.",

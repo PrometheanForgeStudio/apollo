@@ -88,7 +88,7 @@ export function HardwareSummary({
   )
 }
 
-const STAGE_ICON = {
+export const STAGE_ICON = {
   pending: <CircleDashed className="size-4 text-muted-foreground" />,
   running: <Loader2 className="size-4 animate-spin text-primary" />,
   completed: (
@@ -239,7 +239,7 @@ export function StageTimeline({
   )
 }
 
-function ApprovalChip({
+export function ApprovalChip({
   state,
   when,
 }: {

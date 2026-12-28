@@ -979,6 +979,8 @@
       "compareVersions": "Sürümleri Karşılaştır",
       "waitingDecision": "Kararınız Bekleniyor",
       "stages": "Aşamalar",
+      "stagesCanvas": "Tuval",
+      "canvasLabel": "Graf olarak işlem hattı aşamaları",
       "assetChecksHint": "İşlenmiş dosya üzerinden ölçülür. Hatalar «doğrulandı»'yi engeller; uyarılar engellemez.",
       "notValidated": "Henüz doğrulanmadı.",
       "engineCheckHint": "Motor tarafından doğrudan içe aktarılır ve yüklenir, arayüzsüz.",

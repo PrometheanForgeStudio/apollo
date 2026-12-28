@@ -979,6 +979,8 @@
       "compareVersions": "Porównaj wersje",
       "waitingDecision": "Czeka na Twoją decyzję",
       "stages": "Etapy",
+      "stagesCanvas": "Płótno",
+      "canvasLabel": "Etapy potoku jako graf",
       "assetChecksHint": "Zmierzony na przetworzonym pliku. Błędy blokują «zweryfikowane»; ostrzeżenia nie.",
       "notValidated": "Nie jeszcze zweryfikowane.",
       "engineCheckHint": "Zaimportowane i wczytane przez sam silnik, bez interfejsu.",

@@ -979,6 +979,8 @@
       "compareVersions": "比较版本",
       "waitingDecision": "正等待您的决定",
       "stages": "阶段",
+      "stagesCanvas": "画布",
+      "canvasLabel": "流水线阶段图",
       "assetChecksHint": "在已处理文件上测量。错误会阻止“已验证”，警告不会。",
       "notValidated": "尚未验证。",
       "engineCheckHint": "引擎本身以无头模式导入并加载。",

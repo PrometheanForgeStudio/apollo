@@ -979,6 +979,8 @@
       "compareVersions": "Jämför versioner",
       "waitingDecision": "Väntar på ditt beslut",
       "stages": "Steg",
+      "stagesCanvas": "Arbetsyta",
+      "canvasLabel": "Pipelinesteg som graf",
       "assetChecksHint": "Mätt på bearbetade filer. Fel blockerar \"verifierat\", varningar gör det inte.",
       "notValidated": "Inte verifierat ännu.",
       "engineCheckHint": "Motorn importerar och laddar själv, headless.",

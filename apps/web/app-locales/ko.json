@@ -979,6 +979,8 @@
       "compareVersions": "버전 비교",
       "waitingDecision": "귀하의 결정을 기다리는 중",
       "stages": "단계",
+      "stagesCanvas": "캔버스",
+      "canvasLabel": "그래프로 본 파이프라인 단계",
       "assetChecksHint": "처리된 파일에서 측정됨. 오류는 «검증됨»을 차단하고, 경고는 차단하지 않음.",
       "notValidated": "아직 검증되지 않음.",
       "engineCheckHint": "엔진 자체가 가져오고 로드, 헤드리스.",

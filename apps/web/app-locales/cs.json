@@ -979,6 +979,8 @@
       "compareVersions": "Porovnat verze",
       "waitingDecision": "Čeká se na vaše rozhodnutí",
       "stages": "Kroky",
+      "stagesCanvas": "Plátno",
+      "canvasLabel": "Fáze pipeline jako graf",
       "assetChecksHint": "Měřeno na zpracovaných souborech. Chyby blokují „ověřeno“, varování ne.",
       "notValidated": "Ještě neověřeno.",
       "engineCheckHint": "Engine sám importuje a načítá, bezhlavě.",

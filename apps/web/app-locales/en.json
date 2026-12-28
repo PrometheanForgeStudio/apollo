@@ -979,6 +979,8 @@
       "compareVersions": "Compare versions",
       "waitingDecision": "Waiting on your decision",
       "stages": "Stages",
+      "stagesCanvas": "Canvas",
+      "canvasLabel": "Pipeline stages as a graph",
       "assetChecksHint": "Measured on the processed file. Errors block “validated”; warnings do not.",
       "notValidated": "Not validated yet.",
       "engineCheckHint": "Imported and loaded by the engine itself, headless.",

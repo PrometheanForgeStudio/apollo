@@ -979,6 +979,8 @@
       "compareVersions": "Comparar versiones",
       "waitingDecision": "Esperando tu decisión",
       "stages": "Etapas",
+      "stagesCanvas": "Lienzo",
+      "canvasLabel": "Etapas del pipeline como grafo",
       "assetChecksHint": "Medido en el archivo procesado. Los errores bloquean «validado»; las advertencias no.",
       "notValidated": "Aún no validado.",
       "engineCheckHint": "Importado y cargado por el propio motor, sin interfaz.",

@@ -979,6 +979,8 @@
       "compareVersions": "Compară Versiuni",
       "waitingDecision": "Așteaptă decizia ta",
       "stages": "Pași",
+      "stagesCanvas": "Planșă",
+      "canvasLabel": "Etapele pipeline-ului ca graf",
       "assetChecksHint": "Măsurat pe fișierele procesate. Erorile blocă \"validat\", avertizările nu.",
       "notValidated": "Înca neverificat.",
       "engineCheckHint": "Motorul însuși importează și încarca, fără head.",
