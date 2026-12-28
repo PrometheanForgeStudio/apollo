@@ -1,5 +1,96 @@
 # Roadmap
 
+Updated 2026-12-28. What to build next for the game studio. It builds on `GAME_STUDIO.md` (engine
+phases) and `PLAN_NEXT.md` (asset order and the owner's rules), and replaces neither.
+
+Sources: an outside review of Apollo (a ChatGPT conversation of 2026-12-28) compared with the code.
+"Missing" means a keyword search and the docs showed nothing, not a full code read. The order and the
+"done when" lines are proposals the owner can change.
+
+This is the short list. Every proposal from the review is in `STUDIO_BACKLOG.md`.
+
+## Position
+
+A local-first game studio that shows the content works in your game. It does not try to have the
+best generator. Keep the three layers (web app, server, pipeline) and the engines and models as
+replaceable tools. First users: solo developers, then developers already using agents, then small
+studios. Not AAA.
+
+## Next, in order
+
+| # | Work | Depends | Done when |
+|---|---|---|---|
+| 1 | Planted-bug benchmark on a throwaway clone of Dungeon Heart | apollo#62 | An agent gets a task with criteria and a broken rule; it finds the bug, fixes it in a set number of tries, the tests pass on the merged code, and the game exports. The report lists what was and was not checked. The person's saves are untouched |
+| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
+| 3 | Repair limit and task dependencies | 1 | After the set number of failed tries a task shows as blocked, with its evidence; a task whose dependencies are open is not started |
+| 4 | Tilesets and textures or materials | - | Each has a pipeline, checks and an import in a real Godot project |
+
+## Game loop
+
+| Item | State |
+|---|---|
+| Task branches, diff review, run, screenshot, input, logs, tests, export | built |
+| Acceptance criteria; results tied to the code they ran | apollo#62, not merged |
+| Task dependencies and a scheduler that starts what is ready | missing |
+| A limit on repair attempts, then "blocked" | missing |
+| One record for tasks, runs, outputs and checks, with more states than todo/doing/done | missing |
+| A check that the design is complete before building | missing |
+| Playing the exported build as a last test | not found |
+| Parallel tasks that cannot edit the same files | branches only |
+| Labels on a change: tests passed, played, export checked, approved by a person | missing |
+| Specialist agent roles | missing, not planned (below) |
+
+## Assets
+
+| Item | State |
+|---|---|
+| Versions, provenance, licence records, approval gates | built |
+| 3D props, characters, rigging, animation, LODs, music, sound effects | built; quality unevenly proven |
+| 2D sprites and atlases | built |
+| Sprite sheets an engine can play | partly |
+| Tilesets, UI pieces, textures and materials, VFX | missing |
+| Environments, collision meshes | missing |
+| Deeper checks on skinning, deformation and animation playback | partly |
+| Knowing which assets to redo when a source changes | parents are recorded, nothing acts on them |
+
+## Tools, safety and proof
+
+| Item | State |
+|---|---|
+| Local or paid provider chosen per run, with consent | built |
+| Automatic fallback and ranking by quality, time and cost | missing |
+| Reuse of stage results keyed on inputs, tool and model versions | partly |
+| Sandbox for agents and scripts | missing; a documented limit |
+| Each engine tested on each operating system before it is called supported | partly (`GAME_STUDIO.md`) |
+| Measures: accepted results, time to a playable feature, human fixes needed, false successes | missing |
+
+## Not now
+
+- A large orchestrator or a new agent framework: prove one loop first.
+- Specialist roles (producer, designer, artist, tester, reviewer).
+- Moving task and run records to a database, until the files are shown to be unreliable.
+- Switching providers automatically, and never to a paid or remote one without consent.
+- New services such as a queue or event broker (the owner keeps the current runner).
+
+## Risks
+
+- Other tools also let agents run and play a game: that alone will not set Apollo apart.
+- Apollo adds little over using the same tools by hand: the benchmark is how to find out.
+- Local models may be too slow or weak on modest hardware.
+- "Generated" read as "ready to ship", and licence claims taken as checked.
+
+## Later: compare with other ways of working
+
+After 1 to 3, build the same small feature with Apollo, by hand with Blender and Godot, and with a
+hosted generator; measure time, failures, human fixes and cost. The review named Meshy, Ludo.ai,
+Layer, Scenario and ComfyUI as neighbours. Its claims about them were not checked.
+
+---
+
+# Earlier roadmap: the asset studio (2026-12-18)
+
+Kept as history. Its paths (`backend/`, `app/`) are from before the move to the current layout.
+
 Updated 2026-12-18 (session 3). Each task lists dependencies and acceptance criteria. Task contracts for the
 next tasks are in §6.
 
