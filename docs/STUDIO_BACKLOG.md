@@ -32,7 +32,7 @@ from the docs, keyword searches and the code touched while writing this, not fro
 **Plan**
 - [ ] A production plan from the brief: mechanics, scenes, levels, assets, audio, UI, tests, exports.
 - [ ] A first vertical slice: player, movement, an obstacle or enemy, short level, respawn, goal and win, placeholders, basic sound and UI, test and export. In 3D: a space, character, camera, one interaction, an end state.
-- [ ] A task dependency graph, and a scheduler that starts only ready tasks.
+- [~] A task dependency graph, and a scheduler that starts only ready tasks. *(dependencies refuse a build; nothing starts tasks by itself)*
 
 **Assets for a task**
 - [ ] Each request states its use, limits, style references, formats and acceptance criteria.
@@ -207,7 +207,7 @@ An acceptance profile per milestone, versioned. For a platformer slice:
 
 ## 11. Safety
 
-- [ ] Sandbox for agents and build scripts: writable folders, environment allowlist, containers or OS isolation where practical. *(partly: macOS, build scripts and headless branch runs; `SECURITY.md`)*
+- [~] Sandbox for agents and build scripts: writable folders, environment allowlist, containers or OS isolation where practical. *(partly: macOS, build scripts and headless branch runs; `SECURITY.md`)*
 - [ ] A network and credential policy per executor; only the keys a provider needs.
 - [ ] Separate permissions: read, write in scope, run commands, run the game, install, download, network, paid APIs, export, merge or publish.
 - [~] An approval is tied to the exact action, revision and settings; a material change asks again.

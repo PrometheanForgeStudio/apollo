@@ -18,12 +18,20 @@ studios. Not AAA.
 
 ## Next, in order
 
+Items 1 to 4 are merged (apollo#62, #65, #67). Each row keeps its "done when" and says what is left.
+
 | # | Work | Depends | Done when |
 |---|---|---|---|
-| 1 | Planted-bug benchmark on a throwaway clone of Dungeon Heart (one run passed, limits in `AGENT_HANDOFF.md`) | apollo#62 | An agent gets a task with criteria and a broken rule; it finds the bug, fixes it in a set number of tries, the tests pass on the merged code, and the game exports. The report lists what was and was not checked. The person's saves are untouched |
-| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials (built for what agents write, macOS; not the agent programs themselves; not merged) | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
-| 3 | Repair limit and task dependencies (built, not merged) | 1 | After the set number of failed tries a task shows as blocked, with its evidence; a task whose dependencies are open is not started |
-| 4 | Tilesets and textures or materials (built: `tileset-2d`, `texture-pbr`; not merged; drawn pictures not tried) | - | Each has a pipeline, checks and an import in a real Godot project |
+| 1 | Planted-bug benchmark on a throwaway clone of Dungeon Heart (done: two runs on easy bugs, one through Apollo's chat; nobody played the game) | apollo#62 | An agent gets a task with criteria and a broken rule; it finds the bug, fixes it in a set number of tries, the tests pass on the merged code, and the game exports. The report lists what was and was not checked. The person's saves are untouched |
+| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials (done on macOS for what agents write; open: the agent programs, windowed runs, exports, the main folder, Linux, Windows) | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
+| 3 | Repair limit and task dependencies (done for Apollo's tools; open: an agent running the engine itself isn't counted, and can mark a dependency with no branch done) | 1 | After the set number of failed tries a task shows as blocked, with its evidence; a task whose dependencies are open is not started |
+| 4 | Tilesets and textures or materials (built: `tileset-2d`, `texture-pbr`; only made-up pictures tried, material maps estimated from brightness) | - | Each has a pipeline, checks and an import in a real Godot project |
+
+Proposed next, for the owner to order:
+
+- Acceptance criteria that run. They are text only, so "done" still rests on tests written per task.
+- Install `claude-agent-acp` from the app; the benchmark needed it installed by hand.
+- Decide whether `get_polyhaven` should show an approval card before it downloads.
 
 ## Game loop
 
