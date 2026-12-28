@@ -101,6 +101,18 @@ class CharacterPipelineTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no back picture"):
             pipelines.get("prop-3d").build({**base, "back_view": "none"})
 
+    def test_the_cut_out_waits_for_approval_only_when_asked(self):
+        base = {"name": "x", "source": "image", "image": "a.png"}
+        for installed in (True, False):
+            with mock.patch.object(BirefNet, "detect", return_value=ProviderStatus(installed)):
+                for name in ("prop-3d", "character-3d", "prop-sheet-3d"):
+                    stages = {s.id: s for s in pipelines.get(name).build({**base, "approve_cutout": "yes"})}
+                    self.assertEqual(stages["cutout"].approval, "after", name)
+                plain = {s.id: s for s in pipelines.get("prop-3d").build(dict(base))}
+            self.assertEqual("cutout" in plain, installed)
+            if installed:
+                self.assertIsNone(plain["cutout"].approval)
+
     def test_a_skin_repaints_the_saved_shape_and_keeps_the_rig(self):
         params = {"name": "x", "source": "image", "image": "a.png", "back_view": "draw", "skin_version": "v0001",
                   "skin": "make the boots white", "provider.rig": "skintokens", "motions": "walk",

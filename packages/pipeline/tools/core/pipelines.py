@@ -702,10 +702,13 @@ def _prop3d_stages(p: dict) -> list[Stage]:
         src_inputs = {"image": front_picture}
         # Cut the subject out here when BiRefNet is set up; otherwise the 3D provider does it.
         # Hunyuan3D and Stable Fast 3D cannot, so for them the stage is always planned and a missing
-        # BiRefNet stops the plan.
-        if BirefNet().detect().installed or p.get("provider.source") in ("hunyuan3d", "sf3d") or p.get("hero_face") == "yes":
+        # BiRefNet stops the plan. So does asking to see the cut-out, which needs the stage.
+        look = _yes(p, "approve_cutout", "no")
+        if (look or BirefNet().detect().installed or p.get("provider.source") in ("hunyuan3d", "sf3d")
+                or p.get("hero_face") == "yes"):
             stages.append(Stage("cutout", capability="image.remove-background", provider="birefnet",
-                                title="Remove the background", inputs={"image": front_picture}))
+                                title="Remove the background", inputs={"image": front_picture},
+                                approval="after" if look else None))
             src_inputs = {"image": "cutout:image"}
     elif source == "addon":
         src_params.update(addon=_required(p, "addon", "an installed add-on's id"),
@@ -829,6 +832,9 @@ PROP_3D = Pipeline(
                   show_when={"source": ["image"]}),
         ParamSpec("left_image", "Picture of its left side", "file", None,
                   help="optional; without it the right side is mirrored", show_when={"source": ["image"]}),
+        ParamSpec("approve_cutout", "Check the cut-out first", "choice", "no", ["no", "yes"],
+                  help="yes: wait for your approval of the background removal before the mesh is made (needs BiRefNet)",
+                  show_when={"source": ["image"]}),
         ParamSpec("pixel_match", "Paint from the picture", "choice", "yes", ["yes", "no"],
                   help="copy the picture's own pixels onto the parts it can see", show_when={"source": ["image"]}),
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
@@ -1298,6 +1304,9 @@ CHARACTER_3D = Pipeline(
                   show_when={"source": ["image"]}),
         ParamSpec("left_image", "Picture of its left side", "file", None,
                   help="optional; without it the right side is mirrored", show_when={"source": ["image"]}),
+        ParamSpec("approve_cutout", "Check the cut-out first", "choice", "no", ["no", "yes"],
+                  help="yes: wait for your approval of the background removal before the mesh is made (needs BiRefNet)",
+                  show_when={"source": ["image"]}),
         ParamSpec("pixel_match", "Paint from the picture", "choice", "yes", ["yes", "no"],
                   help="copy the picture's own pixels onto the parts it can see", show_when={"source": ["image"]}),
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
@@ -1462,6 +1471,9 @@ PROP_SHEET_3D = Pipeline(
         ParamSpec("source", "Where the sheet comes from", "choice", "image", ["image", "import"],
                   "image: a picture of separate props with space between them · import: a GLB holding them"),
         ParamSpec("image", "Picture of the props", "file", None, show_when={"source": ["image"]}),
+        ParamSpec("approve_cutout", "Check the cut-out first", "choice", "no", ["no", "yes"],
+                  help="yes: wait for your approval of the background removal before the mesh is made (needs BiRefNet)",
+                  show_when={"source": ["image"]}),
         ParamSpec("pixel_match", "Paint from the picture", "choice", "yes", ["yes", "no"],
                   help="copy the picture's own pixels onto the parts it can see", show_when={"source": ["image"]}),
         ParamSpec("image_licence", "Picture's licence", "choice", "unknown",
