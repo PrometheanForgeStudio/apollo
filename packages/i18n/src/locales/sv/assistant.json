@@ -48,6 +48,7 @@
     "running": "Pågår",
     "done": "Klart",
     "denied": "Nekad",
+    "askedBy": "Begärs av {{agent}}",
     "arguments": "Argument",
     "result": "Resultat",
     "picture": "Bild {{number}}"

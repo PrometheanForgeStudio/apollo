@@ -71,6 +71,7 @@ export const EMPTY_PART = {
   steps: null,
   url: "",
   seconds: null,
+  agent: "",
 }
 
 /** Tool calls of one kind in a row make one task. */

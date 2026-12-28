@@ -48,6 +48,7 @@
     "running": "Berjalan",
     "done": "Selesai",
     "denied": "Ditolak",
+    "askedBy": "Diminta oleh {{agent}}",
     "arguments": "Argumen",
     "result": "Hasil",
     "picture": "Gambar {{number}}"

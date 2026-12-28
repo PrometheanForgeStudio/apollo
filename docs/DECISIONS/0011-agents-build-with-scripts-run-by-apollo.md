@@ -14,7 +14,8 @@ nobody could read how a model was made or make it again, and Blender had to be o
 - Each script is kept, numbered, in `<library>/<asset-id>/scripts/`, never in Apollo's repository or
   the game's. `work.blend` beside them holds the model between runs. A failed script changes nothing
   and is kept as `.failed.py`.
-- No Approve card, as before. The script is not sandboxed. The tool is given to the chat, the agents
+- No Approve card, as before. The script is not sandboxed (changed 2026-12-28: it is on macOS, see
+  `SECURITY.md`). The tool is given to the chat, the agents
   Apollo runs and full-control tokens; not to read-only tokens, the assistant automation or the
   advisor (`metadata={"changes": True}`).
 - Blender MCP is removed: its download, its component, `open_blender` and the viewport picture.

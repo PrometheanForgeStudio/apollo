@@ -20,25 +20,25 @@ studios. Not AAA.
 
 | # | Work | Depends | Done when |
 |---|---|---|---|
-| 1 | Planted-bug benchmark on a throwaway clone of Dungeon Heart | apollo#62 | An agent gets a task with criteria and a broken rule; it finds the bug, fixes it in a set number of tries, the tests pass on the merged code, and the game exports. The report lists what was and was not checked. The person's saves are untouched |
-| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
-| 3 | Repair limit and task dependencies | 1 | After the set number of failed tries a task shows as blocked, with its evidence; a task whose dependencies are open is not started |
-| 4 | Tilesets and textures or materials | - | Each has a pipeline, checks and an import in a real Godot project |
+| 1 | Planted-bug benchmark on a throwaway clone of Dungeon Heart (one run passed, limits in `AGENT_HANDOFF.md`) | apollo#62 | An agent gets a task with criteria and a broken rule; it finds the bug, fixes it in a set number of tries, the tests pass on the merged code, and the game exports. The report lists what was and was not checked. The person's saves are untouched |
+| 2 | Sandbox for agents and build scripts: writable folders, environment, network, credentials (built for what agents write, macOS; not the agent programs themselves; not merged) | - | A script that tries to read a file or reach a host outside its allowance fails, on macOS. `SECURITY.md` says what is still open |
+| 3 | Repair limit and task dependencies (built, not merged) | 1 | After the set number of failed tries a task shows as blocked, with its evidence; a task whose dependencies are open is not started |
+| 4 | Tilesets and textures or materials (built: `tileset-2d`, `texture-pbr`; not merged; drawn pictures not tried) | - | Each has a pipeline, checks and an import in a real Godot project |
 
 ## Game loop
 
 | Item | State |
 |---|---|
 | Task branches, diff review, run, screenshot, input, logs, tests, export | built |
-| Acceptance criteria; results tied to the code they ran | apollo#62, not merged |
-| Task dependencies and a scheduler that starts what is ready | missing |
-| A limit on repair attempts, then "blocked" | missing |
+| Acceptance criteria; results tied to the code they ran | built |
+| Task dependencies | built; nothing starts ready tasks by itself |
+| A limit on repair attempts, then "blocked" | built: three failed test runs |
 | One record for tasks, runs, outputs and checks, with more states than todo/doing/done | missing |
 | A check that the design is complete before building | missing |
 | Playing the exported build as a last test | not found |
 | Parallel tasks that cannot edit the same files | branches only |
 | Labels on a change: tests passed, played, export checked, approved by a person | missing |
-| Specialist agent roles | missing, not planned (below) |
+| Specialist agent roles | built (`GAME_STUDIO.md`, "The team"); one at a time |
 
 ## Assets
 
@@ -48,7 +48,7 @@ studios. Not AAA.
 | 3D props, characters, rigging, animation, LODs, music, sound effects | built; quality unevenly proven |
 | 2D sprites and atlases | built |
 | Sprite sheets an engine can play | partly |
-| Tilesets, UI pieces, textures and materials, VFX | missing |
+| Tilesets, UI pieces, textures and materials, VFX | partly: square tilesets and materials with estimated maps (`PIPELINES.md` §2q); no UI pieces, autotile or VFX |
 | Environments, collision meshes | missing |
 | Deeper checks on skinning, deformation and animation playback | partly |
 | Knowing which assets to redo when a source changes | parents are recorded, nothing acts on them |
@@ -60,14 +60,13 @@ studios. Not AAA.
 | Local or paid provider chosen per run, with consent | built |
 | Automatic fallback and ranking by quality, time and cost | missing |
 | Reuse of stage results keyed on inputs, tool and model versions | partly |
-| Sandbox for agents and scripts | missing; a documented limit |
+| Sandbox for agents and scripts | partly: macOS, build scripts and headless branch runs (`SECURITY.md`) |
 | Each engine tested on each operating system before it is called supported | partly (`GAME_STUDIO.md`) |
 | Measures: accepted results, time to a playable feature, human fixes needed, false successes | missing |
 
 ## Not now
 
 - A large orchestrator or a new agent framework: prove one loop first.
-- Specialist roles (producer, designer, artist, tester, reviewer).
 - Moving task and run records to a database, until the files are shown to be unreliable.
 - Switching providers automatically, and never to a paid or remote one without consent.
 - New services such as a queue or event broker (the owner keeps the current runner).

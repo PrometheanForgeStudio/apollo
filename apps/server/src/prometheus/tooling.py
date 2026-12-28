@@ -28,6 +28,17 @@ class ToolContext:
 
 
 @dataclass(frozen=True)
+class Specialist:
+    """A helper with a job of its own, that the assistant can delegate to."""
+
+    name: str
+    description: str
+    instructions: str
+    tools: frozenset[str]
+    """The names of the app's tools it may use."""
+
+
+@dataclass(frozen=True)
 class LocalMcp:
     """An MCP server this app installed on its own machine, for every agent it runs. Its tools are
     called without asking the admin, so a feature offers one only where the admin chose that."""

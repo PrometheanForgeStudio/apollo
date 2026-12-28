@@ -14,10 +14,11 @@ from fastapi import FastAPI
 
 from prometheus import workspace
 from prometheus.features import Feature
-from prometheus.studio import api, builds, play
+from prometheus.studio import api, builds, overview, play, team
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, skills_root
+from prometheus.tooling import Specialist
 
 log = logging.getLogger(__name__)
 
@@ -53,9 +54,34 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     workspace.set_chat_root(data_dir, None)
 
 
+def _specialists(data_dir: Path) -> list[Specialist]:
+    project = ProjectStore(data_dir).active()
+    return [
+        Specialist(r.name, r.description, team.briefing(r), r.tools)
+        for r in team.roles(project).values()
+        if not r.lead
+    ]
+
+
+def _briefing(data_dir: Path, conversation_id: str) -> str:
+    """A task's chat works as the task's role."""
+    project = ProjectStore(data_dir).active()
+    build = builds.of_chat(data_dir, conversation_id)
+    if not build or build["project"] != project.name:
+        return ""
+    try:
+        task = next((t for t in overview.tasks(project) if t.get("id") == build["task_id"]), {})
+    except ValueError:
+        return ""
+    role = team.roles(project).get(task.get("role") or "")
+    return team.briefing(role) if role else ""
+
+
 feature = Feature(
     routers=(api.router,),
     tools=TOOLS,
     lifespan=lifespan,
     skills=skills_root,
+    specialists=_specialists,
+    briefing=_briefing,
 )

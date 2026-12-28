@@ -48,6 +48,7 @@
     "running": "Выполняется",
     "done": "Готово",
     "denied": "Отклонено",
+    "askedBy": "Запрашивает {{agent}}",
     "arguments": "Аргументы",
     "result": "Результат",
     "picture": "Изображение {{number}}"

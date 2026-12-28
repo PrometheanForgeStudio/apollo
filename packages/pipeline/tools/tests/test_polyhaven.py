@@ -1,10 +1,24 @@
 import hashlib
+import argparse
+import contextlib
+import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.core import polyhaven
+from tools.core.assets import Library
+from tools.core.cli import add_parsers, handle
+
+
+def cli(argv):
+    parser = argparse.ArgumentParser()
+    add_parsers(parser.add_subparsers(dest="domain"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        return handle(parser.parse_args(argv))
 
 DL = "https://dl.polyhaven.org/file/"
 
@@ -47,6 +61,14 @@ class PolyHavenTest(unittest.TestCase):
                                     "url": "https://polyhaven.com/a/rock_29"})
         with self.assertRaises(ValueError):
             polyhaven.search("x", "brushes", get=Fake())
+
+    def test_the_command_downloads_beside_the_models_scripts(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"APOLLO_LIBRARY": folder}):
+            asset = Library().create("Crate")["id"]
+            with mock.patch.object(polyhaven, "fetch", return_value={"paths": {}}) as fetch:
+                self.assertEqual(cli(["polyhaven", "fetch", "brick", f"--asset={asset}", "--json"]), 0)
+                self.assertEqual(cli(["polyhaven", "fetch", "brick", "--asset=nothing", "--json"]), 1)
+            fetch.assert_called_once_with("brick", "1k", Library().asset_dir(asset) / "scripts" / "polyhaven" / "1k")
 
     def test_fetch_each_type(self):
         for kind, names in ((2, {"gltf", "textures/a.jpg"}), (1, {"Diffuse"}), (0, {"hdri"})):

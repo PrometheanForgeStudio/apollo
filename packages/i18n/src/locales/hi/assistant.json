@@ -48,6 +48,7 @@
     "running": "चल रहा है",
     "done": "पूरा हुआ",
     "denied": "मना किया गया",
+    "askedBy": "{{agent}} ने पूछा",
     "arguments": "आर्ग्युमेंट",
     "result": "नतीजा",
     "picture": "चित्र {{number}}"

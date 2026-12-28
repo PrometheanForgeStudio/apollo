@@ -48,6 +48,7 @@
     "running": "Probíhá",
     "done": "Hotovo",
     "denied": "Zamítnuto",
+    "askedBy": "Žádá {{agent}}",
     "arguments": "Argumenty",
     "result": "Výsledek",
     "picture": "Obrázek {{number}}"

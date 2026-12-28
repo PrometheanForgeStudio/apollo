@@ -79,6 +79,35 @@ and `build-game` skills say how.
 Limit: Godot gives no way to tell a game where an injected mouse is, so a game that calls
 `get_mouse_position()` sees the real cursor. Reading the event's position works.
 
+## The team
+
+`studio/team.py`; one Markdown file per role in `studio/roles/`, or `<game>/apollo/team/<name>.md`:
+
+```markdown
+---
+title: Combat designer
+description: "Weapons, enemies and how a fight feels."
+tools: [design, balance]
+---
+How this specialist works.
+```
+
+Tool groups are `design`, `plan`, `code`, `play`, `balance`, `export` and `assets`; every role can
+also read the game. A role narrows the tools, it never skips an Approve card.
+
+| Where | How a role is used |
+|---|---|
+| Chat with a model, delegation on (Settings, AI) | The assistant leads and delegates with `delegate_task`; specialists run one level deep, without the chat's history |
+| A task's chat | The agent works as the task's role |
+| Outside agents (Claude Code, omp) | `list_team`, `read_role` and the `lead-team` skill; they use their own subagents |
+
+- Work is handed over through the design pages and the task list, not through shared chat.
+- A plain model cannot edit files, so its programmers only reach the game through
+  `run_editor_script`.
+- A specialist waiting for approval is forgotten when the server restarts.
+- Not built: specialists working at the same time, a model per role, a scheduler that starts ready
+  tasks by itself.
+
 ## three.js and Unity
 
 | Operation | three.js (web) | Unity |

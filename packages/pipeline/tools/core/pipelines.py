@@ -2046,9 +2046,10 @@ FINISHES_3D = Pipeline(
 
 # Audio has its own file; it uses _licences_md from here when it packages.
 from tools.core.audio_pipelines import MUSIC, SFX  # noqa: E402
+from tools.core.surface_pipelines import TEXTURE_PBR, TILESET_2D  # noqa: E402
 
 PIPELINES: dict[str, Pipeline] = {p.id: p for p in (PROP_3D, PROP_3D_FROM_BRIEF, PROP_SHEET_3D, CHARACTER_3D,
-                                                    SPRITE_2D, MUSIC, SFX, ANIMATE_3D,
+                                                    SPRITE_2D, TILESET_2D, TEXTURE_PBR, MUSIC, SFX, ANIMATE_3D,
                                                     CHANGE_3D, CREATE_3D,
                                                     COPY_3D, FINISHES_3D, MARKET_3D)}
 

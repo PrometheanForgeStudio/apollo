@@ -48,6 +48,7 @@
     "running": "W toku",
     "done": "Gotowe",
     "denied": "Odrzucono",
+    "askedBy": "Prosi: {{agent}}",
     "arguments": "Argumenty",
     "result": "Wynik",
     "picture": "Obraz {{number}}"

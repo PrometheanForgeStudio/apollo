@@ -4,16 +4,19 @@
     <library>/<asset-id>/scripts/work.blend    the model as the scripts left it
     <library>/<asset-id>/scripts/look/         pictures of it after the last run
 
-No person approves these (docs/DECISIONS/0011). The script is not sandboxed.
+No person approves these (docs/DECISIONS/0011). On macOS the script runs sandboxed (sandbox.py): no
+network, it reads the library and the project folder, and it writes only in the asset's scripts folder
+and the project's apollo/incoming/. Elsewhere it has the person's rights.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
-from tools.core import outputs, procs
+from tools.core import outputs, procs, sandbox
 from tools.core.assets import Library
 from tools.core.providers.blender import blender_exe, script_error
 from tools.core.storage import FileLock, read_json
@@ -63,9 +66,24 @@ def run(library: Library, asset_id: str, name: str, code: str, start: str = "", 
         log.unlink(missing_ok=True)
         args = {"script": str(path), "blend": str(blend), "source": str(source) if source else None,
                 "model": str(model) if model else None, "glb": str(glb), "report": str(report_file)}
+        command = [exe, "-b", "--factory-startup", "--python-exit-code", "1", "--python", str(RUNNER),
+                   "--", json.dumps(args)]
+        env = None
+        if sandbox.available():
+            tmp = folder / ".tmp"
+            tmp.mkdir(exist_ok=True)
+            # The scripts that already ran stay as they were.
+            read, write = [RUNNER.parent.parent.parent, library.root], [folder]
+            if project := os.environ.get("STUDIO_REPO_ROOT"):
+                if Path(project).is_dir():      # where a finished model is handed over
+                    incoming = Path(project) / "apollo" / "incoming"
+                    incoming.mkdir(parents=True, exist_ok=True)
+                    read.append(Path(project))
+                    write.append(incoming)
+            command = sandbox.command(command, read=read, write=write, keep=r"/scripts/[0-9][0-9][0-9]-[^/]*\.py$")
+            env = sandbox.environment(tmp)
         try:
-            procs.run([exe, "-b", "--factory-startup", "--python-exit-code", "1", "--python", RUNNER,
-                       "--", json.dumps(args)], log, cwd=folder, timeout_s=TIMEOUT)
+            procs.run(command, log, cwd=folder, env=env, timeout_s=TIMEOUT)
         except procs.ProcessFailed as e:
             failed = path.with_suffix(".failed.py")
             path.rename(failed)
@@ -73,7 +91,7 @@ def run(library: Library, asset_id: str, name: str, code: str, start: str = "", 
             raise ValueError(f"the script failed, nothing was changed: {why} (saved as {failed})") from None
         if not report_file.is_file():
             raise ValueError(f"Blender wrote no report; see {log}")
-        report = {"script": str(path), **read_json(report_file), "images": []}
+        report = {"script": str(path), "sandboxed": env is not None, **read_json(report_file), "images": []}
         if look and glb.is_file():
             try:      # the script has run and is saved: a picture that fails must not say otherwise
                 outputs._blender("review_sheet.py", [glb, "--out", shots / "views.png", "--res", "500"], shots)

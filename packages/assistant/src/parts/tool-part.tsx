@@ -53,8 +53,8 @@ function ToolCard({
   onDecide: (approved: boolean) => void
 }) {
   const { t } = useTranslation("assistant")
-  if (waiting)
-    return (
+  if (waiting) {
+    const card = (
       <Confirmation
         name={part.name}
         args={part.args}
@@ -62,6 +62,16 @@ function ToolCard({
         onDecide={onDecide}
       />
     )
+    if (!part.agent) return card
+    return (
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-xs text-muted-foreground">
+          {t("tool.askedBy", { agent: part.agent })}
+        </p>
+        {card}
+      </div>
+    )
+  }
 
   const running = live && !part.status
   const failed = part.status === "error" || part.status === "denied"

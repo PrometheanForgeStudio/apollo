@@ -65,7 +65,13 @@ def add_parsers(subparsers) -> None:
     ar.add_argument("--json", action="store_true")
 
     ph = subparsers.add_parser("polyhaven", help="Free CC0 textures, models and HDRIs")
-    phs = ph.add_subparsers(dest="polyhaven_cmd", required=True).add_parser("search", help="Search polyhaven.com")
+    phc = ph.add_subparsers(dest="polyhaven_cmd", required=True)
+    phf = phc.add_parser("fetch", help="Download one into a model's build scripts folder")
+    phf.add_argument("id")
+    phf.add_argument("--asset", required=True)
+    phf.add_argument("--resolution", default="1k", choices=("1k", "2k", "4k"))
+    phf.add_argument("--json", action="store_true")
+    phs = phc.add_parser("search", help="Search polyhaven.com")
     phs.add_argument("--query", required=True)
     phs.add_argument("--type", default="textures", choices=("textures", "models", "hdris"))
     phs.add_argument("--json", action="store_true")
@@ -412,6 +418,18 @@ def _handle(args: argparse.Namespace) -> int:
         except (ValueError, OSError, subprocess.SubprocessError) as e:
             _print({"ok": False, "error": str(e)}, args.json, f"error: {e}")
             return 1
+        return 0
+    if args.domain == "polyhaven" and args.polyhaven_cmd == "fetch":
+        from tools.core.assets import AssetNotFound, Library
+        try:
+            library = Library()
+            library.get(args.asset)
+            into = library.asset_dir(args.asset) / "scripts" / "polyhaven" / args.resolution
+            got = polyhaven.fetch(args.id, args.resolution, into)
+        except (OSError, ValueError, AssetNotFound) as e:
+            _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+            return 1
+        _print(got, args.json, "\n".join(got["paths"].values()))
         return 0
     if args.domain == "polyhaven":
         try:

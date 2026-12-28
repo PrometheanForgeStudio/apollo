@@ -33,6 +33,14 @@ class TwoD(Provider):
             "image.check.2d",
             "2D quality checks: block size, palette, tile repeat, anchor, colour space",
             inputs={"image": "image.png"}, outputs={"report": "report.json"}),
+        Capability(
+            "image.tiles", "Cut or gather square tiles into an atlas with a Godot TileSet",
+            inputs={"image_1": "image.png"}, outputs={"atlas": "image.png", "resource": "text.plain",
+                                                      "layout": "report.json"}),
+        Capability(
+            "image.material", "Make a repeating material: colour, and normal, height and roughness estimated from it",
+            inputs={"image": "image.png"}, outputs={"albedo": "image.png", "resource": "text.plain",
+                                                    "layout": "report.json"}),
     ]
     requirements = Requirements(
         os=("macos", "linux", "windows"), accelerators=("cpu",),
@@ -68,7 +76,32 @@ class TwoD(Provider):
             return self._pack_atlas(ctx)
         if cap == "image.check.2d":
             return self._check_2d(ctx)
+        if cap in ("image.tiles", "image.material"):
+            return self._surface(ctx)
         raise ValueError(f"2D provider cannot do capability {cap!r}")
+
+    # --- tiles and materials -------------------------------------------------
+
+    def _surface(self, ctx: StageContext) -> StageOutput:
+        from tools.core import surfaces
+
+        out, p = ctx.work_dir / "out", ctx.params
+        try:
+            if ctx.capability == "image.tiles":
+                pictures = [ctx.inputs[k] for k in sorted(ctx.inputs, key=lambda k: int(k.rsplit("_", 1)[1]))]
+                layout = surfaces.tileset(pictures, p["tile_size"], p["cell_size"], p["pixel"], p["seamless"], out)
+                files = {"atlas": out / "atlas.png", "resource": out / "tileset.tres"}
+            else:
+                layout = surfaces.material(ctx.inputs["image"], p["size"], p["seamless"], p["normal_strength"],
+                                           p["roughness"], p["metallic"], out)
+                files = {name: out / f"{name}.png" for name in ("albedo", "height", "normal", "roughness")}
+                files["resource"] = out / "material.tres"
+        except (OSError, ValueError) as e:
+            raise RuntimeError(str(e)) from None
+        files["layout"] = out / "layout.json"
+        files["layout"].write_text(__import__("json").dumps(layout, indent=2), encoding="utf-8")
+        kinds = {name: "image.png" for name in files} | {"resource": "text.plain", "layout": "report.json"}
+        return StageOutput(files, kinds=kinds, metadata={"tiles": len(layout.get("tiles", []))})
 
     # --- pack atlas ----------------------------------------------------------
 

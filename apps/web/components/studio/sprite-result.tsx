@@ -4,13 +4,16 @@ import { formatBytes } from "@/lib/format"
 import { versionUrl } from "@/lib/studio/api"
 import type { VersionRecord } from "@/lib/studio/types"
 
-/** The pictures of a 2D version: each sprite, then the atlas that holds them all. */
+/** The stages that make 2D pictures: sprites, a tileset, a material's maps. */
+const PICTURES = /^(sprites|tiles|maps):/
+
+/** The pictures of a 2D version: each sprite or map, then the atlas. */
 export const spritesOf = (v: VersionRecord | null | undefined) =>
   Object.entries(v?.artifacts ?? {})
-    .filter(([key, a]) => key.startsWith("sprites:") && a.kind === "image.png")
+    .filter(([key, a]) => PICTURES.test(key) && a.kind === "image.png")
     .sort(
       ([a], [b]) =>
-        Number(a === "sprites:atlas") - Number(b === "sprites:atlas") ||
+        Number(a.endsWith(":atlas")) - Number(b.endsWith(":atlas")) ||
         a.localeCompare(b)
     )
 
@@ -39,7 +42,7 @@ export function SpriteResult({
     <div className="grid gap-2">
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {sprites.map(([key, a]) => {
-          const name = key.slice("sprites:".length)
+          const name = key.replace(PICTURES, "")
           const url = versionUrl(asset, record.version, a.path)
           return (
             <li

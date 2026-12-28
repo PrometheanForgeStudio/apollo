@@ -9,7 +9,8 @@ import re
 from collections.abc import Sequence
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
+from pydantic_ai import DeferredToolRequests
 from pydantic_ai.messages import (
     BinaryContent,
     ModelMessage,
@@ -28,6 +29,7 @@ from pydantic_ai.messages import (
 from pydantic_ai_harness.ask_user import TOOL_NAME as QUESTION_TOOL
 from pydantic_ai_harness.ask_user import AskUserRequest
 from pydantic_ai_harness.planning import PlanItem
+from pydantic_ai_harness.sub_agents import delegated_requests
 
 log = logging.getLogger(__name__)
 
@@ -88,6 +90,8 @@ class ChatPart(BaseModel):
     """Web pages a search or fetch found."""
     steps: list[ChatStep] | None = None
     """What a delegated helper did."""
+    agent: str = ""
+    """The specialist that asks to make this call, when it is not the assistant itself."""
     pictures: list[str] | None = None
     """Tool calls only: the pictures it returned, as data URLs."""
     url: str = ""
@@ -144,6 +148,43 @@ def unanswered(messages: Sequence[ModelMessage]) -> list[ToolCallPart]:
                 if isinstance(p, ToolCallPart) and p.tool_call_id not in answered
             ]
     return []
+
+
+DELEGATED = "delegated"
+"""Where a reply keeps the calls its helpers are waiting to have approved."""
+_REQUESTS = TypeAdapter(DeferredToolRequests)
+
+
+def keep_delegated(message: ModelResponse, requests: DeferredToolRequests) -> None:
+    kept = _REQUESTS.dump_python(requests, mode="json")
+    message.metadata = (message.metadata or {}) | {DELEGATED: kept}
+
+
+def delegated(message: ModelMessage) -> DeferredToolRequests | None:
+    """What the reply stopped on, when a helper is waiting."""
+    kept = (message.metadata or {}).get(DELEGATED) if isinstance(message, ModelResponse) else None
+    return _REQUESTS.validate_python(kept) if kept else None
+
+
+def _asks(requests: DeferredToolRequests) -> dict[str, list[tuple[ToolCallPart, str]]]:
+    """By delegation, each call its helper waits on, with the helper's name."""
+    flat = delegated_requests(requests)
+    found: dict[str, list[tuple[ToolCallPart, str]]] = {}
+    for call in flat.approvals:
+        if path := flat.metadata.get(call.tool_call_id, {}).get("agent_path"):
+            found.setdefault(call.tool_call_id.split(":")[0], []).append((call, path[-1]))
+    return found
+
+
+def waiting(messages: Sequence[ModelMessage]) -> list[ToolCallPart]:
+    """What the admin has to answer: a helper's calls stand in for the delegation."""
+    calls = unanswered(messages)
+    last = next((m for m in reversed(messages) if isinstance(m, ModelResponse)), None)
+    requests = delegated(last) if last and calls else None
+    if not requests:
+        return calls
+    asks = _asks(requests)
+    return [c for call in calls for c, _ in asks.get(call.tool_call_id, [(call, "")])]
 
 
 def interrupted(messages: list[ModelMessage], partial_text: str) -> list[ModelMessage]:
@@ -251,7 +292,10 @@ def ui_messages(messages: Sequence[ModelMessage]) -> list[ChatMessage]:
             out.append(ChatMessage(role=role, parts=[]))
         out[-1].parts.append(part)
 
+    helpers: dict[str, list[tuple[ToolCallPart, str]]] = {}
     for message in messages:
+        if requests := delegated(message):
+            helpers |= _asks(requests)
         times: list[int | None] = []
         if isinstance(message, ModelResponse):
             times = list((message.metadata or {}).get("thought", []))
@@ -315,5 +359,26 @@ def ui_messages(messages: Sequence[ModelMessage]) -> list[ChatMessage]:
                 if isinstance(meta, dict) and meta.get("steps"):
                     call.steps = [ChatStep.model_validate(s) for s in meta["steps"]]
         if isinstance(message, ModelResponse) and out and out[-1].role == "assistant":
+            answered = {
+                p.tool_call_id
+                for later in messages
+                for p in later.parts
+                if isinstance(p, ToolReturnPart | RetryPromptPart)
+            }
+            for delegation, asks in helpers.items():
+                if delegation in calls and delegation not in answered:
+                    # The delegation isn't what to approve: the helper's calls are.
+                    calls[delegation].status = None
+                    for call, agent in asks:
+                        if call.tool_call_id not in calls:
+                            calls[call.tool_call_id] = ChatPart(
+                                type="tool",
+                                id=call.tool_call_id,
+                                name=call.tool_name,
+                                args=call.args_as_json_str(),
+                                status="pending",
+                                agent=agent,
+                            )
+                            add("assistant", calls[call.tool_call_id])
             out[-1].rating = (message.metadata or {}).get("rating") or out[-1].rating
     return out

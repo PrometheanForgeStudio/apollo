@@ -42,6 +42,7 @@
     "running": "Running",
     "done": "Done",
     "denied": "Denied",
+    "askedBy": "Asked by {{agent}}",
     "arguments": "Arguments",
     "result": "Result",
     "failed": "Failed",

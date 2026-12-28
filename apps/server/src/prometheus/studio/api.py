@@ -30,6 +30,7 @@ from prometheus.studio import (
     phone,
     play,
     preview,
+    team,
 )
 from prometheus.studio import projects as project_store
 from prometheus.studio.pipeline import PipelineError, run_json
@@ -192,6 +193,7 @@ class NewTask(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     detail: str = Field(default="", max_length=4000)
     criteria: list[str] = Field(default=[], max_length=overview.MAX_CRITERIA)
+    role: str = Field(default="", max_length=40)
 
 
 class TaskChange(BaseModel):
@@ -199,6 +201,23 @@ class TaskChange(BaseModel):
 
     status: Literal["todo", "doing", "done"] | None = None
     criteria: list[str] | None = Field(default=None, max_length=overview.MAX_CRITERIA)
+    role: str | None = Field(default=None, max_length=40)
+    depends_on: list[str] | None = Field(default=None, max_length=50)
+
+
+@router.get("/team")
+def get_team(project: Active) -> list[dict]:
+    """The specialists there are, the game's own included."""
+    return [
+        {
+            "name": r.name,
+            "title": r.title,
+            "description": r.description,
+            "lead": r.lead,
+            "own": r.own,
+        }
+        for r in team.roles(project).values()
+    ]
 
 
 @router.get("/overview")
@@ -207,12 +226,22 @@ def get_overview(request: Request, project: Active) -> dict:
     if not project.folder or not project.folder.is_dir():
         return {"folder": None, "engine": None, "brief": "", "tasks": [], "last": {}}
     branches = builds.open_builds(_data(request), project)
+    stuck = builds.blocked(_data(request), project)
+    items = overview.tasks(project)
     return {
         "folder": str(project.folder),
         "engine": overview.engine(project),
         "brief": overview.brief(project),
         "last": play.compared(play.last_results(_data(request), project), project.folder),
-        "tasks": [{**t, "build": branches.get(t.get("id"))} for t in overview.tasks(project)],
+        "tasks": [
+            {
+                **t,
+                "build": branches.get(t.get("id")),
+                "waits_for": overview.waiting_for(t, items),
+                "blocked": branches.get(t.get("id")) in stuck,
+            }
+            for t in items
+        ],
     }
 
 
@@ -257,13 +286,21 @@ def put_design_page(
 
 @router.post("/overview/tasks", status_code=status.HTTP_201_CREATED)
 def add_task(body: NewTask, project: Active) -> dict:
-    return overview.add_task(project, body.title, detail=body.detail, criteria=body.criteria)
+    return overview.add_task(
+        project, body.title, detail=body.detail, criteria=body.criteria, role=body.role
+    )
 
 
 @router.patch("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def update_task(task_id: str, body: TaskChange, project: Active) -> None:
-    if body.criteria is not None:
-        overview.edit_task(project, task_id, criteria=body.criteria)
+    if any(v is not None for v in (body.criteria, body.role, body.depends_on)):
+        overview.edit_task(
+            project,
+            task_id,
+            criteria=body.criteria,
+            role=body.role,
+            depends_on=body.depends_on,
+        )
     if body.status:
         overview.set_status(project, task_id, body.status)
 
@@ -358,6 +395,15 @@ def merge_build(
 ) -> None:
     builds.merge(_data(request), project, build_id, body.version)
     audit.record(db, me.user.username, "studio.build.merge", build_id)
+
+
+@router.post("/builds/{build_id}/retry", status_code=status.HTTP_204_NO_CONTENT)
+def retry_build(
+    build_id: str, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> None:
+    """Let agents work on a branch that was blocked for failing its tests."""
+    builds.retry(_data(request), project, build_id)
+    audit.record(db, me.user.username, "studio.build.retry", build_id)
 
 
 @router.delete("/builds/{build_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -48,6 +48,7 @@
     "running": "Çalışıyor",
     "done": "Tamamlandı",
     "denied": "Reddedildi",
+    "askedBy": "İsteyen: {{agent}}",
     "arguments": "Argümanlar",
     "result": "Sonuç",
     "picture": "Görsel {{number}}"

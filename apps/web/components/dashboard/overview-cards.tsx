@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Trash2Icon } from "lucide-react"
+import { Trash2Icon, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -23,7 +24,7 @@ import { StatCard } from "@/components/dashboard/stat-card"
 import { BuildButton } from "@/components/studio/build-button"
 import { Muted, Problem, done, failed } from "@/components/studio/common"
 import { studio, useStudio } from "@/lib/studio/api"
-import type { Overview, Task } from "@/lib/studio/types"
+import type { Overview, Task, TeamRole } from "@/lib/studio/types"
 
 const STATUSES: Task["status"][] = ["todo", "doing", "done"]
 /** The brief and tasks take a row of their own, below the numbers. */
@@ -214,10 +215,94 @@ function Criteria({
   )
 }
 
+/** Who does a task and what it waits for. */
+function Team({
+  task,
+  tasks,
+  roles,
+  save,
+}: {
+  task: Task
+  tasks: Task[]
+  roles: TeamRole[]
+  save: (change: Pick<Task, "role" | "depends_on">) => void
+}) {
+  const { t } = useTranslation("studio")
+  const depends = task.depends_on ?? []
+  const titled = (id: string) => tasks.find((o) => o.id === id)?.title
+  const others = tasks.filter(
+    (o) => o.id !== task.id && o.status !== "done" && !depends.includes(o.id)
+  )
+  // A branch is already being built: its order no longer matters.
+  const ordering = !task.build && task.status !== "done"
+  return (
+    <div className="flex flex-wrap items-center gap-2 py-1">
+      <NativeSelect
+        size="sm"
+        aria-label={t("overview.roleOf", { title: task.title })}
+        value={task.role ?? ""}
+        onChange={(e) => save({ role: e.target.value })}
+      >
+        <NativeSelectOption value="">{t("overview.noRole")}</NativeSelectOption>
+        {roles.map((role) => (
+          <NativeSelectOption key={role.name} value={role.name}>
+            {role.title}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      {ordering && others.length ? (
+        <NativeSelect
+          size="sm"
+          aria-label={t("overview.dependsOf", { title: task.title })}
+          value=""
+          onChange={(e) =>
+            save({ depends_on: [...depends, e.target.value] })
+          }
+        >
+          <NativeSelectOption value="">
+            {t("overview.addDependency")}
+          </NativeSelectOption>
+          {others.map((o) => (
+            <NativeSelectOption key={o.id} value={o.id}>
+              {o.title}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      ) : null}
+      {task.blocked ? (
+        <Badge variant="destructive">{t("overview.blocked")}</Badge>
+      ) : null}
+      {ordering
+        ? depends.filter(titled).map((id) => (
+            <Button
+              key={id}
+              type="button"
+              size="xs"
+              variant="secondary"
+              aria-label={t("overview.removeDependency", { title: titled(id) })}
+              onClick={() =>
+                save({ depends_on: depends.filter((d) => d !== id) })
+              }
+            >
+              {t(
+                task.waits_for.includes(id)
+                  ? "overview.waitsFor"
+                  : "overview.after",
+                { title: titled(id) }
+              )}
+              <XIcon />
+            </Button>
+          ))
+        : null}
+    </div>
+  )
+}
+
 export function TasksCard() {
   const { t } = useTranslation("studio")
   const { data, error, reload } = useOverview()
   const [title, setTitle] = React.useState("")
+  const roles = useStudio<TeamRole[]>("/team").data ?? []
   if (!data?.folder) {
     // The brief card already says to open a folder.
     return error ? <Problem error={error} /> : null
@@ -290,6 +375,12 @@ export function TasksCard() {
                       {task.detail}
                     </span>
                   ) : null}
+                  <Team
+                    task={task}
+                    tasks={data.tasks}
+                    roles={roles}
+                    save={(body) => void change(`/${task.id}`, "PATCH", body)}
+                  />
                   <Criteria
                     task={task}
                     save={(criteria) =>
@@ -308,7 +399,8 @@ export function TasksCard() {
                     }
                   />
                 ) : null}
-                {task.status === "done" ? null : (
+                {task.status === "done" ||
+                (task.waits_for.length && !task.build) ? null : (
                   <BuildButton
                     task={task}
                     brief={data.brief}

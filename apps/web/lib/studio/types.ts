@@ -451,8 +451,25 @@ export type Task = {
   created_at: string
   /** The open branch for this task, if any. */
   build?: string | null
+  /** Who on the team does it. */
+  role?: string
+  depends_on?: string[]
+  /** Of those, the ones not done yet. */
+  waits_for: string[]
+  /** Its branch failed its tests too often: agents wait for the person. */
+  blocked: boolean
   /** Pinned on pictures of the running game. */
   notes?: { shot: string; x: number; y: number; text: string }[]
+}
+
+export type TeamRole = {
+  name: string
+  title: string
+  description: string
+  /** Plans the work; specialists do it. */
+  lead: boolean
+  /** From the game's own apollo/team folder. */
+  own: boolean
 }
 
 export type DesignPages = {
@@ -498,6 +515,10 @@ export type PlayState = {
 }
 
 export type Build = {
+  role: string
+  failed_tests: number
+  /** What the last failed test run printed, when agents are stopped. */
+  blocked?: string | null
   id: string
   task_id: string
   title: string

@@ -59,7 +59,9 @@ Copy this list into your answer for a full build and tick it as you go:
    `import_project_model(path, name)` instead of building (`inspect_project_model(path)` shows
    what is in it without adding it). Ask where the file came from.
 3. Settle the brief: read `references/brief.md`.
-4. Choose the source and say why: read `references/sourcing.md`.
+4. Choose the source and say why: read `references/sourcing.md`. A tileset or a repeating surface
+   material is not modelled: propose the `tileset-2d` or `texture-pbr` pipeline with `propose_run`,
+   and stop there. The steps below are for models.
 5. `create_asset(name, category, engine, brief)` if it does not exist. `category`: prop,
    environment, character (also sprite, texture, ui, audio, music, vfx, other). `engine`: godot,
    unreal, unity, generic. With a reference image, `view_reference(asset_id)` and read

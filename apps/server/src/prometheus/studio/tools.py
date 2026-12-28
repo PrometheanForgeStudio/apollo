@@ -13,7 +13,7 @@ from sqlmodel import Session
 from prometheus import audit
 from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import knowledge
-from prometheus.studio import assets
+from prometheus.studio import assets, team
 from prometheus.studio.agent_ui import UI_TOOLS
 from prometheus.studio.env import pipeline_settings
 from prometheus.studio.game_tools import GAME_TOOLS
@@ -205,7 +205,8 @@ def run_build_script(
     """Build or change a model: your Python runs in a background Blender, and the script is kept in
     the model's own folder. Each run goes on from what the last one left. Returns what it printed,
     its `result`, the scene's size and triangles, and pictures of it (colour, then grey). A script
-    that fails changes nothing. Read the change-asset skill's references/blender.md first. This
+    that fails changes nothing. It has no network and writes only beside the model and in
+    apollo/incoming/. Read the change-asset skill's references/blender.md first. This
     makes no version: export a GLB and import it with import_project_model.
 
     Args:
@@ -537,8 +538,7 @@ def list_project_models(ctx: RunContext[ToolContext]) -> list:
 
 
 def search_polyhaven(ctx: RunContext[ToolContext], query: str, type: str = "textures") -> list:
-    """Free CC0 scans on polyhaven.com. Fetch one inside Blender by its id (read_skill change-asset
-    references/blender.md).
+    """Free CC0 scans on polyhaven.com. Download one with get_polyhaven, by its id.
 
     Args:
         query: Words, like "rusty metal".
@@ -549,6 +549,31 @@ def search_polyhaven(ctx: RunContext[ToolContext], query: str, type: str = "text
         return run_json(_project(ctx), *args, f"--query={query[:100]}")["results"]
     except PipelineError as exc:
         raise _refused(exc) from None
+
+
+def get_polyhaven(
+    ctx: RunContext[ToolContext], asset_id: str, polyhaven_id: str, resolution: str = "1k"
+) -> dict:
+    """Download a CC0 texture, model or HDRI from polyhaven.com for a model's build scripts, which
+    have no network of their own. Returns the files' paths, to use in run_build_script. Then record
+    it with log_asset in a script.
+
+    Args:
+        asset_id: The asset you are building, from list_assets or create_asset.
+        polyhaven_id: From search_polyhaven.
+        resolution: 1k, 2k or 4k.
+    """
+    args = [
+        assets.check(assets.PIPELINE, polyhaven_id, "Poly Haven id"),
+        f"--asset={assets.check(assets.ASSET_ID, asset_id, 'asset id')}",
+        f"--resolution={assets.check(assets.PIPELINE, resolution, 'resolution')}",
+    ]
+    try:
+        out = run_json(_project(ctx), "polyhaven", "fetch", *args, timeout=assets.BUILD)
+    except PipelineError as exc:
+        raise _refused(exc) from None
+    _record(ctx, "studio.asset.download", asset_id)
+    return out
 
 
 def search_market(ctx: RunContext[ToolContext], query: str, source: str = "sketchfab") -> list:
@@ -874,8 +899,34 @@ def project_photo(
     return [summary, *(_picture(p) for p in run["images"])]
 
 
+def list_team(ctx: RunContext[ToolContext]) -> list:
+    """The game team: the specialists there are and what each does. Use it to give tasks a role,
+    and to brief a helper of your own.
+    """
+    found = team.roles(ProjectStore(ctx.deps.data_dir).active())
+    return [
+        {"name": r.name, "title": r.title, "description": r.description, "lead": r.lead}
+        for r in found.values()
+    ]
+
+
+def read_role(ctx: RunContext[ToolContext], name: str) -> str:
+    """How one specialist works. Follow it when working as that role, or give it to the helper
+    that does.
+
+    Args:
+        name: From list_team.
+    """
+    found = team.roles(ProjectStore(ctx.deps.data_dir).active()).get(name)
+    if found is None:
+        raise ModelRetry("No such role; see list_team")
+    return team.briefing(found)
+
+
 TOOLS = (
     Tool(studio_project),
+    Tool(list_team),
+    Tool(read_role),
     Tool(list_skills),
     Tool(read_skill),
     Tool(list_assets),
@@ -897,6 +948,7 @@ TOOLS = (
     Tool(get_batch),
     Tool(inspect_project_model),
     Tool(search_polyhaven),
+    Tool(get_polyhaven, metadata={"proposes": True, "changes": True}),
     Tool(search_market),
     # No Approve card (ADR 0011). It runs code, so only who may propose gets it.
     Tool(run_build_script, metadata={"proposes": True, "changes": True}),

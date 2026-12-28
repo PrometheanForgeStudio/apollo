@@ -53,6 +53,33 @@ func _init() -> void:
 	quit()
 """
 
+RESOURCE_GD = """extends SceneTree
+
+func _size(t: Texture2D) -> Array:
+	return [t.get_width(), t.get_height()] if t else []
+
+func _init() -> void:
+	var out := {"loaded": false}
+	for name in DirAccess.get_files_at("res://assets/asset"):
+		if not name.ends_with(".tres"):
+			continue
+		var res = load("res://assets/asset/" + name)
+		if res == null:
+			continue
+		out["loaded"] = true
+		out["class"] = res.get_class()
+		if res is TileSet:
+			var source := (res as TileSet).get_source(0) as TileSetAtlasSource
+			out["tiles"] = source.get_tiles_count() if source and source.texture else 0
+			out["tile_size"] = [res.tile_size.x, res.tile_size.y]
+		if res is StandardMaterial3D:
+			out["albedo"] = _size(res.albedo_texture)
+			out["normal"] = _size(res.normal_texture)
+			out["roughness"] = _size(res.roughness_texture)
+	print("APOLLO_GODOT " + JSON.stringify(out))
+	quit()
+"""
+
 GODOT_LICENCE = LicenceRecord(
     "Godot Engine", "not-applicable", code_licence="MIT",
     output_terms="Godot claims no rights over your content", source_url="https://godotengine.org/license/",
@@ -79,7 +106,10 @@ class GodotImport(Provider):
     homepage = "https://godotengine.org/"
     capabilities = [Capability("engine.import-check.godot",
                                "Import the GLB into a scratch Godot 4 project headless, then load and measure the scene",
-                               inputs={"mesh": "mesh.glb"}, outputs={"report": "report.json"})]
+                               inputs={"mesh": "mesh.glb"}, outputs={"report": "report.json"}),
+                    Capability("engine.import-check.godot-resource",
+                               "Load a tileset or material, with its pictures, in a scratch Godot 4 project",
+                               inputs={"resource": "text.plain"}, outputs={"report": "report.json"})]
     requirements = Requirements(min_memory_gb=2, evidence="Godot 4 headless; CPU only")
     licences = [GODOT_LICENCE]
 
@@ -99,8 +129,16 @@ class GodotImport(Provider):
         project = ctx.work_dir / "godot-project"
         project.mkdir(parents=True, exist_ok=True)
         (project / "project.godot").write_text(PROJECT)
-        shutil.copy2(ctx.inputs["mesh"], project / "asset.glb")
-        (project / "apollo_check.gd").write_text(CHECK_GD)
+        resource = ctx.capability == "engine.import-check.godot-resource"
+        if resource:
+            # A folder down, as in a game: the resource must find its pictures beside itself.
+            folder = project / "assets" / "asset"
+            folder.mkdir(parents=True, exist_ok=True)
+            for path in ctx.inputs.values():
+                shutil.copy2(path, folder / path.name)
+        else:
+            shutil.copy2(ctx.inputs["mesh"], project / "asset.glb")
+        (project / "apollo_check.gd").write_text(RESOURCE_GD if resource else CHECK_GD)
         import_log = ctx.work_dir / "godot-import.log"
         load_log = ctx.work_dir / "godot-load.log"
         procs.run([status.location, "--headless", "--path", project, "--import"], import_log,

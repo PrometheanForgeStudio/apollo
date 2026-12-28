@@ -54,7 +54,7 @@ from the docs, keyword searches and the code touched while writing this, not fro
 
 **Fix**
 - [ ] A structured defect report: expected, observed, evidence, required fix, regression tests.
-- [ ] A limit on attempts per defect; after it, the task is blocked with its evidence.
+- [x] A limit on attempts per defect; after it, the task is blocked with its evidence.
 
 **Ship**
 - [ ] Integration tests after merge.
@@ -141,13 +141,13 @@ An acceptance profile per milestone, versioned. For a platformer slice:
 - [ ] Flag for a person's eyes what checks can't decide.
 
 **Tilesets**
-- [ ] Concepts, tiles, grid fit, seam and repeat checks, palette, atlas.
-- [ ] Edge and corner adjacency, collision data, tile ids.
+- [~] Concepts, tiles, grid fit, seam and repeat checks, palette, atlas. *(`tileset-2d`: no palette limit)*
+- [~] Edge and corner adjacency, collision data, tile ids. *(tile ids only)*
 - [ ] No unwanted padding or broken transparent edges; consistent colour space.
 - [ ] A sample map drawn in the engine.
 
 **UI and textures**
-- [ ] Icons, panels, nine-slice, cursors, UI states, tiling textures.
+- [~] Icons, panels, nine-slice, cursors, UI states, tiling textures. *(icons by `sprite-2d`, tiling textures by `texture-pbr`)*
 - [ ] Text is drawn by the engine, not baked into pictures, so it can be translated.
 
 ## 8. 3D
@@ -176,7 +176,7 @@ An acceptance profile per milestone, versioned. For a platformer slice:
 - [ ] Start with one small modular room, not a world.
 
 **Materials and VFX**
-- [ ] Maps (colour, normal, roughness, metallic): colour spaces, sizes, references, engine fit.
+- [~] Maps (colour, normal, roughness, metallic): colour spaces, sizes, references, engine fit. *(`texture-pbr`: estimated normal and roughness; metallic is one value)*
 - [ ] VFX names its runtime system (particles, shaders, meshes, flipbooks); a picture is not an effect.
 - [ ] Per-engine support reported honestly.
 
@@ -203,11 +203,11 @@ An acceptance profile per milestone, versioned. For a platformer slice:
 - [x] External agents keep their own harness; Apollo gives them tools and approvals.
 - [~] One adapter shape: inspect, execute, cancel, collect outputs, report status, close.
 - [ ] An agent's "done" never counts as acceptance.
-- [ ] Specialist roles: producer, designer, programmer, artist, tester, reviewer, with task contracts between them.
+- [~] Specialist roles: producer, designer, programmer, artist, tester, reviewer, with task contracts between them.
 
 ## 11. Safety
 
-- [ ] Sandbox for agents and build scripts: writable folders, environment allowlist, containers or OS isolation where practical.
+- [ ] Sandbox for agents and build scripts: writable folders, environment allowlist, containers or OS isolation where practical. *(partly: macOS, build scripts and headless branch runs; `SECURITY.md`)*
 - [ ] A network and credential policy per executor; only the keys a provider needs.
 - [ ] Separate permissions: read, write in scope, run commands, run the game, install, download, network, paid APIs, export, merge or publish.
 - [~] An approval is tied to the exact action, revision and settings; a material change asks again.

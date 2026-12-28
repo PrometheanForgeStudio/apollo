@@ -2722,6 +2722,63 @@
         }
       }
     },
+    "/api/studio/team": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Get Team",
+        "description": "The specialists there are, the game's own included.",
+        "operationId": "get_team_api_studio_team_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Get Team Api Studio Team Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/overview": {
       "get": {
         "tags": [
@@ -3534,6 +3591,60 @@
             }
           }
         },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/builds/{build_id}/retry": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Retry Build",
+        "description": "Let agents work on a branch that was blocked for failing its tests.",
+        "operationId": "retry_build_api_studio_builds__build_id__retry_post",
+        "parameters": [
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -9895,6 +10006,11 @@
             ],
             "title": "Steps"
           },
+          "agent": {
+            "type": "string",
+            "title": "Agent",
+            "default": ""
+          },
           "pictures": {
             "anyOf": [
               {
@@ -11203,6 +11319,12 @@
             "maxItems": 20,
             "title": "Criteria",
             "default": []
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Role",
+            "default": ""
           }
         },
         "type": "object",
@@ -12372,6 +12494,33 @@
               }
             ],
             "title": "Criteria"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "depends_on": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depends On"
           }
         },
         "type": "object",

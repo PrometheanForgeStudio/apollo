@@ -48,6 +48,7 @@
     "running": "运行中",
     "done": "完成",
     "denied": "已拒绝",
+    "askedBy": "{{agent}} 请求",
     "arguments": "参数",
     "result": "结果",
     "picture": "图片 {{number}}"

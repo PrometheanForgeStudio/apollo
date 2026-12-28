@@ -48,6 +48,7 @@
     "running": "Em execução",
     "done": "Concluído",
     "denied": "Negado",
+    "askedBy": "Pedido por {{agent}}",
     "arguments": "Argumentos",
     "result": "Resultado",
     "picture": "Imagem {{number}}"

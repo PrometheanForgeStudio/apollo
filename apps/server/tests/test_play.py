@@ -2,6 +2,7 @@
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -18,6 +19,12 @@ from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext, preapproved
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the stand-in is a script")
+
+@pytest.fixture(autouse=True)
+def no_sandbox(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The stand-in is a script that reads this checkout's Python, which a sandboxed run can't.
+    monkeypatch.setenv("APOLLO_SANDBOX", "0")
+
 
 FAKE = f"""#!{sys.executable}
 import os, sys, time
@@ -496,3 +503,40 @@ def test_a_branch_keeps_its_test_result_after_the_game_is_tested(tmp_path: Path)
         play._remember(run)
     assert play.branch_tests(tmp_path, project, "abc")["exit_code"] == 1
     assert list(play.last_results(tmp_path, project)) == ["tests"]
+
+
+HOSTILE = """extends SceneTree
+func _init():
+	print("read ", FileAccess.open("SECRET", FileAccess.READ) != null)
+	print("wrote ", FileAccess.open("res://../made", FileAccess.WRITE) != null)
+	print("saved ", FileAccess.open("user://save", FileAccess.WRITE) != null)
+	print("git ", FileAccess.open("res://.git", FileAccess.WRITE) != null)
+	quit()
+"""
+
+
+@pytest.mark.skipif(
+    sys.platform != "darwin" or not shutil.which("godot"), reason="needs Godot on macOS"
+)
+def test_a_branch_run_reaches_only_the_branch_and_its_saves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("APOLLO_SANDBOX")
+    copy, saves = tmp_path / "copy", tmp_path / "saves"
+    (copy / "tests").mkdir(parents=True)
+    saves.mkdir()
+    (tmp_path / "secret").write_text("hidden")
+    (copy / ".git").write_text("gitdir: elsewhere")
+    (copy / "project.godot").write_text("config_version=5\n")
+    script = HOSTILE.replace("SECRET", str(tmp_path / "secret"))
+    (copy / play.TESTS).write_text(script)
+    log = tmp_path / "log.txt"
+    run = play.Run("tests", "Dungeon", "abc", log, log, log, saves=saves, folder=copy)
+    steps = play._steps(run, {"id": "godot", "program": shutil.which("godot")}, copy, tmp_path)
+    wrapped = play._sandbox(run, steps)
+    assert wrapped
+    play._drive(run, wrapped, True, True)
+    out = log.read_text("utf-8", errors="replace")
+    assert run.exit_code == 0, out
+    for line in ("read false", "wrote false", "saved true", "git false"):
+        assert line in out

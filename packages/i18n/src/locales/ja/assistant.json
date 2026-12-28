@@ -48,6 +48,7 @@
     "running": "実行中",
     "done": "完了",
     "denied": "拒否済み",
+    "askedBy": "{{agent}} からの依頼",
     "arguments": "引数",
     "result": "結果",
     "picture": "画像 {{number}}"

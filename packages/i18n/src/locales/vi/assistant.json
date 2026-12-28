@@ -48,6 +48,7 @@
     "running": "Đang chạy",
     "done": "Xong",
     "denied": "Đã từ chối",
+    "askedBy": "{{agent}} yêu cầu",
     "arguments": "Đối số",
     "result": "Kết quả",
     "picture": "Ảnh {{number}}"

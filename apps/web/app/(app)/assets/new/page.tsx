@@ -131,9 +131,14 @@ function NewAsset() {
         .map((p) => [p.name, values[p.name] ?? ""])
     )
     // The asset's brief drives the concept stage; the pipeline doesn't declare it as a field.
-    if (
-      ["prop-3d-from-brief", "sprite-2d", "music", "sfx"].includes(pipeline.id)
-    )
+    const drawsFromBrief = [
+      "prop-3d-from-brief",
+      "sprite-2d",
+      "texture-pbr",
+      "music",
+      "sfx",
+    ]
+    if (drawsFromBrief.includes(pipeline.id))
       params.brief = brief || asset?.brief || ""
     return { pipeline: pipeline.id, params }
   }, [pipeline, values, brief, asset])

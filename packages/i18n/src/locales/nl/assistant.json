@@ -48,6 +48,7 @@
     "running": "Bezig",
     "done": "Klaar",
     "denied": "Geweigerd",
+    "askedBy": "Gevraagd door {{agent}}",
     "arguments": "Argumenten",
     "result": "Resultaat",
     "picture": "Afbeelding {{number}}"

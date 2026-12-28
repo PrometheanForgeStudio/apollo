@@ -23,6 +23,9 @@ from prometheus.studio import overview
 from prometheus.studio.projects import HOME, Project
 
 TIMEOUT = 120
+MAX_FAILED_TESTS = 3
+"""Test runs that may fail in a row before the branch is blocked for agents."""
+EVIDENCE_CHARS = 4000
 SHOWN_CHARS = 400_000
 OURS = (HOME, ".opencode/plugins/app-tool-search.js", ".godot")
 """What Apollo writes itself, so never part of a task's change."""
@@ -176,6 +179,10 @@ def start(data_dir: Path, project: Project, task_id: str) -> dict:
     with _lock:
         if found := open_builds(data_dir, project).get(task_id):
             return get(data_dir, project, found)
+        items = overview.tasks(project)
+        if waiting := overview.waiting_for(task, items):
+            titles = ", ".join(str(t["title"]) for t in items if t.get("id") in waiting)
+            raise BuildError(f"This task waits for: {titles}")
         game, base_branch = _repository(project)
         build_id = uuid.uuid4().hex[:8]
         words = re.sub(r"[^a-z0-9]+", "-", str(task["title"]).lower()).strip("-")[:30]
@@ -215,13 +222,51 @@ def ran(data_dir: Path, project: Project, build_id: str, version: str) -> None:
         _save(data_dir, build)
 
 
+def tested(data_dir: Path, build_id: str, exit_code: int, log: str) -> None:
+    """Count the branch's test runs that failed in a row. At the limit it is blocked, with what
+    the last one printed, until a person lets agents try again."""
+    with _lock:
+        build = next((b for b in _read(data_dir) if b["id"] == build_id), None)
+        if not build or build["status"] != "open":
+            return
+        build["failed_tests"] = build.get("failed_tests", 0) + 1 if exit_code else 0
+        if not exit_code:
+            build.pop("blocked", None)
+        elif build["failed_tests"] >= MAX_FAILED_TESTS:
+            build["blocked"] = log[-EVIDENCE_CHARS:]
+        _save(data_dir, build)
+
+
+def blocked(data_dir: Path, project: Project) -> set[str]:
+    """The open builds that failed their tests too often."""
+    return {
+        b["id"]
+        for b in _read(data_dir)
+        if b["project"] == project.name and b["status"] == "open" and "blocked" in b
+    }
+
+
+def retry(data_dir: Path, project: Project, build_id: str) -> None:
+    """A person lets agents work on a blocked branch again."""
+    with _lock:
+        build = get(data_dir, project, build_id)
+        build.pop("blocked", None)
+        build["failed_tests"] = 0
+        _save(data_dir, build)
+
+
 def chat_root(data_dir: Path, conversation_id: str) -> Path | None:
     """Where the chat's agent works, or None for a chat that isn't a task's. A closed task's chat
     keeps pointing at its removed copy, so it can never fall back to the game folder."""
-    for build in _read(data_dir):
-        if conversation_id in build["conversations"].values():
-            return Path(build["worktree"])
-    return None
+    build = of_chat(data_dir, conversation_id)
+    return Path(build["worktree"]) if build else None
+
+
+def of_chat(data_dir: Path, conversation_id: str) -> dict | None:
+    """The build a chat belongs to."""
+    return next(
+        (b for b in _read(data_dir) if conversation_id in b["conversations"].values()), None
+    )
 
 
 def _stage(game_branch: str, copy: Path) -> tuple[str, bytes]:
@@ -238,6 +283,9 @@ def changes(data_dir: Path, project: Project, build_id: str) -> dict:
     shown = {k: build[k] for k in ("id", "task_id", "title", "branch", "base_branch", "status")}
     task = next((t for t in overview.tasks(project) if t.get("id") == build["task_id"]), {})
     shown["criteria"] = task.get("criteria", [])
+    shown["role"] = task.get("role", "")
+    shown["failed_tests"] = build.get("failed_tests", 0)
+    shown["blocked"] = build.get("blocked")
     if build["status"] != "open":
         return {**shown, "files": [], "diff": "", "truncated": False, "version": ""}
     build, _game, copy = _open(data_dir, project, build_id)

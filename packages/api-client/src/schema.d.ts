@@ -1106,6 +1106,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Team
+         * @description The specialists there are, the game's own included.
+         */
+        get: operations["get_team_api_studio_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/overview": {
         parameters: {
             query?: never;
@@ -1305,6 +1325,26 @@ export interface paths {
         put?: never;
         /** Merge Build */
         post: operations["merge_build_api_studio_builds__build_id__merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/builds/{build_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Build
+         * @description Let agents work on a branch that was blocked for failing its tests.
+         */
+        post: operations["retry_build_api_studio_builds__build_id__retry_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3081,6 +3121,11 @@ export interface components {
             sources?: components["schemas"]["Source"][] | null;
             /** Steps */
             steps?: components["schemas"]["ChatStep"][] | null;
+            /**
+             * Agent
+             * @default
+             */
+            agent: string;
             /** Pictures */
             pictures?: string[] | null;
             /**
@@ -3517,6 +3562,11 @@ export interface components {
              * @default []
              */
             criteria: string[];
+            /**
+             * Role
+             * @default
+             */
+            role: string;
         };
         /** NewToken */
         NewToken: {
@@ -3940,6 +3990,10 @@ export interface components {
             status?: ("todo" | "doing" | "done") | null;
             /** Criteria */
             criteria?: string[] | null;
+            /** Role */
+            role?: string | null;
+            /** Depends On */
+            depends_on?: string[] | null;
         };
         /** TextFile */
         TextFile: {
@@ -6207,6 +6261,40 @@ export interface operations {
             };
         };
     };
+    get_team_api_studio_team_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_overview_api_studio_overview_get: {
         parameters: {
             query?: {
@@ -6682,6 +6770,38 @@ export interface operations {
                 "application/json": components["schemas"]["MergeIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_build_api_studio_builds__build_id__retry_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {

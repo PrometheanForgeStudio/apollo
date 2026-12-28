@@ -34,7 +34,7 @@ from prometheus.auth.deps import AdminUser, CurrentUser, DbSession
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiConversation, AiIntegration, AiProvider
 from prometheus.mcp_server import gated_tools, offered_tools
-from prometheus.tooling import ToolContext
+from prometheus.tooling import Specialist, ToolContext
 
 router = APIRouter(prefix="/ai/conversations", tags=["assistant"])
 
@@ -239,6 +239,15 @@ def _mcp_url(request: Request) -> str | None:
     return f"http://{host}:{server[1]}/api/mcp"
 
 
+def _specialists(request: Request) -> list[Specialist]:
+    return [
+        specialist
+        for feature in request.app.state.features
+        if feature.specialists
+        for specialist in feature.specialists(request.app.state.settings.data_dir)
+    ]
+
+
 def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation) -> chat.Request:
     """Everything a reply needs. Fails here, before the stream, if no model is set."""
     if _turns(request).running(row.id):
@@ -260,6 +269,12 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
         if feature.local_mcp
         for server in feature.local_mcp(request.app.state.settings.data_dir)
     ]
+    briefing = "\n\n".join(
+        said
+        for feature in request.app.state.features
+        if feature.briefing
+        and (said := feature.briefing(request.app.state.settings.data_dir, row.id))
+    )
     agent = build_agent(request.app, db, ref)
     if agent:
         kind, model = "", None
@@ -277,6 +292,7 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
                     [
                         *chat.guides(request.app.state.tools),
                         chat.own_instructions(settings.instructions),
+                        briefing,
                     ],
                 )
             ),
@@ -322,6 +338,8 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
         web_fetch=settings.web_research_enabled and kind == "anthropic",
         planning=settings.planning_enabled,
         delegation=settings.delegation_enabled,
+        specialists=_specialists(request) if settings.delegation_enabled else [],
+        briefing=briefing,
         ask_user=True,
         review_model=optional(settings.review_model) if settings.review_tool_calls else None,
         spent=row.cost_usd,
@@ -404,7 +422,7 @@ async def decide_approvals(
     """Approve or deny the waiting tool calls and answer questions; the reply then goes on."""
     row = _conversation(db, conversation_id, me)
     turn = _request(request, db, me, row)
-    waiting = {c.tool_call_id: c for c in history.unanswered(turn.messages)}
+    waiting = {c.tool_call_id: c for c in history.waiting(turn.messages)}
     questions = {i for i, c in waiting.items() if c.tool_name == QUESTION_TOOL}
     if (
         not waiting

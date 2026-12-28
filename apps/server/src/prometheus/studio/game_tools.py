@@ -83,7 +83,9 @@ def game_overview(ctx: RunContext[ToolContext]) -> dict:
         if not project.folder:
             raise ModelRetry("No game folder is open: the person opens one in Settings, Projects")
         branches = builds.open_builds(ctx.deps.data_dir, project)
+        stuck = builds.blocked(ctx.deps.data_dir, project)
         status = play.status(ctx.deps.data_dir, project)
+        items = overview.tasks(project)
         return {
             "folder": str(project.folder),
             "engine": _engine(project),
@@ -92,7 +94,15 @@ def game_overview(ctx: RunContext[ToolContext]) -> dict:
             "design_pages_not_written": sorted(
                 set(design.SUGGESTED) - {p["name"] for p in design.pages(project)}
             ),
-            "tasks": [{**t, "build": branches.get(t.get("id"))} for t in overview.tasks(project)],
+            "tasks": [
+                {
+                    **t,
+                    "build": branches.get(t.get("id")),
+                    "waits_for": overview.waiting_for(t, items),
+                    "blocked": branches.get(t.get("id")) in stuck,
+                }
+                for t in items
+            ],
             "files": _files(project),
             "has_tests": status["has_tests"],
             "has_simulation": status["has_simulation"],
@@ -168,7 +178,12 @@ def edit_design(ctx: RunContext[ToolContext], page: str, old: str, new: str) -> 
 
 
 def plan_task(
-    ctx: RunContext[ToolContext], title: str, detail: str = "", criteria: list[str] | None = None
+    ctx: RunContext[ToolContext],
+    title: str,
+    detail: str = "",
+    criteria: list[str] | None = None,
+    role: str = "",
+    depends_on: list[str] | None = None,
 ) -> dict:
     """Add a task to the game's list. Make each one small enough to build and check on its own.
 
@@ -177,9 +192,18 @@ def plan_task(
         detail: The design page it comes from and what to build.
         criteria: What has to be true for it to work, one checkable statement each, like
             "the player cannot jump again before landing".
+        role: Who on the team does it, from list_team.
+        depends_on: Ids of tasks that have to be done first, such as one changing the same files.
     """
     try:
-        task = overview.add_task(_project(ctx), title, detail=detail, criteria=criteria)
+        task = overview.add_task(
+            _project(ctx),
+            title,
+            detail=detail,
+            criteria=criteria,
+            role=role,
+            depends_on=depends_on,
+        )
     except _REFUSALS as exc:
         raise ModelRetry(str(exc)) from None
     _record(ctx, "studio.task.add", task["id"])
@@ -194,6 +218,8 @@ def update_task(
     detail: str = "",
     remove: bool = False,
     criteria: list[str] | None = None,
+    role: str | None = None,
+    depends_on: list[str] | None = None,
 ) -> str:
     """Change a task: where it stands, its words, or take it off the list. A task built on a branch
     is marked done when the person merges it, so don't mark that one yourself. Leave out what
@@ -207,6 +233,9 @@ def update_task(
         remove: Take the task off the list.
         criteria: The new acceptance criteria, replacing the old ones. Not for a task that has a
             branch: then only the person changes what it is judged by.
+        role: Who on the team does it, from list_team; empty for nobody.
+        depends_on: The tasks that have to be done first, replacing the old ones. Not for a task
+            that has a branch.
     """
     project = _project(ctx)
     try:
@@ -220,8 +249,15 @@ def update_task(
         else:
             if criteria is not None and task_id in builds.open_builds(ctx.deps.data_dir, project):
                 raise ModelRetry("That task has a branch: only the person changes its criteria")
-            if title or detail or criteria is not None:
-                overview.edit_task(project, task_id, title, detail, criteria)
+            if depends_on is not None and task_id in builds.open_builds(ctx.deps.data_dir, project):
+                raise ModelRetry("That task has a branch: only the person changes its dependencies")
+            if title or detail or any(v is not None for v in (criteria, role, depends_on)):
+                overview.edit_task(project, task_id, title, detail, criteria, role, depends_on)
+            if status in ("doing", "done"):
+                items = overview.tasks(project)
+                task = next((t for t in items if t.get("id") == task_id), {})
+                if overview.waiting_for(task, items):
+                    raise ModelRetry("That task waits for others that aren't done")
             if status:
                 overview.set_status(project, task_id, status)
     except _REFUSALS as exc:
@@ -235,6 +271,11 @@ def _start(
 ) -> None:
     project = _project(ctx)
     data_dir = ctx.deps.data_dir
+    if build and build in builds.blocked(data_dir, project):
+        raise ModelRetry(
+            f"Blocked: its tests failed {builds.MAX_FAILED_TESTS} times in a row. Stop working on "
+            "it and tell the person what fails; only they can let you try again."
+        )
     # The person has just approved this call, or said this project needs no asking: either is
     # their yes to the branch as it is now.
     version = builds.changes(data_dir, project, build)["version"] if build else None
@@ -283,6 +324,7 @@ def run_editor_script(ctx: RunContext[ToolContext], script: str, build: str) -> 
     """Run a script in the engine's editor, without a window, on a task's branch, and wait: to
     make or change scenes, nodes, levels, actors, prefabs and settings with the engine's own API
     instead of editing its files by hand, or to print what they hold. The admin is asked first.
+    A Godot script on macOS has no network and writes only to the branch and the game's saves.
     Print what you did; then check `git diff`.
 
     Godot: GDScript that `extends SceneTree`, works in `_initialize()` and ends with `quit(0)`;

@@ -11,11 +11,40 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Server → commands | the browser sends a command *path* + form values; argv is built from the CLI schema (`studio/commands.py`); ids that could read as options are refused; no shell strings | built |
 | Server → files | `studio/files.py` confines reads to the readable folders, following links first; files are served sandboxed | built |
 | Core → providers | argv lists only (`tools.core.procs`), never `shell=True`; each run writes in its own stage folder | in progress |
-| Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts and, unsandboxed and unapproved, agents' build scripts (ADR 0011), without `*_API_KEY`, `*_TOKEN` and `*_SECRET` variables | in progress |
+| Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts and, unapproved, agents' build scripts (ADR 0011), which run sandboxed on macOS (below) | in progress |
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |
 | Agents | run as the server's user, in the game repository. The chat shows Approve/Deny only for what the agent asks permission for. Apollo's assistant tools that change things need approval; none can decide an approval gate | built |
 | MCP, full-control token | everything its owner can do in the web app, with no approval step: review gates, deletes, users, paid remote services. Approving a licence warning is not a tool: a person does it in the web app. Off by default, per token; not sign-in, passwords or tokens. Ends when the token is deleted or its owner stops being an admin. Changes are audited as `mcp.call` | built |
+
+### What an agent writes and Apollo runs
+
+On macOS two things run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build
+scripts, and a task branch's Godot runs without a window (tests, simulation, editor script).
+
+| | Build script | Branch run |
+|---|---|---|
+| Reads | the library, the project folder, Blender | the branch copy, the game's saves, Godot |
+| Writes | the model's `scripts/` (not earlier scripts), `apollo/incoming/` | the branch copy (not its `.git`), the saves |
+| Environment | `PATH`, locale; `HOME` and `TMPDIR` inside what it writes | what Apollo gives a run; `HOME` and `TMPDIR` inside the saves |
+
+Neither has network, can start programs through the system, send Apple events, ask the Keychain or
+make links. Under `/Users`, `/Volumes` and the temporary folders it reads only what is listed. The
+rest of the disk (system folders, `/opt`, `/usr`, `/Applications`) stays readable: this is not a
+container. `APOLLO_SANDBOX=0` turns it off. A Blender or Godot started through a wrapper script in a
+home folder can't run sandboxed.
+
+Still open:
+
+- Linux and Windows have no sandbox: both run with the person's rights.
+- A branch's windowed game and its export are not sandboxed (the window and export templates need
+  more of the system). Apollo asks a person to confirm the branch's version first, unless the
+  project is unattended.
+- The main folder's runs, Unity, Unreal and web games (`npm` scripts) are not sandboxed.
+- External agents (Claude Code and the like) run as the person, with their own network and keys;
+  only what they ask permission for is shown.
+- A build script can read the whole project folder, and what it prints goes to the model.
+- No limit on CPU, memory or disk beyond a time limit.
 
 ## 2. Credentials
 
@@ -44,6 +73,12 @@ file attached to a message goes to the model and is not counted as the person's 
 call is judged for approval. An
 external agent's question is shown as text and buttons only; what is answered goes to that agent and
 is kept in the chat, so don't type a password or key into one.
+
+### Roles from a game's folder
+
+`apollo/team/*.md` comes with the game, so someone else may have written it. It becomes an agent's
+instructions. It can only choose among Apollo's tool groups and cannot skip an Approve card; links
+are not followed. On a project switched to unattended, read its roles first.
 
 ## 4. Downloads and installs
 

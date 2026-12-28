@@ -48,6 +48,7 @@
     "running": "În curs",
     "done": "Gata",
     "denied": "Refuzat",
+    "askedBy": "Cerut de {{agent}}",
     "arguments": "Argumente",
     "result": "Rezultat",
     "picture": "Imagine {{number}}"

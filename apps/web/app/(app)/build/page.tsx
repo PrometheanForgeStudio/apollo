@@ -140,6 +140,28 @@ function Review() {
           )}
         </Muted>
       ) : null}
+      {open && data.blocked ? (
+        <div className="grid gap-2 text-sm">
+          <span className="font-medium text-destructive">
+            {t("build.blocked", { count: data.failed_tests })}
+          </span>
+          <Diff text={data.blocked} />
+          <Button
+            variant="outline"
+            className="justify-self-start"
+            onClick={async () => {
+              try {
+                await studio(`/builds/${data.id}/retry`, { method: "POST" })
+                reload()
+              } catch (e) {
+                failed(e)
+              }
+            }}
+          >
+            {t("build.retry")}
+          </Button>
+        </div>
+      ) : null}
       {open && !data.files.length ? <Muted>{t("build.nothing")}</Muted> : null}
       {data.files.length ? (
         <ul className="grid gap-1 font-mono text-xs">

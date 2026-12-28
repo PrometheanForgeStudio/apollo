@@ -363,6 +363,24 @@ parts, Windows, Linux.
 - Blender helpers (`tools/blender_helpers/`): scripts to run by hand or by an agent with a shell; each
   says whether it drives your open Blender or starts its own.
 
+## 2q. Tilesets and materials
+
+Pillow only; no model unless you ask for drawn pictures. Both end in a check gate and a package gate.
+
+- `tileset-2d`: a sheet of yours cut into `cell_size` cells (empty ones dropped), or up to 16 tiles
+  drawn one a line. Resized to `tile_size`, packed into one atlas with a Godot `TileSet` of square
+  tiles. `seamless=auto` fades edges together only for drawn smooth tiles: a sheet's corners and
+  pixel art are left as they are. No autotile or terrain rules, collision shapes or hex tiles.
+- `texture-pbr`: the albedo (drawn or yours), made to repeat, and normal (OpenGL), height and
+  roughness maps **estimated from its brightness**, not measured. A dark stain reads as a hole. A
+  Godot `StandardMaterial3D` uses all but the height map.
+- Checks: sizes, empty tiles, and the step across each wrap beside the steps inside the picture.
+  With `engine=godot`, a scratch Godot project imports the package from a sub-folder and loads the
+  resource: tile count and size, or the maps' sizes. Loading is not looking: nothing renders it.
+- The seam fix fades in the picture shifted by half: a strong feature, such as one big stone, shows
+  again near the edges. Look at it repeated before using it.
+- `engine=generic`: the pictures and `layout.json` only. Unity and Unreal have no resource here.
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |
@@ -371,7 +389,8 @@ parts, Windows, Linux.
 | `prop-3d-from-brief` | brief → concept image (`image.generate`, approved) → background removal → back and right side drawn (approved) → `prop-3d` with `from-views`; `views=none` or hf-trellis: `from-image`, no views | **[in progress]** |
 | `character-3d` | concept → mesh → process (skin-safe) → auto-rig → skin-weight checks → animation → engine check | [designed]; rigging/motion providers chosen in `docs/RESEARCH/TOOLS_AND_MODELS.md` |
 | `sprite-2d` | above (§2m) | **[in progress]** |
-| `texture-pbr` | prompt → tileable albedo → seam fix → derived normal/height/roughness → checks | [designed] |
+| `texture-pbr` | above (§2q) | **[built]** |
+| `tileset-2d` | above (§2q) | **[built]** |
 | `sfx` / `music` | prompt → generate → decode/integrity → trim → loudness normalise → loop check (loops only) → OGG/WAV | [designed] |
 | `vfx-godot` | brief → particle scene / shader → headless compile/load check in Godot | [designed] |
 

@@ -94,6 +94,7 @@ function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
     steps: null,
     url: "",
     seconds: null,
+    agent: "",
   }
   if (e.event === "text" || e.event === "thinking") {
     const last = parts.at(-1)

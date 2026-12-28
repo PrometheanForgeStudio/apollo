@@ -14,6 +14,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+from prometheus.studio import team
 from prometheus.studio.pipeline import PipelineError, run_json
 from prometheus.studio.projects import HOME, Project, ProjectError
 
@@ -103,6 +104,8 @@ def add_task(
     note: dict | None = None,
     detail: str = "",
     criteria: list[str] | None = None,
+    role: str = "",
+    depends_on: list[str] | None = None,
 ) -> dict:
     title = title.strip()
     if not title:
@@ -119,9 +122,45 @@ def add_task(
         task["criteria"] = found
     if note:
         task["notes"] = [note]
+    if role:
+        task["role"] = _role(project, role)
     with _lock:
-        _save(project, [*tasks(project), task])
+        items = tasks(project)
+        if depends_on:
+            task["depends_on"] = _dependencies(items, task["id"], depends_on)
+        _save(project, [*items, task])
     return task
+
+
+def _role(project: Project, name: str) -> str:
+    found = team.roles(project)
+    if name not in found:
+        raise ProjectError(f"There is no role {name!r}: use one of {', '.join(sorted(found))}")
+    return name
+
+
+def _dependencies(items: list[dict], task_id: str, wanted: list[str]) -> list[str]:
+    """`wanted` without repeats, if it names other tasks and none of them leads back here."""
+    known = {t.get("id"): t for t in items}
+    found = list(dict.fromkeys(wanted))
+    if missing := [i for i in found if i not in known or i == task_id]:
+        raise ProjectError(f"A task depends on other tasks in the list, not on {missing}")
+    seen: set[str] = set()
+    ahead = list(found)
+    while ahead:
+        at = ahead.pop()
+        if at == task_id:
+            raise ProjectError("Those dependencies go in a circle")
+        if at not in seen:
+            seen.add(at)
+            ahead += known.get(at, {}).get("depends_on", [])
+    return found
+
+
+def waiting_for(task: dict, items: list[dict]) -> list[str]:
+    """The tasks that have to be done before this one can start. A removed one no longer counts."""
+    open_ids = {t.get("id") for t in items if t.get("status") != "done"}
+    return [i for i in task.get("depends_on", []) if i in open_ids]
 
 
 def add_note(project: Project, task_id: str, note: dict) -> dict:
@@ -152,8 +191,10 @@ def edit_task(
     title: str = "",
     detail: str = "",
     criteria: list[str] | None = None,
+    role: str | None = None,
+    depends_on: list[str] | None = None,
 ) -> None:
-    """Reword a task. What is left out stays as it was; an empty list of criteria clears them."""
+    """Change a task. What is left out stays as it was; an empty list or role clears it."""
     with _lock:
         items = tasks(project)
         for task in items:
@@ -164,6 +205,10 @@ def edit_task(
                     task["detail"] = detail.strip()[:4000]
                 if criteria is not None:
                     task["criteria"] = _criteria(criteria)
+                if role is not None:
+                    task["role"] = _role(project, role) if role else ""
+                if depends_on is not None:
+                    task["depends_on"] = _dependencies(items, task_id, depends_on)
                 _save(project, items)
                 return
     raise ProjectError("That task is gone")

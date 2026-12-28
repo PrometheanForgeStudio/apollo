@@ -3,10 +3,14 @@
 This is how you make and change models: there is no other way for an agent. `run_build_script` runs
 your Python in a background Blender on Apollo's computer. Blender does not need to be open.
 
-**What is different.** The script runs at once, with no approval and no sandbox, and makes no
-version until you bring the result back. So: work only on what was asked, and touch no files outside
-the project folder and Blender's temporary folder. Say what you are about to change before the first
-run that changes it.
+**What is different.** The script runs at once, with no approval, and makes no version until you
+bring the result back. So: work only on what was asked. Say what you are about to change before the
+first run that changes it.
+
+**What it can reach.** On macOS the script is sandboxed: no network; it reads the library, the
+project folder and Blender; it writes only in the asset's own `scripts/` folder and the project's
+`apollo/incoming/`; it makes no links. Elsewhere there is no sandbox, so keep to the same limits
+yourself.
 
 ## Scripts
 
@@ -34,20 +38,11 @@ the result and use `view_model`. To check an API name, print what exists (`print
 
 ## Poly Haven
 
-There is no marketplace tool here. `search_polyhaven` gives ids; fetch one with Apollo's own code
-(stdlib only, CC0), then record it with `log_asset`:
-
-```python
-from pathlib import Path
-import tempfile
-from tools.core import polyhaven
-got = polyhaven.fetch("ID", "1k", Path(tempfile.mkdtemp()))
-result = {name: str(path) for name, path in got["paths"].items()}
-```
-
-A later script needs the paths again: take them from this one's `result` and write them in. A model
-comes the same way: `bpy.ops.import_scene.gltf(filepath=PATH)` on its `gltf` entry, then record it
-with `log_asset`. Sketchfab and Poly Pizza models: `search_market` and `get_market_model`.
+A script has no network. `search_polyhaven` gives ids; download one with
+`get_polyhaven(asset_id, polyhaven_id, resolution)` (CC0), use the paths it returns in your script,
+and record it there with `log_asset`. A model comes in with
+`bpy.ops.import_scene.gltf(filepath=PATH)` on its `gltf` entry. Sketchfab and Poly Pizza models:
+`search_market` and `get_market_model`.
 
 ## Bringing the work back
 

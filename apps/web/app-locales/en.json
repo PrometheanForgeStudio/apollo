@@ -1038,7 +1038,15 @@
       "criteriaAdd": "Add acceptance criteria",
       "criteriaEdit": "Edit criteria",
       "criteriaOf": "Acceptance criteria of {{title}}",
-      "criteriaPlaceholder": "What has to be true for this to work? One per line."
+      "criteriaPlaceholder": "What has to be true for this to work? One per line.",
+      "roleOf": "Who does {{title}}",
+      "noRole": "No role",
+      "dependsOf": "What {{title}} waits for",
+      "addDependency": "Waits for…",
+      "removeDependency": "Stop waiting for {{title}}",
+      "waitsFor": "Waits for {{title}}",
+      "after": "After {{title}}",
+      "blocked": "Blocked"
     },
     "build": {
       "title": "Build",
@@ -1072,7 +1080,9 @@
         "discarded": "Discarded"
       },
       "branch": "Branch {{branch}}.",
-      "play": "Run it"
+      "play": "Run it",
+      "blocked": "Blocked: the tests failed {{count}} times in a row. Agents can't run this branch until you let them.",
+      "retry": "Let agents try again"
     },
     "design": {
       "title": "Design",

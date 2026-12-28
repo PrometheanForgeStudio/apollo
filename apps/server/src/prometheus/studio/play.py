@@ -31,6 +31,7 @@ from pathlib import Path
 
 from prometheus import processes
 from prometheus.studio import builds
+from prometheus.studio.env import pipeline_settings
 from prometheus.studio.pipeline import run_json
 from prometheus.studio.projects import HOME, Project
 
@@ -62,9 +63,13 @@ _ERROR = re.compile(r"^(?:SCRIPT |USER SCRIPT |USER )?(?:ERROR|Parse Error)\b", 
 _SCRIPT_ERROR = re.compile(r"^SCRIPT ERROR:", re.MULTILINE)
 _PRESET_VALUE = re.compile(r'(name|platform|export_path)="(.*)"')
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
+# Said by every sandboxed run: Godot looks for certificates it has no network to use.
+_NO_CERTIFICATES = re.compile(r'^ERROR: Condition "ret != noErr".*\n +at: get_system_ca_.*\n', re.M)
 # Godot's import progress: hundreds of lines that hide the game's own.
 _BLANKS = re.compile(r"\n{3,}")
 _PROGRESS = re.compile(r"^\[ *(?:\d+%|DONE) *\] .*\n", re.MULTILINE)
+SANDBOXED = ("tests", "simulate", "script")
+"""What runs an agent's Godot code without a window: on macOS a branch of these is sandboxed."""
 _ENV = ("TMPDIR", "TEMP", "DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR")
 _ENV += ("XDG_CONFIG_HOME",)
 _ENV += ("XDG_DATA_HOME", "SystemRoot", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "APOLLO_HEADLESS")
@@ -477,6 +482,12 @@ def _remember(run: Run) -> None:
     mine[run.kind] = result
     if run.kind == "tests" and run.build:
         mine.setdefault("branches", {})[run.build] = result
+        # The log is in <data dir>/studio/play/.
+        try:
+            tail = run.log.read_bytes()[-builds.EVIDENCE_CHARS :].decode(errors="replace")
+            builds.tested(run.log.parents[2], run.build, run.exit_code, tail)
+        except (OSError, builds.BuildError):
+            log.warning("couldn't count the test run", exc_info=True)
     try:
         path.write_text(json.dumps(found), "utf-8")
     except OSError:
@@ -500,7 +511,24 @@ def _script_failed(run: Run, start: int) -> bool:
     return bool(_SCRIPT_ERROR.search(_COLOUR.sub("", text)))
 
 
-def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
+def _sandbox(run: Run, steps: list[Step]) -> list[Step] | None:
+    """The steps inside the pipeline's sandbox: no network, nothing of the person's to read, and
+    writes only to the branch and its saves. None where it can't be done."""
+    if sys.platform != "darwin" or os.environ.get("APOLLO_SANDBOX") == "0":
+        return None
+    settings = pipeline_settings()
+    wrap = [settings.python, "-I", str(settings.pipeline_dir / "tools" / "core" / "sandbox.py")]
+    if run.script:
+        wrap += ["--read", str(run.script)]
+    # The copy's `.git` says where its repository is: Apollo runs git there, unsandboxed.
+    wrap += ["--keep", r"/[.]git(/|$)", "--write", str(run.folder)]
+    tmp = run.saves / ".tmp"
+    tmp.mkdir(exist_ok=True)
+    wrap += ["--write", str(run.saves), "--write", str(tmp), "--"]
+    return [([*wrap, *argv], timeout) for argv, timeout in steps]
+
+
+def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False) -> None:
     env = {
         **processes.environment(*_ENV),
         "APOLLO_SHOT_REQUEST": str(run.request),
@@ -519,6 +547,9 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
                 # Only the game itself: what comes before it, like Godot's import, needs the
                 # person's own settings.
                 apart = _kept_apart(run.saves) if own_saves and index == len(steps) - 1 else {}
+                if sandboxed:
+                    # The person's home can't be read or written, for the import either.
+                    apart = {"HOME": str(run.saves), "TMPDIR": str(run.saves / ".tmp")}
                 if index == len(steps) - 1:
                     out.flush()
                     last = run.log.stat().st_size
@@ -667,7 +698,15 @@ def start(
         _runs[data_dir] = run
     own_saves = found["id"] == "godot" and kind != "export"
     steps = _steps(run, found, folder, data_dir)
-    thread = threading.Thread(target=_drive, args=(run, steps, own_saves))
+    sandboxed = None
+    if found["id"] == "godot" and build_id and kind in SANDBOXED:
+        sandboxed = _sandbox(run, steps)
+    if sandboxed:
+        note = "Apollo runs this branch sandboxed: no network, writes only to it and its saves.\n"
+        run.log.write_text(note, "utf-8")
+    thread = threading.Thread(
+        target=_drive, args=(run, sandboxed or steps, own_saves, bool(sandboxed))
+    )
     thread.daemon = True
     thread.start()
     return None
@@ -730,6 +769,7 @@ def status(data_dir: Path, project: Project) -> dict:
             f.seek(max(0, run.log.stat().st_size - TAIL_BYTES))
             # Godot colours its import progress even into a file.
             text = _PROGRESS.sub("", _COLOUR.sub("", f.read().decode(errors="replace")))
+            text = _NO_CERTIFICATES.sub("", text)
             text = _BLANKS.sub("\n\n", text)
     except OSError:
         text = ""
