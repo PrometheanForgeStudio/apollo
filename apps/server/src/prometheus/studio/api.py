@@ -1222,9 +1222,9 @@ class PlanIn(BaseModel):
 
 
 @router.post("/plan")
-def plan(body: PlanIn, project: Active, runs: Runs) -> dict:
+def plan(body: PlanIn, project: Active) -> dict:
     """Which provider does each stage, and does it fit this machine. Runs nothing."""
-    past = assets.past_minutes(runs, body.pipeline)
+    past = assets.past_minutes(project, body.pipeline)
     return assets.plan(project, body.pipeline, body.params) | {"past_minutes": past}
 
 

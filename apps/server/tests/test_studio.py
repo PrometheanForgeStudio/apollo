@@ -84,6 +84,38 @@ def test_plan_runs_nothing(admin: TestClient) -> None:
     assert admin.get("/api/studio/runs").json() == []
 
 
+def test_past_time_leaves_out_waiting_for_a_person(tmp_path: Path) -> None:
+    library = tmp_path / "library"
+    project = SimpleNamespace(library=library)
+
+    def version(number: int, status: str, seconds: list[float], pipeline: str = "gated") -> None:
+        folder = library / "crate" / f"v{number:04d}"
+        folder.mkdir(parents=True)
+        # An hour from start to end: the run sat at its approval.
+        record = {
+            "pipeline": pipeline,
+            "status": status,
+            "started_at": "2026-01-01T10:00:00+00:00",
+            "ended_at": "2026-01-01T11:00:00+00:00",
+            "stages": {str(i): {"seconds": s} for i, s in enumerate(seconds)},
+        }
+        (folder / "version.json").write_text(json.dumps(record), "utf-8")
+
+    version(1, "completed", [60, 120])
+    version(2, "completed", [60, 240])
+    version(3, "awaiting-approval", [60])
+    version(4, "failed", [60])
+    version(5, "completed", [6000], pipeline="other")
+    assert assets.past_minutes(project, "gated") is None
+    version(6, "completed", [60, 360])
+    assert assets.past_minutes(project, "gated") == {
+        "runs": 3,
+        "typical": 5.0,
+        "shortest": 3.0,
+        "longest": 7.0,
+    }
+
+
 def test_command_run_log_and_history(admin: TestClient) -> None:
     res = admin.post("/api/studio/runs", json={"command": ["asset", "list"], "values": {}})
     assert res.status_code == 200, res.text

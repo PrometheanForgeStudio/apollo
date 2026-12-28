@@ -4,7 +4,6 @@ import json
 import os
 import re
 import tempfile
-from datetime import datetime
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -566,20 +565,22 @@ def decide(
     )
 
 
-def past_minutes(runs: RunStore, pipeline: str) -> dict | None:
-    """How long this pipeline took here before: the middle run, the shortest and the longest.
-    None until it has finished at least three times; nothing is guessed."""
-    wanted = f"--pipeline={pipeline}"
-    took = sorted(
-        (datetime.fromisoformat(r["ended_at"]) - datetime.fromisoformat(r["started_at"]))
-        .total_seconds()
-        / 60
-        for r in runs.all()
-        if r["status"] == "completed"
-        and wanted in r.get("args", [])
-        and r.get("started_at")
-        and r.get("ended_at")
-    )
+def past_minutes(project: Project, pipeline: str) -> dict | None:
+    """How long this pipeline took in this library: the middle run, the shortest and the longest.
+    Only the stages' own time counts, not the wait for a person at an approval. None until three
+    versions have finished; nothing is guessed."""
+    took = []
+    for file in project.library.glob("*/*/version.json"):
+        try:
+            record = json.loads(file.read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        if record.get("pipeline") != pipeline or record.get("status") != "completed":
+            continue
+        seconds = [s["seconds"] for s in record["stages"].values() if s.get("seconds") is not None]
+        if seconds:
+            took.append(sum(seconds) / 60)
+    took.sort()
     if len(took) < 3:
         return None
     return {

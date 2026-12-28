@@ -115,8 +115,9 @@ def plan_pipeline(ctx: RunContext[ToolContext], pipeline: str, params: dict[str,
         pipeline: From list_pipelines.
         params: Parameter values by name.
     """
-    past = assets.past_minutes(RunStore(ctx.deps.data_dir), pipeline)
-    return assets.plan(_project(ctx), pipeline, params) | {"past_minutes": past}
+    project = _project(ctx)
+    past = assets.past_minutes(project, pipeline)
+    return assets.plan(project, pipeline, params) | {"past_minutes": past}
 
 
 def list_providers(ctx: RunContext[ToolContext]) -> list:

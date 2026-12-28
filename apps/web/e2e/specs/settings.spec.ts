@@ -25,8 +25,13 @@ test("an AI provider is added, tested, made the default and removed", async ({ p
 
 test("the chosen colors are kept after a reload", async ({ page }) => {
   await page.goto("/settings/appearance/")
+  // The page saves a moment after the click; a reload before that loses the choice.
+  const saved = page.waitForResponse(
+    (r) => r.url().includes("/api/settings/appearance") && r.request().method() === "PUT"
+  )
   await page.getByRole("button", { name: "Dark", exact: true }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
+  await saved
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await page.getByRole("button", { name: "Light", exact: true }).click()
