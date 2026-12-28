@@ -409,6 +409,8 @@
       "asksApprovalBefore": "अनुमोदन पूछें (पहले)",
       "asksApprovalAfter": "अनुमोदन पूछें (बाद में)",
       "runFromHere": "यहाँ से दोबारा चलाएँ",
+      "withinTarget": "{{target}} की सीमाओं के भीतर",
+      "overTarget": "{{target}} की सीमाओं से ऊपर",
       "usually": "आम तौर पर {{time}}",
       "note": "नोट: {{note}}",
       "log": "लॉग",

@@ -409,6 +409,8 @@
       "asksApprovalBefore": "Cere Aprobare (Înainte)",
       "asksApprovalAfter": "Cere Aprobare (După)",
       "runFromHere": "Rulează din nou de aici",
+      "withinTarget": "În limitele pentru {{target}}",
+      "overTarget": "Peste limitele pentru {{target}}",
       "usually": "de obicei {{time}}",
       "note": "Notă: {{note}}",
       "log": "Jurnal",

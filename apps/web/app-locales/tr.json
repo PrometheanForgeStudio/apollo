@@ -409,6 +409,8 @@
       "asksApprovalBefore": "önceden onay ister",
       "asksApprovalAfter": "sonradan onay ister",
       "runFromHere": "Buradan yeniden çalıştır",
+      "withinTarget": "{{target}} sınırları içinde",
+      "overTarget": "{{target}} sınırlarının üzerinde",
       "usually": "genellikle {{time}}",
       "note": "Not: {{note}}",
       "log": "kayıt",

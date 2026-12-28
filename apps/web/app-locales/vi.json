@@ -409,6 +409,8 @@
       "asksApprovalBefore": "Yêu cầu phê duyệt (trước)",
       "asksApprovalAfter": "Yêu cầu phê duyệt (sau)",
       "runFromHere": "Chạy lại từ đây",
+      "withinTarget": "Trong giới hạn {{target}}",
+      "overTarget": "Vượt giới hạn {{target}}",
       "usually": "thường {{time}}",
       "note": "Ghi chú: {{note}}",
       "log": "Nhật ký",

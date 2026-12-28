@@ -409,6 +409,8 @@
       "asksApprovalBefore": "pyta o zatwierdzenie (przed)",
       "asksApprovalAfter": "pyta o zatwierdzenie (po)",
       "runFromHere": "Uruchom ponownie od tego miejsca",
+      "withinTarget": "W granicach dla {{target}}",
+      "overTarget": "Ponad limity dla {{target}}",
       "usually": "zwykle {{time}}",
       "note": "Uwaga: {{note}}",
       "log": "dziennik",

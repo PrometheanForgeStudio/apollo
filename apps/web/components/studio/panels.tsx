@@ -330,6 +330,48 @@ const CHECK_ICON = (c: ValidationCheck) =>
     <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />
   )
 
+/** The checks that only the asset's target adds, by the target they belong to. */
+const TARGET_CHECKS = {
+  mobile: ["mobile.triangles", "mobile.textures"],
+  web: ["texture.web", "web.compression"],
+}
+
+/** One answer for what the asset has to run on. Advice: it blocks nothing. */
+function TargetVerdict({ report }: { report: ValidationReport }) {
+  const { t } = useTranslation("studio")
+  return Object.entries(TARGET_CHECKS).map(([target, ids]) => {
+    const checks = report.checks.filter((c) => ids.includes(c.id))
+    if (!checks.length) return null
+    const over = checks.filter((c) => c.status === "fail")
+    return (
+      <div
+        key={target}
+        className={cn(
+          "rounded-md border p-2 text-sm",
+          over.length
+            ? "border-amber-500/40 bg-amber-500/10"
+            : "border-emerald-500/40 bg-emerald-500/10"
+        )}
+      >
+        <div className="font-medium">
+          {t(over.length ? "panels.overTarget" : "panels.withinTarget", {
+            target,
+          })}
+        </div>
+        {over.length ? (
+          <ul className="list-disc pl-4 text-xs text-muted-foreground">
+            {over.map((c) => (
+              <li key={c.id}>
+                {c.label}: {show(c.measured)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    )
+  })
+}
+
 /** Errors first, then warnings, then measurements: hard failures are never mixed with advice. */
 export function ValidationTable({ report }: { report: ValidationReport }) {
   const { t } = useTranslation("studio")
@@ -341,6 +383,7 @@ export function ValidationTable({ report }: { report: ValidationReport }) {
   )
   return (
     <div className="grid gap-2">
+      <TargetVerdict report={report} />
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Badge
           variant="outline"

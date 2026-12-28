@@ -735,8 +735,8 @@ def duplicate_model(ctx: RunContext[ToolContext], asset_id: str, version: str, n
 
 def update_asset(ctx: RunContext[ToolContext], asset_id: str, changes: dict[str, Any]) -> dict:
     """Change an asset's details: name, category, tags, brief, kind (hero, prop, background),
-    target (web, desktop, print), tier (lightweight, balanced, detailed) or style. The target and
-    tier decide what validation warns about.
+    target (web, mobile, desktop, print), tier (lightweight, balanced, detailed) or style.
+    The target and tier decide what validation warns about.
 
     Args:
         asset_id: From list_assets.
@@ -795,7 +795,7 @@ def create_batch(
         title: Names the batch.
         items: Each {"name", "brief", "category", "method"}; method is scripted (default),
             marketplace, ai or geometry-nodes.
-        target: web, desktop or print, for all of them.
+        target: web, mobile, desktop or print, for all of them.
         tier: lightweight, balanced or detailed.
         style: The shared style, in words.
         palette: The shared colours and materials, in words or as texture ids.

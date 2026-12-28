@@ -409,6 +409,8 @@
       "asksApprovalBefore": "demande l'approbation (avant)",
       "asksApprovalAfter": "demande l'approbation (après)",
       "runFromHere": "Relancer à partir d'ici",
+      "withinTarget": "Dans les limites {{target}}",
+      "overTarget": "Au-delà des limites {{target}}",
       "usually": "d'habitude {{time}}",
       "note": "Note : {{note}}",
       "log": "journal",

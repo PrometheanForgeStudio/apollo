@@ -409,6 +409,8 @@
       "asksApprovalBefore": "Vyžadovat schválení (před)",
       "asksApprovalAfter": "Vyžadovat schválení (po)",
       "runFromHere": "Spustit znovu odtud",
+      "withinTarget": "V limitech pro {{target}}",
+      "overTarget": "Nad limity pro {{target}}",
       "usually": "obvykle {{time}}",
       "note": "Poznámka: {{note}}",
       "log": "Protokol",

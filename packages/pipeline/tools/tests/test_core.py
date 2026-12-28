@@ -850,6 +850,25 @@ class TierBudgetTest(unittest.TestCase):
         self.assertEqual(got["max_triangles"], "15000")
 
 
+class MobileTargetTest(unittest.TestCase):
+    def test_the_limits_are_advice_about_triangles_and_textures(self):
+        from types import SimpleNamespace
+
+        from tools.core import quality
+        from tools.core.validation import Report
+
+        def checks(triangles, pixels, target="mobile"):
+            report = Report("prop-3d", "x")
+            image = SimpleNamespace(name="skin", index=0, width=pixels, height=pixels, mime="image/png")
+            quality.advise_target(report, SimpleNamespace(triangles=triangles, images=[image]), target)
+            self.assertTrue(report.passed)       # never a gate
+            return {c.id: c.status for c in report.checks}
+
+        self.assertEqual(checks(5000, 1024), {"mobile.triangles": "pass", "mobile.textures": "pass"})
+        self.assertEqual(checks(5001, 2048), {"mobile.triangles": "fail", "mobile.textures": "fail"})
+        self.assertEqual(checks(5001, 2048, "desktop"), {})
+
+
 @unittest.skipUnless(BLENDER, "Blender not installed")
 class RealRebuildTest(unittest.TestCase):
     """A heavy broken mesh is rebuilt within budget, placed on the ground and carried to export."""

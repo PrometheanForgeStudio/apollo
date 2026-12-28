@@ -409,6 +409,8 @@
       "asksApprovalBefore": "vraagt goedkeuring (voor)",
       "asksApprovalAfter": "vraagt goedkeuring (na)",
       "runFromHere": "Vanaf hier opnieuw uitvoeren",
+      "withinTarget": "Binnen de grenzen voor {{target}}",
+      "overTarget": "Boven de grenzen voor {{target}}",
       "usually": "meestal {{time}}",
       "note": "Nota: {{note}}",
       "log": "logboek",

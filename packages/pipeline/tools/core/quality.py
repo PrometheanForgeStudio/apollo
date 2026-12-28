@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-TARGETS = ("web", "desktop", "print")
+TARGETS = ("web", "mobile", "desktop", "print")
 TIERS = ("lightweight", "balanced", "detailed")
 KINDS = ("hero", "prop", "background")
 RANGES = {
@@ -15,6 +15,9 @@ RANGES = {
 }
 USUAL_HEIGHT = {"character": 1.75, "chair": 0.85, "table": 0.75, "door": 2.10}
 WEB_TEXTURE_PX = 1024
+# For a phone: a starting point chosen by the owner. Nothing here was measured on a device.
+MOBILE_TRIANGLES = 5000
+MOBILE_TEXTURE_PX = 1024
 
 
 def kind_of(asset: dict) -> str:
@@ -50,9 +53,25 @@ def advise(report, model, asset: dict) -> None:
         report.add("scale.usual", f"Usual height of a {known}", "warning",
                    "pass" if abs(height / usual - 1) <= 0.35 else "fail",
                    measured=round(height, 3), expected=f"about {usual} m")
+    advise_target(report, model, target)
+
+
+def _over(model, limit: int) -> list[str]:
+    return [f"{i.name or i.index}: {i.width}x{i.height}" for i in model.images
+            if i.width and i.height and max(i.width, i.height) > limit]
+
+
+def advise_target(report, model, target: str | None) -> None:
+    """The checks of what the asset has to run on."""
+    if target == "mobile":
+        report.add("mobile.triangles", f"Triangles <= {MOBILE_TRIANGLES} for mobile", "warning",
+                   "fail" if model.triangles > MOBILE_TRIANGLES else "pass",
+                   measured=model.triangles, expected=f"<= {MOBILE_TRIANGLES}")
+        big = _over(model, MOBILE_TEXTURE_PX)
+        report.add("mobile.textures", f"Textures <= {MOBILE_TEXTURE_PX}px for mobile", "warning",
+                   "fail" if big else "pass", measured=len(model.images), message="; ".join(big[:5]))
     if target == "web":
-        big = [f"{i.name or i.index}: {i.width}x{i.height}" for i in model.images
-               if i.width and i.height and max(i.width, i.height) > WEB_TEXTURE_PX]
+        big = _over(model, WEB_TEXTURE_PX)
         report.add("texture.web", f"Textures <= {WEB_TEXTURE_PX}px for the web", "warning",
                    "fail" if big else "pass", measured=len(model.images), message="; ".join(big[:5]))
         meshes = {"KHR_draco_mesh_compression", "EXT_meshopt_compression"} & set(model.extensions_used)

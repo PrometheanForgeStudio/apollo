@@ -409,6 +409,8 @@
       "asksApprovalBefore": "bittet um Freigabe (vorher)",
       "asksApprovalAfter": "bittet um Freigabe (nachher)",
       "runFromHere": "Ab hier neu ausführen",
+      "withinTarget": "Innerhalb der Grenzen für {{target}}",
+      "overTarget": "Über den Grenzen für {{target}}",
       "usually": "meist {{time}}",
       "note": "Notiz: {{note}}",
       "log": "Protokoll",

@@ -409,6 +409,8 @@
       "asksApprovalBefore": "Minta Persetujuan (Sebelum)",
       "asksApprovalAfter": "Minta Persetujuan (Sesudah)",
       "runFromHere": "Jalankan ulang dari sini",
+      "withinTarget": "Dalam batas {{target}}",
+      "overTarget": "Melebihi batas {{target}}",
       "usually": "biasanya {{time}}",
       "note": "Catatan: {{note}}",
       "log": "Log",

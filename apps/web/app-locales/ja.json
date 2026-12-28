@@ -409,6 +409,8 @@
       "asksApprovalBefore": "承認を求める (前)",
       "asksApprovalAfter": "承認を求める (後)",
       "runFromHere": "ここから再実行",
+      "withinTarget": "{{target}} の上限内",
+      "overTarget": "{{target}} の上限を超過",
       "usually": "通常 {{time}}",
       "note": "メモ: {{note}}",
       "log": "ログ",

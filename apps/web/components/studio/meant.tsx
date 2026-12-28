@@ -23,7 +23,7 @@ const options = (none: string, values: string[]) => [
   { value: "", label: none },
   ...values.map((v) => ({ value: v, label: v })),
 ]
-export const TARGETS = ["web", "desktop", "print"]
+export const TARGETS = ["web", "mobile", "desktop", "print"]
 export const TIERS = ["lightweight", "balanced", "detailed"]
 export const KINDS = ["hero", "prop", "background"]
 

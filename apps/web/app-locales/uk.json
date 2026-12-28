@@ -409,6 +409,8 @@
       "asksApprovalBefore": "просить схвалення (до)",
       "asksApprovalAfter": "просить схвалення (після)",
       "runFromHere": "Запустити знову звідси",
+      "withinTarget": "У межах обмежень для {{target}}",
+      "overTarget": "Перевищено обмеження для {{target}}",
       "usually": "зазвичай {{time}}",
       "note": "Примітка: {{note}}",
       "log": "журнал",

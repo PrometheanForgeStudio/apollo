@@ -409,6 +409,8 @@
       "asksApprovalBefore": "批准前 (前)",
       "asksApprovalAfter": "批准后 (后)",
       "runFromHere": "从此处重新运行",
+      "withinTarget": "在 {{target}} 限制内",
+      "overTarget": "超出 {{target}} 限制",
       "usually": "通常 {{time}}",
       "note": "备注: {{note}}",
       "log": "日志",

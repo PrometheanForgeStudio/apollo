@@ -409,6 +409,8 @@
       "asksApprovalBefore": "승인 요청 (전)",
       "asksApprovalAfter": "승인 요청 (후)",
       "runFromHere": "여기부터 다시 실행",
+      "withinTarget": "{{target}} 제한 이내",
+      "overTarget": "{{target}} 제한 초과",
       "usually": "보통 {{time}}",
       "note": "메모: {{note}}",
       "log": "로그",

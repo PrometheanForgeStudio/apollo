@@ -409,6 +409,8 @@
       "asksApprovalBefore": "Begär godkännande (före)",
       "asksApprovalAfter": "Begär godkännande (efter)",
       "runFromHere": "Kör om härifrån",
+      "withinTarget": "Inom gränserna för {{target}}",
+      "overTarget": "Över gränserna för {{target}}",
       "usually": "brukar ta {{time}}",
       "note": "Anteckning: {{note}}",
       "log": "Logg",

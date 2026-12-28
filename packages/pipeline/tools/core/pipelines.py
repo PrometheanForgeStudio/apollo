@@ -195,6 +195,9 @@ def _validate_character(state: RunState, ctx: StageContext) -> StageOutput:
     if rep and rep.exists():
         processing = read_json(rep)
     report = validation.validate_character_3d(ctx.inputs["mesh"], ctx.params, processing)
+    meant = state.library.defaults() | {k: v for k, v in state.library.get(state.record["asset_id"]).items() if v}
+    if report.checks[0].status == "pass":
+        quality.advise_target(report, glb.read(ctx.inputs["mesh"]), meant.get("target"))
     out = ctx.work_dir / "validation.json"
     data = validation.write(report, out)
     state.record["validation"] = {"profile": data["profile"], "passed": data["passed"], "counts": data["counts"],
