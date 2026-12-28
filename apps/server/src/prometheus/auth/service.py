@@ -15,7 +15,9 @@ from sqlmodel import Session, delete, func, select
 
 from prometheus.db.models import AuthSession, User
 
-SESSION_TTL = timedelta(days=30)
+# A session lasts until sign-out: each visit renews it. 400 days is the longest a browser
+# keeps a cookie, so only a browser unused for that long has to sign in again.
+SESSION_TTL = timedelta(days=400)
 MIN_PW_LENGTH = 8
 
 _hasher = PasswordHasher()
@@ -123,6 +125,14 @@ def session_for_token(
         db.commit()
         return None
     return session, user
+
+
+def renew_session(db: Session, session: AuthSession) -> None:
+    """Push the expiry a full `SESSION_TTL` ahead."""
+    session.expires_at = datetime.now(UTC) + SESSION_TTL
+    db.add(session)
+    db.commit()
+    db.refresh(session)
 
 
 def delete_session(db: Session, token: str) -> None:

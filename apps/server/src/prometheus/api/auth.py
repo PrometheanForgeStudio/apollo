@@ -93,7 +93,7 @@ def _signed_in(
 
 
 @router.get("/status", operation_id="getAuthStatus")
-def auth_status(request: Request, db: DbSession) -> AuthStatus:
+def auth_status(request: Request, response: Response, db: DbSession) -> AuthStatus:
     """Public. Tells the UI whether to show setup, login, or the app."""
     if service.user_count(db) == 0:
         return AuthStatus(setup_required=True, user=None, csrf_token=None)
@@ -102,6 +102,9 @@ def auth_status(request: Request, db: DbSession) -> AuthStatus:
     if found is None:
         return AuthStatus(setup_required=False, user=None, csrf_token=None)
     session, user = found
+    # The web app asks this on every load, so using it keeps you signed in.
+    service.renew_session(db, session)
+    _set_cookie(request, response, token)
     return AuthStatus(
         setup_required=False,
         user=UserOut.of(user),
