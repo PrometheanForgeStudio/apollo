@@ -1,0 +1,165 @@
+/**
+ * Assets from the first run to the game: pipelines, review gates, the asset page, publishing and
+ * an agent modelling with scripts. These run the real pipeline; the 3D ones run real Blender
+ * and are skipped without it.
+ */
+import { existsSync, readdirSync } from "node:fs"
+import path from "node:path"
+
+import { runsFinished } from "../support/game"
+import { find } from "../support/server"
+import { approve, expect, send, test, type Apollo } from "../support/test"
+
+const blender = find("blender", "APOLLO_BLENDER")
+
+// The engine check of an asset is Godot's own; without Godot the stage is skipped.
+test.use({ godot: "real" })
+
+async function newAsset(apollo: Apollo, name: string, category: string, pipeline: string, params: object) {
+  const asset = await apollo.post("/api/studio/assets", { name, category })
+  await apollo.post(`/api/studio/assets/${asset.id}/run`, { pipeline, params })
+  await runsFinished(apollo)
+  return asset.id as string
+}
+
+/** Approve or reject on a gate's card, then in the dialog that asks to confirm it. */
+async function decide(page: import("@playwright/test").Page, verdict: "Approve" | "Reject") {
+  await page.getByRole("button", { name: verdict, exact: true }).click()
+  await page.getByRole("dialog").getByRole("button", { name: verdict, exact: true }).click()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+}
+
+const latest = async (apollo: Apollo, id: string) =>
+  (await apollo.get(`/api/studio/assets/${id}`)).versions_detail.at(-1)
+
+test("a sound is synthesised, listed, listened to and deleted", async ({ page, apollo }) => {
+  await apollo.newGame()
+  await newAsset(apollo, "Coin", "audio", "sfx", { source: "procedural", preset: "pickup" })
+
+  await page.goto("/assets/")
+  await page.getByRole("textbox", { name: "Search assets" }).fill("no such thing")
+  await expect(page.getByRole("link", { name: "Coin" })).toHaveCount(0)
+  await page.getByRole("textbox", { name: "Search assets" }).fill("coi")
+  await page.getByRole("link", { name: "Coin" }).click()
+  await expect(page.getByRole("heading", { name: "Coin" })).toBeVisible()
+  await expect(page.locator("audio").first()).toBeAttached()
+
+  for (const tab of ["Validation", "Licence", "History", "Provenance", "Export"]) {
+    await page.getByRole("tab", { name: tab }).click()
+    await expect(page.getByRole("tabpanel", { name: tab })).toBeVisible()
+  }
+
+  await page.getByRole("button", { name: "Delete", exact: true }).click()
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: /^Delete/ }).click()
+  await expect(page).toHaveURL(/\/assets\/$/)
+  await expect(page.getByRole("link", { name: "Coin" })).toHaveCount(0)
+})
+
+test.describe("3D", () => {
+  test.skip(!blender, "Blender isn't installed")
+  test.setTimeout(240_000)
+
+  test("a prop waits at both review gates, is exported and published", async ({ page, apollo }) => {
+    const game = await apollo.newGame()
+    const id = await newAsset(apollo, "Crate", "prop", "prop-3d", { source: "procedural" })
+
+    await page.goto("/reviews/")
+    await expect(page.getByText("Stage validate, gate after it runs.")).toBeVisible()
+    await page.getByRole("link", { name: "Look at the asset first" }).click()
+    await expect(page.getByText(/\d+ triangles ·/)).toBeVisible()
+    for (const view of ["Clay", "Normals", "Wire", "Lit"])
+      await page.getByRole("button", { name: view, exact: true }).click()
+    await expect(page.getByRole("tabpanel", { name: "Validation" })).toContainText("0 errors")
+    await expect(page.getByRole("button", { name: /^Publish/ })).toBeDisabled()
+
+    await page.goto("/reviews/")
+    await decide(page, "Approve")
+    await expect(page.getByText("Stage package, gate before it runs.")).toBeVisible({ timeout: 90_000 })
+    await runsFinished(apollo)
+    await decide(page, "Approve")
+    await expect(page.getByText("Nothing is waiting on you.")).toBeVisible({ timeout: 90_000 })
+    await runsFinished(apollo)
+    expect((await latest(apollo, id)).status).toBe("completed")
+
+    await page.goto(`/assets/view/?id=${id}`)
+    await page.getByRole("button", { name: "Publish v0001" }).click()
+    await expect(page.getByRole("button", { name: /The game has v0001|Publish v0001/ })).toBeVisible()
+    await expect.poll(() => existsSync(path.join(game.folder, "assets"))).toBe(true)
+    expect(readdirSync(path.join(game.folder, "assets"), { recursive: true }).join()).toContain(".glb")
+
+    await page.getByRole("button", { name: "Add a note" }).click()
+    await page.getByRole("textbox", { name: "What should change" }).fill("Make the lid darker")
+    await page.getByRole("button", { name: "Add the note" }).click()
+    await expect(page.getByText("Make the lid darker")).toBeVisible()
+  })
+
+  test("a rejected gate stops the asset", async ({ page, apollo }) => {
+    await apollo.newGame()
+    const id = await newAsset(apollo, "Barrel", "prop", "prop-3d", { source: "procedural", recipe: "barrel" })
+    await page.goto("/reviews/")
+    await decide(page, "Reject")
+    await expect(page.getByText("Nothing is waiting on you.")).toBeVisible()
+    await runsFinished(apollo)
+    await expect.poll(async () => (await latest(apollo, id)).status).toBe("rejected")
+  })
+
+  test("the assistant models an asset with a script and imports it", async ({ page, apollo }) => {
+    const game = await apollo.newGame()
+    const glb = path.join(game.folder, "apollo/incoming/torch.glb").replaceAll("\\", "/")
+    await apollo.script("model", [
+      { tool: "create_asset", args: { name: "Torch", category: "prop" } },
+      { say: "Made the asset." },
+    ])
+    await page.goto("/assistant/")
+    await send(page, "I need a wall torch [[model]]")
+    await approve(page, "create_asset")
+    await expect(page.getByRole("log")).toContainText("Made the asset.")
+    const { assets } = await apollo.get("/api/studio/assets")
+    const id = assets.find((a: { name: string }) => a.name === "Torch").id as string
+
+    await apollo.script("build", [
+      {
+        tool: "run_build_script",
+        args: {
+          asset_id: id,
+          name: "handle",
+          look: false,
+          code: `bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=0.6, location=(0, 0, 0.3))\nbpy.ops.export_scene.gltf(filepath=r"${glb}", export_format="GLB")`,
+        },
+      },
+      { tool: "import_project_model", args: { path: "apollo/incoming/torch.glb", name: "Torch", asset_id: id } },
+      { say: "Imported the torch." },
+    ])
+    await send(page, "Build it [[build]]")
+    await approve(page, "import_project_model")
+    await expect(page.getByRole("log")).toContainText("Imported the torch.")
+    await runsFinished(apollo)
+
+    await page.goto(`/assets/view/?id=${id}`)
+    await expect(page.getByRole("button", { name: /^v0001/ })).toBeVisible()
+    await expect(page.getByText(/\d+ triangles ·/)).toBeVisible()
+  })
+})
+
+test("Make it with the assistant types the request into the chat", async ({ page, apollo }) => {
+  await apollo.newGame()
+  await page.goto("/assets/new/")
+  await page.getByRole("textbox", { name: "Name" }).fill("Lantern")
+  await page.getByRole("button", { name: "Make it with the assistant" }).click()
+  await expect(page).toHaveURL(/\/assistant\/\?ask=/)
+  await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(/Make the model for the asset/, {
+    timeout: 5_000,
+  })
+})
+
+test("a batch makes one asset for every line", async ({ page, apollo }) => {
+  await apollo.newGame()
+  await page.goto("/assets/batch/")
+  await page.getByRole("textbox", { name: "Title" }).fill("Tavern props")
+  await page.getByRole("textbox", { name: "Assets" }).fill("Stool | oak stool\nMug | pewter mug")
+  await page.getByRole("button", { name: "Create 2 assets" }).click()
+  await expect(page.getByText("Batch created")).toBeVisible()
+  await page.goto("/assets/")
+  await expect(page.getByRole("link", { name: "Stool" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Mug" })).toBeVisible()
+})

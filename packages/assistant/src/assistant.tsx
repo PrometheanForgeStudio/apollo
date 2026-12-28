@@ -100,21 +100,18 @@ export function Assistant({
     label: message,
     message,
   }))
+  const [text, setText] = React.useState("")
   // A page can hand over what to ask (`?ask=`); the person still reads it and sends it.
-  const [text, setText] = React.useState(() =>
-    panel || typeof window === "undefined"
-      ? ""
-      : (new URLSearchParams(window.location.search).get("ask") ?? "").slice(
-          0,
-          4000
-        )
-  )
-  // And which chat to ask it in (`?chat=`).
+  // And which chat to ask it in (`?chat=`). Read in an effect: after a client-side
+  // navigation the address is not the new one yet while this first renders.
   const select = React.useRef(state.select)
   const inPanel = !!panel
   React.useEffect(() => {
     if (inPanel) return
-    const id = new URLSearchParams(window.location.search).get("chat")
+    const query = new URLSearchParams(window.location.search)
+    const ask = query.get("ask")
+    if (ask) setText(ask.slice(0, 4000))
+    const id = query.get("chat")
     if (id) select.current(id)
   }, [inPanel])
   // Approve or deny for a tool, answers (or null, skipped) for a question.

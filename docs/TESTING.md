@@ -13,6 +13,7 @@
 | Integration (real tools) | Blender process/procedural, Godot import check | `test_integration_*.py`, **skipped** when the tool is not installed | Blender, Godot |
 | End to end | `asset new` → `asset run prop-3d` → package, with Blender + Godot | `test_e2e_prop3d.py` *(designed)* | Blender, Godot |
 | Heavy model runs | Pixal3D, trellis.cpp, ACE-Step… | manual or nightly on a capable machine; results recorded in `docs/RESEARCH/HARDWARE.md` | weights |
+| Browser (end to end) | the whole app against a real server, up to making a game from an empty folder to a played export | `apps/web/e2e/` (Playwright), see §2a | built web app, uv, FFmpeg; Blender and Godot for some |
 | Browser (screenshot) | each UI page and each required state (loaded / empty / error / loaded-with-data) | `browser.open` + `tab.waitFor*` + `tab.screenshot`, image read back via `read <path>?q=<question>` | the running app |
 
 Mocks prove the contract and the engine. **They never count as evidence that a real generator works.**
@@ -24,6 +25,38 @@ pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
 cd apps/server && uv run ruff check . && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
 ```
+
+## 2a. Browser tests
+
+```bash
+cd apps/server && uv sync && cd ../..
+pnpm --filter web exec playwright install chromium   # once
+pnpm test:e2e                  # builds the web app, then runs every spec
+pnpm --filter web test:e2e game        # one file, against the last build
+E2E_RECORD=1 pnpm test:e2e     # keep a trace and a video of every test
+pnpm test:e2e:report           # watch them
+E2E_REAL_AGENT=1 pnpm test:e2e real-agent   # a real agent and model
+```
+
+Each worker starts its own Apollo with a throwaway home, data folder and port, so your projects,
+providers and settings are not touched. The exception is `real-agent`, which runs the agent with
+your own home folder, where its sign-in is.
+
+What is stood in for, and so **not** proven by these tests:
+
+- **The models.** A small OpenAI-compatible server and an ACP agent answer from steps each spec
+  writes (`[[key]]` in a message picks them). Apollo's tool calls, approval cards and files are
+  real. Only `real-agent.spec.ts` uses a real model (omp on `kilo/kilo-auto/free` by default,
+  `E2E_AGENT_COMMAND` changes it).
+- **Godot**, in most specs: `e2e/fixtures/godot.py` prints what the game's files say.
+  `real-godot.spec.ts` and `assets.spec.ts` use the installed Godot, headless.
+
+Specs that need Blender or Godot skip (or skip that step) when it is not installed.
+CI runs them on Linux, where there is no Blender or Godot, and keeps the report of a failed run.
+
+Not covered: exporting with real Godot templates, web (three.js) games beyond creating one,
+discarding a task's branch, the marketplaces and other downloads, real image/3D/music models,
+phone preview, updates, and Windows (the specs that need the stand-in Godot skip there).
 
 The web app has no unit tests; the template's ESLint configuration has no rules, so `typecheck`
 and `build` are what check it.
