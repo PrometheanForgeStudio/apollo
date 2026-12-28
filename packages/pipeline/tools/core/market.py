@@ -1,8 +1,13 @@
-"""Search and download models on Sketchfab and Poly Pizza, with the licence each one declares.
+"""Search and download models on Sketchfab, Poly Pizza and Fab, with the licence each one declares.
 
 Sketchfab searches without a key; downloading needs the person's API token. Poly Pizza needs its key
 for everything. Apollo ships no key. The download parts follow the services' documentation and have
 not been tried with a real account.
+
+Fab is read through its Agent API (https://www.fab.com/llms.txt) within these limits: free glTF
+listings only; never one its seller closed to AI (`isAiForbidden`), since an agent and its models
+see what is in the library; and a download only once the person has accepted the Fab EULA
+themselves (`APOLLO_FAB_EULA=accepted`). Fab downloads have not been tried with a real listing.
 
 A licence here is what the uploader declared: it is never taken as checked, so nothing from these
 services is recorded as commercial-clear.
@@ -26,11 +31,14 @@ from typing import Callable
 
 from tools.core.licensing import LicenceRecord
 
-SOURCES = ("sketchfab", "polypizza")
+SOURCES = ("sketchfab", "polypizza", "fab")
 KEYS = {"sketchfab": "SKETCHFAB_API_TOKEN", "polypizza": "POLYPIZZA_API_KEY"}
 """The environment variable each service's key is read from."""
 SKETCHFAB = "https://api.sketchfab.com/v3"
 POLYPIZZA = "https://api.poly.pizza/v1.1"
+FAB = "https://www.fab.com/p/agents/listings"
+FAB_EULA = "APOLLO_FAB_EULA"
+"""Set to "accepted" by the person, on the Models & tools page."""
 USER_AGENT = "apollo-pipeline"
 MAX_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 10 * 1024 * 1024
@@ -40,7 +48,8 @@ LIMIT = 20
 _UNPACK = {".gltf", ".glb", ".bin", ".png", ".jpg", ".jpeg", ".webp", ".ktx2", ".txt"}
 _ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 # Where the files are served from. Sketchfab's are on its own storage bucket.
-_HOSTS = re.compile(r"((.+\.)?sketchfab\.com|sketchfab[a-z0-9.-]*\.amazonaws\.com|(.+\.)?poly\.pizza)")
+_HOSTS = re.compile(r"((.+\.)?sketchfab\.com|sketchfab[a-z0-9.-]*\.amazonaws\.com|(.+\.)?poly\.pizza"
+                    r"|(.+\.)?fab\.com|(.+\.)?epicgames\.com)")
 
 Get = Callable[..., bytes]
 
@@ -53,7 +62,7 @@ def _check_url(url: str) -> str:
     parts = urllib.parse.urlsplit(url)
     if (parts.scheme != "https" or parts.username or parts.password or "\\" in url
             or not _HOSTS.fullmatch(parts.hostname or "")):
-        raise MarketError(f"refused URL, not https on Sketchfab or Poly Pizza: {url[:200]}")
+        raise MarketError(f"refused URL, not https on Sketchfab, Poly Pizza or Fab: {url[:200]}")
     return url
 
 
@@ -71,6 +80,9 @@ def http_get(url: str, max_bytes: int, auth: tuple[str, str] | None = None) -> b
         with urllib.request.build_opener(_CheckedRedirects).open(request, timeout=60) as response:
             data = response.read(max_bytes + 1)
     except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise MarketError(f"{urllib.parse.urlsplit(url).hostname} says to slow down: try again in "
+                              f"{(e.headers or {}).get('Retry-After') or 'a few'} seconds") from None
         if e.code in (401, 403):
             raise MarketError(f"{urllib.parse.urlsplit(url).hostname} refused the key, or one is needed "
                               f"(HTTP {e.code}). Add it on the Models & tools page.") from None
@@ -141,6 +153,40 @@ def _polypizza(row: dict) -> dict:
             "faces": row.get("Tri Count"), "size": None, "thumbnail": row.get("Thumbnail")}
 
 
+def _fab(row: dict) -> dict:
+    licences = [lic for lic in row.get("licenses") or [] if isinstance(lic, dict)]
+    slugs = [str(lic.get("slug") or "") for lic in licences]
+    # The freest one that is offered for nothing.
+    slug = next((s for s in ("cc-0", "cc-by", "personal", "professional") if s in slugs), "")
+    gltf = next((f for f in row.get("assetFormats") or []
+                 if (f.get("assetFormatType") or {}).get("code") == "gltf"), {})
+    faces = ((gltf.get("technicalSpecs") or {}).get("polygonsCountRange") or {}).get("upper")
+    images = [i for t in row.get("thumbnails") or [] for i in t.get("images") or [] if i.get("url")]
+    wide = sorted(images, key=lambda i: i.get("width") or 0)
+    model_id = _text(row.get("uid"))
+    return {"source": "fab", "id": model_id, "name": _text(row.get("title")),
+            "author": _text((row.get("user") or {}).get("sellerName")),
+            "url": f"https://www.fab.com/listings/{urllib.parse.quote(model_id)}",
+            "licence": ", ".join(_text(lic.get("name")) for lic in licences),
+            "licence_slug": {"cc-0": "cc0", "cc-by": "by", "personal": "fab",
+                             "professional": "fab"}.get(slug, ""),
+            "faces": faces, "size": None,
+            "thumbnail": next((i["url"] for i in wide if (i.get("width") or 0) >= 200), None)}
+
+
+def _fab_info(model_id: str, get: Get) -> dict:
+    """The listing as Fab states it now, if it is one Apollo may bring in."""
+    row = _json(f"{FAB}/{model_id}", get, None)
+    if row.get("isAiForbidden") is not False:
+        raise MarketError("its seller does not allow this listing to be used with AI")
+    if not row.get("isFree") or row.get("isMature"):
+        raise MarketError("Apollo brings in only free Fab listings that are not marked mature")
+    formats = [(f.get("assetFormatType") or {}).get("code") for f in row.get("assetFormats") or []]
+    if "gltf" not in formats:
+        raise MarketError("this Fab listing offers no glTF download")
+    return _fab(row)
+
+
 def search(source: str, query: str, get: Get = http_get) -> list[dict]:
     """Up to 20 downloadable models matching the words."""
     _check(source)
@@ -152,6 +198,13 @@ def search(source: str, query: str, get: Get = http_get) -> list[dict]:
             {"type": "models", "downloadable": "true", "q": query, "count": LIMIT})
         rows = _json(url, get, _auth(source, False)).get("results") or []
         return [_sketchfab(r) for r in rows[:LIMIT]]
+    if source == "fab":
+        url = f"{FAB}/search?" + urllib.parse.urlencode(
+            {"q": query, "is_free": "true", "is_ai_forbidden": "false", "asset_formats": "gltf",
+             "count": LIMIT})
+        rows = _json(url, get, None).get("results") or []
+        # Asked for above; a mature listing has no parameter and is left out here.
+        return [_fab(r) for r in rows[:LIMIT] if not r.get("isMature")]
     url = f"{POLYPIZZA}/search/{urllib.parse.quote(query, safe='')}"
     rows = _json(url, get, _auth(source, True)).get("results") or []
     return [_polypizza(r) for r in rows[:LIMIT]]
@@ -160,6 +213,8 @@ def search(source: str, query: str, get: Get = http_get) -> list[dict]:
 def info(source: str, model_id: str, get: Get = http_get) -> dict:
     """One model's name, author, declared licence and size, as the service states them now."""
     _check(source, model_id)
+    if source == "fab":
+        return _fab_info(model_id, get)
     if source == "sketchfab":
         row = _json(f"{SKETCHFAB}/models/{model_id}", get, _auth(source, False))
         if not row.get("isDownloadable"):
@@ -188,6 +243,10 @@ def licence(listing: dict) -> LicenceRecord:
             conditions.append("No derivatives: do not distribute a changed version")
     elif slug.startswith("by-nc"):
         classification, conditions = "non-commercial", [credit]
+    elif slug == "fab":
+        classification = "conditional"
+        conditions = ["Fab Standard licence: use it in your game, never pass on its files by themselves",
+                      "Which tier applies to you, Personal or Professional, is in the Fab EULA"]
     elif slug in ("st", "free-st"):
         classification = "conditional"
         conditions = ["Sketchfab Standard licence: read its terms before shipping"]
@@ -258,6 +317,8 @@ def download(source: str, model_id: str, dest: Path, get: Get = http_get) -> Pat
     """The model's file in `dest`: a .glb, or a .gltf with its textures."""
     _check(source, model_id)
     dest.mkdir(parents=True, exist_ok=True)
+    if source == "fab":
+        return _fab_download(model_id, dest, get)
     if source == "sketchfab":
         answer = _json(f"{SKETCHFAB}/models/{model_id}/download", get, _auth(source, True))
         url = (answer.get("gltf") or {}).get("url")
@@ -273,3 +334,21 @@ def download(source: str, model_id: str, dest: Path, get: Get = http_get) -> Pat
     path = dest / "model.glb"
     path.write_bytes(data)
     return path
+
+
+def _fab_download(model_id: str, dest: Path, get: Get) -> Path:
+    if os.environ.get(FAB_EULA, "").strip() != "accepted":
+        raise MarketError("accept the Fab licence on the Models & tools page first: only you can")
+    _fab_info(model_id, get)  # it may have changed since it was added
+    query = urllib.parse.urlencode({"asset_format": "gltf", "user_accepted_eula": "true"})
+    files = _json(f"{FAB}/{model_id}/download-info?{query}", get, None).get("downloadInfo") or []
+    found = [f for f in files if f.get("downloadUrl")]
+    if not found:
+        raise MarketError("Fab gave no file to download")
+    main = next((f for f in found if f.get("isMainFile")), found[0])
+    data = get(main["downloadUrl"], MAX_BYTES)
+    if data[:4] == b"glTF":
+        path = dest / "model.glb"
+        path.write_bytes(data)
+        return path
+    return unpack(data, dest)

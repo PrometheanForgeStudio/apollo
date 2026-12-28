@@ -552,12 +552,13 @@ def search_polyhaven(ctx: RunContext[ToolContext], query: str, type: str = "text
 
 
 def search_market(ctx: RunContext[ToolContext], query: str, source: str = "sketchfab") -> list:
-    """Downloadable models on sketchfab.com or poly.pizza, with author and declared licence.
-    Poly Pizza needs the person's key, set on the Models & tools page.
+    """Downloadable models on sketchfab.com, poly.pizza or fab.com (free glTF listings), with author
+    and declared licence. Poly Pizza needs the person's key, and a Fab download their acceptance of
+    its licence, both set on the Models & tools page.
 
     Args:
         query: Words, like "wooden barrel".
-        source: sketchfab or polypizza.
+        source: sketchfab, polypizza or fab.
     """
     try:
         return assets.search_market(ctx.deps.data_dir, _project(ctx), source, query)
@@ -573,7 +574,7 @@ def get_market_model(
     licence; do not pick a non-commercial model for a commercial game without saying so.
 
     Args:
-        source: sketchfab or polypizza.
+        source: sketchfab, polypizza or fab.
         model_id: A result's id from search_market.
         name: The new asset's name.
         category: The asset's category.

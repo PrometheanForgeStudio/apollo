@@ -1,7 +1,10 @@
 """Run the game, or a task's branch of it: its log, a picture of it, its tests and its export.
 
-Godot games, three.js games built with Vite, and Unreal games.
-Unity gets tests and builds, which have never run against a real Unity.
+Godot games, three.js games built with Vite, Unreal games and Unity games. A Unity game is built
+into a player from Apollo's own copy of the project, which holds the capture script.
+
+A run from Apollo keeps its own save files in `<data dir>/studio/saves/<project>`, so trying a
+game never touches the save of the person who plays it.
 
 One run at a time, held by this server process. The log is in `<data dir>/studio/play/`,
 pictures in the project's `apollo/shots/`,
@@ -21,6 +24,7 @@ import sys
 import threading
 import time
 import uuid
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -35,7 +39,9 @@ log = logging.getLogger(__name__)
 CAPTURE = Path(__file__).with_name("godot_capture.gd")
 WEB_CAPTURE = Path(__file__).with_name("web_capture.mjs")
 UNREAL_CAPTURE = Path(__file__).with_name("unreal_capture")
+UNITY_RUN = Path(__file__).with_name("unity_run.py")
 TESTS = "tests/run_tests.gd"
+SIMULATION = "tests/simulate.gd"
 PRESETS = "export_presets.cfg"
 IMPORT_TIMEOUT = 600
 EXPORT_TIMEOUT = 3600
@@ -43,12 +49,22 @@ TEST_TIMEOUT = 600
 SHOT_TIMEOUT = 15
 MAX_EVENTS = 50
 MAX_PLAY_SECONDS = 60
+MAX_SPEED = 4
+SIMULATION_TIMEOUT = 1800
+SCRIPT_TIMEOUT = 900
+MAX_SCRIPT = 100_000
+SCRIPTS = {"godot": "gd", "unreal": "py", "unity": "cs"}
+"""The engines whose editor runs a script, and what it is written in."""
 TAIL_BYTES = 40_000
 SHOT_NAME = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}\.png")
 _ERROR = re.compile(r"^(?:SCRIPT |USER SCRIPT |USER )?(?:ERROR|Parse Error)\b", re.MULTILINE)
 _PRESET_VALUE = re.compile(r'(name|platform|export_path)="(.*)"')
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
-_ENV = ("TMPDIR", "TEMP", "DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XDG_CONFIG_HOME")
+# Godot's import progress: hundreds of lines that hide the game's own.
+_BLANKS = re.compile(r"\n{3,}")
+_PROGRESS = re.compile(r"^\[ *(?:\d+%|DONE) *\] .*\n", re.MULTILINE)
+_ENV = ("TMPDIR", "TEMP", "DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR")
+_ENV += ("XDG_CONFIG_HOME",)
 _ENV += ("XDG_DATA_HOME", "SystemRoot", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "APOLLO_HEADLESS")
 
 
@@ -63,7 +79,7 @@ class PlayError(ValueError):
 @dataclass
 class Run:
     kind: str
-    """game, tests, export or install."""
+    """game, tests, simulate, script, export or install."""
     project: str
     build: str | None
     log: Path
@@ -72,10 +88,18 @@ class Run:
     inputs: Path
     """Where input for the game is left."""
     preset: str = ""
+    saves: Path | None = None
+    """Where the game being run keeps its save files."""
+    env: dict[str, str] = field(default_factory=dict)
+    """What this run tells the game."""
     strict: bool = False
     """Whether a step that fails ends the run. Godot's import may fail and the game still run."""
     output: Path | None = None
     """The file an export makes."""
+    script: Path | None = None
+    """The editor script of a "script" run."""
+    temporary: list[Path] = field(default_factory=list)
+    """What was put into the game's folder for this run, and goes when it ends."""
     process: subprocess.Popen | None = None
     exit_code: int | None = None
     done: bool = False
@@ -109,6 +133,11 @@ def _engine(project: Project) -> dict:
     raise PlayError("Apollo can't run this engine's games yet")
 
 
+def program(project: Project) -> str | None:
+    """The program that runs this game."""
+    return _engine(project)["program"]
+
+
 def _uproject(folder: Path) -> Path | None:
     return next(iter(sorted(folder.glob("*.uproject"))), None)
 
@@ -133,11 +162,6 @@ def _is_unity(folder: Path) -> bool:
     return (folder / "ProjectSettings" / "ProjectVersion.txt").is_file()
 
 
-def runnable(folder: Path) -> bool:
-    """Whether Apollo can start the game itself. Unity only plays inside its own editor."""
-    return not _is_unity(folder)
-
-
 def has_tests(folder: Path) -> bool:
     if _is_unity(folder):
         return (folder / "Assets" / "Tests").is_dir()
@@ -146,6 +170,15 @@ def has_tests(folder: Path) -> bool:
     if _is_web(folder):
         return bool((_package(folder).get("scripts") or {}).get("test"))
     return (folder / TESTS).is_file()
+
+
+def has_simulation(folder: Path) -> bool:
+    """Whether the game can play itself many times over, for balancing."""
+    if _is_unity(folder) or _uproject(folder):
+        return False
+    if _is_web(folder):
+        return bool((_package(folder).get("scripts") or {}).get("simulate"))
+    return (folder / SIMULATION).is_file()
 
 
 def needs_install(folder: Path) -> bool:
@@ -164,6 +197,15 @@ def _target(data_dir: Path, project: Project, build_id: str | None) -> Path:
     return copy
 
 
+_UNITY_HOST = {"Mac": "-buildOSXUniversalPlayer", "Win64": "-buildWindows64Player"}
+_UNITY_PLAYER = {"Mac": "game.app", "Win64": "game.exe"}
+"""How Unity builds for this machine with no build profile, and what it then makes."""
+
+
+def _unity_profile(folder: Path, name: str) -> Path:
+    return folder / "Assets" / "Settings" / "Build Profiles" / f"{name}.asset"
+
+
 def _unity_file(profile: str) -> str:
     """What a Unity build profile's output is called: some platforms insist on an extension."""
     name = profile.lower()
@@ -175,6 +217,9 @@ def presets(folder: Path) -> list[dict]:
     A web game has one: its build script. An Unreal game is packaged for this machine."""
     if _is_unity(folder):
         profiles = sorted((folder / "Assets" / "Settings" / "Build Profiles").glob("*.asset"))
+        if not profiles:
+            file = _UNITY_PLAYER.get(HOST, "game")
+            return [{"name": HOST, "platform": HOST, "file": file}]
         return [{"name": p.stem, "platform": "", "file": _unity_file(p.stem)} for p in profiles]
     if project_file := _uproject(folder):
         return [{"name": HOST, "platform": HOST, "file": project_file.stem}]
@@ -225,6 +270,8 @@ def _web_steps(run: Run, engine: dict, folder: Path) -> list[Step]:
         return [([*npm, "install", "--no-fund", "--no-audit"], IMPORT_TIMEOUT)]
     if run.kind == "tests":
         return [([*npm, "test"], TEST_TIMEOUT)]
+    if run.kind == "simulate":
+        return [([*npm, "run", "simulate"], SIMULATION_TIMEOUT)]
     if run.kind == "export":
         out = f"--outDir={run.output.parent}"
         return [([*npm, "run", "build", "--", out, "--emptyOutDir"], EXPORT_TIMEOUT)]
@@ -264,16 +311,22 @@ def _unreal_steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[
         ]
         package += [f"-archivedirectory={run.output.parent}", "-unattended", "-utf8output"]
         return [(package, EXPORT_TIMEOUT)]
+    commandlet = editor.with_name(editor.name.replace("UnrealEditor", "UnrealEditor-Cmd"))
     steps: list[Step] = []
     if (folder / "Source").is_dir():
         # C++ is compiled before the editor can load it.
         build = script("Build") if script else str(tools / HOST / "Build.sh")
         compile_ = [build, f"{project.stem}Editor", HOST, "Development", f"-project={project}"]
         steps.append((compile_, EXPORT_TIMEOUT))
-    commandlet = editor.with_name(editor.name.replace("UnrealEditor", "UnrealEditor-Cmd"))
+    if run.kind == "script":
+        python = [str(commandlet), str(project), "-run=pythonscript", f"-script={run.script}"]
+        python += ["-EnablePlugins=PythonScriptPlugin", "-unattended", "-nullrhi", "-stdout"]
+        python.append("-FullStdOutLogOutput")  # or the script's own lines are left out
+        steps.append(([*python, f"-userdir={run.saves}/"], SCRIPT_TIMEOUT))
+        return steps
     if run.kind == "tests":
         tests = [str(commandlet), str(project), "-ExecCmds=Automation RunTests Project.;Quit"]
-        tests += ["-unattended", "-nullrhi", "-nosplash", "-stdout"]
+        tests += ["-unattended", "-nullrhi", "-nosplash", "-stdout", f"-userdir={run.saves}/"]
         steps.append((tests, TEST_TIMEOUT))
         return steps
     # The plugin that pictures and plays the game, built once for each engine version.
@@ -287,6 +340,7 @@ def _unreal_steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[
     bundled = editor.parent / f"{editor.name}.app" / "Contents" / "MacOS" / editor.name
     program = bundled if bundled.is_file() else editor
     game = [str(program), str(project), "-game", "-windowed", "-ResX=1280", "-ResY=720"]
+    game.append(f"-userdir={run.saves}/")
     game += [f"-PLUGIN={capture / 'ApolloCapture.uplugin'}", "-EnablePlugins=ApolloCapture"]
     if os.environ.get("APOLLO_HEADLESS"):
         game.append("-RenderOffScreen")
@@ -294,16 +348,56 @@ def _unreal_steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[
     return steps
 
 
-def _unity_steps(run: Run, engine: dict, folder: Path) -> list[Step]:
-    base = [engine["program"], "-batchmode", "-projectPath", str(folder), "-logFile", "-"]
+def _unity_steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[Step]:
+    def editor(project: Path) -> list[str]:
+        return [engine["program"], "-batchmode", "-projectPath", str(project), "-logFile", "-"]
+
+    host = _UNITY_HOST.get(HOST, "-buildLinux64Player")
+    if run.kind == "script":
+        method = ["-quit", "-executeMethod", "ApolloScript.Run"]
+        return [([*editor(folder), *method], SCRIPT_TIMEOUT)]
     if run.kind == "tests":
         # Never with -quit: the editor would leave before the tests end.
-        results = str(run.log.with_name("unity-tests.xml"))
-        tests = [*base, "-runTests", "-testPlatform", "EditMode", "-testResults", results]
-        return [(tests, TEST_TIMEOUT)]
-    profile = f"Assets/Settings/Build Profiles/{run.preset}.asset"
-    build = [*base, "-quit", "-activeBuildProfile", profile, "-build", str(run.output)]
-    return [(build, EXPORT_TIMEOUT)]
+        results = _unity_results(run)
+        tests = [*editor(folder), "-runTests", "-testPlatform", "EditMode"]
+        return [([*tests, "-testResults", str(results)], TEST_TIMEOUT)]
+    if run.kind == "export":
+        profile = _unity_profile(folder, run.preset)
+        chosen = (
+            ["-activeBuildProfile", str(profile.relative_to(folder)), "-build", str(run.output)]
+            if profile.is_file()
+            else [host, str(run.output)]
+        )
+        return [([*editor(folder), "-quit", *chosen], EXPORT_TIMEOUT)]
+    work = data_dir / "studio" / "unity" / run.project
+    project, built = work / "project", work / "player" / _UNITY_PLAYER.get(HOST, "game")
+    shutil.rmtree(built.parent, ignore_errors=True)
+    helper = [sys.executable, "-I", str(UNITY_RUN)]
+    window = ["-screen-fullscreen", "0", "-screen-width", "1280", "-screen-height", "720"]
+    return [
+        ([*helper, "copy", str(folder), str(project)], IMPORT_TIMEOUT),
+        ([*editor(project), "-quit", host, str(built)], EXPORT_TIMEOUT),
+        ([*helper, "play", str(built), *window, "-logFile", "-"], None),
+    ]
+
+
+def _unity_results(run: Run) -> Path:
+    return run.log.with_name("unity-tests.xml")
+
+
+def _unity_failures(run: Run) -> str:
+    """Which tests failed and why: Unity says it only in the results file."""
+    try:
+        found = ET.parse(_unity_results(run)).getroot()
+    except (OSError, ET.ParseError):
+        return ""
+    lines = [
+        f"ERROR: {case.get('fullname')}: {(case.findtext('failure/message') or '').strip()[:1000]}"
+        for case in found.iter("test-case")
+        if case.get("result") == "Failed"
+    ]
+    total = f"Tests: {found.get('passed')} passed, {found.get('failed')} failed."
+    return "\n".join(["", *lines[:50], total, ""])
 
 
 def _steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[Step]:
@@ -313,13 +407,18 @@ def _steps(run: Run, engine: dict, folder: Path, data_dir: Path) -> list[Step]:
     if engine["id"] == "unreal":
         return _unreal_steps(run, engine, folder, data_dir)
     if engine["id"] == "unity":
-        return _unity_steps(run, engine, folder)
+        return _unity_steps(run, engine, folder, data_dir)
     program = engine["program"]
     base = [program, "--path", str(folder)]
     # A new copy of a game has nothing imported yet, and an agent may have added assets.
     prepare = ([*base, "--headless", "--import"], IMPORT_TIMEOUT)
     if run.kind == "tests":
         return [prepare, ([*base, "--headless", "--script", f"res://{TESTS}"], TEST_TIMEOUT)]
+    if run.kind == "simulate":
+        simulate = [*base, "--headless", "--script", f"res://{SIMULATION}"]
+        return [prepare, (simulate, SIMULATION_TIMEOUT)]
+    if run.kind == "script":
+        return [prepare, ([*base, "--headless", "--script", str(run.script)], SCRIPT_TIMEOUT)]
     if run.kind == "export":
         export = [*base, "--headless", "--export-release", run.preset, str(run.output)]
         return [prepare, (export, EXPORT_TIMEOUT)]
@@ -342,7 +441,7 @@ def last_results(data_dir: Path, project: Project) -> dict:
 
 def _remember(run: Run) -> None:
     """Keep how tests and exports ended. Called by the one thread that drives the run."""
-    if run.kind not in ("tests", "export") or run.exit_code is None:
+    if run.kind not in ("tests", "simulate", "export") or run.exit_code is None:
         return
     path = run.log.with_name("results.json")
     try:
@@ -358,16 +457,27 @@ def _remember(run: Run) -> None:
         log.warning("couldn't keep the result", exc_info=True)
 
 
-def _drive(run: Run, steps: list[Step]) -> None:
+def _kept_apart(saves: Path) -> dict[str, str]:
+    """What makes Godot keep the game's save files under `saves`: each system looks elsewhere.
+    On Linux `HOME` stays: the window system finds its login file there."""
+    name = {"darwin": "HOME", "win32": "APPDATA"}.get(sys.platform, "XDG_DATA_HOME")
+    return {name: str(saves)}
+
+
+def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
     env = {
         **processes.environment(*_ENV),
         "APOLLO_SHOT_REQUEST": str(run.request),
         "APOLLO_INPUT_REQUEST": str(run.inputs),
+        **run.env,
     }
     code: int | None = 1
     try:
         with run.log.open("ab") as out:
-            for argv, timeout in steps:
+            for index, (argv, timeout) in enumerate(steps):
+                # Only the game itself: what comes before it, like Godot's import, needs the
+                # person's own settings.
+                apart = _kept_apart(run.saves) if own_saves and index == len(steps) - 1 else {}
                 with _lock:
                     if run.stopped.is_set():
                         return
@@ -376,7 +486,7 @@ def _drive(run: Run, steps: list[Step]) -> None:
                         stdin=subprocess.DEVNULL,
                         stdout=out,
                         stderr=subprocess.STDOUT,
-                        env=env,
+                        env=env | apart,
                         start_new_session=True,
                     )
                 try:
@@ -395,11 +505,16 @@ def _drive(run: Run, steps: list[Step]) -> None:
         with run.log.open("a", encoding="utf-8") as out:
             out.write(f"ERROR: Couldn't start Godot: {exc}\n")
     finally:
+        if run.kind == "tests" and (found := _unity_failures(run)):
+            with run.log.open("a", encoding="utf-8") as out:
+                out.write(found)
         # Godot can end well without having written anything.
         if code == 0 and run.output and not _made(run.output) and not run.stopped.is_set():
             with run.log.open("a", encoding="utf-8") as out:
                 out.write("ERROR: Godot made no file.\n")
             code = 1
+        for left in run.temporary:
+            shutil.rmtree(left) if left.is_dir() else left.unlink(missing_ok=True)
         run.exit_code = None if run.stopped.is_set() else code
         _remember(run)
         run.done = True
@@ -413,9 +528,15 @@ def start(
     confirm: str | None,
     person: bool,
     preset: str = "",
+    fresh: bool = False,
+    seed: int | None = None,
+    runs: int = 0,
+    script: str = "",
 ) -> str | None:
-    """Start the game, its tests or an export. For a branch that hasn't been run as it is now,
-    returns the version a person has to confirm instead: it holds code an agent wrote."""
+    """Start the game, its tests, a simulation, an editor script or an export. `fresh` forgets
+    the saves of earlier runs; `seed` makes Godot's global random numbers repeat; `runs` is what
+    a simulation is asked to play. For a branch that hasn't been run as it is now, returns the
+    version a person has to confirm instead: it holds code an agent wrote."""
     found = _engine(project)
     folder = _target(data_dir, project, build_id)
     if found["id"] == "godot" and not found["program"]:
@@ -426,12 +547,22 @@ def start(
         raise PlayError("Unreal Engine isn't installed on the server (or set APOLLO_UNREAL)")
     if found["id"] == "unity" and not found["program"]:
         raise PlayError("Unity isn't installed on the server (or set APOLLO_UNITY)")
-    if kind == "game" and not runnable(folder):
-        raise PlayError("Apollo can't run a Unity game yet: press Play in the Unity editor")
     if kind == "install" and found["id"] != "threejs":
         raise PlayError("Only web games have packages to install")
     if kind == "tests" and not has_tests(folder):
         raise PlayError("The game has no tests")
+    if kind == "simulate" and not has_simulation(folder):
+        raise PlayError(f'The game has no simulation: {SIMULATION}, or a "simulate" npm script')
+    if kind == "script":
+        # What the script changes is the game's code: it goes on a branch a person reviews.
+        if not build_id:
+            raise PlayError("An editor script changes the game: run it on a task's branch")
+        if found["id"] not in SCRIPTS:
+            raise PlayError("This engine has no editor to script: change the game's files")
+        if not 0 < len(script) <= MAX_SCRIPT:
+            raise PlayError(f"Give a script of at most {MAX_SCRIPT} characters")
+        if found["id"] == "unity" and (folder / "Assets" / "Editor" / "ApolloScript.cs").exists():
+            raise PlayError("The game has its own Assets/Editor/ApolloScript.cs")
     if kind != "install" and needs_install(folder):
         raise PlayError("Install the game's packages first")
     output = None
@@ -453,19 +584,70 @@ def start(
             kind, project.name, build_id, work / "log.txt", work / "shot-request", work / "input"
         )
         run.preset, run.output = preset, output
-        run.strict = found["id"] == "unreal"
+        if kind == "script":
+            run.script = work / f"script.{SCRIPTS[found['id']]}"
+            if found["id"] == "unity":
+                # Unity only compiles what is in the project: put there, and taken away after.
+                editor = folder / "Assets" / "Editor"
+                run.script = editor / "ApolloScript.cs"
+                made = [run.script, run.script.with_name("ApolloScript.cs.meta")]
+                if not editor.exists():
+                    made += [editor, editor.with_name("Editor.meta")]
+                run.temporary = made
+                editor.mkdir(parents=True, exist_ok=True)
+            run.script.write_text(script, "utf-8")
+        run.saves = data_dir / "studio" / "saves" / project.name
+        if fresh:
+            shutil.rmtree(run.saves, ignore_errors=True)
+        run.saves.mkdir(parents=True, exist_ok=True)
+        if seed is not None:
+            run.env["APOLLO_SEED"] = str(seed)
+        if fresh:
+            run.env["APOLLO_FRESH"] = "1"
+        if runs:
+            run.env["APOLLO_SIM_RUNS"] = str(runs)
+        run.strict = found["id"] in ("unreal", "unity") or kind == "script"
         if output:
             # An older export must not pass for this one.
             shutil.rmtree(output.parent, ignore_errors=True)
             output.parent.mkdir(parents=True)
         run.log.write_bytes(b"")
+        _unity_results(run).unlink(missing_ok=True)
         run.request.unlink(missing_ok=True)
         run.inputs.unlink(missing_ok=True)
         _runs[data_dir] = run
-    thread = threading.Thread(target=_drive, args=(run, _steps(run, found, folder, data_dir)))
+    own_saves = found["id"] == "godot" and kind != "export"
+    steps = _steps(run, found, folder, data_dir)
+    thread = threading.Thread(target=_drive, args=(run, steps, own_saves))
     thread.daemon = True
     thread.start()
     return None
+
+
+def _unattended_file(data_dir: Path) -> Path:
+    # In Apollo's data, never in the game: an agent that writes the game must not set this.
+    return data_dir / "studio" / "unattended.json"
+
+
+def unattended(data_dir: Path, project: str) -> bool:
+    """Whether the person lets agents run this game without being asked each time."""
+    try:
+        found = json.loads(_unattended_file(data_dir).read_text("utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(found, list) and project in found
+
+
+def set_unattended(data_dir: Path, project: str, on: bool) -> None:
+    path = _unattended_file(data_dir)
+    with _lock:
+        try:
+            found = set(json.loads(path.read_text("utf-8")))
+        except (OSError, ValueError, TypeError):
+            found = set()
+        found = found | {project} if on else found - {project}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(sorted(found)), "utf-8")
 
 
 def stop(data_dir: Path) -> None:
@@ -489,21 +671,25 @@ def status(data_dir: Path, project: Project) -> dict:
             "errors": 0,
             "busy": busy,
             "has_tests": tests,
+            "has_simulation": bool(project.folder and has_simulation(project.folder)),
+            "unattended": unattended(data_dir, project.name),
             "presets": presets(project.folder) if project.folder else [],
             "needs_install": bool(project.folder and needs_install(project.folder)),
-            "runnable": bool(project.folder and runnable(project.folder)),
         }
     try:
         with run.log.open("rb") as f:
             f.seek(max(0, run.log.stat().st_size - TAIL_BYTES))
             # Godot colours its import progress even into a file.
-            text = _COLOUR.sub("", f.read().decode(errors="replace"))
+            text = _PROGRESS.sub("", _COLOUR.sub("", f.read().decode(errors="replace")))
+            text = _BLANKS.sub("\n\n", text)
     except OSError:
         text = ""
     folder = project.folder
+    # A merged or discarded branch has no copy left: then the game is what there is.
     if run.build:
-        folder = Path(builds.get(data_dir, project, run.build)["worktree"])
-        tests = has_tests(folder)
+        copy = Path(builds.get(data_dir, project, run.build)["worktree"])
+        if copy.is_dir():
+            folder, tests = copy, has_tests(copy)
     made = run.done and run.exit_code == 0 and run.output
     return {
         "run": {
@@ -517,9 +703,10 @@ def status(data_dir: Path, project: Project) -> dict:
         "errors": len(_ERROR.findall(text)),
         "busy": not run.done,
         "has_tests": tests,
+        "has_simulation": bool(folder and has_simulation(folder)),
+        "unattended": unattended(data_dir, project.name),
         "presets": presets(folder) if folder else [],
         "needs_install": bool(folder and needs_install(folder)),
-        "runnable": bool(folder and runnable(folder)),
     }
 
 
@@ -550,7 +737,9 @@ def _event(event: dict) -> dict:
         return {"type": kind, kind: name[:64], "seconds": _number(event, "seconds", 0, 10, 0.1)}
     if kind == "wait":
         return {"type": kind, "seconds": _number(event, "seconds", 0, 30)}
-    raise PlayError("An event's type is click, move, key, action or wait")
+    if kind == "speed":
+        return {"type": kind, "scale": _number(event, "scale", 0, MAX_SPEED)}
+    raise PlayError("An event's type is click, move, key, action, wait or speed")
 
 
 def send_input(data_dir: Path, project: Project, events: list[dict]) -> None:
@@ -587,6 +776,12 @@ def screenshot(data_dir: Path, project: Project) -> dict:
     run = _game(data_dir, project)
     folder = _shots(project)
     folder.mkdir(parents=True, exist_ok=True)
+    # Godot would otherwise import every picture into the game.
+    (folder / ".gdignore").touch()
+    ignore = folder.parent / ".gitignore"
+    # The rest of apollo/ is the game's design and tasks, to commit; its pictures are not.
+    if not ignore.exists() and not ignore.is_symlink():
+        ignore.write_text("shots/\n", "utf-8")
     name = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:4]}.png"
     target = folder / name
     run.request.write_text(str(target), "utf-8")
@@ -596,11 +791,21 @@ def screenshot(data_dir: Path, project: Project) -> dict:
     while time.monotonic() < deadline and not run.done:
         now = target.stat().st_size if target.is_file() else -1
         if now > 0 and now == size:
-            return {"name": name, "build": run.build}
+            return {"name": name, "build": run.build, "heard": _heard(target)}
         size = now
         time.sleep(0.2)
     run.request.unlink(missing_ok=True)
     raise PlayError("The game didn't give a picture: is it still starting?")
+
+
+def _heard(picture: Path) -> dict | None:
+    beside = picture.with_name(f"{picture.name}.json")
+    try:
+        found = json.loads(beside.read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    beside.unlink(missing_ok=True)
+    return found if isinstance(found, dict) else None
 
 
 def shot(project: Project, name: str) -> Path | None:

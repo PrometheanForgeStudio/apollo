@@ -3666,6 +3666,61 @@
         }
       }
     },
+    "/api/studio/play/unattended": {
+      "put": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Set Unattended",
+        "description": "Whether agents may run the open game without asking. Only a person in the browser sets it.",
+        "operationId": "set_unattended_api_studio_play_unattended_put",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Unattended"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/play/stop": {
       "post": {
         "tags": [
@@ -12016,6 +12071,7 @@
             "enum": [
               "game",
               "tests",
+              "simulate",
               "export",
               "install"
             ],
@@ -12514,6 +12570,19 @@
           "enabled"
         ],
         "title": "TriggerPatch"
+      },
+      "Unattended": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "title": "Unattended"
       },
       "UpdateStatus": {
         "properties": {

@@ -358,7 +358,7 @@ def discard_build(
 
 
 class RunGame(BaseModel):
-    kind: Literal["game", "tests", "export", "install"] = "game"
+    kind: Literal["game", "tests", "simulate", "export", "install"] = "game"
     preset: str = Field(default="", max_length=200)
     build: str | None = Field(default=None, max_length=32)
     confirm: str | None = Field(default=None, max_length=64)
@@ -390,6 +390,22 @@ def run_game(
     if not ask:
         audit.record(db, me.user.username, f"studio.play.{body.kind}", body.build or project.name)
     return {"confirm": ask}
+
+
+class Unattended(BaseModel):
+    on: bool
+
+
+@router.put("/play/unattended", status_code=status.HTTP_204_NO_CONTENT)
+def set_unattended(
+    body: Unattended, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> None:
+    """Whether agents may run the open game without asking. Only a person in the browser sets it."""
+    if body.on and not me.session.token_hash:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "A person turns this on, in Apollo")
+    play.set_unattended(_data(request), project.name, body.on)
+    audit.record(db, me.user.username, f"studio.play.unattended.{'on' if body.on else 'off'}",
+                 project.name)
 
 
 @router.post("/play/stop", status_code=status.HTTP_204_NO_CONTENT)

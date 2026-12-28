@@ -272,11 +272,13 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
         "make_variations",
         "create_batch",
         "write_design",
+        "edit_design",
         "plan_task",
         "update_task",
     }
     # Running a pipeline or the game and publishing are never offered outside the chat.
-    chat_only = {"run_pipeline", "publish_asset", "start_game", "export_game", "install_packages"}
+    chat_only = {"run_pipeline", "publish_asset", "start_game", "simulate_game", "export_game"}
+    chat_only |= {"install_packages", "run_editor_script"}
     assert changing == proposing | chat_only
     assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing | {
         "run_build_script",  # no card: see test_a_build_script_needs_no_card

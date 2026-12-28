@@ -132,6 +132,21 @@ def set_status(project: Project, task_id: str, status: str) -> None:
     raise ProjectError("That task is gone")
 
 
+def edit_task(project: Project, task_id: str, title: str = "", detail: str = "") -> None:
+    """Reword a task. What is left out stays as it was."""
+    with _lock:
+        items = tasks(project)
+        for task in items:
+            if task.get("id") == task_id:
+                if title.strip():
+                    task["title"] = title.strip()
+                if detail.strip():
+                    task["detail"] = detail.strip()[:4000]
+                _save(project, items)
+                return
+    raise ProjectError("That task is gone")
+
+
 def remove_task(project: Project, task_id: str) -> None:
     with _lock:
         _save(project, [t for t in tasks(project) if t.get("id") != task_id])

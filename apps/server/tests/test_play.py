@@ -14,7 +14,7 @@ from pydantic_ai import ModelRetry
 from prometheus.mcp_server import offered_tools
 from prometheus.studio import game_tools, play
 from prometheus.studio.tools import TOOLS
-from prometheus.tooling import ToolContext
+from prometheus.tooling import ToolContext, preapproved
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the stand-in is a script")
 
@@ -31,6 +31,16 @@ elif "--export-release" in args:
     name, target = args[args.index("--export-release") + 1 :]
     if name != "Nothing":
         open(target, "wb").write(b"BUILD")
+elif args[-1].endswith("script.gd"):
+    print("scripted")
+elif "res://tests/simulate.gd" in args:
+    print("[  50% ] first_scan_filesystem | Loading")
+    print("[ DONE ] first_scan_filesystem")
+    name = "HOME" if sys.platform == "darwin" else "XDG_DATA_HOME"
+    saved = os.path.join(os.environ[name], "save")
+    print("had save" if os.path.exists(saved) else "new player")
+    open(saved, "w").write("x")
+    print("runs " + os.environ.get("APOLLO_SIM_RUNS", ""))
 elif "res://tests/run_tests.gd" in args:
     print("SCRIPT ERROR: a test failed")
     sys.exit(1)
@@ -45,6 +55,7 @@ else:
         if os.path.exists(request):
             target = open(request).read()
             os.remove(request)
+            open(target + ".json", "w").write('{{"fps": 60, "sounds": ["res://click.wav"]}}')
             open(target, "wb").write(b"PNG")
         time.sleep(0.05)
 """
@@ -217,6 +228,95 @@ def test_an_agent_knows_designs_and_plays_the_game(app, admin: TestClient, game:
     assert game_tools.stop_game(ctx) == "Stopped."
 
 
+def test_runs_keep_their_own_saves(app, admin: TestClient, game: Path, tmp_path: Path) -> None:
+    ctx = context(app)
+    (game / "tests").mkdir(exist_ok=True)
+    (game / "tests" / "simulate.gd").write_text("extends SceneTree\n", "utf-8")
+    log = game_tools.simulate_game(ctx, runs=7)["log"]
+    assert "new player" in log and "runs 7" in log
+    assert "first_scan_filesystem" not in log
+    assert "had save" in game_tools.simulate_game(ctx)["log"]
+    assert not (tmp_path / "save").exists()  # the person's own home
+    game_tools.start_game(ctx, fresh=True)
+    wait(admin, lambda s: "running " in s["log"])
+    assert not (ctx.deps.data_dir / "studio" / "saves" / "Dungeon" / "save").exists()
+
+
+def test_an_agent_watches_and_hears_the_game(app, admin: TestClient, game: Path) -> None:
+    ctx = context(app)
+    game_tools.start_game(ctx)
+    wait(admin, lambda s: "running " in s["log"])
+    seen = game_tools.game_watch(ctx, seconds=0.5, frames=2)
+    assert len([s for s in seen if getattr(s, "data", None) == b"PNG"]) == 2
+    assert any("res://click.wav" in s for s in seen if isinstance(s, str))
+    game_tools.game_input(ctx, [event(type="speed", scale=0)])
+    assert '"scale": 0' in game_tools.game_log(ctx)["log"]
+    with pytest.raises(ModelRetry):
+        game_tools.game_input(ctx, [event(type="speed", scale=9)])
+    assert (game / "apollo" / ".gitignore").read_text("utf-8") == "shots/\n"
+
+
+def test_tasks_and_pages_can_be_changed(app, admin: TestClient, game: Path) -> None:
+    ctx = context(app)
+    task = game_tools.plan_task(ctx, "Build the door")
+    game_tools.update_task(ctx, task["id"], title="Build two doors", detail="Both open.")
+    [seen] = game_tools.game_overview(ctx)["tasks"]
+    changed = [seen[k] for k in ("title", "detail", "status")]
+    assert changed == ["Build two doors", "Both open.", "todo"]
+    game_tools.update_task(ctx, task["id"], remove=True)
+    assert game_tools.game_overview(ctx)["tasks"] == []
+    with pytest.raises(ModelRetry):
+        game_tools.update_task(ctx, task["id"], remove=True)
+    game_tools.write_design(ctx, "mechanics", "Doors open.\nKeys turn.")
+    game_tools.edit_design(ctx, "mechanics", "open", "slide")
+    assert game_tools.read_design(ctx, "mechanics") == "Doors slide.\nKeys turn."
+    with pytest.raises(ModelRetry):
+        game_tools.edit_design(ctx, "mechanics", "nothing", "x")
+
+
+def test_a_person_can_let_agents_run_a_game(app, admin: TestClient, game: Path) -> None:
+    by_name = {t.name: t for t in TOOLS}
+    ctx = context(app).deps
+    assert not preapproved(by_name["start_game"], ctx)
+    res = admin.put("/api/studio/play/unattended", json={"on": True})
+    assert res.status_code == 204, res.text
+    assert admin.get("/api/studio/play").json()["unattended"] is True
+    assert all(preapproved(by_name[n], ctx) for n in ("start_game", "simulate_game", "export_game"))
+    # Installing runs other people's scripts, and writing is not running.
+    assert not preapproved(by_name["install_packages"], ctx)
+    assert not preapproved(by_name["write_design"], ctx)
+    admin.put("/api/studio/play/unattended", json={"on": False})
+    assert not preapproved(by_name["start_game"], ctx)
+
+
+def test_a_closed_branch_leaves_the_games_own_tests(
+    app, admin: TestClient, game: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = context(app)
+    (game / "tests").mkdir(exist_ok=True)
+    (game / "tests" / "run_tests.gd").write_text("extends SceneTree\n", "utf-8")
+    run(admin, kind="tests")
+    wait(admin, lambda s: not s["busy"])
+    # As if that run had been of a branch that is merged and gone by now.
+    play._runs[ctx.deps.data_dir].build = "gone"
+    gone = {"worktree": str(game / "no-such-copy")}
+    monkeypatch.setattr(play.builds, "get", lambda *_: gone)
+    assert game_tools.game_overview(ctx)["has_tests"]
+
+
+def test_an_editor_script_changes_only_a_branch(app, admin: TestClient, game: Path) -> None:
+    ctx = context(app)
+    script = "extends SceneTree\n"
+    with pytest.raises(ModelRetry, match="branch"):
+        game_tools.run_editor_script(ctx, script, "")
+    task = game_tools.plan_task(ctx, "Add a level")
+    res = admin.post(f"/api/studio/overview/tasks/{task['id']}/build")
+    assert res.status_code == 200, res.text
+    [build] = [t["build"] for t in game_tools.game_overview(ctx)["tasks"]]
+    result = game_tools.run_editor_script(ctx, script, build)
+    assert result["kind"] == "script" and result["exit_code"] == 0
+
+
 def test_only_a_chat_can_start_the_game() -> None:
     offered = offered_tools(TOOLS, proposing=True)
     assert "game_input" in offered and "start_game" not in offered and "export_game" not in offered
@@ -241,31 +341,67 @@ def test_a_new_web_game(admin: TestClient, tmp_path: Path) -> None:
     assert admin.post("/api/studio/play", json={}).status_code == 400  # not installed yet
 
 
-def test_unity_tests_and_build_profiles(
+FAKE_UNITY = f"""#!{sys.executable}
+import os, sys
+args = sys.argv[1:]
+print(" ".join(args))
+if "-build" in args:
+    open(args[args.index("-build") + 1], "wb").write(b"B")
+if "-testResults" in args:
+    open(args[args.index("-testResults") + 1], "w").write(
+        '<test-run passed="1" failed="1"><test-case fullname="Doors.Open" result="Failed">'
+        "<failure><message>stayed shut</message></failure></test-case></test-run>"
+    )
+    sys.exit(2)
+for flag in ("-buildOSXUniversalPlayer", "-buildLinux64Player"):
+    if flag in args:
+        built = args[args.index(flag) + 1]
+        if built.endswith(".app"):
+            built = built + "/Contents/MacOS/Doors"
+        os.makedirs(os.path.dirname(built), exist_ok=True)
+        open(built, "w").write("#!{sys.executable}\\nimport os\\nprint('playing', flush=True)\\n")
+        os.chmod(built, 0o755)
+"""
+
+
+def test_unity_tests_build_and_play(
+    app,
     admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     program = tmp_path / "fake-unity"
-    program.write_text(
-        f"#!{sys.executable}\nimport sys\nargs = sys.argv[1:]\nprint(' '.join(args))\n"
-        "if '-build' in args:\n    open(args[args.index('-build') + 1], 'wb').write(b'B')\n",
-        "utf-8",
-    )
+    program.write_text(FAKE_UNITY, "utf-8")
     program.chmod(0o755)
     monkeypatch.setenv("APOLLO_UNITY", str(program))
     folder = tmp_path / "unity-game"
-    (folder / "ProjectSettings").mkdir(parents=True)
-    (folder / "ProjectSettings" / "ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.1f1\n")
+    settings = folder / "ProjectSettings"
+    settings.mkdir(parents=True)
+    (settings / "ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.1f1\n")
+    (settings / "ProjectSettings.asset").write_text("  companyName: Me\n")
     (folder / "Assets" / "Tests").mkdir(parents=True)
-    (folder / "Assets" / "Settings" / "Build Profiles").mkdir(parents=True)
-    (folder / "Assets" / "Settings" / "Build Profiles" / "Windows.asset").write_text("")
     opened = admin.post("/api/studio/projects/open", json={"path": str(folder)})
     assert opened.status_code == 200, opened.text
     state = admin.get("/api/studio/play").json()
-    assert not state["runnable"] and state["has_tests"]
-    assert admin.post("/api/studio/play", json={}).status_code == 400
+    assert state["has_tests"] and len(state["presets"]) == 1  # for this machine
+
     run(admin, kind="tests")
+    state = wait(admin, lambda s: not s["busy"])
+    assert "-runTests" in state["log"] and "-quit" not in state["log"]
+    assert "Doors.Open: stayed shut" in state["log"] and state["errors"]
+
+    run(admin)
     log = wait(admin, lambda s: not s["busy"])["log"]
-    assert "-runTests" in log and "-quit" not in log
+    assert "playing" in log, log
+    data = app.state.settings.data_dir.resolve()
+    [copy] = (data / "studio" / "unity").glob("*/project")
+    assert (copy / "Assets" / "ApolloCapture" / "ApolloCapture.cs").is_file()
+    assert "ApolloRuns" in (copy / "ProjectSettings" / "ProjectSettings.asset").read_text()
+    # Nothing is added to the game, and its settings stay.
+    assert not (folder / "Assets" / "ApolloCapture").exists()
+    assert "companyName: Me" in (settings / "ProjectSettings.asset").read_text()
+
+    profiles = folder / "Assets" / "Settings" / "Build Profiles"
+    profiles.mkdir(parents=True)
+    (profiles / "Windows.asset").write_text("")
     run(admin, kind="export", preset="Windows")
     state = wait(admin, lambda s: not s["busy"])
     assert state["run"]["output"].endswith("game.exe")

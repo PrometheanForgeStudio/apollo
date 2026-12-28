@@ -19,8 +19,12 @@ description: Build a mechanic, feature or fix in the game's code with Apollo - r
 - The smallest change that does the task. Gameplay numbers where the game keeps them.
 - Read where the mouse is from the input event, not from `get_mouse_position()`: it serves touch,
   and it is what `game_input` can reach.
-- New art and sound go through Apollo's assets, with their licence. Don't draw or download your own
-  into the game unasked.
+- Scenes, levels and prefabs: `run_editor_script` makes and changes them with the engine's own API
+  (Godot, Unreal, Unity) and prints what is in them. Unreal levels and Blueprint data are binary
+  files, so this is the way to read them. Write scripts that can run twice without harm.
+- Art drawn by code (shapes, gradients, shaders, particles) is part of the code: write it when the
+  task or the design asks for it. Files of art or sound (models, images, music, effects) go through
+  Apollo's assets, with their licence; don't download or make your own into the game unasked.
 
 ## By engine
 
@@ -41,12 +45,25 @@ takes minutes; print what you need to check with `UE_LOG`.
   `start_game(kind="tests", build=...)`.
 - **Play it**: `start_game(build=...)`, `game_picture`, `game_input`, `game_log`, `stop_game`.
   Look after every step. Random layouts move things: read the picture, don't reuse positions.
-- **Balance**: a headless script that plays many runs and prints win rate, length and what killed
-  the player, kept in `tests/` or `tools/`. Change one number at a time and report before and after.
+  `fresh=True` plays as a new player.
+- **Timing and motion**: the game runs on between your calls. End a `game_input` with
+  `{"type": "speed", "scale": 0}` to pause it while you look (Godot, Unreal); `speed` above 1
+  reaches a late screen sooner. `game_watch` shows movement over a few seconds.
+- **Sound**: you can't hear it. In Godot the text beside a picture lists what played since the last
+  one and the loudest level; check that each sound the design asks for shows up there.
+- **Balance**: `tests/simulate.gd` (a SceneTree script; a web game's `simulate` npm script) plays
+  `APOLLO_SIM_RUNS` games by the game's own rules, with a simple player, and prints win rate,
+  length and what ended each. Run it with `simulate_game`. Change one number at a time and report
+  before and after.
 - **Export**: `export_game(preset)` uses the game's own presets. None yet: add
   `export_presets.cfg` as a task.
 
 ## Report
 
+The design pages are the game's, not the branch's: on a task's branch, change a page only for what
+the person decided, and put other changes it needs in your report.
+
 Say what changed, what you ran and saw, and what you did not check. The person reviews the diff and
 merges it. Never merge or push.
+
+What you couldn't check, say plainly: a person's ears and hands are still the test for feel.

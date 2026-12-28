@@ -8,11 +8,13 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { Switch } from "@workspace/ui/components/switch"
 
 import {
   Confirm,
@@ -134,6 +136,12 @@ function outcome({ kind, running, exit_code }: NonNullable<PlayState["run"]>) {
   if (running) return "play.running"
   if (kind === "game" || exit_code === null) return "play.stopped"
   if (kind === "tests") return exit_code ? "play.failed" : "play.passed"
+  if (kind === "script") {
+    return exit_code ? "play.scriptFailed" : "play.scriptRan"
+  }
+  if (kind === "simulate") {
+    return exit_code ? "play.simulationFailed" : "play.simulated"
+  }
   if (kind === "install") {
     return exit_code ? "play.installFailed" : "play.installed"
   }
@@ -152,6 +160,7 @@ function Play() {
   const [busy, setBusy] = React.useState(false)
   const [preset, setPreset] = React.useState("")
   const [installing, setInstalling] = React.useState(false)
+  const [allowing, setAllowing] = React.useState(false)
   const [asking, setAsking] = React.useState<{
     kind: Kind
     version: string
@@ -170,6 +179,11 @@ function Play() {
   // A branch can have other presets than the game.
   const presets = data.presets.map((p) => p.name)
   const chosen = presets.includes(preset) ? preset : (presets[0] ?? "")
+
+  async function unattended(on: boolean) {
+    await studio("/play/unattended", { method: "PUT", body: { on } })
+    reload()
+  }
 
   async function run(kind: Kind, confirm?: string) {
     const answer = await studio<{ confirm: string | null }>("/play", {
@@ -218,10 +232,7 @@ function Play() {
           </Button>
         ) : (
           <>
-            <Button
-              disabled={!data.runnable}
-              onClick={() => run("game").catch(failed)}
-            >
+            <Button onClick={() => run("game").catch(failed)}>
               {t("play.run")}
             </Button>
             {data.has_tests ? (
@@ -230,6 +241,14 @@ function Play() {
                 onClick={() => run("tests").catch(failed)}
               >
                 {t("play.tests")}
+              </Button>
+            ) : null}
+            {data.has_simulation ? (
+              <Button
+                variant="outline"
+                onClick={() => run("simulate").catch(failed)}
+              >
+                {t("play.simulate")}
               </Button>
             ) : null}
             {chosen ? (
@@ -281,6 +300,21 @@ function Play() {
           </Badge>
         ) : null}
       </div>
+      <div className="grid gap-1">
+        <Label>
+          <Switch
+            checked={data.unattended}
+            onCheckedChange={(on) =>
+              on ? setAllowing(true) : unattended(false).catch(failed)
+            }
+          />
+          {t("play.unattended")}
+        </Label>
+        {data.unattended ? <Muted>{t("play.unattendedHint")}</Muted> : null}
+        {overview.engine?.id === "threejs" ? null : (
+          <Muted>{t("play.saves")}</Muted>
+        )}
+      </div>
       {overview.engine?.id === "unity" ? (
         <Muted>{t("play.unity")}</Muted>
       ) : null}
@@ -308,6 +342,14 @@ function Play() {
           {t("play.review")}
         </Link>
       ) : null}
+      <Confirm
+        open={allowing}
+        title={t("play.unattendedTitle")}
+        description={t("play.unattendedHint")}
+        action={t("play.unattendedAction")}
+        onClose={() => setAllowing(false)}
+        onConfirm={() => unattended(true)}
+      />
       <Confirm
         open={installing}
         title={t("play.installTitle")}

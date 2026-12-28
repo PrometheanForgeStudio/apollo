@@ -1,8 +1,8 @@
 # Game studio plan
 
 Written 2026-12-26, checked against the code 2026-12-27. Decision:
-`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 3, 5 and 7 are built; phase 4 is under way;
-phase 8 is written but never run; phase 6 waits for the owner to read Fab's terms.
+`DECISIONS/0009-apollo-becomes-a-game-studio.md`. Phases 0 to 3, 5, 7 and 8 are built; phase 4 waits
+for a playtest; phase 6 is built for free listings, with no download tried.
 
 ## Goal
 
@@ -54,7 +54,7 @@ Extend `packages/pipeline/tools/core/engines.py`, which today only describes imp
 | Screenshot | a capture script in the running game | `CaptureEditorImage` over MCP |
 | Tests | headless script runner | automation tests (`AutomationTestToolset`, or `-ExecCmds`) |
 | Export | `--headless --export-release` (needs export templates) | `RunUAT BuildCookRun` |
-| Agent tools | godot-mcp | Epic's Unreal MCP plugin |
+| Agent tools | Apollo's `run_editor_script` | the same, or Epic's Unreal MCP as an integration |
 
 Commands and flags above are to be confirmed by running them; none has been run for this plan.
 
@@ -62,9 +62,19 @@ Commands and flags above are to be confirmed by running them; none has been run 
 
 One set of tools for every engine (`studio/game_tools.py`), so an agent knows the game and can
 try it: `game_overview` and `read_design` to read it all; `write_design`, `plan_task` and
-`update_task` to design and plan; `start_game`, `export_game`, `install_packages` to run it (an
-Approve card each time); `game_picture`, `game_input`, `game_log`, `stop_game` to play it. The
-`design-game` and `build-game` skills say how.
+`edit_design` and `update_task` to design and plan; `start_game`, `simulate_game`,
+`run_editor_script`, `export_game`, `install_packages` to run it (an Approve card each time);
+`game_picture`, `game_watch`, `game_input`, `game_log`, `stop_game` to play it. The `design-game`
+and `build-game` skills say how.
+
+- **Unattended:** a person can switch one project to run, simulate, script and export without the
+  card (Play page). Installing packages always asks. The switch is kept in Apollo's data.
+- **Saves:** runs from Apollo keep their own save files (Godot, Unreal, Unity).
+- **Time:** `game_input` can pause or speed up the game (not web games). Godot takes a seed.
+- **Sound:** no agent hears it. Beside a picture, Godot and Unity list what played and how loud.
+- **Editor:** `run_editor_script` (GDScript, Unreal Python, Unity C#) works on a task's branch
+  only, so the diff is reviewed. godot-mcp was looked at and not added: it drives Godot's command
+  line as these scripts do, and its `run_project` would skip the Approve card.
 
 Limit: Godot gives no way to tell a game where an injected mouse is, so a game that calls
 `get_mouse_position()` sees the real cursor. Reading the event's position works.
@@ -84,12 +94,11 @@ Limit: Godot gives no way to tell a game where an injected mouse is, so a game t
 - **three.js** has no editor, so Apollo can show the running game in its own page. It is the one
   engine where an agent can clearly play it too (Playwright sends input). Node is installed here.
   Optional libraries for the template: postprocessing, three.quarks, Tone.js.
-- **Unity** is not installed on this Mac, so none of it can be verified here yet. Its command-line
-  flags are from [Unity's documentation](https://docs.unity.com/en-us/engine/current/manual/unity-editor/command-line-arguments/editor)
-  (6000.7). `-quit` must not be used with `-runTests`. Unity has its own assistant package
-  (`com.unity.ai.assistant`, pre-release); whether it offers MCP to outside agents was not
-  confirmed. Batch mode needs an activated licence, which the user provides.
-- Apollo's Unity import check is as unproven as the Unreal one.
+- **Unity** (6000.7.1f1) runs tests, builds and plays from Apollo, checked on a small project
+  (2026-12-28). A game runs as a player built from Apollo's copy of the project, which holds the
+  capture script and saves under the company name `ApolloRuns`. Sent input needs the Input System
+  package. `-quit` must not be used with `-runTests`. Batch mode needs the person's licence.
+- Unity's import check for assets has not been run.
 
 ## Unreal: C++, and Unreal Engine 6
 
@@ -140,84 +149,49 @@ The editor was not started.
 
 ## Fab and Quixel
 
-Asked by the owner (2026-12-26): search Fab and get assets from the user's account, Quixel included.
-**Apollo never buys.** Only what the user already owns, or what is fully free.
+Asked by the owner (2026-12-26): search Fab and get assets, Quixel included. **Apollo never
+buys.** The owner asked Claude to read the terms and decide (2026-12-27).
 
-### Rule: only through Epic's own interfaces
+Read: the Fab EULA (1 October 2024) in full, the relevant parts of the Fab terms of service (9
+October 2024), and [fab.com/llms.txt](https://www.fab.com/llms.txt), which documents a public
+**Fab Agent API**. **Not read:** the Unreal Engine EULA (the fetch was refused), the Epic Content
+License and the Fab plugin's documentation. This is not legal advice.
 
-Apollo does not call fab.com, scrape it, or handle Epic passwords, tokens or cookies. No official
-public Fab API was found. Fab's terms of 9 October 2024, as quoted by a
-[third party](https://github.com/db-lyon/ue-mcp/issues/1485), forbid automated access outside
-interfaces Epic provides or approves. Tools that reuse the launcher's login or browser cookies are
-not used. The current terms were not read: **the owner reads them before this is built.**
+Decided: allowed for personal use, within these limits. A hosted or shared Apollo needs Epic's
+written answer first.
 
-### Route A: Epic's Fab tools in the Unreal editor
+1. Only the Fab Agent API or Epic's own Fab toolset. No scraping, private endpoints or tokens.
+2. Each person accepts the Fab EULA themselves. Apollo and agents never do it for them.
+3. Search when a person or agent asks; no copying of the catalogue.
+4. Files stay in the person's library. Apollo ships none, and a public repository must not hold
+   them.
+5. The licence and source of each asset are recorded.
+6. A listing its seller closed to AI (`isAiForbidden`), or whose flag is missing, is never brought
+   in.
 
-The Fab plugin in UE 5.9 (`Engine/Plugins/Fab`) has a `FabToolset` module for agents. Read in the
-source, not run:
+Built (`tools/core/market.py`, source `fab`): search and download of **free glTF** listings, not
+mature ones. The person accepts the licence on Models & tools; the download also waits for their
+approval on the asset's page. Search and details were checked against the live service. **No file
+has been downloaded**, because that states the licence was accepted.
 
-| Tool | Does |
-|---|---|
-| `SearchFabListings` | searches the marketplace; `bFreeOnly` for free listings |
-| `SearchFabMyLibrary` | searches what the user owns |
-| `GetFabListingDetails` | licences, prices, `aiTrainingForbidden`, `aiGenerated` |
-| `InstallFabListing` | installs an owned or free listing into the open project |
-| `SearchFabSellers`, `FabSignIn` | sellers; Epic sign-in in the user's browser |
-
-It has no tool that buys, claims or accepts a licence. A licence not yet accepted, or a listing free
-for a limited time, needs the user on fab.com. Apollo offers these tools and nothing else for Fab,
-and adds no browser automation of fab.com. An agent with editor or shell tools could still drive
-the editor's Fab tab, so purchase pages stay off limits in the agent's instructions too; that is an
-instruction, not a lock.
-
-To confirm: that the toolset loads when Toolset Registry is on, and works on macOS. It needs a
-running editor, so it serves Unreal projects.
-
-### Route B: Fab in the Epic Games Launcher, for Godot and the library
-
-The [launcher exports assets](https://dev.epicgames.com/documentation/fab/exporting-assets-from-fab-in-launcher)
-to a disk folder or to a local port as JSON (Windows and macOS). Apollo listens or watches the
-folder and imports what arrives into the asset library, then processes it like any other source. The
-user searches and picks in the launcher, so search inside Apollo stays Unreal-only. No Linux, no
-official Godot plugin found. Not tried.
-
-### Quixel
-
-- Megascans come through Fab, so routes A and B cover them. Quixel Bridge is legacy; it is not
-  integrated.
-- Third parties report that the whole Megascans library has been free on Fab again since November
-  2026 ([80.lv](https://80.lv/articles/entire-quixel-megascans-library-now-available-for-free/));
-  no Epic announcement was read. Apollo decides "free" from what Fab says about each listing.
-- Older Bridge or Quixel downloads keep the licence they came with, which may be Unreal-only.
-  Such files are imported only for Unreal projects unless the user says the licence allows more.
-
-### Search inside Apollo for every engine
-
-The owner wants it if the licence allows. Possible way, using only Epic's interface: Apollo drives
-`FabToolset` in a small helper Unreal project, then brings the files into the library. It needs
-Unreal installed and running, and is built **only if Fab's terms allow** using those tools for a
-game in another engine. Whether the original files (not `.uasset`) can be had this way is untested.
-Until both are settled, route B serves Godot, three.js and Unity.
-
-### What Apollo records and enforces
-
-- Per asset: Fab listing, licence name, how it was obtained, free or owned, the AI-training flag.
-- **Engine use:** the [Fab Standard License](https://www.fab.com/eula) is summarised as not limited
-  to Unreal; the full text was not read. `uefn-reference-only` and Unreal-only licences are never
-  published into a Godot project.
-- **AI:** an asset flagged `aiTrainingForbidden`, or whose flag is unknown (likely for route B), is
-  not given to any generative stage (retexture, image-to-3D, pictures of it as input). Whether an AI
-  coding agent may read such files is not settled by Epic.
-- **Web games:** a three.js build serves model files that anyone can download. Whether that counts
-  as redistribution under the Fab licence is unread, so publishing a Fab asset to a web project warns.
-- **Git:** Fab files may be shared with collaborators in a private repository, not redistributed.
-  Publishing a Fab asset warns about this, and more strongly if the remote is public.
+Not built: owned paid assets (needs an Epic token; the API doesn't say how to get one), FBX and
+Unreal-only listings, the editor's `FabToolset` (usable through the Unreal MCP integration), and
+receiving the launcher's exports.
 
 ## Godot: tools
 
-- Godot and Blender are installed here; Apollo's Godot import check has run for real.
-- [godot-mcp](https://github.com/Coding-Solo/godot-mcp) (MIT, `npx @coding-solo/godot-mcp`, Node
-  18+): not yet tried. Add to Models & tools > Downloads, asked before install.
+Godot 4.7.2: runs checked on macOS and, in a container with a virtual screen, on Linux
+(2026-12-28). Windows has not been tried.
+
+## Unreal's MCP server
+
+Checked 2026-12-28 on UE 5.9: the editor started with
+`-EnablePlugins=ModelContextProtocol,AllToolsets` and `ModelContextProtocol.StartServer` serves
+four tools that reach the engine's toolsets. To use it: enable "Unreal MCP" and "All Toolsets" in
+the editor, start the server, then add an integration in Settings → AI with transport HTTP and URL
+`http://127.0.0.1:8000/mcp`. Its calls ask for approval like any integration's. The plugin itself
+warns that data sent through it to an AI service is Licensed Technology under the Unreal EULA and
+that the user is responsible; that EULA has not been read.
 
 ## Phases
 
@@ -237,7 +211,8 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 - How: `studio/builds.py`. A task's branch lives in a Git worktree under Apollo's data folder; the
   task's chat runs its outside agent there; the Build page shows the diff and merges it as one
   commit. A task's agent gets the same Apollo tools as any chat.
-- Left: godot-mcp in Models & tools (not tried), and the Done-when below on Dungeon Heart itself.
+- Left: the Done-when below on Dungeon Heart itself. It was met on a new small game, Ember,
+  with Claude Code through Apollo's chat: designed, three tasks built, tested, played and merged.
 - Open an existing project (Dungeon Heart); a new one from a minimal template. godot-mcp installable.
 - A task starts an agent on a branch; diff review and merge in Apollo.
 - The chat's external agents already start in the project folder, ask the admin for permission and
@@ -248,7 +223,7 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 - How: `studio/play.py` and the Play page. Pictures come from `godot_capture.gd`, passed to Godot
   from outside the project. Tests are `tests/run_tests.gd`, if the game has one. A branch runs only
   after a person agrees, and again after it changes.
-- Left: an agent sending player input, and godot-mcp.
+- Since then: agents send input and see the result.
 - Run, stop, logs, screenshot, tests. Pinned note on a screenshot becomes a task.
 - Done when: a bug is found, noted, fixed and re-run inside Apollo.
 
@@ -269,7 +244,7 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
   tests and packages for this machine. The dead `validate unreal` command is removed.
 - Pictures and input come from Apollo's own plugin (`studio/unreal_capture/`), loaded from outside
   the game.
-- Left: Epic's MCP plugin (editor control) is not wired in.
+- Since then: editor scripts, and Epic's MCP server works as an integration (above).
 - Fix the four problems above; replace the import check with an editor Python script that lives in
   this repository and is run against a real project.
 - Detect installed engines. Enable and start Epic's MCP plugin in the project only after asking.
@@ -279,7 +254,7 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 
 The Unreal fixes (1 to 4 above) do not depend on phases 2 to 4 and can be pulled forward.
 
-### 6. Fab and Quixel
+### 6. Fab and Quixel (free listings built 2026-12-28, see above)
 - 6a, with phase 5: Epic's Fab tools for Unreal projects; record licence and flags on import.
 - 6b, any time after phase 1: receive the launcher's exports into the library (any engine).
 - Done when: an owned and a free asset reach a project with their licence recorded, and a paid,
@@ -293,11 +268,10 @@ The Unreal fixes (1 to 4 above) do not depend on phases 2 to 4 and can be pulled
 - Template, run, Playwright for logs, screenshots and input, build.
 - Done when: the phase 4 loop works for a small web game. Small enough to move before Unreal if wanted.
 
-### 8. Unity (written, never run)
-- Detection, tests (`-runTests`) and build profiles (`-build`) are written from Unity's
-  documentation and tested with a stand-in. Playing needs the Unity editor.
-- Left: install Unity (ask first) and a licence, run it for real, unity-mcp, the import check.
-- Install Unity (ask first). Adapter, unity-mcp, replace the unproven import check.
+### 8. Unity (built and run 2026-12-28)
+- Detection, tests, builds (a build profile, or else this machine's), playing with pictures and
+  input, and editor scripts.
+- Left: the import check, and a real game rather than a probe.
 - Done when: the phase 4 loop works in a Unity project.
 
 ## Risks
@@ -320,5 +294,5 @@ The Unreal fixes (1 to 4 above) do not depend on phases 2 to 4 and can be pulled
 
 ## Open
 
-- Read Fab's current terms and the Unreal EULA (both refused the fetch).
+- Read the Unreal EULA (the fetch was refused).
 - The small 3D test game for Unreal.

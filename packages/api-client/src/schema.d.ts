@@ -1332,6 +1332,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/play/unattended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Unattended
+         * @description Whether agents may run the open game without asking. Only a person in the browser sets it.
+         */
+        put: operations["set_unattended_api_studio_play_unattended_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/play/stop": {
         parameters: {
             query?: never;
@@ -3807,7 +3827,7 @@ export interface components {
              * @default game
              * @enum {string}
              */
-            kind: "game" | "tests" | "export" | "install";
+            kind: "game" | "tests" | "simulate" | "export" | "install";
             /**
              * Preset
              * @default
@@ -3986,6 +4006,11 @@ export interface components {
         TriggerPatch: {
             /** Enabled */
             enabled: boolean;
+        };
+        /** Unattended */
+        Unattended: {
+            /** On */
+            on: boolean;
         };
         /** UpdateStatus */
         UpdateStatus: {
@@ -6729,6 +6754,40 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_unattended_api_studio_play_unattended_put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Unattended"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

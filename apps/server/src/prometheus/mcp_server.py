@@ -41,7 +41,7 @@ from prometheus import __version__, audit, mcp_api
 from prometheus.assistant.integrations import RemoteTool
 from prometheus.db.models import ApiToken, User, utcnow
 from prometheus.identity import APP
-from prometheus.tooling import ToolContext, changes
+from prometheus.tooling import ToolContext, changes, preapproved
 
 log = logging.getLogger(__name__)
 
@@ -198,7 +198,8 @@ class McpEndpoint:
             given = params.arguments or {}
             denied = "The admin didn't approve this. Don't call it again unless asked."
             if tool is None and params.name in gated:
-                if not await request.state.bridge.ask(params.name, given):
+                asked = not preapproved(gated[params.name], context)
+                if asked and not await request.state.bridge.ask(params.name, given):
                     return answer(denied, error=True)
                 tool = gated[params.name]
             elif tool is None and params.name in remote:

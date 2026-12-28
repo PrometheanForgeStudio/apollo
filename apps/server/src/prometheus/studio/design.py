@@ -69,6 +69,15 @@ def read(project: Project, name: str) -> str:
         raise ProjectError(f"Can't read {path}") from exc
 
 
+def replaced(text: str, old: str, new: str) -> str:
+    """`text` with its one `old` replaced by `new`."""
+    count = text.count(old) if old else 0
+    if count != 1:
+        found = "isn't in the page" if not count else f"is in the page {count} times"
+        raise ProjectError(f"The text to replace {found}: give a passage that occurs exactly once")
+    return text.replace(old, new)
+
+
 def write(project: Project, name: str, text: str) -> None:
     """Save a page. An empty text removes it."""
     path = _path(project, name)

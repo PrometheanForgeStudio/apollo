@@ -37,6 +37,55 @@ ROW = {"uid": "abc123", "name": "Barrel", "isDownloadable": True, "viewerUrl": "
        "user": {"displayName": "Ana"}, "license": {"slug": "by", "label": "CC Attribution"}, "faceCount": 900}
 
 
+FAB_ROW = {"uid": "1a57-77", "title": "Fuel barrel", "isFree": True, "isAiForbidden": False,
+           "isMature": False, "user": {"sellerName": "Rail"},
+           "licenses": [{"name": "Personal", "slug": "personal"}],
+           "assetFormats": [{"assetFormatType": {"code": "gltf"},
+                             "technicalSpecs": {"polygonsCountRange": {"upper": 5859}}}]}
+
+
+class FabTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name).resolve()
+        env = mock.patch.dict(os.environ, {"APOLLO_FAB_EULA": ""})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_search_asks_only_for_free_gltf_open_to_ai(self):
+        get = answers((market.FAB + "/search", {"results": [FAB_ROW]}))
+        [found] = market.search("fab", "barrel", get)
+        self.assertEqual(("Fuel barrel", "Rail", "Personal", 5859),
+                         (found["name"], found["author"], found["licence"], found["faces"]))
+        for wanted in ("is_free=true", "is_ai_forbidden=false", "asset_formats=gltf"):
+            self.assertIn(wanted, get.sent[0][0])
+        self.assertEqual("conditional", market.licence(found).classification)
+
+    def test_a_listing_closed_to_ai_or_paid_is_refused(self):
+        for change in ({"isAiForbidden": True}, {"isAiForbidden": None}, {"isFree": False},
+                       {"isMature": True}, {"assetFormats": []}):
+            get = answers((market.FAB, {**FAB_ROW, **change}))
+            with self.assertRaises(market.MarketError, msg=change):
+                market.info("fab", "1a57-77", get)
+
+    def test_nothing_is_downloaded_until_the_person_accepts_the_licence(self):
+        get = answers()
+        with self.assertRaisesRegex(market.MarketError, "only you can"):
+            market.download("fab", "1a57-77", self.dir, get)
+        self.assertEqual([], get.sent)
+        os.environ["APOLLO_FAB_EULA"] = "accepted"
+        signed = "https://media.fab.com/files/barrel.zip"
+        get = answers(
+            (market.FAB + "/1a57-77/download-info",
+             {"downloadInfo": [{"downloadUrl": signed, "isMainFile": True}]}),
+            (market.FAB + "/1a57-77", FAB_ROW),
+            (signed, zipped({"barrel.gltf": b"{}"})),
+        )
+        self.assertEqual("barrel.gltf", market.download("fab", "1a57-77", self.dir, get).name)
+        self.assertIn("user_accepted_eula=true", get.sent[1][0])
+
+
 class MarketTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

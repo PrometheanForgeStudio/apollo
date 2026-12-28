@@ -6,6 +6,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Kismet/GameplayStatics.h"
 #include "HAL/FileManager.h"
 #include "InputCoreTypes.h"
 #include "Misc/FileHelper.h"
@@ -120,6 +121,16 @@ private:
 		else if (Type == TEXT("key"))
 		{
 			Key(Event);
+		}
+		else if (Type == TEXT("speed"))
+		{
+			// Zero pauses; anything else runs the world that much faster or slower.
+			if (UWorld* World = GEngine->GameViewport->GetWorld())
+			{
+				const float Scale = Event.GetNumberField(TEXT("scale"));
+				UGameplayStatics::SetGamePaused(World, Scale <= 0);
+				UGameplayStatics::SetGlobalTimeDilation(World, Scale <= 0 ? 1.0f : Scale);
+			}
 		}
 		else
 		{

@@ -38,3 +38,10 @@ class LocalMcp:
     """By name, so that an agent's requests to use them can be told from others."""
     note: str = ""
     """What the assistant is told about them."""
+
+
+def preapproved(tool: Tool, context: ToolContext) -> bool:
+    """Whether a person has already said yes to this tool, so it needn't ask. A tool that can be
+    allowed ahead carries `metadata={"preapproved": fn}`, with `fn(context) -> bool`."""
+    allowed = (tool.metadata or {}).get("preapproved")
+    return bool(allowed and allowed(context))

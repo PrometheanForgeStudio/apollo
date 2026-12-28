@@ -70,7 +70,7 @@ from prometheus.assistant.turns import Emit
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiConversation, AiIntegration, utcnow
 from prometheus.identity import APP
-from prometheus.tooling import LocalMcp, ToolContext, changes
+from prometheus.tooling import LocalMcp, ToolContext, changes, preapproved
 
 log = logging.getLogger(__name__)
 
@@ -422,11 +422,16 @@ async def run_turn(request: Request, emit: Emit) -> None:
                             _keep_steps(kept, steps)
                             emit.note(kept)
                             _save(context.engine, request, messages, transcript, usage)
-            if not (
+            waiting = isinstance(output, DeferredToolRequests) and not output.calls
+            named = {t.name: t for t in tools}
+            allowed = waiting and all(
+                (t := named.get(c.tool_name)) is not None and preapproved(t, context)
+                for c in output.approvals
+            )
+            if not allowed and not (
                 request.review_model
-                and isinstance(output, DeferredToolRequests)
+                and waiting
                 # A question is the admin's to answer.
-                and not output.calls
                 and await review.all_safe(
                     request.review_model,
                     output.approvals,
@@ -439,7 +444,8 @@ async def run_turn(request: Request, emit: Emit) -> None:
                 break
             with Session(context.engine) as db:
                 for call in output.approvals:
-                    audit.record(db, context.username, "assistant.review.approve", call.tool_name)
+                    how = "setting" if allowed else "review"
+                    audit.record(db, context.username, f"assistant.{how}.approve", call.tool_name)
             prompt, text = None, ""
             approvals = DeferredToolResults(
                 approvals={c.tool_call_id: ToolApproved() for c in output.approvals}

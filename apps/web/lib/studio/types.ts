@@ -461,7 +461,7 @@ export type DesignPages = {
 
 export type PlayState = {
   run: {
-    kind: "game" | "tests" | "export" | "install"
+    kind: "game" | "tests" | "simulate" | "script" | "export" | "install"
     build: string | null
     running: boolean
     exit_code: number | null
@@ -473,10 +473,11 @@ export type PlayState = {
   /** Something is running, maybe in another project. */
   busy: boolean
   has_tests: boolean
+  has_simulation: boolean
+  /** Whether agents may run this game without asking. */
+  unattended: boolean
   /** A web game whose packages aren't there yet. */
   needs_install: boolean
-  /** Whether Apollo can start the game itself. */
-  runnable: boolean
   /** The export presets of what is shown. */
   presets: { name: string; platform: string; file: string }[]
 }

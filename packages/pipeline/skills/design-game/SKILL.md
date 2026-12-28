@@ -24,6 +24,7 @@ questions at a time and offer a default with each. If they want you to decide, d
 ## Write
 
 - `write_design(page, text)`, one page at a time. It replaces the page: read it first.
+  `edit_design(page, old, new)` changes one passage.
 - Order: brief, core-loop, mechanics, then what the game needs of content, levels,
   controls-and-ui, art, audio, story, technical, milestones. Skip pages a game doesn't need.
 - A mechanic is: what triggers it, what changes, its numbers, how it combines with others, and how
@@ -37,8 +38,11 @@ questions at a time and offer a default with each. If they want you to decide, d
 - The first milestone is the smallest thing that is playable from start to end.
 - `plan_task(title, detail)` for each piece: one task is one change a person can review. The detail
   names the design page, says what to build and how to tell that it works.
-- Don't add a task that is already on the list. Don't mark tasks done: merging does that.
-- Art and sound are assets, not code tasks: make them with the create-asset skill and the pipelines.
+- Don't add a task that is already on the list; `update_task` rewords or removes one. Don't mark
+  tasks done: merging does that.
+- Art and sound files are assets, not code tasks: make them with the create-asset skill and the
+  pipelines. Art drawn by code (shapes, shaders, particles) is a code task.
+- `apollo/` (brief, design, tasks) belongs to the game: the person commits it with the game.
 
 ## Keep it true
 
