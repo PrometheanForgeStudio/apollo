@@ -71,7 +71,7 @@ REPLAY_CHARS = 30_000
 PICTURE_CHARS = 8_000_000
 LISTED_FOR = 600
 """Seconds a model list is reused, because getting one starts the agent."""
-SEARCH_PLUGIN = Path(__file__).with_name("opencode_search.js")
+OPENCODE_PLUGIN = Path(__file__).with_name("opencode_search.js")
 OMP_SETTINGS = Path(__file__).with_name("omp_settings.yml")
 
 
@@ -98,20 +98,21 @@ def own_settings(command: list[str]) -> list[str]:
     return [*command, f"--config={OMP_SETTINGS}"]
 
 
-def add_search_tool(command: str, cwd: Path) -> None:
-    """Give OpenCode a `search` tool its models can call, and take away its paid media tools.
+def add_opencode_plugin(command: str, cwd: Path) -> None:
+    """Give OpenCode a `search` tool its models can call, keep this app's tools out of Code
+    Mode so the chat sees which one ran, and take away its paid media tools.
     The protocol has no way to do either, and OpenCode's background server doesn't see our
     environment, so it is a plugin file in the folder the agent works in."""
-    if Path(next(iter(shlex.split(command)), "")).stem != "opencode":
+    if Path(next(iter(shlex.split(command)), "")).stem not in ("opencode", "opencode2"):
         return
-    source = SEARCH_PLUGIN.read_text(encoding="utf-8")
+    source = OPENCODE_PLUGIN.read_text(encoding="utf-8").replace("__APP__", APP.slug)
     target = cwd / ".opencode" / "plugins" / "app-tool-search.js"
     try:
         if not target.is_file() or target.read_text(encoding="utf-8") != source:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(source, encoding="utf-8")
     except OSError:
-        log.warning("couldn't add the search tool in %s", cwd, exc_info=True)
+        log.warning("couldn't add the OpenCode plugin in %s", cwd, exc_info=True)
 
 
 @dataclass(frozen=True)
@@ -390,7 +391,7 @@ class Reply:
         cwd = workspace.agent_root(self.context.data_dir, self.conversation_id)
         if not cwd.is_dir():
             raise ProviderError("The folder this chat works in is gone, so the agent can't work")
-        add_search_tool(self.agent.command, cwd)
+        add_opencode_plugin(self.agent.command, cwd)
         bridge = await self._bridge()
         with self._tools(bridge) as servers:
             asks = self.agent.asks is not None

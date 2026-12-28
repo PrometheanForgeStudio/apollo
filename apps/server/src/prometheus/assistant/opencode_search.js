@@ -3,9 +3,13 @@
 // OpenCode's Code Mode tells the model to "use search", but `search` only exists inside
 // `execute`. Models call it directly and get 'No tool named "search"'. This is that tool.
 //
+// Code Mode also hides this app's tools inside `execute`: the chat then sees only `execute`, so
+// it can't tell which tool ran and `show_ui` draws nothing. This app's server is taken out of it.
+//
 // It also takes away `generate_image` and `generate_video`: they bill the OpenCode account,
 // even for models listed at cost 0, and nobody in the app approves them.
 
+const APP = "__APP__"
 const LIMIT = 10
 
 const words = (text) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
@@ -47,6 +51,9 @@ export function find(tools, { query, namespace } = {}) {
 export default {
   id: "app-tool-search",
   async setup(ctx) {
+    await ctx.mcp.transform((editor) => {
+      for (const [name, server] of editor.list()) if (name === APP) server.codemode = false
+    })
     await ctx.tool.transform((editor) => {
       editor.remove("generate_image")
       editor.remove("generate_video")
