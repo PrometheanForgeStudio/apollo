@@ -79,9 +79,9 @@
     "planning": "規劃",
     "planningName": "規劃",
     "planningHelp": "為較長的任務維護清單，顯示在輸入框上方。",
-    "delegation": "幫手",
-    "delegationName": "幫手",
-    "delegationHelp": "讓助理把查詢交給另一個只能讀取的執行。會增加模型呼叫費用。"
+    "delegation": "團隊",
+    "delegationName": "團隊",
+    "delegationHelp": "讓助理帶領各類專員（設計、程式、美術、音效、測試等）並指派工作。他們的變更需要同樣的核准。會增加模型呼叫費用。"
   },
   "integrations": {
     "title": "託管整合",

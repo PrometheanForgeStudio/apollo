@@ -79,9 +79,9 @@
     "planning": "规划",
     "planningName": "规划",
     "planningHelp": "为较长的任务维护清单，显示在输入框上方。",
-    "delegation": "帮手",
-    "delegationName": "帮手",
-    "delegationHelp": "让助手把查询交给另一个只能读取的运行。会增加模型调用费用。"
+    "delegation": "团队",
+    "delegationName": "团队",
+    "delegationHelp": "让助手带领各类专员（设计、代码、美术、音效、测试等）并向他们分派工作。他们的改动需要同样的批准。会增加模型调用费用。"
   },
   "integrations": {
     "title": "托管集成",

@@ -153,11 +153,12 @@ def test_a_failing_tool_does_not_end_the_reply(admin: TestClient, script: Script
 
 def test_delegation_uses_read_only_tools(admin: TestClient, script: Script) -> None:
     chat = new_chat(admin)
+    set_ai(admin, delegation_enabled=False)
     script.steps = ["ok"]
     send(admin, chat, "Hi")
     assert "delegate_task" not in script.tools
 
-    set_ai(admin, delegation_enabled=True)
+    set_ai(admin)
     task = {"agent_name": "investigator", "task": "List the users"}
     # The helper streams too, so the chat can show what it does.
     script.steps = [("delegate_task", task), "One admin.", "The helper says one."]

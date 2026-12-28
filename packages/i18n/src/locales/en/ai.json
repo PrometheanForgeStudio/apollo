@@ -79,9 +79,9 @@
     "planning": "Planning",
     "planningName": "Planning",
     "planningHelp": "Keeps a checklist for longer tasks, shown above the message box.",
-    "delegation": "Helpers",
-    "delegationName": "Helpers",
-    "delegationHelp": "Lets the assistant hand look-ups to a second run that can only read. Costs extra model calls."
+    "delegation": "Team",
+    "delegationName": "Team",
+    "delegationHelp": "Lets the assistant lead specialists (design, code, art, sound, testing and more) and hand them work. Their changes need the same approvals. Costs extra model calls."
   },
   "integrations": {
     "title": "Hosted integrations",

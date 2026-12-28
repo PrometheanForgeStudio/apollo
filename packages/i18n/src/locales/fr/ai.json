@@ -79,9 +79,9 @@
     "planning": "Planification",
     "planningName": "Planification",
     "planningHelp": "Tient une liste d'étapes pour les tâches longues, affichée au-dessus de la zone de message.",
-    "delegation": "Auxiliaires",
-    "delegationName": "Auxiliaires",
-    "delegationHelp": "Permet à l'assistant de confier des recherches à une seconde exécution en lecture seule. Coûte des appels de modèle en plus."
+    "delegation": "Équipe",
+    "delegationName": "Équipe",
+    "delegationHelp": "Permet à l'assistant de diriger des spécialistes (conception, code, graphisme, son, tests, etc.) et de leur confier du travail. Leurs modifications demandent les mêmes approbations. Coûte des appels de modèle en plus."
   },
   "integrations": {
     "title": "Intégrations hébergées",

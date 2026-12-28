@@ -79,9 +79,9 @@
     "planning": "Planering",
     "planningName": "Planering",
     "planningHelp": "Håller en checklista för längre uppgifter, som visas ovanför meddelanderutan.",
-    "delegation": "Hjälpare",
-    "delegationName": "Hjälpare",
-    "delegationHelp": "Låter assistenten lämna över sökningar till en andra körning som bara kan läsa. Kostar extra modellanrop."
+    "delegation": "Team",
+    "delegationName": "Team",
+    "delegationHelp": "Låter assistenten leda specialister (design, kod, grafik, ljud, testning med mera) och ge dem arbete. Deras ändringar kräver samma godkännanden. Kostar extra modellanrop."
   },
   "integrations": {
     "title": "Värdbaserade integrationer",

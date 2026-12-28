@@ -79,9 +79,9 @@
     "planning": "Planning",
     "planningName": "Planning",
     "planningHelp": "Houdt bij langere taken een checklist bij, getoond boven het berichtveld.",
-    "delegation": "Helpers",
-    "delegationName": "Helpers",
-    "delegationHelp": "Laat de assistent zoekwerk overdragen aan een tweede run die alleen kan lezen. Kost extra modelaanroepen."
+    "delegation": "Team",
+    "delegationName": "Team",
+    "delegationHelp": "Laat de assistent specialisten aansturen (ontwerp, code, beeld, geluid, testen en meer) en hun werk geven. Voor hun wijzigingen gelden dezelfde goedkeuringen. Kost extra modelaanroepen."
   },
   "integrations": {
     "title": "Gehoste integraties",

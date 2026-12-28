@@ -79,9 +79,9 @@
     "planning": "Planlama",
     "planningName": "Planlama",
     "planningHelp": "Uzun işlerde ileti kutusunun üstünde gösterilen bir kontrol listesi tutar.",
-    "delegation": "Yardımcılar",
-    "delegationName": "Yardımcılar",
-    "delegationHelp": "Asistanın araştırmaları yalnızca okuyabilen ikinci bir çalıştırmaya devretmesini sağlar. Ek model çağrısı gerektirir."
+    "delegation": "Ekip",
+    "delegationName": "Ekip",
+    "delegationHelp": "Asistanın uzmanları (tasarım, kod, görsel, ses, test ve daha fazlası) yönetmesini ve onlara iş vermesini sağlar. Uzmanların değişiklikleri de aynı onayları gerektirir. Ek model çağrısı gerektirir."
   },
   "integrations": {
     "title": "Barındırılan entegrasyonlar",

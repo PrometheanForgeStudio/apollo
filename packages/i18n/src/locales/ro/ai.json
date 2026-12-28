@@ -79,9 +79,9 @@
     "planning": "Planificare",
     "planningName": "Planificare",
     "planningHelp": "Ține o listă de pași pentru sarcini lungi, afișată deasupra casetei de mesaj.",
-    "delegation": "Ajutoare",
-    "delegationName": "Ajutoare",
-    "delegationHelp": "Permite asistentului să dea căutările unei a doua rulări care poate doar citi. Costă apeluri suplimentare la model."
+    "delegation": "Echipă",
+    "delegationName": "Echipă",
+    "delegationHelp": "Permite asistentului să conducă specialiști (design, cod, grafică, sunet, testare și altele) și să le dea de lucru. Modificările lor cer aceleași aprobări. Costă apeluri suplimentare la model."
   },
   "integrations": {
     "title": "Integrări găzduite",

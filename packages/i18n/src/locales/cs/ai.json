@@ -79,9 +79,9 @@
     "planning": "Plánování",
     "planningName": "Plánování",
     "planningHelp": "U delších úkolů vede kontrolní seznam zobrazený nad polem zprávy.",
-    "delegation": "Pomocníci",
-    "delegationName": "Pomocníci",
-    "delegationHelp": "Asistent může předat dohledávání druhému běhu, který umí jen číst. Stojí to další volání modelu."
+    "delegation": "Tým",
+    "delegationName": "Tým",
+    "delegationHelp": "Asistent vede specialisty (design, kód, grafika, zvuk, testování a další) a předává jim práci. Jejich změny vyžadují stejné schválení. Stojí to další volání modelu."
   },
   "integrations": {
     "title": "Hostované integrace",

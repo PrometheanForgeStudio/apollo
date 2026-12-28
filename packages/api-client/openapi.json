@@ -9323,7 +9323,7 @@
           "delegation_enabled": {
             "type": "boolean",
             "title": "Delegation Enabled",
-            "default": false
+            "default": true
           },
           "shell_enabled": {
             "type": "boolean",

@@ -145,8 +145,8 @@ class AiSettings(BaseModel):
     """How long the model reasons before answering. "auto" leaves it to the model."""
     planning_enabled: bool = True
     """Lets the assistant keep a plan for longer tasks."""
-    delegation_enabled: bool = False
-    """Lets the assistant hand look-ups to a second, read-only run."""
+    delegation_enabled: bool = True
+    """Lets the assistant lead specialists and hand them work, or look-ups to a read-only run."""
     shell_enabled: bool = False
     """Lets the assistant ask to run programs (only with the "shell" feature)."""
     shell_commands: list[Program] = Field(default_factory=list, max_length=200)

@@ -79,9 +79,9 @@
     "planning": "계획",
     "planningName": "계획",
     "planningHelp": "긴 작업에는 체크리스트를 만들어 입력창 위에 보여 줍니다.",
-    "delegation": "도우미",
-    "delegationName": "도우미",
-    "delegationHelp": "조회 작업을 읽기만 할 수 있는 두 번째 실행에 맡깁니다. 모델 호출이 추가로 듭니다."
+    "delegation": "팀",
+    "delegationName": "팀",
+    "delegationHelp": "어시스턴트가 전문 담당(디자인, 코드, 아트, 사운드, 테스트 등)을 이끌며 일을 맡깁니다. 이들의 변경에도 같은 승인이 필요합니다. 모델 호출이 추가로 듭니다."
   },
   "integrations": {
     "title": "호스팅 통합",

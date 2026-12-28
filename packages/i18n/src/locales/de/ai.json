@@ -79,9 +79,9 @@
     "planning": "Planung",
     "planningName": "Planung",
     "planningHelp": "Führt bei längeren Aufgaben eine Checkliste, die über dem Nachrichtenfeld steht.",
-    "delegation": "Helfer",
-    "delegationName": "Helfer",
-    "delegationHelp": "Der Assistent kann Nachforschungen an einen zweiten Lauf abgeben, der nur lesen darf. Kostet zusätzliche Modellaufrufe."
+    "delegation": "Team",
+    "delegationName": "Team",
+    "delegationHelp": "Der Assistent leitet Spezialisten (Design, Code, Grafik, Ton, Tests und mehr) und gibt ihnen Arbeit. Für ihre Änderungen gelten dieselben Freigaben. Kostet zusätzliche Modellaufrufe."
   },
   "integrations": {
     "title": "Gehostete Integrationen",

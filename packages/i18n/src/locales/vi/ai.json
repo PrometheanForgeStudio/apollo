@@ -79,9 +79,9 @@
     "planning": "Lập kế hoạch",
     "planningName": "Lập kế hoạch",
     "planningHelp": "Giữ danh sách việc cho tác vụ dài, hiển thị phía trên ô tin nhắn.",
-    "delegation": "Trợ thủ",
-    "delegationName": "Trợ thủ",
-    "delegationHelp": "Cho phép trợ lý giao việc tra cứu cho một lượt chạy thứ hai chỉ được đọc. Tốn thêm lượt gọi mô hình."
+    "delegation": "Nhóm",
+    "delegationName": "Nhóm",
+    "delegationHelp": "Cho phép trợ lý dẫn dắt các chuyên viên (thiết kế, mã, mỹ thuật, âm thanh, kiểm thử và hơn nữa) và giao việc cho họ. Thay đổi của họ cần được phê duyệt như nhau. Tốn thêm lượt gọi mô hình."
   },
   "integrations": {
     "title": "Tích hợp được lưu trữ",

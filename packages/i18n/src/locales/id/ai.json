@@ -79,9 +79,9 @@
     "planning": "Perencanaan",
     "planningName": "Perencanaan",
     "planningHelp": "Membuat daftar periksa untuk tugas panjang, ditampilkan di atas kotak pesan.",
-    "delegation": "Pembantu",
-    "delegationName": "Pembantu",
-    "delegationHelp": "Asisten dapat menyerahkan pencarian ke proses kedua yang hanya bisa membaca. Menambah panggilan model."
+    "delegation": "Tim",
+    "delegationName": "Tim",
+    "delegationHelp": "Asisten dapat memimpin spesialis (desain, kode, seni, suara, pengujian, dan lainnya) serta memberi mereka tugas. Perubahan mereka memerlukan persetujuan yang sama. Menambah panggilan model."
   },
   "integrations": {
     "title": "Integrasi terhosting",

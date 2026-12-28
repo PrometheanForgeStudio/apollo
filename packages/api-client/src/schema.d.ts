@@ -2863,7 +2863,7 @@ export interface components {
             planning_enabled: boolean;
             /**
              * Delegation Enabled
-             * @default false
+             * @default true
              */
             delegation_enabled: boolean;
             /**

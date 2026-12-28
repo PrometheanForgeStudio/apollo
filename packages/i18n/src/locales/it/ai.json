@@ -79,9 +79,9 @@
     "planning": "Pianificazione",
     "planningName": "Pianificazione",
     "planningHelp": "Tiene una lista di controllo per i compiti lunghi, mostrata sopra la casella del messaggio.",
-    "delegation": "Aiutanti",
-    "delegationName": "Aiutanti",
-    "delegationHelp": "Permette all'assistente di affidare ricerche a una seconda esecuzione in sola lettura. Costa chiamate al modello in più."
+    "delegation": "Squadra",
+    "delegationName": "Squadra",
+    "delegationHelp": "Permette all'assistente di guidare specialisti (design, codice, grafica, audio, test e altro) e affidare loro il lavoro. Le loro modifiche richiedono le stesse approvazioni. Costa chiamate al modello in più."
   },
   "integrations": {
     "title": "Integrazioni ospitate",

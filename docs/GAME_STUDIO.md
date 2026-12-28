@@ -130,7 +130,7 @@ also read the game. A role narrows the tools, it never skips an Approve card.
 
 | Where | How a role is used |
 |---|---|
-| Chat with a model, delegation on (Settings, AI) | The assistant leads and delegates with `delegate_task`; specialists run one level deep, without the chat's history |
+| Chat with a model, Team on (Settings, AI; the default) | The assistant leads and delegates with `delegate_task`; specialists run one level deep, without the chat's history |
 | A task's chat | The agent works as the task's role |
 | Outside agents (Claude Code, omp) | `list_team`, `read_role` and the `lead-team` skill; they use their own subagents |
 

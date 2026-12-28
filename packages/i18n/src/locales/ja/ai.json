@@ -79,9 +79,9 @@
     "planning": "計画",
     "planningName": "計画",
     "planningHelp": "長い作業ではチェックリストを作り、入力欄の上に表示します。",
-    "delegation": "ヘルパー",
-    "delegationName": "ヘルパー",
-    "delegationHelp": "調べものを読み取り専用の別の実行に任せられます。モデル呼び出しが増えます。"
+    "delegation": "チーム",
+    "delegationName": "チーム",
+    "delegationHelp": "アシスタントが専門担当（デザイン、コード、アート、サウンド、テストなど）を率いて仕事を任せられます。担当が行う変更にも同じ承認が必要です。モデル呼び出しが増えます。"
   },
   "integrations": {
     "title": "ホスト型インテグレーション",

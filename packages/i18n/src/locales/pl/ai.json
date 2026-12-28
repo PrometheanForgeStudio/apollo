@@ -79,9 +79,9 @@
     "planning": "Planowanie",
     "planningName": "Planowanie",
     "planningHelp": "Przy dłuższych zadaniach prowadzi listę kontrolną widoczną nad polem wiadomości.",
-    "delegation": "Pomocnicy",
-    "delegationName": "Pomocnicy",
-    "delegationHelp": "Pozwala asystentowi zlecać wyszukiwanie drugiemu przebiegowi, który może tylko czytać. Kosztuje dodatkowe wywołania modelu."
+    "delegation": "Zespół",
+    "delegationName": "Zespół",
+    "delegationHelp": "Asystent kieruje specjalistami (projekt, kod, grafika, dźwięk, testy i inne) i przekazuje im pracę. Ich zmiany wymagają takich samych zatwierdzeń. Kosztuje dodatkowe wywołania modelu."
   },
   "integrations": {
     "title": "Hostowane integracje",

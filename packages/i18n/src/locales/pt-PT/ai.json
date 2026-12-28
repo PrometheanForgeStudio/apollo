@@ -79,9 +79,9 @@
     "planning": "Planeamento",
     "planningName": "Planeamento",
     "planningHelp": "Mantém uma lista de passos em tarefas longas, apresentada acima da caixa de mensagem.",
-    "delegation": "Auxiliares",
-    "delegationName": "Auxiliares",
-    "delegationHelp": "Permite ao assistente passar consultas a uma segunda execução que só lê. Custa chamadas adicionais ao modelo."
+    "delegation": "Equipa",
+    "delegationName": "Equipa",
+    "delegationHelp": "Permite ao assistente liderar especialistas (design, código, arte, som, testes e mais) e passar-lhes trabalho. As alterações deles exigem as mesmas aprovações. Custa chamadas adicionais ao modelo."
   },
   "integrations": {
     "title": "Integrações alojadas",
