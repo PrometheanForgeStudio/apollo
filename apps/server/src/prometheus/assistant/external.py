@@ -58,6 +58,12 @@ START_TIMEOUT = 90
 REPLY_TIMEOUT = 1800
 ANSWER_TIMEOUT = 600
 """How long a permission request waits for the admin before it is denied."""
+_TOOL_WAIT = {
+    name: str(REPLY_TIMEOUT * 1000)
+    for name in ("MCP_TOOL_TIMEOUT", "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT")
+}
+"""Claude Code gives up on a tool of this app after a minute, while an approval card waits or a
+game's tests run. These let a call take as long as the reply may. Other agents ignore them."""
 LINE_LIMIT = 16 * 1024 * 1024
 """One protocol message; a long model list is far over asyncio's 64 KiB default."""
 STORED_CHARS = 20_000
@@ -184,7 +190,7 @@ async def _connect(
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             # Its own sign-in, from the home folder; not the server's keys.
-            env=processes.environment("USER", "LOGNAME", "TMPDIR", "XDG_CONFIG_HOME"),
+            env=processes.environment("USER", "LOGNAME", "TMPDIR", "XDG_CONFIG_HOME") | _TOOL_WAIT,
             limit=LINE_LIMIT,
             start_new_session=True,
         )

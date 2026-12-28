@@ -44,7 +44,8 @@ elif "res://tests/simulate.gd" in args:
     print("runs " + os.environ.get("APOLLO_SIM_RUNS", ""))
 elif "res://tests/run_tests.gd" in args:
     print("SCRIPT ERROR: a test failed")
-    sys.exit(1)
+    # A real runner ends well when the script it tests never loaded.
+    sys.exit(0 if open(os.path.join(folder, "tests/run_tests.gd")).read() else 1)
 else:
     print("running " + folder, flush=True)
     request = os.environ["APOLLO_SHOT_REQUEST"]
@@ -127,6 +128,15 @@ def test_tests_report_failure(admin: TestClient, game: Path) -> None:
     state = wait(admin, lambda s: not s["busy"])
     assert state["run"]["exit_code"] == 1 and state["errors"] == 1
     assert admin.get("/api/studio/overview").json()["last"]["tests"]["exit_code"] == 1
+
+
+def test_script_errors_fail_tests_that_end_well(admin: TestClient, game: Path) -> None:
+    (game / "tests").mkdir()
+    (game / "tests" / "run_tests.gd").write_text("never loads", "utf-8")
+    run(admin, kind="tests")
+    state = wait(admin, lambda s: not s["busy"])
+    assert state["run"]["exit_code"] == 1
+    assert "script errors, so this run failed" in state["log"]
 
 
 PRESETS = """[preset.0]
@@ -366,8 +376,7 @@ for flag in ("-buildOSXUniversalPlayer", "-buildLinux64Player"):
 
 
 def test_unity_tests_build_and_play(
-    app,
-    admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    app, admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     program = tmp_path / "fake-unity"
     program.write_text(FAKE_UNITY, "utf-8")

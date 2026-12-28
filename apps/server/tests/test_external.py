@@ -66,6 +66,14 @@ def test_it_answers_and_resumes_its_session(admin: TestClient) -> None:
     assert parts(admin, chat)[-1] == ("assistant", "text", "fresh plain", None)
 
 
+def test_its_tool_calls_may_take_as_long_as_the_reply(admin: TestClient) -> None:
+    use_agent(admin)
+    reply = events(
+        admin.post(f"/api/ai/conversations/{new_chat(admin)}/messages", json={"text": "waits"})
+    )
+    assert "1800000 1800000" in str(reply)
+
+
 def test_its_plan_and_a_running_commands_output_are_shown(admin: TestClient) -> None:
     use_agent(admin)
     chat = new_chat(admin)

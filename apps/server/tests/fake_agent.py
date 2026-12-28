@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 
 import acp
 from acp import schema
@@ -72,7 +73,10 @@ class Fake(acp.Agent):
     async def prompt(self, session_id, prompt, **_):
         text = prompt[0].text
         asked = text.rsplit("\n", 1)[-1]
-        if asked == "plan":  # its own steps, and a command that prints as it runs
+        if asked == "waits":  # how long it was told a tool may take
+            names = ("MCP_TOOL_TIMEOUT", "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT")
+            await self._say(session_id, " ".join(os.environ.get(n, "unset") for n in names))
+        elif asked == "plan":  # its own steps, and a command that prints as it runs
             entry = schema.PlanEntry(content="Look", priority="low", status="in_progress")
             for update in (
                 schema.AgentPlanUpdate(session_update="plan", entries=[entry]),

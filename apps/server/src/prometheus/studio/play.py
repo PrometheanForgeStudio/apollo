@@ -58,6 +58,8 @@ SCRIPTS = {"godot": "gd", "unreal": "py", "unity": "cs"}
 TAIL_BYTES = 40_000
 SHOT_NAME = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}\.png")
 _ERROR = re.compile(r"^(?:SCRIPT |USER SCRIPT |USER )?(?:ERROR|Parse Error)\b", re.MULTILINE)
+# Godot goes on after a script fails to load or run, and a test runner can then end well.
+_SCRIPT_ERROR = re.compile(r"^SCRIPT ERROR:", re.MULTILINE)
 _PRESET_VALUE = re.compile(r'(name|platform|export_path)="(.*)"')
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 # Godot's import progress: hundreds of lines that hide the game's own.
@@ -488,6 +490,16 @@ def _kept_apart(saves: Path) -> dict[str, str]:
     return {name: str(saves)}
 
 
+def _script_failed(run: Run, start: int) -> bool:
+    """Whether a Godot game's script failed in what the log holds from `start`."""
+    if not run.folder or not (run.folder / "project.godot").is_file():
+        return False
+    with run.log.open("rb") as log_file:
+        log_file.seek(start)
+        text = log_file.read().decode("utf-8", errors="replace")
+    return bool(_SCRIPT_ERROR.search(_COLOUR.sub("", text)))
+
+
 def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
     env = {
         **processes.environment(*_ENV),
@@ -496,6 +508,7 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
         **run.env,
     }
     code: int | None = 1
+    last = 0  # where the last step's output starts in the log
     try:
         run.code = builds.code(run.folder) if run.folder else None
         with run.log.open("ab") as out:
@@ -506,6 +519,9 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
                 # Only the game itself: what comes before it, like Godot's import, needs the
                 # person's own settings.
                 apart = _kept_apart(run.saves) if own_saves and index == len(steps) - 1 else {}
+                if index == len(steps) - 1:
+                    out.flush()
+                    last = run.log.stat().st_size
                 with _lock:
                     if run.stopped.is_set():
                         return
@@ -536,6 +552,10 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
         if run.kind == "tests" and (found := _unity_failures(run)):
             with run.log.open("a", encoding="utf-8") as out:
                 out.write(found)
+        if code == 0 and run.kind in ("tests", "simulate") and _script_failed(run, last):
+            with run.log.open("a", encoding="utf-8") as out:
+                out.write("ERROR: Godot reported script errors, so this run failed.\n")
+            code = 1
         # Godot can end well without having written anything.
         if code == 0 and run.output and not _made(run.output) and not run.stopped.is_set():
             with run.log.open("a", encoding="utf-8") as out:
