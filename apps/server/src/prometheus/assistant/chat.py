@@ -94,6 +94,11 @@ permission in text first: call it. If it is denied, don't call it again unless a
 """
 
 
+def guides(tools: Sequence[Tool]) -> list[str]:
+    """What tools ask to have told to an agent that gets them."""
+    return [g for t in tools if (g := (t.metadata or {}).get("guide"))]
+
+
 def own_instructions(text: str) -> str:
     return f"The admin's standing instructions:\n{text.strip()}" if text.strip() else ""
 
@@ -286,7 +291,7 @@ async def run_turn(request: Request, emit: Emit) -> None:
         return
     context = request.context
     tools = list(request.tools)
-    instructions = [INSTRUCTIONS]
+    instructions = [INSTRUCTIONS, *guides(request.tools)]
     if said := own_instructions(request.instructions):
         instructions.append(said)
     if request.memory:

@@ -271,7 +271,15 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
             local_mcp=tuple(local),
             gated_tools=frozenset(gated_tools(request.app.state.tools)),
             # One named like the app's own server would clash with its tool names.
-            instructions=chat.own_instructions(settings.instructions),
+            instructions="\n\n".join(
+                filter(
+                    None,
+                    [
+                        *chat.guides(request.app.state.tools),
+                        chat.own_instructions(settings.instructions),
+                    ],
+                )
+            ),
             integrations=tuple(
                 row
                 for row in db.exec(select(AiIntegration)).all()

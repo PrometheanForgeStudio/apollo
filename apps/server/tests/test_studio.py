@@ -11,6 +11,7 @@ from pydantic_ai import ModelRetry, RunContext, RunUsage
 from pydantic_ai.models.test import TestModel
 from test_mcp_server import names, rpc, token
 
+from prometheus.assistant import chat
 from prometheus.mcp_server import offered_tools, temporary_token
 from prometheus.studio import agent_ui, assets, commands, tools
 from prometheus.studio.runs import RunStore, parse_progress
@@ -649,3 +650,14 @@ def test_a_damaged_task_list_is_left_alone(admin: TestClient, tmp_path: Path) ->
     (folder / "apollo" / "tasks.json").write_text("{oops", "utf-8")
     assert admin.post("/api/studio/overview/tasks", json={"title": "x"}).status_code == 400
     assert (folder / "apollo" / "tasks.json").read_text("utf-8") == "{oops"
+
+
+def test_the_agent_is_told_when_to_show_an_interface() -> None:
+    assert chat.guides(TOOLS) == [agent_ui.GUIDE]
+
+
+def test_a_block_with_nothing_to_draw_is_sent_back(tmp_path: Path) -> None:
+    ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
+    wrong = agent_ui.Block(type="stats", fields=[agent_ui.Input(name="a", label="A")])
+    with pytest.raises(ModelRetry, match="needs `items`"):
+        agent_ui.show_ui(ctx, [wrong])

@@ -1,0 +1,5 @@
+# Added to oh-my-pi for Apollo chats only; see own_settings in external.py.
+tools:
+  commands: false
+mcp:
+  namespaceThreshold: 1000

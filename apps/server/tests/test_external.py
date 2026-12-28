@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from test_assistant import Script, events, parts, read, script, send
 from test_assistant import new_chat as new_chat_on_model
 
+from prometheus.assistant import external
 from prometheus.identity import APP
 
 __all__ = ["script"]
@@ -219,3 +220,10 @@ def reply_to_question(admin: TestClient, chat: str, answers: list | None) -> thr
     thread = threading.Thread(target=run)
     thread.start()
     return thread
+
+
+def test_only_omp_is_told_to_give_the_model_every_tool() -> None:
+    launched = external.own_settings(["/usr/bin/omp", "acp"])
+    assert launched == ["/usr/bin/omp", "acp", f"--config={external.OMP_SETTINGS}"]
+    assert external.OMP_SETTINGS.is_file()
+    assert external.own_settings(["opencode", "acp"]) == ["opencode", "acp"]

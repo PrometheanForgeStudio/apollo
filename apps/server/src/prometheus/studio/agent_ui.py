@@ -74,6 +74,18 @@ class Block(BaseModel):
     """gallery: tiles that open large, for several pictures, models, sounds or videos."""
 
 
+# What each type of block draws. Without it the person gets an empty box.
+NEEDS = {
+    "text": "text", "code": "text", "terminal": "text", "stack_trace": "text",
+    "table": "rows", "form": "fields", "gallery": "files",
+    **dict.fromkeys(
+        ("stats", "bars", "actions", "suggestions", "plan", "task", "queue", "file_tree",
+         "test_results", "sources"),
+        "items",
+    ),
+}
+
+
 def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
     """Show the person an interface in the chat, when it says more than text would: numbers,
     a comparison table, a chart, a model, picture, sound or video of an asset, a gallery of
@@ -91,9 +103,9 @@ def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
         raise ModelRetry("Give between 1 and 20 blocks")
     project = ProjectStore(ctx.deps.data_dir).active()
     for block in blocks:
+        if (needed := NEEDS.get(block.type)) and not getattr(block, needed):
+            raise ModelRetry(f"A {block.type} block needs `{needed}`")
         if block.type == "gallery":
-            if not block.files:
-                raise ModelRetry("A gallery needs files")
             named = block.files
         elif block.type in ("model", "image", "audio", "video"):
             named = [block]
@@ -111,4 +123,19 @@ def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
     return "Shown to the person."
 
 
-UI_TOOLS = (Tool(show_ui),)
+# Told to every agent that has the tool: without it, models answer in text, or read the
+# library's files, and go on to make something while a form still waits.
+GUIDE = """\
+Show things in the chat with show_ui instead of describing them or sending the person to \
+another page:
+- To show an asset, find its files with show_asset and use a model, image, audio or video \
+block. It doesn't have to be published or approved first.
+- To compare, use a table of what differs and a gallery of the files.
+- For counts or sizes across several things, use bars or stats.
+- When you need settings or a choice before making something, show a form or actions and end \
+your reply: make nothing until the person answers.
+- When asked what to do next, look at the project first, then offer actions.
+Use this app's tools to read the library, not the files in its folder."""
+
+# Small models often need a second or third go at the blocks.
+UI_TOOLS = (Tool(show_ui, metadata={"guide": GUIDE}, max_retries=3),)

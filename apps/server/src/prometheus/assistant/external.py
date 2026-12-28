@@ -66,6 +66,7 @@ PICTURE_CHARS = 8_000_000
 LISTED_FOR = 600
 """Seconds a model list is reused, because getting one starts the agent."""
 SEARCH_PLUGIN = Path(__file__).with_name("opencode_search.js")
+OMP_SETTINGS = Path(__file__).with_name("omp_settings.yml")
 
 
 def argv(command: str) -> list[str]:
@@ -80,6 +81,15 @@ def argv(command: str) -> list[str]:
     if program is None:
         raise ProviderError(f"“{parts[0]}” isn't installed on the server")
     return [program, *parts[1:]]
+
+
+def own_settings(command: list[str]) -> list[str]:
+    """oh-my-pi hides a server with more than a dozen tools behind a shell command. The model
+    then has to find this app's tools, every call asks the admin, and the chat can't tell
+    which tool ran, so `show_ui` draws nothing. This setting, for our sessions only, stops it."""
+    if Path(command[0]).stem != "omp":
+        return command
+    return [*command, f"--config={OMP_SETTINGS}"]
 
 
 def add_search_tool(command: str, cwd: Path) -> None:
@@ -168,7 +178,7 @@ async def _connect(
     """Start the agent and shake hands. It and its children are killed on the way out."""
     try:
         process = await asyncio.create_subprocess_exec(
-            *argv(command),
+            *own_settings(argv(command)),
             cwd=cwd,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
