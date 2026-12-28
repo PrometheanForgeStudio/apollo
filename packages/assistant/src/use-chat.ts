@@ -146,6 +146,9 @@ function apply(parts: ChatPart[], e: StreamEvent): ChatPart[] {
   return parts
 }
 
+/** `busy`: a reply is already being written in that chat, so the message wasn't taken. */
+export type Sent = "sent" | "busy" | "failed"
+
 type Reply = {
   prompt: string | null
   pictures: Picture[]
@@ -230,17 +233,23 @@ export function useChat(providers: ProviderModels[] | null) {
     id: string,
     prompt: string | null,
     request: Promise<{ response: Response; error?: unknown }>,
-    { pictures = [], files = [] }: Extras = {}
+    { pictures = [], files = [] }: Extras = {},
+    /** Told as soon as the server has taken the message, or not. */
+    started: (sent: Sent) => void = () => {}
   ) {
     setReply({ prompt, pictures, files, parts: [], asking: [] })
     setErrors([])
     try {
       const { response, error } = await request
       if (!response.ok || !response.body) {
-        if (open.current === id) {
+        // For a new message, 409 only means a reply is being written.
+        const taken = prompt !== null && response.status === 409
+        started(taken ? "busy" : "failed")
+        if (!taken && open.current === id) {
           setErrors([errorMessage(error, t("sendFailed"))])
         }
       } else {
+        started("sent")
         for await (const e of readEvents(response.body)) {
           if (open.current !== id) continue
           if (e.event === "error") setErrors((all) => [...all, e.data])
@@ -264,6 +273,8 @@ export function useChat(providers: ProviderModels[] | null) {
         }
       }
     } catch {
+      // No effect if the stream broke after the message was taken.
+      started("failed")
       if (open.current === id) setErrors([t("sendFailed")])
     }
     if (open.current === id) {
@@ -273,11 +284,11 @@ export function useChat(providers: ProviderModels[] | null) {
     void loadChats()
   }
 
-  /** False when the message couldn't be sent, so the caller keeps the text. */
+  /** Unless it was "sent", the caller keeps the message. */
   async function send(
     text: string,
     { effort = "auto", pictures = [], files = [] }: Extras = {}
-  ): Promise<boolean> {
+  ): Promise<Sent> {
     let id = chatId
     if (!id) {
       const { data, error } = await api.POST("/api/ai/conversations", {
@@ -289,16 +300,15 @@ export function useChat(providers: ProviderModels[] | null) {
       })
       if (!data) {
         setErrors([errorMessage(error, t("sendFailed"))])
-        return false
+        return "failed"
       }
       id = data.id
       open.current = id
       setChatId(id)
     }
-    void follow(
-      id,
-      text,
-      api.POST("/api/ai/conversations/{conversation_id}/messages", {
+    const request = api.POST(
+      "/api/ai/conversations/{conversation_id}/messages",
+      {
         params: { path: { conversation_id: id } },
         body: {
           text,
@@ -308,10 +318,11 @@ export function useChat(providers: ProviderModels[] | null) {
           files,
         },
         parseAs: "stream",
-      }),
-      { pictures, files }
+      }
     )
-    return true
+    return new Promise((started) => {
+      void follow(id, text, request, { pictures, files }, started)
+    })
   }
 
   function decide(
@@ -407,6 +418,8 @@ export function useChat(providers: ProviderModels[] | null) {
     reply,
     errors,
     busy: reply !== null || !!chat?.running,
+    /** A chat is open but not read yet, so whether it is busy isn't known. */
+    loading: chatId !== null && chat === null,
     select,
     send,
     decide,

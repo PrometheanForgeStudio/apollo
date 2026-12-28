@@ -89,7 +89,7 @@ export function Assistant({
   const { t: tc } = useTranslation("common")
   const { providers, reload } = useModels()
   const state = useChat(providers)
-  const { chats, chatId, chat, reply, errors, busy } = state
+  const { chats, chatId, chat, reply, errors, busy, loading } = state
   const useSuggestions = extension.useSuggestions ?? useNoSuggestions
   const suggestions = useSuggestions().map((message) => ({
     label: message,
@@ -206,29 +206,34 @@ export function Assistant({
       setText("")
       setPictures([])
     }
-    if (blocked && chatId) {
-      setQueue((all) => [
-        ...all,
-        { chat: chatId, text: message, effort, pictures: sent },
-      ])
+    const item = { chat: chatId ?? "", text: message, effort, pictures: sent }
+    if ((blocked || loading) && chatId) {
+      setQueue((all) => [...all, item])
       return
     }
     setPaused(false)
-    const ok = await state.send(message, { effort, ...extras(sent) })
-    if (!ok && fromBox) {
-      setText(message)
-      setPictures(sent)
+    const result = await state.send(message, { effort, ...extras(sent) })
+    if (result === "busy") setQueue((all) => [item, ...all])
+    else if (result === "failed" && fromBox) {
+      // Unless something new has been written since.
+      setText((now) => now || message)
+      setPictures((now) => (now.length ? now : sent))
     }
+  }
+
+  /** Sends a queued message, which goes back to the front if it isn't taken. */
+  async function sendQueued(next: Queued) {
+    setQueue((all) => all.filter((q) => q !== next))
+    const result = await state.send(next.text, {
+      effort: next.effort,
+      ...extras(next.pictures),
+    })
+    if (result !== "sent") setQueue((all) => [next, ...all])
   }
 
   const sendNext = React.useEffectEvent(() => {
     const next = queued[0]
-    if (!next) return
-    setQueue((all) => all.filter((q) => q !== next))
-    void state.send(next.text, {
-      effort: next.effort,
-      ...extras(next.pictures),
-    })
+    if (next) void sendQueued(next)
   })
   const ready =
     !blocked && !paused && !errors.length && !!chat && queued.length > 0
@@ -414,14 +419,7 @@ export function Assistant({
           }
           onResume={() => {
             setPaused(false)
-            if (!blocked) {
-              const next = queued[0]!
-              setQueue((all) => all.filter((q) => q !== next))
-              void state.send(next.text, {
-                effort: next.effort,
-                ...extras(next.pictures),
-              })
-            }
+            if (!blocked && !loading) void sendQueued(queued[0]!)
           }}
         />
 
