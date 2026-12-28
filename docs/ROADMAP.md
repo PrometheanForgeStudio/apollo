@@ -32,7 +32,7 @@ Proposed next, for the owner to order:
 - Acceptance criteria that run (built: a test reports each one, `GAME_STUDIO.md`; not tried with a
   real agent, or with npm, Unity or Unreal tests).
 - Install `claude-agent-acp` from the app (built; `codex-acp` and `pi-acp` still by hand).
-- Decide whether `get_polyhaven` should show an approval card before it downloads.
+- `get_polyhaven` asks with an approval card before it downloads (built, owner's decision).
 
 ## Game loop
 

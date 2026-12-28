@@ -39,7 +39,7 @@ the result and use `view_model`. To check an API name, print what exists (`print
 ## Poly Haven
 
 A script has no network. `search_polyhaven` gives ids; download one with
-`get_polyhaven(asset_id, polyhaven_id, resolution)` (CC0), use the paths it returns in your script,
+`get_polyhaven(asset_id, polyhaven_id, resolution)` (CC0; a person approves it in Apollo's chat), use the paths it returns in your script,
 and record it there with `log_asset`. A model comes in with
 `bpy.ops.import_scene.gltf(filepath=PATH)` on its `gltf` entry. Sketchfab and Poly Pizza models:
 `search_market` and `get_market_model`.

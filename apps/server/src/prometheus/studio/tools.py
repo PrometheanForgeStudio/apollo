@@ -555,8 +555,8 @@ def get_polyhaven(
     ctx: RunContext[ToolContext], asset_id: str, polyhaven_id: str, resolution: str = "1k"
 ) -> dict:
     """Download a CC0 texture, model or HDRI from polyhaven.com for a model's build scripts, which
-    have no network of their own. Returns the files' paths, to use in run_build_script. Then record
-    it with log_asset in a script.
+    have no network of their own. A person approves each download. Returns the files' paths,
+    to use in run_build_script. Then record it with log_asset in a script.
 
     Args:
         asset_id: The asset you are building, from list_assets or create_asset.
@@ -948,7 +948,8 @@ TOOLS = (
     Tool(get_batch),
     Tool(inspect_project_model),
     Tool(search_polyhaven),
-    Tool(get_polyhaven, metadata={"proposes": True, "changes": True}),
+    # A download: not `proposes`, so only the chat's Approve card can start it.
+    Tool(get_polyhaven, requires_approval=True),
     Tool(search_market),
     # No Approve card (ADR 0011). It runs code, so only who may propose gets it.
     Tool(run_build_script, metadata={"proposes": True, "changes": True}),
