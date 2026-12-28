@@ -54,7 +54,7 @@ elif "res://tests/run_tests.gd" in args:
     if os.path.exists(said):
         printed = open(said).read()
         print(printed)
-        sys.exit(int(" fail" in printed))
+        sys.exit(0)  # as a test that only prints its criteria does
     print("SCRIPT ERROR: a test failed", flush=True)
     if open(os.path.join(folder, "tests/run_tests.gd")).read() == "hangs":
         time.sleep(60)
@@ -541,9 +541,12 @@ def test_a_test_run_marks_each_criterion(admin: TestClient, app, game: Path) -> 
             run(admin, kind="tests", build=build["id"], confirm=ask["confirm"])
         wait(admin, lambda s: not s["busy"])
 
-    # One criterion failed the run, so the other's "ok" isn't taken.
+    # The program ended well, but a printed "fail" fails the run. The "ok" beside it stands.
     test_branch()
-    assert states() == ["unchecked", "failed", "unchecked"]
+    assert states() == ["passed", "failed", "unchecked"]
+    ran = admin.get("/api/studio/play").json()
+    assert ran["run"]["exit_code"] == 1 and "reported as failed" in ran["log"]
+    assert builds._read(app.state.settings.data_dir.resolve())[0]["failed_tests"] == 1
     (copy / "tests" / "checks.txt").write_text(f"APOLLO-CHECK {keys[0]} ok\n", "utf-8")
     assert states() == ["unchecked"] * 3  # changed code, not tested yet
     test_branch()

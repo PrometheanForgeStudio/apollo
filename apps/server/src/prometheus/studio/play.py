@@ -728,6 +728,11 @@ def _drive(run: Run, steps: list[Step], own_saves: bool) -> None:
             code = 1
         if run.kind == "tests" and run.log.is_file():
             run.checks = _checks(run, last, code == 0)
+            # A test can print a failed criterion and still end well. The "ok"s above stay.
+            if code == 0 and "fail" in run.checks.values():
+                with run.log.open("a", encoding="utf-8") as out:
+                    out.write("ERROR: A criterion was reported as failed, so this run failed.\n")
+                code = 1
         # Godot can end well without having written anything.
         if code == 0 and run.output and not _made(run.output) and not run.stopped.is_set():
             with run.log.open("a", encoding="utf-8") as out:

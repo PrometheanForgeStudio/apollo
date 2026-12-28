@@ -29,8 +29,8 @@ Items 1 to 4 are merged (apollo#62, #65, #67). Each row keeps its "done when" an
 
 Proposed next, for the owner to order:
 
-- Acceptance criteria that run (built: a test reports each one, `GAME_STUDIO.md`; not tried with a
-  real agent, or with npm, Unity or Unreal tests).
+- Acceptance criteria that run (built: a test reports each one, `GAME_STUDIO.md`; tried with omp
+  on Kilo, not with npm, Unity or Unreal tests).
 - Install `claude-agent-acp` from the app (built; `codex-acp` and `pi-acp` still by hand).
 - `get_polyhaven` asks with an approval card before it downloads (built, owner's decision).
 

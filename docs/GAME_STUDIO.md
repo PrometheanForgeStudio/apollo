@@ -83,7 +83,9 @@ Limit: Godot gives no way to tell a game where an injected mouse is, so a game t
 
 A task's criteria are lines of text. Each has a key made from its words (`overview.check_key`),
 shown on the branch review and in `game_overview`. A test on the branch reports on one by printing
-`APOLLO-CHECK <key> ok` or `APOLLO-CHECK <key> fail` in the normal test run.
+`APOLLO-CHECK <key> ok` or `APOLLO-CHECK <key> fail` in the normal test run. A printed `fail`
+fails the run even if the test program ends well, and counts toward the block on a branch that
+keeps failing.
 
 - **Passed:** an `ok`, no `fail`, from a test run that ended well, on the code that is there now.
 - **Failed:** any `fail` for the key in the last run of that code.
