@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Plátno",
+    "show": "Zobrazit na plátně",
+    "close": "Zavřít plátno",
+    "previous": "Starší verze",
+    "next": "Novější verze",
+    "place": "{{at}} z {{count}}",
+    "shorter": "Zkrátit",
+    "chart": "Přidat graf",
+    "shorterAsk": "Zkrať to, co je na plátně.",
+    "chartAsk": "Přidej graf k tomu, co je na plátně."
+  },
+  "custom": {
+    "run": "Spustit",
+    "stop": "Zastavit",
+    "note": "Tento kód napsal agent. Apollo číst nemůže, ale kód k tomu napsaný by mohl odeslat obsah této stránky po síti.",
+    "code": "Kód"
+  },
   "title": "Asistent",
   "openPanel": "Otevřít panel asistenta",
   "closePanel": "Zavřít panel asistenta",

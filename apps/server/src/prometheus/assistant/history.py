@@ -79,8 +79,9 @@ class ChatPart(BaseModel):
     name: str = ""
     args: str = ""
     result: str | None = None
-    status: Literal["pending", "done", "denied", "error"] | None = None
-    """Tool calls only. "pending" waits for Approve or Deny, or for an answer."""
+    status: Literal["pending", "done", "denied", "error", "streaming"] | None = None
+    """Tool calls only. "pending" waits for Approve or Deny, or for an answer. "streaming"
+    can be drawn already: its `args` are what of them is ready."""
     questions: list[ChatQuestion] | None = None
     """What the assistant asks, for a call of its question tool."""
     sources: list[Source] | None = None

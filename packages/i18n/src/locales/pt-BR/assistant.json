@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Tela",
+    "show": "Mostrar na tela",
+    "close": "Fechar a tela",
+    "previous": "Versão anterior",
+    "next": "Versão seguinte",
+    "place": "{{at}} de {{count}}",
+    "shorter": "Mais curto",
+    "chart": "Adicionar um gráfico",
+    "shorterAsk": "Deixe mais curto o que está na tela.",
+    "chartAsk": "Adicione um gráfico ao que está na tela."
+  },
+  "custom": {
+    "run": "Executar",
+    "stop": "Parar",
+    "note": "O agente escreveu este código. Ele não pode ler o Apollo, mas um código feito para isso poderia enviar pela rede o conteúdo desta página.",
+    "code": "Código"
+  },
   "title": "Assistente",
   "openPanel": "Abrir o painel do assistente",
   "closePanel": "Fechar o painel do assistente",

@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Tuval",
+    "show": "Tuvalde göster",
+    "close": "Tuvali kapat",
+    "previous": "Önceki sürüm",
+    "next": "Sonraki sürüm",
+    "place": "{{at}}/{{count}}",
+    "shorter": "Daha kısa",
+    "chart": "Grafik ekle",
+    "shorterAsk": "Tuvaldekini kısalt.",
+    "chartAsk": "Tuvaldekine bir grafik ekle."
+  },
+  "custom": {
+    "run": "Çalıştır",
+    "stop": "Durdur",
+    "note": "Bu kodu ajan yazdı. Apollo’yu okuyamaz, ancak bunun için yazılmış bir kod bu sayfanın içeriğini ağ üzerinden gönderebilir.",
+    "code": "Kod"
+  },
   "title": "Asistan",
   "openPanel": "Asistan panelini aç",
   "closePanel": "Asistan panelini kapat",

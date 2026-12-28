@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Khung vẽ",
+    "show": "Hiện trên khung vẽ",
+    "close": "Đóng khung vẽ",
+    "previous": "Phiên bản trước",
+    "next": "Phiên bản sau",
+    "place": "{{at}}/{{count}}",
+    "shorter": "Ngắn hơn",
+    "chart": "Thêm biểu đồ",
+    "shorterAsk": "Làm ngắn nội dung trên khung vẽ.",
+    "chartAsk": "Thêm biểu đồ vào nội dung trên khung vẽ."
+  },
+  "custom": {
+    "run": "Chạy",
+    "stop": "Dừng",
+    "note": "Tác tử đã viết mã này. Mã không đọc được Apollo, nhưng mã được viết cho mục đích đó có thể gửi nội dung trang này qua mạng.",
+    "code": "Mã"
+  },
   "title": "Trợ lý",
   "openPanel": "Mở bảng trợ lý",
   "closePanel": "Đóng bảng trợ lý",

@@ -28,7 +28,16 @@ type StreamEvent =
   | { event: "text"; data: string }
   | { event: "thinking"; data: string }
   | { event: "plan"; data: PlanStep[] }
-  | { event: "tool"; data: { id: string; name: string; args: string } }
+  | {
+      event: "tool"
+      data: {
+        id: string
+        name: string
+        args: string
+        /** Set for a call that can be drawn before it is done. */
+        status?: "streaming"
+      }
+    }
   | {
       event: "tool_result"
       data: {

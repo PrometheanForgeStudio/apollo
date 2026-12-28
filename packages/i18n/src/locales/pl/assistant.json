@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Kanwa",
+    "show": "Pokaż na kanwie",
+    "close": "Zamknij kanwę",
+    "previous": "Wcześniejsza wersja",
+    "next": "Późniejsza wersja",
+    "place": "{{at}} z {{count}}",
+    "shorter": "Krócej",
+    "chart": "Dodaj wykres",
+    "shorterAsk": "Skróć to, co jest na kanwie.",
+    "chartAsk": "Dodaj wykres do tego, co jest na kanwie."
+  },
+  "custom": {
+    "run": "Uruchom",
+    "stop": "Zatrzymaj",
+    "note": "Ten kod napisał agent. Nie może czytać Apollo, ale kod napisany w tym celu mógłby wysłać zawartość tej strony przez sieć.",
+    "code": "Kod"
+  },
   "title": "Asystent",
   "openPanel": "Otwórz panel asystenta",
   "closePanel": "Zamknij panel asystenta",

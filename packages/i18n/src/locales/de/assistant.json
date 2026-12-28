@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Arbeitsfläche",
+    "show": "Auf der Arbeitsfläche zeigen",
+    "close": "Arbeitsfläche schließen",
+    "previous": "Frühere Version",
+    "next": "Spätere Version",
+    "place": "{{at}} von {{count}}",
+    "shorter": "Kürzer",
+    "chart": "Diagramm hinzufügen",
+    "shorterAsk": "Kürze, was auf der Arbeitsfläche steht.",
+    "chartAsk": "Füge dem, was auf der Arbeitsfläche steht, ein Diagramm hinzu."
+  },
+  "custom": {
+    "run": "Ausführen",
+    "stop": "Anhalten",
+    "note": "Diesen Code hat der Agent geschrieben. Er kann Apollo nicht lesen, aber entsprechend geschriebener Code könnte den Inhalt dieser Seite über das Netzwerk senden.",
+    "code": "Code"
+  },
   "title": "Assistent",
   "openPanel": "Assistentenbereich öffnen",
   "closePanel": "Assistentenbereich schließen",

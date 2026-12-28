@@ -9843,7 +9843,8 @@
                   "pending",
                   "done",
                   "denied",
-                  "error"
+                  "error",
+                  "streaming"
                 ]
               },
               {

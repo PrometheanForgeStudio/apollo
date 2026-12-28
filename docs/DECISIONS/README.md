@@ -16,3 +16,4 @@ Alternatives. Superseded records stay, marked `Superseded by NNNN`.
 | [0009](0009-apollo-becomes-a-game-studio.md) | Apollo becomes a game studio; Godot, Unreal, three.js, Unity | Accepted |
 | [0010](0010-agents-may-use-blender-mcp.md) | Agents make and change models through Blender MCP, without approval | Replaced by 0011 |
 | [0011](0011-agents-build-with-scripts-run-by-apollo.md) | Agents build models with scripts Apollo runs in a background Blender | Accepted |
+| [0012](0012-agent-pages-run-in-a-sandbox.md) | A page the agent writes may run in a sandbox; WebRTC is not stopped | Accepted |

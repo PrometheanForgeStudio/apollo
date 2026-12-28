@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -46,11 +47,13 @@ from pydantic_ai.messages import (
     ThinkingPart,
     ThinkingPartDelta,
     ToolCallPart,
+    ToolCallPartDelta,
     ToolReturnPart,
     UserPromptPart,
 )
 from pydantic_ai.models import Model
 from pydantic_ai_harness import AskUser, SubAgent, SubAgents
+from pydantic_core import from_json
 from sqlalchemy import Engine
 from sqlmodel import Session
 
@@ -92,6 +95,61 @@ permission in text first: call it. If it is denied, don't call it again unless a
 - Secrets in tool results are hidden from you as [redacted:…].
 - Be brief and concrete. Use Markdown.
 """
+
+
+class _Drawn:
+    """Calls that can be drawn while the model is still writing them: tools that have `ready`
+    in their metadata say what of the arguments is fit to show."""
+
+    def __init__(self, tools: Sequence[Tool], context: ToolContext, emit: Emit) -> None:
+        self.ready = {t.name: r for t in tools if (r := (t.metadata or {}).get("ready"))}
+        self.context = context
+        self.emit = emit
+        self.writing: dict[int, tuple[ToolCallPart, str]] = {}
+        """By the part's place in the response."""
+        self.shown: dict[str, str] = {}
+        """What was last sent of each call."""
+
+    def start(self, index: int, part: object) -> None:
+        self.writing.pop(index, None)
+        if isinstance(part, ToolCallPart) and part.tool_name in self.ready:
+            text = part.args if isinstance(part.args, str) else ""
+            self.writing[index] = part, text
+
+    def delta(self, index: int, delta: object) -> None:
+        if index not in self.writing or not isinstance(delta, ToolCallPartDelta):
+            return
+        if not isinstance(delta.args_delta, str):
+            return
+        part, text = self.writing[index]
+        text += delta.args_delta
+        self.writing[index] = part, text
+        if "}" in delta.args_delta:  # only then can another block be whole
+            try:
+                args = from_json(text, allow_partial=True)
+            except ValueError:
+                return
+            self._send(part.tool_call_id, part.tool_name, args, complete=False)
+
+    def called(self, part: ToolCallPart) -> bool:
+        """For the whole call. False if it isn't one of these, or nothing of it can be drawn."""
+        if part.tool_name not in self.ready:
+            return False
+        try:
+            args = part.args_as_dict()
+        except ValueError:
+            return False
+        return self._send(part.tool_call_id, part.tool_name, args, complete=True)
+
+    def _send(self, call_id: str, name: str, args: object, complete: bool) -> bool:
+        ready = isinstance(args, dict) and self.ready[name](self.context, args, complete)
+        if not ready:
+            return False
+        said = json.dumps(ready)
+        if self.shown.get(call_id) != said:
+            self.shown[call_id] = said
+            self.emit("tool", {"id": call_id, "name": name, "args": said, "status": "streaming"})
+        return True
 
 
 def guides(tools: Sequence[Tool]) -> list[str]:
@@ -318,6 +376,7 @@ async def run_turn(request: Request, emit: Emit) -> None:
         request_limit=REQUEST_LIMIT,
         cost_limit=Decimal(str(request.spend_limit)) if request.spend_limit else None,
     )
+    drawn = _Drawn(tools, context, emit)
     transcript = harness.Transcript()
     steps: Steps = {}
     agent = Agent(
@@ -352,6 +411,10 @@ async def run_turn(request: Request, emit: Emit) -> None:
                     usage_limits=limits,
                 ) as events:
                     async for event in events:
+                        if isinstance(event, PartStartEvent):
+                            drawn.start(event.index, event.part)
+                        elif isinstance(event, PartDeltaEvent):
+                            drawn.delta(event.index, event.delta)
                         if isinstance(event, PartStartEvent) and isinstance(event.part, TextPart):
                             text = event.part.content
                             emit("text", text)
@@ -396,6 +459,8 @@ async def run_turn(request: Request, emit: Emit) -> None:
                             )
                         elif isinstance(event, FunctionToolCallEvent):
                             part = event.part
+                            if drawn.called(part):
+                                continue
                             args = part.args_as_json_str()
                             emit(
                                 "tool",

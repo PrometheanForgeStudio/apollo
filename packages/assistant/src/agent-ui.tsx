@@ -44,11 +44,13 @@ import { TestResults } from "@workspace/chat/elements/test-results"
 import { Markdown } from "@workspace/chat/markdown"
 import { args, record, traceback } from "@workspace/assistant/results"
 import type { ChartData } from "@workspace/assistant/agent-chart"
+import { AgentSandbox } from "@workspace/assistant/agent-sandbox"
 import type { PlanStep } from "@workspace/assistant/use-chat"
 import type { AssistantExtension } from "@workspace/assistant/extension"
 
 // Draws what an agent asked for with a `show_ui` tool, from a fixed set of
-// blocks. The arguments are the model's text: read them as that, and never as HTML.
+// blocks. The arguments are the model's text: read them as that, and never as HTML in this
+// page. The one block that is HTML, `custom`, runs shut off in `agent-sandbox.tsx`.
 
 type Block = Record<string, unknown>
 
@@ -276,6 +278,14 @@ function Body({
         </React.Suspense>
       ) : null
     }
+    case "custom":
+      return (
+        <AgentSandbox
+          page={string(block.text)}
+          title={string(block.title) || string(block.type)}
+          height={Math.min(Math.max(Number(block.height) || 360, 120), 800)}
+        />
+      )
     case "table":
       return (
         <div className="overflow-x-auto">
@@ -415,6 +425,15 @@ function Body({
 }
 
 export const isUiCall = (name: string) => /(^|_)show_ui$/.test(name)
+
+/** Whether it is worth keeping beside the chat: a question alone stays in the thread. */
+export const isSurface = (call: string) =>
+  list(args(call).blocks).some((b) => record(b).type !== "form")
+
+export const surfaceTitle = (call: string) =>
+  list(args(call).blocks)
+    .map((b) => string(record(b).title))
+    .find(Boolean) ?? ""
 
 /** Blocks in a row that answer to the same key. */
 function runs<T>(items: T[], key: (item: T) => unknown) {

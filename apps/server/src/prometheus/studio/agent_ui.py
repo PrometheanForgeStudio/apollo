@@ -1,8 +1,9 @@
 """Interface an agent asks Apollo to draw in the chat, from a fixed set of blocks.
 
 The agent describes what to show; the web app draws it with its own components
-(components/studio/agent-ui.tsx) from the call's arguments. Nothing the model writes is run
-as HTML or script, and files are only ever this project's asset files, named by id.
+(components/studio/agent-ui.tsx) from the call's arguments. Files are only ever this project's
+asset files, named by id. Nothing the model writes is run in the app's page; a `custom` block is
+a page of its own, which the person may run in a sandbox (ADR 0012: what that does not stop).
 """
 
 import math
@@ -12,7 +13,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import ModelRetry, RunContext, Tool
 
 from prometheus.studio import assets
-from prometheus.studio.projects import ProjectStore
+from prometheus.studio.projects import Project, ProjectStore
 from prometheus.tooling import ToolContext
 
 
@@ -53,7 +54,7 @@ class Block(BaseModel):
         "text", "stats", "table", "bars", "line", "model", "image", "audio", "video",
         "gallery", "code", "form", "actions",
         "suggestions", "plan", "task", "queue", "file_tree", "terminal", "test_results",
-        "stack_trace", "sources",
+        "stack_trace", "sources", "custom",
     ]
     title: str = Field(default="", max_length=200)
     half: bool = False
@@ -61,8 +62,11 @@ class Block(BaseModel):
     tab: str = Field(default="", max_length=40)
     """A tab's name. Blocks in a row with this make one set of tabs, shown one tab at a time."""
     text: str = Field(default="", max_length=20_000)
-    """text: Markdown. code: the source. form: the label of its button. terminal: the output.
+    """custom: one complete HTML document with its CSS and JavaScript inline.
+    text: Markdown. code: the source. form: the label of its button. terminal: the output.
     stack_trace: the whole traceback. terminal takes its command from `title`."""
+    height: int = Field(default=360, ge=120, le=800)
+    """custom: how tall it is, in pixels."""
     language: str = Field(default="", max_length=30)
     items: list[Entry] = Field(default_factory=list, max_length=50)
     """stats: label and value. bars and line: label and a number as value; for several series
@@ -89,7 +93,7 @@ MAX_SERIES = 4
 # What each type of block draws. Without it the person gets an empty box.
 NEEDS = {
     "text": "text", "code": "text", "terminal": "text", "stack_trace": "text",
-    "table": "rows", "form": "fields", "gallery": "files",
+    "table": "rows", "form": "fields", "gallery": "files", "custom": "text",
     **dict.fromkeys(
         ("stats", "actions", "suggestions", "plan", "task", "queue", "file_tree",
          "test_results", "sources"),
@@ -121,6 +125,32 @@ def _check_chart(block: Block) -> None:
             raise ModelRetry(f"A {block.type} block takes numbers without units, not {value!r}")
 
 
+def _check(project: Project, block: Block) -> None:
+    """Sends the model back for a block that would draw wrong."""
+    if (needed := NEEDS.get(block.type)) and not getattr(block, needed):
+        raise ModelRetry(f"A {block.type} block needs `{needed}`")
+    if block.type in ("bars", "line"):
+        _check_chart(block)
+    for field in block.fields:
+        if field.kind in ("select", "choice", "multi") and not field.options:
+            raise ModelRetry(f"A {field.kind} field needs `options`")
+    if block.type == "gallery":
+        named = block.files
+    elif block.type in ("model", "image", "audio", "video"):
+        named = [block]
+    else:
+        return
+    for file in named:
+        try:
+            found = assets.version_file(project, file.asset_id, file.version, file.path)
+        except ValueError as exc:
+            raise ModelRetry(str(exc)) from None
+        if found is None:
+            raise ModelRetry(
+                f"No file {file.path!r} in {file.asset_id} {file.version}: see show_asset"
+            )
+
+
 def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
     """Show the person an interface in the chat, when it says more than text would: numbers,
     a comparison table, a chart, a model, picture, sound or video of an asset, a gallery of
@@ -138,29 +168,27 @@ def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
         raise ModelRetry("Give between 1 and 20 blocks")
     project = ProjectStore(ctx.deps.data_dir).active()
     for block in blocks:
-        if (needed := NEEDS.get(block.type)) and not getattr(block, needed):
-            raise ModelRetry(f"A {block.type} block needs `{needed}`")
-        if block.type in ("bars", "line"):
-            _check_chart(block)
-        for field in block.fields:
-            if field.kind in ("select", "choice", "multi") and not field.options:
-                raise ModelRetry(f"A {field.kind} field needs `options`")
-        if block.type == "gallery":
-            named = block.files
-        elif block.type in ("model", "image", "audio", "video"):
-            named = [block]
-        else:
-            continue
-        for file in named:
-            try:
-                found = assets.version_file(project, file.asset_id, file.version, file.path)
-            except ValueError as exc:
-                raise ModelRetry(str(exc)) from None
-            if found is None:
-                raise ModelRetry(
-                    f"No file {file.path!r} in {file.asset_id} {file.version}: see show_asset"
-                )
+        _check(project, block)
     return "Shown to the person."
+
+
+def ready(context: ToolContext, args: dict, complete: bool) -> dict | None:
+    """What of a call still being written can be drawn: the blocks from the top that are whole
+    and would be accepted."""
+    blocks = args.get("blocks")
+    if not isinstance(blocks, list):
+        return None
+    # Until the call is complete, its last block may still grow.
+    blocks = blocks[: 20 if complete else min(len(blocks) - 1, 20)]
+    drawn = []
+    project = ProjectStore(context.data_dir).active()
+    for given in blocks:
+        try:
+            _check(project, Block.model_validate(given))
+        except (ValueError, ModelRetry):
+            break
+        drawn.append(given)
+    return {"blocks": drawn} if drawn else None
 
 
 # Told to every agent that has the tool: without it, models answer in text, or read the
@@ -175,10 +203,15 @@ block. It doesn't have to be published or approved first.
 or steps.
 - When you need settings or a choice before making something, show a form or actions and end \
 your reply: make nothing until the person answers.
+- Only for what no other block can do, such as a calculator, a diagram or a small tool to try, \
+use a custom block: a self-contained page. It has no network and no libraries, can't read the \
+project, and nothing comes back from it, so ask for choices with a form instead.
 - Keep it short to scroll: set half on two small blocks to put them side by side, and tab to \
 keep alternatives or details apart.
+- The newest interface may stay on a canvas beside the chat. To change it, call show_ui again \
+with the whole of it as it should be now, not only what changed.
 - When asked what to do next, look at the project first, then offer actions.
 Use this app's tools to read the library, not the files in its folder."""
 
 # Small models often need a second or third go at the blocks.
-UI_TOOLS = (Tool(show_ui, metadata={"guide": GUIDE}, max_retries=3),)
+UI_TOOLS = (Tool(show_ui, metadata={"guide": GUIDE, "ready": ready}, max_retries=3),)

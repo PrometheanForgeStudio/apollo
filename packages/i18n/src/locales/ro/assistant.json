@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Planșă",
+    "show": "Arată pe planșă",
+    "close": "Închide planșa",
+    "previous": "Versiunea anterioară",
+    "next": "Versiunea următoare",
+    "place": "{{at}} din {{count}}",
+    "shorter": "Mai scurt",
+    "chart": "Adaugă un grafic",
+    "shorterAsk": "Scurtează ce este pe planșă.",
+    "chartAsk": "Adaugă un grafic la ce este pe planșă."
+  },
+  "custom": {
+    "run": "Rulează",
+    "stop": "Oprește",
+    "note": "Acest cod a fost scris de agent. Nu poate citi Apollo, dar un cod făcut pentru asta ar putea trimite prin rețea conținutul acestei pagini.",
+    "code": "Cod"
+  },
   "title": "Asistent",
   "openPanel": "Deschide panoul asistentului",
   "closePanel": "Închide panoul asistentului",

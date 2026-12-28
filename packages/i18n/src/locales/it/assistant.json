@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Area di lavoro",
+    "show": "Mostra nell’area di lavoro",
+    "close": "Chiudi l’area di lavoro",
+    "previous": "Versione precedente",
+    "next": "Versione successiva",
+    "place": "{{at}} di {{count}}",
+    "shorter": "Più breve",
+    "chart": "Aggiungi un grafico",
+    "shorterAsk": "Rendi più breve ciò che è nell’area di lavoro.",
+    "chartAsk": "Aggiungi un grafico a ciò che è nell’area di lavoro."
+  },
+  "custom": {
+    "run": "Esegui",
+    "stop": "Ferma",
+    "note": "Questo codice è stato scritto dall’agente. Non può leggere Apollo, ma un codice fatto apposta potrebbe inviare in rete il contenuto di questa pagina.",
+    "code": "Codice"
+  },
   "title": "Assistente",
   "openPanel": "Apri il pannello dell’assistente",
   "closePanel": "Chiudi il pannello dell’assistente",

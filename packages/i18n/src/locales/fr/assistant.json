@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Canevas",
+    "show": "Afficher sur le canevas",
+    "close": "Fermer le canevas",
+    "previous": "Version précédente",
+    "next": "Version suivante",
+    "place": "{{at}} sur {{count}}",
+    "shorter": "Plus court",
+    "chart": "Ajouter un graphique",
+    "shorterAsk": "Raccourcis ce qui est sur le canevas.",
+    "chartAsk": "Ajoute un graphique à ce qui est sur le canevas."
+  },
+  "custom": {
+    "run": "Exécuter",
+    "stop": "Arrêter",
+    "note": "L’agent a écrit ce code. Il ne peut pas lire Apollo, mais un code conçu pour cela pourrait envoyer le contenu de cette page sur le réseau.",
+    "code": "Code"
+  },
   "title": "Assistant",
   "openPanel": "Ouvrir le panneau de l’assistant",
   "closePanel": "Fermer le panneau de l’assistant",

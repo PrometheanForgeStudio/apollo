@@ -31,6 +31,7 @@ import {
   tasks,
   textOf,
   type Part,
+  isDrawn,
 } from "@workspace/assistant/message-parts"
 import { ChangesPart } from "@workspace/assistant/parts/changes-part"
 import { FilePart } from "@workspace/assistant/parts/file-part"
@@ -42,7 +43,8 @@ import type {
   ChatMessage,
   Rating,
 } from "@workspace/assistant/use-chat"
-import { AgentUI, isUiCall } from "@workspace/assistant/agent-ui"
+import { AgentUI, isSurface } from "@workspace/assistant/agent-ui"
+import { CanvasLink, type CanvasState } from "@workspace/assistant/canvas"
 import type { AssistantExtension } from "@workspace/assistant/extension"
 
 /** What can be done from inside a message. */
@@ -53,6 +55,7 @@ export type MessageActions = {
   onAnswer: (id: string, answers: Answers | null) => void
   onSend: (message: string) => void
   extension: AssistantExtension
+  canvas: CanvasState
 }
 
 function sourcesOf(parts: Part[]) {
@@ -179,17 +182,26 @@ export function ChatMessageView({
         />
       )
     if (part.type === "tool") {
-      if (isUiCall(part.name ?? "") && part.status === "done")
-        return (
+      if (!isDrawn(part)) return toolCall(part)
+      const call = part.args ?? ""
+      const surface = actions.canvas.available && isSurface(call)
+      const link = surface && (
+        <CanvasLink surface={{ id: part.id, call }} canvas={actions.canvas} />
+      )
+      // On the canvas it is not drawn a second time here.
+      if (surface && actions.canvas.open)
+        return <React.Fragment key={part.id}>{link}</React.Fragment>
+      return (
+        <React.Fragment key={part.id}>
           <AgentUI
-            key={part.id}
-            call={part.args ?? ""}
+            call={call}
             disabled={!latest || busy}
             onSend={actions.onSend}
             renderFile={actions.extension.renderFile}
           />
-        )
-      return toolCall(part)
+          {link}
+        </React.Fragment>
+      )
     }
     if (part.type === "file") return <FilePart key={j} part={part} />
     return mine ? (

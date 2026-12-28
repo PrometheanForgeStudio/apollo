@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Arbetsyta",
+    "show": "Visa på arbetsytan",
+    "close": "Stäng arbetsytan",
+    "previous": "Tidigare version",
+    "next": "Senare version",
+    "place": "{{at}} av {{count}}",
+    "shorter": "Kortare",
+    "chart": "Lägg till diagram",
+    "shorterAsk": "Gör det på arbetsytan kortare.",
+    "chartAsk": "Lägg till ett diagram till det på arbetsytan."
+  },
+  "custom": {
+    "run": "Kör",
+    "stop": "Stoppa",
+    "note": "Agenten har skrivit den här koden. Den kan inte läsa Apollo, men kod som gjorts för det skulle kunna skicka sidans innehåll över nätverket.",
+    "code": "Kod"
+  },
   "title": "Assistent",
   "openPanel": "Öppna assistentpanelen",
   "closePanel": "Stäng assistentpanelen",

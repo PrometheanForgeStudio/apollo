@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "Canvas",
+    "show": "Op canvas tonen",
+    "close": "Canvas sluiten",
+    "previous": "Eerdere versie",
+    "next": "Latere versie",
+    "place": "{{at}} van {{count}}",
+    "shorter": "Korter",
+    "chart": "Grafiek toevoegen",
+    "shorterAsk": "Maak wat op het canvas staat korter.",
+    "chartAsk": "Voeg een grafiek toe aan wat op het canvas staat."
+  },
+  "custom": {
+    "run": "Uitvoeren",
+    "stop": "Stoppen",
+    "note": "De agent heeft deze code geschreven. Ze kan Apollo niet lezen, maar daarvoor gemaakte code zou de inhoud van deze pagina over het netwerk kunnen versturen.",
+    "code": "Code"
+  },
   "title": "Assistent",
   "openPanel": "Assistentpaneel openen",
   "closePanel": "Assistentpaneel sluiten",

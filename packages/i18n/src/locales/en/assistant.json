@@ -1,4 +1,16 @@
 {
+  "canvas": {
+    "title": "Canvas",
+    "show": "Show on canvas",
+    "close": "Close canvas",
+    "previous": "Earlier version",
+    "next": "Later version",
+    "place": "{{at}} of {{count}}",
+    "shorter": "Shorter",
+    "chart": "Add a chart",
+    "shorterAsk": "Make what is on the canvas shorter.",
+    "chartAsk": "Add a chart to what is on the canvas."
+  },
   "title": "Assistant",
   "openPanel": "Open the assistant panel",
   "closePanel": "Close the assistant panel",
@@ -109,6 +121,12 @@
     "retry": "Retry",
     "good": "Good response",
     "bad": "Bad response"
+  },
+  "custom": {
+    "run": "Run",
+    "stop": "Stop",
+    "note": "The agent wrote this code. It can’t read Apollo, but code made to do so could send what is in this page over the network.",
+    "code": "Code"
   },
   "checkpoint": {
     "label": "Checkpoint",

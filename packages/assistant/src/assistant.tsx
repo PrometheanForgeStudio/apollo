@@ -50,8 +50,10 @@ import {
   attachedTo,
   blocks,
   EMPTY_PART,
+  surfacesOf,
   textOf,
 } from "@workspace/assistant/message-parts"
+import { Canvas, useCanvas } from "@workspace/assistant/canvas"
 import { MessageQueue } from "@workspace/assistant/message-queue"
 import {
   useChat,
@@ -158,6 +160,8 @@ export function Assistant({
         .filter((p) => p.type === "tool" && p.status === "pending")
   const waiting = pending.map((p) => p.id)
   const plan = reply?.plan ?? chat?.plan ?? []
+  // The side panel is too narrow for one.
+  const canvas = useCanvas(surfacesOf(messages), !panel)
 
   // The panel stays loaded while closed: providers may have changed since.
   React.useEffect(() => {
@@ -259,6 +263,7 @@ export function Assistant({
         : decide(id, answers),
     onSend: (message) => void submit(message, false),
     extension,
+    canvas,
   }
 
   return (
@@ -278,7 +283,12 @@ export function Assistant({
         onClose={panel?.onClose}
       />
 
-      <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3">
+      <section
+        className={cn(
+          "mx-auto flex min-h-0 w-full flex-col gap-3",
+          canvas.open ? "w-80 flex-none 2xl:w-[26rem]" : "max-w-3xl flex-1"
+        )}
+      >
         <div className="min-h-0 flex-1">
           {!messages.length && !chatId ? (
             <Empty className="h-full">
@@ -439,6 +449,15 @@ export function Assistant({
           <EffortSelector effort={effort} onEffort={setEffort} />
         </PromptInput>
       </section>
+
+      {canvas.open && (
+        <Canvas
+          canvas={canvas}
+          busy={blocked}
+          onSend={actions.onSend}
+          renderFile={extension.renderFile}
+        />
+      )}
 
       <AlertDialog
         open={!!dropping}

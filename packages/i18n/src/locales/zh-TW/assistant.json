@@ -1,4 +1,22 @@
 {
+  "canvas": {
+    "title": "畫布",
+    "show": "在畫布上顯示",
+    "close": "關閉畫布",
+    "previous": "上一版",
+    "next": "下一版",
+    "place": "{{at}} / {{count}}",
+    "shorter": "精簡",
+    "chart": "新增圖表",
+    "shorterAsk": "把畫布上的內容精簡一些。",
+    "chartAsk": "為畫布上的內容新增一個圖表。"
+  },
+  "custom": {
+    "run": "執行",
+    "stop": "停止",
+    "note": "這段程式碼由代理撰寫。它無法讀取 Apollo，但刻意為此撰寫的程式碼可能會透過網路傳送本頁面的內容。",
+    "code": "程式碼"
+  },
   "title": "助理",
   "openPanel": "開啟助理面板",
   "closePanel": "關閉助理面板",

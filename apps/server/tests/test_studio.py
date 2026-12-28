@@ -679,3 +679,11 @@ def test_a_chart_or_field_that_would_draw_wrong_is_sent_back(
     ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
     with pytest.raises(ModelRetry, match=said):
         agent_ui.show_ui(ctx, [agent_ui.Block(**given)])
+
+
+def test_a_page_of_the_agents_own_needs_its_code_and_a_sensible_height(tmp_path: Path) -> None:
+    ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
+    with pytest.raises(ModelRetry, match="needs `text`"):
+        agent_ui.show_ui(ctx, [agent_ui.Block(type="custom")])
+    with pytest.raises(ValueError, match="height"):
+        agent_ui.Block(type="custom", text="<p>hi</p>", height=5000)

@@ -61,6 +61,13 @@ class Script:
             yield step
         else:
             name, args = step
+            if isinstance(args, list):  # the arguments, written a piece at a time
+                call = DeltaToolCall(name=name, json_args=args[0])
+                call.tool_call_id = f"call-{len(self.requests)}"
+                yield {0: call}
+                for piece in args[1:]:
+                    yield {0: DeltaToolCall(json_args=piece)}
+                return
             call = DeltaToolCall(name=name, json_args=json.dumps(args))
             call.tool_call_id = f"call-{len(self.requests)}"
             yield {0: call}
@@ -379,3 +386,22 @@ def test_shell_is_not_offered_until_turned_on(admin: TestClient, script: Script)
     send(admin, chat, "Hi")
     assert "run_program" not in script.tools
     assert admin.put("/api/settings/ai", json={"shell_commands": ["rm -rf"]}).status_code == 422
+
+
+def test_an_interface_is_drawn_block_by_block(admin: TestClient, script: Script) -> None:
+    chat = new_chat(admin)
+    args = [
+        '{"blocks": [{"type": "text", "text": "One"}',
+        ', {"type": "text", "text": "Tw',
+        'o"}',
+        ', {"type": "stats"}',  # nothing to draw: not shown, and sent back
+        "]}",
+    ]
+    script.steps = [("show_ui", args), ("show_ui", {"blocks": []}), "Sorry"]
+    sent = send(admin, chat, "Show me")
+    drawn = [
+        [b["text"] for b in json.loads(data["args"])["blocks"]]
+        for name, data in sent
+        if name == "tool" and data.get("status") == "streaming"
+    ]
+    assert drawn == [["One"], ["One", "Two"]]
