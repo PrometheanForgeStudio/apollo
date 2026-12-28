@@ -9,6 +9,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -150,7 +151,7 @@ export function BriefCard() {
 }
 
 /** A task's acceptance criteria, edited one to a line. */
-function Criteria({
+export function Criteria({
   task,
   save,
 }: {
@@ -216,7 +217,7 @@ function Criteria({
 }
 
 /** Who does a task and what it waits for. */
-function Team({
+export function Team({
   task,
   tasks,
   roles,
@@ -321,6 +322,14 @@ export function TasksCard() {
     <Card className={WIDE}>
       <CardHeader>
         <CardTitle>{t("overview.tasks")}</CardTitle>
+        <CardAction>
+          <Button
+            size="sm"
+            variant="ghost"
+            nativeButton={false}
+            render={<Link href="/board/">{t("board.open")}</Link>}
+          />
+        </CardAction>
       </CardHeader>
       <CardContent className="grid gap-3">
         <Problem error={error} />

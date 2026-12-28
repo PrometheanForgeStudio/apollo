@@ -447,6 +447,19 @@ export type CriterionCheck = {
   state: "passed" | "failed" | "unchecked"
 }
 
+/** What the agent on a task's branch is doing, from its chat. */
+export type TaskAgent = {
+  conversation_id: string
+  state: "running" | "waiting" | "failed" | "replied"
+  /** Steps of the agent's own plan, when it made one. */
+  done: number
+  total: number
+  step: string
+  tool: string
+}
+
+export type Priority = "low" | "medium" | "high"
+
 export type Task = {
   /** What to build and how to tell it works. */
   detail?: string
@@ -467,6 +480,14 @@ export type Task = {
   blocked: boolean
   /** Pinned on pictures of the running game. */
   notes?: { shot: string; x: number; y: number; text: string }[]
+  priority?: Priority | ""
+  /** A person's name, when it isn't only an agent's work. */
+  assignee?: string
+  subtasks?: { title: string; done: boolean }[]
+  /** Ids of the assets it is about. */
+  assets?: string[]
+  /** Null until an agent was asked to work on it. */
+  agent?: TaskAgent | null
 }
 
 export type TeamRole = {

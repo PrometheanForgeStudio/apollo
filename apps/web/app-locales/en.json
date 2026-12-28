@@ -13,6 +13,7 @@
       "tools": "Tools"
     },
     "play": "Play",
+    "board": "Board",
     "design": "Design"
   },
   "settings": {
@@ -1005,6 +1006,92 @@
       "picture": "The {{name}} picture",
       "front": "front"
     },
+    "board": {
+      "open": "Open board",
+      "title": "Board",
+      "description": "The game's tasks, from apollo/tasks.json.",
+      "columns": {
+        "backlog": "Backlog",
+        "progress": "In progress",
+        "agent": "Agent running",
+        "review": "Review",
+        "done": "Done"
+      },
+      "empty": "Nothing here",
+      "new": "New task",
+      "taskTitle": "Title",
+      "detail": "Description",
+      "priority": "Priority",
+      "noPriority": "No priority",
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "assignee": "Person",
+      "search": "Search tasks (⌘K or Ctrl+K)",
+      "all": "All",
+      "roles": "Filter by role",
+      "anyPriority": "Any priority",
+      "anyone": "Anyone",
+      "drag": "Move {{title}}",
+      "open_task": "Open {{title}}",
+      "create": "Create",
+      "agent": {
+        "running": "Working",
+        "waiting": "Waits for you",
+        "failed": "Reply failed",
+        "replied": "Ready for review"
+      },
+      "steps": "{{done}} of {{total}} plan steps",
+      "stop": "Stop agent",
+      "subtaskCount": "{{done}}/{{total}} subtasks",
+      "criteriaCount_one": "{{count}} criterion",
+      "criteriaCount_other": "{{count}} criteria",
+      "noteCount_one": "{{count}} note",
+      "noteCount_other": "{{count}} notes",
+      "assetCount_one": "{{count}} asset",
+      "assetCount_other": "{{count}} assets",
+      "startTitle": "Start an agent on this task?",
+      "startDescription": "Makes a branch of the game and sends the task to the assistant's default model. A plain model can't edit files: choose an agent such as Claude Code as the default if it should.",
+      "start": "Start agent",
+      "started": "The agent has the task",
+      "refused": {
+        "waits": "This task waits for others that aren't done",
+        "blocked": "Its branch failed its tests too often: open the review and let agents try again",
+        "running": "Its agent is still on it: stop it first",
+        "branch": "It has a branch: discard it from the review to move it back",
+        "merge": "It has a branch: merge it from the review",
+        "review": "Only an agent's finished work lands in Review",
+        "replied": "Its agent already replied: send it another message from the task"
+      },
+      "tabs": {
+        "details": "Details",
+        "assets": "Linked assets",
+        "agent": "Agent"
+      },
+      "subtasks": "Subtasks",
+      "newSubtask": "New subtask",
+      "removeSubtask": "Remove {{title}}",
+      "criteria": "Acceptance criteria",
+      "notes": "Notes from play",
+      "linkAsset": "Link an asset…",
+      "unlink": "Unlink {{name}}",
+      "noAssets": "No assets linked.",
+      "missingAsset": "{{id}} (not in the library)",
+      "noAgent": "No agent has been asked to work on this task.",
+      "activity": "Latest tool calls",
+      "noActivity": "No tool calls yet.",
+      "chat": "Open chat",
+      "review": "Review and merge",
+      "prompt": "Tell the agent what to change",
+      "send": "Send",
+      "sent": "Sent",
+      "failed": "The server refused",
+      "delete": "Delete task",
+      "deleteTitle": "Delete this task?",
+      "deleteDescription": "It is removed from apollo/tasks.json."
+    },
     "overview": {
       "engine": "Engine",
       "engineNone": "None found",
@@ -1179,6 +1266,8 @@
   },
   "assistant": {
     "suggestions": {
+      "breakDown": "Break the next big task on the board into smaller tasks",
+      "blockers": "What is blocked or waiting on the board?",
       "make": "Make a wooden crate prop",
       "latest": "Show me my newest asset",
       "library": "Compare the assets in my library"

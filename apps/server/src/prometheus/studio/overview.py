@@ -24,6 +24,9 @@ log = logging.getLogger(__name__)
 SCHEMA = "apollo.tasks/1"
 STATUSES = ("todo", "doing", "done")
 MAX_CRITERIA = 20
+PRIORITIES = ("low", "medium", "high")
+MAX_SUBTASKS = 50
+MAX_LINKS = 50
 _lock = threading.Lock()
 
 
@@ -105,6 +108,19 @@ def check_key(criterion: str) -> str:
     return hashlib.sha256(criterion.encode()).hexdigest()[:8]
 
 
+def _subtasks(items: list[dict]) -> list[dict]:
+    found = [
+        {"title": str(i.get("title", "")).strip()[:300], "done": bool(i.get("done"))} for i in items
+    ]
+    return [i for i in found if i["title"]][:MAX_SUBTASKS]
+
+
+def _priority(value: str) -> str:
+    if value and value not in PRIORITIES:
+        raise ProjectError(f"A priority is one of {', '.join(PRIORITIES)}")
+    return value
+
+
 def add_task(
     project: Project,
     title: str,
@@ -113,6 +129,8 @@ def add_task(
     criteria: list[str] | None = None,
     role: str = "",
     depends_on: list[str] | None = None,
+    priority: str = "",
+    subtasks: list[dict] | None = None,
 ) -> dict:
     title = title.strip()
     if not title:
@@ -127,6 +145,10 @@ def add_task(
         task["detail"] = detail.strip()[:4000]
     if found := _criteria(criteria or []):
         task["criteria"] = found
+    if _priority(priority):
+        task["priority"] = priority
+    if found_steps := _subtasks(subtasks or []):
+        task["subtasks"] = found_steps
     if note:
         task["notes"] = [note]
     if role:
@@ -196,19 +218,24 @@ def edit_task(
     project: Project,
     task_id: str,
     title: str = "",
-    detail: str = "",
+    detail: str | None = None,
     criteria: list[str] | None = None,
     role: str | None = None,
     depends_on: list[str] | None = None,
+    priority: str | None = None,
+    assignee: str | None = None,
+    subtasks: list[dict] | None = None,
+    assets: list[str] | None = None,
 ) -> None:
-    """Change a task. What is left out stays as it was; an empty list or role clears it."""
+    """Change a task. What is left out stays as it was; an empty value clears it, except for
+    the title."""
     with _lock:
         items = tasks(project)
         for task in items:
             if task.get("id") == task_id:
                 if title.strip():
                     task["title"] = title.strip()
-                if detail.strip():
+                if detail is not None:
                     task["detail"] = detail.strip()[:4000]
                 if criteria is not None:
                     task["criteria"] = _criteria(criteria)
@@ -216,6 +243,15 @@ def edit_task(
                     task["role"] = _role(project, role) if role else ""
                 if depends_on is not None:
                     task["depends_on"] = _dependencies(items, task_id, depends_on)
+                if priority is not None:
+                    task["priority"] = _priority(priority)
+                if assignee is not None:
+                    task["assignee"] = assignee.strip()[:80]
+                if subtasks is not None:
+                    task["subtasks"] = _subtasks(subtasks)
+                if assets is not None:
+                    links = dict.fromkeys(a.strip()[:200] for a in assets if a.strip())
+                    task["assets"] = list(links)[:MAX_LINKS]
                 _save(project, items)
                 return
     raise ProjectError("That task is gone")

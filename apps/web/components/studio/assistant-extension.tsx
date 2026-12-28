@@ -81,6 +81,8 @@ function useSuggestions() {
     t("suggestions.make"),
     t("suggestions.latest"),
     t("suggestions.library"),
+    t("suggestions.breakDown"),
+    t("suggestions.blockers"),
   ]
 }
 

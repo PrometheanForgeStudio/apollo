@@ -7,6 +7,7 @@ import {
   ListChecksIcon,
   PackageIcon,
   PlayIcon,
+  SquareKanbanIcon,
 } from "lucide-react"
 
 import {
@@ -29,6 +30,13 @@ import type { Feature } from "./types"
 export const studio: Feature = {
   id: "studio",
   nav: [
+    {
+      titleKey: "board",
+      area: "build",
+      url: "/board/",
+      icon: SquareKanbanIcon,
+      adminOnly: true,
+    },
     {
       titleKey: "design",
       area: "build",

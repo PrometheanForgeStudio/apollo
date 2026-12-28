@@ -186,6 +186,8 @@ def plan_task(
     criteria: list[str] | None = None,
     role: str = "",
     depends_on: list[str] | None = None,
+    priority: Literal["", "low", "medium", "high"] = "",
+    subtasks: list[str] | None = None,
 ) -> dict:
     """Add a task to the game's list. Make each one small enough to build and check on its own.
 
@@ -196,6 +198,8 @@ def plan_task(
             "the player cannot jump again before landing".
         role: Who on the team does it, from list_team.
         depends_on: Ids of tasks that have to be done first, such as one changing the same files.
+        priority: How soon it matters.
+        subtasks: Smaller steps of this task, one line each, ticked off as they are done.
     """
     try:
         task = overview.add_task(
@@ -205,6 +209,8 @@ def plan_task(
             criteria=criteria,
             role=role,
             depends_on=depends_on,
+            priority=priority,
+            subtasks=[{"title": s} for s in subtasks or []],
         )
     except _REFUSALS as exc:
         raise ModelRetry(str(exc)) from None
@@ -222,6 +228,9 @@ def update_task(
     criteria: list[str] | None = None,
     role: str | None = None,
     depends_on: list[str] | None = None,
+    priority: Literal["", "low", "medium", "high"] | None = None,
+    subtasks: list[dict] | None = None,
+    assets: list[str] | None = None,
 ) -> str:
     """Change a task: where it stands, its words, or take it off the list. A task built on a branch
     is marked done when the person merges it, so don't mark that one yourself. Leave out what
@@ -238,6 +247,9 @@ def update_task(
         role: Who on the team does it, from list_team; empty for nobody.
         depends_on: The tasks that have to be done first, replacing the old ones. Not for a task
             that has a branch.
+        priority: How soon it matters; empty for none.
+        subtasks: All of its subtasks as {"title": ..., "done": ...}, replacing the old ones.
+        assets: Ids from list_assets of the assets this task is about, replacing the old ones.
     """
     project = _project(ctx)
     try:
@@ -253,8 +265,20 @@ def update_task(
                 raise ModelRetry("That task has a branch: only the person changes its criteria")
             if depends_on is not None and task_id in builds.open_builds(ctx.deps.data_dir, project):
                 raise ModelRetry("That task has a branch: only the person changes its dependencies")
-            if title or detail or any(v is not None for v in (criteria, role, depends_on)):
-                overview.edit_task(project, task_id, title, detail, criteria, role, depends_on)
+            changed = (criteria, role, depends_on, priority, subtasks, assets)
+            if title or detail or any(v is not None for v in changed):
+                overview.edit_task(
+                    project,
+                    task_id,
+                    title,
+                    detail or None,
+                    criteria,
+                    role,
+                    depends_on,
+                    priority=priority,
+                    subtasks=subtasks,
+                    assets=assets,
+                )
             if status in ("doing", "done"):
                 items = overview.tasks(project)
                 task = next((t for t in items if t.get("id") == task_id), {})

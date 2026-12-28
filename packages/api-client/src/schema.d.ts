@@ -1168,6 +1168,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Board
+         * @description The tasks with what their agents are doing. Cheap enough to ask for every few seconds:
+         *     unlike the overview, it starts no program.
+         */
+        get: operations["get_board_api_studio_board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/overview/brief": {
         parameters: {
             query?: never;
@@ -3593,6 +3614,12 @@ export interface components {
              * @default
              */
             role: string;
+            /**
+             * Priority
+             * @default
+             * @enum {string}
+             */
+            priority: "" | "low" | "medium" | "high";
         };
         /** NewToken */
         NewToken: {
@@ -3999,6 +4026,16 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** Subtask */
+        Subtask: {
+            /** Title */
+            title: string;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+        };
         /** SystemSettings */
         SystemSettings: {
             /**
@@ -4020,6 +4057,18 @@ export interface components {
             role?: string | null;
             /** Depends On */
             depends_on?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Priority */
+            priority?: ("" | "low" | "medium" | "high") | null;
+            /** Assignee */
+            assignee?: string | null;
+            /** Subtasks */
+            subtasks?: components["schemas"]["Subtask"][] | null;
+            /** Assets */
+            assets?: string[] | null;
         };
         /** TextFile */
         TextFile: {
@@ -6353,6 +6402,40 @@ export interface operations {
         };
     };
     get_overview_api_studio_overview_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_board_api_studio_board_get: {
         parameters: {
             query?: {
                 /** @description The project's name. Without it, the one opened last. */

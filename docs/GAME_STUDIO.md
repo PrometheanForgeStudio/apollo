@@ -112,6 +112,23 @@ The states don't block a merge; the dialog says how many have not passed. A stat
 as the test behind it, which the agent may have written: a person reads it in the diff. On the
 overview card criteria are still shown without states.
 
+## The board
+
+The task list as columns. Only `todo`, `doing` and `done` are stored; an agent's work places the
+rest:
+
+| Column | A task is there when |
+|---|---|
+| Backlog | `todo` |
+| In progress | `doing`, and no agent was asked |
+| Agent running | a reply is being written, or waits for the person |
+| Review | the agent replied, or its reply failed |
+| Done | `done`: merged, or moved there by a person |
+
+Progress is shown only as the agent's own plan steps: there is no percentage otherwise. A task with
+a branch is finished by merging it on the Build page, never from the board. After a server restart
+a reply that was being written shows as ready for review.
+
 ## The team
 
 `studio/team.py`; one Markdown file per role in `studio/roles/`, or `<game>/apollo/team/<name>.md`:

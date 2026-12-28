@@ -17,6 +17,7 @@ from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession, require_admin
 from prometheus.db.models import AiConversation
 from prometheus.studio import (
+    activity,
     assets,
     builds,
     commands,
@@ -194,6 +195,12 @@ class NewTask(BaseModel):
     detail: str = Field(default="", max_length=4000)
     criteria: list[str] = Field(default=[], max_length=overview.MAX_CRITERIA)
     role: str = Field(default="", max_length=40)
+    priority: Literal["", "low", "medium", "high"] = ""
+
+
+class Subtask(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    done: bool = False
 
 
 class TaskChange(BaseModel):
@@ -203,6 +210,12 @@ class TaskChange(BaseModel):
     criteria: list[str] | None = Field(default=None, max_length=overview.MAX_CRITERIA)
     role: str | None = Field(default=None, max_length=40)
     depends_on: list[str] | None = Field(default=None, max_length=50)
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    detail: str | None = Field(default=None, max_length=4000)
+    priority: Literal["", "low", "medium", "high"] | None = None
+    assignee: str | None = Field(default=None, max_length=80)
+    subtasks: list[Subtask] | None = Field(default=None, max_length=overview.MAX_SUBTASKS)
+    assets: list[str] | None = Field(default=None, max_length=overview.MAX_LINKS)
 
 
 @router.get("/team")
@@ -220,27 +233,48 @@ def get_team(project: Active) -> list[dict]:
     ]
 
 
+def _tasks(data_dir: Path, project: Project) -> list[dict]:
+    """The tasks, each with its branch and what holds it back."""
+    branches = builds.open_builds(data_dir, project)
+    stuck = builds.blocked(data_dir, project)
+    items = overview.tasks(project)
+    return [
+        {
+            **t,
+            "build": branches.get(t.get("id")),
+            "waits_for": overview.waiting_for(t, items),
+            "blocked": branches.get(t.get("id")) in stuck,
+        }
+        for t in items
+    ]
+
+
 @router.get("/overview")
 def get_overview(request: Request, project: Active) -> dict:
     """The open folder's engine, brief and tasks. `folder` is null when none is open."""
     if not project.folder or not project.folder.is_dir():
         return {"folder": None, "engine": None, "brief": "", "tasks": [], "last": {}}
-    branches = builds.open_builds(_data(request), project)
-    stuck = builds.blocked(_data(request), project)
-    items = overview.tasks(project)
     return {
         "folder": str(project.folder),
         "engine": overview.engine(project),
         "brief": overview.brief(project),
         "last": play.compared(play.last_results(_data(request), project), project.folder),
+        "tasks": _tasks(_data(request), project),
+    }
+
+
+@router.get("/board")
+def get_board(request: Request, project: Active, db: DbSession) -> dict:
+    """The tasks with what their agents are doing. Cheap enough to ask for every few seconds:
+    unlike the overview, it starts no program."""
+    if not project.folder or not project.folder.is_dir():
+        return {"folder": None, "brief": "", "tasks": []}
+    agents = activity.of_tasks(request.app.state, db, _data(request), project)
+    return {
+        "folder": str(project.folder),
+        "brief": overview.brief(project),
         "tasks": [
-            {
-                **t,
-                "build": branches.get(t.get("id")),
-                "waits_for": overview.waiting_for(t, items),
-                "blocked": branches.get(t.get("id")) in stuck,
-            }
-            for t in items
+            {**t, "agent": agents.get(t.get("id"))} for t in _tasks(_data(request), project)
         ],
     }
 
@@ -287,20 +321,19 @@ def put_design_page(
 @router.post("/overview/tasks", status_code=status.HTTP_201_CREATED)
 def add_task(body: NewTask, project: Active) -> dict:
     return overview.add_task(
-        project, body.title, detail=body.detail, criteria=body.criteria, role=body.role
+        project,
+        body.title,
+        detail=body.detail,
+        criteria=body.criteria,
+        role=body.role,
+        priority=body.priority,
     )
 
 
 @router.patch("/overview/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def update_task(task_id: str, body: TaskChange, project: Active) -> None:
-    if any(v is not None for v in (body.criteria, body.role, body.depends_on)):
-        overview.edit_task(
-            project,
-            task_id,
-            criteria=body.criteria,
-            role=body.role,
-            depends_on=body.depends_on,
-        )
+    if changes := body.model_dump(exclude_none=True, exclude={"status"}):
+        overview.edit_task(project, task_id, **changes)
     if body.status:
         overview.set_status(project, task_id, body.status)
 
