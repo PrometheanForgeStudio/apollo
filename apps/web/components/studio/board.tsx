@@ -38,6 +38,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { Confirm, Muted, PageTitle, Problem, done, failed } from "./common"
+import { AutoState, AutoSwitch } from "./autopilot"
 import { TaskSheet } from "./board-sheet"
 import { prepareTask } from "./start-task"
 import { studio, useStudio } from "@/lib/studio/api"
@@ -216,7 +217,11 @@ function TaskCard({
             ) : null}
           </div>
         ) : null}
-        <AgentState task={task} />
+        {/* A task that started by itself says more below, unless its agent is at work. */}
+        {task.auto && task.agent?.state !== "running" ? null : (
+          <AgentState task={task} />
+        )}
+        {task.auto ? <AutoState auto={task.auto} /> : null}
         {task.agent?.state === "running" ? (
           <Button type="button" size="xs" variant="outline" onClick={stop}>
             {t("board.stop")}
@@ -354,7 +359,7 @@ export function Board() {
   const router = useRouter()
   const selected = useSearchParams().get("task")
   const { data, error, reload } = useStudio<
-    Pick<Overview, "folder" | "brief" | "tasks">
+    Pick<Overview, "folder" | "brief" | "tasks" | "autopilot">
   >("/board", 3000)
   const roles = useStudio<TeamRole[]>("/team").data ?? []
   const [search, setSearch] = React.useState("")
@@ -468,6 +473,7 @@ export function Board() {
         </Button>
       </PageTitle>
       <Problem error={error} />
+      <AutoSwitch autopilot={data.autopilot} reload={reload} />
       <div className="flex flex-wrap items-center gap-2">
         <Input
           ref={searchBox}

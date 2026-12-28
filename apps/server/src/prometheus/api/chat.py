@@ -32,7 +32,7 @@ from prometheus.assistant import chat, external, history, knowledge, providers
 from prometheus.assistant.turns import Turns
 from prometheus.auth.deps import AdminUser, CurrentUser, DbSession
 from prometheus.crypto import SecretBox
-from prometheus.db.models import AiConversation, AiIntegration, AiProvider
+from prometheus.db.models import AiConversation, AiIntegration, AiProvider, User
 from prometheus.mcp_server import gated_tools, offered_tools
 from prometheus.tooling import Specialist, ToolContext
 
@@ -359,6 +359,19 @@ def _start(request: Request, me: CurrentUser, turn: chat.Request, said: dict) ->
         said,
         history.ui_messages(turn.transcript),
     )
+
+
+def start_reply(
+    app: FastAPI, server: tuple[str, int | None], user: User, conversation_id: str, text: str
+) -> None:
+    """Start a reply for `user` with nobody at a browser, as sending `text` would. `server` is
+    where this server listens, for agents that call back. Call on the event loop."""
+    scope = {"type": "http", "app": app, "server": server, "headers": []}
+    request, me = Request(scope), CurrentUser(user, None)
+    with Session(app.state.db.engine) as db:
+        turn = _request(request, db, me, _conversation(db, conversation_id, me))
+    turn.prompt = text
+    _start(request, me, turn, {"text": text, "pictures": [], "files": []})
 
 
 @router.get("/{conversation_id}/chat", operation_id="getChat")

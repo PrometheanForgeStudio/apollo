@@ -478,6 +478,27 @@ export type Task = {
   waits_for: string[]
   /** Its branch failed its tests too often: agents wait for the person. */
   blocked: boolean
+  /** Where it is, when it started by itself. */
+  auto?: {
+    stage: "building" | "reviewing" | "ready" | "stopped"
+    /** How many reviews it has had. */
+    round: number | ""
+    /** Its agent needs the person: an approval or a question. */
+    waiting: boolean
+    reason:
+      | ""
+      | "no_changes"
+      | "tests_blocked"
+      | "stopped_by_you"
+      | "interrupted"
+      | "reply_failed"
+      | "no_verdict"
+      | "reviewer_changed"
+      | "rounds"
+      | "discarded"
+    /** What the reviewer said, or the error. */
+    detail: string
+  } | null
   /** Pinned on pictures of the running game. */
   notes?: { shot: string; x: number; y: number; text: string }[]
   priority?: Priority | ""
@@ -582,6 +603,8 @@ export type Overview = {
   } | null
   brief: string
   tasks: Task[]
+  /** Whether ready tasks start by themselves, and what keeps them from it. */
+  autopilot?: { on: boolean; problem: string }
   /** How the newest tests, export and played build ended. */
   last: Partial<Record<"tests" | "export" | "build", Result>>
 }

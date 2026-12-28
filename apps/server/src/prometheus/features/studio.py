@@ -15,7 +15,7 @@ from fastapi import FastAPI
 
 from prometheus import workspace
 from prometheus.features import Feature
-from prometheus.studio import api, builds, overview, play, team
+from prometheus.studio import api, autopilot, builds, overview, play, team
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, skills_root
@@ -58,11 +58,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # A task's chat works on the task's own branch.
     workspace.set_chat_root(data_dir, lambda chat: builds.chat_root(data_dir, chat))
     ticking = asyncio.create_task(_schedule(RunStore(data_dir)))
+    working = asyncio.create_task(autopilot.run(app))
     yield
     play.stop(data_dir)
-    ticking.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await ticking
+    for task in (ticking, working):
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
     workspace.set_agent_root(data_dir, None)
     workspace.set_chat_root(data_dir, None)
 
@@ -77,16 +79,20 @@ def _specialists(data_dir: Path) -> list[Specialist]:
 
 
 def _briefing(data_dir: Path, conversation_id: str) -> str:
-    """A task's chat works as the task's role."""
+    """A task's chat works as the task's role, and a review chat as the reviewer."""
     project = ProjectStore(data_dir).active()
     build = builds.of_chat(data_dir, conversation_id)
     if not build or build["project"] != project.name:
         return ""
+    found = team.roles(project)
+    reviews = (c for k, c in build["conversations"].items() if k.startswith("review:"))
+    if conversation_id in reviews and "reviewer" in found:
+        return team.briefing(found["reviewer"])
     try:
         task = next((t for t in overview.tasks(project) if t.get("id") == build["task_id"]), {})
     except ValueError:
         return ""
-    role = team.roles(project).get(task.get("role") or "")
+    role = found.get(task.get("role") or "")
     return team.briefing(role) if role else ""
 
 

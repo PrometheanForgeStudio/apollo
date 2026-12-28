@@ -1262,6 +1262,29 @@
       "confirmTitle": "Run this branch?",
       "confirmDescription": "It holds code an agent wrote. Running it runs that code with your own user rights: Apollo can't sandbox a game engine.",
       "confirmAction": "Run it"
+    },
+    "auto": {
+      "switch": "Start ready tasks by themselves",
+      "help": "One at a time, each on its own branch and reviewed by a second agent. You still approve actions and merge. Costs model calls.",
+      "said": "What was said",
+      "waiting": "Waiting for you in its chat",
+      "stage": {
+        "building": "Being built",
+        "reviewing": "Being reviewed",
+        "ready": "Reviewer approved: your turn",
+        "stopped": "Stopped"
+      },
+      "reason": {
+        "no_changes": "Stopped: the agent changed nothing",
+        "tests_blocked": "Stopped: its tests keep failing",
+        "stopped_by_you": "Stopped: you stopped the reply",
+        "interrupted": "Stopped: the reply was cut off",
+        "reply_failed": "Stopped: the reply failed",
+        "no_verdict": "Stopped: the reviewer gave no verdict",
+        "reviewer_changed": "Stopped: the reviewer changed files",
+        "rounds": "Stopped: the reviewer still refuses it",
+        "discarded": "Branch discarded"
+      }
     }
   },
   "assistant": {

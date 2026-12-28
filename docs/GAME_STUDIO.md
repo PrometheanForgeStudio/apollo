@@ -155,8 +155,27 @@ also read the game. A role narrows the tools, it never skips an Approve card.
 - A plain model cannot edit files, so its programmers only reach the game through
   `run_editor_script`.
 - A specialist waiting for approval is forgotten when the server restarts.
-- Not built: specialists working at the same time, a model per role, a scheduler that starts ready
-  tasks by itself.
+- Not built: specialists working at the same time, a model per role.
+
+## Tasks that start themselves
+
+`studio/autopilot.py`; a switch on the task list, per game, off by default. State is in
+`<data dir>/studio/autopilot.json`.
+
+- The first `todo` task whose dependencies are done and merged gets its branch and a chat with the
+  default model, in the name of whoever turned the switch on.
+- When that reply ends, the Reviewer role reads the diff and the criteria in a new chat. It ends
+  with `VERDICT: approve` or `VERDICT: changes`; changes go back to the builder's chat, twice at
+  most. A failed criterion sends it back whatever the verdict says.
+- A task stops, with the reason on its card, when nothing changed, its tests keep failing, a reply
+  failed or was stopped or cut off by a restart, there was no verdict, or the reviewer changed
+  files of the branch.
+- One task at a time; none starts while three wait to be merged or discarded.
+- Nothing is merged, and approvals are asked for as in any chat. An agent nobody answers holds the
+  queue until its reply times out (30 minutes).
+- A stopped task with a branch stays as it is: discard the branch and turn the switch off and on to
+  have it tried again, or carry on in its chat yourself.
+- Tasks built by hand are not reviewed this way.
 
 ## three.js and Unity
 

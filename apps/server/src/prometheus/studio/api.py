@@ -19,6 +19,7 @@ from prometheus.db.models import AiConversation
 from prometheus.studio import (
     activity,
     assets,
+    autopilot,
     builds,
     commands,
     connected,
@@ -238,9 +239,11 @@ def _tasks(data_dir: Path, project: Project) -> list[dict]:
     branches = builds.open_builds(data_dir, project)
     stuck = builds.blocked(data_dir, project)
     items = overview.tasks(project)
+    auto = autopilot.status(data_dir, project.name)["tasks"]
     return [
         {
             **t,
+            "auto": auto.get(t.get("id")),
             "build": branches.get(t.get("id")),
             "waits_for": overview.waiting_for(t, items),
             "blocked": branches.get(t.get("id")) in stuck,
@@ -254,7 +257,9 @@ def get_overview(request: Request, project: Active) -> dict:
     """The open folder's engine, brief and tasks. `folder` is null when none is open."""
     if not project.folder or not project.folder.is_dir():
         return {"folder": None, "engine": None, "brief": "", "tasks": [], "last": {}}
+    auto = autopilot.status(_data(request), project.name)
     return {
+        "autopilot": {"on": auto["on"], "problem": auto["problem"]},
         "folder": str(project.folder),
         "engine": overview.engine(project),
         "brief": overview.brief(project),
@@ -270,7 +275,9 @@ def get_board(request: Request, project: Active, db: DbSession) -> dict:
     if not project.folder or not project.folder.is_dir():
         return {"folder": None, "brief": "", "tasks": []}
     agents = activity.of_tasks(request.app.state, db, _data(request), project)
+    auto = autopilot.status(_data(request), project.name)
     return {
+        "autopilot": {"on": auto["on"], "problem": auto["problem"]},
         "folder": str(project.folder),
         "brief": overview.brief(project),
         "tasks": [
@@ -316,6 +323,20 @@ def put_design_page(
     """An empty text removes the page."""
     design.write(project, name, body.text)
     audit.record(db, me.user.username, "studio.design.write", name)
+
+
+class Autopilot(BaseModel):
+    on: bool
+
+
+# `async`: it shares the lock of the loop that starts the tasks.
+@router.put("/autopilot", status_code=status.HTTP_204_NO_CONTENT)
+async def set_autopilot(
+    body: Autopilot, request: Request, project: Active, me: AdminUser, db: DbSession
+) -> None:
+    """Let ready tasks of the open game start by themselves, each reviewed before the person."""
+    await autopilot.switch(request.app, project.name, body.on, me.user.id, request.scope["server"])
+    audit.record(db, me.user.username, "studio.autopilot", "on" if body.on else "off")
 
 
 @router.post("/overview/tasks", status_code=status.HTTP_201_CREATED)
@@ -500,8 +521,9 @@ def set_unattended(
     if body.on and not me.session.token_hash:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "A person turns this on, in Apollo")
     play.set_unattended(_data(request), project.name, body.on)
-    audit.record(db, me.user.username, f"studio.play.unattended.{'on' if body.on else 'off'}",
-                 project.name)
+    audit.record(
+        db, me.user.username, f"studio.play.unattended.{'on' if body.on else 'off'}", project.name
+    )
 
 
 @router.post("/play/stop", status_code=status.HTTP_204_NO_CONTENT)

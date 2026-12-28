@@ -1247,6 +1247,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/autopilot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Autopilot
+         * @description Let ready tasks of the open game start by themselves, each reviewed before the person.
+         */
+        put: operations["set_autopilot_api_studio_autopilot_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/overview/tasks": {
         parameters: {
             query?: never;
@@ -3017,6 +3037,11 @@ export interface components {
             user: components["schemas"]["UserOut"] | null;
             /** Csrf Token */
             csrf_token: string | null;
+        };
+        /** Autopilot */
+        Autopilot: {
+            /** On */
+            on: boolean;
         };
         /** BatchIn */
         BatchIn: {
@@ -6588,6 +6613,40 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DesignPage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_autopilot_api_studio_autopilot_put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Autopilot"];
             };
         };
         responses: {

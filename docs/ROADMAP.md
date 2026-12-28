@@ -47,7 +47,7 @@ Proposed next, for the owner to order:
 | Playing the exported build as a last test | built: Godot builds for this machine and Vite web builds (`GAME_STUDIO.md`, "Playing the build") |
 | Parallel tasks that cannot edit the same files | branches only |
 | Labels on a change: tests passed, played, export checked, approved by a person | missing |
-| Specialist agent roles | built (`GAME_STUDIO.md`, "The team"); one at a time |
+| Specialist agent roles | built (`GAME_STUDIO.md`, "The team"); one at a time; ready tasks can start themselves and are reviewed by a second agent |
 
 ## Assets
 

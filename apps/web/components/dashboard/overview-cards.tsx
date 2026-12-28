@@ -22,6 +22,7 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { StatCard } from "@/components/dashboard/stat-card"
+import { AutoState, AutoSwitch } from "@/components/studio/autopilot"
 import { BuildButton } from "@/components/studio/build-button"
 import { Muted, Problem, done, failed } from "@/components/studio/common"
 import { studio, useStudio } from "@/lib/studio/api"
@@ -301,7 +302,8 @@ export function Team({
 
 export function TasksCard() {
   const { t } = useTranslation("studio")
-  const { data, error, reload } = useOverview()
+  // Tasks that start by themselves change with nobody clicking.
+  const { data, error, reload } = useStudio<Overview>("/overview", 4000)
   const [title, setTitle] = React.useState("")
   const roles = useStudio<TeamRole[]>("/team").data ?? []
   if (!data?.folder) {
@@ -333,6 +335,7 @@ export function TasksCard() {
       </CardHeader>
       <CardContent className="grid gap-3">
         <Problem error={error} />
+        <AutoSwitch autopilot={data.autopilot} reload={reload} />
         <form
           className="flex gap-2"
           onSubmit={async (e) => {
@@ -390,6 +393,7 @@ export function TasksCard() {
                     roles={roles}
                     save={(body) => void change(`/${task.id}`, "PATCH", body)}
                   />
+                  {task.auto ? <AutoState auto={task.auto} /> : null}
                   <Criteria
                     task={task}
                     save={(criteria) =>

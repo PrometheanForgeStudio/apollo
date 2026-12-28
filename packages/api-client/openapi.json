@@ -3163,6 +3163,61 @@
         }
       }
     },
+    "/api/studio/autopilot": {
+      "put": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Set Autopilot",
+        "description": "Let ready tasks of the open game start by themselves, each reviewed before the person.",
+        "operationId": "set_autopilot_api_studio_autopilot_put",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Autopilot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/overview/tasks": {
       "post": {
         "tags": [
@@ -9651,6 +9706,19 @@
           "csrf_token"
         ],
         "title": "AuthStatus"
+      },
+      "Autopilot": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "title": "Autopilot"
       },
       "BatchIn": {
         "properties": {
