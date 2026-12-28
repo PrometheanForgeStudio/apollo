@@ -103,7 +103,16 @@ export const studioAssistant: AssistantExtension = {
   useSuggestions,
   renderFile: (block) =>
     block.type === "gallery" ? (
-      <FileGrid files={galleryOf(block.files)} pageSize={12} />
+      <FileGrid
+        files={galleryOf(block.files)}
+        pageSize={12}
+        // A few are there to be compared, so they are drawn larger.
+        className={
+          galleryOf(block.files).length < 4
+            ? "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]"
+            : undefined
+        }
+      />
     ) : (
       <VersionFile
         asset={text(block.asset_id)}

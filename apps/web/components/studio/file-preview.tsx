@@ -172,6 +172,50 @@ export function FileDialog({
   )
 }
 
+/** Drawn once a session: a version's files are never rewritten, and others change size. */
+const pictures = new Map<string, Promise<string>>()
+
+/** A picture of a model for its tile, made when the tile first comes into view. */
+function ModelThumbnail({ url, bytes }: { url: string; bytes?: number }) {
+  const box = React.useRef<HTMLDivElement>(null)
+  const key = `${url} ${bytes ?? ""}`
+  const [drawn, setDrawn] = React.useState<{ key: string; src: string }>()
+  React.useEffect(() => {
+    let gone = false
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return
+      seen.disconnect()
+      let picture = pictures.get(key)
+      if (!picture) {
+        picture = import("@workspace/viewer/three-view").then((m) =>
+          m.renderShot(url, undefined, null, true)
+        )
+        pictures.set(key, picture)
+      }
+      picture.then(
+        (src) => !gone && setDrawn({ key, src }),
+        // The icon stays, and the next tile to show it tries again.
+        () => pictures.delete(key)
+      )
+    })
+    seen.observe(box.current!)
+    return () => {
+      gone = true
+      seen.disconnect()
+    }
+  }, [key, url])
+  return (
+    <div ref={box} className="flex size-full items-center justify-center">
+      {drawn?.key === key ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={drawn.src} alt="" className="size-full object-cover" />
+      ) : (
+        <BoxIcon className="size-8" />
+      )}
+    </div>
+  )
+}
+
 /** Tiles for many files, each opening large. */
 export function FileGrid({
   files,
@@ -207,9 +251,7 @@ export function FileGrid({
         {files.slice(at * size, (at + 1) * size).map((file, i) => {
           const kind = fileKind(file.name)
           const Icon =
-            kind === "model"
-              ? BoxIcon
-              : kind === "audio"
+            kind === "audio"
                 ? MusicIcon
                 : kind === "video"
                   ? VideoIcon
@@ -232,6 +274,8 @@ export function FileGrid({
                     loading="lazy"
                     className="size-full object-contain"
                   />
+                ) : kind === "model" ? (
+                  <ModelThumbnail url={file.url} bytes={file.bytes} />
                 ) : (
                   <Icon className="size-8" />
                 )}

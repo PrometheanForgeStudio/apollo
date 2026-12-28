@@ -335,6 +335,9 @@ importers:
       react-i18next:
         specifier: ^18.0.3
         version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)
+      recharts:
+        specifier: 3.11.3
+        version: 3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
     devDependencies:
       '@types/react':
         specifier: ^19

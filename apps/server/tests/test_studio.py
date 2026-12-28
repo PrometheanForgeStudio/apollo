@@ -661,3 +661,19 @@ def test_a_block_with_nothing_to_draw_is_sent_back(tmp_path: Path) -> None:
     wrong = agent_ui.Block(type="stats", fields=[agent_ui.Input(name="a", label="A")])
     with pytest.raises(ModelRetry, match="needs `items`"):
         agent_ui.show_ui(ctx, [wrong])
+
+
+@pytest.mark.parametrize(
+    ("given", "said"),
+    [
+        ({"type": "bars", "items": [{"label": "a", "value": "1.0 m"}]}, "numbers without units"),
+        ({"type": "line", "columns": ["x", "y"], "rows": [["a", 1, 2]]}, "a number per series"),
+        ({"type": "form", "fields": [{"name": "s", "label": "S", "kind": "multi"}]}, "options"),
+    ],
+)
+def test_a_chart_or_field_that_would_draw_wrong_is_sent_back(
+    tmp_path: Path, given: dict, said: str
+) -> None:
+    ctx = SimpleNamespace(deps=SimpleNamespace(data_dir=tmp_path))
+    with pytest.raises(ModelRetry, match=said):
+        agent_ui.show_ui(ctx, [agent_ui.Block(**given)])

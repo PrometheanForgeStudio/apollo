@@ -5,6 +5,7 @@ The agent describes what to show; the web app draws it with its own components
 as HTML or script, and files are only ever this project's asset files, named by id.
 """
 
+import math
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -30,9 +31,10 @@ class Entry(BaseModel):
 class Input(BaseModel):
     name: str = Field(max_length=60)
     label: str = Field(max_length=200)
-    kind: Literal["text", "number", "select", "slider", "toggle"] = "text"
+    kind: Literal["text", "number", "select", "choice", "multi", "slider", "toggle"] = "text"
     options: list[str] = Field(default_factory=list, max_length=20)
-    """select: what can be picked."""
+    """What can be picked. select: from a list. choice: one of a few, shown as chips.
+    multi: any number of them."""
     default: str | float | bool = ""
     min: float = 0
     max: float = 100
@@ -48,23 +50,30 @@ class File(BaseModel):
 
 class Block(BaseModel):
     type: Literal[
-        "text", "stats", "table", "bars", "model", "image", "audio", "video",
+        "text", "stats", "table", "bars", "line", "model", "image", "audio", "video",
         "gallery", "code", "form", "actions",
         "suggestions", "plan", "task", "queue", "file_tree", "terminal", "test_results",
         "stack_trace", "sources",
     ]
     title: str = Field(default="", max_length=200)
+    half: bool = False
+    """Half the width: blocks in a row with this sit side by side."""
+    tab: str = Field(default="", max_length=40)
+    """A tab's name. Blocks in a row with this make one set of tabs, shown one tab at a time."""
     text: str = Field(default="", max_length=20_000)
     """text: Markdown. code: the source. form: the label of its button. terminal: the output.
     stack_trace: the whole traceback. terminal takes its command from `title`."""
     language: str = Field(default="", max_length=30)
     items: list[Entry] = Field(default_factory=list, max_length=50)
-    """stats and bars: label and value. actions and suggestions: label and message. plan,
+    """stats: label and value. bars and line: label and a number as value; for several series
+    give columns and rows. actions and suggestions: label and message. plan,
     task, queue: label and status. test_results: label, status (passed, failed or skipped)
     and message. file_tree: a
     label per file path. sources: label and url."""
     columns: list[str] = Field(default_factory=list, max_length=12)
     rows: list[list[str | float]] = Field(default_factory=list, max_length=200)
+    """table: its cells. bars and line with several series: a label, then a number per series,
+    which `columns` names after its first entry."""
     fields: list[Input] = Field(default_factory=list, max_length=12)
     asset_id: str = ""
     version: str = ""
@@ -74,16 +83,42 @@ class Block(BaseModel):
     """gallery: tiles that open large, for several pictures, models, sounds or videos."""
 
 
+MAX_SERIES = 4
+"""The chart colours checked for colour-blind readers, in packages/assistant."""
+
 # What each type of block draws. Without it the person gets an empty box.
 NEEDS = {
     "text": "text", "code": "text", "terminal": "text", "stack_trace": "text",
     "table": "rows", "form": "fields", "gallery": "files",
     **dict.fromkeys(
-        ("stats", "bars", "actions", "suggestions", "plan", "task", "queue", "file_tree",
+        ("stats", "actions", "suggestions", "plan", "task", "queue", "file_tree",
          "test_results", "sources"),
         "items",
     ),
 }
+
+
+def _check_chart(block: Block) -> None:
+    """A value that is no number would be drawn as a gap, so it is sent back."""
+    if block.rows:
+        series = len(block.columns) - 1
+        if not 0 < series <= MAX_SERIES or any(len(r) != series + 1 for r in block.rows):
+            raise ModelRetry(
+                f"A {block.type} block's rows are a label and a number per series, up to "
+                f"{MAX_SERIES}, which `columns` names after its first entry"
+            )
+        values = [v for row in block.rows for v in row[1:]]
+    elif block.items:
+        values = [entry.value for entry in block.items]
+    else:
+        raise ModelRetry(f"A {block.type} block needs `items`, or `columns` and `rows`")
+    for value in values:
+        try:
+            finite = math.isfinite(float(value))
+        except ValueError:
+            finite = False
+        if not finite:
+            raise ModelRetry(f"A {block.type} block takes numbers without units, not {value!r}")
 
 
 def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
@@ -105,6 +140,11 @@ def show_ui(ctx: RunContext[ToolContext], blocks: list[Block]) -> str:
     for block in blocks:
         if (needed := NEEDS.get(block.type)) and not getattr(block, needed):
             raise ModelRetry(f"A {block.type} block needs `{needed}`")
+        if block.type in ("bars", "line"):
+            _check_chart(block)
+        for field in block.fields:
+            if field.kind in ("select", "choice", "multi") and not field.options:
+                raise ModelRetry(f"A {field.kind} field needs `options`")
         if block.type == "gallery":
             named = block.files
         elif block.type in ("model", "image", "audio", "video"):
@@ -131,9 +171,12 @@ another page:
 - To show an asset, find its files with show_asset and use a model, image, audio or video \
 block. It doesn't have to be published or approved first.
 - To compare, use a table of what differs and a gallery of the files.
-- For counts or sizes across several things, use bars or stats.
+- For counts or sizes across several things, use bars or stats, and line for a change over time \
+or steps.
 - When you need settings or a choice before making something, show a form or actions and end \
 your reply: make nothing until the person answers.
+- Keep it short to scroll: set half on two small blocks to put them side by side, and tab to \
+keep alternatives or details apart.
 - When asked what to do next, look at the project first, then offer actions.
 Use this app's tools to read the library, not the files in its folder."""
 

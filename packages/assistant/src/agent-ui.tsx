@@ -6,11 +6,11 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Slider } from "@workspace/ui/components/slider"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import { Progress } from "@workspace/ui/components/progress"
 import { Switch } from "@workspace/ui/components/switch"
 import {
   Table,
@@ -20,6 +20,16 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@workspace/ui/components/toggle-group"
 
 import { CodeViewer } from "@workspace/chat/code-viewer"
 import { FileTree } from "@workspace/chat/elements/file-tree"
@@ -33,6 +43,7 @@ import { Terminal } from "@workspace/chat/elements/terminal"
 import { TestResults } from "@workspace/chat/elements/test-results"
 import { Markdown } from "@workspace/chat/markdown"
 import { args, record, traceback } from "@workspace/assistant/results"
+import type { ChartData } from "@workspace/assistant/agent-chart"
 import type { PlanStep } from "@workspace/assistant/use-chat"
 import type { AssistantExtension } from "@workspace/assistant/extension"
 
@@ -40,6 +51,10 @@ import type { AssistantExtension } from "@workspace/assistant/extension"
 // blocks. The arguments are the model's text: read them as that, and never as HTML.
 
 type Block = Record<string, unknown>
+
+// Loaded when a chart is first drawn: the library is large.
+const AgentChart = React.lazy(() => import("@workspace/assistant/agent-chart"))
+const MAX_SERIES = 4
 
 const string = (value: unknown) =>
   typeof value === "string" || typeof value === "number" ? String(value) : ""
@@ -62,7 +77,9 @@ function Form({
     (field.kind === "toggle"
       ? String(field.default === true)
       : string(field.default) ||
-        (field.kind === "select" ? string(list(field.options)[0]) : "") ||
+        (field.kind === "select" || field.kind === "choice"
+          ? string(list(field.options)[0])
+          : "") ||
         (field.kind === "slider" ? string(field.min ?? 0) : ""))
   return (
     <form
@@ -79,7 +96,40 @@ function Form({
         return (
           <div key={i} className="flex flex-col gap-1.5">
             <Label htmlFor={common.id}>{string(field.label)}</Label>
-            {field.kind === "select" ? (
+            {field.kind === "choice" || field.kind === "multi" ? (
+              <ToggleGroup
+                {...common}
+                aria-label={string(field.label)}
+                variant="outline"
+                size="sm"
+                className="flex-wrap"
+                multiple={field.kind === "multi"}
+                // Several picks are kept, and sent, as "a, b".
+                value={list(field.options)
+                  .map(string)
+                  .filter((option) =>
+                    field.kind === "multi"
+                      ? value(field).split(", ").includes(option)
+                      : value(field) === option
+                  )}
+                onValueChange={(next) => {
+                  // One choice stays picked when pressed again.
+                  if (field.kind === "multi" || next.length)
+                    set(next.join(", "))
+                }}
+              >
+                {list(field.options).map((option, at) => (
+                  <ToggleGroupItem
+                    key={at}
+                    value={string(option)}
+                    // The theme's own pressed shade is too faint to read as picked.
+                    className="aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  >
+                    {string(option)}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            ) : field.kind === "select" ? (
               <NativeSelect
                 {...common}
                 value={value(field)}
@@ -154,6 +204,34 @@ const stepsOf = (items: Block[]): PlanStep[] =>
     status: STATUS[string(item.status)] ?? "pending",
   }))
 
+/** `rows` hold several series, named by `columns` after the first; `items` hold one. */
+function chartOf(block: Block): ChartData {
+  const number = (value: unknown) => {
+    const text = string(value).trim()
+    return text && Number.isFinite(Number(text)) ? Number(text) : null
+  }
+  const rows = list(block.rows).map(list)
+  if (rows.length)
+    return {
+      series: list(block.columns)
+        .slice(1, MAX_SERIES + 1)
+        .map(string),
+      points: rows.map(([label, ...values]) => ({
+        label: string(label),
+        values: values.slice(0, MAX_SERIES).map(number),
+      })),
+    }
+  return {
+    series: [""],
+    points: list(block.items)
+      .map(record)
+      .map((item) => ({
+        label: string(item.label),
+        values: [number(item.value)],
+      })),
+  }
+}
+
 function Files({ paths }: { paths: string[] }) {
   const [picked, setPicked] = React.useState<string>()
   return <FileTree paths={paths} selected={picked} onSelect={setPicked} />
@@ -189,24 +267,14 @@ function Body({
           ))}
         </dl>
       )
-    case "bars": {
-      const most = Math.max(0, ...items.map((i) => Number(i.value) || 0))
-      return (
-        <ul className="flex flex-col gap-2">
-          {items.map((item, i) => (
-            <li key={i} className="flex flex-col gap-1 text-sm">
-              <span className="flex justify-between gap-2">
-                <span>{string(item.label)}</span>
-                <span className="tabular-nums">{string(item.value)}</span>
-              </span>
-              <Progress
-                aria-label={string(item.label)}
-                value={most ? (100 * (Number(item.value) || 0)) / most : 0}
-              />
-            </li>
-          ))}
-        </ul>
-      )
+    case "bars":
+    case "line": {
+      const data = chartOf(block)
+      return data.points.length ? (
+        <React.Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <AgentChart kind={block.type} data={data} />
+        </React.Suspense>
+      ) : null
     }
     case "table":
       return (
@@ -348,42 +416,99 @@ function Body({
 
 export const isUiCall = (name: string) => /(^|_)show_ui$/.test(name)
 
-export function AgentUI({
-  call,
-  disabled,
-  onSend,
-  renderFile,
-}: {
-  renderFile?: AssistantExtension["renderFile"]
-  /** The call's arguments. */
-  call: string
-  /** Set once the conversation has moved past it. */
+/** Blocks in a row that answer to the same key. */
+function runs<T>(items: T[], key: (item: T) => unknown) {
+  const found: T[][] = []
+  for (const item of items) {
+    const last = found.at(-1)
+    if (last && key(last[0]!) === key(item)) last.push(item)
+    else found.push([item])
+  }
+  return found
+}
+
+type Shared = {
   disabled: boolean
   onSend: (message: string) => void
-}) {
+  renderFile?: AssistantExtension["renderFile"]
+}
+
+function Section({ block, ...shared }: { block: Block } & Shared) {
   return (
-    <div className="flex w-full min-w-0 flex-col gap-3">
-      {list(args(call).blocks)
-        .slice(0, 20)
-        .map(record)
-        .map((block, i) => (
-          <section
-            key={i}
-            className="flex min-w-0 flex-col gap-2 rounded-xl border p-3"
-          >
-            {/* These say their title themselves. */}
-            {string(block.title) &&
-              !["plan", "task", "terminal"].includes(string(block.type)) && (
-                <h3 className="text-sm font-medium">{string(block.title)}</h3>
-              )}
-            <Body
-              block={block}
-              disabled={disabled}
-              onSend={onSend}
-              renderFile={renderFile}
-            />
-          </section>
-        ))}
+    <section
+      className={
+        // Only what is filled in is boxed: the rest reads as part of the reply.
+        block.type === "form"
+          ? "flex min-w-0 flex-col gap-2 rounded-xl border p-3"
+          : "flex min-w-0 flex-col gap-2"
+      }
+    >
+      {/* These say their title themselves. */}
+      {string(block.title) &&
+        !["plan", "task", "terminal"].includes(string(block.type)) && (
+          <h3 className="text-sm font-medium">{string(block.title)}</h3>
+        )}
+      <Body block={block} {...shared} />
+    </section>
+  )
+}
+
+/** Blocks top to bottom, those of half width two to a row where there is room. */
+function Rows({ blocks, ...shared }: { blocks: Block[] } & Shared) {
+  return (
+    <div className="@container flex min-w-0 flex-col gap-4">
+      {runs(blocks, (b) => b.half === true).map((run, i) => (
+        <div
+          key={i}
+          className={
+            run[0]!.half === true
+              ? "grid items-start gap-4 @xl:grid-cols-2"
+              : "flex flex-col gap-4"
+          }
+        >
+          {run.map((block, at) => (
+            <Section key={at} block={block} {...shared} />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function AgentUI({
+  call,
+  ...shared
+}: Shared & {
+  /** The call's arguments. `disabled` is set once the conversation has moved past it. */
+  call: string
+}) {
+  const blocks = list(args(call).blocks).slice(0, 20).map(record)
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-4">
+      {runs(blocks, (b) => !!string(b.tab)).map((run, i) => {
+        const names = [...new Set(run.map((b) => string(b.tab)))]
+        if (!names[0]) return <Rows key={i} blocks={run} {...shared} />
+        return (
+          <Tabs key={i} defaultValue={names[0]}>
+            <TabsList className="max-w-full overflow-x-auto">
+              {names.map((name) => (
+                <TabsTrigger key={name} value={name}>
+                  {name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {names.map((name) => (
+              // Kept mounted: a form half filled in stays so behind another tab.
+              <TabsContent key={name} value={name} keepMounted>
+                <Rows
+                  blocks={run.filter((b) => string(b.tab) === name)}
+                  {...shared}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
+        )
+      })}
     </div>
   )
 }

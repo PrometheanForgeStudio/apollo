@@ -439,18 +439,20 @@ let renders: Promise<unknown> = Promise.resolve()
 
 /**
  * One picture of a model from a given camera, in its own short-lived renderer. Used to show a
- * later version from where a note was written. One at a time: browsers allow few GPU contexts.
+ * later version from where a note was written, and as a file's tile: `tile` draws it square and
+ * from further off, so the whole model is inside. One at a time: browsers allow few GPU contexts.
  */
 export function renderShot(
   url: string,
   from: Camera | undefined,
-  mark?: [number, number, number] | null
+  mark?: [number, number, number] | null,
+  tile = false
 ): Promise<string> {
   const run = async () => {
     const renderer = new THREE.WebGLRenderer({ antialias: true })
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.setSize(480, 360, false)
+    renderer.setSize(480, tile ? 480 : 360, false)
     renderer.setClearColor(0x2a2a2a)
     const pmrem = new THREE.PMREMGenerator(renderer)
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
@@ -458,13 +460,17 @@ export function renderShot(
     try {
       model = await loadModel(url, environment)
       model.apply({ ...PLAIN, grid: false })
-      const camera = new THREE.PerspectiveCamera(40, 4 / 3, 0.01, 1000)
+      const aspect = tile ? 1 : 4 / 3
+      const camera = new THREE.PerspectiveCamera(40, aspect, 0.01, 1000)
       const target = new THREE.Vector3()
       frame(camera, target, model.box, "angle")
       if (from) {
         camera.position.set(...from.position)
         camera.lookAt(new THREE.Vector3(...from.target))
-      } else camera.lookAt(target)
+      } else {
+        if (tile) camera.position.sub(target).multiplyScalar(1.3).add(target)
+        camera.lookAt(target)
+      }
       if (mark) {
         const dot = new THREE.Mesh(
           new THREE.SphereGeometry(0.02 * (model.size.y || 1), 16, 12),
