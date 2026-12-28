@@ -170,9 +170,9 @@ written answer first.
    in.
 
 Built (`tools/core/market.py`, source `fab`): search and download of **free glTF** listings, not
-mature ones. The person accepts the licence on Models & tools; the download also waits for their
-approval on the asset's page. Search and details were checked against the live service. **No file
-has been downloaded**, because that states the licence was accepted.
+mature ones. The download waits for a person, who sees that listing's licence and the Fab EULA;
+approving it accepts them. There is no one-off acceptance for all of Fab. Search and details were checked against the live service. **No file
+has been downloaded**, because that states a licence was accepted.
 
 Not built: owned paid assets (needs an Epic token; the API doesn't say how to get one), FBX and
 Unreal-only listings, the editor's `FabToolset` (usable through the Unreal MCP integration), and

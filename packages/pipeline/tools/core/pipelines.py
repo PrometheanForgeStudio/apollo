@@ -2000,7 +2000,9 @@ def _market_download(state: RunState, ctx: StageContext) -> StageOutput:
     listing = read_json(ctx.inputs["listing"])
     out = ctx.work_dir / "mesh.glb"
     try:
-        model = market.download(listing["source"], listing["id"], ctx.work_dir / "files")
+        # This stage runs only past its approval gate, so the licence in the listing is accepted.
+        model = market.download(listing["source"], listing["id"], ctx.work_dir / "files",
+                                accepted=listing.get("licence"))
         outputs.to_glb(model, out, ctx.work_dir)
     except (OSError, ValueError) as e:
         raise StageFailed(str(e)) from None

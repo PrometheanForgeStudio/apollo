@@ -10,6 +10,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { studio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
 import { Confirm, done } from "./common"
+import { MarketListing } from "./market"
 
 export type Deciding = {
   asset: string
@@ -31,8 +32,13 @@ export function DecideDialog({
 }) {
   const { t } = useTranslation("studio")
   const [note, setNote] = React.useState("")
+  const [shown, setShown] = React.useState<string>()
+  // Approving a download accepts the model's licence, so it is read here first.
+  const download = gate?.approve && gate.stage === "download" ? gate : null
+  const key = download ? `${download.asset}/${download.version}` : ""
   const close = () => {
     setNote("")
+    setShown(undefined)
     onClose()
   }
   return (
@@ -55,7 +61,14 @@ export function DecideDialog({
             )
           : ""
       }
-      action={t(gate?.approve ? "gates.approve" : "gates.reject")}
+      action={t(
+        download
+          ? "gates.acceptAndApprove"
+          : gate?.approve
+            ? "gates.approve"
+            : "gates.reject"
+      )}
+      disabled={!!download && shown !== key}
       destructive={!gate?.approve}
       onClose={close}
       onConfirm={async () => {
@@ -81,6 +94,18 @@ export function DecideDialog({
         onDecided(run ?? null)
       }}
     >
+      {download ? (
+        <>
+          <MarketListing
+            key={key}
+            asset={download.asset}
+            version={download.version}
+            path="stages/listing/listing.json"
+            onLoaded={() => setShown(key)}
+          />
+          <p className="text-sm">{t("gates.accepts")}</p>
+        </>
+      ) : null}
       <div className="grid gap-1.5">
         <Label htmlFor="decision-note">{t("gates.note")}</Label>
         <Textarea

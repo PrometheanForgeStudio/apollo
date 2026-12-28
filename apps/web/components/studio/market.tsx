@@ -178,19 +178,26 @@ export function MarketListing({
   asset,
   version,
   path,
+  onLoaded,
 }: {
   asset: string
   version: string
   path: string
+  onLoaded?: () => void
 }) {
   const { t } = useTranslation("studio")
   const [listing, setListing] = React.useState<Listing>()
+  const loaded = React.useEffectEvent(() => onLoaded?.())
   React.useEffect(() => {
     let cancelled = false
     fetch(versionUrl(asset, version, path))
       .then((r) => (r.ok ? (r.json() as Promise<Listing>) : undefined))
       .catch(() => undefined)
-      .then((data) => !cancelled && setListing(data))
+      .then((data) => {
+        if (cancelled || !data) return
+        setListing(data)
+        loaded()
+      })
     return () => {
       cancelled = true
     }
@@ -208,6 +215,16 @@ export function MarketListing({
       </a>
       <span className="text-muted-foreground">{facts(listing, t)}</span>
       <Muted>{t("market.declared")}</Muted>
+      {listing.source === "fab" ? (
+        <a
+          href="https://www.fab.com/eula"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-4"
+        >
+          {t("market.fabEula")}
+        </a>
+      ) : null}
     </div>
   )
 }
@@ -215,7 +232,6 @@ export function MarketListing({
 const SERVICES = {
   sketchfab: { label: "Sketchfab", about: "market.aboutSketchfab" },
   polypizza: { label: "Poly Pizza", about: "market.aboutPolypizza" },
-  fab: { label: "Fab", about: "market.aboutFab" },
   huggingface: { label: "Hugging Face", about: "market.aboutHuggingface" },
 } as const
 
@@ -223,36 +239,6 @@ type KeyState = {
   source: string
   variable: string
   key: "apollo" | "environment" | null
-}
-
-/** Fab has no key: the person accepts its licence, or has not. */
-function FabLicence({
-  accepted,
-  save,
-}: {
-  accepted: boolean
-  save: (key: string) => void
-}) {
-  const { t } = useTranslation("studio")
-  return (
-    <div className="grid gap-2">
-      <a
-        href="https://www.fab.com/eula"
-        target="_blank"
-        rel="noreferrer"
-        className="text-sm underline underline-offset-4"
-      >
-        {t("market.fabEula")}
-      </a>
-      <Button
-        variant={accepted ? "ghost" : "outline"}
-        className="w-fit"
-        onClick={() => save(accepted ? "" : "accepted")}
-      >
-        {t(accepted ? "market.fabWithdraw" : "market.fabAccept")}
-      </Button>
-    </div>
-  )
 }
 
 /** The person's own marketplace keys. They are stored encrypted and never shown again. */
@@ -295,63 +281,54 @@ export function MarketKeys() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-2">
-                {row.source === "fab" ? (
-                  <FabLicence
-                    accepted={row.key !== null}
-                    save={(key) => save("fab", key)}
+                <Muted>
+                  {row.key === "apollo"
+                    ? t("market.hasKey")
+                    : row.key === "environment"
+                      ? t("market.fromEnvironment", {
+                          variable: row.variable,
+                        })
+                      : t("market.noKey")}
+                </Muted>
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    if (typed[row.source]?.trim())
+                      save(row.source, typed[row.source]!)
+                  }}
+                >
+                  <Input
+                    type="password"
+                    autoComplete="off"
+                    value={typed[row.source] ?? ""}
+                    onChange={(e) =>
+                      setTyped((all) => ({
+                        ...all,
+                        [row.source]: e.target.value,
+                      }))
+                    }
+                    aria-label={t("market.keyLabel", {
+                      source: row.source,
+                    })}
                   />
-                ) : (
-                  <>
-                    <Muted>
-                      {row.key === "apollo"
-                        ? t("market.hasKey")
-                        : row.key === "environment"
-                          ? t("market.fromEnvironment", {
-                              variable: row.variable,
-                            })
-                          : t("market.noKey")}
-                    </Muted>
-                    <form
-                      className="flex gap-2"
-                      onSubmit={(e) => {
-                        e.preventDefault()
-                        if (typed[row.source]?.trim())
-                          save(row.source, typed[row.source]!)
-                      }}
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={!typed[row.source]?.trim()}
+                  >
+                    {t("save", { ns: "common" })}
+                  </Button>
+                  {row.key === "apollo" ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => save(row.source, "")}
                     >
-                      <Input
-                        type="password"
-                        autoComplete="off"
-                        value={typed[row.source] ?? ""}
-                        onChange={(e) =>
-                          setTyped((all) => ({
-                            ...all,
-                            [row.source]: e.target.value,
-                          }))
-                        }
-                        aria-label={t("market.keyLabel", {
-                          source: row.source,
-                        })}
-                      />
-                      <Button
-                        type="submit"
-                        variant="outline"
-                        disabled={!typed[row.source]?.trim()}
-                      >
-                        {t("save", { ns: "common" })}
-                      </Button>
-                      {row.key === "apollo" ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => save(row.source, "")}
-                        >
-                          {t("market.forget")}
-                        </Button>
-                      ) : null}
-                    </form>
-                  </>
-                )}
+                      {t("market.forget")}
+                    </Button>
+                  ) : null}
+                </form>
               </CardContent>
             </Card>
           )

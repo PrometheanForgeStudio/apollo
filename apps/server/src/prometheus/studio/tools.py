@@ -553,8 +553,8 @@ def search_polyhaven(ctx: RunContext[ToolContext], query: str, type: str = "text
 
 def search_market(ctx: RunContext[ToolContext], query: str, source: str = "sketchfab") -> list:
     """Downloadable models on sketchfab.com, poly.pizza or fab.com (free glTF listings), with author
-    and declared licence. Poly Pizza needs the person's key, and a Fab download their acceptance of
-    its licence, both set on the Models & tools page.
+    and declared licence. Poly Pizza needs the person's key, set on the Models & tools page. A
+    person accepts each Fab listing's licence when they approve its download.
 
     Args:
         query: Words, like "wooden barrel".

@@ -75,6 +75,7 @@ export function Confirm({
   description,
   action,
   destructive = false,
+  disabled = false,
   onConfirm,
   onClose,
   children,
@@ -84,6 +85,7 @@ export function Confirm({
   description: React.ReactNode
   action: string
   destructive?: boolean
+  disabled?: boolean
   onConfirm: () => Promise<void>
   onClose: () => void
   children?: React.ReactNode
@@ -116,7 +118,7 @@ export function Confirm({
           <Button
             variant={destructive ? "destructive" : "default"}
             onClick={confirm}
-            disabled={busy}
+            disabled={busy || disabled}
           >
             {busy ? <Spinner data-icon="inline-start" /> : null}
             {action}

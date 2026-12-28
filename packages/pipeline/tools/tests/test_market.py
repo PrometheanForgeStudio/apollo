@@ -49,9 +49,6 @@ class FabTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"APOLLO_FAB_EULA": ""})
-        env.start()
-        self.addCleanup(env.stop)
 
     def test_search_asks_only_for_free_gltf_open_to_ai(self):
         get = answers((market.FAB + "/search", {"results": [FAB_ROW]}))
@@ -69,12 +66,11 @@ class FabTest(unittest.TestCase):
             with self.assertRaises(market.MarketError, msg=change):
                 market.info("fab", "1a57-77", get)
 
-    def test_nothing_is_downloaded_until_the_person_accepts_the_licence(self):
+    def test_a_download_needs_the_licence_the_person_saw(self):
         get = answers()
-        with self.assertRaisesRegex(market.MarketError, "only you can"):
+        with self.assertRaisesRegex(market.MarketError, "none to accept"):
             market.download("fab", "1a57-77", self.dir, get)
         self.assertEqual([], get.sent)
-        os.environ["APOLLO_FAB_EULA"] = "accepted"
         signed = "https://media.fab.com/files/barrel.zip"
         get = answers(
             (market.FAB + "/1a57-77/download-info",
@@ -82,8 +78,12 @@ class FabTest(unittest.TestCase):
             (market.FAB + "/1a57-77", FAB_ROW),
             (signed, zipped({"barrel.gltf": b"{}"})),
         )
-        self.assertEqual("barrel.gltf", market.download("fab", "1a57-77", self.dir, get).name)
-        self.assertIn("user_accepted_eula=true", get.sent[1][0])
+        with self.assertRaisesRegex(market.MarketError, "licence changed"):
+            market.download("fab", "1a57-77", self.dir, get, accepted="CC BY")
+        self.assertEqual(1, len(get.sent))  # only the listing was read
+        model = market.download("fab", "1a57-77", self.dir, get, accepted="Personal")
+        self.assertEqual("barrel.gltf", model.name)
+        self.assertIn("user_accepted_eula=true", get.sent[2][0])
 
 
 class MarketTest(unittest.TestCase):

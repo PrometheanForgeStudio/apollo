@@ -6,8 +6,8 @@ not been tried with a real account.
 
 Fab is read through its Agent API (https://www.fab.com/llms.txt) within these limits: free glTF
 listings only; never one its seller closed to AI (`isAiForbidden`), since an agent and its models
-see what is in the library; and a download only once the person has accepted the Fab EULA
-themselves (`APOLLO_FAB_EULA=accepted`). Fab downloads have not been tried with a real listing.
+see what is in the library; and a download only after a person has approved it, which accepts that
+listing's licence (the pipeline's `download` gate, which only a person opens). Fab downloads have not been tried with a real listing.
 
 A licence here is what the uploader declared: it is never taken as checked, so nothing from these
 services is recorded as commercial-clear.
@@ -37,8 +37,6 @@ KEYS = {"sketchfab": "SKETCHFAB_API_TOKEN", "polypizza": "POLYPIZZA_API_KEY"}
 SKETCHFAB = "https://api.sketchfab.com/v3"
 POLYPIZZA = "https://api.poly.pizza/v1.1"
 FAB = "https://www.fab.com/p/agents/listings"
-FAB_EULA = "APOLLO_FAB_EULA"
-"""Set to "accepted" by the person, on the Models & tools page."""
 USER_AGENT = "apollo-pipeline"
 MAX_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 10 * 1024 * 1024
@@ -313,12 +311,14 @@ def unpack(data: bytes, dest: Path) -> Path:
     return found[0]
 
 
-def download(source: str, model_id: str, dest: Path, get: Get = http_get) -> Path:
-    """The model's file in `dest`: a .glb, or a .gltf with its textures."""
+def download(source: str, model_id: str, dest: Path, get: Get = http_get, accepted: str | None = None) -> Path:
+    """The model's file in `dest`: a .glb, or a .gltf with its textures.
+
+    Fab only: `accepted` is the licence the person saw when they approved this download."""
     _check(source, model_id)
     dest.mkdir(parents=True, exist_ok=True)
     if source == "fab":
-        return _fab_download(model_id, dest, get)
+        return _fab_download(model_id, dest, get, accepted)
     if source == "sketchfab":
         answer = _json(f"{SKETCHFAB}/models/{model_id}/download", get, _auth(source, True))
         url = (answer.get("gltf") or {}).get("url")
@@ -336,10 +336,11 @@ def download(source: str, model_id: str, dest: Path, get: Get = http_get) -> Pat
     return path
 
 
-def _fab_download(model_id: str, dest: Path, get: Get) -> Path:
-    if os.environ.get(FAB_EULA, "").strip() != "accepted":
-        raise MarketError("accept the Fab licence on the Models & tools page first: only you can")
-    _fab_info(model_id, get)  # it may have changed since it was added
+def _fab_download(model_id: str, dest: Path, get: Get, accepted: str | None) -> Path:
+    if not accepted:
+        raise MarketError("this Fab listing showed no licence, so there is none to accept")
+    if _fab_info(model_id, get)["licence"] != accepted:
+        raise MarketError("the licence changed since you approved it: add the model again to read it")
     query = urllib.parse.urlencode({"asset_format": "gltf", "user_accepted_eula": "true"})
     files = _json(f"{FAB}/{model_id}/download-info?{query}", get, None).get("downloadInfo") or []
     found = [f for f in files if f.get("downloadUrl")]
