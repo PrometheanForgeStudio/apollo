@@ -162,6 +162,7 @@ def add_parsers(subparsers) -> None:
     ar.add_argument("--pipeline", default="prop-3d")
     ar.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     ar.add_argument("--from-version", help="Start from this version's params (a revision); --param overrides")
+    ar.add_argument("--from-stage", help="With --from-version: keep the stages before this one, run the rest")
     ar.add_argument("--allow-remote", action="store_true", help="Allow remote providers for this run (may upload data, may cost)")
     ar.add_argument("--asked-by", help="Somebody else asks for this run: it waits for a person before anything happens")
     ars = asub.add_parser("resume", help="Continue a failed or cancelled version from where it stopped")
@@ -520,7 +521,7 @@ def _handle(args: argparse.Namespace) -> int:
     if args.domain == "qa":
         return _qa(args)
 
-    from tools.core import pipelines
+    from tools.core import pipelines, rerun
     from tools.core.approvals import APPROVED, PENDING, REJECTED, pending_approvals, set_approval
     from tools.core.assets import AssetNotFound, Library
     from tools.core.pipeline import run as run_pipeline
@@ -579,14 +580,25 @@ def _handle(args: argparse.Namespace) -> int:
             carried = lib.get_version(args.id, parent)["params"] if parent else {}
             given = _params(args.param)
             meant = lib.defaults() | {k: v for k, v in asset.items() if v}
-            params = pipelines.run_params(args.pipeline, carried, given, meant)
+            if args.from_stage and not parent:
+                print("✗ --from-stage needs --from-version", file=sys.stderr)
+                return 1
+            params = pipelines.run_params(args.pipeline, carried, given, meant, same_build=bool(args.from_stage))
             params.setdefault("name", asset["name"])
             params.setdefault("engine", asset.get("engine", "godot"))
             pipe = pipelines.get(args.pipeline)
             # What a change or a finish was made from; its parameters are not carried over.
             parent = parent or params.get("change_version")
+            if args.from_stage:
+                try:
+                    kept = rerun.kept_stages(lib, args.id, args.from_version, args.from_stage, pipe, params, registry)
+                except (ValueError, OSError) as e:
+                    print(f"✗ {e}", file=sys.stderr)
+                    return 1
             rec = lib.new_version(args.id, pipe.id, params, parent)
             version = rec["version"]
+            if args.from_stage:
+                rerun.keep(lib, args.id, args.from_version, rec, kept)
             if args.asked_by:
                 rec["requested_by"] = args.asked_by[:80]
                 lib.save_version(rec)

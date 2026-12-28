@@ -577,6 +577,8 @@ def past_minutes(project: Project, pipeline: str) -> dict | None:
             continue
         if record.get("pipeline") != pipeline or record.get("status") != "completed":
             continue
+        if any(s.get("from") for s in record["stages"].values()):
+            continue  # run from a stage: only part of the work was done here
         seconds = [s["seconds"] for s in record["stages"].values() if s.get("seconds") is not None]
         if seconds:
             took.append(sum(seconds) / 60)
@@ -609,6 +611,7 @@ def start_run(
     from_version: str | None = None,
     allow_remote: bool = False,
     asked_by: str | None = None,
+    from_stage: str | None = None,
 ) -> dict:
     args = [
         "asset",
@@ -619,6 +622,8 @@ def start_run(
     ]
     if from_version:
         args.append(f"--from-version={check(VERSION, from_version, 'version')}")
+    if from_stage:
+        args.append(f"--from-stage={check(STAGE, from_stage, 'stage')}")
     if allow_remote:
         args.append("--allow-remote")
     if asked_by:

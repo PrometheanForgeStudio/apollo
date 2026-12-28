@@ -10,6 +10,7 @@ import {
   Loader2,
   MemoryStick,
   MinusCircle,
+  RotateCcw,
   XCircle,
 } from "lucide-react"
 import {
@@ -113,6 +114,24 @@ export const STAGE_ICON = {
 const duration = (seconds: number) =>
   seconds < 90 ? `${seconds}s` : `${Math.round(seconds / 60)} min`
 
+/** Whether these stages all finished, gates included, so that a new version can keep them. */
+const passed = (
+  rows: PlanRow[],
+  stages?: Record<string, StageState>,
+  approvals: Approval[] = []
+) =>
+  rows.every((row) => {
+    const status = stages?.[row.id]?.status
+    const approved = approvals.some(
+      (a) => a.stage_id === row.id && a.state === "approved"
+    )
+    return (
+      row.optional ||
+      status === "completed" ||
+      (status === "awaiting-approval" && row.approval === "after" && approved)
+    )
+  })
+
 /** The plan, stage by stage, with each stage's live state when there is one. */
 export function StageTimeline({
   plan,
@@ -120,17 +139,20 @@ export function StageTimeline({
   approvals = [],
   onOpenLog,
   onDecide,
+  onRunFrom,
 }: {
   plan: PlanRow[]
   stages?: Record<string, StageState>
   approvals?: Approval[]
   onOpenLog?: (stage: string) => void
   onDecide?: (stageId: string, approve: boolean) => void
+  /** Run a new version from this stage, keeping the ones before it. */
+  onRunFrom?: (row: PlanRow) => void
 }) {
   const { t } = useTranslation("studio")
   return (
     <ol className="grid gap-1">
-      {plan.map((row) => {
+      {plan.map((row, i) => {
         const st = stages?.[row.id]
         const status = st?.status ?? (row.skip_reason ? "skipped" : "pending")
         const gate = row.approval
@@ -221,6 +243,19 @@ export function StageTimeline({
                 </button>
               )}
               {st && <StatusBadge status={st.status} />}
+              {onRunFrom &&
+                i > 0 &&
+                passed(plan.slice(0, i), stages, approvals) && (
+                  <button
+                    type="button"
+                    className="rounded p-1 hover:bg-accent hover:text-foreground"
+                    aria-label={t("panels.runFromHere")}
+                    title={t("panels.runFromHere")}
+                    onClick={() => onRunFrom(row)}
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </button>
+                )}
               {gate && gate.state === "pending" && onDecide && (
                 <>
                   <button

@@ -572,6 +572,7 @@ class RunIn(BaseModel):
     pipeline: str = "prop-3d"
     params: dict[str, Any] = {}
     from_version: str | None = None
+    from_stage: str | None = None  # keep from_version's stages before this one
     allow_remote: bool = False
 
 
@@ -677,7 +678,14 @@ def run_asset(
     if body.allow_remote:
         _person_opts_in(me)
     run = assets.start_run(
-        runs, project, asset_id, body.pipeline, body.params, body.from_version, body.allow_remote
+        runs,
+        project,
+        asset_id,
+        body.pipeline,
+        body.params,
+        body.from_version,
+        body.allow_remote,
+        from_stage=body.from_stage,
     )
     action = "studio.asset.run_remote" if body.allow_remote else "studio.asset.run"
     audit.record(db, me.user.username, action, f"{asset_id} {body.pipeline}")

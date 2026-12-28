@@ -12471,6 +12471,17 @@
             ],
             "title": "From Version"
           },
+          "from_stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Stage"
+          },
           "allow_remote": {
             "type": "boolean",
             "title": "Allow Remote",

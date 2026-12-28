@@ -101,6 +101,26 @@ test.describe("3D", () => {
     await expect(page.getByText("Make the lid darker")).toBeVisible()
   })
 
+  test("a new version runs again from a stage and keeps what came before", async ({ page, apollo }) => {
+    await apollo.newGame()
+    const id = await newAsset(apollo, "Barrel", "prop", "prop-3d", { source: "procedural" })
+
+    await page.goto(`/assets/view/?id=${id}`)
+    const stage = page.getByRole("listitem").filter({ hasText: "Clean up for a game engine" })
+    await stage.getByRole("button", { name: "Run again from here" }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByLabel("Triangle budget (empty: as before)").fill("100")
+    await dialog.getByRole("button", { name: "Run again from here" }).click()
+    await expect(dialog).toHaveCount(0)
+    await runsFinished(apollo)
+
+    const made = await apollo.get(`/api/studio/assets/${id}/versions/v0002`)
+    expect(made.stages.source.from).toBe("v0001")
+    expect(made.stages.process.from).toBeUndefined()
+    expect(made.params.max_triangles).toBe(100)
+    expect(made.status).toBe("awaiting-approval")
+  })
+
   test("a rejected gate stops the asset", async ({ page, apollo }) => {
     await apollo.newGame()
     const id = await newAsset(apollo, "Barrel", "prop", "prop-3d", { source: "procedural", recipe: "barrel" })

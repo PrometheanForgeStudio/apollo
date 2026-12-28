@@ -43,12 +43,14 @@ REDUCES = ("prop-3d", "prop-3d-from-brief", "prop-sheet-3d", "character-3d")
 FROM_TIER = "budget_from_tier"
 
 
-def run_params(pipeline_id: str, carried: dict, given: dict, asset: dict) -> dict:
+def run_params(pipeline_id: str, carried: dict, given: dict, asset: dict, same_build: bool = False) -> dict:
     """A run's parameters: an earlier version's `carried` over, what was `given` now, and the
     triangle budget of the asset's detail tier where nobody typed one."""
     # A spot fix, a skin or a moved joint keeps the mesh, so it keeps the budget it was built to.
-    reused = any(given.get(k) for k in ("fix_version", "skin_version", "joint_version"))
-    params = {k: v for k, v in carried.items() if k not in ONE_OFF}
+    # `same_build` runs part of an earlier version again, so its one-off orders stay.
+    params = {k: v for k, v in carried.items() if same_build or k not in ONE_OFF}
+    reused = any({**params, **given}.get(k) if same_build else given.get(k)
+                 for k in ("fix_version", "skin_version", "joint_version"))
     if not reused and params.pop(FROM_TIER, None):
         params.pop("max_triangles", None)
     params.update(given)

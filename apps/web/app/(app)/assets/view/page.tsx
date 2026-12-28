@@ -23,6 +23,7 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
 import {
   Table,
   TableBody,
@@ -106,6 +107,7 @@ import { page, report as tellPage } from "@/lib/studio/page-link"
 import type {
   AssetDetail,
   Note,
+  PlanRow,
   Run,
   ValidationReport,
   VersionRecord,
@@ -261,6 +263,8 @@ function Asset({ id }: { id: string }) {
   const [opened, setOpened] = React.useState<Shown | null>(null)
   const [gate, setGate] = React.useState<Deciding | null>(null)
   const [deleting, setDeleting] = React.useState(false)
+  const [runFrom, setRunFrom] = React.useState<PlanRow | null>(null)
+  const [budget, setBudget] = React.useState("")
   const [dest, setDest] = React.useState("")
   const [draft, setDraft] = React.useState<Draft | null>(null)
   const { data: notes, reload: reloadNotes } = useStudio<Note[]>(
@@ -397,6 +401,20 @@ function Asset({ id }: { id: string }) {
     } catch (e) {
       failed(e)
     }
+  }
+
+  async function rerun(stage: string) {
+    const started = await studio<Run>(`/assets/${id}/run`, {
+      method: "POST",
+      body: {
+        pipeline: rec!.pipeline,
+        from_version: version,
+        from_stage: stage,
+        params: budget ? { max_triangles: budget } : {},
+      },
+    })
+    setRun(started.id)
+    setBudget("")
   }
 
   async function makeCurrent() {
@@ -1124,6 +1142,7 @@ function Asset({ id }: { id: string }) {
                       plan={rec.plan}
                       stages={rec.stages}
                       approvals={rec.approvals}
+                      onRunFrom={running ? undefined : setRunFrom}
                       onOpenLog={(s) =>
                         rec.stages[s]?.log &&
                         setOpened(file(rec.stages[s].log!))
@@ -1141,6 +1160,36 @@ function Asset({ id }: { id: string }) {
       </div>
 
       <FileDialog file={opened} onClose={() => setOpened(null)} />
+      <Confirm
+        open={!!runFrom}
+        title={t("assetViewPage.runFromTitle", { stage: runFrom?.title })}
+        description={t("assetViewPage.runFromDescription")}
+        action={t("panels.runFromHere")}
+        onConfirm={() => rerun(runFrom!.id)}
+        onClose={() => {
+          setRunFrom(null)
+          setBudget("")
+        }}
+      >
+        {/* Only while no kept stage was built to the old budget. */}
+        {runFrom &&
+        rec &&
+        rec.plan.findIndex((r) => r.params?.max_triangles !== undefined) >=
+          rec.plan.findIndex((r) => r.id === runFrom.id) ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor="rerun-budget">
+              {t("assetViewPage.rerunBudget")}
+            </Label>
+            <Input
+              id="rerun-budget"
+              type="number"
+              min={1}
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+            />
+          </div>
+        ) : null}
+      </Confirm>
       <DecideDialog
         gate={gate}
         onClose={() => setGate(null)}

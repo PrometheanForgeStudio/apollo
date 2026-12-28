@@ -3987,6 +3987,8 @@ export interface components {
             };
             /** From Version */
             from_version?: string | null;
+            /** From Stage */
+            from_stage?: string | null;
             /**
              * Allow Remote
              * @default false
