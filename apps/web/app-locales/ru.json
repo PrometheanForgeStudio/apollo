@@ -408,6 +408,7 @@
       "optional": "опционально",
       "asksApprovalBefore": "запрашивает одобрение (до)",
       "asksApprovalAfter": "запрашивает одобрение (после)",
+      "usually": "обычно {{time}}",
       "note": "Заметка: {{note}}",
       "log": "журнал",
       "approve": "Одобрить",

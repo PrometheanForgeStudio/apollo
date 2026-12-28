@@ -107,6 +107,16 @@ class History:
         return statistics.median(times[-RECENT:]) if times else None
 
 
+def add_usual(rows: list[dict], library_root: Path) -> None:
+    """Put `usual_s` on the plan rows whose stage has taken a second or more here before. A stage
+    that never ran, or is over at once, gets nothing."""
+    history = History(library_root)
+    for row in rows:
+        usual = history.usual(row)
+        if usual is not None and usual >= 1 and not row.get("skip_reason"):
+            row["usual_s"] = round(usual)
+
+
 @dataclass
 class _Current:
     title: str

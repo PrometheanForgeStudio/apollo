@@ -408,6 +408,7 @@
       "optional": "選用",
       "asksApprovalBefore": "核准前 (前)",
       "asksApprovalAfter": "核准後 (後)",
+      "usually": "通常 {{time}}",
       "note": "備註: {{note}}",
       "log": "日誌",
       "approve": "核准",

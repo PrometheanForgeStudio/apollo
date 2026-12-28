@@ -408,6 +408,7 @@
       "optional": "optional",
       "asksApprovalBefore": "bittet um Freigabe (vorher)",
       "asksApprovalAfter": "bittet um Freigabe (nachher)",
+      "usually": "meist {{time}}",
       "note": "Notiz: {{note}}",
       "log": "Protokoll",
       "approve": "Freigeben",

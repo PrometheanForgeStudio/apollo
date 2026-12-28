@@ -408,6 +408,7 @@
       "optional": "optional",
       "asksApprovalBefore": "asks for approval (before)",
       "asksApprovalAfter": "asks for approval (after)",
+      "usually": "usually {{time}}",
       "note": "Note: {{note}}",
       "log": "log",
       "approve": "Approve",

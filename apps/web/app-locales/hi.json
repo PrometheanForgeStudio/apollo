@@ -408,6 +408,7 @@
       "optional": "वैकल्पिक",
       "asksApprovalBefore": "अनुमोदन पूछें (पहले)",
       "asksApprovalAfter": "अनुमोदन पूछें (बाद में)",
+      "usually": "आम तौर पर {{time}}",
       "note": "नोट: {{note}}",
       "log": "लॉग",
       "approve": "अनुमोदन करें",

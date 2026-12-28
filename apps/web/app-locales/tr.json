@@ -408,6 +408,7 @@
       "optional": "isteğe bağlı",
       "asksApprovalBefore": "önceden onay ister",
       "asksApprovalAfter": "sonradan onay ister",
+      "usually": "genellikle {{time}}",
       "note": "Not: {{note}}",
       "log": "kayıt",
       "approve": "Onayla",

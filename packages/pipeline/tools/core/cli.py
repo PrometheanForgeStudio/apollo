@@ -481,7 +481,9 @@ def _handle(args: argparse.Namespace) -> int:
         return 0
     if args.domain == "pipeline":
         from tools.core import pipelines
+        from tools.core.assets import Library
         from tools.core.pipeline import PlanError, plan
+        from tools.core.progress import add_usual
 
         if args.pipeline_cmd == "list":
             data = [p.describe() for p in pipelines.PIPELINES.values()]
@@ -492,6 +494,7 @@ def _handle(args: argparse.Namespace) -> int:
         except PlanError as e:
             _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
             return 1
+        add_usual(rows, Library().root)
         _print({"ok": True, "plan": rows}, args.json,
                "\n".join(f"{r['id']:<14} {r.get('provider', '')}  {r.get('skip_reason', '')}" for r in rows))
         return 0

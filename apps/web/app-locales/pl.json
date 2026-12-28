@@ -408,6 +408,7 @@
       "optional": "opcjonalnie",
       "asksApprovalBefore": "pyta o zatwierdzenie (przed)",
       "asksApprovalAfter": "pyta o zatwierdzenie (po)",
+      "usually": "zwykle {{time}}",
       "note": "Uwaga: {{note}}",
       "log": "dziennik",
       "approve": "Zatwierdź",

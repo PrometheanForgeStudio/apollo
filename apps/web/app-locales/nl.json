@@ -408,6 +408,7 @@
       "optional": "optioneel",
       "asksApprovalBefore": "vraagt goedkeuring (voor)",
       "asksApprovalAfter": "vraagt goedkeuring (na)",
+      "usually": "meestal {{time}}",
       "note": "Nota: {{note}}",
       "log": "logboek",
       "approve": "Goedkeuren",

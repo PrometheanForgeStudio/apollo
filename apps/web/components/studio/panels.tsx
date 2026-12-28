@@ -110,6 +110,9 @@ export const STAGE_ICON = {
   rejected: <XCircle className="size-4 text-red-600 dark:text-red-400" />,
 }
 
+const duration = (seconds: number) =>
+  seconds < 90 ? `${seconds}s` : `${Math.round(seconds / 60)} min`
+
 /** The plan, stage by stage, with each stage's live state when there is one. */
 export function StageTimeline({
   plan,
@@ -200,6 +203,11 @@ export function StageTimeline({
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               {st?.seconds !== undefined && <span>{st.seconds}s</span>}
+              {!st && row.usual_s ? (
+                <span>
+                  {t("panels.usually", { time: duration(row.usual_s) })}
+                </span>
+              ) : null}
               {(st?.attempts ?? 0) > 1 && (
                 <span>{t("panels.tries", { count: st?.attempts })}</span>
               )}

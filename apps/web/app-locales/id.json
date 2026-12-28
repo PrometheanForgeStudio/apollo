@@ -408,6 +408,7 @@
       "optional": "Opsional",
       "asksApprovalBefore": "Minta Persetujuan (Sebelum)",
       "asksApprovalAfter": "Minta Persetujuan (Sesudah)",
+      "usually": "biasanya {{time}}",
       "note": "Catatan: {{note}}",
       "log": "Log",
       "approve": "Setujui",

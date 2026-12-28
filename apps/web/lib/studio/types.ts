@@ -161,6 +161,7 @@ export type PlanRow = {
   optional: boolean
   marks: Level | null
   skip_reason?: string
+  usual_s?: number // how long this stage usually takes here, in a plan
   licences?: LicenceRecord[]
   remote?: boolean
   approval: "before" | "after" | null // this stage is a human approval gate

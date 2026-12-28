@@ -408,6 +408,7 @@
       "optional": "Valfritt",
       "asksApprovalBefore": "Begär godkännande (före)",
       "asksApprovalAfter": "Begär godkännande (efter)",
+      "usually": "brukar ta {{time}}",
       "note": "Anteckning: {{note}}",
       "log": "Logg",
       "approve": "Godkänn",

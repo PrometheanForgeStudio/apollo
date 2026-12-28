@@ -408,6 +408,7 @@
       "optional": "선택 사항",
       "asksApprovalBefore": "승인 요청 (전)",
       "asksApprovalAfter": "승인 요청 (후)",
+      "usually": "보통 {{time}}",
       "note": "메모: {{note}}",
       "log": "로그",
       "approve": "승인",

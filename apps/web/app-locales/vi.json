@@ -408,6 +408,7 @@
       "optional": "Tùy chọn",
       "asksApprovalBefore": "Yêu cầu phê duyệt (trước)",
       "asksApprovalAfter": "Yêu cầu phê duyệt (sau)",
+      "usually": "thường {{time}}",
       "note": "Ghi chú: {{note}}",
       "log": "Nhật ký",
       "approve": "Phê duyệt",

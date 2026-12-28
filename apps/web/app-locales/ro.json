@@ -408,6 +408,7 @@
       "optional": "Opțional",
       "asksApprovalBefore": "Cere Aprobare (Înainte)",
       "asksApprovalAfter": "Cere Aprobare (După)",
+      "usually": "de obicei {{time}}",
       "note": "Notă: {{note}}",
       "log": "Jurnal",
       "approve": "Aprobă",

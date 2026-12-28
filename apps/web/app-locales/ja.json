@@ -408,6 +408,7 @@
       "optional": "オプション",
       "asksApprovalBefore": "承認を求める (前)",
       "asksApprovalAfter": "承認を求める (後)",
+      "usually": "通常 {{time}}",
       "note": "メモ: {{note}}",
       "log": "ログ",
       "approve": "承認",

@@ -7,7 +7,7 @@ from unittest import mock
 
 from tools.core.assets import Library
 from tools.core.pipeline import Pipeline, Stage, run
-from tools.core.progress import History, Reporter, diffusion_step, engine_step
+from tools.core.progress import History, Reporter, add_usual, diffusion_step, engine_step
 from tools.core.providers import StageOutput, default_registry
 from tools.core.storage import read_json, write_json
 
@@ -120,6 +120,20 @@ class Estimates(unittest.TestCase):
         self.assertIsNone(data["remaining_s"])
         self.assertEqual(data["detail"], "part 5 of 6, step 4 of 8")
         self.assertEqual(data["fraction"], 0.775)
+
+
+class PlanTimes(unittest.TestCase):
+    def test_only_stages_that_took_a_while_here_say_a_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [{"id": "mesh", "capability": "mesh", "provider": "maker"},
+                    {"id": "look", "capability": "look", "provider": "maker"},
+                    {"id": "check", "capability": None, "provider": "apollo"},
+                    {"id": "new", "capability": "new", "provider": "maker"}]
+            write_json(Path(tmp) / "crate" / "v0001" / "version.json", {
+                "plan": rows[:3], "stages": {"mesh": {"status": "completed", "seconds": 95.4},
+                                             "look": {"status": "completed", "seconds": 0.2}}})
+            add_usual(rows, Path(tmp))
+            self.assertEqual([r.get("usual_s") for r in rows], [95, None, None, None])
 
 
 class InARun(unittest.TestCase):

@@ -408,6 +408,7 @@
       "optional": "Volitelné",
       "asksApprovalBefore": "Vyžadovat schválení (před)",
       "asksApprovalAfter": "Vyžadovat schválení (po)",
+      "usually": "obvykle {{time}}",
       "note": "Poznámka: {{note}}",
       "log": "Protokol",
       "approve": "Schválit",
