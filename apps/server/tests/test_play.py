@@ -55,7 +55,9 @@ elif "res://tests/run_tests.gd" in args:
         printed = open(said).read()
         print(printed)
         sys.exit(int(" fail" in printed))
-    print("SCRIPT ERROR: a test failed")
+    print("SCRIPT ERROR: a test failed", flush=True)
+    if open(os.path.join(folder, "tests/run_tests.gd")).read() == "hangs":
+        time.sleep(60)
     # A real runner ends well when the script it tests never loaded.
     sys.exit(0 if open(os.path.join(folder, "tests/run_tests.gd")).read() else 1)
 else:
@@ -149,6 +151,18 @@ def test_script_errors_fail_tests_that_end_well(admin: TestClient, game: Path) -
     state = wait(admin, lambda s: not s["busy"])
     assert state["run"]["exit_code"] == 1
     assert "script errors, so this run failed" in state["log"]
+
+
+def test_a_script_error_does_not_leave_tests_hanging(
+    admin: TestClient, game: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(play, "QUIET_AFTER_ERROR", 1)
+    (game / "tests").mkdir()
+    (game / "tests" / "run_tests.gd").write_text("hangs", "utf-8")
+    run(admin, kind="tests")
+    state = wait(admin, lambda s: not s["busy"])
+    assert state["run"]["exit_code"] == 1
+    assert "nothing for 1 s after a script error" in state["log"]
 
 
 PRESETS = """[preset.0]

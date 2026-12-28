@@ -47,6 +47,7 @@ PRESETS = "export_presets.cfg"
 IMPORT_TIMEOUT = 600
 EXPORT_TIMEOUT = 3600
 TEST_TIMEOUT = 600
+QUIET_AFTER_ERROR = 30
 SHOT_TIMEOUT = 15
 MAX_EVENTS = 50
 MAX_PLAY_SECONDS = 60
@@ -553,6 +554,30 @@ def _script_failed(run: Run, start: int) -> bool:
     return bool(_SCRIPT_ERROR.search(_printed(run, start)))
 
 
+class _Hung(Exception):
+    """A Godot script failed and nothing more is coming."""
+
+
+def _wait(run: Run, timeout: float | None, start: int | None) -> int:
+    """The exit code of the running step. `start` is where its output begins in the log, for a
+    step that runs a script to its end: a script error can stop the script before its `quit`, and
+    Godot then stays open. One that reports an error and then says nothing is not waited for."""
+    if start is None or timeout is None:
+        return run.process.wait(timeout)
+    deadline = time.monotonic() + timeout
+    size, since = start, time.monotonic()
+    while True:
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            return run.process.wait(max(0, min(1, deadline - time.monotonic())))
+        now = time.monotonic()
+        if now >= deadline:
+            raise subprocess.TimeoutExpired(run.process.args, timeout)
+        if (grown := run.log.stat().st_size) != size:
+            size, since = grown, now
+        elif now - since >= QUIET_AFTER_ERROR and _script_failed(run, start):
+            raise _Hung
+
+
 def _checks(run: Run, start: int, ended_well: bool) -> dict[str, str]:
     """What the tests said of each criterion. One "fail" outweighs any "ok", and an "ok" from a run
     that failed counts for nothing: a test may have passed on code that never loaded."""
@@ -602,6 +627,7 @@ def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False
                 if sandboxed:
                     # The person's home can't be read or written, for the import either.
                     apart = {"HOME": str(run.saves), "TMPDIR": str(run.saves / ".tmp")}
+                script = index == len(steps) - 1 and run.kind in SANDBOXED
                 if index == len(steps) - 1:
                     out.flush()
                     last = run.log.stat().st_size
@@ -617,7 +643,7 @@ def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False
                         start_new_session=True,
                     )
                 try:
-                    code = run.process.wait(timeout)
+                    code = _wait(run, timeout, last if script else None)
                     # What comes next would run what was built before, and pass for this.
                     if code and run.strict:
                         break
@@ -625,6 +651,15 @@ def _drive(run: Run, steps: list[Step], own_saves: bool, sandboxed: bool = False
                     _kill(run.process)
                     run.process.wait()
                     out.write(f"\nERROR: Stopped after {timeout:.0f} s.\n".encode())
+                    code = 1
+                    break
+                except _Hung:
+                    _kill(run.process)
+                    run.process.wait()
+                    out.write(
+                        f"\nERROR: Stopped: nothing for {QUIET_AFTER_ERROR:.0f} s after a script "
+                        "error, which can keep a script from reaching `quit`.\n".encode()
+                    )
                     code = 1
                     break
     except OSError as exc:
