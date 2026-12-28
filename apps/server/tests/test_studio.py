@@ -13,6 +13,7 @@ from pydantic_ai.models.test import TestModel
 from test_mcp_server import names, rpc, token
 
 from prometheus.assistant import chat
+from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
 from prometheus.studio import agent_ui, assets, commands, tools
 from prometheus.studio.runs import RunStore, parse_progress
@@ -733,3 +734,14 @@ def test_a_change_names_only_what_differs(tmp_path: Path) -> None:
     # An agent that brings no history is taken at its word.
     ctx.messages = []
     assert agent_ui.show_ui(ctx, change=True, remove=["b1"]) == "Shown to the person."
+
+
+def test_an_installed_agent_program_is_found_after_the_persons_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APOLLO_CLAUDE_ACP_DIR", str(tmp_path / "acp"))
+    monkeypatch.setenv("PATH", "/usr/bin")
+    studio._find_installed_agents()
+    studio._find_installed_agents()
+    found = str(tmp_path / "acp" / "node_modules" / ".bin")
+    assert os.environ["PATH"].split(os.pathsep) == ["/usr/bin", found]

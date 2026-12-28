@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tools.core import claude_acp_setup as claude_acp
 from tools.core import components
 from tools.core import pixal3d_setup as pixal
 
@@ -112,6 +113,34 @@ class ComponentsTest(unittest.TestCase):
     def test_skintokens_is_set_up_by_apollos_own_copy_of_the_rigger(self):
         row = components.Component("skintokens", "SkinTokens auto-rig", "model", "")
         self.assertEqual(Path(components._command(row)[2]).parent.name, "kiln")
+
+    def test_the_claude_adapter_installs_only_into_its_own_folder(self):
+        folder = self.engine.parent / "acp"
+        with mock.patch.dict(os.environ, {"APOLLO_CLAUDE_ACP_DIR": str(folder)}), \
+                mock.patch.object(claude_acp.locate, "find", return_value="/x/npm"), \
+                mock.patch.object(claude_acp, "node_too_old", return_value=False), \
+                mock.patch.object(claude_acp.subprocess, "run") as run:
+            claude_acp.install()
+            argv = run.call_args.args[0]
+            self.assertEqual(argv[:2], ["/x/npm", "ci"])
+            self.assertIn("--ignore-scripts", argv)
+            self.assertTrue((folder / "package-lock.json").is_file())
+            claude_acp.remove()
+            self.assertFalse(folder.exists())
+            folder.mkdir()
+            (folder / "notes.txt").write_text("mine")
+            with self.assertRaisesRegex(RuntimeError, "did not put there"):
+                claude_acp.install()
+            with self.assertRaisesRegex(RuntimeError, "not removed"):
+                claude_acp.remove()
+
+    def test_the_claude_adapter_is_pinned(self):
+        lock = json.loads((claude_acp.LOCK / "package-lock.json").read_text())["packages"]
+        self.assertEqual(lock["node_modules/@agentclientprotocol/claude-agent-acp"]["version"], claude_acp.VERSION)
+        for name, found in lock.items():
+            if name:
+                self.assertIn("integrity", found, name)
+                self.assertNotIn("hasInstallScript", found, name)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ PACKAGES = {
     "godot": (["--cask", "godot"], True, "GodotEngine.GodotEngine"),
     "ffmpeg": (["ffmpeg"], False, "Gyan.FFmpeg"),
     "git": (["git"], False, "Git.Git"),
+    "node": (["node"], False, "OpenJS.NodeJS.LTS"),
     "cmake": (["cmake"], False, "Kitware.CMake"),
     "uv": (["uv"], False, "astral-sh.uv"),
 }

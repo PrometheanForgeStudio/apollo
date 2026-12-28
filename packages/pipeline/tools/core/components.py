@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tools.core import acestep_setup as acestep
+from tools.core import claude_acp_setup as claude_acp
 from tools.core import gltf_validator_setup as gltf_validator
 from tools.core import gltfpack_setup as gltfpack
 from tools.core import hunyuan_setup as hunyuan
@@ -55,6 +56,8 @@ TOOLS = {
               "MIT"),
     "ffmpeg": ("FFmpeg", "converts and measures audio", "https://ffmpeg.org/download.html", "LGPL or GPL"),
     "git": ("Git", "fetches the engine's source", "https://git-scm.com/downloads", "GPL-2.0"),
+    "node": ("Node.js", "runs web games, the glTF Validator and Claude Code in the chat",
+             "https://nodejs.org/en/download", "MIT"),
     "cmake": ("CMake", "builds the engine", "https://cmake.org/download/", "BSD-3-Clause"),
     "uv": ("uv", "creates the AI Python environment and installs its packages",
            "https://docs.astral.sh/uv/getting-started/installation/", "Apache-2.0 or MIT"),
@@ -239,6 +242,19 @@ def _validator() -> Component:
                      hint="" if node else "It runs with Node.js: install that too.")
 
 
+def _claude_acp() -> Component:
+    here = claude_acp.installed()
+    return Component("claude-agent-acp", "Claude Code in the chat (claude-agent-acp)", "tool",
+                     "lets Claude Code answer in Apollo's chat, with your own Claude sign-in",
+                     "Adapter Apache-2.0; Claude Agent SDK and Claude Code: Anthropic's terms, not open source",
+                     "https://www.npmjs.com/package/@agentclientprotocol/claude-agent-acp", claude_acp.SIZE_GB,
+                     here, str(claude_acp.folder()), _used(claude_acp.folder()) if here else None, ["node"],
+                     "" if here else "not downloaded", installable=not here,
+                     removable=claude_acp.ours().is_file(),
+                     hint=f"Needs Node.js {claude_acp.NODE_MAJOR} or newer. Anthropic's terms: "
+                          "https://code.claude.com/docs/en/legal-and-compliance")
+
+
 def _usd_check() -> Component:
     here = usd_check.installed()
     return Component("usd-check", "USDZ checker (usd-core)", "tool",
@@ -375,7 +391,7 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _validator(), _usd_check(), _unimate(),
+    listed = [*_engine_models(), _hunyuan(), _sf3d(), *_hub_models(), *_sdcpp(), _qwen(), _acestep(), _moss(), _esrgan(), _skintokens(), *_tools(), _gltfpack(), _validator(), _usd_check(), _claude_acp(), _unimate(),
             _python_env(), _python()]
     return [*listed, *_warned(listed)]
 
@@ -408,6 +424,8 @@ def _command(c: Component) -> list[str]:
         return [sys.executable, "-u", "-m", "tools.core.gltfpack_setup", "--yes"]
     if c.id == "usd-check":
         return [sys.executable, "-u", "-m", "tools.core.usd_check_setup", "--yes"]
+    if c.id == "claude-agent-acp":
+        return [sys.executable, "-u", "-m", "tools.core.claude_acp_setup", "--yes"]
     if c.id == "gltf-validator":
         return [sys.executable, "-u", "-m", "tools.core.gltf_validator_setup", "--yes"]
     if c.id == "hunyuan3d":
@@ -493,6 +511,9 @@ def remove(component_id: str) -> Component:
         return get(component_id)
     if c.id == "usd-check":
         usd_check.remove()
+        return get(component_id)
+    if c.id == "claude-agent-acp":
+        claude_acp.remove()
         return get(component_id)
     if c.id == "gltf-validator":
         for name in gltf_validator.FILES:      # only the files Apollo wrote

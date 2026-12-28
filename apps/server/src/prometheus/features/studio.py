@@ -7,6 +7,7 @@ a person's. An MCP token with full control can decide one (see prometheus.mcp_ap
 import asyncio
 import contextlib
 import logging
+import os
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -32,9 +33,21 @@ async def _schedule(runs: RunStore) -> None:
         await asyncio.sleep(2)
 
 
+def _find_installed_agents() -> None:
+    """Let the chat start the agent program Apollo installed (`tools.core.claude_acp_setup`).
+    Last on the path, so one the person installed themselves still wins."""
+    override = os.environ.get("APOLLO_CLAUDE_ACP_DIR")
+    root = Path(override or "~/apollo/engines/claude-agent-acp").expanduser()
+    found = str(root / "node_modules" / ".bin")
+    path = os.environ.get("PATH", os.defpath)
+    if found not in path.split(os.pathsep):
+        os.environ["PATH"] = f"{path}{os.pathsep}{found}"
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     data_dir = app.state.settings.data_dir
+    _find_installed_agents()
 
     def game_repo() -> Path | None:
         repo = ProjectStore(data_dir).active().repo_root
