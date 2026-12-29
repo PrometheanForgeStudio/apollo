@@ -22,6 +22,7 @@ from prometheus.studio.projects import ProjectStore
 from prometheus.studio.run_log import parse_progress
 from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, library
+from prometheus.studio.tools import skills as skill_tools
 from prometheus.tooling import ToolContext
 
 
@@ -712,12 +713,45 @@ def test_skills_are_read_from_their_own_folder_only(app, admin: TestClient) -> N
     skills = {s["name"]: s for s in by_name["list_skills"](ctx)}
     assert {"create-asset", "change-asset", "review-asset", "finish-asset"} <= set(skills)
     for name, skill in skills.items():
-        assert skill["description"]
-        for path in skill["files"]:
+        for path in skill.get("files", ["SKILL.md"]):
             assert by_name["read_skill"](ctx, name, path)
     for name, path in [("..", "SKILL.md"), ("create-asset", "../NOTICE"), ("create-asset", "x.md")]:
         with pytest.raises(ModelRetry):
             by_name["read_skill"](ctx, name, path)
+
+
+def test_engine_skills_follow_the_projects_engine(app, tmp_path: Path, monkeypatch) -> None:
+    ctx = SimpleNamespace(
+        deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    )
+    by_name = {t.name: t.function for t in TOOLS}
+    project = SimpleNamespace(repo_root=tmp_path)
+    monkeypatch.setattr(skill_tools, "active_project", lambda _: project)
+
+    def listed() -> set[str]:
+        return {s["name"] for s in by_name["list_skills"](ctx)}
+
+    every = listed()
+    engine_skills = {"godot-physics", "unity-physics", "unreal-packaging", "phaser-core"}
+    assert engine_skills <= every
+    # The library comes by name; what a task needs is searched for.
+    by_skill = {s["name"]: s for s in by_name["list_skills"](ctx)}
+    assert by_skill["godot-physics"] == {"name": "godot-physics"}
+    assert by_skill["create-asset"]["description"]
+    [best, *others] = by_name["list_skills"](ctx, "godot tilemap autotiling")
+    assert best["name"] == "godot-tilemap" and best["description"] and "SKILL.md" in best["files"]
+    assert len(others) < skill_tools.MATCHES
+    (tmp_path / "project.godot").write_text("")
+    godot = listed()
+    assert {"godot-physics", "create-asset", "audio-design", "platformer"} <= godot
+    assert not {"unity-physics", "unreal-packaging", "phaser-core"} & godot
+    (tmp_path / "project.godot").unlink()
+    (tmp_path / "package.json").write_text("{}")
+    web = listed()
+    assert {"phaser-core", "web-game-playtest"} <= web
+    assert "godot-physics" not in web
+    # Left off the list, but a skill that names another can still send the agent to it.
+    assert by_name["read_skill"](ctx, "godot-physics")
 
 
 def test_only_models_of_the_project_can_be_imported(app, admin: TestClient, tmp_path: Path) -> None:

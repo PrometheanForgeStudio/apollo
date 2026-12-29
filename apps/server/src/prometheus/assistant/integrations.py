@@ -96,7 +96,7 @@ async def toolsets(
             log.warning("integration %s can't be used", row.id, exc_info=True)
             failed.append(row.name)
         else:
-            ready.append(toolset.approval_required().prefixed(row.id))
+            ready.append(toolset.approval_required().prefixed(row.id).defer_loading())
     return ready, failed
 
 
@@ -114,5 +114,5 @@ async def local_toolsets(servers: list[LocalMcp]) -> tuple[list[AbstractToolset]
             log.warning("%s can't be used", server.name, exc_info=True)
             failed.append(server.name)
         else:
-            ready.append(toolset.prefixed(server.name))
+            ready.append(toolset.prefixed(server.name).defer_loading())
     return ready, failed

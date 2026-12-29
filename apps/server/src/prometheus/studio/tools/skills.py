@@ -1,5 +1,6 @@
 """How to work in Apollo: the skills an agent reads."""
 
+import re
 from pathlib import Path
 
 from pydantic_ai import ModelRetry, RunContext
@@ -7,33 +8,106 @@ from sqlmodel import Session
 
 from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import knowledge
+from prometheus.studio.agent_context import active_project
 from prometheus.studio.env import pipeline_settings
+from prometheus.studio.play import engines
 from prometheus.tooling import ToolContext
+
+ENGINE_SKILLS = {
+    "godot": ("godot-",),
+    "unity": ("unity-",),
+    "unreal": ("unreal-",),
+    "threejs": ("threejs-", "phaser-", "pixijs-", "web-game-"),
+    "bevy": ("bevy-",),
+    "defold": ("defold-",),
+    "ebitengine": ("ebitengine-",),
+    "love": ("love2d-",),
+    "pygame": ("pygame-",),
+    "roblox": ("roblox-",),
+}
+"""The name prefixes of the app's skills that are for one engine, by the engine's id."""
+
+
+OWN_SKILLS = frozenset(
+    {
+        "animate-asset",
+        "build-game",
+        "change-asset",
+        "create-asset",
+        "design-game",
+        "finish-asset",
+        "lead-team",
+        "review-asset",
+    }
+)
+"""The app's skills that are always listed in full. The rest of the app's are a library, listed
+by name, and `about` searches them."""
+
+MATCHES = 5
+STOP_WORDS = frozenset(
+    {"and", "for", "how", "the", "use", "when", "with", "in", "of", "on", "to", "my"}
+)
 
 
 def skills_root() -> Path:
     return pipeline_settings().pipeline_dir / "skills"
 
 
-def _skill_folders(ctx: RunContext[ToolContext]) -> dict[str, Path]:
+def _other_engines(ctx: RunContext[ToolContext]) -> tuple[str, ...]:
+    """The prefixes to leave out of the list: none while nothing says which engine it is."""
+    folder = active_project(ctx).repo_root
+    mine = engines.detect(folder) if folder else None
+    if not mine:
+        return ()
+    return tuple(p for engine, found in ENGINE_SKILLS.items() if engine != mine for p in found)
+
+
+def _skill_folders(ctx: RunContext[ToolContext]) -> dict[str, tuple[Path, bool]]:
     """The skills the agent may see: the app's and the admin's own, minus the switched off."""
     with Session(ctx.deps.engine) as db:
         off = load_ai_settings(db).disabled_skills
     found = knowledge.skill_folders(ctx.deps.data_dir, [skills_root()])
-    return {name: folder for name, (folder, _) in found.items() if name not in off}
+    return {name: skill for name, skill in found.items() if name not in off}
 
 
-def list_skills(ctx: RunContext[ToolContext]) -> list:
+def _entry(name: str, folder: Path) -> dict:
+    files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md"))
+    return {"name": name, "description": knowledge.read_skill_file(folder)[0], "files": files}
+
+
+def _score(words: set[str], entry: dict) -> int:
+    name = set(entry["name"].split("-"))
+    described = set(re.findall(r"[a-z0-9]+", entry["description"].lower()))
+    return 3 * len(words & name) + len(words & described)
+
+
+def list_skills(ctx: RunContext[ToolContext], about: str = "") -> list:
     """How to work in Apollo: read the skill that fits before creating, changing, reviewing or
-    finishing an asset, or a task one of the admin's own skills covers. Each lists its reference
-    files.
+    finishing an asset, or before working on the game.
+
+    Apollo's and the admin's skills come with a description and their reference files. The rest
+    are a library (engines, game design, art, audio, publishing) and come by name only: read
+    one by its name, or give `about` to find the ones for a task.
+
+    Args:
+        about: The task in a few words, such as "double jump platformer". Returns the best
+            matches only, with their descriptions and files.
     """
-    out = []
-    for name, folder in sorted(_skill_folders(ctx).items()):
-        files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md"))
-        about = knowledge.read_skill_file(folder)[0]
-        out.append({"name": name, "description": about, "files": files})
-    return out
+    hidden = _other_engines(ctx)
+    found = [
+        (name, folder, own)
+        for name, (folder, own) in sorted(_skill_folders(ctx).items())
+        if own or not name.startswith(hidden)
+    ]
+    words = set(re.findall(r"[a-z0-9]+", about.lower())) - STOP_WORDS
+    if words:
+        scored = [(_score(words, e), e) for e in (_entry(n, f) for n, f, _ in found)]
+        best = sorted((s for s in scored if s[0]), key=lambda s: -s[0])
+        return [entry for _, entry in best[:MATCHES]]
+    return [
+        _entry(name, folder) if own or name in OWN_SKILLS else {"name": name}
+        for name, folder, own in found
+    ]
 
 
 def read_skill(ctx: RunContext[ToolContext], name: str, path: str = "SKILL.md") -> str:
@@ -43,10 +117,10 @@ def read_skill(ctx: RunContext[ToolContext], name: str, path: str = "SKILL.md") 
         name: From list_skills.
         path: From that skill's files.
     """
-    root = _skill_folders(ctx).get(name)
-    if root is None:
+    found = _skill_folders(ctx).get(name)
+    if found is None:
         raise ModelRetry("No such skill file; see list_skills")
-    root = root.resolve()
+    root = found[0].resolve()
     target = (root / path).resolve()
     if not target.is_relative_to(root) or not target.is_file():
         raise ModelRetry("No such skill file; see list_skills")

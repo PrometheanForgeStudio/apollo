@@ -35,6 +35,18 @@ description: Build a mechanic, feature or fix in the game's code with Apollo - r
 | See and play it | yes | yes | yes; no `action` events, keys use Unreal names (`SpaceBar`, `W`) |
 | Export | the game's presets | `web` (`npm run build`) | packaged for this machine |
 
+Other engines are tested, simulated and exported by their own tools. Apollo can't show or play them,
+and runs them without a sandbox. Say that nobody has seen the change running.
+
+| Engine | Tests | Simulation | Export |
+|---|---|---|---|
+| Bevy | `cargo test` | `examples/simulate.rs` | release build |
+| Ebitengine | `go test ./...` | `cmd/simulate/` | build |
+| pygame | `tests/test*.py` (unittest) | `tests/simulate.py` | none |
+| LÖVE | `tests/run_tests.lua`, loaded by `love . --test` | `tests/simulate.lua`, by `--simulate` | `.love` |
+| Defold | none | none | bob bundle |
+| Roblox (Rojo) | none | none | `.rbxl` place |
+
 A web game needs `install_packages` once in each working copy. Unreal compiles before it runs, which
 takes minutes; print what you need to check with `UE_LOG`.
 

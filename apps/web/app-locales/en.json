@@ -1126,7 +1126,13 @@
         "godot": "Godot",
         "unreal": "Unreal Engine",
         "unity": "Unity",
-        "threejs": "three.js"
+        "threejs": "three.js",
+        "bevy": "Bevy",
+        "defold": "Defold",
+        "ebitengine": "Ebitengine",
+        "love": "LÖVE",
+        "pygame": "pygame",
+        "roblox": "Roblox"
       },
       "noFolder": "Open a folder to keep a brief and tasks with your game.",
       "openFolder": "Open a folder",

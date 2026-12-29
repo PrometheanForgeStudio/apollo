@@ -45,6 +45,10 @@ class Engine:
     """Whether the game has packages to install."""
     plays_builds: ClassVar[bool] = False
     """Whether Apollo plays an exported build."""
+    live: ClassVar[bool] = True
+    """Whether Apollo can start the game, show it and play it."""
+    in_game_folder: ClassVar[bool] = False
+    """Whether its programs expect to be started in the game's folder."""
     strict: ClassVar[bool] = False
     """Whether a step that fails ends the run."""
     keeps_saves_apart: ClassVar[bool] = False

@@ -15,7 +15,7 @@ from pydantic_ai import ModelRetry
 
 from prometheus.mcp_server import offered_tools
 from prometheus.studio import builds, game_tools, play, task_list
-from prometheus.studio.play import drive, logs, results, sandbox, session
+from prometheus.studio.play import drive, engines, logs, results, sandbox, session
 from prometheus.studio.play.engines import base as engine_base
 from prometheus.studio.play.engines import godot as godot_engine
 from prometheus.studio.play.engines.base import Engine
@@ -724,3 +724,29 @@ def test_what_is_sandboxed_and_what_it_may_write(
     shutil.rmtree(shots)
     shots.symlink_to(tmp_path)
     assert str(shots) not in wrapped("game")
+
+
+@pytest.mark.parametrize(
+    ("engine", "file", "text"),
+    [
+        ("bevy", "Cargo.toml", '[dependencies]\nbevy = "0.16"\n'),
+        ("ebitengine", "go.mod", "require github.com/hajimehoshi/ebiten/v2 v2.8.0\n"),
+        ("pygame", "requirements.txt", "pygame-ce\n"),
+        ("love", "main.lua", ""),
+        ("defold", "game.project", ""),
+        ("roblox", "default.project.json", "{}"),
+    ],
+)
+def test_the_command_line_engines_are_told_apart(
+    tmp_path: Path, engine: str, file: str, text: str
+) -> None:
+    (tmp_path / file).write_text(text)
+    assert engines.detect(tmp_path) == engine
+    found = engines.of_folder(tmp_path)
+    assert found.id == engine and not found.live and not found.has_tests(tmp_path)
+    assert not engines.needs_install(tmp_path)
+    for preset in found.presets(tmp_path):
+        run = SimpleNamespace(kind="export", output=tmp_path / "out" / preset["file"])
+        program = type(found)("tool")
+        [(argv, limit)] = program.steps(run, tmp_path, tmp_path)
+        assert argv and limit

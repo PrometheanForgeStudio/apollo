@@ -1040,7 +1040,13 @@
         "godot": "Godot",
         "unreal": "Unreal Engine",
         "unity": "Unity",
-        "threejs": "three.js"
+        "threejs": "three.js",
+        "bevy": "Bevy",
+        "defold": "Defold",
+        "ebitengine": "Ebitengine",
+        "love": "LÖVE",
+        "pygame": "pygame",
+        "roblox": "Roblox"
       },
       "noFolder": "打开文件夹以保存游戏说明和任务。",
       "openFolder": "打开文件夹",

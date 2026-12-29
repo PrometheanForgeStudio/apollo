@@ -7,7 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from tools.core import engines, publish, roblox
+from tools.core import engines, locate, publish, roblox
 from tools.core.assets import Library
 from tools.core.cli.asset.disclosure import write_report
 from tools.core.cli.asset.exports import exported
@@ -120,6 +120,8 @@ def run(args: argparse.Namespace, lib: Library) -> int:
             from tools.core.providers.unity import editor as unity_editor
 
             program = unity_editor(found["version"])
+        elif found and found["id"] in engines.PROGRAMS:
+            program = locate.find(*engines.PROGRAMS[found["id"]])
         emit(
             {"engine": found, "program": program},
             args.json,

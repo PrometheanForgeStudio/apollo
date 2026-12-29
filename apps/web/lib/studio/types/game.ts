@@ -65,7 +65,17 @@ export type Overview = {
   /** Null when no folder is open. */
   folder: string | null
   engine: {
-    id: "godot" | "unreal" | "unity" | "threejs"
+    id:
+      | "godot"
+      | "unreal"
+      | "unity"
+      | "threejs"
+      | "bevy"
+      | "defold"
+      | "ebitengine"
+      | "love"
+      | "pygame"
+      | "roblox"
     version: string | null
   } | null
   brief: string

@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 from collections.abc import Sequence
+from copy import copy
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -244,6 +245,15 @@ Steps = dict[str, list[dict[str, str]]]
 """What the helper did, by the task it was given."""
 
 
+def _at_once(tool: Tool) -> Tool:
+    """The tool without deferred loading: a helper's tools are few already."""
+    if not tool.defer_loading:
+        return tool
+    loaded = copy(tool)
+    loaded.defer_loading = False
+    return loaded
+
+
 def _delegation(
     request: Request, limits: UsageLimits, steps: Steps, emit: Emit
 ) -> AbstractCapability[ToolContext]:
@@ -256,7 +266,7 @@ def _delegation(
             description=description,
             deps_type=ToolContext,
             instructions=[instructions, *guides(tools)],
-            toolsets=[FunctionToolset(tools)],
+            toolsets=[FunctionToolset([_at_once(t) for t in tools])],
             capabilities=[*harness.robustness(request.context.data_dir), *harness.safety()],
             **more,
         )

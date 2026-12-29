@@ -4,6 +4,8 @@ Tools that only read are also offered over MCP, so Claude Code, omp and other ag
 library, plans and runs. Tools that change something ask an admin in the chat first.
 """
 
+from copy import copy
+
 from pydantic_ai import Tool
 
 from prometheus.studio.agent_context import PROPOSES
@@ -61,7 +63,24 @@ from prometheus.studio.tools.sources import (
 
 __all__ = ["TOOLS", "skills_root"]
 
-TOOLS = (
+ALWAYS_LOADED = frozenset(
+    {
+        "studio_project",
+        "list_skills",
+        "read_skill",
+        "game_overview",
+        "read_design",
+        "game_log",
+        "game_picture",
+        "list_assets",
+        "show_asset",
+        "show_ui",
+    }
+)
+"""The tools an agent has from the start: what every team role has, the assets and show_ui. It
+searches for the others when a task needs them, so their schemas aren't loaded until then."""
+
+_EVERY_TOOL = (
     Tool(studio_project),
     Tool(list_team),
     Tool(read_role),
@@ -118,3 +137,15 @@ TOOLS = (
     Tool(publish_asset, requires_approval=True),
     Tool(run_command, requires_approval=True),
 )
+
+
+
+def _on_demand(tool: Tool) -> Tool:
+    if tool.name in ALWAYS_LOADED:
+        return tool
+    deferred = copy(tool)
+    deferred.defer_loading = True
+    return deferred
+
+
+TOOLS = tuple(_on_demand(t) for t in _EVERY_TOOL)

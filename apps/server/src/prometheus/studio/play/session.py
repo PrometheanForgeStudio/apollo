@@ -57,6 +57,8 @@ def start(
     folder = _target(data_dir, project, build_id)
     if not engine.ready():
         raise PlayError(engine.missing)
+    if kind == "game" and not engine.live:
+        raise PlayError("Apollo can't show or play this engine's games yet: test or export it")
     if kind == "install" and not engine.installs:
         raise PlayError("Only web games have packages to install")
     if kind == "tests" and not engines.has_tests(folder):

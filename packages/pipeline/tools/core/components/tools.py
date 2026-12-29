@@ -21,6 +21,14 @@ TOOLS = {
     "cmake": ("CMake", "builds the engine", "https://cmake.org/download/", "BSD-3-Clause"),
     "uv": ("uv", "creates the AI Python environment and installs its packages",
            "https://docs.astral.sh/uv/getting-started/installation/", "Apache-2.0 or MIT"),
+    "go": ("Go", "tests and builds Ebitengine games", "https://go.dev/dl/", "BSD-3-Clause"),
+    "cargo": ("Rust (Cargo)", "tests and builds Bevy games", "https://rustup.rs", "Apache-2.0 or MIT"),
+    "love": ("LÖVE", "tests LÖVE games", "https://love2d.org", "zlib"),
+    "rojo": ("Rojo", "builds Roblox place files", "https://rojo.space/docs/v7/getting-started/installation/",
+             "MPL-2.0"),
+    "bob": ("Defold's bob.jar", "builds Defold games (set APOLLO_BOB to the file)",
+            "https://defold.com/manuals/bob/", "Defold License"),
+    "java": ("Java", "runs Defold's bob.jar", "https://adoptium.net", "GPL-2.0 with Classpath Exception"),
 }
 
 

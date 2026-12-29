@@ -74,6 +74,10 @@ def start_game(
     game_picture, game_input and game_log, and stop_game when done. Saves made by runs from Apollo
     are kept apart from the person's own.
 
+    Bevy, Defold, Ebitengine, LÖVE, pygame and Roblox games can't be shown or played: use kind
+    "tests" (cargo test, go test, unittest in tests/, LÖVE's tests/run_tests.lua; Defold and
+    Roblox have none) or export_game.
+
     Run a task's tests with this tool, not by running the engine yourself: only a run made here is
     recorded against the branch and its criteria.
 

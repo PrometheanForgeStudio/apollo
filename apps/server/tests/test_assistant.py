@@ -278,10 +278,10 @@ def test_an_integrations_tools_need_approval(
         "token": "s3cret",
     }
     assert admin.post("/api/ai/integrations", json=body).status_code == 201
-    script.steps = [("demo_whoami", {}), "Done."]
+    script.steps = [("search_tools", {"queries": ["whoami"]}), ("demo_whoami", {}), "Done."]
     send(admin, chat, "Ask the server")
-    assert parts(admin, chat)[1] == ("assistant", "tool", "demo_whoami", "pending")
-    seen = events(decide(admin, chat, {"call-1": True}))
+    assert ("assistant", "tool", "demo_whoami", "pending") in parts(admin, chat)
+    seen = events(decide(admin, chat, {"call-2": True}))
     assert any(name == "tool_result" and "s3cret" in data["result"] for name, data in seen)
 
 

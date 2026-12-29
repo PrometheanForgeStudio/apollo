@@ -9,6 +9,10 @@ A token with full control also gets the whole REST API (see prometheus.mcp_api),
 can do what its owner can in the web app, with nobody asked. Where a tool and a route have
 the same name the tool wins, so that every agent sees the same arguments. Tools marked
 `metadata={"remote": False}` are never offered to either.
+
+A client that loads every tool at once can ask for `/api/mcp?load=on_demand`: it is then given
+the tools that aren't deferred, `find_tools` to search the rest and `use_tool` to call one. What
+a token may do is the same. A chat's own agent isn't given this URL: the chat names each call.
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ import contextlib
 import hashlib
 import json
 import logging
+import re
 import secrets
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -124,6 +129,47 @@ def _content(part: object) -> types.TextContent | types.ImageContent:
     return types.TextContent(type="text", text=text)
 
 
+FIND_TOOLS = types.Tool(
+    name="find_tools",
+    description="Find the tools for a task. Only a few are listed at the start; this returns "
+    "the rest that match, with their input schemas. Call one with use_tool.",
+    input_schema={
+        "type": "object",
+        "properties": {"about": {"type": "string", "description": "The task in a few words"}},
+        "required": ["about"],
+    },
+    annotations=types.ToolAnnotations(read_only_hint=True),
+)
+USE_TOOL = types.Tool(
+    name="use_tool",
+    description="Call a tool that find_tools returned.",
+    input_schema={
+        "type": "object",
+        "properties": {"name": {"type": "string"}, "arguments": {"type": "object"}},
+        "required": ["name"],
+    },
+)
+MATCHES = 8
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]{3,}", text.lower().replace("_", " ")))
+
+
+def find_tools(listed: Sequence[types.Tool], about: str) -> list[dict[str, Any]]:
+    """The listed tools that match, best first. A word in the name counts for more."""
+    words = _words(about)
+    scored = [
+        (3 * len(words & _words(t.name)) + len(words & _words(t.description or "")), t)
+        for t in listed
+    ]
+    best = sorted((s for s in scored if s[0]), key=lambda s: -s[0])[:MATCHES]
+    return [
+        {"name": t.name, "description": t.description, "input_schema": t.input_schema}
+        for _, t in best
+    ]
+
+
 def offered_tools(tools: Sequence[Tool], proposing: bool = False) -> dict[str, Tool]:
     """The tools this server gives out: ones that change nothing, and with `proposing` also
     the ones that only queue something for a person to approve."""
@@ -155,6 +201,27 @@ def _bridged(request: Request) -> tuple[dict[str, Tool], Mapping[str, RemoteTool
     return {n: t for n, t in gated.items() if n in bridge.gated}, bridge.remote
 
 
+def _listed(request: Request) -> list[types.Tool]:
+    """Every tool this request's token gives."""
+    offered = offered_tools(request.app.state.tools, request.state.proposing)
+    api = mcp_api.operations(request.app) if request.state.full_control else {}
+    gated, remote = _bridged(request)
+    offered = gated | offered
+    return [
+        *(mcp_api.as_tool(o) for n, o in api.items() if n not in offered),
+        *(
+            types.Tool(
+                name=t.name,
+                description=t.tool_def.description,
+                input_schema=t.tool_def.parameters_json_schema,
+                annotations=types.ToolAnnotations(read_only_hint=not changes(t)),
+            )
+            for t in offered.values()
+        ),
+        *(r.tool for n, r in remote.items() if n not in offered),
+    ]
+
+
 class McpEndpoint:
     """ASGI app for /api/mcp. `run()` must be active while it serves."""
 
@@ -164,27 +231,14 @@ class McpEndpoint:
     def build(self) -> StreamableHTTPSessionManager:
         async def list_tools(ctx, params) -> types.ListToolsResult:
             request: Request = ctx.request
-            offered = offered_tools(request.app.state.tools, request.state.proposing)
-            api = mcp_api.operations(request.app) if request.state.full_control else {}
-            gated, remote = _bridged(request)
-            offered = gated | offered
-            return types.ListToolsResult(
-                tools=[
-                    *(mcp_api.as_tool(o) for n, o in api.items() if n not in offered),
-                    *(
-                        types.Tool(
-                            name=t.name,
-                            description=t.tool_def.description,
-                            input_schema=t.tool_def.parameters_json_schema,
-                            annotations=types.ToolAnnotations(
-                                read_only_hint=not changes(t)
-                            ),
-                        )
-                        for t in offered.values()
-                    ),
-                    *(r.tool for n, r in remote.items() if n not in offered),
-                ]
-            )
+            listed = _listed(request)
+            if request.state.on_demand:
+                deferred = {t.name for t in request.app.state.tools if t.defer_loading}
+                api = mcp_api.operations(request.app) if request.state.full_control else {}
+                own = {t.name for t in request.app.state.tools}
+                hidden = deferred | (set(api) - own) | set(_bridged(request)[1])
+                listed = [*(t for t in listed if t.name not in hidden), FIND_TOOLS, USE_TOOL]
+            return types.ListToolsResult(tools=listed)
 
         async def call_tool(ctx, params) -> types.CallToolResult:
             def answer(text: str, error: bool = False) -> types.CallToolResult:
@@ -193,37 +247,42 @@ class McpEndpoint:
 
             request: Request = ctx.request
             context: ToolContext = request.state.context
-            tool = offered_tools(request.app.state.tools, request.state.proposing).get(params.name)
+            name, given = params.name, params.arguments or {}
+            if name == FIND_TOOLS.name:
+                found = find_tools(_listed(request), str(given.get("about", "")))
+                return answer(json.dumps(found))
+            if name == USE_TOOL.name:
+                name, given = str(given.get("name", "")), given.get("arguments") or {}
+            tool = offered_tools(request.app.state.tools, request.state.proposing).get(name)
             gated, remote = _bridged(request)
-            given = params.arguments or {}
             denied = "The admin didn't approve this. Don't call it again unless asked."
-            if tool is None and params.name in gated:
-                asked = not preapproved(gated[params.name], context)
-                if asked and not await request.state.bridge.ask(params.name, given):
+            if tool is None and name in gated:
+                asked = not preapproved(gated[name], context)
+                if asked and not await request.state.bridge.ask(name, given):
                     return answer(denied, error=True)
-                tool = gated[params.name]
-            elif tool is None and params.name in remote:
-                if not await request.state.bridge.ask(params.name, given):
+                tool = gated[name]
+            elif tool is None and name in remote:
+                if not await request.state.bridge.ask(name, given):
                     return answer(denied, error=True)
                 try:
-                    return await remote[params.name].call(given)
+                    return await remote[name].call(given)
                 except Exception:
-                    log.exception("MCP call of %s failed", params.name)
+                    log.exception("MCP call of %s failed", name)
                     return answer("The tool failed; see the server's log.", error=True)
             if tool is None and request.state.full_control:
-                operation = mcp_api.operations(request.app).get(params.name)
+                operation = mcp_api.operations(request.app).get(name)
                 if operation:
                     if not operation.reads:
                         with Session(context.engine) as db:
                             audit.record(db, context.username, "mcp.call", operation.name)
                     base = str(request.base_url).rstrip("/")
                     return await mcp_api.call(
-                        request.app, operation, params.arguments or {}, context.user_id, base
+                        request.app, operation, given, context.user_id, base
                     )
             if tool is None:
                 return answer("No such tool, or this token may not use it.", error=True)
             try:
-                args = tool.function_schema.validator.validate_python(params.arguments or {})
+                args = tool.function_schema.validator.validate_python(given)
             except ValidationError as exc:
                 return answer(str(exc), error=True)
             run = RunContext(deps=context, model=TestModel(), usage=RunUsage())
@@ -269,6 +328,7 @@ class McpEndpoint:
             return
         scope.setdefault("state", {})
         request.state.context, request.state.full_control, request.state.proposing = found
+        request.state.on_demand = request.query_params.get("load") == "on_demand"
         request.state.bridge = _bridges.get(hash_token(header.partition(" ")[2]))
         assert self.manager is not None, "the app's lifespan isn't running"
         await self.manager.handle_request(scope, receive, send)

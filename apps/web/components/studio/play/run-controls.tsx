@@ -51,6 +51,11 @@ export function RunControls({
   // Unity's "Run" already builds and plays; Unreal builds can't be played here.
   const playsBuilds = ["godot", "threejs"].includes(overview.engine?.id ?? "")
 
+  // The other engines are tested, simulated and exported by their command-line tools.
+  const live = ["godot", "threejs", "unreal", "unity"].includes(
+    overview.engine?.id ?? ""
+  )
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <NativeSelect
@@ -79,9 +84,11 @@ export function RunControls({
         <Button onClick={onInstall}>{t("play.install")}</Button>
       ) : (
         <>
-          <Button onClick={() => run("game").catch(failed)}>
-            {t("play.run")}
-          </Button>
+          {live ? (
+            <Button onClick={() => run("game").catch(failed)}>
+              {t("play.run")}
+            </Button>
+          ) : null}
           {data.has_tests ? (
             <Button
               variant="outline"

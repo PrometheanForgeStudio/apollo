@@ -1,4 +1,4 @@
-The asset skills in this folder (all but design-game and build-game, which are Apollo's own) are
+The asset skills in this folder (create-asset, change-asset, review-asset, finish-asset, animate-asset and lead-team) are
 adapted from the skill of blender-kiln 3.0.0 (MIT licence),
 for Apollo: rewritten around Apollo's tools and its approve-then-run scripts.
 
@@ -25,3 +25,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The other skills come from awesome-gamedev-agent-skills
+(https://github.com/gamedev-skills/awesome-gamedev-agent-skills, commit 07bce98). Each is unchanged,
+apart from its agents/ folder (settings for Codex), which was removed. Left out:
+- router: list_skills does its job.
+- game-loop and game-docs: Apollo's build-game, lead-team and design-game do theirs.
+Copyright 2026 Abhishek Barali and the awesome-gamedev-agent-skills contributors.
+Licensed under the Apache License 2.0: see LICENSE-gamedev-skills.

@@ -38,6 +38,9 @@ type Message = {
 }
 
 export const MODEL = "scripted"
+/** Apollo holds most tools back until the model searches for them. The script searches by itself,
+ * and neither counts that as a step nor records it. */
+const SEARCH = "search_tools"
 const KEY = /\[\[([\w-]+)\]\]/
 
 const text = (m: Message) =>
@@ -68,11 +71,21 @@ export async function startModelServer(port = 0) {
     const results = reply
       .filter((m) => m.role === "tool")
       .map((m) => ({ tool: names.get(m.tool_call_id ?? "") ?? "", text: text(m) }))
+      .filter((r) => r.tool !== SEARCH)
+    const searched = (m: Message) =>
+      !!m.tool_calls?.length && m.tool_calls.every((c) => c.function.name === SEARCH)
+    const done = reply.filter((m) => m.role === "assistant" && !searched(m)).length
+    const step = steps[done] ?? { say: "The script has no more steps." }
+    const wanted = "tool" in step ? [step] : "tools" in step ? step.tools : []
+    const hidden = wanted.map((c) => c.tool).filter((t) => !tools.includes(t))
+    const last = reply.filter((m) => m.role === "assistant").at(-1)
+    // Once: a tool that searching doesn't bring is called anyway, and refused.
+    if (hidden.length && tools.includes(SEARCH) && !(last && searched(last)))
+      return { tool: SEARCH, args: { queries: hidden } }
     const system = messages.filter((m) => m.role === "system").map(text).join("\n")
     asked.set(key, [...(asked.get(key) ?? []), { tools, results, system }])
 
-    const done = reply.filter((m) => m.role === "assistant").length
-    return steps[done] ?? { say: "The script has no more steps." }
+    return step
   }
 
   const server = http.createServer((req, res) => {

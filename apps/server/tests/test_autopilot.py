@@ -136,7 +136,10 @@ def test_a_task_that_needs_the_person_says_so(
 ) -> None:
     ready(admin, monkeypatch)
     door = add(admin, "Door")
-    script.steps = [("write_design", {"page": "story", "text": "A knight."})]
+    script.steps = [
+        ("search_tools", {"queries": ["write design"]}),
+        ("write_design", {"page": "story", "text": "A knight."}),
+    ]
     switch(admin)
     end = time.monotonic() + 30
     while not (tasks(admin)[0]["auto"] or {}).get("waiting"):

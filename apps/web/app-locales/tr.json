@@ -1040,7 +1040,13 @@
         "godot": "Godot",
         "unreal": "Unreal Engine",
         "unity": "Unity",
-        "threejs": "three.js"
+        "threejs": "three.js",
+        "bevy": "Bevy",
+        "defold": "Defold",
+        "ebitengine": "Ebitengine",
+        "love": "LÖVE",
+        "pygame": "pygame",
+        "roblox": "Roblox"
       },
       "noFolder": "Oyununuzla açıklama ve görevleri saklamak için bir klasör açın.",
       "openFolder": "Klasör Aç",

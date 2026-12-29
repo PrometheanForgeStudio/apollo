@@ -130,7 +130,7 @@ def drive(run: Run, engine: Engine, steps: list[Step], own_saves: bool) -> None:
                         stderr=subprocess.STDOUT,
                         env=env | apart,
                         # A sandboxed program can't read the server's own folder.
-                        cwd=run.folder if run.home else None,
+                        cwd=run.folder if run.home or engine.in_game_folder else None,
                         start_new_session=True,
                     )
                 try:

@@ -108,6 +108,17 @@ def get(engine_id: str) -> Engine:
         raise KeyError(f"no engine {engine_id!r}; known: {', '.join(sorted(_ALL))}") from None
 
 
+PROGRAMS = {
+    # engine id: what `locate.find` takes to find the program that runs its games
+    "bevy": ("cargo", "APOLLO_CARGO"),
+    "defold": ("bob", "APOLLO_BOB"),
+    "ebitengine": ("go", "APOLLO_GO"),
+    "love": ("love", "APOLLO_LOVE"),
+    "pygame": ("python3", "APOLLO_GAME_PYTHON", ("python",)),
+    "roblox": ("rojo", "APOLLO_ROJO"),
+}
+
+
 # --- which engine a game folder is for ---------------------------------------
 
 def _text(path: Path) -> str:
@@ -132,8 +143,9 @@ def _found(engine_id: str, version: object = None) -> dict:
 def detect(folder: Path) -> dict | None:
     """The engine of the game in `folder`, read from the engine's own project file.
 
-    `{"id": "godot"|"unreal"|"unity"|"threejs", "version": str | None}`, or None
-    when the folder's top level has no project file Apollo knows.
+    `{"id": ..., "version": str | None}` with godot, unreal, unity, threejs (any web game), bevy,
+    defold, ebitengine, love, pygame or roblox, or None when the folder's top level has no project
+    file Apollo knows.
     """
     if (folder / "project.godot").is_file():
         features = re.search(r'^config/features=PackedStringArray\((.*)\)',
@@ -149,11 +161,29 @@ def detect(folder: Path) -> dict | None:
     if unity.is_file():
         version = re.search(r"^m_EditorVersion:\s*(\S+)", _text(unity), re.MULTILINE)
         return _found("unity", version and version.group(1))
+    if (folder / "game.project").is_file():
+        return _found("defold")
+    if (folder / "default.project.json").is_file():
+        return _found("roblox")
+    if (folder / "main.lua").is_file():
+        version = re.search(r'\.version\s*=\s*"([\d.]+)"', _text(folder / "conf.lua"))
+        return _found("love", version and version.group(1))
+    cargo = _text(folder / "Cargo.toml")
+    if re.search(r"^\s*(bevy\s*=|\[[^\]]*dependencies\.bevy\])", cargo, re.MULTILINE):
+        version = re.search(r'^\s*bevy\s*=.*?"(\d[\d.]*)"', cargo, re.MULTILINE)
+        return _found("bevy", version and version.group(1))
+    gomod = _text(folder / "go.mod")
+    if "github.com/hajimehoshi/ebiten" in gomod:
+        version = re.search(r"github\.com/hajimehoshi/ebiten\S*\s+v([\d.]+)", gomod)
+        return _found("ebitengine", version and version.group(1))
     package = _json(folder / "package.json")
     for key in ("dependencies", "devDependencies"):
         wanted = package.get(key)
-        if isinstance(wanted, dict) and "three" in wanted:
-            return _found("threejs", wanted["three"])
+        for library in ("three", "phaser", "pixi.js"):
+            if isinstance(wanted, dict) and library in wanted:
+                return _found("threejs", wanted[library])
+    if any("pygame" in _text(folder / f).lower() for f in ("requirements.txt", "pyproject.toml")):
+        return _found("pygame")
     return None
 
 

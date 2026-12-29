@@ -1040,7 +1040,13 @@
         "godot": "Godot",
         "unreal": "Unreal Engine",
         "unity": "Unity",
-        "threejs": "three.js"
+        "threejs": "three.js",
+        "bevy": "Bevy",
+        "defold": "Defold",
+        "ebitengine": "Ebitengine",
+        "love": "LÖVE",
+        "pygame": "pygame",
+        "roblox": "Roblox"
       },
       "noFolder": "Otwórz folder, aby przechowywać opis i zadania ze swoją grą.",
       "openFolder": "Otwórz folder",

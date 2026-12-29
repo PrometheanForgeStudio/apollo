@@ -21,6 +21,8 @@ def _candidates(name: str) -> list[str]:
                         f"{home}/Applications/Blender.app/Contents/MacOS/Blender"],
             "godot": ["/Applications/Godot.app/Contents/MacOS/Godot",
                       f"{home}/Applications/Godot.app/Contents/MacOS/Godot"],
+            "love": ["/Applications/love.app/Contents/MacOS/love",
+                     f"{home}/Applications/love.app/Contents/MacOS/love"],
         }.get(name, [])
     if sys.platform.startswith("win"):
         pf = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", "")]
