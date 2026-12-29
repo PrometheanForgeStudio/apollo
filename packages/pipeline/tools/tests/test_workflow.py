@@ -13,7 +13,7 @@ from unittest import mock
 from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow  # noqa: F401
 from tools.core.approvals import set_approval
 from tools.core.assets import Library
-from tools.core.pipeline import PlanError, StageFailed, run
+from tools.core.pipeline import PlanError, Stage, StageFailed, run
 from tools.core.providers.birefnet import BirefNet
 from tools.core.providers.pixal3d import Pixal3D
 from tools.core.providers.pixel_match import PixelMatch
@@ -103,8 +103,11 @@ class Export(unittest.TestCase):
             self.assertEqual(shape(again), shape(built))
 
     def test_a_stage_with_no_node_type_is_named_not_left_out(self):
-        with self.assertRaisesRegex(PlanError, "no node type for listing, download"):
-            workflow.export(pipelines.get("market-3d"), {"source": "sketchfab", "model_id": "abc"})
+        made = pipelines.Pipeline("odd", "Odd", "prop", "", [], lambda p: [
+            Stage("first", capability="mesh.knit", provider="knitter"),
+            Stage("second", capability="mesh.knit", provider="knitter")], "first:mesh")
+        with self.assertRaisesRegex(PlanError, "no node type for first, second"):
+            workflow.export(made, {})
 
     def test_the_2d_and_audio_pipelines_are_workflows(self):
         def shape(stages, seeded):
@@ -402,6 +405,43 @@ class Changes(unittest.TestCase):
                      [edge("c", "before", "k", "before"), edge("c", "mesh", "k", "after")])
         with self.assertRaisesRegex(PlanError, "before needs base_version"):
             workflow.compile_workflow(data)
+
+
+class Market(unittest.TestCase):
+    def test_the_marketplace_pipeline_is_a_workflow(self):
+        def shape(stages):
+            return [(s.id, s.title, s.capability, s.provider, s.inputs, s.approval, s.marks, s.optional, s.timeout_s,
+                     getattr(s.builtin, "__qualname__", None),
+                     {k: v for k, v in s.params.items() if v is not None}) for s in stages]
+
+        params = {"name": "thing", "engine": "godot", "seed": 41, "source": "sketchfab", "model_id": "abc123"}
+        data = workflow.export(pipelines.get("market-3d"), dict(params))
+        pipe = workflow.compile_workflow(data)
+        self.assertEqual(shape(pipe.build({"seed": 41, "engine": "godot"})),
+                         shape(pipelines.get("market-3d").build(dict(params))))
+        self.assertEqual(pipe.main_artifact, "download:mesh")
+        other = {s.id: s for s in pipe.build({"model_id": "def456"})}
+        self.assertEqual(other["listing"].params["model_id"], "def456")
+
+    def fetch(self, listing: str = "listing", download: str = "download", **more) -> dict:
+        return graph([node(listing, "market.listing", params={"source": "sketchfab", "model_id": "abc"}),
+                      node(download, "market.download", **more)],
+                     [edge(listing, "listing", download, "listing")])
+
+    def test_a_download_always_waits_for_a_person_who_can_see_the_listing(self):
+        stages = {s.id: s for s in workflow.compile_workflow(self.fetch()).build({})}
+        self.assertEqual(stages["download"].approval, "before")
+        with self.assertRaisesRegex(PlanError, "approval cannot be 'none'"):
+            workflow.compile_workflow(self.fetch(approval="none"))
+        with self.assertRaisesRegex(PlanError, "must be called 'download'"):
+            workflow.compile_workflow(self.fetch(download="get"))
+        with self.assertRaisesRegex(PlanError, "must be called 'listing'"):
+            workflow.compile_workflow(self.fetch(listing="page"))
+
+    def test_source_offers_the_marketplaces_only_on_a_listing(self):
+        types = workflow.node_types()
+        self.assertIn("polypizza", types["market.listing"]["params"]["source"]["choices"])
+        self.assertEqual(types["mesh.kiln"]["params"]["source"]["choices"], [])
 
 
 class Connections(unittest.TestCase):

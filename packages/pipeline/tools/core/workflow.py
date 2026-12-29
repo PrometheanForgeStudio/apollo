@@ -22,11 +22,12 @@ from urllib.parse import unquote
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from tools.core import engines
+from tools.core import engines, market
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.licensing import CLASSIFICATIONS
 from tools.core.pipelines import (SCRIPT_LIMIT, _animation_parts, _bind_parts, _change_base, _change_script, _copy_model,
-                                  _face_front, _finish_model, _graft_base, _joint_base, _keep_rig, _move_joints,
+                                  _face_front, _finish_model, _graft_base, _joint_base, _keep_rig, _market_download,
+                                  _market_listing, _move_joints,
                                   _reuse_version, _skin_base, _skin_rig, _package_sheet, _package_sprites, _part_drawing, _parts_base, _rigged_version,
                                   _sprite_preview, _unity_bone_names, _validate_character, _validate_prop,
                                   _validate_sheet, _validate_sprites, get as builtin_pipeline)
@@ -423,9 +424,17 @@ NODE_TYPES.update({
         inputs={"final": "mesh", "report": "report", "colour": "image", "orm": "image"},
         optional_inputs=("colour", "orm"), outputs=dict(_RIGGED)),
 })
-# The server lets only a person approve the stage named `change`, and the asset page shows the script
-# of the stage named `script` beside it. Under another name, neither would hold.
-_NAMED = {"text.script": "script", "mesh.change": "change"}
+NODE_TYPES.update({
+    # Marketplaces
+    "market.listing": _own(_market_listing, "Read the listing", outputs={"listing": ("listing", "listing")},
+                           params={"source": str, "model_id": str}, required=("source", "model_id")),
+    "market.download": _own(_market_download, "Download the model", inputs={"listing": "listing"},
+                            outputs={"mesh": ("mesh", "mesh")}, marks="generated", gates=("before",)),
+})
+# The server lets only a person approve the stages named `change` and `download`, and the asset page shows what is being
+# approved from the stages named `script` and `listing`. Under another name, none of this would hold.
+_NAMED = {"text.script": "script", "mesh.change": "change", "market.listing": "listing",
+          "market.download": "download"}
 # The step names these two are given by the built-in pipelines, which are otherwise reserved.
 _OWN_IDS = {"lods": "mesh.lod", "web": "mesh.compress"}
 # A version has one check record and one export folder.
@@ -437,6 +446,8 @@ _EXPORTS = (ENGINE_EXPORT, *(t for t in NODE_TYPES if t.startswith("export.")))
 _CHOICES = {"recipe": RECIPES, "cleanup": ("auto", "rebuild", "quads", "decimate"),
             "texture_format": ("keep", "webp"), "licence": CLASSIFICATIONS, "preset": PRESETS,
             "body": ("humanoid", "quadruped"), "rigged": ("humanoid", "quadruped")}
+# Where a name means something else on one node type than on the others.
+_CHOICES_OF = {("market.listing", "source"): market.SOURCES}
 _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list"}
 
 
@@ -452,7 +463,7 @@ def node_types() -> dict:
                    "many": {prefix: {"type": made, "numbered": suffix == _NUMBERED}
                             for prefix, (made, suffix) in kind.many.items()},
                    "outputs": {port: made for port, (made, _) in kind.outputs.items()},
-                   "params": {p: {"kind": _KINDS[t], "choices": list(_CHOICES.get(p, ())),
+                   "params": {p: {"kind": _KINDS[t], "choices": list(_CHOICES_OF.get((name, p), _CHOICES.get(p, ()))),
                                   "default": kind.defaults.get(p), "required": p in kind.required,
                                   "lines": p in _LINES}
                               for p, t in kind.params.items()},
@@ -955,7 +966,7 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     missing: list[str] = []
     inputs: dict[str, dict] = {}
 
-    titles = {"prompt": "Description", "path": "File", "licence": "Licence", "licence_note": "Licence note"}
+    titles = {"prompt": "Description", "path": "File", "licence": "Licence", "licence_note": "Licence note", "model_id": "Model id"}
 
     def ask(stage: Stage, name: str, value: object, key: str | None = None) -> dict:
         """Declare an input that defaults to what was written, and refer to it."""
@@ -1012,6 +1023,8 @@ def export(pipeline: Pipeline, params: dict) -> dict:
                     break
         if title != kind.title:
             node["title"] = title
+        if values.get("model_id"):    # another model each time
+            values["model_id"] = ask(stage, "model_id", values["model_id"])
         if values.get("prompt"):
             values["prompt"] = ask(stage, "prompt", values["prompt"])
         if values.get("path") and name != "file.mask":    # a mask belongs to one picture

@@ -167,6 +167,7 @@ test("every starting point is drawn, with its connections, and can be run", asyn
     "prop-sheet-3d",
     "character-3d",
     "copy-3d",
+    "market-3d",
     "sprite-2d",
     "tileset-2d",
     "texture-pbr",
