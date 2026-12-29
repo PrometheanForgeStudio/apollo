@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "アシスタントが Blender でモデル化",
-        "pipeline": "パイプライン、1 回実行"
+        "assistant": "アシスタントが Blender でモデル化"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "開始済み",
       "newVersionOf": "{{name}} の新バージョン",
       "title": "新しいアセット",
-      "startsFrom": "{{version}} の設定から開始。",
       "earlierStay": "以前のバージョンはそのままです。",
-      "describeAssistant": "説明するとアシスタントが構築します。",
-      "describePipeline": "説明し、パイプラインを選択し、プランを確認し、実行します。",
       "theAsset": "アセット",
       "name": "名前",
       "category": "カテゴリ",
       "engine": "エンジン",
       "brief": "概要",
       "picture": "参照画像",
-      "howToMake": "作り方",
       "namePlaceholder": "オークの箱",
       "briefPlaceholder": "何であるかとどこで使用されるか (アセットと共に保持)",
       "keepDefault": "目標、詳細、スタイルをプロジェクトデフォルトのままにする",
       "assistantHint": "Blender でモデルを構築し、レンダリングを確認し、間違いを修正します。",
-      "pipelineHint": "選択したソースからメッシュを一度作成し、その後クリーンアップして検証します。",
       "makeWithAssistant": "アシスタントと共に作成",
-      "pipeline": "パイプライン",
       "plan": "プラン",
       "planHint": "何が実行されるか、どのツールで、このコンピューターで可能か。開始するまで何も実行されません。",
       "planning": "プランを計算中…",
-      "tookAbout_one": "ここでは約 {{typical}} 分かかりました ({{shortest}} から {{longest}}, {{count}} 回の実行)。",
-      "tookAbout_other": "ここでは約 {{typical}} 分かかりました ({{shortest}} から {{longest}}, {{count}} 回の実行)。",
       "allowRemote": "この実行でリモートサービスを許可 (入力はこのコンピューターを離れ、費用がかかる場合があります)",
       "usesRemote": "このプランはリモートサービスを使用します。",
       "runNewVersion": "新しいバージョンを実行",
-      "createAndRun": "作成して実行"
+      "createAndRun": "作成して実行",
+      "describeStart": "何から始めるかを選びます。後から変更できます。",
+      "describeRun": "必要な項目を入力し、プランを確認して実行します。エディターで開き、そこで変更できます。",
+      "another": "別のものを選ぶ",
+      "inputs": "必要な入力",
+      "openFirst": "先にエディターで開く",
+      "assetWorkflow": "このアセットのワークフロー",
+      "assetWorkflowHint": "変更してもう一度実行します。"
     },
     "assetViewPage": {
       "noContent": "このバージョンにはモデル、画像、サウンドはありません。",
@@ -1373,7 +1371,9 @@
       "noNodes": "一致するノードはありません。",
       "provider": "プロバイダー",
       "ask": "実行のたびに入力する",
-      "askName": "{{name}} を実行のたびに入力する"
+      "askName": "{{name}} を実行のたびに入力する",
+      "saveStandard": "標準ワークフローとして保存",
+      "saveStandardDescription": "ワークフローに追加され、他のアセットの出発点になります。このアセットのファイル、バージョン、説明、シードは含まれません。"
     }
   },
   "assistant": {

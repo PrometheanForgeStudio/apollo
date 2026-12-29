@@ -2347,6 +2347,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/studio/assets/{asset_id}/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Asset Workflow */
+        get: operations["asset_workflow_api_studio_assets__asset_id__workflow_get"];
+        /** Save Asset Workflow */
+        put: operations["save_asset_workflow_api_studio_assets__asset_id__workflow_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/assets/{asset_id}/workflow/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Asset Workflow */
+        post: operations["run_asset_workflow_api_studio_assets__asset_id__workflow_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/studio/workflows": {
         parameters: {
             query?: never;
@@ -2409,6 +2444,26 @@ export interface paths {
         get: operations["workflow_template_api_studio_workflow_templates__template_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/workflow-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Workflow
+         * @description Which provider does each node, and does it fit this machine. Runs nothing.
+         */
+        post: operations["plan_workflow_api_studio_workflow_plan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3166,6 +3221,23 @@ export interface components {
              * @default
              */
             brief: string;
+        };
+        /** AssetRunIn */
+        AssetRunIn: {
+            /**
+             * Inputs
+             * @default {}
+             */
+            inputs: {
+                [key: string]: string;
+            };
+            /** Until */
+            until?: string | null;
+            /**
+             * Allow Remote
+             * @default false
+             */
+            allow_remote: boolean;
         };
         /** AssetsDir */
         AssetsDir: {
@@ -4455,6 +4527,18 @@ export interface components {
              */
             new: boolean;
         };
+        /** WorkflowPlanIn */
+        WorkflowPlanIn: {
+            /** Workflow */
+            workflow: {
+                [key: string]: unknown;
+            };
+            /**
+             * Allow Remote
+             * @default false
+             */
+            allow_remote: boolean;
+        };
         /** WorkflowRunIn */
         WorkflowRunIn: {
             /** Asset Id */
@@ -4468,6 +4552,11 @@ export interface components {
             };
             /** Until */
             until?: string | null;
+            /**
+             * Allow Remote
+             * @default false
+             */
+            allow_remote: boolean;
         };
     };
     responses: never;
@@ -9355,6 +9444,123 @@ export interface operations {
             };
         };
     };
+    asset_workflow_api_studio_assets__asset_id__workflow_get: {
+        parameters: {
+            query?: {
+                version?: string;
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_asset_workflow_api_studio_assets__asset_id__workflow_put: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_asset_workflow_api_studio_assets__asset_id__workflow_run_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_workflows_api_studio_workflows_get: {
         parameters: {
             query?: {
@@ -9460,6 +9666,10 @@ export interface operations {
     workflow_template_api_studio_workflow_templates__template_id__get: {
         parameters: {
             query?: {
+                category?: string;
+                kind?: string;
+                target?: string;
+                tier?: string;
                 /** @description The project's name. Without it, the one opened last. */
                 project?: string | null;
             };
@@ -9470,6 +9680,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_workflow_api_studio_workflow_plan_post: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowPlanIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

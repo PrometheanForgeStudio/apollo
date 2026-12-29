@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "The assistant models it in Blender",
-        "pipeline": "A pipeline, run once"
+        "assistant": "The assistant models it in Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Started",
       "newVersionOf": "New version of {{name}}",
       "title": "New asset",
-      "startsFrom": "Starts from {{version}}'s settings.",
       "earlierStay": "Earlier versions stay as they are.",
-      "describeAssistant": "Describe it and the assistant builds it.",
-      "describePipeline": "Describe it, pick a pipeline, check the plan, run.",
       "theAsset": "The asset",
       "name": "Name",
       "category": "Category",
       "engine": "Engine",
       "brief": "Brief",
       "picture": "Reference picture",
-      "howToMake": "How to make it",
       "namePlaceholder": "Oak crate",
       "briefPlaceholder": "What it is and where it is used (kept with the asset)",
       "keepDefault": "Keep target, detail and style as the project’s default",
       "assistantHint": "It builds the model in Blender, looks at renders and fixes what is wrong.",
-      "pipelineHint": "Makes the mesh once from the source you pick, then cleans and checks it.",
       "makeWithAssistant": "Make it with the assistant",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "What will run, with which tool, and whether this machine can run it. Nothing runs until you start.",
       "planning": "Working out the plan…",
-      "tookAbout_one": "Here this took about {{typical}} min ({{shortest}} to {{longest}}, over {{count}} runs).",
-      "tookAbout_other": "Here this took about {{typical}} min ({{shortest}} to {{longest}}, over {{count}} runs).",
       "allowRemote": "Allow remote services for this run (your inputs leave this machine, and it may cost money)",
       "usesRemote": "This plan uses a remote service.",
       "runNewVersion": "Run the new version",
-      "createAndRun": "Create and run"
+      "createAndRun": "Create and run",
+      "describeStart": "Pick what to start from. You can change it afterwards.",
+      "describeRun": "Fill in what it asks for, check the plan and run. It opens in the editor, where you can change it.",
+      "another": "Choose another",
+      "inputs": "What it needs",
+      "openFirst": "Open in the editor first",
+      "assetWorkflow": "This asset’s workflow",
+      "assetWorkflowHint": "Change it and run it again."
     },
     "assetViewPage": {
       "noContent": "No model, picture or sound in this version.",
@@ -1373,7 +1371,9 @@
       "noNodes": "No node matches.",
       "provider": "Provider",
       "ask": "Ask at each run",
-      "askName": "Ask for {{name}} at each run"
+      "askName": "Ask for {{name}} at each run",
+      "saveStandard": "Save as standard workflow",
+      "saveStandardDescription": "Adds it to Workflows, for other assets to start from. This asset’s files, versions, description and seeds are left out."
     }
   },
   "assistant": {

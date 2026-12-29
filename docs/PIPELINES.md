@@ -467,10 +467,13 @@ and parameters.
   type.
 - Not built yet: subgraphs.
 
+**An asset's own workflow.** `<asset>/workflow.json`, made when the asset is created from a workflow or
+when its graph is saved in the editor. It is not one of the project's standard workflows.
+
 **Every version has a graph.** A built-in run keeps what it built as `graph` in `version.json`, as a
 workflow run keeps `workflow`; for a version from before that, it is written from the record when
-asked. **Edit workflow** on an asset's Workflow tab (`asset workflow <id> <version>`) saves it as
-the project workflow `<asset>-<version>` and opens the editor, with the run's inputs and seed, and
+asked. **Edit workflow** on an asset's Workflow tab opens the editor on the asset's own workflow, or, for an
+earlier version, on that version's graph (`asset workflow <id> <version>`), with the run's inputs and seed, and
 imported files read from the version's own copy. Running it makes a new version and reuses the
 stages nothing changed: built-in runs record the same keys. A model that an agent's build scripts made has a
 `mesh.build` node for each script instead of the import, chained through the Blender scene. The

@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "助手在 Blender 中建模",
-        "pipeline": "流水线，运行一次"
+        "assistant": "助手在 Blender 中建模"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "已开始",
       "newVersionOf": "{{name}} 的新版本",
       "title": "新资产",
-      "startsFrom": "从 {{version}} 设置开始。",
       "earlierStay": "早期版本保持不变。",
-      "describeAssistant": "描述后助手将构建。",
-      "describePipeline": "描述，选择流水线，查看计划，然后运行。",
       "theAsset": "资产",
       "name": "名称",
       "category": "类别",
       "engine": "引擎",
       "brief": "概述",
       "picture": "参考图片",
-      "howToMake": "制作方法",
       "namePlaceholder": "橡木箱",
       "briefPlaceholder": "是什么以及在哪里使用 (随资产保留)",
       "keepDefault": "保持目标、详情、风格为项目默认",
       "assistantHint": "在 Blender 中构建模型，检查渲染，修复错误。",
-      "pipelineHint": "从所选源一次性创建网格，然后清理和验证。",
       "makeWithAssistant": "与助手一起创建",
-      "pipeline": "流水线",
       "plan": "计划",
       "planHint": "将运行什么、使用什么工具、此计算机能否做到。开始前什么都不运行。",
       "planning": "计算计划中…",
-      "tookAbout_one": "此处大约花了 {{typical}} 分钟 ({{shortest}} 到 {{longest}}, {{count}} 次运行)。",
-      "tookAbout_other": "此处大约花了 {{typical}} 分钟 ({{shortest}} 到 {{longest}}, {{count}} 次运行)。",
       "allowRemote": "允许此运行使用远程服务 (输入将离开此计算机，可能产生费用)",
       "usesRemote": "此计划使用远程服务。",
       "runNewVersion": "运行新版本",
-      "createAndRun": "创建并运行"
+      "createAndRun": "创建并运行",
+      "describeStart": "选择起点，之后可以修改。",
+      "describeRun": "填写所需内容，检查计划后运行。它会在编辑器中打开，可在那里修改。",
+      "another": "另选一个",
+      "inputs": "所需内容",
+      "openFirst": "先在编辑器中打开",
+      "assetWorkflow": "此资产的工作流",
+      "assetWorkflowHint": "修改后重新运行。"
     },
     "assetViewPage": {
       "noContent": "此版本没有模型、图片或声音。",
@@ -1373,7 +1371,9 @@
       "noNodes": "没有匹配的节点。",
       "provider": "提供方",
       "ask": "每次运行时询问",
-      "askName": "每次运行时询问 {{name}}"
+      "askName": "每次运行时询问 {{name}}",
+      "saveStandard": "另存为标准工作流",
+      "saveStandardDescription": "添加到“工作流”，供其他资产作为起点。不包含此资产的文件、版本、描述和种子。"
     }
   },
   "assistant": {

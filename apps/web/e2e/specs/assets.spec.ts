@@ -323,7 +323,7 @@ test.describe("3D", () => {
     await expect(script).toHaveValue(/primitive_cylinder_add/)
     await script.fill((await script.inputValue()).replace("depth=0.6", "depth=0.9"))
     await script.blur()
-    await page.getByRole("button", { name: "Save" }).click()
+    await page.getByRole("button", { name: "Save", exact: true }).click()
     await page.getByRole("button", { name: "Run", exact: true }).click()
     await page.getByRole("dialog").getByRole("button", { name: "Run", exact: true }).click()
 
@@ -342,6 +342,7 @@ test.describe("3D", () => {
 test("Make it with the assistant types the request into the chat", async ({ page, apollo }) => {
   await apollo.newGame()
   await page.goto("/assets/new/")
+  await page.getByRole("button", { name: "Use The assistant models it in Blender" }).click()
   await page.getByRole("textbox", { name: "Name" }).fill("Lantern")
   await page.getByRole("button", { name: "Make it with the assistant" }).click()
   await expect(page).toHaveURL(/\/assistant\/\?ask=/)

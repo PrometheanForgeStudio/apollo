@@ -46,7 +46,6 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatBytes } from "@/lib/format"
-import { arrange, type Graph } from "@/lib/studio/workflow"
 import { currentLocale } from "@/lib/i18n"
 import {
   LevelBadge,
@@ -78,7 +77,6 @@ import { OutputsPanel } from "@/components/studio/outputs-panel"
 import { Variants } from "@/components/studio/variants"
 import { LicencePanel, StageTimeline } from "@/components/studio/panels"
 import { PipelineCanvas } from "@/components/studio/pipeline-canvas"
-import { versionWorkflowId } from "@/components/studio/workflow-run"
 import { PublishButton } from "@/components/studio/publish-button"
 import { RobloxExport } from "@/components/studio/roblox-export"
 import type {
@@ -425,34 +423,12 @@ function Asset({ id }: { id: string }) {
     setBudget("")
   }
 
-  /** Open this version's graph in the editor, as a workflow of the project. Opened again, it is
-   * the one that was saved, with what was changed in it. */
-  async function editWorkflow() {
-    const workflowId = versionWorkflowId(id, version)
-    try {
-      const { workflows } = await studio<{ workflows: { id: string }[] }>(
-        "/workflows"
-      )
-      if (!workflows.some((w) => w.id === workflowId)) {
-        const { workflow } = await studio<{ workflow: Graph }>(
-          `/assets/${id}/versions/${version}/workflow`
-        )
-        await studio(`/workflows/${workflowId}`, {
-          method: "PUT",
-          body: {
-            workflow: {
-              ...arrange(workflow),
-              id: workflowId,
-              label: `${asset!.name} ${version}`,
-            },
-            new: true,
-          },
-        })
-      }
-      router.push(`/workflows/edit/?id=${workflowId}&asset=${id}`)
-    } catch (e) {
-      failed(e)
-    }
+  /** Open the asset's workflow in the editor: as it is now, or as an earlier version ran it. */
+  function editWorkflow() {
+    const query = new URLSearchParams({ asset: id })
+    if (version !== asset!.versions_detail.at(-1)?.version)
+      query.set("from", version)
+    router.push(`/workflows/edit/?${query}`)
   }
 
   /** The workflow node a stage came from: exporting is one node and three stages. */

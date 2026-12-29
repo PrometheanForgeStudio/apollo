@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "El asistente lo modela en Blender",
-        "pipeline": "Una pipeline, ejecutada una vez"
+        "assistant": "El asistente lo modela en Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Iniciada",
       "newVersionOf": "Nueva versión de {{name}}",
       "title": "Nuevo asset",
-      "startsFrom": "Empieza con la configuración de {{version}}.",
       "earlierStay": "Las versiones anteriores se quedan como están.",
-      "describeAssistant": "Descríbelo y el asistente lo construye.",
-      "describePipeline": "Descríbelo, elige una pipeline, revisa el plan, ejecuta.",
       "theAsset": "El asset",
       "name": "Nombre",
       "category": "Categoría",
       "engine": "Motor",
       "brief": "Descripción",
       "picture": "Imagen de referencia",
-      "howToMake": "Cómo hacerlo",
       "namePlaceholder": "Caja de roble",
       "briefPlaceholder": "Qué es y dónde se usa (se guarda con el asset)",
       "keepDefault": "Mantener objetivo, detalle y estilo como el predeterminado del proyecto",
       "assistantHint": "Construye el modelo en Blender, mira los renders y arregla lo que esté mal.",
-      "pipelineHint": "Hace la malla una vez desde la fuente que elijas, luego la limpia y comprueba.",
       "makeWithAssistant": "Crearlo con el asistente",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Qué va a correr, con qué herramienta y si esta máquina puede. Nada corre hasta que empieces.",
       "planning": "Calculando el plan…",
-      "tookAbout_one": "Aquí tardó unos {{typical}} min ({{shortest}} a {{longest}}, en {{count}} ejecuciones).",
-      "tookAbout_other": "Aquí tardó unos {{typical}} min ({{shortest}} a {{longest}}, en {{count}} ejecuciones).",
       "allowRemote": "Permitir servicios remotos para esta ejecución (tus entradas salen de esta máquina y puede costar dinero)",
       "usesRemote": "Este plan usa un servicio remoto.",
       "runNewVersion": "Ejecutar la nueva versión",
-      "createAndRun": "Crear y ejecutar"
+      "createAndRun": "Crear y ejecutar",
+      "describeStart": "Elige por dónde empezar. Podrás cambiarlo después.",
+      "describeRun": "Rellena lo que pide, revisa el plan y ejecútalo. Se abre en el editor, donde puedes cambiarlo.",
+      "another": "Elegir otro",
+      "inputs": "Lo que necesita",
+      "openFirst": "Abrir antes en el editor",
+      "assetWorkflow": "El flujo de este recurso",
+      "assetWorkflowHint": "Cámbialo y vuelve a ejecutarlo."
     },
     "assetViewPage": {
       "noContent": "Esta versión no tiene modelo, imagen ni sonido.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Ningún nodo coincide.",
       "provider": "Proveedor",
       "ask": "Pedir en cada ejecución",
-      "askName": "Pedir {{name}} en cada ejecución"
+      "askName": "Pedir {{name}} en cada ejecución",
+      "saveStandard": "Guardar como flujo estándar",
+      "saveStandardDescription": "Se añade a los flujos para que otros recursos partan de él. No se incluyen los archivos, versiones, descripción ni semillas de este recurso."
     }
   },
   "assistant": {

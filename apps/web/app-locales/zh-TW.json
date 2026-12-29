@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "助手在 Blender 中建模",
-        "pipeline": "流水線，執行一次"
+        "assistant": "助手在 Blender 中建模"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "已開始",
       "newVersionOf": "{{name}} 的新版本",
       "title": "新資產",
-      "startsFrom": "從 {{version}} 設定開始。",
       "earlierStay": "早期版本保持不變。",
-      "describeAssistant": "描述後助手將建構。",
-      "describePipeline": "描述，選擇流水線，檢閱計畫，然後執行。",
       "theAsset": "資產",
       "name": "名稱",
       "category": "類別",
       "engine": "引擎",
       "brief": "概述",
       "picture": "參考圖片",
-      "howToMake": "製作方法",
       "namePlaceholder": "橡木箱",
       "briefPlaceholder": "是什麼以及在哪裡使用 (隨資產保留)",
       "keepDefault": "保持目標、細節、風格為專案預設",
       "assistantHint": "在 Blender 中建構模型，檢查渲染，修復錯誤。",
-      "pipelineHint": "從所選來源一次性建立網格，然後清理和驗證。",
       "makeWithAssistant": "與助手一起建立",
-      "pipeline": "流水線",
       "plan": "計畫",
       "planHint": "將執行什麼、使用什麼工具、此電腦能否做到。開始前什麼都不執行。",
       "planning": "計算計畫中…",
-      "tookAbout_one": "此處大約花了 {{typical}} 分鐘 ({{shortest}} 到 {{longest}}, {{count}} 次執行)。",
-      "tookAbout_other": "此處大約花了 {{typical}} 分鐘 ({{shortest}} 到 {{longest}}, {{count}} 次執行)。",
       "allowRemote": "允許此執行使用遠端服務 (輸入將離開此電腦，可能產生費用)",
       "usesRemote": "此計畫使用遠端服務。",
       "runNewVersion": "執行新版本",
-      "createAndRun": "建立並執行"
+      "createAndRun": "建立並執行",
+      "describeStart": "選擇起點，之後可以修改。",
+      "describeRun": "填寫所需內容，檢查計畫後執行。它會在編輯器中開啟，可在那裡修改。",
+      "another": "另選一個",
+      "inputs": "所需內容",
+      "openFirst": "先在編輯器中開啟",
+      "assetWorkflow": "此資產的工作流程",
+      "assetWorkflowHint": "修改後重新執行。"
     },
     "assetViewPage": {
       "noContent": "此版本沒有模型、圖片或聲音。",
@@ -1373,7 +1371,9 @@
       "noNodes": "沒有符合的節點。",
       "provider": "提供者",
       "ask": "每次執行時詢問",
-      "askName": "每次執行時詢問 {{name}}"
+      "askName": "每次執行時詢問 {{name}}",
+      "saveStandard": "另存為標準工作流程",
+      "saveStandardDescription": "加入「工作流程」，供其他資產作為起點。不包含此資產的檔案、版本、描述和種子。"
     }
   },
   "assistant": {

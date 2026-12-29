@@ -7623,6 +7623,220 @@
         }
       }
     },
+    "/api/studio/assets/{asset_id}/workflow": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Asset Workflow",
+        "operationId": "asset_workflow_api_studio_assets__asset_id__workflow_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Asset Workflow Api Studio Assets  Asset Id  Workflow Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Save Asset Workflow",
+        "operationId": "save_asset_workflow_api_studio_assets__asset_id__workflow_put",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Save Asset Workflow Api Studio Assets  Asset Id  Workflow Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/assets/{asset_id}/workflow/run": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Run Asset Workflow",
+        "operationId": "run_asset_workflow_api_studio_assets__asset_id__workflow_run_post",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetRunIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Run Asset Workflow Api Studio Assets  Asset Id  Workflow Run Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/workflows": {
       "get": {
         "tags": [
@@ -7800,6 +8014,46 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Category"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Target"
+            }
+          },
+          {
+            "name": "tier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Tier"
+            }
+          },
+          {
             "name": "project",
             "in": "query",
             "required": false,
@@ -7827,6 +8081,70 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Workflow Template Api Studio Workflow Templates  Template Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/workflow-plan": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Plan Workflow",
+        "description": "Which provider does each node, and does it fit this machine. Runs nothing.",
+        "operationId": "plan_workflow_api_studio_workflow_plan_post",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowPlanIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Plan Workflow Api Studio Workflow Plan Post"
                 }
               }
             }
@@ -10306,6 +10624,36 @@
           "name"
         ],
         "title": "AssetIn"
+      },
+      "AssetRunIn": {
+        "properties": {
+          "inputs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Inputs",
+            "default": {}
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "allow_remote": {
+            "type": "boolean",
+            "title": "Allow Remote",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "AssetRunIn"
       },
       "AssetsDir": {
         "properties": {
@@ -14091,6 +14439,25 @@
         ],
         "title": "WorkflowIn"
       },
+      "WorkflowPlanIn": {
+        "properties": {
+          "workflow": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Workflow"
+          },
+          "allow_remote": {
+            "type": "boolean",
+            "title": "Allow Remote",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "workflow"
+        ],
+        "title": "WorkflowPlanIn"
+      },
       "WorkflowRunIn": {
         "properties": {
           "asset_id": {
@@ -14115,6 +14482,11 @@
               }
             ],
             "title": "Until"
+          },
+          "allow_remote": {
+            "type": "boolean",
+            "title": "Allow Remote",
+            "default": false
           }
         },
         "type": "object",

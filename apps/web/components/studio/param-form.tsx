@@ -31,7 +31,7 @@ export function visible(p: ParamSpec, values: ParamValues): boolean {
   )
 }
 
-function FileField({
+export function FileField({
   id,
   value,
   onChange,

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from tools.core import workflow
-from tools.core.pipelines import get
+from tools.core import quality, workflow
+from tools.core.pipelines import REDUCES, get
 
 
 @dataclass(frozen=True)
@@ -107,15 +107,21 @@ TEMPLATES = {t.id: t for t in (
 
 def listing() -> list[dict]:
     return [{"id": t.id, "pipeline": t.pipeline, "category": t.category, "title": t.title,
-             "description": t.description} for t in TEMPLATES.values()]
+             "description": t.description,
+             "needs_version": any(name in ("change_version", "from_version") for name in (*t.params, *t.asked))}
+            for t in TEMPLATES.values()]
 
 
-def build(template_id: str) -> dict:
-    """The template's graph. Raises ValueError for one there is none of."""
+def build(template_id: str, asset: dict | None = None) -> dict:
+    """The template's graph, with the triangle budget of the detail tier of the `asset` it is for.
+    Raises ValueError for one there is none of."""
     template = TEMPLATES.get(template_id)
     if template is None:
         raise ValueError(f"no template {template_id[:64]!r}; known: {', '.join(TEMPLATES)}")
     params = template.params | {name: stand_in for name, (stand_in, _) in template.asked.items()}
+    budget = quality.tier_budget(asset or {})
+    if budget and template.pipeline in REDUCES:
+        params["max_triangles"] = str(budget)
     data = workflow.export(get(template.pipeline), params)
     for _, name in template.asked.values():
         data["inputs"][name].pop("default")

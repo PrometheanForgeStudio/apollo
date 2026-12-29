@@ -1,4 +1,5 @@
-"""The workflows a project keeps: one `apollo.workflow/1` file each, in `apollo/workflows/`.
+"""Two kinds of `apollo.workflow/1` file. The project's standard workflows, in `apollo/workflows/`,
+are what a new asset starts from. An asset's own workflow is `workflow.json` in the asset's folder.
 
 A file may be a draft that does not yet run; the pipeline says what is wrong with it. Running one
 from the web imports files only from inside the project (`assets.files_under`).
@@ -10,11 +11,12 @@ import json
 import os
 import re
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from prometheus.studio import assets
-from prometheus.studio.pipeline import run_json, run_text
+from prometheus.studio.pipeline import PipelineError, run_json, run_text
 from prometheus.studio.projects import HOME, Project
 from prometheus.studio.runs import RunStore
 
@@ -64,6 +66,18 @@ def problem(project: Project, data: dict[str, Any]) -> str | None:
         return run_json(project, "workflow", "validate", str(path))["problem"]
 
 
+def plan(project: Project, data: dict[str, Any], allow_remote: bool) -> dict:
+    """Which tool does each node, as `assets.plan` says it for a built-in pipeline."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "draft.json"
+        path.write_text(_text(data), "utf-8")
+        remote = ["--allow-remote"] if allow_remote else []
+        try:
+            return run_json(project, "workflow", "check", str(path), *remote)
+        except PipelineError as exc:
+            return {"ok": False, "error": str(exc)}
+
+
 def _text(data: dict[str, Any]) -> str:
     text = json.dumps(data, indent=2) + "\n"
     if len(text) > SIZE_LIMIT:
@@ -86,12 +100,63 @@ def save(project: Project, workflow_id: str, data: dict[str, Any], new: bool) ->
     if new and path.exists():
         raise ValueError(f"There is already a workflow {workflow_id}")
     data = data | {"id": workflow_id}
-    text = _text(data)
+    _write(path, _text(data))
+    return {"workflow": data, "problem": problem(project, data)}
+
+
+def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, part = tempfile.mkstemp(dir=path.parent, suffix=".part")
     with os.fdopen(handle, "w", encoding="utf-8") as out:
         out.write(text)
     os.replace(part, path)
+
+
+def own_id(asset_id: str) -> str:
+    """What an asset's own workflow is called: its versions say `workflow-<this>`."""
+    return re.sub(r"[^a-z0-9-]+", "-", asset_id.lower()).strip("-")[:55] or "asset"
+
+
+def _own_file(project: Project, asset_id: str) -> Path:
+    folder = project.library / assets.check(assets.ASSET_ID, asset_id, "asset id")
+    if not (folder / "asset.json").is_file():
+        raise ValueError(f"No asset {asset_id}")
+    return folder / "workflow.json"
+
+
+def of_asset(project: Project, asset_id: str, version: str | None = None) -> dict:
+    """The asset's own workflow: what was saved on it, unless a later version was made some other
+    way, whose graph it then is. With `version`, the graph that version was made from."""
+    path = _own_file(project, asset_id)
+    asset = assets.show(project, asset_id)
+    if not version:
+        made = asset["versions_detail"]
+        latest = made[-1] if made else None
+        current = path.is_file() and (
+            latest is None
+            or latest["pipeline"] == f"workflow-{own_id(asset_id)}"
+            or path.stat().st_mtime
+            > datetime.fromisoformat(latest["created_at"].replace("Z", "+00:00")).timestamp()
+        )
+        if not current:
+            if latest is None:
+                raise ValueError(f"{asset['name']} has no workflow yet")
+            version = latest["version"]
+    data = (
+        assets.version_workflow(project, asset_id, version)
+        if version
+        else json.loads(path.read_text("utf-8"))
+    )
+    data = data | {"id": own_id(asset_id), "label": asset["name"]}
+    return {"workflow": data, "problem": problem(project, data)}
+
+
+def save_of_asset(project: Project, asset_id: str, data: dict[str, Any]) -> dict:
+    path = _own_file(project, asset_id)
+    if data.get("schema") != SCHEMA:
+        raise ValueError(f"A workflow's schema is {SCHEMA}")
+    data = data | {"id": own_id(asset_id)}
+    _write(path, _text(data))
     return {"workflow": data, "problem": problem(project, data)}
 
 
@@ -105,9 +170,11 @@ def templates(project: Project) -> list[dict]:
     return run_json(project, "workflow", "templates")["templates"]
 
 
-def template(project: Project, template_id: str) -> dict:
+def template(project: Project, template_id: str, asset: dict[str, str]) -> dict:
+    """`asset` is what the graph is for: its category, target and detail tier."""
     assets.check(ID, template_id, "template id")
-    return json.loads(run_text(project, "workflow", "template", template_id))
+    about = [f"--{k}={assets.check(ID, v, k)}" for k, v in asset.items() if v]
+    return json.loads(run_text(project, "workflow", "template", template_id, *about))
 
 
 def run(
@@ -117,10 +184,37 @@ def run(
     asset_id: str,
     inputs: dict[str, str],
     until: str | None = None,
+    allow_remote: bool = False,
 ) -> dict:
     path = _file(project, workflow_id)
     if not path.is_file():
         raise ValueError(f"No workflow {workflow_id}")
+    return _start(runs, project, path, asset_id, inputs, until, allow_remote)
+
+
+def run_of_asset(
+    runs: RunStore,
+    project: Project,
+    asset_id: str,
+    inputs: dict[str, str],
+    until: str | None = None,
+    allow_remote: bool = False,
+) -> dict:
+    path = _own_file(project, asset_id)
+    if not path.is_file():
+        raise ValueError("Save the asset's workflow first")
+    return _start(runs, project, path, asset_id, inputs, until, allow_remote)
+
+
+def _start(
+    runs: RunStore,
+    project: Project,
+    path: Path,
+    asset_id: str,
+    inputs: dict[str, str],
+    until: str | None,
+    allow_remote: bool,
+) -> dict:
     args = [
         "asset",
         "run",
@@ -136,4 +230,6 @@ def run(
     if until:
         args.append(f"--until={assets.check(INPUT, until, 'node id')}")
     args += assets.files_under(project)
+    if allow_remote:
+        args.append("--allow-remote")
     return runs.start(project, args, ["asset", "run"])

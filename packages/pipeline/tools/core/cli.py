@@ -107,6 +107,8 @@ def add_parsers(subparsers) -> None:
     wfl.add_argument("--json", action="store_true")
     wft = wfsub.add_parser("template", help="Write one template workflow")
     wft.add_argument("template")
+    for name in ("category", "kind", "target", "tier"):
+        wft.add_argument(f"--{name}", default="", help="Of the asset it is for, for its triangle budget")
     wfe = wfsub.add_parser("export", help="Write the workflow a built-in pipeline builds with these parameters")
     wfe.add_argument("pipeline")
     wfe.add_argument("--param", action="append", default=[], help="name=value (repeat)")
@@ -551,7 +553,9 @@ def _handle(args: argparse.Namespace) -> int:
             return 0
         if args.workflow_cmd == "template":
             try:
-                data = workflow_library.build(args.template)
+                data = workflow_library.build(
+                    args.template, {"category": args.category, "kind": args.kind,
+                                    "target": args.target, "tier": args.tier})
             except (PlanError, ValueError) as e:
                 print(f"✗ {e}", file=sys.stderr)
                 return 1

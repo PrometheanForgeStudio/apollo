@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
+  CopyPlusIcon,
   DownloadIcon,
   ListPlusIcon,
   SaveIcon,
@@ -39,6 +40,8 @@ import type { AssetDetail, AssetSummary, Run } from "@/lib/studio/types"
 import {
   arrange,
   inputOf,
+  standard,
+  WORKFLOW_ID,
   type Graph,
   type NodeKinds,
 } from "@/lib/studio/workflow"
@@ -48,7 +51,10 @@ function Editing({
   kinds,
   problem: first,
   forAsset,
+  own,
 }: {
+  /** The asset whose own workflow this is. Empty for a standard one. */
+  own: string
   /** The asset it was opened from, which a run makes a version of unless another is picked. */
   forAsset: string
   initial: Graph
@@ -59,6 +65,13 @@ function Editing({
   const router = useRouter()
   const history = useHistory(initial)
   const { graph } = history
+  const address = own ? `/assets/${own}/workflow` : null
+  const [naming, setNaming] = React.useState<string | null>(null)
+  const standardId = (naming ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 55)
   const [saved, setSaved] = React.useState(() => JSON.stringify(initial))
   const [checked, setChecked] = React.useState({
     text: saved,
@@ -73,10 +86,22 @@ function Editing({
     () => new URLSearchParams(window.location.search).get("asset") ?? ""
   )
   const [since, setSince] = React.useState(0)
-  const [run, setRun] = React.useState("")
+  const [started, setStarted] = React.useState(
+    () => new URLSearchParams(window.location.search).has("run")
+  )
+  const [run, setRun] = React.useState(
+    () => new URLSearchParams(window.location.search).get("run") ?? ""
+  )
   const [opened, setOpened] = React.useState<Shown | null>(null)
   const [gate, setGate] = React.useState<Deciding | null>(null)
-  const last = useWorkflowRun(graph, shown, since)
+  const last = useWorkflowRun(
+    graph,
+    shown,
+    since,
+    own && !started
+      ? (new URLSearchParams(window.location.search).get("from") ?? "")
+      : undefined
+  )
   const { user } = useAuth()
   const [batch, setBatch] = React.useState(false)
   const [until, setUntil] = React.useState("")
@@ -163,7 +188,9 @@ function Editing({
   const { data: listing } = useStudio<{
     workflows: { id: string; updated: number }[]
   }>("/workflows", 3000)
-  const updated = listing?.workflows.find((w) => w.id === graph.id)?.updated
+  const updated = own
+    ? undefined
+    : listing?.workflows.find((w) => w.id === graph.id)?.updated
   const [outside, setOutside] = React.useState(false)
   const take = React.useEffectEvent(async () => {
     try {
@@ -201,13 +228,13 @@ function Editing({
     link.click()
     URL.revokeObjectURL(url)
   }
-  // What runs is the saved file, and only a whole graph runs.
-  const runnable = !dirty && !problem && text === checked.text
+  // What runs is the saved file, and only a whole graph runs. An asset's own is saved by the run.
+  const runnable = (!!own || !dirty) && !problem && text === checked.text
 
   async function save() {
     try {
       const { problem } = await studio<{ problem: string | null }>(
-        `/workflows/${graph.id}`,
+        address ?? `/workflows/${graph.id}`,
         { method: "PUT", body: { workflow: graph } }
       )
       setSaved(text)
@@ -224,12 +251,13 @@ function Editing({
       <PageTitle title={graph.label ?? graph.id} description={graph.id}>
         <Button
           variant="outline"
-          render={<Link href="/workflows/" />}
+          render={<Link href={own ? assetHref(own) : "/workflows/"} />}
           nativeButton={false}
         >
-          {t("workflows.all")}
+          {own ? t("workflows.openAsset") : t("workflows.all")}
         </Button>
-        {user.is_admin ? (
+        {/* The assistant saves standard workflows only. */}
+        {user.is_admin && !own ? (
           <Button variant="outline" onClick={openAssistant}>
             <SparklesIcon data-icon="inline-start" />{" "}
             {t("workflows.askAssistant")}
@@ -238,13 +266,23 @@ function Editing({
         <Button variant="outline" onClick={download}>
           <DownloadIcon data-icon="inline-start" /> {t("workflows.export")}
         </Button>
-        <Button
-          variant="outline"
-          onClick={() => setBatch(true)}
-          disabled={!runnable}
-        >
-          <ListPlusIcon data-icon="inline-start" /> {t("workflows.batch")}
-        </Button>
+        {own ? (
+          <Button
+            variant="outline"
+            onClick={() => setNaming(graph.label ?? "")}
+          >
+            <CopyPlusIcon data-icon="inline-start" />{" "}
+            {t("workflows.saveStandard")}
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            onClick={() => setBatch(true)}
+            disabled={!runnable}
+          >
+            <ListPlusIcon data-icon="inline-start" /> {t("workflows.batch")}
+          </Button>
+        )}
         <Button variant="outline" onClick={save} disabled={!dirty}>
           <SaveIcon data-icon="inline-start" /> {t("workflows.save")}
         </Button>
@@ -255,40 +293,44 @@ function Editing({
         <Muted>{t("workflows.unsaved")}</Muted>
       ) : null}
       {outside ? <Muted>{t("workflows.changedOutside")}</Muted> : null}
-      <div className="flex flex-wrap items-center gap-2">
-        <Label htmlFor="shown-asset">{t("workflows.showRun")}</Label>
-        <div className="w-56">
-          <Choice
-            id="shown-asset"
-            value={shown}
-            choices={[
-              { value: "", label: "—" },
-              ...(assets?.assets ?? []).map((a) => ({
-                value: a.id,
-                label: a.name,
-              })),
-            ]}
-            onChange={(id) => {
-              setSince(0)
-              setRun("")
-              show(id)
-            }}
-          />
+      {!own ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Label htmlFor="shown-asset">{t("workflows.showRun")}</Label>
+          <div className="w-56">
+            <Choice
+              id="shown-asset"
+              value={shown}
+              choices={[
+                { value: "", label: "—" },
+                ...(assets?.assets ?? []).map((a) => ({
+                  value: a.id,
+                  label: a.name,
+                })),
+              ]}
+              onChange={(id) => {
+                setSince(0)
+                setRun("")
+                show(id)
+              }}
+            />
+          </div>
+          {shown ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              nativeButton={false}
+              render={<Link href={assetHref(shown, { v: last.version })} />}
+            >
+              {t("workflows.openAsset")}
+            </Button>
+          ) : null}
+          {shown && last.loaded && !last.version ? (
+            <Muted>{t("workflows.noRun")}</Muted>
+          ) : null}
         </div>
-        {shown ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            nativeButton={false}
-            render={<Link href={assetHref(shown, { v: last.version })} />}
-          >
-            {t("workflows.openAsset")}
-          </Button>
-        ) : null}
-        {shown && last.loaded && !last.version ? (
-          <Muted>{t("workflows.noRun")}</Muted>
-        ) : null}
-      </div>
+      ) : last.loaded && !last.version ? (
+        <Muted>{t("workflows.noRun")}</Muted>
+      ) : null}
       <CanvasContext.Provider
         value={{
           onRunTo: runnable
@@ -366,32 +408,46 @@ function Editing({
         }
         onConfirm={async () => {
           const before = await studio<AssetDetail>(`/assets/${asset}`)
-          const started = await studio<Run>(`/workflows/${graph.id}/run`, {
-            method: "POST",
-            body: { asset_id: asset, inputs: given, until: until || null },
-          })
+          if (address) {
+            await studio(address, { method: "PUT", body: { workflow: graph } })
+            setSaved(text)
+          }
+          const started = await studio<Run>(
+            address ? `${address}/run` : `/workflows/${graph.id}/run`,
+            {
+              method: "POST",
+              body: {
+                asset_id: asset,
+                inputs: given,
+                until: until || null,
+              },
+            }
+          )
           setSince(
             before.versions_detail.filter(
               (v) => v.pipeline === `workflow-${graph.id}`
             ).length
           )
           setRun(started.id)
+          setStarted(true)
           show(asset)
         }}
         onClose={() => setRunning(false)}
       >
-        <div className="grid gap-1.5">
-          <Label htmlFor="run-asset">{t("workflows.asset")}</Label>
-          <Choice
-            id="run-asset"
-            value={asset}
-            choices={(assets?.assets ?? []).map((a) => ({
-              value: a.id,
-              label: a.name,
-            }))}
-            onChange={setAsset}
-          />
-        </div>
+        {!own ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor="run-asset">{t("workflows.asset")}</Label>
+            <Choice
+              id="run-asset"
+              value={asset}
+              choices={(assets?.assets ?? []).map((a) => ({
+                value: a.id,
+                label: a.name,
+              }))}
+              onChange={setAsset}
+            />
+          </div>
+        ) : null}
         {inputs.map(([name, spec]) => (
           <div key={name} className="grid gap-1.5">
             <Label htmlFor={`input-${name}`}>{spec.title ?? name}</Label>
@@ -414,6 +470,37 @@ function Editing({
           </div>
         ))}
       </Confirm>
+      <Confirm
+        open={naming !== null}
+        title={t("workflows.saveStandard")}
+        description={t("workflows.saveStandardDescription")}
+        action={t("workflows.create")}
+        disabled={!WORKFLOW_ID.test(standardId)}
+        onConfirm={async () => {
+          await studio(`/workflows/${standardId}`, {
+            method: "PUT",
+            body: {
+              workflow: {
+                ...standard(graph),
+                id: standardId,
+                label: naming,
+              },
+              new: true,
+            },
+          })
+          done(t("workflows.saved"))
+        }}
+        onClose={() => setNaming(null)}
+      >
+        <div className="grid gap-1.5">
+          <Label htmlFor="standard-name">{t("workflows.name")}</Label>
+          <Input
+            id="standard-name"
+            value={naming ?? ""}
+            onChange={(e) => setNaming(e.target.value)}
+          />
+        </div>
+      </Confirm>
     </div>
   )
 }
@@ -421,10 +508,19 @@ function Editing({
 function FromQuery() {
   const query = useSearchParams()
   const id = query.get("id")
+  // With no `id`, it is the asset's own workflow, or the one a version of it ran.
+  const own = id ? "" : (query.get("asset") ?? "")
+  const from = query.get("from")
   const { data: saved, error } = useStudio<{
     workflow: Graph
     problem: string | null
-  }>(id ? `/workflows/${encodeURIComponent(id)}` : null)
+  }>(
+    id
+      ? `/workflows/${encodeURIComponent(id)}`
+      : own
+        ? `/assets/${encodeURIComponent(own)}/workflow${from ? `?version=${encodeURIComponent(from)}` : ""}`
+        : null
+  )
   const { data: types } = useStudio<{ types: NodeKinds }>("/workflow-types")
   // Loaded once: what is being edited is not replaced under the person's hands.
   const [first, setFirst] = React.useState<{
@@ -446,6 +542,7 @@ function FromQuery() {
       kinds={types.types}
       problem={first.problem}
       forAsset={query.get("asset") ?? ""}
+      own={own}
     />
   )
 }

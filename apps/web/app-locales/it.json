@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "L'assistente lo modella in Blender",
-        "pipeline": "Una pipeline, eseguita una volta"
+        "assistant": "L'assistente lo modella in Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Avviato",
       "newVersionOf": "Nuova versione di {{name}}",
       "title": "Nuovo asset",
-      "startsFrom": "Parte dalle impostazioni di {{version}}.",
       "earlierStay": "Le versioni precedenti restano come sono.",
-      "describeAssistant": "Descrivilo e l'assistente lo costruisce.",
-      "describePipeline": "Descrivilo, scegli una pipeline, controlla il piano, eseguilo.",
       "theAsset": "L'asset",
       "name": "Nome",
       "category": "Categoria",
       "engine": "Motore",
       "brief": "Breve",
       "picture": "Immagine di riferimento",
-      "howToMake": "Come farlo",
       "namePlaceholder": "Cassa di quercia",
       "briefPlaceholder": "Cosa è e dove viene usato (tenuto con l'asset)",
       "keepDefault": "Mantieni obiettivo, dettaglio e stile come predefinito del progetto",
       "assistantHint": "Costruisce il modello in Blender, guarda i rendering e corregge cosa non va.",
-      "pipelineHint": "Crea la maglia una volta dalla fonte scelta, poi la pulisce e la verifica.",
       "makeWithAssistant": "Crea con l'assistente",
-      "pipeline": "Pipeline",
       "plan": "Piano",
       "planHint": "Cosa verrà eseguito, con quale strumento, e se questa macchina può farlo. Niente viene eseguito finché non inizi.",
       "planning": "Calcolo del piano…",
-      "tookAbout_one": "Qui ha impiegato circa {{typical}} min ({{shortest}} a {{longest}}, su {{count}} esecuzioni).",
-      "tookAbout_other": "Qui ha impiegato circa {{typical}} min ({{shortest}} a {{longest}}, su {{count}} esecuzioni).",
       "allowRemote": "Consenti servizi remoti per questa esecuzione (i tuoi input lasciano questa macchina, e potrebbe costare denaro)",
       "usesRemote": "Questo piano usa un servizio remoto.",
       "runNewVersion": "Esegui la nuova versione",
-      "createAndRun": "Crea ed esegui"
+      "createAndRun": "Crea ed esegui",
+      "describeStart": "Scegli da cosa partire. Potrai modificarlo in seguito.",
+      "describeRun": "Compila quello che chiede, controlla il piano ed esegui. Si apre nell’editor, dove puoi modificarlo.",
+      "another": "Scegline un altro",
+      "inputs": "Cosa serve",
+      "openFirst": "Apri prima nell’editor",
+      "assetWorkflow": "Il flusso di questo asset",
+      "assetWorkflowHint": "Modificalo ed eseguilo di nuovo."
     },
     "assetViewPage": {
       "noContent": "Nessun modello, immagine o suono in questa versione.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Nessun nodo corrisponde.",
       "provider": "Fornitore",
       "ask": "Chiedi a ogni esecuzione",
-      "askName": "Chiedi {{name}} a ogni esecuzione"
+      "askName": "Chiedi {{name}} a ogni esecuzione",
+      "saveStandard": "Salva come flusso standard",
+      "saveStandardDescription": "Viene aggiunto ai flussi, come punto di partenza per altri asset. File, versioni, descrizione e seed di questo asset sono esclusi."
     }
   },
   "assistant": {

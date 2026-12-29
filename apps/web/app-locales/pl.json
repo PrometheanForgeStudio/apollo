@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Asystent modeluje to w Blenderze",
-        "pipeline": "Pipeline, uruchamiane raz"
+        "assistant": "Asystent modeluje to w Blenderze"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Uruchomiono",
       "newVersionOf": "Nowa wersja {{name}}",
       "title": "Nowy zasób",
-      "startsFrom": "Zaczyna od ustawień {{version}}.",
       "earlierStay": "Wcześniejsze wersje pozostają niezmienione.",
-      "describeAssistant": "Opisz to, a asystent zbuduje.",
-      "describePipeline": "Opisz to, wybierz pipeline, sprawdź plan, uruchom.",
       "theAsset": "Zasób",
       "name": "Nazwa",
       "category": "Kategoria",
       "engine": "Silnik",
       "brief": "Opis",
       "picture": "Zdjęcie referencyjne",
-      "howToMake": "Jak to zrobić",
       "namePlaceholder": "Dębowa skrzynia",
       "briefPlaceholder": "Co to jest i gdzie jest używane (przechowywane z zasobem)",
       "keepDefault": "Zachowaj cel, szczegół i styl jako domyślne projektu",
       "assistantHint": "Buduje model w Blenderze, ogląda renderowania i naprawia to, co nie tak.",
-      "pipelineHint": "Tworzy siatkę raz ze źródła, które wybierzesz, a następnie czyści i sprawdza.",
       "makeWithAssistant": "Utwórz z asystentem",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Co zostanie uruchomione, z jakim narzędziem i czy ten komputer to obsłuży. Nic się nie uruchomi, dopóki nie zaczniesz.",
       "planning": "Obliczanie planu…",
-      "tookAbout_one": "Tu zajęło to około {{typical}} min ({{shortest}} do {{longest}}, w ciągu {{count} uruchomień).",
-      "tookAbout_other": "Tu zajęło to około {{typical}} min ({{shortest}} do {{longest}}, w ciągu {{count} uruchomień).",
       "allowRemote": "Zezwalaj na usługi zdalne dla tego uruchomienia (Twoje dane wejściowe opuszczają ten komputer i może kosztować pieniądze)",
       "usesRemote": "Ten plan używa usługi zdalnej.",
       "runNewVersion": "Uruchom nową wersję",
-      "createAndRun": "Utwórz i uruchom"
+      "createAndRun": "Utwórz i uruchom",
+      "describeStart": "Wybierz, od czego zacząć. Później możesz to zmienić.",
+      "describeRun": "Uzupełnij wymagane pola, sprawdź plan i uruchom. Otworzy się w edytorze, gdzie można to zmienić.",
+      "another": "Wybierz inny",
+      "inputs": "Czego potrzeba",
+      "openFirst": "Najpierw otwórz w edytorze",
+      "assetWorkflow": "Przepływ tego zasobu",
+      "assetWorkflowHint": "Zmień go i uruchom ponownie."
     },
     "assetViewPage": {
       "noContent": "Ta wersja nie ma modelu, zdjęcia ani dźwięku.",
@@ -1379,7 +1377,9 @@
       "noNodes": "Żaden węzeł nie pasuje.",
       "provider": "Dostawca",
       "ask": "Pytaj przy każdym uruchomieniu",
-      "askName": "Pytaj o {{name}} przy każdym uruchomieniu"
+      "askName": "Pytaj o {{name}} przy każdym uruchomieniu",
+      "saveStandard": "Zapisz jako standardowy przepływ",
+      "saveStandardDescription": "Trafi do przepływów, aby inne zasoby mogły od niego zaczynać. Pliki, wersje, opis i ziarna tego zasobu są pomijane."
     }
   },
   "assistant": {

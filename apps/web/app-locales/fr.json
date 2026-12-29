@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "L'assistant le modélise dans Blender",
-        "pipeline": "Une pipeline, exécutée une fois"
+        "assistant": "L'assistant le modélise dans Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Démarre",
       "newVersionOf": "Nouvelle version de {{name}}",
       "title": "Nouvel asset",
-      "startsFrom": "Part des réglages de {{version}}.",
       "earlierStay": "Les versions précédentes restent telles quelles.",
-      "describeAssistant": "Décrivez-le et l'assistant le fabrique.",
-      "describePipeline": "Décrivez-le, choisissez une pipeline, vérifiez le plan, exécutez.",
       "theAsset": "L'asset",
       "name": "Nom",
       "category": "Catégorie",
       "engine": "Moteur",
       "brief": "Brief",
       "picture": "Photo de référence",
-      "howToMake": "Comment le faire",
       "namePlaceholder": "Caisse en chêne",
       "briefPlaceholder": "Ce que c'est et où il est utilisé (conservé avec l'asset)",
       "keepDefault": "Garder cible, détail et style comme réglages par défaut du projet",
       "assistantHint": "Il fabrique le modèle dans Blender, regarde les rendus et corrige ce qui ne va pas.",
-      "pipelineHint": "Crée le maillage une fois depuis la source choisie, puis le nettoie et le vérifie.",
       "makeWithAssistant": "Le faire avec l'assistant",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Ce qui va tourner, avec quel outil, et si cette machine en est capable. Rien ne tourne tant que vous n'avez pas lancé.",
       "planning": "Calcul du plan…",
-      "tookAbout_one": "Ici, cela a pris environ {{typical}} min ({{shortest}} à {{longest}}, sur {{count}} exécution).",
-      "tookAbout_other": "Ici, cela a pris environ {{typical}} min ({{shortest}} à {{longest}}, sur {{count}} exécutions).",
       "allowRemote": "Autoriser les services distants pour cette exécution (vos données quittent cet ordinateur, et cela peut coûter de l'argent)",
       "usesRemote": "Ce plan utilise un service distant.",
       "runNewVersion": "Exécuter la nouvelle version",
-      "createAndRun": "Créer et exécuter"
+      "createAndRun": "Créer et exécuter",
+      "describeStart": "Choisissez le point de départ. Vous pourrez le modifier ensuite.",
+      "describeRun": "Renseignez ce qui est demandé, vérifiez le plan et lancez. Il s’ouvre dans l’éditeur, où vous pouvez le modifier.",
+      "another": "Choisir un autre",
+      "inputs": "Ce qu’il lui faut",
+      "openFirst": "Ouvrir d’abord dans l’éditeur",
+      "assetWorkflow": "Le workflow de cet asset",
+      "assetWorkflowHint": "Modifiez-le et relancez-le."
     },
     "assetViewPage": {
       "noContent": "Aucun modèle, photo ou son dans cette version.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Aucun nœud ne correspond.",
       "provider": "Fournisseur",
       "ask": "Demander à chaque exécution",
-      "askName": "Demander {{name}} à chaque exécution"
+      "askName": "Demander {{name}} à chaque exécution",
+      "saveStandard": "Enregistrer comme workflow standard",
+      "saveStandardDescription": "Il est ajouté aux workflows pour servir de départ à d’autres assets. Les fichiers, versions, description et graines de cet asset sont omis."
     }
   },
   "assistant": {

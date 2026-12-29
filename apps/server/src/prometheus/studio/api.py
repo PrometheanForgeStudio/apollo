@@ -1254,6 +1254,46 @@ class WorkflowRunIn(BaseModel):
     asset_id: str
     inputs: dict[str, str] = {}
     until: str | None = None  # run this node and what feeds it, no more
+    allow_remote: bool = False
+
+
+class WorkflowPlanIn(BaseModel):
+    workflow: dict[str, Any]
+    allow_remote: bool = False
+
+
+class AssetRunIn(BaseModel):
+    inputs: dict[str, str] = {}
+    until: str | None = None
+    allow_remote: bool = False
+
+
+@router.get("/assets/{asset_id}/workflow")
+def asset_workflow(asset_id: str, project: Active, version: str = "") -> dict:
+    return workflows.of_asset(project, asset_id, version or None)
+
+
+@router.put("/assets/{asset_id}/workflow")
+def save_asset_workflow(
+    asset_id: str, body: WorkflowIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    saved = workflows.save_of_asset(project, asset_id, body.workflow)
+    audit.record(db, me.user.username, "studio.asset.workflow.save", asset_id)
+    return saved
+
+
+@router.post("/assets/{asset_id}/workflow/run")
+def run_asset_workflow(
+    asset_id: str, body: AssetRunIn, project: Active, runs: Runs, me: AdminUser, db: DbSession
+) -> dict:
+    if body.allow_remote:
+        _person_opts_in(me)
+    run = workflows.run_of_asset(
+        runs, project, asset_id, body.inputs, body.until, body.allow_remote
+    )
+    action = "studio.asset.run_remote" if body.allow_remote else "studio.asset.run"
+    audit.record(db, me.user.username, action, f"{asset_id} workflow")
+    return run
 
 
 @router.get("/workflows")
@@ -1272,8 +1312,22 @@ def workflow_templates(project: Active) -> dict:
 
 
 @router.get("/workflow-templates/{template_id}")
-def workflow_template(template_id: str, project: Active) -> dict:
-    return {"workflow": workflows.template(project, template_id)}
+def workflow_template(
+    template_id: str,
+    project: Active,
+    category: str = "",
+    kind: str = "",
+    target: str = "",
+    tier: str = "",
+) -> dict:
+    asset = {"category": category, "kind": kind, "target": target, "tier": tier}
+    return {"workflow": workflows.template(project, template_id, asset)}
+
+
+@router.post("/workflow-plan")
+def plan_workflow(body: WorkflowPlanIn, project: Active) -> dict:
+    """Which provider does each node, and does it fit this machine. Runs nothing."""
+    return workflows.plan(project, body.workflow, body.allow_remote)
 
 
 @router.post("/workflow-check")
@@ -1311,10 +1365,19 @@ def run_workflow(
     me: AdminUser,
     db: DbSession,
 ) -> dict:
+    if body.allow_remote:
+        _person_opts_in(me)
     run = workflows.run(
-        runs, project, workflow_id, body.asset_id, body.inputs, body.until
+        runs,
+        project,
+        workflow_id,
+        body.asset_id,
+        body.inputs,
+        body.until,
+        body.allow_remote,
     )
-    audit.record(db, me.user.username, "studio.workflow.run", f"{body.asset_id} {workflow_id}")
+    action = "studio.workflow.run_remote" if body.allow_remote else "studio.workflow.run"
+    audit.record(db, me.user.username, action, f"{body.asset_id} {workflow_id}")
     return run
 
 

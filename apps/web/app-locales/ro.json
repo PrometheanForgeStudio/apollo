@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Asistentul construiește modelul în Blender",
-        "pipeline": "Pipeline, rulează o dată"
+        "assistant": "Asistentul construiește modelul în Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "A Pornoțit",
       "newVersionOf": "Versiune Nouă {{name}}",
       "title": "Activ Nou",
-      "startsFrom": "Începe de la setări {{version}}.",
       "earlierStay": "Versiunile anterioare rămân aceeași.",
-      "describeAssistant": "Descrii, asistentul va construi.",
-      "describePipeline": "Descrii, alege pipeline, revizuiește plan, rulează.",
       "theAsset": "Activ",
       "name": "Nume",
       "category": "Categorie",
       "engine": "Motor",
       "brief": "Rezumat",
       "picture": "Imagină de Referință",
-      "howToMake": "Cum se Face",
       "namePlaceholder": "Cutie Jar",
       "briefPlaceholder": "Ce este și unde este folosit (salvă cu activul)",
       "keepDefault": "Lăsează scop, detalii, stil ca implicit proiect",
       "assistantHint": "Construiește modelul în Blender, verifică render, repara erori.",
-      "pipelineHint": "Creează rețeaua o dată din sursa aleasă, apoi curăță și validează.",
       "makeWithAssistant": "Creează Cu Asistentul",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Ce va rula, ce unelte sunt utilizate, dacă acest calculator poate sau nu. Nimic nu rulează înainte de început.",
       "planning": "Se calculează plan…",
-      "tookAbout_one": "Ia aici aproximativ {{typical}} minute ({{shortest}} până la {{longest}}, {{count}} procese).",
-      "tookAbout_other": "Ia aici aproximativ {{typical}} minute ({{shortest}} până la {{longest}}, {{count}} procese).",
       "allowRemote": "Permite servicii distanță pentru acest proces (intrarea va părăsi acest calculator, costuri pot fi aplicabile)",
       "usesRemote": "Acest plan utilizează servicii distanță.",
       "runNewVersion": "Rulează Versiune Nouă",
-      "createAndRun": "Creează și Rulează"
+      "createAndRun": "Creează și Rulează",
+      "describeStart": "Alege de unde pornești. Poți schimba ulterior.",
+      "describeRun": "Completează ce se cere, verifică planul și rulează. Se deschide în editor, unde îl poți modifica.",
+      "another": "Alege altul",
+      "inputs": "De ce are nevoie",
+      "openFirst": "Deschide întâi în editor",
+      "assetWorkflow": "Fluxul acestui asset",
+      "assetWorkflowHint": "Modifică-l și rulează-l din nou."
     },
     "assetViewPage": {
       "noContent": "Această versiune nu are modele, imagini sau sunete.",
@@ -1376,7 +1374,9 @@
       "noNodes": "Niciun nod nu se potrivește.",
       "provider": "Furnizor",
       "ask": "Întreabă la fiecare rulare",
-      "askName": "Întreabă {{name}} la fiecare rulare"
+      "askName": "Întreabă {{name}} la fiecare rulare",
+      "saveStandard": "Salvează ca flux standard",
+      "saveStandardDescription": "Se adaugă la fluxuri, ca punct de plecare pentru alte asseturi. Fișierele, versiunile, descrierea și seed-urile acestui asset sunt lăsate deoparte."
     }
   },
   "assistant": {

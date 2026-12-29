@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "O assistente modela-o no Blender",
-        "pipeline": "Uma pipeline, executada uma vez"
+        "assistant": "O assistente modela-o no Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Iniciada",
       "newVersionOf": "Nova versão de {{name}}",
       "title": "Novo asset",
-      "startsFrom": "Começa com a configuração de {{version}}.",
       "earlierStay": "As versões anteriores ficam como estão.",
-      "describeAssistant": "Descreve-o e o assistente constrói-o.",
-      "describePipeline": "Descreve-o, escolhe uma pipeline, revisa o plano, executa.",
       "theAsset": "O asset",
       "name": "Nome",
       "category": "Categoria",
       "engine": "Motor",
       "brief": "Descrição",
       "picture": "Imagem de referência",
-      "howToMake": "Como o fazer",
       "namePlaceholder": "Caixa de roble",
       "briefPlaceholder": "O que é e onde é usado (fica com o asset)",
       "keepDefault": "Manter objetivo, detalhe e estilo como a predefinição do projeto",
       "assistantHint": "Constrói o modelo no Blender, vê os renders e corrige o que está mal.",
-      "pipelineHint": "Faz a malha uma vez a partir da fonte que escolheres, depois limpa e verifica.",
       "makeWithAssistant": "Criar com o assistente",
-      "pipeline": "Pipeline",
       "plan": "Plano",
       "planHint": "O que vai correr, com que ferramenta e se este computador consegue. Nada corre até começares.",
       "planning": "A calcular o plano…",
-      "tookAbout_one": "Aqui levou cerca de {{typical}} min ({{shortest}} a {{longest}}, em {{count}} execuções).",
-      "tookAbout_other": "Aqui levou cerca de {{typical}} min ({{shortest}} a {{longest}}, em {{count}} execuções).",
       "allowRemote": "Permitir serviços remotos para esta execução (as tuas entradas saem deste computador e pode custar dinheiro)",
       "usesRemote": "Este plano usa um serviço remoto.",
       "runNewVersion": "Executar a nova versão",
-      "createAndRun": "Criar e executar"
+      "createAndRun": "Criar e executar",
+      "describeStart": "Escolha por onde começar. Pode alterar depois.",
+      "describeRun": "Preencha o que é pedido, verifique o plano e execute. Abre no editor, onde pode alterá-lo.",
+      "another": "Escolher outro",
+      "inputs": "O que é preciso",
+      "openFirst": "Abrir primeiro no editor",
+      "assetWorkflow": "O fluxo deste recurso",
+      "assetWorkflowHint": "Altere-o e execute-o de novo."
     },
     "assetViewPage": {
       "noContent": "Esta versão não tem modelo, imagem ou som.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Nenhum nó corresponde.",
       "provider": "Fornecedor",
       "ask": "Perguntar em cada execução",
-      "askName": "Perguntar {{name}} em cada execução"
+      "askName": "Perguntar {{name}} em cada execução",
+      "saveStandard": "Guardar como fluxo padrão",
+      "saveStandardDescription": "É adicionado aos fluxos para outros recursos partirem dele. Os ficheiros, versões, descrição e sementes deste recurso ficam de fora."
     }
   },
   "assistant": {

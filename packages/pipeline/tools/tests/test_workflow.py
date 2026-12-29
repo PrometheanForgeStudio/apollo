@@ -38,6 +38,24 @@ GOOD = graph([node("measure", "mesh.inspect"), node("file", "file.mesh", params=
              [edge("file", "mesh", "measure", "mesh")])
 
 
+class Templates(unittest.TestCase):
+    def test_a_template_takes_the_budget_of_the_assets_detail_tier(self):
+        def budget(asset):
+            graph = workflow_library.build("prop-3d", asset)
+            return next(n for n in graph["nodes"] if n["type"] == "mesh.process")["params"]["max_triangles"]
+
+        plain = budget(None)
+        self.assertNotEqual(budget({"category": "prop", "tier": "detailed"}), plain)
+        self.assertNotEqual(budget({"category": "prop", "tier": "detailed", "kind": "hero"}),
+                            budget({"category": "prop", "tier": "detailed"}))
+        self.assertEqual(budget({"category": "prop", "tier": "detailed", "target": "print"}), plain)
+
+    def test_templates_that_need_a_version_say_so(self):
+        needs = {t["id"] for t in workflow_library.listing() if t["needs_version"]}
+        self.assertLessEqual({"animate-3d", "change-3d", "finishes-3d"}, needs)
+        self.assertNotIn("prop-3d", needs)
+
+
 class Check(unittest.TestCase):
     def refused(self, why: str, change) -> None:
         data = copy.deepcopy(GOOD)

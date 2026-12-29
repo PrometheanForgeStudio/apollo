@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Assistenten modellerar i Blender",
-        "pipeline": "Pipeline, kör en gång"
+        "assistant": "Assistenten modellerar i Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Startad",
       "newVersionOf": "Ny version av {{name}}",
       "title": "Ny tillgång",
-      "startsFrom": "Börja från {{version}} inställningar.",
       "earlierStay": "Tidigare versioner förblir oförändrade.",
-      "describeAssistant": "Beskriv, assistenten bygger.",
-      "describePipeline": "Beskriv, välj pipeline, granska plan, kör.",
       "theAsset": "Tillgång",
       "name": "Namn",
       "category": "Kategori",
       "engine": "Motor",
       "brief": "Sammanfattning",
       "picture": "Referensbild",
-      "howToMake": "Hur man gör",
       "namePlaceholder": "Ekask",
       "briefPlaceholder": "Vad det är och var det används (spara med tillgången)",
       "keepDefault": "Behåll mål, detaljer, stil som projektstandard",
       "assistantHint": "Bygger modellen i Blender, kontrollerar rendering, fixar fel.",
-      "pipelineHint": "Skapar ett mesh en gång från källan, rensar och validerar sedan.",
       "makeWithAssistant": "Skapa tillsammans med assistenten",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Vad som ska köras, vilka verktyg som används, om denna dator klarar det. Inget körs innan start.",
       "planning": "Beräknar plan…",
-      "tookAbout_one": "Tog ungefär {{typical}} minuter här ({{shortest}} till {{longest}}, {{count}} körningar).",
-      "tookAbout_other": "Tog ungefär {{typical}} minuter här ({{shortest}} till {{longest}}, {{count}} körningar).",
       "allowRemote": "Tillåt fjärrtjänster för denna körning (indata lämnar den här datorn, kostnad kan tillkomma)",
       "usesRemote": "Denna plan använder fjärrtjänster.",
       "runNewVersion": "Kör ny version",
-      "createAndRun": "Skapa och kör"
+      "createAndRun": "Skapa och kör",
+      "describeStart": "Välj vad du börjar från. Du kan ändra det efteråt.",
+      "describeRun": "Fyll i det som efterfrågas, kontrollera planen och kör. Det öppnas i redigeraren, där du kan ändra det.",
+      "another": "Välj ett annat",
+      "inputs": "Vad som behövs",
+      "openFirst": "Öppna i redigeraren först",
+      "assetWorkflow": "Den här tillgångens arbetsflöde",
+      "assetWorkflowHint": "Ändra det och kör igen."
     },
     "assetViewPage": {
       "noContent": "Denna version har inga modeller, bilder eller ljud.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Ingen nod matchar.",
       "provider": "Leverantör",
       "ask": "Fråga vid varje körning",
-      "askName": "Fråga om {{name}} vid varje körning"
+      "askName": "Fråga om {{name}} vid varje körning",
+      "saveStandard": "Spara som standardflöde",
+      "saveStandardDescription": "Läggs till bland arbetsflödena så att andra tillgångar kan börja från det. Tillgångens filer, versioner, beskrivning och seeds utelämnas."
     }
   },
   "assistant": {

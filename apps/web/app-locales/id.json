@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Asisten membuat model di Blender",
-        "pipeline": "Pipa, jalankan sekali"
+        "assistant": "Asisten membuat model di Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Sudah Dimulai",
       "newVersionOf": "Versi Baru {{name}}",
       "title": "Aset Baru",
-      "startsFrom": "Mulai dari pengaturan {{version}}.",
       "earlierStay": "Versi sebelumnya tetap sama.",
-      "describeAssistant": "Jelaskan, asisten akan membangun.",
-      "describePipeline": "Jelaskan, pilih pipa, tinjau rencana, jalankan.",
       "theAsset": "Aset",
       "name": "Nama",
       "category": "Kategori",
       "engine": "Mesin",
       "brief": "Ringkasan",
       "picture": "Gambar Referensi",
-      "howToMake": "Cara Membuat",
       "namePlaceholder": "Kotak Oak",
       "briefPlaceholder": "Apa itu dan di mana digunakan (simpan bersama aset)",
       "keepDefault": "Biarkan tujuan, detail, gaya sebagai default proyek",
       "assistantHint": "Bangun model di Blender, periksa render, perbaiki kesalahan.",
-      "pipelineHint": "Buat mesh sekali dari sumber yang dipilih, lalu bersihkan dan validasi.",
       "makeWithAssistant": "Buat Bersama Asisten",
-      "pipeline": "Pipa",
       "plan": "Rencana",
       "planHint": "Apa yang akan dijalankan, alat apa yang digunakan, komputer ini dapat atau tidak. Tidak ada yang berjalan sebelum dimulai.",
       "planning": "Menghitung rencana…",
-      "tookAbout_one": "Di sini memakan waktu sekitar {{typical}} menit ({{shortest}} hingga {{longest}}, {{count}} proses).",
-      "tookAbout_other": "Di sini memakan waktu sekitar {{typical}} menit ({{shortest}} hingga {{longest}}, {{count}} proses).",
       "allowRemote": "Izinkan layanan jarak jauh untuk proses ini (masukan akan meninggalkan komputer ini, biaya mungkin dikenakan)",
       "usesRemote": "Rencana ini menggunakan layanan jarak jauh.",
       "runNewVersion": "Jalankan Versi Baru",
-      "createAndRun": "Buat dan Jalankan"
+      "createAndRun": "Buat dan Jalankan",
+      "describeStart": "Pilih titik awalnya. Anda bisa mengubahnya nanti.",
+      "describeRun": "Isi yang diminta, periksa rencana, lalu jalankan. Hasilnya terbuka di editor, tempat Anda bisa mengubahnya.",
+      "another": "Pilih yang lain",
+      "inputs": "Yang diperlukan",
+      "openFirst": "Buka di editor dulu",
+      "assetWorkflow": "Alur kerja aset ini",
+      "assetWorkflowHint": "Ubah lalu jalankan lagi."
     },
     "assetViewPage": {
       "noContent": "Versi ini tidak memiliki model, gambar, atau suara.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Tidak ada node yang cocok.",
       "provider": "Penyedia",
       "ask": "Tanyakan setiap dijalankan",
-      "askName": "Tanyakan {{name}} setiap dijalankan"
+      "askName": "Tanyakan {{name}} setiap dijalankan",
+      "saveStandard": "Simpan sebagai alur kerja standar",
+      "saveStandardDescription": "Ditambahkan ke Alur kerja agar aset lain bisa memulainya. Berkas, versi, deskripsi, dan seed aset ini tidak disertakan."
     }
   },
   "assistant": {

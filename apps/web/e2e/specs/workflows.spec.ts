@@ -382,14 +382,15 @@ test("a version's workflow is opened from the asset, and runs on it", async ({
   await page.getByRole("tab", { name: "Workflow" }).click()
   await page.getByRole("button", { name: "Edit workflow" }).click()
   await expect(page).toHaveURL(
-    new RegExp(`/workflows/edit/\\?id=.*-v0001&asset=${asset.id}`)
+    new RegExp(`/workflows/edit/\\?asset=${asset.id}$`)
   )
-  await expect(node(page, "mesh.process")).toBeVisible()
+  // Before it has run, the nodes show what the version made.
+  await expect(node(page, "mesh.process")).toContainText("completed", {
+    ignoreCase: true,
+  })
   await page.getByRole("button", { name: "Run", exact: true }).click()
-  // The asset it came from is already picked.
-  await expect(page.getByRole("dialog").getByRole("combobox")).toContainText(
-    "Box"
-  )
+  // It is the asset's own, so there is no asset to pick.
+  await expect(page.getByRole("dialog").getByRole("combobox")).toHaveCount(0)
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Run", exact: true })
@@ -449,4 +450,32 @@ test("a setting is asked for at a run, and a node's provider chosen", async ({
   await asked.click()
   await expect(page.getByText("Taken from the input prompt")).toHaveCount(0)
   await expect(page.getByLabel("prompt *")).toHaveValue("a red chair")
+})
+
+test("an asset is made from a workflow, and only becomes standard when saved as one", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  await page.goto("/assets/new/")
+  await page
+    .getByRole("button", { name: "Use Synthesised sound effect" })
+    .click()
+  await page.getByRole("textbox", { name: "Name" }).fill("Coin")
+  await page.getByRole("button", { name: "Create and run" }).click()
+  await expect(page).toHaveURL(/\/workflows\/edit\/\?asset=coin-/)
+  await runsFinished(apollo)
+  expect((await apollo.get("/api/studio/workflows")).workflows).toEqual([])
+
+  await page.getByRole("button", { name: "Save as standard workflow" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Coin sounds")
+  await dialog.getByRole("button", { name: "Create" }).click()
+  await expect
+    .poll(async () =>
+      (await apollo.get("/api/studio/workflows")).workflows.map(
+        (w: { id: string }) => w.id
+      )
+    )
+    .toEqual(["coin-sounds"])
 })

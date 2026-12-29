@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "De assistent modelleert het in Blender",
-        "pipeline": "Een pipeline, één keer uitvoeren"
+        "assistant": "De assistent modelleert het in Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Gestart",
       "newVersionOf": "Nieuwe versie van {{name}}",
       "title": "Nieuwe asset",
-      "startsFrom": "Begint met de instellingen van {{version}}.",
       "earlierStay": "Eerdere versies blijven ongewijzigd.",
-      "describeAssistant": "Beschrijf het en de assistent bouwt het.",
-      "describePipeline": "Beschrijf het, kies een pipeline, bekijk het plan, voer het uit.",
       "theAsset": "De asset",
       "name": "Naam",
       "category": "Categorie",
       "engine": "Engine",
       "brief": "Korte beschrijving",
       "picture": "Referentiefoto",
-      "howToMake": "Hoe het te maken",
       "namePlaceholder": "Eikenkist",
       "briefPlaceholder": "Wat het is en waar het voor gebruikt wordt (blijft bij de asset)",
       "keepDefault": "Doel, detail en stijl als projectstandaard behouden",
       "assistantHint": "Het bouwt het model in Blender, bekijk de renders en herstelt wat niet klopt.",
-      "pipelineHint": "Maakt de mesh één keer van de gekozen bron, ruimt het op en controleert het.",
       "makeWithAssistant": "Met de assistent maken",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Wat wordt uitgevoerd, met welke tool, en of deze computer het aankan. Niets wordt uitgevoerd totdat u begint.",
       "planning": "Het plan wordt berekend…",
-      "tookAbout_one": "Hier duurde het ongeveer {{typical}} min ({{shortest}} tot {{longest}}, over {{count}} uitvoeringen).",
-      "tookAbout_other": "Hier duurde het ongeveer {{typical}} min ({{shortest}} tot {{longest}}, over {{count}} uitvoeringen).",
       "allowRemote": "Externe diensten toestaan voor deze uitvoering (uw invoer verlaat deze computer en het kan geld kosten)",
       "usesRemote": "Dit plan gebruikt een externe dienst.",
       "runNewVersion": "De nieuwe versie uitvoeren",
-      "createAndRun": "Maken en uitvoeren"
+      "createAndRun": "Maken en uitvoeren",
+      "describeStart": "Kies waarmee je begint. Je kunt het later aanpassen.",
+      "describeRun": "Vul in wat gevraagd wordt, controleer het plan en voer uit. Het opent in de editor, waar je het kunt aanpassen.",
+      "another": "Een andere kiezen",
+      "inputs": "Wat nodig is",
+      "openFirst": "Eerst in de editor openen",
+      "assetWorkflow": "De workflow van dit asset",
+      "assetWorkflowHint": "Pas hem aan en voer hem opnieuw uit."
     },
     "assetViewPage": {
       "noContent": "Deze versie heeft geen model, foto of geluid.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Geen node gevonden.",
       "provider": "Provider",
       "ask": "Bij elke run vragen",
-      "askName": "{{name}} bij elke run vragen"
+      "askName": "{{name}} bij elke run vragen",
+      "saveStandard": "Opslaan als standaardworkflow",
+      "saveStandardDescription": "Wordt aan Workflows toegevoegd, zodat andere assets ermee kunnen beginnen. Bestanden, versies, beschrijving en seeds van dit asset blijven achterwege."
     }
   },
   "assistant": {

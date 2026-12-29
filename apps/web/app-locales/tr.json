@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Asistan Blender'da modelleştirir",
-        "pipeline": "Bir pipeline, bir kez çalıştırılır"
+        "assistant": "Asistan Blender'da modelleştirir"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Başlatıldı",
       "newVersionOf": "{{name}} Yeni Sürümü",
       "title": "Yeni Varlık",
-      "startsFrom": "{{version}} ayarlarından başlar.",
       "earlierStay": "Önceki sürümler değişmeden kalır.",
-      "describeAssistant": "Betimleyin ve asistan bunu oluşturur.",
-      "describePipeline": "Betimleyin, bir pipeline seçin, planı inceleyin, çalıştırın.",
       "theAsset": "Varlık",
       "name": "İsim",
       "category": "Kategori",
       "engine": "Motor",
       "brief": "Özet",
       "picture": "Referans Resmi",
-      "howToMake": "Nasıl Yapılacak",
       "namePlaceholder": "Meşe Kutusu",
       "briefPlaceholder": "Nedir ve nerede kullanılır (varlıkla birlikte saklanır)",
       "keepDefault": "Hedef, ayrıntı ve stili proje varsayılanı olarak tutun",
       "assistantHint": "Modeli Blender'da oluşturur, renderları görür ve hatalı şeyleri düzeltir.",
-      "pipelineHint": "Ağ seçtiğiniz kaynaktan tek seferde oluşturulur, sonra temizlenir ve doğrulanır.",
       "makeWithAssistant": "Asistanla Oluştur",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Ne çalışacak, hangi araçla ve bu bilgisayarın başarabildiği. Başlamadığınız sürece hiçbir şey çalışmaz.",
       "planning": "Plan Hesaplanıyor…",
-      "tookAbout_one": "Burada yaklaşık {{typical}} dakika sürdü ({{shortest}} ile {{longest}} arasında, {{count}} çalıştırmada).",
-      "tookAbout_other": "Burada yaklaşık {{typical}} dakika sürdü ({{shortest}} ile {{longest}} arasında, {{count}} çalıştırmada).",
       "allowRemote": "Bu çalıştırma için uzak hizmetlere izin verin (girdileriniz bu bilgisayarın dışına çıkabilir ve para 비용 layabilir)",
       "usesRemote": "Bu plan bir uzak hizmet kullanıyor.",
       "runNewVersion": "Yeni Sürümü Çalıştır",
-      "createAndRun": "Oluştur ve Çalıştır"
+      "createAndRun": "Oluştur ve Çalıştır",
+      "describeStart": "Neyle başlayacağınızı seçin. Sonradan değiştirebilirsiniz.",
+      "describeRun": "İstenenleri doldurun, planı kontrol edip çalıştırın. Değiştirebileceğiniz düzenleyicide açılır.",
+      "another": "Başka birini seç",
+      "inputs": "Gerekenler",
+      "openFirst": "Önce düzenleyicide aç",
+      "assetWorkflow": "Bu varlığın iş akışı",
+      "assetWorkflowHint": "Değiştirip yeniden çalıştırın."
     },
     "assetViewPage": {
       "noContent": "Bu sürümde model, resim veya ses yok.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Eşleşen düğüm yok.",
       "provider": "Sağlayıcı",
       "ask": "Her çalıştırmada sor",
-      "askName": "Her çalıştırmada {{name}} sor"
+      "askName": "Her çalıştırmada {{name}} sor",
+      "saveStandard": "Standart iş akışı olarak kaydet",
+      "saveStandardDescription": "Başka varlıkların başlangıç alabilmesi için İş akışlarına eklenir. Bu varlığın dosyaları, sürümleri, açıklaması ve tohumları dahil edilmez."
     }
   },
   "assistant": {

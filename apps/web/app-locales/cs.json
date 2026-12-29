@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Asistent modeluje v Blenderu",
-        "pipeline": "Pipeline, spustit jednou"
+        "assistant": "Asistent modeluje v Blenderu"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Zahájeno",
       "newVersionOf": "Nová verze {{name}}",
       "title": "Nový asset",
-      "startsFrom": "Začněte z nastavení {{version}}.",
       "earlierStay": "Dřívější verze zůstanou beze změny.",
-      "describeAssistant": "Popište, asistent sestaví.",
-      "describePipeline": "Popište, vyberte pipeline, zkontrolujte plán, spusťte.",
       "theAsset": "Asset",
       "name": "Název",
       "category": "Kategorie",
       "engine": "Motor",
       "brief": "Stručný popis",
       "picture": "Referenční obrázek",
-      "howToMake": "Jak vyrobit",
       "namePlaceholder": "Dubová krabice",
       "briefPlaceholder": "Co to je a kde se to používá (uchovává s assetem)",
       "keepDefault": "Nechejte cíle, detaily a styl jako výchozí projekt",
       "assistantHint": "Sestaví model v Blenderu, zkontroluje vykreslení, opraví chyby.",
-      "pipelineHint": "Vytvoří síť jednou ze zdroje, pak vyčistí a ověří.",
       "makeWithAssistant": "Vytvořit s asistentem",
-      "pipeline": "Pipeline",
       "plan": "Plán",
       "planHint": "Co se spustí, jaké nástroje se použijí, zda to tento počítač zvládne. Nic se nespustí před začátkem.",
       "planning": "Počítá se plán…",
-      "tookAbout_one": "Trvalo zde přibližně {{typical}} minut (od {{shortest}} do {{longest}}, {{count}} spuštění).",
-      "tookAbout_other": "Trvalo zde přibližně {{typical}} minut (od {{shortest}} do {{longest}}, {{count}} spuštění).",
       "allowRemote": "Povolit vzdálené služby pro toto spuštění (vstupy opustí tento počítač, mohou vzniknout náklady)",
       "usesRemote": "Tento plán používá vzdálené služby.",
       "runNewVersion": "Spustit novou verzi",
-      "createAndRun": "Vytvořit a spustit"
+      "createAndRun": "Vytvořit a spustit",
+      "describeStart": "Vyberte, z čeho začít. Později to můžete změnit.",
+      "describeRun": "Vyplňte, co je potřeba, zkontrolujte plán a spusťte. Otevře se v editoru, kde to můžete upravit.",
+      "another": "Vybrat jiný",
+      "inputs": "Co je potřeba",
+      "openFirst": "Nejdřív otevřít v editoru",
+      "assetWorkflow": "Workflow tohoto assetu",
+      "assetWorkflowHint": "Upravte ho a spusťte znovu."
     },
     "assetViewPage": {
       "noContent": "Tato verze neobsahuje modely, obrázky ani zvuky.",
@@ -1379,7 +1377,9 @@
       "noNodes": "Žádný uzel neodpovídá.",
       "provider": "Poskytovatel",
       "ask": "Zeptat se při každém spuštění",
-      "askName": "Zeptat se na {{name}} při každém spuštění"
+      "askName": "Zeptat se na {{name}} při každém spuštění",
+      "saveStandard": "Uložit jako standardní workflow",
+      "saveStandardDescription": "Přidá se do Workflow, aby z něj mohly vycházet další assety. Soubory, verze, popis a seedy tohoto assetu se vynechají."
     }
   },
   "assistant": {

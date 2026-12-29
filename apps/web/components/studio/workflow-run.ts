@@ -48,8 +48,8 @@ function shownBy(rec: VersionRecord, stages: string[]): Artifact[] {
   return made.length ? made : refs.flatMap((ref) => rec.artifacts[ref] ?? [])
 }
 
-/** The workflow a version is edited as, from its asset. */
-export const versionWorkflowId = (asset: string, version: string) =>
+/** The name an earlier Apollo gave the project workflow it made of a version. */
+const versionWorkflowId = (asset: string, version: string) =>
   `${asset.slice(0, 47)}-${version}`
 
 function nodeRuns(graph: Graph, rec: VersionRecord) {
@@ -89,7 +89,10 @@ export function useWorkflowRun(
   graph: Graph,
   asset: string,
   /** Versions of this workflow there were before the run just started: not its result. */
-  since: number
+  since: number,
+  /** The asset's own workflow, before a run of it is started here: the version to show, `""` for
+   * the latest. */
+  standing?: string
 ) {
   const { data: detail, reload } = useStudio<AssetDetail>(
     asset ? `/assets/${asset}` : null,
@@ -107,11 +110,13 @@ export function useWorkflowRun(
         (v) => graph.id === versionWorkflowId(asset, v.version)
       )
   const version =
-    mine.length > since
-      ? mine.at(-1)!.version
-      : detail?.id === asset
-        ? (source?.version ?? "")
-        : ""
+    detail?.id === asset && standing !== undefined
+      ? standing || (detail.versions_detail.at(-1)?.version ?? "")
+      : mine.length > since
+        ? mine.at(-1)!.version
+        : detail?.id === asset
+          ? (source?.version ?? "")
+          : ""
   const { data: rec, reload: reloadVersion } = useStudio<VersionRecord>(
     version ? `/assets/${asset}/versions/${version}` : null,
     2000

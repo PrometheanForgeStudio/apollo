@@ -80,7 +80,10 @@ export function ask(graph: Graph, id: string, name: string): Graph {
   input = input.replaceAll(".", "-").slice(0, 64)
   const spec = value === undefined ? {} : { default: value }
   return change(
-    { ...graph, inputs: { ...graph.inputs, [input]: { title: name, ...spec } } },
+    {
+      ...graph,
+      inputs: { ...graph.inputs, [input]: { title: name, ...spec } },
+    },
     id,
     { params: { ...node.params, [name]: { input } } }
   )
@@ -102,6 +105,35 @@ export function setDefault(graph: Graph, input: string, value: unknown): Graph {
   const spec = { ...graph.inputs?.[input], default: value }
   if (value === undefined) delete spec.default
   return { ...graph, inputs: { ...graph.inputs, [input]: spec } }
+}
+
+/** An asset's workflow without what is only that asset's: its files, versions, description and
+ * seeds. Files and versions are asked for at every run. */
+export function standard(graph: Graph): Graph {
+  const own = ["path", "version", "prompt", "model_id"]
+  let next = graph
+  for (const node of graph.nodes) {
+    for (const name of ["path", "version"])
+      if (typeof node.params?.[name] === "string")
+        next = ask(next, node.id, name)
+    if (typeof node.params?.seed === "number")
+      next = {
+        ...next,
+        nodes: next.nodes.map((n) => {
+          if (n.id !== node.id) return n
+          const { seed, ...params } = n.params!
+          void seed
+          return { ...n, params }
+        }),
+      }
+  }
+  for (const node of next.nodes)
+    for (const [name, value] of Object.entries(node.params ?? {})) {
+      const input = inputOf(value)
+      if (input !== null && own.includes(name))
+        next = setDefault(next, input, undefined)
+    }
+  return next
 }
 
 /** Without the inputs no setting takes. */

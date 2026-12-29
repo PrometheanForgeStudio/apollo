@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Der Assistant modelliert es in Blender",
-        "pipeline": "Eine Pipeline, ein Lauf"
+        "assistant": "Der Assistant modelliert es in Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Gestartet",
       "newVersionOf": "Neue Version von {{name}}",
       "title": "Neues Asset",
-      "startsFrom": "Beginnt mit den Einstellungen von {{version}}.",
       "earlierStay": "Frühere Versionen bleiben unverändert.",
-      "describeAssistant": "Beschreib es, und der Assistant baut es.",
-      "describePipeline": "Beschreib es, wähle eine Pipeline, prüfe den Plan, starte.",
       "theAsset": "Das Asset",
       "name": "Name",
       "category": "Kategorie",
       "engine": "Engine",
       "brief": "Kurzbeschreibung",
       "picture": "Referenzbild",
-      "howToMake": "Wie es gemacht wird",
       "namePlaceholder": "Eichenkiste",
       "briefPlaceholder": "Was es ist und wo es genutzt wird (bleibt beim Asset)",
       "keepDefault": "Ziel, Detail und Stil wie den Projektstandard behalten",
       "assistantHint": "Es baut das Modell in Blender, schaut sich Render an und repariert, was nicht passt.",
-      "pipelineHint": "Baut das Mesh einmal aus der gewählten Quelle, räumt dann auf und prüft es.",
       "makeWithAssistant": "Mit dem Assistant erstellen",
-      "pipeline": "Pipeline",
       "plan": "Plan",
       "planHint": "Was läuft, mit welchem Werkzeug und ob dieser Rechner es kann. Nichts läuft, bis du startest.",
       "planning": "Plan wird berechnet…",
-      "tookAbout_one": "Hier dauerte es etwa {{typical}} Min ({{shortest}} bis {{longest}}, über {{count}} Läufe).",
-      "tookAbout_other": "Hier dauerte es etwa {{typical}} Min ({{shortest}} bis {{longest}}, über {{count}} Läufe).",
       "allowRemote": "Ferndienste für diesen Lauf erlauben (deine Eingaben verlassen diesen Rechner, und es kann Geld kosten)",
       "usesRemote": "Dieser Plan nutzt einen Ferndienst.",
       "runNewVersion": "Neue Version starten",
-      "createAndRun": "Erstellen und starten"
+      "createAndRun": "Erstellen und starten",
+      "describeStart": "Wählen Sie, womit Sie beginnen. Sie können es später ändern.",
+      "describeRun": "Füllen Sie das Nötige aus, prüfen Sie den Plan und starten Sie. Es öffnet sich im Editor, wo Sie es ändern können.",
+      "another": "Anderen wählen",
+      "inputs": "Benötigte Angaben",
+      "openFirst": "Zuerst im Editor öffnen",
+      "assetWorkflow": "Workflow dieses Assets",
+      "assetWorkflowHint": "Ändern und erneut ausführen."
     },
     "assetViewPage": {
       "noContent": "Diese Version hat kein Modell, Bild oder Ton.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Kein Knoten passt.",
       "provider": "Anbieter",
       "ask": "Bei jedem Lauf abfragen",
-      "askName": "{{name}} bei jedem Lauf abfragen"
+      "askName": "{{name}} bei jedem Lauf abfragen",
+      "saveStandard": "Als Standard-Workflow speichern",
+      "saveStandardDescription": "Er kommt zu den Workflows, damit andere Assets damit beginnen können. Dateien, Versionen, Beschreibung und Seeds dieses Assets werden weggelassen."
     }
   },
   "assistant": {

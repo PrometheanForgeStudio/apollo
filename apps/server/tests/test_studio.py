@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -366,6 +367,34 @@ def test_every_workflow_template_is_a_graph_that_runs(admin):
         body = {"workflow": graph}
         assert admin.post("/api/studio/workflow-check", json=body).json() == {"problem": None}
     assert admin.get("/api/studio/workflow-templates/nothing").status_code >= 400
+
+
+def test_an_assets_workflow_is_its_own_until_saved_as_standard(
+    admin: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started: list[list[str]] = []
+    monkeypatch.setattr(
+        RunStore, "start", lambda self, project, args, command: started.append(args) or {"id": "x"}
+    )
+    asset_id = new_asset(admin)
+    url = f"/api/studio/assets/{asset_id}/workflow"
+    assert admin.get(url).status_code >= 400  # never run, nothing saved
+    assert admin.post(f"{url}/run", json={}).status_code == 400
+    graph = admin.get("/api/studio/workflow-templates/sfx").json()["workflow"]
+    saved = admin.put(url, json={"workflow": graph})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["workflow"]["id"] == asset_id
+    assert admin.get(url).json()["workflow"]["nodes"] == graph["nodes"]
+    assert admin.get("/api/studio/workflows").json() == {"workflows": []}
+    assert admin.post(f"{url}/run", json={"inputs": {}}).status_code == 200
+    assert any(a.startswith("--files-under=") for a in started[0])
+    assert "--allow-remote" not in started[0]
+    missing = {"workflow": graph}
+    assert admin.put("/api/studio/assets/nothing-000000/workflow", json=missing).status_code >= 400
+    # CI has no ffmpeg: any file stands for it, since planning runs nothing
+    monkeypatch.setenv("APOLLO_FFMPEG", sys.executable)
+    plan = admin.post("/api/studio/workflow-plan", json={"workflow": graph}).json()
+    assert plan["ok"] and plan["plan"]
 
 
 def test_only_a_person_approves_a_build_step():

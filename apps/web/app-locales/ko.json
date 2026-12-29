@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "어시스턴트가 Blender에서 모델링",
-        "pipeline": "파이프라인, 한 번 실행"
+        "assistant": "어시스턴트가 Blender에서 모델링"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "시작됨",
       "newVersionOf": "{{name}}의 새 버전",
       "title": "새 애셋",
-      "startsFrom": "{{version}} 설정에서 시작.",
       "earlierStay": "이전 버전은 그대로 유지됩니다.",
-      "describeAssistant": "설명하면 어시스턴트가 구축합니다.",
-      "describePipeline": "설명하고, 파이프라인을 선택하고, 계획을 검토한 후 실행합니다.",
       "theAsset": "애셋",
       "name": "이름",
       "category": "카테고리",
       "engine": "엔진",
       "brief": "개요",
       "picture": "참조 이미지",
-      "howToMake": "만드는 방법",
       "namePlaceholder": "참나무 상자",
       "briefPlaceholder": "무엇인지와 어디에 사용되는지 (애셋과 함께 보관)",
       "keepDefault": "목표, 세부정보 및 스타일을 프로젝트 기본값으로 유지",
       "assistantHint": "Blender에서 모델을 구축하고, 렌더링을 확인하고, 잘못된 점을 수정합니다.",
-      "pipelineHint": "선택한 소스에서 메시를 한 번 만든 후 정리하고 검증합니다.",
       "makeWithAssistant": "어시스턴트와 함께 만들기",
-      "pipeline": "파이프라인",
       "plan": "계획",
       "planHint": "무엇이 실행될지, 어떤 도구로, 이 컴퓨터가 할 수 있는지. 시작할 때까지何も 실행되지 않습니다.",
       "planning": "계획 계산 중…",
-      "tookAbout_one": "여기에서 약 {{typical}} 분 소요 ({{shortest}} ~ {{longest}}, {{count}}회 실행 기준).",
-      "tookAbout_other": "여기에서 약 {{typical}} 분 소요 ({{shortest}} ~ {{longest}}, {{count}}회 실행 기준).",
       "allowRemote": "이 실행에 원격 서비스 허용 (입력이 이 컴퓨터를 나가며 비용이 발생할 수 있음)",
       "usesRemote": "이 계획은 원격 서비스를 사용합니다.",
       "runNewVersion": "새 버전 실행",
-      "createAndRun": "만들고 실행"
+      "createAndRun": "만들고 실행",
+      "describeStart": "무엇으로 시작할지 고르세요. 나중에 바꿀 수 있습니다.",
+      "describeRun": "필요한 항목을 채우고 계획을 확인한 뒤 실행하세요. 편집기에서 열리며 거기서 바꿀 수 있습니다.",
+      "another": "다른 것 고르기",
+      "inputs": "필요한 항목",
+      "openFirst": "먼저 편집기에서 열기",
+      "assetWorkflow": "이 에셋의 워크플로",
+      "assetWorkflowHint": "바꾼 뒤 다시 실행합니다."
     },
     "assetViewPage": {
       "noContent": "이 버전에는 모델, 이미지 또는 사운드가 없습니다.",
@@ -1373,7 +1371,9 @@
       "noNodes": "일치하는 노드가 없습니다.",
       "provider": "제공자",
       "ask": "실행할 때마다 묻기",
-      "askName": "실행할 때마다 {{name}} 묻기"
+      "askName": "실행할 때마다 {{name}} 묻기",
+      "saveStandard": "표준 워크플로로 저장",
+      "saveStandardDescription": "워크플로에 추가되어 다른 에셋이 여기서 시작할 수 있습니다. 이 에셋의 파일, 버전, 설명, 시드는 빠집니다."
     }
   },
   "assistant": {

@@ -902,8 +902,7 @@
     },
     "newAssetPage": {
       "way": {
-        "assistant": "Trợ lý xây dựng mô hình trong Blender",
-        "pipeline": "Đường ống, chạy một lần"
+        "assistant": "Trợ lý xây dựng mô hình trong Blender"
       },
       "engines": {
         "godot": "Godot 4",
@@ -915,33 +914,32 @@
       "started": "Đã bắt đầu",
       "newVersionOf": "Phiên bản mới của {{name}}",
       "title": "Tài sản mới",
-      "startsFrom": "Bắt đầu từ cài đặt {{version}}.",
       "earlierStay": "Phiên bản trước giữ nguyên.",
-      "describeAssistant": "Mô tả, trợ lý sẽ xây dựng.",
-      "describePipeline": "Mô tả, chọn đường ống, xem kế hoạch, chạy.",
       "theAsset": "Tài sản",
       "name": "Tên",
       "category": "Danh mục",
       "engine": "Động cơ",
       "brief": "Tóm tắt",
       "picture": "Ảnh tham chiếu",
-      "howToMake": "Cách tạo",
       "namePlaceholder": "Hộp gỗ sồi",
       "briefPlaceholder": "Nó là gì và ở đâu được sử dụng (giữ cùng tài sản)",
       "keepDefault": "Giữ nguyên mục tiêu, chi tiết, phong cách làm mặc định dự án",
       "assistantHint": "Xây dựng mô hình trong Blender, kiểm tra kết xuất, sửa lỗi.",
-      "pipelineHint": "Tạo lưới một lần từ nguồn đã chọn, sau đó làm sạch và xác thực.",
       "makeWithAssistant": "Tạo cùng trợ lý",
-      "pipeline": "Đường ống",
       "plan": "Kế hoạch",
       "planHint": "Gì sẽ chạy, công cụ nào được sử dụng, máy tính này có thể hay không. Không có gì chạy trước khi bắt đầu.",
       "planning": "Đang tính kế hoạch…",
-      "tookAbout_one": "Ở đây mất khoảng {{typical}} phút (từ {{shortest}} đến {{longest}}, {{count}} quá trình).",
-      "tookAbout_other": "Ở đây mất khoảng {{typical}} phút (từ {{shortest}} đến {{longest}}, {{count}} quá trình).",
       "allowRemote": "Cho phép dịch vụ từ xa cho quá trình này (dữ liệu đầu vào sẽ rời khỏi máy tính này, chi phí có thể phát sinh)",
       "usesRemote": "Kế hoạch này sử dụng dịch vụ từ xa.",
       "runNewVersion": "Chạy phiên bản mới",
-      "createAndRun": "Tạo và chạy"
+      "createAndRun": "Tạo và chạy",
+      "describeStart": "Chọn điểm bắt đầu. Bạn có thể thay đổi sau.",
+      "describeRun": "Điền những gì được yêu cầu, kiểm tra kế hoạch rồi chạy. Nó mở trong trình chỉnh sửa, nơi bạn có thể thay đổi.",
+      "another": "Chọn cái khác",
+      "inputs": "Những gì cần có",
+      "openFirst": "Mở trong trình chỉnh sửa trước",
+      "assetWorkflow": "Quy trình của tài sản này",
+      "assetWorkflowHint": "Thay đổi rồi chạy lại."
     },
     "assetViewPage": {
       "noContent": "Phiên bản này không có mô hình, ảnh hoặc âm thanh.",
@@ -1373,7 +1371,9 @@
       "noNodes": "Không có nút phù hợp.",
       "provider": "Nhà cung cấp",
       "ask": "Hỏi mỗi lần chạy",
-      "askName": "Hỏi {{name}} mỗi lần chạy"
+      "askName": "Hỏi {{name}} mỗi lần chạy",
+      "saveStandard": "Lưu thành quy trình chuẩn",
+      "saveStandardDescription": "Được thêm vào Quy trình để tài sản khác bắt đầu từ đó. Tệp, phiên bản, mô tả và seed của tài sản này không được đưa vào."
     }
   },
   "assistant": {
