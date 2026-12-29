@@ -14,7 +14,8 @@
     },
     "play": "Play",
     "board": "Board",
-    "design": "Design"
+    "design": "Design",
+    "workflows": "Workflows"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Stopped: the reviewer changed files",
         "rounds": "Stopped: the reviewer still refuses it",
         "discarded": "Branch discarded"
+      }
+    },
+    "workflows": {
+      "heading": "Workflows",
+      "description": "Pipelines you put together as a graph, kept with the project.",
+      "new": "New workflow",
+      "newDescription": "Start empty, or from what a built-in pipeline builds.",
+      "create": "Create",
+      "name": "Name",
+      "startFrom": "Start from",
+      "empty": "Empty",
+      "none": "No workflows yet.",
+      "nodes": "Nodes: {{count}}",
+      "delete": "Delete {{name}}",
+      "deleteDescription": "Versions it made keep their own copy of the graph.",
+      "deleteAction": "Delete",
+      "all": "All workflows",
+      "save": "Save",
+      "saved": "Saved",
+      "unsaved": "Unsaved changes. Save before running.",
+      "run": "Run",
+      "runDescription": "Makes a new version of an asset. Files must be inside the project.",
+      "asset": "Asset",
+      "addNode": "Add node",
+      "undo": "Undo",
+      "redo": "Redo",
+      "arrange": "Arrange",
+      "canvas": "Workflow graph",
+      "pick": "Select a node to change its settings.",
+      "title": "Title",
+      "approval": "Approval",
+      "deleteNode": "Delete node",
+      "fromInput": "Taken from the input {{name}}",
+      "usual": "Usual: {{value}}",
+      "approvals": {
+        "none": "None",
+        "before": "Before it runs",
+        "after": "After it runs"
       }
     }
   },

@@ -14,7 +14,8 @@
     },
     "play": "Jugar",
     "design": "Diseño",
-    "board": "Tablero"
+    "board": "Tablero",
+    "workflows": "Flujos"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Detenida: el revisor cambió archivos",
         "rounds": "Detenida: el revisor sigue rechazándola",
         "discarded": "Rama descartada"
+      }
+    },
+    "workflows": {
+      "heading": "Flujos",
+      "description": "Pipelines que montas como un grafo, guardados con el proyecto.",
+      "new": "Nuevo flujo",
+      "newDescription": "Empieza vacío o desde lo que construye un pipeline integrado.",
+      "create": "Crear",
+      "name": "Nombre",
+      "startFrom": "Empezar desde",
+      "empty": "Vacío",
+      "none": "Aún no hay flujos.",
+      "nodes": "Nodos: {{count}}",
+      "delete": "Eliminar {{name}}",
+      "deleteDescription": "Las versiones que creó conservan su propia copia del grafo.",
+      "deleteAction": "Eliminar",
+      "all": "Todos los flujos",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "unsaved": "Cambios sin guardar. Guarda antes de ejecutar.",
+      "run": "Ejecutar",
+      "runDescription": "Crea una nueva versión de un recurso. Los archivos deben estar en el proyecto.",
+      "asset": "Recurso",
+      "addNode": "Añadir nodo",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "arrange": "Ordenar",
+      "canvas": "Grafo del flujo",
+      "pick": "Selecciona un nodo para cambiar sus ajustes.",
+      "title": "Título",
+      "approval": "Aprobación",
+      "deleteNode": "Eliminar nodo",
+      "fromInput": "Viene de la entrada {{name}}",
+      "usual": "Habitual: {{value}}",
+      "approvals": {
+        "none": "Ninguna",
+        "before": "Antes de ejecutar",
+        "after": "Después de ejecutar"
       }
     }
   },

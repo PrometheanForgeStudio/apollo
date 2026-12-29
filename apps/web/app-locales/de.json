@@ -14,7 +14,8 @@
     },
     "play": "Spielen",
     "design": "Design",
-    "board": "Board"
+    "board": "Board",
+    "workflows": "Workflows"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Gestoppt: Der Prüfer hat Dateien geändert",
         "rounds": "Gestoppt: Der Prüfer lehnt sie weiterhin ab",
         "discarded": "Branch verworfen"
+      }
+    },
+    "workflows": {
+      "heading": "Workflows",
+      "description": "Pipelines, die du als Graph zusammenstellst, im Projekt gespeichert.",
+      "new": "Neuer Workflow",
+      "newDescription": "Leer beginnen oder mit dem, was eine eingebaute Pipeline baut.",
+      "create": "Erstellen",
+      "name": "Name",
+      "startFrom": "Beginnen mit",
+      "empty": "Leer",
+      "none": "Noch keine Workflows.",
+      "nodes": "Knoten: {{count}}",
+      "delete": "{{name}} löschen",
+      "deleteDescription": "Damit erzeugte Versionen behalten ihre eigene Kopie des Graphen.",
+      "deleteAction": "Löschen",
+      "all": "Alle Workflows",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "unsaved": "Nicht gespeicherte Änderungen. Vor dem Ausführen speichern.",
+      "run": "Ausführen",
+      "runDescription": "Erzeugt eine neue Version eines Assets. Dateien müssen im Projekt liegen.",
+      "asset": "Asset",
+      "addNode": "Knoten hinzufügen",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "arrange": "Anordnen",
+      "canvas": "Workflow-Graph",
+      "pick": "Wähle einen Knoten, um seine Einstellungen zu ändern.",
+      "title": "Titel",
+      "approval": "Freigabe",
+      "deleteNode": "Knoten löschen",
+      "fromInput": "Aus der Eingabe {{name}}",
+      "usual": "Üblich: {{value}}",
+      "approvals": {
+        "none": "Keine",
+        "before": "Vor dem Lauf",
+        "after": "Nach dem Lauf"
       }
     }
   },

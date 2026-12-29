@@ -14,7 +14,8 @@
     },
     "play": "Graj",
     "design": "Projekt",
-    "board": "Tablica"
+    "board": "Tablica",
+    "workflows": "Przepływy"
   },
   "settings": {
     "sections": {
@@ -1307,6 +1308,44 @@
         "reviewer_changed": "Zatrzymane: recenzent zmienił pliki",
         "rounds": "Zatrzymane: recenzent nadal to odrzuca",
         "discarded": "Gałąź odrzucona"
+      }
+    },
+    "workflows": {
+      "heading": "Przepływy",
+      "description": "Potoki składane w postaci grafu, przechowywane z projektem.",
+      "new": "Nowy przepływ",
+      "newDescription": "Zacznij od pustego lub od tego, co buduje wbudowany potok.",
+      "create": "Utwórz",
+      "name": "Nazwa",
+      "startFrom": "Zacznij od",
+      "empty": "Pusty",
+      "none": "Nie ma jeszcze przepływów.",
+      "nodes": "Węzły: {{count}}",
+      "delete": "Usuń {{name}}",
+      "deleteDescription": "Utworzone wersje zachowują własną kopię grafu.",
+      "deleteAction": "Usuń",
+      "all": "Wszystkie przepływy",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "unsaved": "Niezapisane zmiany. Zapisz przed uruchomieniem.",
+      "run": "Uruchom",
+      "runDescription": "Tworzy nową wersję zasobu. Pliki muszą być w projekcie.",
+      "asset": "Zasób",
+      "addNode": "Dodaj węzeł",
+      "undo": "Cofnij",
+      "redo": "Ponów",
+      "arrange": "Ułóż",
+      "canvas": "Graf przepływu",
+      "pick": "Wybierz węzeł, aby zmienić jego ustawienia.",
+      "title": "Tytuł",
+      "approval": "Zatwierdzenie",
+      "deleteNode": "Usuń węzeł",
+      "fromInput": "Z wejścia {{name}}",
+      "usual": "Zwykle: {{value}}",
+      "approvals": {
+        "none": "Brak",
+        "before": "Przed uruchomieniem",
+        "after": "Po uruchomieniu"
       }
     }
   },

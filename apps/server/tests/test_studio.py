@@ -335,6 +335,57 @@ def test_a_workflow_run_from_the_web_is_held_to_the_project(
     assert "studio.asset.forget" in [e["action"] for e in admin.get("/api/audit").json()]
 
 
+def test_every_workflow_starting_point_is_a_graph_that_runs(admin):
+    from prometheus.studio import workflows
+
+    for name, asks in workflows.TEMPLATES.items():
+        made = admin.get(f"/api/studio/workflow-templates/{name}")
+        assert made.status_code == 200, made.text
+        graph = made.json()["workflow"]
+        assert ("default" not in graph.get("inputs", {}).get("prompt", {"default": 0})) == asks
+        body = {"workflow": graph | {"id": name}}
+        assert admin.post("/api/studio/workflow-check", json=body).json() == {"problem": None}
+
+
+def test_a_projects_workflows_are_kept_checked_and_run(
+    admin: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    graph = {
+        "schema": "apollo.workflow/1",
+        "id": "tidy",
+        "nodes": [{"id": "source", "type": "file.mesh", "params": {}}],
+        "edges": [],
+    }
+    res = admin.put("/api/studio/workflows/tidy", json={"workflow": graph, "new": True})
+    assert res.is_success, res.text
+    assert "path is required" in res.json()["problem"]  # a draft is kept, and says what it lacks
+    assert admin.put(
+        "/api/studio/workflows/tidy", json={"workflow": graph, "new": True}
+    ).status_code == 400
+    assert [w["id"] for w in admin.get("/api/studio/workflows").json()["workflows"]] == ["tidy"]
+    graph["nodes"][0]["params"] = {"path": {"input": "model"}}
+    graph["inputs"] = {"model": {}}
+    res = admin.put("/api/studio/workflows/tidy", json={"workflow": graph})
+    assert res.json()["problem"] is None
+    assert "file.mesh" in admin.get("/api/studio/workflow-types").json()["types"]
+    template = admin.get("/api/studio/workflow-templates/prop-3d").json()["workflow"]
+    assert template["nodes"]
+    for bad in ("Tidy", "-x", "a" * 60):
+        put = admin.put(f"/api/studio/workflows/{bad}", json={"workflow": graph})
+        assert put.status_code == 400
+    started: list[list[str]] = []
+    monkeypatch.setattr(
+        RunStore, "start", lambda self, project, args, command: started.append(args) or {"id": "x"}
+    )
+    body = {"asset_id": new_asset(admin), "inputs": {"model": "a.glb"}}
+    assert admin.post("/api/studio/workflows/tidy/run", json=body).is_success
+    assert "--param=model=a.glb" in started[0]
+    assert any(a.startswith("--workflow=") for a in started[0])
+    assert any(a.startswith("--files-under=") for a in started[0])
+    assert admin.delete("/api/studio/workflows/tidy").is_success
+    assert admin.get("/api/studio/workflows/tidy").status_code == 400
+
+
 def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
     by_name = {t.name: t for t in TOOLS}
     changing = {n for n, t in by_name.items() if t.requires_approval}

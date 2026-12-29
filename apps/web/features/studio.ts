@@ -8,6 +8,7 @@ import {
   PackageIcon,
   PlayIcon,
   SquareKanbanIcon,
+  WorkflowIcon,
 } from "lucide-react"
 
 import {
@@ -56,6 +57,13 @@ export const studio: Feature = {
       area: "assets",
       url: "/assets/",
       icon: PackageIcon,
+      adminOnly: true,
+    },
+    {
+      titleKey: "workflows",
+      area: "assets",
+      url: "/workflows/",
+      icon: WorkflowIcon,
       adminOnly: true,
     },
     {

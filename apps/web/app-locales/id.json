@@ -14,7 +14,8 @@
     },
     "play": "Mainkan",
     "design": "Desain",
-    "board": "Papan"
+    "board": "Papan",
+    "workflows": "Alur kerja"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Dihentikan: peninjau mengubah berkas",
         "rounds": "Dihentikan: peninjau masih menolaknya",
         "discarded": "Cabang dibuang"
+      }
+    },
+    "workflows": {
+      "heading": "Alur kerja",
+      "description": "Pipeline yang Anda susun sebagai graf, disimpan bersama proyek.",
+      "new": "Alur kerja baru",
+      "newDescription": "Mulai kosong, atau dari yang dibangun pipeline bawaan.",
+      "create": "Buat",
+      "name": "Nama",
+      "startFrom": "Mulai dari",
+      "empty": "Kosong",
+      "none": "Belum ada alur kerja.",
+      "nodes": "Node: {{count}}",
+      "delete": "Hapus {{name}}",
+      "deleteDescription": "Versi yang dibuatnya menyimpan salinan grafnya sendiri.",
+      "deleteAction": "Hapus",
+      "all": "Semua alur kerja",
+      "save": "Simpan",
+      "saved": "Tersimpan",
+      "unsaved": "Ada perubahan belum disimpan. Simpan sebelum menjalankan.",
+      "run": "Jalankan",
+      "runDescription": "Membuat versi baru aset. Berkas harus berada di dalam proyek.",
+      "asset": "Aset",
+      "addNode": "Tambah node",
+      "undo": "Urungkan",
+      "redo": "Ulangi",
+      "arrange": "Rapikan",
+      "canvas": "Graf alur kerja",
+      "pick": "Pilih node untuk mengubah pengaturannya.",
+      "title": "Judul",
+      "approval": "Persetujuan",
+      "deleteNode": "Hapus node",
+      "fromInput": "Dari masukan {{name}}",
+      "usual": "Biasanya: {{value}}",
+      "approvals": {
+        "none": "Tidak ada",
+        "before": "Sebelum berjalan",
+        "after": "Setelah berjalan"
       }
     }
   },

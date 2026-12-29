@@ -14,7 +14,8 @@
     },
     "play": "プレイ",
     "design": "デザイン",
-    "board": "ボード"
+    "board": "ボード",
+    "workflows": "ワークフロー"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "停止：レビュー担当がファイルを変更しました",
         "rounds": "停止：レビュー担当がまだ承認しません",
         "discarded": "ブランチを破棄しました"
+      }
+    },
+    "workflows": {
+      "heading": "ワークフロー",
+      "description": "グラフとして組み立てるパイプライン。プロジェクトに保存されます。",
+      "new": "新しいワークフロー",
+      "newDescription": "空から始めるか、組み込みパイプラインの内容から始めます。",
+      "create": "作成",
+      "name": "名前",
+      "startFrom": "開始元",
+      "empty": "空",
+      "none": "ワークフローはまだありません。",
+      "nodes": "ノード: {{count}}",
+      "delete": "{{name}} を削除",
+      "deleteDescription": "作成済みのバージョンはグラフの写しを保持します。",
+      "deleteAction": "削除",
+      "all": "すべてのワークフロー",
+      "save": "保存",
+      "saved": "保存しました",
+      "unsaved": "未保存の変更があります。実行前に保存してください。",
+      "run": "実行",
+      "runDescription": "アセットの新しいバージョンを作ります。ファイルはプロジェクト内に必要です。",
+      "asset": "アセット",
+      "addNode": "ノードを追加",
+      "undo": "元に戻す",
+      "redo": "やり直す",
+      "arrange": "整列",
+      "canvas": "ワークフローのグラフ",
+      "pick": "ノードを選ぶと設定を変更できます。",
+      "title": "タイトル",
+      "approval": "承認",
+      "deleteNode": "ノードを削除",
+      "fromInput": "入力 {{name}} を使用",
+      "usual": "通常: {{value}}",
+      "approvals": {
+        "none": "なし",
+        "before": "実行前",
+        "after": "実行後"
       }
     }
   },

@@ -14,7 +14,8 @@
     },
     "play": "Spela",
     "design": "Design",
-    "board": "Tavla"
+    "board": "Tavla",
+    "workflows": "Arbetsflöden"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Stoppad: granskaren ändrade filer",
         "rounds": "Stoppad: granskaren avvisar den fortfarande",
         "discarded": "Grenen kastad"
+      }
+    },
+    "workflows": {
+      "heading": "Arbetsflöden",
+      "description": "Pipelines som du bygger som en graf, sparade med projektet.",
+      "new": "Nytt arbetsflöde",
+      "newDescription": "Börja tomt eller med det en inbyggd pipeline bygger.",
+      "create": "Skapa",
+      "name": "Namn",
+      "startFrom": "Börja från",
+      "empty": "Tomt",
+      "none": "Inga arbetsflöden än.",
+      "nodes": "Noder: {{count}}",
+      "delete": "Ta bort {{name}}",
+      "deleteDescription": "Versioner det skapat behåller sin egen kopia av grafen.",
+      "deleteAction": "Ta bort",
+      "all": "Alla arbetsflöden",
+      "save": "Spara",
+      "saved": "Sparat",
+      "unsaved": "Osparade ändringar. Spara före körning.",
+      "run": "Kör",
+      "runDescription": "Skapar en ny version av en tillgång. Filer måste finnas i projektet.",
+      "asset": "Tillgång",
+      "addNode": "Lägg till nod",
+      "undo": "Ångra",
+      "redo": "Gör om",
+      "arrange": "Ordna",
+      "canvas": "Arbetsflödesgraf",
+      "pick": "Välj en nod för att ändra dess inställningar.",
+      "title": "Titel",
+      "approval": "Godkännande",
+      "deleteNode": "Ta bort nod",
+      "fromInput": "Från indata {{name}}",
+      "usual": "Vanligt: {{value}}",
+      "approvals": {
+        "none": "Inget",
+        "before": "Före körning",
+        "after": "Efter körning"
       }
     }
   },

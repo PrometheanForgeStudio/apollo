@@ -33,6 +33,7 @@ from prometheus.studio import (
     play,
     preview,
     team,
+    workflows,
 )
 from prometheus.studio import projects as project_store
 from prometheus.studio.pipeline import PipelineError, run_json
@@ -1235,6 +1236,71 @@ def disclosure(asset_id: str, body: DisclosureIn, project: Active) -> dict:
 def reviews(project: Active) -> dict:
     """Every approval gate waiting for a decision."""
     return run_json(project, "asset", "approvals", "--all")
+
+
+class WorkflowIn(BaseModel):
+    workflow: dict[str, Any]
+    new: bool = False  # refuse to write over a saved one
+
+
+class WorkflowRunIn(BaseModel):
+    asset_id: str
+    inputs: dict[str, str] = {}
+
+
+@router.get("/workflows")
+def list_workflows(project: Active) -> dict:
+    return {"workflows": workflows.listing(project)}
+
+
+@router.get("/workflow-types")
+def workflow_types(project: Active) -> dict:
+    return {"types": workflows.types(project)}
+
+
+@router.get("/workflow-templates/{pipeline}")
+def workflow_template(pipeline: str, project: Active) -> dict:
+    return {"workflow": workflows.template(project, pipeline)}
+
+
+@router.post("/workflow-check")
+def check_workflow(body: WorkflowIn, project: Active) -> dict:
+    return {"problem": workflows.problem(project, body.workflow)}
+
+
+@router.get("/workflows/{workflow_id}")
+def get_workflow(workflow_id: str, project: Active) -> dict:
+    return workflows.read(project, workflow_id)
+
+
+@router.put("/workflows/{workflow_id}")
+def save_workflow(
+    workflow_id: str, body: WorkflowIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    saved = workflows.save(project, workflow_id, body.workflow, body.new)
+    audit.record(db, me.user.username, "studio.workflow.save", workflow_id)
+    return saved
+
+
+@router.delete("/workflows/{workflow_id}")
+def delete_workflow(workflow_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
+    workflows.delete(project, workflow_id)
+    audit.record(db, me.user.username, "studio.workflow.delete", workflow_id)
+    return {"ok": True}
+
+
+@router.post("/workflows/{workflow_id}/run")
+def run_workflow(
+    workflow_id: str,
+    body: WorkflowRunIn,
+    project: Active,
+    runs: Runs,
+    me: AdminUser,
+    db: DbSession,
+) -> dict:
+    run = workflows.run(runs, project, workflow_id, body.asset_id, body.inputs)
+    audit.record(db, me.user.username, "studio.workflow.run", f"{body.asset_id} {workflow_id}")
+    return run
 
 
 @router.get("/pipelines")

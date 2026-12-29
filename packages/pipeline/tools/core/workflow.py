@@ -24,10 +24,13 @@ from pathlib import Path
 
 from tools.core import engines
 from tools.core.pipeline import Pipeline, PlanError, Stage
+from tools.core.licensing import CLASSIFICATIONS
 from tools.core.pipelines import (_animation_parts, _package_sprites, _part_drawing, _parts_base, _sprite_preview,
                                   _validate_prop, _validate_sprites, get as builtin_pipeline)
 # After `pipelines`, which these two and it import each other through.
 from tools.core import audio_pipelines as audio, surface_pipelines as surfaces
+from tools.core.providers.blender import RECIPES
+from tools.core.providers.sfx_synth import PRESETS
 from tools.core.providers.importer import MODELS
 from tools.core.storage import FileLock, Locked, slug
 
@@ -234,6 +237,28 @@ NODE_TYPES.update({
 # A version has one check record and one export folder.
 _CHECKS = tuple(t for t in NODE_TYPES if t.startswith("check.") and t != "check.godot-resource")
 _EXPORTS = (ENGINE_EXPORT, *(t for t in NODE_TYPES if t.startswith("export.")))
+
+
+# The values a parameter can take, where there is a fixed list.
+_CHOICES = {"recipe": RECIPES, "cleanup": ("auto", "rebuild", "quads", "decimate"),
+            "texture_format": ("keep", "webp"), "licence": CLASSIFICATIONS, "preset": PRESETS}
+_KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list"}
+
+
+def node_types() -> dict:
+    """What an editor needs to draw each node type and ask for its settings."""
+    return {name: {"title": kind.title or "Export to the engine", "inputs": kind.inputs,
+                   "optional_inputs": list(kind.optional_inputs),
+                   # Ports there can be any number of: `image_1`, or `part_` with a name of `parts`.
+                   "many": {prefix: {"type": made, "numbered": suffix == _NUMBERED}
+                            for prefix, (made, suffix) in kind.many.items()},
+                   "outputs": {port: made for port, (made, _) in kind.outputs.items()},
+                   "params": {p: {"kind": _KINDS[t], "choices": list(_CHOICES.get(p, ())),
+                                  "default": kind.defaults.get(p), "required": p in kind.required}
+                              for p, t in kind.params.items()},
+                   "approvals": list(kind.gates),
+                   "only": "export" if name in _EXPORTS else "check" if name in _CHECKS else None}
+            for name, kind in NODE_TYPES.items()}
 
 
 def _value_ok(value: object, kind: type) -> bool:

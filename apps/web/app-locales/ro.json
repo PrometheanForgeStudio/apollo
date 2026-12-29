@@ -14,7 +14,8 @@
     },
     "play": "Joc",
     "design": "Design",
-    "board": "Panou"
+    "board": "Panou",
+    "workflows": "Fluxuri"
   },
   "settings": {
     "sections": {
@@ -1304,6 +1305,44 @@
         "reviewer_changed": "Oprită: revizorul a modificat fișiere",
         "rounds": "Oprită: revizorul încă o refuză",
         "discarded": "Ramură abandonată"
+      }
+    },
+    "workflows": {
+      "heading": "Fluxuri",
+      "description": "Fluxuri de lucru compuse ca graf, păstrate cu proiectul.",
+      "new": "Flux nou",
+      "newDescription": "Începe gol sau de la ce construiește un flux integrat.",
+      "create": "Creează",
+      "name": "Nume",
+      "startFrom": "Începe de la",
+      "empty": "Gol",
+      "none": "Încă nu există fluxuri.",
+      "nodes": "Noduri: {{count}}",
+      "delete": "Șterge {{name}}",
+      "deleteDescription": "Versiunile create își păstrează propria copie a grafului.",
+      "deleteAction": "Șterge",
+      "all": "Toate fluxurile",
+      "save": "Salvează",
+      "saved": "Salvat",
+      "unsaved": "Modificări nesalvate. Salvează înainte de rulare.",
+      "run": "Rulează",
+      "runDescription": "Creează o versiune nouă a unui asset. Fișierele trebuie să fie în proiect.",
+      "asset": "Asset",
+      "addNode": "Adaugă nod",
+      "undo": "Anulează",
+      "redo": "Refă",
+      "arrange": "Aranjează",
+      "canvas": "Graful fluxului",
+      "pick": "Alege un nod pentru a-i schimba setările.",
+      "title": "Titlu",
+      "approval": "Aprobare",
+      "deleteNode": "Șterge nodul",
+      "fromInput": "Din intrarea {{name}}",
+      "usual": "Uzual: {{value}}",
+      "approvals": {
+        "none": "Niciuna",
+        "before": "Înainte de rulare",
+        "after": "După rulare"
       }
     }
   },

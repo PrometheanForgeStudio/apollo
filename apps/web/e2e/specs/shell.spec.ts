@@ -8,6 +8,7 @@ const NAV = [
   ["Assistant", "/assistant/"],
   ["Assets", "/assets/"],
   ["Files", "/files/"],
+  ["Workflows", "/workflows/"],
   ["Reviews", "/reviews/"],
   ["Runs", "/runs/"],
   ["Models & tools", "/tools/"],

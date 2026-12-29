@@ -14,7 +14,8 @@
     },
     "play": "Oyna",
     "design": "Tasarım",
-    "board": "Pano"
+    "board": "Pano",
+    "workflows": "İş akışları"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Durduruldu: inceleyen dosyaları değiştirdi",
         "rounds": "Durduruldu: inceleyen hâlâ reddediyor",
         "discarded": "Dal atıldı"
+      }
+    },
+    "workflows": {
+      "heading": "İş akışları",
+      "description": "Graf olarak kurduğunuz, projeyle saklanan işlem hatları.",
+      "new": "Yeni iş akışı",
+      "newDescription": "Boş başlayın veya yerleşik bir işlem hattından.",
+      "create": "Oluştur",
+      "name": "Ad",
+      "startFrom": "Başlangıç",
+      "empty": "Boş",
+      "none": "Henüz iş akışı yok.",
+      "nodes": "Düğümler: {{count}}",
+      "delete": "{{name}} sil",
+      "deleteDescription": "Oluşturduğu sürümler grafın kendi kopyasını saklar.",
+      "deleteAction": "Sil",
+      "all": "Tüm iş akışları",
+      "save": "Kaydet",
+      "saved": "Kaydedildi",
+      "unsaved": "Kaydedilmemiş değişiklikler var. Çalıştırmadan önce kaydedin.",
+      "run": "Çalıştır",
+      "runDescription": "Bir varlığın yeni sürümünü oluşturur. Dosyalar projenin içinde olmalı.",
+      "asset": "Varlık",
+      "addNode": "Düğüm ekle",
+      "undo": "Geri al",
+      "redo": "Yinele",
+      "arrange": "Düzenle",
+      "canvas": "İş akışı grafı",
+      "pick": "Ayarlarını değiştirmek için bir düğüm seçin.",
+      "title": "Başlık",
+      "approval": "Onay",
+      "deleteNode": "Düğümü sil",
+      "fromInput": "{{name}} girdisinden",
+      "usual": "Olağan: {{value}}",
+      "approvals": {
+        "none": "Yok",
+        "before": "Çalışmadan önce",
+        "after": "Çalıştıktan sonra"
       }
     }
   },

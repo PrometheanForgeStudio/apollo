@@ -40,7 +40,7 @@ const GAP = 24
 const PORT = 18
 
 /** What a connection carries, and its colour. The labels on the ports say the same without it. */
-const COLOUR = {
+export const COLOUR = {
   mesh: "#8b5cf6",
   image: "#f59e0b",
   report: "#94a3b8",
@@ -48,7 +48,7 @@ const COLOUR = {
   audio: "#10b981",
   other: "#a8a29e",
 }
-type Kind = keyof typeof COLOUR
+export type Kind = keyof typeof COLOUR
 
 /** For a stage that has not run: what its port or the artifact it reads is called. */
 const NAMED: Record<string, Kind> = {

@@ -14,7 +14,8 @@
     },
     "play": "Speel",
     "design": "Ontwerp",
-    "board": "Bord"
+    "board": "Bord",
+    "workflows": "Workflows"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Gestopt: de beoordelaar heeft bestanden gewijzigd",
         "rounds": "Gestopt: de beoordelaar wijst het nog steeds af",
         "discarded": "Tak verworpen"
+      }
+    },
+    "workflows": {
+      "heading": "Workflows",
+      "description": "Pipelines die je als graaf samenstelt, bewaard bij het project.",
+      "new": "Nieuwe workflow",
+      "newDescription": "Begin leeg, of met wat een ingebouwde pipeline bouwt.",
+      "create": "Maken",
+      "name": "Naam",
+      "startFrom": "Beginnen met",
+      "empty": "Leeg",
+      "none": "Nog geen workflows.",
+      "nodes": "Knooppunten: {{count}}",
+      "delete": "{{name}} verwijderen",
+      "deleteDescription": "Gemaakte versies houden hun eigen kopie van de graaf.",
+      "deleteAction": "Verwijderen",
+      "all": "Alle workflows",
+      "save": "Opslaan",
+      "saved": "Opgeslagen",
+      "unsaved": "Niet-opgeslagen wijzigingen. Sla op vóór het uitvoeren.",
+      "run": "Uitvoeren",
+      "runDescription": "Maakt een nieuwe versie van een asset. Bestanden moeten in het project staan.",
+      "asset": "Asset",
+      "addNode": "Knooppunt toevoegen",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "arrange": "Ordenen",
+      "canvas": "Workflowgraaf",
+      "pick": "Kies een knooppunt om de instellingen te wijzigen.",
+      "title": "Titel",
+      "approval": "Goedkeuring",
+      "deleteNode": "Knooppunt verwijderen",
+      "fromInput": "Uit invoer {{name}}",
+      "usual": "Gebruikelijk: {{value}}",
+      "approvals": {
+        "none": "Geen",
+        "before": "Vóór de run",
+        "after": "Na de run"
       }
     }
   },

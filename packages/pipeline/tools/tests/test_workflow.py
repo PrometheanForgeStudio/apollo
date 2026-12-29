@@ -71,6 +71,18 @@ class Check(unittest.TestCase):
             workflow.run_params({}, {}, {"max_triangles": "10"}, {"name": "Crate"})
 
 
+class ForAnEditor(unittest.TestCase):
+    def test_every_node_type_is_described(self):
+        types = workflow.node_types()
+        self.assertEqual(set(types), set(workflow.NODE_TYPES))
+        self.assertEqual(types["mesh.inspect"]["inputs"], {"mesh": "mesh"})
+        self.assertIn("commercial-clear", types["file.mesh"]["params"]["licence"]["choices"])
+        self.assertTrue(types["file.mesh"]["params"]["path"]["required"])
+        for kind in types.values():
+            self.assertTrue(kind["title"])
+        json.dumps(types)  # the server passes it on as it is
+
+
 class Export(unittest.TestCase):
     def test_the_export_builds_the_same_stages(self):
         def shape(stages):

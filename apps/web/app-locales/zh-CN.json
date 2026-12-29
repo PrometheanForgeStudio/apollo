@@ -14,7 +14,8 @@
     },
     "play": "运行",
     "design": "设计",
-    "board": "看板"
+    "board": "看板",
+    "workflows": "工作流"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "已停止：审查者改动了文件",
         "rounds": "已停止：审查者仍不通过",
         "discarded": "分支已丢弃"
+      }
+    },
+    "workflows": {
+      "heading": "工作流",
+      "description": "以图的方式组装的流水线，随项目保存。",
+      "new": "新建工作流",
+      "newDescription": "从空白开始，或基于内置流水线。",
+      "create": "创建",
+      "name": "名称",
+      "startFrom": "起点",
+      "empty": "空白",
+      "none": "还没有工作流。",
+      "nodes": "节点：{{count}}",
+      "delete": "删除 {{name}}",
+      "deleteDescription": "它生成的版本保留各自的图副本。",
+      "deleteAction": "删除",
+      "all": "所有工作流",
+      "save": "保存",
+      "saved": "已保存",
+      "unsaved": "有未保存的更改。运行前请先保存。",
+      "run": "运行",
+      "runDescription": "为资产生成新版本。文件必须位于项目内。",
+      "asset": "资产",
+      "addNode": "添加节点",
+      "undo": "撤销",
+      "redo": "重做",
+      "arrange": "整理",
+      "canvas": "工作流图",
+      "pick": "选择一个节点以更改设置。",
+      "title": "标题",
+      "approval": "审批",
+      "deleteNode": "删除节点",
+      "fromInput": "取自输入 {{name}}",
+      "usual": "默认：{{value}}",
+      "approvals": {
+        "none": "无",
+        "before": "运行前",
+        "after": "运行后"
       }
     }
   },

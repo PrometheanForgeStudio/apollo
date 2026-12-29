@@ -1,0 +1,152 @@
+/** The workflow editor: a graph put together by hand, taken back, saved and run. */
+import { type Locator, type Page } from "@playwright/test"
+
+import { runsFinished } from "../support/game"
+import { find } from "../support/server"
+import { expect, test } from "../support/test"
+
+const blender = find("blender", "APOLLO_BLENDER")
+
+const node = (page: Page, type: string) =>
+  page.locator(".react-flow__node").filter({ hasText: type })
+const port = (of: Locator, side: "source" | "target", name: string) =>
+  of.locator(`.react-flow__handle.${side}[data-handleid="${name}"]`)
+const edges = (page: Page) => page.locator(".react-flow__edge")
+
+async function add(page: Page, type: string) {
+  await page.getByRole("button", { name: "Add node" }).click()
+  await page.getByRole("menuitem", { name: type }).click()
+  await expect(node(page, type)).toBeVisible()
+}
+
+async function wire(page: Page, from: Locator, to: Locator) {
+  await from.hover()
+  await page.mouse.down()
+  await to.hover()
+  await page.mouse.up()
+}
+
+test("a workflow is built, undone, redone, saved and run", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  const asset = await apollo.post("/api/studio/assets", {
+    name: "Stool",
+    category: "prop",
+  })
+
+  await page.goto("/workflows/")
+  await page.getByRole("button", { name: "New workflow" }).click()
+  await page.getByRole("dialog").getByLabel("Name").fill("Make a stool")
+  await page.getByRole("button", { name: "Create" }).click()
+  await expect(page).toHaveURL(/\/workflows\/edit\/\?id=make-a-stool/)
+  const run = page.getByRole("button", { name: "Run", exact: true })
+
+  await add(page, "mesh.procedural")
+  await add(page, "mesh.inspect")
+  // Half a graph is kept as a draft, and says what it lacks.
+  await expect(
+    page.getByRole("alert").filter({ hasText: "nothing is connected to mesh" })
+  ).toBeVisible()
+  await expect(run).toBeDisabled()
+  await page.getByRole("button", { name: "Fit View" }).click()
+
+  await wire(
+    page,
+    port(node(page, "mesh.procedural"), "source", "mesh"),
+    port(node(page, "mesh.inspect"), "target", "mesh")
+  )
+  await expect(edges(page)).toHaveCount(1)
+  await expect(
+    page.getByRole("alert").filter({ hasText: "nothing is connected" })
+  ).toHaveCount(0)
+
+  // Undo and redo, by the buttons and by the keys.
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(edges(page)).toHaveCount(0)
+  await page.getByRole("button", { name: "Redo" }).click()
+  await expect(edges(page)).toHaveCount(1)
+  await node(page, "mesh.inspect").click()
+  await page.keyboard.press("Delete")
+  await expect(node(page, "mesh.inspect")).toHaveCount(0)
+  await page.keyboard.press("ControlOrMeta+z")
+  await expect(node(page, "mesh.inspect")).toHaveCount(1)
+  await expect(edges(page)).toHaveCount(1)
+
+  // A setting is one step, and a text field keeps its own undo while it has the focus.
+  await node(page, "mesh.procedural").click()
+  const title = page.getByLabel("Title")
+  await title.fill("Carve the stool")
+  await title.press("Enter")
+  await expect(node(page, "mesh.procedural")).toContainText("Carve the stool")
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(node(page, "mesh.procedural")).not.toContainText(
+    "Carve the stool"
+  )
+  await page.getByRole("button", { name: "Redo" }).click()
+
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByRole("button", { name: "Save" })).toBeDisabled()
+  await page.reload()
+  await expect(node(page, "mesh.procedural")).toContainText("Carve the stool")
+  await expect(edges(page)).toHaveCount(1)
+
+  if (!blender) return
+  await run.click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Asset").click()
+  await page.getByRole("option", { name: "Stool" }).click()
+  await dialog.getByRole("button", { name: "Run", exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/assets/view/\\?id=${asset.id}`))
+  await runsFinished(apollo)
+  await expect
+    .poll(
+      async () =>
+        (await apollo.get(`/api/studio/assets/${asset.id}`)).versions_detail.at(
+          -1
+        )?.status
+    )
+    .toBe("completed")
+  const made = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0001`)
+  expect(made.pipeline).toBe("workflow-make-a-stool")
+})
+
+test("a built-in is a starting point, and numbered ports grow as they are wired", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  await page.goto("/workflows/")
+  await page.getByRole("button", { name: "New workflow" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill("Sprites")
+  await dialog.getByRole("combobox").click()
+  await page.getByRole("option", { name: "sprite-2d" }).click()
+  await dialog.getByRole("button", { name: "Create" }).click()
+
+  // The drawing is in the first picture port, and a second one waits.
+  const sprites = node(page, "image.sprites")
+  await expect(port(sprites, "target", "image_1")).toBeVisible()
+  await expect(port(sprites, "target", "image_2")).toBeVisible()
+  await expect(port(sprites, "target", "image_3")).toHaveCount(0)
+  await expect(
+    page.getByRole("button", { name: "Run", exact: true })
+  ).toBeEnabled()
+  const before = await edges(page).count()
+  await page.getByRole("button", { name: "Fit View" }).click()
+  await wire(
+    page,
+    port(node(page, "image.remove-background"), "source", "image"),
+    port(sprites, "target", "image_2")
+  )
+  await expect(edges(page)).toHaveCount(before + 1)
+  await expect(port(sprites, "target", "image_3")).toBeVisible()
+
+  // The description is asked for at each run.
+  await page.getByRole("button", { name: "Save" }).click()
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  await expect(page.getByRole("dialog").getByLabel("Description")).toHaveValue(
+    ""
+  )
+})

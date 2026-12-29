@@ -14,7 +14,8 @@
     },
     "play": "Jogar",
     "design": "Design",
-    "board": "Quadro"
+    "board": "Quadro",
+    "workflows": "Fluxos"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Parada: o revisor alterou ficheiros",
         "rounds": "Parada: o revisor continua a recusá-la",
         "discarded": "Branch descartada"
+      }
+    },
+    "workflows": {
+      "heading": "Fluxos",
+      "description": "Pipelines montados como grafo, guardados com o projeto.",
+      "new": "Novo fluxo",
+      "newDescription": "Comece vazio ou pelo que um pipeline integrado monta.",
+      "create": "Criar",
+      "name": "Nome",
+      "startFrom": "Começar de",
+      "empty": "Vazio",
+      "none": "Ainda não há fluxos.",
+      "nodes": "Nós: {{count}}",
+      "delete": "Eliminar {{name}}",
+      "deleteDescription": "As versões criadas mantêm a sua própria cópia do grafo.",
+      "deleteAction": "Eliminar",
+      "all": "Todos os fluxos",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "unsaved": "Alterações por guardar. Guarde antes de executar.",
+      "run": "Executar",
+      "runDescription": "Cria uma nova versão de um recurso. Os ficheiros têm de estar no projeto.",
+      "asset": "Recurso",
+      "addNode": "Adicionar nó",
+      "undo": "Anular",
+      "redo": "Refazer",
+      "arrange": "Organizar",
+      "canvas": "Grafo do fluxo",
+      "pick": "Selecione um nó para mudar as definições.",
+      "title": "Título",
+      "approval": "Aprovação",
+      "deleteNode": "Eliminar nó",
+      "fromInput": "Vem da entrada {{name}}",
+      "usual": "Habitual: {{value}}",
+      "approvals": {
+        "none": "Nenhuma",
+        "before": "Antes de executar",
+        "after": "Depois de executar"
       }
     }
   },

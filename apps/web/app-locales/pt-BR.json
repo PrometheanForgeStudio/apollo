@@ -14,7 +14,8 @@
     },
     "play": "Jogar",
     "design": "Design",
-    "board": "Quadro"
+    "board": "Quadro",
+    "workflows": "Fluxos"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Parada: o revisor alterou arquivos",
         "rounds": "Parada: o revisor ainda a recusa",
         "discarded": "Branch descartada"
+      }
+    },
+    "workflows": {
+      "heading": "Fluxos",
+      "description": "Pipelines montados como grafo, guardados com o projeto.",
+      "new": "Novo fluxo",
+      "newDescription": "Comece vazio ou pelo que um pipeline nativo monta.",
+      "create": "Criar",
+      "name": "Nome",
+      "startFrom": "Começar de",
+      "empty": "Vazio",
+      "none": "Ainda não há fluxos.",
+      "nodes": "Nós: {{count}}",
+      "delete": "Excluir {{name}}",
+      "deleteDescription": "As versões criadas mantêm sua própria cópia do grafo.",
+      "deleteAction": "Excluir",
+      "all": "Todos os fluxos",
+      "save": "Salvar",
+      "saved": "Salvo",
+      "unsaved": "Alterações não salvas. Salve antes de executar.",
+      "run": "Executar",
+      "runDescription": "Cria uma nova versão de um asset. Os arquivos precisam estar no projeto.",
+      "asset": "Asset",
+      "addNode": "Adicionar nó",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "arrange": "Organizar",
+      "canvas": "Grafo do fluxo",
+      "pick": "Selecione um nó para mudar os ajustes.",
+      "title": "Título",
+      "approval": "Aprovação",
+      "deleteNode": "Excluir nó",
+      "fromInput": "Vem da entrada {{name}}",
+      "usual": "Padrão: {{value}}",
+      "approvals": {
+        "none": "Nenhuma",
+        "before": "Antes de executar",
+        "after": "Depois de executar"
       }
     }
   },

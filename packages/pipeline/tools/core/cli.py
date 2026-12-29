@@ -98,6 +98,11 @@ def add_parsers(subparsers) -> None:
     wfc.add_argument("file")
     wfc.add_argument("--allow-remote", action="store_true")
     wfc.add_argument("--json", action="store_true")
+    wft = wfsub.add_parser("types", help="Every node type, its ports and settings")
+    wft.add_argument("--json", action="store_true")
+    wfv = wfsub.add_parser("validate", help="Check a workflow file's graph, whatever is installed here")
+    wfv.add_argument("file")
+    wfv.add_argument("--json", action="store_true")
     wfe = wfsub.add_parser("export", help="Write the workflow a built-in pipeline builds with these parameters")
     wfe.add_argument("pipeline")
     wfe.add_argument("--param", action="append", default=[], help="name=value (repeat)")
@@ -527,6 +532,18 @@ def _handle(args: argparse.Namespace) -> int:
         from tools.core import pipelines, workflow
         from tools.core.pipeline import PlanError, plan
 
+        if args.workflow_cmd == "types":
+            types = workflow.node_types()
+            _print({"ok": True, "types": types}, args.json, "\n".join(types))
+            return 0
+        if args.workflow_cmd == "validate":
+            problem = None
+            try:
+                workflow.compile_workflow(read_json(Path(args.file)))
+            except (PlanError, ValueError, OSError) as e:
+                problem = str(e)
+            _print({"ok": True, "problem": problem}, args.json, problem or "valid")
+            return 0
         try:
             if args.workflow_cmd == "export":
                 data = workflow.export(pipelines.get(args.pipeline), _params(args.param))

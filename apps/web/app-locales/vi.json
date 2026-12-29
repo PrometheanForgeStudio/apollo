@@ -14,7 +14,8 @@
     },
     "play": "Chơi",
     "design": "Thiết kế",
-    "board": "Bảng"
+    "board": "Bảng",
+    "workflows": "Quy trình"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Đã dừng: người đánh giá đã sửa tệp",
         "rounds": "Đã dừng: người đánh giá vẫn từ chối",
         "discarded": "Đã bỏ nhánh"
+      }
+    },
+    "workflows": {
+      "heading": "Quy trình",
+      "description": "Pipeline bạn ghép thành đồ thị, lưu cùng dự án.",
+      "new": "Quy trình mới",
+      "newDescription": "Bắt đầu trống, hoặc từ một pipeline có sẵn.",
+      "create": "Tạo",
+      "name": "Tên",
+      "startFrom": "Bắt đầu từ",
+      "empty": "Trống",
+      "none": "Chưa có quy trình nào.",
+      "nodes": "Nút: {{count}}",
+      "delete": "Xóa {{name}}",
+      "deleteDescription": "Các phiên bản đã tạo vẫn giữ bản sao đồ thị riêng.",
+      "deleteAction": "Xóa",
+      "all": "Tất cả quy trình",
+      "save": "Lưu",
+      "saved": "Đã lưu",
+      "unsaved": "Có thay đổi chưa lưu. Hãy lưu trước khi chạy.",
+      "run": "Chạy",
+      "runDescription": "Tạo phiên bản mới của một tài nguyên. Tệp phải nằm trong dự án.",
+      "asset": "Tài nguyên",
+      "addNode": "Thêm nút",
+      "undo": "Hoàn tác",
+      "redo": "Làm lại",
+      "arrange": "Sắp xếp",
+      "canvas": "Đồ thị quy trình",
+      "pick": "Chọn một nút để đổi thiết lập.",
+      "title": "Tiêu đề",
+      "approval": "Phê duyệt",
+      "deleteNode": "Xóa nút",
+      "fromInput": "Lấy từ đầu vào {{name}}",
+      "usual": "Thường dùng: {{value}}",
+      "approvals": {
+        "none": "Không",
+        "before": "Trước khi chạy",
+        "after": "Sau khi chạy"
       }
     }
   },

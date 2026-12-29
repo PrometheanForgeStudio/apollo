@@ -633,7 +633,7 @@ def start_run(
     if node:
         args.append(f"--node={check(STAGE, node, 'node')}")
     if pipeline.startswith("workflow-"):
-        args += _files_under(project)
+        args += files_under(project)
     if allow_remote:
         args.append("--allow-remote")
     if asked_by:
@@ -647,12 +647,12 @@ def resume(runs: RunStore, project: Project, asset_id: str, version: str) -> dic
         "resume",
         check(ASSET_ID, asset_id, "asset id"),
         check(VERSION, version, "version"),
-        *_files_under(project),  # read only when the version is a workflow's
+        *files_under(project),  # read only when the version is a workflow's
     ]
     return runs.start(project, args, ["asset", "resume"])
 
 
-def _files_under(project: Project) -> list[str]:
+def files_under(project: Project) -> list[str]:
     """Where a workflow run from the web may import files from: the project, nowhere else."""
     roots = [project.folder] if project.folder else [project.library, project.source_assets]
     return [f"--files-under={root}" for root in roots]

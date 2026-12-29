@@ -14,7 +14,8 @@
     },
     "play": "執行",
     "design": "設計",
-    "board": "看板"
+    "board": "看板",
+    "workflows": "工作流程"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "已停止：審查者變更了檔案",
         "rounds": "已停止：審查者仍不通過",
         "discarded": "分支已捨棄"
+      }
+    },
+    "workflows": {
+      "heading": "工作流程",
+      "description": "以圖形方式組裝的管線，隨專案儲存。",
+      "new": "新增工作流程",
+      "newDescription": "從空白開始，或以內建管線為基礎。",
+      "create": "建立",
+      "name": "名稱",
+      "startFrom": "起點",
+      "empty": "空白",
+      "none": "尚無工作流程。",
+      "nodes": "節點：{{count}}",
+      "delete": "刪除 {{name}}",
+      "deleteDescription": "它產生的版本保留各自的圖形副本。",
+      "deleteAction": "刪除",
+      "all": "所有工作流程",
+      "save": "儲存",
+      "saved": "已儲存",
+      "unsaved": "有未儲存的變更。執行前請先儲存。",
+      "run": "執行",
+      "runDescription": "為資產產生新版本。檔案必須位於專案內。",
+      "asset": "資產",
+      "addNode": "新增節點",
+      "undo": "復原",
+      "redo": "重做",
+      "arrange": "整理",
+      "canvas": "工作流程圖",
+      "pick": "選取節點以變更設定。",
+      "title": "標題",
+      "approval": "核准",
+      "deleteNode": "刪除節點",
+      "fromInput": "取自輸入 {{name}}",
+      "usual": "預設：{{value}}",
+      "approvals": {
+        "none": "無",
+        "before": "執行前",
+        "after": "執行後"
       }
     }
   },

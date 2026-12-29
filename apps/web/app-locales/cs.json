@@ -14,7 +14,8 @@
     },
     "play": "Přehrát",
     "design": "Návrh",
-    "board": "Nástěnka"
+    "board": "Nástěnka",
+    "workflows": "Postupy"
   },
   "settings": {
     "sections": {
@@ -1307,6 +1308,44 @@
         "reviewer_changed": "Zastaveno: kontrolor změnil soubory",
         "rounds": "Zastaveno: kontrolor to stále odmítá",
         "discarded": "Větev zahozena"
+      }
+    },
+    "workflows": {
+      "heading": "Postupy",
+      "description": "Pipeline, které si sestavíte jako graf; ukládají se s projektem.",
+      "new": "Nový postup",
+      "newDescription": "Začněte prázdný, nebo z toho, co staví vestavěná pipeline.",
+      "create": "Vytvořit",
+      "name": "Název",
+      "startFrom": "Začít z",
+      "empty": "Prázdný",
+      "none": "Zatím žádné postupy.",
+      "nodes": "Uzly: {{count}}",
+      "delete": "Smazat {{name}}",
+      "deleteDescription": "Verze, které vytvořil, si drží vlastní kopii grafu.",
+      "deleteAction": "Smazat",
+      "all": "Všechny postupy",
+      "save": "Uložit",
+      "saved": "Uloženo",
+      "unsaved": "Neuložené změny. Před spuštěním uložte.",
+      "run": "Spustit",
+      "runDescription": "Vytvoří novou verzi assetu. Soubory musí být uvnitř projektu.",
+      "asset": "Asset",
+      "addNode": "Přidat uzel",
+      "undo": "Zpět",
+      "redo": "Znovu",
+      "arrange": "Uspořádat",
+      "canvas": "Graf postupu",
+      "pick": "Vyberte uzel a změňte jeho nastavení.",
+      "title": "Název",
+      "approval": "Schválení",
+      "deleteNode": "Smazat uzel",
+      "fromInput": "Ze vstupu {{name}}",
+      "usual": "Obvykle: {{value}}",
+      "approvals": {
+        "none": "Žádné",
+        "before": "Před spuštěním",
+        "after": "Po spuštění"
       }
     }
   },

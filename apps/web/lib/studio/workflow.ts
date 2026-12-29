@@ -1,0 +1,235 @@
+/** `apollo.workflow/1`, as the editor holds it, and the changes it makes to one. */
+
+export type GraphNode = {
+  id: string
+  type: string
+  title?: string
+  provider?: string
+  params?: Record<string, unknown>
+  position?: { x: number; y: number }
+  approval?: "none" | "before" | "after"
+}
+
+export type GraphEdge = {
+  id?: string
+  source: string
+  sourcePort: string
+  target: string
+  targetPort: string
+  portType?: string
+}
+
+export type Graph = {
+  schema: string
+  id: string
+  version?: number
+  label?: string
+  inputs?: Record<string, { title?: string; default?: unknown }>
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  main?: string | null
+}
+
+export type ParamType = {
+  kind: "text" | "number" | "bool" | "list"
+  choices: string[]
+  default: unknown
+  required: boolean
+}
+
+export type NodeKind = {
+  title: string
+  inputs: Record<string, string>
+  optional_inputs: string[]
+  /** Ports there can be any number of, by the start of their name. */
+  many: Record<string, { type: string; numbered: boolean }>
+  outputs: Record<string, string>
+  params: Record<string, ParamType>
+  approvals: ("none" | "before" | "after")[]
+  /** A workflow has one node that exports and one that checks. */
+  only: "export" | "check" | null
+}
+
+export type NodeKinds = Record<string, NodeKind>
+
+export const SCHEMA = "apollo.workflow/1"
+export const WORKFLOW_ID = /^[a-z0-9][a-z0-9-]{0,54}$/
+
+/** The input a parameter takes its value from, if it does. */
+export function inputOf(value: unknown): string | null {
+  return value && typeof value === "object" && "input" in value
+    ? String(value.input)
+    : null
+}
+
+/**
+ * A node's input ports and what each takes ("a|b": either). Of the numbered ones, those connected
+ * and one more; the others are named after the node's `parts`.
+ */
+export function inputPorts(
+  graph: Graph,
+  node: GraphNode,
+  kind: NodeKind
+): Record<string, string> {
+  const ports = { ...kind.inputs }
+  const wired = graph.edges
+    .filter((e) => e.target === node.id)
+    .map((e) => e.targetPort)
+  for (const [prefix, many] of Object.entries(kind.many)) {
+    const names = new Set(wired.filter((port) => port.startsWith(prefix)))
+    if (many.numbered) {
+      let next = 1
+      while (names.has(`${prefix}${next}`)) next++
+      names.add(`${prefix}${next}`)
+    } else {
+      const parts: unknown = node.params?.parts
+      for (const part of Array.isArray(parts) ? parts : [])
+        if (part?.name) names.add(`${prefix}${part.name}`)
+    }
+    for (const name of [...names].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true })
+    ))
+      ports[name] = many.type
+  }
+  return ports
+}
+
+/** An id for a new node: its type's last word, numbered if taken. */
+function freshId(graph: Graph, type: string) {
+  const base = type === "engine.export" ? "package" : type.split(".")[1]!
+  const taken = new Set(graph.nodes.map((n) => n.id))
+  let id = base
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
+  return id
+}
+
+export function addNode(graph: Graph, type: string): [Graph, string] {
+  const id = freshId(graph, type)
+  // To the right of what is there, where it covers nothing.
+  const x = graph.nodes.length
+    ? Math.max(...graph.nodes.map((n) => n.position?.x ?? 0)) + 280
+    : 0
+  const node = { id, type, position: { x, y: 0 } }
+  return [{ ...graph, nodes: [...graph.nodes, node] }, id]
+}
+
+/** Without these nodes and connections, and without the inputs nothing takes any more. */
+export function remove(
+  graph: Graph,
+  nodeIds: string[],
+  edges: { target: string; targetPort: string }[]
+): Graph {
+  const nodes = graph.nodes.filter((n) => !nodeIds.includes(n.id))
+  const used = new Set(
+    nodes.flatMap((n) => Object.values(n.params ?? {}).map(inputOf))
+  )
+  return {
+    ...graph,
+    nodes,
+    edges: graph.edges.filter(
+      (e) =>
+        !nodeIds.includes(e.source) &&
+        !nodeIds.includes(e.target) &&
+        !edges.some(
+          (x) => x.target === e.target && x.targetPort === e.targetPort
+        )
+    ),
+    inputs:
+      graph.inputs &&
+      Object.fromEntries(
+        Object.entries(graph.inputs).filter(([name]) => used.has(name))
+      ),
+    main: nodeIds.includes(graph.main?.split(":")[0] ?? "")
+      ? undefined
+      : graph.main,
+  }
+}
+
+/** Connect two ports. An input takes one connection, so a new one replaces it. */
+export function connect(graph: Graph, edge: GraphEdge): Graph {
+  return {
+    ...graph,
+    edges: [
+      ...graph.edges.filter(
+        (e) => e.target !== edge.target || e.targetPort !== edge.targetPort
+      ),
+      edge,
+    ],
+  }
+}
+
+/** Whether `from` already takes something from `to`, directly or not. */
+export function feeds(graph: Graph, to: string, from: string): boolean {
+  const seen = new Set<string>()
+  const look = [from]
+  while (look.length) {
+    const id = look.pop()!
+    if (id === to) return true
+    if (seen.has(id)) continue
+    seen.add(id)
+    for (const e of graph.edges) if (e.target === id) look.push(e.source)
+  }
+  return false
+}
+
+export function change(
+  graph: Graph,
+  id: string,
+  patch: Partial<GraphNode>
+): Graph {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)),
+  }
+}
+
+const COLUMNS = 3
+
+/**
+ * A column per step of the longest chain that leads to a node, wrapped into a grid: a long chain in
+ * one row is too small to read once it is fitted to the screen.
+ */
+export function arrange(graph: Graph): Graph {
+  const depth = new Map<string, number>()
+  const depthOf = (id: string, seen: Set<string>): number => {
+    if (depth.has(id)) return depth.get(id)!
+    if (seen.has(id)) return 0 // a circle: the check will say so
+    seen.add(id)
+    const d = Math.max(
+      0,
+      ...graph.edges
+        .filter((e) => e.target === id)
+        .map((e) => depthOf(e.source, seen) + 1)
+    )
+    depth.set(id, d)
+    return d
+  }
+  const filled = new Map<number, number>()
+  const places = graph.nodes.map((node) => {
+    const step = depthOf(node.id, new Set())
+    const row = filled.get(step) ?? 0
+    filled.set(step, row + 1)
+    return { step, row }
+  })
+  // Each band of columns starts under the tallest column of the bands above it.
+  const tops: number[] = [0]
+  const bands = Math.ceil((Math.max(-1, ...filled.keys()) + 1) / COLUMNS)
+  for (let band = 1; band < bands; band++) {
+    const tallest = Math.max(
+      1,
+      ...[...filled]
+        .filter(([step]) => Math.floor(step / COLUMNS) === band - 1)
+        .map(([, rows]) => rows)
+    )
+    tops[band] = tops[band - 1]! + tallest * 180 + 60
+  }
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node, i) => {
+      const { step, row } = places[i]!
+      const x = (step % COLUMNS) * 300
+      const y = tops[Math.floor(step / COLUMNS)]! + row * 180
+      return { ...node, position: { x, y } }
+    }),
+  }
+}

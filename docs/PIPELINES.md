@@ -435,13 +435,22 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 - A node's id is its stage id. A node named `preview` gives the asset its thumbnail.
 - Settings are in the file: `--param` takes only `engine`, `name`, `seed` and `provider.<node>`.
   The asset's detail tier and target do not set a workflow's triangle budget or texture size.
-- A file can name any file on the machine to import, so only the command line runs one. From the
-  asset page a version's workflow can run again, and then imports only from inside the project
-  (`--files-under`), and no model format but `.glb`, since the others can name files elsewhere.
+- A file can name any file on the machine to import. A run started in the web app imports only from
+  inside the project (`--files-under`), and no model format but `.glb`, since the others can name
+  files elsewhere.
 - The built-in pipelines stay in Python: their stages depend on their parameters. `export` writes
   the graph one of them builds, and refuses when a stage has no node type yet (levels of detail,
   web copies, drawn back and side views, brushes, spot fixes, characters, 2D and sound).
 - Not built yet: subgraphs.
+
+**In the app.** The **Workflows** page keeps a project's workflows in `apollo/workflows/`, as
+`<id>.workflow.json`. A new one is empty or a copy of a built-in (`prop-3d`,
+`sprite-2d`, `tileset-2d`, `texture-pbr`, `music`, `sfx`). Its editor adds, wires, sets,
+deletes and arranges nodes; **Undo** and **Redo** (⌘Z and ⇧⌘Z, or Ctrl) take back changes to the
+graph, never a run or a file, until the page is left. An unfinished graph can be saved; it says what
+it lacks and cannot run. `workflow types` and `workflow validate` are what the editor reads; unlike
+`check`, `validate` compiles the graph without planning a run. Inputs declared in a file are kept
+and asked for at a run, but not yet made in the editor, and a node's provider is not chosen there.
 
 **Reuse.** A node a tool runs is taken from an earlier version of the asset when nothing that goes
 into it changed: the tool, its version and licences, Apollo's pipeline code, the settings, and each

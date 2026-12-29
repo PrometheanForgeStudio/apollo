@@ -14,7 +14,8 @@
     },
     "play": "Gioca",
     "design": "Progettazione",
-    "board": "Bacheca"
+    "board": "Bacheca",
+    "workflows": "Flussi"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Fermato: il revisore ha modificato file",
         "rounds": "Fermato: il revisore lo rifiuta ancora",
         "discarded": "Ramo scartato"
+      }
+    },
+    "workflows": {
+      "heading": "Flussi",
+      "description": "Pipeline composte come grafo, conservate con il progetto.",
+      "new": "Nuovo flusso",
+      "newDescription": "Parti da zero, o da ciò che costruisce una pipeline integrata.",
+      "create": "Crea",
+      "name": "Nome",
+      "startFrom": "Parti da",
+      "empty": "Vuoto",
+      "none": "Ancora nessun flusso.",
+      "nodes": "Nodi: {{count}}",
+      "delete": "Elimina {{name}}",
+      "deleteDescription": "Le versioni create conservano la loro copia del grafo.",
+      "deleteAction": "Elimina",
+      "all": "Tutti i flussi",
+      "save": "Salva",
+      "saved": "Salvato",
+      "unsaved": "Modifiche non salvate. Salva prima di eseguire.",
+      "run": "Esegui",
+      "runDescription": "Crea una nuova versione di un asset. I file devono stare nel progetto.",
+      "asset": "Asset",
+      "addNode": "Aggiungi nodo",
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "arrange": "Disponi",
+      "canvas": "Grafo del flusso",
+      "pick": "Seleziona un nodo per cambiarne le impostazioni.",
+      "title": "Titolo",
+      "approval": "Approvazione",
+      "deleteNode": "Elimina nodo",
+      "fromInput": "Preso dall’input {{name}}",
+      "usual": "Di solito: {{value}}",
+      "approvals": {
+        "none": "Nessuna",
+        "before": "Prima dell’esecuzione",
+        "after": "Dopo l’esecuzione"
       }
     }
   },

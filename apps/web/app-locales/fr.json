@@ -14,7 +14,8 @@
     },
     "play": "Jouer",
     "design": "Design",
-    "board": "Tableau"
+    "board": "Tableau",
+    "workflows": "Flux"
   },
   "settings": {
     "sections": {
@@ -1301,6 +1302,44 @@
         "reviewer_changed": "Arrêté : le relecteur a modifié des fichiers",
         "rounds": "Arrêté : le relecteur la refuse toujours",
         "discarded": "Branche abandonnée"
+      }
+    },
+    "workflows": {
+      "heading": "Flux",
+      "description": "Des pipelines assemblés en graphe, conservés avec le projet.",
+      "new": "Nouveau flux",
+      "newDescription": "Partir de zéro, ou de ce que construit un pipeline intégré.",
+      "create": "Créer",
+      "name": "Nom",
+      "startFrom": "Partir de",
+      "empty": "Vide",
+      "none": "Aucun flux pour l’instant.",
+      "nodes": "Nœuds : {{count}}",
+      "delete": "Supprimer {{name}}",
+      "deleteDescription": "Les versions qu’il a créées gardent leur propre copie du graphe.",
+      "deleteAction": "Supprimer",
+      "all": "Tous les flux",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "unsaved": "Modifications non enregistrées. Enregistrez avant d’exécuter.",
+      "run": "Exécuter",
+      "runDescription": "Crée une nouvelle version d’un asset. Les fichiers doivent être dans le projet.",
+      "asset": "Asset",
+      "addNode": "Ajouter un nœud",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "arrange": "Ranger",
+      "canvas": "Graphe du flux",
+      "pick": "Sélectionnez un nœud pour modifier ses réglages.",
+      "title": "Titre",
+      "approval": "Approbation",
+      "deleteNode": "Supprimer le nœud",
+      "fromInput": "Vient de l’entrée {{name}}",
+      "usual": "Habituel : {{value}}",
+      "approvals": {
+        "none": "Aucune",
+        "before": "Avant l’exécution",
+        "after": "Après l’exécution"
       }
     }
   },
