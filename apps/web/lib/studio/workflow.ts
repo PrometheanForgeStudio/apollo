@@ -109,7 +109,7 @@ export function addNode(graph: Graph, type: string): [Graph, string] {
   const id = freshId(graph, type)
   // To the right of what is there, where it covers nothing.
   const x = graph.nodes.length
-    ? Math.max(...graph.nodes.map((n) => n.position?.x ?? 0)) + 280
+    ? Math.max(...graph.nodes.map((n) => n.position?.x ?? 0)) + 330
     : 0
   const node = { id, type, position: { x, y: 0 } }
   return [{ ...graph, nodes: [...graph.nodes, node] }, id]
@@ -186,6 +186,8 @@ export function change(
 }
 
 const COLUMNS = 3
+// Room for a card with its ports and the start of what a run made.
+const ROW = 220
 
 /**
  * A column per step of the longest chain that leads to a node, wrapped into a grid: a long chain in
@@ -223,14 +225,14 @@ export function arrange(graph: Graph): Graph {
         .filter(([step]) => Math.floor(step / COLUMNS) === band - 1)
         .map(([, rows]) => rows)
     )
-    tops[band] = tops[band - 1]! + tallest * 180 + 60
+    tops[band] = tops[band - 1]! + tallest * ROW + 60
   }
   return {
     ...graph,
     nodes: graph.nodes.map((node, i) => {
       const { step, row } = places[i]!
-      const x = (step % COLUMNS) * 300
-      const y = tops[Math.floor(step / COLUMNS)]! + row * 180
+      const x = (step % COLUMNS) * 330
+      const y = tops[Math.floor(step / COLUMNS)]! + row * ROW
       return { ...node, position: { x, y } }
     }),
   }

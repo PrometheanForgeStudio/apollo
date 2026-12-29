@@ -101,7 +101,8 @@ test("a workflow is built, undone, redone, saved and run", async ({
   await dialog.getByLabel("Asset").click()
   await page.getByRole("option", { name: "Stool" }).click()
   await dialog.getByRole("button", { name: "Run", exact: true }).click()
-  await expect(page).toHaveURL(new RegExp(`/assets/view/\\?id=${asset.id}`))
+  // The run stays on the canvas, and its nodes show how it went.
+  await expect(page).toHaveURL(new RegExp(`asset=${asset.id}`))
   await runsFinished(apollo)
   await expect
     .poll(
@@ -113,6 +114,9 @@ test("a workflow is built, undone, redone, saved and run", async ({
     .toBe("completed")
   const made = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0001`)
   expect(made.pipeline).toBe("workflow-make-a-stool")
+  await expect(node(page, "mesh.inspect")).toContainText("completed")
+  await page.reload()
+  await expect(node(page, "mesh.inspect")).toContainText("completed")
 })
 
 test("a built-in is a starting point, and numbered ports grow as they are wired", async ({
@@ -300,7 +304,7 @@ test("a script is asked for at each run and keeps its lines", async ({
   const lines = "import bpy\nprint(bpy.app.version)"
   await dialog.getByLabel("Blender script").fill(lines)
   await run.click()
-  await expect(page).toHaveURL(new RegExp(`/assets/view/\\?id=${asset.id}`))
+  await expect(page).toHaveURL(new RegExp(`asset=${asset.id}`))
   await runsFinished(apollo)
 
   // The script reaches the run as it was typed.
@@ -309,4 +313,47 @@ test("a script is asked for at each run and keeps its lines", async ({
   expect(made.params.script).toBe(lines)
   // Without Blender the run stops before it gets as far as asking.
   if (blender) expect(made.status).toBe("awaiting-approval")
+})
+
+test("a gate of a run is decided on its node", async ({ page, apollo }) => {
+  test.skip(!blender, "needs Blender")
+  const game = await apollo.newGame()
+  const asset = await apollo.post("/api/studio/assets", {
+    name: "Chair",
+    category: "prop",
+  })
+  const file = path.join(game.folder, "apollo/workflows/gated.workflow.json")
+  const workflow = {
+    schema: "apollo.workflow/1",
+    id: "gated",
+    nodes: [
+      { id: "shape", type: "mesh.procedural", approval: "after" },
+      { id: "inspect", type: "mesh.inspect" },
+    ],
+    edges: [
+      {
+        source: "shape",
+        sourcePort: "mesh",
+        target: "inspect",
+        targetPort: "mesh",
+      },
+    ],
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(workflow))
+
+  await page.goto("/workflows/edit/?id=gated")
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Asset").click()
+  await page.getByRole("option", { name: "Chair" }).click()
+  await dialog.getByRole("button", { name: "Run", exact: true }).click()
+  await runsFinished(apollo)
+
+  const shape = node(page, "mesh.procedural")
+  await shape.getByRole("button", { name: "Reject" }).click()
+  await dialog.getByRole("button", { name: "Reject" }).click()
+  await expect(shape).toContainText("rejected")
+  const made = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0001`)
+  expect(made.approvals[0].state).toBe("rejected")
 })

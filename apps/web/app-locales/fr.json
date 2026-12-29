@@ -1346,7 +1346,15 @@
       "use": "Utiliser {{name}}",
       "useAction": "Utiliser",
       "duplicate": "Dupliquer {{name}}",
-      "copyName": "Copie de {{name}}"
+      "copyName": "Copie de {{name}}",
+      "select": "Sélectionner",
+      "pan": "Déplacer",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "fit": "Ajuster la vue",
+      "showRun": "Afficher une exécution sur",
+      "noRun": "Ce workflow n’a pas encore été exécuté.",
+      "openAsset": "Ouvrir l’asset"
     }
   },
   "assistant": {

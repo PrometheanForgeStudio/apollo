@@ -1346,7 +1346,15 @@
       "use": "Gunakan {{name}}",
       "useAction": "Gunakan",
       "duplicate": "Duplikatkan {{name}}",
-      "copyName": "Salinan {{name}}"
+      "copyName": "Salinan {{name}}",
+      "select": "Pilih",
+      "pan": "Geser",
+      "zoomIn": "Perbesar",
+      "zoomOut": "Perkecil",
+      "fit": "Paskan tampilan",
+      "showRun": "Tampilkan proses pada",
+      "noRun": "Alur kerja ini belum pernah dijalankan.",
+      "openAsset": "Buka aset"
     }
   },
   "assistant": {

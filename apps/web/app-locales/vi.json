@@ -1346,7 +1346,15 @@
       "use": "Dùng {{name}}",
       "useAction": "Dùng",
       "duplicate": "Nhân bản {{name}}",
-      "copyName": "Bản sao {{name}}"
+      "copyName": "Bản sao {{name}}",
+      "select": "Chọn",
+      "pan": "Di chuyển",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "fit": "Vừa khung nhìn",
+      "showRun": "Xem lần chạy trên",
+      "noRun": "Quy trình này chưa được chạy.",
+      "openAsset": "Mở tài sản"
     }
   },
   "assistant": {

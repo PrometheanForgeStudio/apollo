@@ -1,0 +1,240 @@
+"use client"
+
+import * as React from "react"
+import { useTranslation } from "react-i18next"
+import {
+  AudioLinesIcon,
+  BoxIcon,
+  FileIcon,
+  ImageIcon,
+  PackageIcon,
+  StoreIcon,
+  TypeIcon,
+  WorkflowIcon,
+} from "lucide-react"
+import {
+  Handle,
+  type Node,
+  type NodeProps,
+  Position,
+  useUpdateNodeInternals,
+} from "@xyflow/react"
+
+import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { versionUrl } from "@/lib/studio/api"
+import type { GraphNode, NodeKind } from "@/lib/studio/workflow"
+import { StatusBadge } from "./badges"
+import { GlbView } from "./file-preview"
+import { DecideButtons } from "./gates"
+import { CopiedFrom } from "./panels"
+import { COLOUR, type Kind } from "./pipeline-canvas"
+import type { NodeRun } from "./workflow-run"
+
+export type EditorNode = Node<
+  {
+    node: GraphNode
+    kind?: NodeKind
+    inputs: Record<string, string>
+    run?: NodeRun & {
+      asset: string
+      version: string
+      onOpen: (path: string) => void
+      onDecide: (stage: string, approve: boolean) => void
+      onRead: () => void
+    }
+  },
+  "node"
+>
+
+// Port types that carry a mesh or a picture under a name of their own.
+const AS: Record<string, Kind> = {
+  json: "data",
+  lod: "mesh",
+  "web-mesh": "mesh",
+  "sheet-prop": "mesh",
+  mask: "image",
+}
+
+export const colour = (kind: string) => {
+  const first = kind.split("|")[0]!
+  if (/(report|check)$/.test(first)) return COLOUR.report
+  return COLOUR[AS[first] ?? (first as Kind)] ?? COLOUR.other
+}
+
+/** By the first word of a node's type. */
+const ICONS: Record<string, typeof BoxIcon> = {
+  audio: AudioLinesIcon,
+  engine: PackageIcon,
+  export: PackageIcon,
+  file: FileIcon,
+  image: ImageIcon,
+  market: StoreIcon,
+  mesh: BoxIcon,
+  rig: BoxIcon,
+  text: TypeIcon,
+}
+
+function Ports({
+  ports,
+  side,
+}: {
+  ports: Record<string, string>
+  side: "target" | "source"
+}) {
+  const left = side === "target"
+  return (
+    <ul className={cn("grid content-start", !left && "justify-items-end")}>
+      {Object.entries(ports).map(([name, kind]) => (
+        <li
+          key={name}
+          className="relative font-mono text-xs leading-6 text-muted-foreground"
+        >
+          <Handle
+            id={name}
+            type={side}
+            position={left ? Position.Left : Position.Right}
+            style={{
+              [left ? "left" : "right"]: -13,
+              width: 11,
+              height: 11,
+              border: `2px solid ${colour(kind)}`,
+              background: colour(kind),
+            }}
+          />
+          {name}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What the last run of this node made, and the decision it waits for. */
+function Result({
+  run,
+  selected,
+}: {
+  run: NonNullable<EditorNode["data"]["run"]>
+  selected: boolean
+}) {
+  const { t } = useTranslation("studio")
+  const url = (path: string) => versionUrl(run.asset, run.version, path)
+  const pictures = run.made.filter((a) => a.kind.startsWith("image."))
+  const sounds = run.made.filter((a) => a.kind.startsWith("audio."))
+  const mesh = run.made.find((a) => a.kind === "mesh.glb")
+  return (
+    <div className="nodrag grid gap-2 border-t p-3">
+      <span className="flex flex-wrap items-center gap-1">
+        <StatusBadge status={run.status} />
+        <CopiedFrom state={run.state} />
+      </span>
+      {run.state?.error ? (
+        <p className="line-clamp-3 text-xs break-words text-destructive">
+          {run.state.error}
+        </p>
+      ) : null}
+      {pictures.length ? (
+        <div className="grid grid-cols-2 gap-1">
+          {pictures.slice(0, 4).map((art) => (
+            <button
+              key={art.path}
+              type="button"
+              className={cn(pictures.length === 1 && "col-span-2")}
+              onClick={() => run.onOpen(art.path)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- the run's own file, as it is */}
+              <img
+                src={url(art.path)}
+                alt={t("assetViewPage.picture", { name: art.name })}
+                className="checker h-24 w-full rounded-md object-contain"
+              />
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {sounds.slice(0, 2).map((art) => (
+        <audio
+          key={art.path}
+          controls
+          preload="none"
+          src={url(art.path)}
+          className="h-8 w-full"
+        />
+      ))}
+      {/* A browser draws only so many models at once: the ones being looked at. */}
+      {mesh && (selected || run.gate) ? (
+        <div className="nowheel">
+          <GlbView src={url(mesh.path)} className="aspect-square" />
+        </div>
+      ) : mesh ? (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => run.onOpen(mesh.path)}
+        >
+          <BoxIcon data-icon="inline-start" /> {mesh.name}
+        </Button>
+      ) : null}
+      {run.gate?.readFirst ? (
+        <Button size="sm" variant="outline" onClick={run.onRead}>
+          {t("panels.readFirst")}
+        </Button>
+      ) : run.gate ? (
+        <DecideButtons
+          onDecide={(approve) => run.onDecide(run.gate!.stage, approve)}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+export function EditorCard({
+  id,
+  data: { node, kind, inputs, run },
+  selected,
+}: NodeProps<EditorNode>) {
+  // Ports come and go; the connections have to be told where they are.
+  const measure = useUpdateNodeInternals()
+  const ports = Object.keys(inputs).join()
+  React.useEffect(() => measure(id), [measure, id, ports])
+  const outputs = kind?.outputs ?? {}
+  const tint = colour(
+    Object.values(outputs)[0] ?? Object.values(inputs)[0] ?? "other"
+  )
+  const Icon = ICONS[node.type.split(".")[0]!] ?? WorkflowIcon
+  return (
+    <div
+      className={cn(
+        "w-64 rounded-xl border bg-card text-card-foreground shadow-sm",
+        run?.status === "running" && "border-primary",
+        run?.status === "awaiting-approval" && "border-amber-500",
+        (run?.status === "failed" || run?.status === "rejected") &&
+          "border-destructive",
+        selected && "border-primary ring-1 ring-primary"
+      )}
+    >
+      <div
+        className="flex items-center gap-2 rounded-t-xl border-b px-3 py-2"
+        style={{
+          background: `color-mix(in oklab, ${tint} 14%, transparent)`,
+        }}
+      >
+        <Icon className="size-4 shrink-0" style={{ color: tint }} />
+        <span className="grid min-w-0">
+          <span className="truncate text-sm font-medium">
+            {node.title ?? kind?.title ?? node.type}
+          </span>
+          <span className="truncate font-mono text-xs text-muted-foreground">
+            {node.type}
+          </span>
+        </span>
+      </div>
+      <div className="flex justify-between gap-2 p-3">
+        <Ports ports={inputs} side="target" />
+        <Ports ports={outputs} side="source" />
+      </div>
+      {run ? <Result run={run} selected={!!selected} /> : null}
+    </div>
+  )
+}

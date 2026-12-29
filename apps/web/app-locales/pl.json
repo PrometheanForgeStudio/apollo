@@ -1352,7 +1352,15 @@
       "use": "Użyj {{name}}",
       "useAction": "Użyj",
       "duplicate": "Duplikuj {{name}}",
-      "copyName": "{{name}} – kopia"
+      "copyName": "{{name}} – kopia",
+      "select": "Zaznacz",
+      "pan": "Przesuwaj",
+      "zoomIn": "Powiększ",
+      "zoomOut": "Pomniejsz",
+      "fit": "Dopasuj widok",
+      "showRun": "Pokaż przebieg dla",
+      "noRun": "Ten przepływ nie był jeszcze uruchomiony.",
+      "openAsset": "Otwórz zasób"
     }
   },
   "assistant": {

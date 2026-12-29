@@ -1346,7 +1346,15 @@
       "use": "{{name}} を使う",
       "useAction": "使う",
       "duplicate": "{{name}} を複製",
-      "copyName": "{{name}} のコピー"
+      "copyName": "{{name}} のコピー",
+      "select": "選択",
+      "pan": "移動",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "fit": "全体を表示",
+      "showRun": "実行結果を表示する対象",
+      "noRun": "このワークフローはまだ実行されていません。",
+      "openAsset": "アセットを開く"
     }
   },
   "assistant": {

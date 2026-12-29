@@ -1346,7 +1346,15 @@
       "use": "{{name}} 사용",
       "useAction": "사용",
       "duplicate": "{{name}} 복제",
-      "copyName": "{{name}} 사본"
+      "copyName": "{{name}} 사본",
+      "select": "선택",
+      "pan": "이동",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "fit": "화면에 맞추기",
+      "showRun": "실행 결과를 볼 대상",
+      "noRun": "이 워크플로는 아직 실행되지 않았습니다.",
+      "openAsset": "에셋 열기"
     }
   },
   "assistant": {

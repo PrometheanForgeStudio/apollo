@@ -1346,7 +1346,15 @@
       "use": "{{name}} kullan",
       "useAction": "Kullan",
       "duplicate": "{{name}} öğesini çoğalt",
-      "copyName": "{{name}} kopyası"
+      "copyName": "{{name}} kopyası",
+      "select": "Seç",
+      "pan": "Kaydır",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "fit": "Görünüme sığdır",
+      "showRun": "Çalıştırmayı şunda göster",
+      "noRun": "Bu iş akışı henüz çalıştırılmadı.",
+      "openAsset": "Varlığı aç"
     }
   },
   "assistant": {

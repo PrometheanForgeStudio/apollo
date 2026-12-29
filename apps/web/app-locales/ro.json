@@ -1349,7 +1349,15 @@
       "use": "Folosește {{name}}",
       "useAction": "Folosește",
       "duplicate": "Duplică {{name}}",
-      "copyName": "Copie {{name}}"
+      "copyName": "Copie {{name}}",
+      "select": "Selectează",
+      "pan": "Mută",
+      "zoomIn": "Mărește",
+      "zoomOut": "Micșorează",
+      "fit": "Potrivește vizualizarea",
+      "showRun": "Arată o rulare pentru",
+      "noRun": "Acest flux nu a fost rulat încă.",
+      "openAsset": "Deschide resursa"
     }
   },
   "assistant": {

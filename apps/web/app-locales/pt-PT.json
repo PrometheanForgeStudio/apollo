@@ -1346,7 +1346,15 @@
       "use": "Utilizar {{name}}",
       "useAction": "Utilizar",
       "duplicate": "Duplicar {{name}}",
-      "copyName": "Cópia de {{name}}"
+      "copyName": "Cópia de {{name}}",
+      "select": "Selecionar",
+      "pan": "Mover",
+      "zoomIn": "Ampliar",
+      "zoomOut": "Reduzir",
+      "fit": "Ajustar à vista",
+      "showRun": "Mostrar uma execução em",
+      "noRun": "Este fluxo ainda não foi executado.",
+      "openAsset": "Abrir asset"
     }
   },
   "assistant": {

@@ -1352,7 +1352,15 @@
       "use": "Použít {{name}}",
       "useAction": "Použít",
       "duplicate": "Duplikovat {{name}}",
-      "copyName": "{{name}} – kopie"
+      "copyName": "{{name}} – kopie",
+      "select": "Vybrat",
+      "pan": "Posouvat",
+      "zoomIn": "Přiblížit",
+      "zoomOut": "Oddálit",
+      "fit": "Přizpůsobit zobrazení",
+      "showRun": "Zobrazit běh na",
+      "noRun": "Tento postup ještě neběžel.",
+      "openAsset": "Otevřít asset"
     }
   },
   "assistant": {

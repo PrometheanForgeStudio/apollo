@@ -1346,7 +1346,15 @@
       "use": "使用 {{name}}",
       "useAction": "使用",
       "duplicate": "复制 {{name}}",
-      "copyName": "{{name}} 副本"
+      "copyName": "{{name}} 副本",
+      "select": "选择",
+      "pan": "平移",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "fit": "适应视图",
+      "showRun": "显示其运行结果",
+      "noRun": "此工作流尚未运行。",
+      "openAsset": "打开资产"
     }
   },
   "assistant": {

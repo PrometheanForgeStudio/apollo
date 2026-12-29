@@ -1346,7 +1346,15 @@
       "use": "Använd {{name}}",
       "useAction": "Använd",
       "duplicate": "Duplicera {{name}}",
-      "copyName": "Kopia av {{name}}"
+      "copyName": "Kopia av {{name}}",
+      "select": "Markera",
+      "pan": "Panorera",
+      "zoomIn": "Zooma in",
+      "zoomOut": "Zooma ut",
+      "fit": "Anpassa vyn",
+      "showRun": "Visa en körning på",
+      "noRun": "Arbetsflödet har inte körts än.",
+      "openAsset": "Öppna asset"
     }
   },
   "assistant": {

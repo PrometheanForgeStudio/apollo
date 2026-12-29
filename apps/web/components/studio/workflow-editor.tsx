@@ -2,40 +2,22 @@
 
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import {
-  LayoutGridIcon,
-  PlusIcon,
-  Redo2Icon,
-  Trash2Icon,
-  Undo2Icon,
-} from "lucide-react"
+import { Trash2Icon } from "lucide-react"
 import {
   Background,
-  Controls,
   type Connection,
   type Edge,
-  Handle,
-  type Node,
   type NodeChangeset,
-  type NodeProps,
-  Position,
   ReactFlow,
-  useUpdateNodeInternals,
+  SelectionMode,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { Choice, Muted } from "@/components/studio/common"
 import {
@@ -53,7 +35,8 @@ import {
   type ParamType,
   remove,
 } from "@/lib/studio/workflow"
-import { COLOUR, type Kind } from "./pipeline-canvas"
+import { colour, EditorCard, type EditorNode } from "./workflow-node"
+import { FIT, type Tool, WorkflowToolbar } from "./workflow-toolbar"
 
 const HISTORY = 100
 
@@ -110,90 +93,6 @@ export function useHistory(initial: Graph) {
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,
   }
-}
-
-type EditorNode = Node<
-  { node: GraphNode; kind?: NodeKind; inputs: Record<string, string> },
-  "node"
->
-
-// Port types that carry a mesh or a picture under a name of their own.
-const AS: Record<string, Kind> = {
-  json: "data",
-  lod: "mesh",
-  "web-mesh": "mesh",
-  "sheet-prop": "mesh",
-  mask: "image",
-}
-
-const colour = (kind: string) => {
-  const first = kind.split("|")[0]!
-  if (/(report|check)$/.test(first)) return COLOUR.report
-  return COLOUR[AS[first] ?? (first as Kind)] ?? COLOUR.other
-}
-
-function Ports({
-  ports,
-  side,
-}: {
-  ports: Record<string, string>
-  side: "target" | "source"
-}) {
-  const left = side === "target"
-  return (
-    <ul className={cn("grid content-start", !left && "justify-items-end")}>
-      {Object.entries(ports).map(([name, kind]) => (
-        <li
-          key={name}
-          className="relative font-mono text-xs leading-6 text-muted-foreground"
-        >
-          <Handle
-            id={name}
-            type={side}
-            position={left ? Position.Left : Position.Right}
-            style={{
-              [left ? "left" : "right"]: -13,
-              width: 11,
-              height: 11,
-              border: `2px solid ${colour(kind)}`,
-              background: colour(kind),
-            }}
-          />
-          {name}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function EditorCard({
-  id,
-  data: { node, kind, inputs },
-  selected,
-}: NodeProps<EditorNode>) {
-  // Ports come and go; the connections have to be told where they are.
-  const measure = useUpdateNodeInternals()
-  const ports = Object.keys(inputs).join()
-  React.useEffect(() => measure(id), [measure, id, ports])
-  return (
-    <div
-      className={cn(
-        "grid w-56 gap-1 rounded-lg border bg-card p-3 text-card-foreground shadow-sm",
-        selected && "border-primary ring-1 ring-primary"
-      )}
-    >
-      <span className="text-sm font-medium">
-        {node.title ?? kind?.title ?? node.type}
-      </span>
-      <span className="font-mono text-xs text-muted-foreground">
-        {node.type}
-      </span>
-      <div className="flex justify-between gap-2">
-        <Ports ports={inputs} side="target" />
-        <Ports ports={kind?.outputs ?? {}} side="source" />
-      </div>
-    </div>
-  )
 }
 
 const NODE_TYPES = { node: EditorCard }
@@ -352,9 +251,14 @@ const typing = (target: EventTarget | null) =>
 export function WorkflowEditor({
   history,
   kinds,
+  runs,
+  onRun,
 }: {
   history: ReturnType<typeof useHistory>
   kinds: NodeKinds
+  /** What the run being shown made, by node. */
+  runs: Record<string, EditorNode["data"]["run"]>
+  onRun?: () => void
 }) {
   const { t } = useTranslation("studio")
   const { graph, commit, undo, redo, canUndo, canRedo } = history
@@ -363,6 +267,7 @@ export function WorkflowEditor({
     nodes: drawn(graph, kinds, []),
     select: undefined as string | undefined,
   }))
+  const [tool, setTool] = React.useState<Tool>("pan")
   // Draw again as soon as the graph changes, by an edit or by undo.
   if (shown.graph !== graph)
     setShown({
@@ -423,65 +328,24 @@ export function WorkflowEditor({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="grid min-w-0 content-start gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="sm" />}>
-              <PlusIcon data-icon="inline-start" /> {t("workflows.addNode")}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="max-h-80 w-auto min-w-56">
-              {Object.entries(kinds).map(([type, k]) => (
-                <DropdownMenuItem
-                  key={type}
-                  disabled={
-                    !!k.only &&
-                    graph.nodes.some((n) => kinds[n.type]?.only === k.only)
-                  }
-                  onClick={() => {
-                    const [next, id] = addNode(graph, type)
-                    setShown((s) => ({ ...s, select: id }))
-                    commit(() => next)
-                  }}
-                >
-                  <span>{k.title}</span>
-                  <span className="ml-auto font-mono text-xs text-muted-foreground">
-                    {type}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={undo}
-            disabled={!canUndo}
-          >
-            <Undo2Icon data-icon="inline-start" /> {t("workflows.undo")}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={redo}
-            disabled={!canRedo}
-          >
-            <Redo2Icon data-icon="inline-start" /> {t("workflows.redo")}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => commit(arrange)}>
-            <LayoutGridIcon data-icon="inline-start" /> {t("workflows.arrange")}
-          </Button>
-        </div>
         <div
           role="group"
           aria-label={t("workflows.canvas")}
-          className="h-[65vh] overflow-hidden rounded-lg border"
+          className="h-[72vh] min-h-96 overflow-hidden rounded-lg border"
         >
           <ReactFlow
-            nodes={shown.nodes}
+            nodes={shown.nodes.map((n) => ({
+              ...n,
+              data: { ...n.data, run: runs[n.id] },
+            }))}
             edges={edges}
             nodeTypes={NODE_TYPES}
             onNodesChange={(changes: NodeChangeset<EditorNode>) =>
               setShown((s) => ({ ...s, nodes: changes.applyTo(s.nodes) }))
             }
+            panOnDrag={tool === "pan"}
+            selectionOnDrag={tool === "select"}
+            selectionMode={SelectionMode.Partial}
             onNodeDragStop={(_, __, moved) =>
               commit((g) =>
                 moved.reduce(
@@ -522,11 +386,25 @@ export function WorkflowEditor({
             }
             deleteKeyCode={["Backspace", "Delete"]}
             fitView
-            fitViewOptions={{ maxZoom: 1 }}
+            fitViewOptions={FIT}
             minZoom={0.2}
           >
             <Background />
-            <Controls showInteractive={false} />
+            <WorkflowToolbar
+              graph={graph}
+              kinds={kinds}
+              tool={tool}
+              onTool={setTool}
+              onAdd={(type) => {
+                const [next, id] = addNode(graph, type)
+                setShown((s) => ({ ...s, select: id }))
+                commit(() => next)
+              }}
+              onUndo={canUndo ? undo : undefined}
+              onRedo={canRedo ? redo : undefined}
+              onArrange={() => commit(arrange)}
+              onRun={onRun}
+            />
           </ReactFlow>
         </div>
       </div>

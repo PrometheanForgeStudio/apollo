@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { PlayIcon, SaveIcon } from "lucide-react"
+import { SaveIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -20,9 +20,13 @@ import {
   PageTitle,
   Problem,
 } from "@/components/studio/common"
+import { FileDialog, type Shown } from "@/components/studio/file-preview"
+import { DecideDialog, type Deciding } from "@/components/studio/gates"
+import { RunView } from "@/components/studio/run-view"
 import { useHistory, WorkflowEditor } from "@/components/studio/workflow-editor"
-import { studio, useStudio } from "@/lib/studio/api"
-import type { AssetSummary } from "@/lib/studio/types"
+import { useWorkflowRun } from "@/components/studio/workflow-run"
+import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
+import type { AssetDetail, AssetSummary, Run } from "@/lib/studio/types"
 import {
   arrange,
   inputOf,
@@ -51,8 +55,42 @@ function Editing({
   const [running, setRunning] = React.useState(false)
   const [asset, setAsset] = React.useState("")
   const [given, setGiven] = React.useState<Record<string, string>>({})
-  const { data: assets } = useStudio<{ assets: AssetSummary[] }>(
-    running ? "/assets" : null
+  const { data: assets } = useStudio<{ assets: AssetSummary[] }>("/assets")
+  // The asset whose run is on the canvas, kept in the address so a reload has it.
+  const [shown, setShown] = React.useState(
+    () => new URLSearchParams(window.location.search).get("asset") ?? ""
+  )
+  const [since, setSince] = React.useState(0)
+  const [run, setRun] = React.useState("")
+  const [opened, setOpened] = React.useState<Shown | null>(null)
+  const [gate, setGate] = React.useState<Deciding | null>(null)
+  const last = useWorkflowRun(graph, shown, since)
+
+  function show(id: string) {
+    setShown(id)
+    const url = new URL(window.location.href)
+    if (id) url.searchParams.set("asset", id)
+    else url.searchParams.delete("asset")
+    window.history.replaceState(null, "", url)
+  }
+
+  const runs = Object.fromEntries(
+    Object.entries(last.nodes).map(([node, result]) => [
+      node,
+      {
+        ...result,
+        asset: shown,
+        version: last.version,
+        onOpen: (path: string) =>
+          setOpened({
+            name: path,
+            url: versionUrl(shown, last.version, path),
+          }),
+        onDecide: (stage: string, approve: boolean) =>
+          setGate({ asset: shown, version: last.version, stage, approve }),
+        onRead: () => router.push(assetHref(shown, { v: last.version })),
+      },
+    ])
   )
   const text = JSON.stringify(graph)
   const dirty = text !== saved
@@ -118,20 +156,72 @@ function Editing({
         <Button variant="outline" onClick={save} disabled={!dirty}>
           <SaveIcon data-icon="inline-start" /> {t("workflows.save")}
         </Button>
-        {/* What runs is the saved file, and only a whole graph runs. */}
-        <Button
-          onClick={() => setRunning(true)}
-          disabled={dirty || !!problem || text !== checked.text}
-        >
-          <PlayIcon data-icon="inline-start" /> {t("workflows.run")}
-        </Button>
       </PageTitle>
       {problem ? (
         <Problem error={problem} />
       ) : dirty ? (
         <Muted>{t("workflows.unsaved")}</Muted>
       ) : null}
-      <WorkflowEditor history={history} kinds={kinds} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Label htmlFor="shown-asset">{t("workflows.showRun")}</Label>
+        <div className="w-56">
+          <Choice
+            id="shown-asset"
+            value={shown}
+            choices={[
+              { value: "", label: "—" },
+              ...(assets?.assets ?? []).map((a) => ({
+                value: a.id,
+                label: a.name,
+              })),
+            ]}
+            onChange={(id) => {
+              setSince(0)
+              setRun("")
+              show(id)
+            }}
+          />
+        </div>
+        {shown ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            nativeButton={false}
+            render={<Link href={assetHref(shown, { v: last.version })} />}
+          >
+            {t("workflows.openAsset")}
+          </Button>
+        ) : null}
+        {shown && last.loaded && !last.version ? (
+          <Muted>{t("workflows.noRun")}</Muted>
+        ) : null}
+      </div>
+      {/* What runs is the saved file, and only a whole graph runs. */}
+      <WorkflowEditor
+        history={history}
+        kinds={kinds}
+        runs={runs}
+        onRun={
+          dirty || problem || text !== checked.text
+            ? undefined
+            : () => {
+                setAsset(shown)
+                setRunning(true)
+              }
+        }
+      />
+      {run ? (
+        <RunView key={run} id={run} compact onFinished={last.refresh} />
+      ) : null}
+      <FileDialog file={opened} onClose={() => setOpened(null)} />
+      <DecideDialog
+        gate={gate}
+        onClose={() => setGate(null)}
+        onDecided={(next) => {
+          if (next) setRun(next.id)
+          last.refresh()
+        }}
+      />
       <Confirm
         open={running}
         title={t("workflows.run")}
@@ -144,11 +234,18 @@ function Editing({
           )
         }
         onConfirm={async () => {
-          await studio(`/workflows/${graph.id}/run`, {
+          const before = await studio<AssetDetail>(`/assets/${asset}`)
+          const started = await studio<Run>(`/workflows/${graph.id}/run`, {
             method: "POST",
             body: { asset_id: asset, inputs: given },
           })
-          router.push(`/assets/view/?id=${asset}`)
+          setSince(
+            before.versions_detail.filter(
+              (v) => v.pipeline === `workflow-${graph.id}`
+            ).length
+          )
+          setRun(started.id)
+          show(asset)
         }}
         onClose={() => setRunning(false)}
       >

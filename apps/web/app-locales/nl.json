@@ -1346,7 +1346,15 @@
       "use": "{{name}} gebruiken",
       "useAction": "Gebruiken",
       "duplicate": "{{name}} dupliceren",
-      "copyName": "Kopie van {{name}}"
+      "copyName": "Kopie van {{name}}",
+      "select": "Selecteren",
+      "pan": "Verschuiven",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "fit": "Passend maken",
+      "showRun": "Run tonen op",
+      "noRun": "Deze workflow is nog niet uitgevoerd.",
+      "openAsset": "Asset openen"
     }
   },
   "assistant": {
