@@ -263,17 +263,23 @@ def _inside(root: Path, relative: str) -> Path:
     return root.joinpath(*pure.parts)
 
 
-def _check_gltf(path: Path) -> None:
-    """A .gltf names other files; Blender would open whatever it names."""
+def _check_model(path: Path) -> None:
+    """A .gltf or .glb may name other files; Blender would open whatever it names, and what it reads
+    ends up in the asset."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        content = path.read_bytes()
+        if path.suffix.lower() == ".glb":     # the JSON is its first chunk
+            if content[:4] != b"glTF" or content[16:20] != b"JSON":
+                raise ValueError("not a GLB")
+            content = content[20:20 + int.from_bytes(content[12:16], "little")]
+        data = json.loads(content.decode("utf-8"))
         entries = [*data.get("buffers", []), *data.get("images", [])]
         uris = [e["uri"] for e in entries if "uri" in e]
     except (ValueError, AttributeError, TypeError, KeyError):
-        raise MarketError("the download's glTF cannot be read") from None
+        raise MarketError("the downloaded model cannot be read") from None
     for uri in uris:
         if not isinstance(uri, str):
-            raise MarketError("the download's glTF cannot be read")
+            raise MarketError("the downloaded model cannot be read")
         if uri.startswith("data:"):
             continue
         plain = urllib.parse.unquote(uri)
@@ -306,8 +312,9 @@ def unpack(data: bytes, dest: Path) -> Path:
     found = sorted(dest.rglob("*.gltf"), key=lambda p: len(p.parts)) or sorted(dest.rglob("*.glb"))
     if not found:
         raise MarketError("the download holds no glTF model")
-    for path in dest.rglob("*.gltf"):
-        _check_gltf(path)
+    for path in dest.rglob("*"):
+        if path.suffix.lower() in (".gltf", ".glb"):
+            _check_model(path)
     return found[0]
 
 
@@ -331,8 +338,13 @@ def download(source: str, model_id: str, dest: Path, get: Get = http_get, accept
     data = get(row["Download"], MAX_BYTES)
     if data[:4] != b"glTF":
         raise MarketError("the download is not a GLB")
+    return _save_glb(data, dest)
+
+
+def _save_glb(data: bytes, dest: Path) -> Path:
     path = dest / "model.glb"
     path.write_bytes(data)
+    _check_model(path)
     return path
 
 
@@ -349,7 +361,5 @@ def _fab_download(model_id: str, dest: Path, get: Get, accepted: str | None) -> 
     main = next((f for f in found if f.get("isMainFile")), found[0])
     data = get(main["downloadUrl"], MAX_BYTES)
     if data[:4] == b"glTF":
-        path = dest / "model.glb"
-        path.write_bytes(data)
-        return path
+        return _save_glb(data, dest)
     return unpack(data, dest)

@@ -33,6 +33,13 @@ def zipped(files):
     return out.getvalue()
 
 
+def glb(document):
+    body = json.dumps(document).encode()
+    body += b" " * (-len(body) % 4)
+    return (b"glTF" + (2).to_bytes(4, "little") + (20 + len(body)).to_bytes(4, "little")
+            + len(body).to_bytes(4, "little") + b"JSON" + body)
+
+
 ROW = {"uid": "abc123", "name": "Barrel", "isDownloadable": True, "viewerUrl": "https://sketchfab.com/m/abc123",
        "user": {"displayName": "Ana"}, "license": {"slug": "by", "label": "CC Attribution"}, "faceCount": 900}
 
@@ -131,6 +138,30 @@ class MarketTest(unittest.TestCase):
                 with self.assertRaises(market.MarketError):
                     market.unpack(zipped(bad), Path(out).resolve())
         self.assertFalse((self.dir.parent / "evil.gltf").exists())
+
+    def test_a_glb_cannot_name_a_file_outside_its_folder(self):
+        os.environ["POLYPIZZA_API_KEY"] = "test-key"
+        link = "https://static.poly.pizza/x.glb"
+        row = (market.POLYPIZZA + "/model/abc", {"Download": link})
+        outside = ({"images": [{"uri": "../../secret.png"}]}, {"images": [{"uri": "/home/me/secret.png"}]},
+                   {"buffers": [{"uri": "%2e%2e/secret.bin"}]}, {"buffers": [{"uri": "file:///etc/passwd"}]})
+        for number, document in enumerate(outside):
+            with self.subTest(document=document):
+                # Alone, as Poly Pizza and Fab may send it, and inside an archive.
+                with self.assertRaises(market.MarketError):
+                    market.download("polypizza", "abc", self.dir / f"direct{number}",
+                                    answers(row, (link, glb(document))))
+                for name in ("model.glb", "MODEL.GLB"):
+                    with self.assertRaises(market.MarketError):
+                        market.unpack(zipped({"scene.gltf": "{}", name: glb(document)}), self.dir / f"{name}{number}")
+        with self.assertRaisesRegex(market.MarketError, "cannot be read"):
+            market.download("polypizza", "abc", self.dir / "broken", answers(row, (link, b"glTF")))
+
+    def test_a_glb_may_hold_its_files_or_keep_them_beside_it(self):
+        document = {"buffers": [{"byteLength": 4}], "images": [{"uri": "data:image/png;base64,AA=="},
+                                                             {"uri": "textures/wood.png"}]}
+        model = market.unpack(zipped({"model.glb": glb(document)}), self.dir / "out")
+        self.assertEqual("model.glb", model.name)
 
     def test_other_hosts_and_odd_ids_are_refused(self):
         for url in ("http://api.sketchfab.com/v3", "https://evil.example/x", "https://sketchfab.com.evil.example/x",
