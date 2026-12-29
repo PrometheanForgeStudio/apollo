@@ -92,6 +92,17 @@ def add_parsers(subparsers) -> None:
     pip.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     pip.add_argument("--json", action="store_true")
 
+    wf = subparsers.add_parser("workflow", help="Pipelines written as a graph (apollo.workflow/1)")
+    wfsub = wf.add_subparsers(dest="workflow_cmd", required=True)
+    wfc = wfsub.add_parser("check", help="Check a workflow file and resolve its providers without running it")
+    wfc.add_argument("file")
+    wfc.add_argument("--allow-remote", action="store_true")
+    wfc.add_argument("--json", action="store_true")
+    wfe = wfsub.add_parser("export", help="Write the workflow a built-in pipeline builds with these parameters")
+    wfe.add_argument("pipeline")
+    wfe.add_argument("--param", action="append", default=[], help="name=value (repeat)")
+    wfe.add_argument("--out", help="File to write; default: print it")
+
     bl = subparsers.add_parser("blender", help="Run an agent's build script in a background Blender")
     bl.add_argument("asset_id")
     bl.add_argument("code_file", help="The script; a copy is kept in the asset's scripts folder")
@@ -159,7 +170,8 @@ def add_parsers(subparsers) -> None:
     ash.add_argument("--json", action="store_true")
     ar = asub.add_parser("run", help="Run a pipeline as a new version of the asset")
     ar.add_argument("id")
-    ar.add_argument("--pipeline", default="prop-3d")
+    ar.add_argument("--pipeline", help="Default: prop-3d")
+    ar.add_argument("--workflow", help="An apollo.workflow/1 file to run instead of a built-in pipeline")
     ar.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     ar.add_argument("--from-version", help="Start from this version's params (a revision); --param overrides")
     ar.add_argument("--from-stage", help="With --from-version: keep the stages before this one, run the rest")
@@ -500,6 +512,32 @@ def _handle(args: argparse.Namespace) -> int:
                "\n".join(f"{r['id']:<14} {r.get('provider', '')}  {r.get('skip_reason', '')}" for r in rows))
         return 0
 
+    if args.domain == "workflow":
+        from tools.core import pipelines, workflow
+        from tools.core.pipeline import PlanError, plan
+
+        try:
+            if args.workflow_cmd == "export":
+                data = workflow.export(pipelines.get(args.pipeline), _params(args.param))
+                if args.out:
+                    write_json(Path(args.out), data)
+                    print(f"Wrote {args.out}")
+                else:
+                    print(json.dumps(data, indent=2))
+                return 0
+            pipe = workflow.compile_workflow(read_json(Path(args.file)))
+            _, rows = plan(pipe, {}, registry, allow_remote=args.allow_remote)
+        except (PlanError, KeyError, ValueError, OSError) as e:
+            error = str(e.args[0]) if isinstance(e, KeyError) and e.args else str(e)
+            if args.workflow_cmd == "export":
+                print(f"✗ {error}", file=sys.stderr)
+            else:
+                _print({"ok": False, "error": error}, args.json, f"✗ {error}")
+            return 1
+        _print({"ok": True, "pipeline": pipe.id, "plan": rows}, args.json,
+               "\n".join(f"{r['id']:<14} {r.get('provider', '')}  {r.get('skip_reason', '')}" for r in rows))
+        return 0
+
     if args.domain == "benchmark":
         return _benchmark(args)
     if args.domain == "blender":
@@ -521,10 +559,10 @@ def _handle(args: argparse.Namespace) -> int:
     if args.domain == "qa":
         return _qa(args)
 
-    from tools.core import pipelines, rerun
+    from tools.core import pipelines, rerun, workflow
     from tools.core.approvals import APPROVED, PENDING, REJECTED, pending_approvals, set_approval
     from tools.core.assets import AssetNotFound, Library
-    from tools.core.pipeline import run as run_pipeline
+    from tools.core.pipeline import PlanError, run as run_pipeline
     from tools.core.procs import CancelFlag
 
     lib = Library()
@@ -577,16 +615,38 @@ def _handle(args: argparse.Namespace) -> int:
             asset = lib.get(args.id)
             parent = args.from_version
             # Choices carry over to a revision; a one-off order (a spot fix, a skin) does not.
-            carried = lib.get_version(args.id, parent)["params"] if parent else {}
+            before = lib.get_version(args.id, parent) if parent else {}
+            carried = before.get("params", {})
             given = _params(args.param)
             meant = lib.defaults() | {k: v for k, v in asset.items() if v}
             if args.from_stage and not parent:
                 print("✗ --from-stage needs --from-version", file=sys.stderr)
                 return 1
-            params = pipelines.run_params(args.pipeline, carried, given, meant, same_build=bool(args.from_stage))
-            params.setdefault("name", asset["name"])
-            params.setdefault("engine", asset.get("engine", "godot"))
-            pipe = pipelines.get(args.pipeline)
+            graph = None
+            try:
+                if args.workflow:
+                    if args.pipeline:
+                        raise ValueError("give --pipeline or --workflow, not both")
+                    graph = read_json(Path(args.workflow))
+                elif (args.pipeline or "").startswith(workflow.PREFIX):
+                    # A version keeps its workflow, so it can run again without the file.
+                    if before.get("pipeline") != args.pipeline:
+                        raise ValueError(f"{args.pipeline}: give --workflow, or --from-version of a version it made")
+                    graph = before["workflow"]
+                if graph is None:
+                    name = args.pipeline or "prop-3d"
+                    params = pipelines.run_params(name, carried, given, meant, same_build=bool(args.from_stage))
+                    params.setdefault("name", asset["name"])
+                    params.setdefault("engine", asset.get("engine", "godot"))
+                    pipe = pipelines.get(name)
+                else:
+                    pipe = workflow.compile_workflow(graph)
+                    # What another pipeline was told (a provider for its stage) is not this graph's.
+                    same = carried if before.get("pipeline") == pipe.id else {}
+                    params = workflow.run_params(same, given, meant)
+            except (PlanError, ValueError, OSError) as e:
+                print(f"✗ {e}", file=sys.stderr)
+                return 1
             # What a change or a finish was made from; its parameters are not carried over.
             parent = parent or params.get("change_version")
             if args.from_stage:
@@ -597,6 +657,9 @@ def _handle(args: argparse.Namespace) -> int:
                     return 1
             rec = lib.new_version(args.id, pipe.id, params, parent)
             version = rec["version"]
+            if graph:
+                rec["workflow"] = graph
+                lib.save_version(rec)
             if args.from_stage:
                 rerun.keep(lib, args.id, args.from_version, rec, kept)
             if args.asked_by:
@@ -608,7 +671,7 @@ def _handle(args: argparse.Namespace) -> int:
             print(f"{args.id} {version}: {pipe.title}" + (f" (revision of {parent})" if parent else ""), flush=True)
         else:
             version = args.version
-            pipe = pipelines.get(lib.get_version(args.id, version)["pipeline"])
+            pipe = workflow.pipeline_of(lib.get_version(args.id, version))
         result = run_pipeline(lib, args.id, version, pipe, registry, cancelled=cancel,
                               allow_remote=args.allow_remote, log=lambda m: print(m, flush=True))
         print(f"Manifest: {lib.version_dir(args.id, version) / 'version.json'}")

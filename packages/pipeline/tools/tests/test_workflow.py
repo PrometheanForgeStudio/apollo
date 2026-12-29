@@ -1,0 +1,106 @@
+"""apollo.workflow/1: what it refuses, what it compiles to, and what a built-in pipeline exports."""
+
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.core import pipelines, workflow
+from tools.core.assets import Library
+from tools.core.pipeline import PlanError, run
+from tools.core.providers import default_registry
+
+
+def node(nid: str, kind: str, **more) -> dict:
+    return {"id": nid, "type": kind, **more}
+
+
+def edge(source: str, out: str, target: str, port: str) -> dict:
+    return {"source": source, "sourcePort": out, "target": target, "targetPort": port}
+
+
+def graph(nodes: list[dict], edges: list[dict]) -> dict:
+    return {"schema": workflow.SCHEMA, "id": "toy", "nodes": nodes, "edges": edges}
+
+
+GOOD = graph([node("measure", "mesh.inspect"), node("file", "file.mesh", params={"path": "a.glb"})],
+             [edge("file", "mesh", "measure", "mesh")])
+
+
+class Check(unittest.TestCase):
+    def refused(self, why: str, change) -> None:
+        data = copy.deepcopy(GOOD)
+        change(data)
+        with self.assertRaisesRegex(PlanError, why):
+            workflow.compile_workflow(data)
+
+    def test_stages_come_in_the_order_of_the_connections(self):
+        pipe = workflow.compile_workflow(GOOD)
+        self.assertEqual([s.id for s in pipe.build({})], ["file", "measure"])
+        self.assertEqual(pipe.id, "workflow-toy")
+        self.assertEqual(pipe.main_artifact, "file:source")
+
+    def test_what_is_refused(self):
+        self.refused("schema", lambda d: d.update(schema="apollo.workflow/2"))
+        self.refused("id must be", lambda d: d.update(id="../up"))
+        self.refused("no node type", lambda d: d["nodes"][0].update(type="shell"))
+        self.refused("cache is not supported", lambda d: d["nodes"][0].update(cache=True))
+        self.refused("made_in_apollo is not supported",
+                     lambda d: d["nodes"][1]["params"].update(made_in_apollo=True))
+        self.refused("path is required", lambda d: d["nodes"][1].update(params={}))
+        self.refused("reserved", lambda d: d["nodes"].append(node("lods", "file.mesh", params={"path": "b"})))
+        self.refused("nothing is connected", lambda d: d.update(edges=[]))
+        self.refused("two connections", lambda d: d["edges"].append(d["edges"][0]))
+        self.refused("does not fit", lambda d: d.update(
+            nodes=[*d["nodes"], node("cut", "image.remove-background")],
+            edges=[*d["edges"], edge("file", "mesh", "cut", "image")]))
+        self.refused("circle", lambda d: d.update(
+            nodes=[node("a", "mesh.process"), node("b", "mesh.process")],
+            edges=[edge("a", "mesh", "b", "mesh"), edge("b", "mesh", "a", "mesh")]))
+
+    def test_run_params_take_only_what_names_the_run(self):
+        params = workflow.run_params({}, {"engine": "unity"}, {"name": "Crate"})
+        self.assertEqual(params, {"engine": "unity", "name": "Crate"})
+        with self.assertRaisesRegex(ValueError, "in its file"):
+            workflow.run_params({}, {"max_triangles": "10"}, {"name": "Crate"})
+
+
+class Export(unittest.TestCase):
+    def test_the_export_builds_the_same_stages(self):
+        def shape(stages):
+            return [(s.id, s.title, s.capability, s.provider, s.inputs, s.approval, s.marks, s.optional, s.timeout_s,
+                     {k: v for k, v in s.params.items() if v is not None}) for s in stages]
+
+        for source in ({"source": "procedural"}, {"source": "import", "path": "a.glb"}):
+            params = {**source, "name": "crate", "seed": 7, "engine": "godot"}
+            data = workflow.export(pipelines.get("prop-3d"), params)
+            built = pipelines.get("prop-3d").build(dict(params))
+            again = workflow.compile_workflow(data).build(dict(params))
+            self.assertEqual(shape(again), shape(built))
+
+    def test_a_stage_with_no_node_type_is_named_not_left_out(self):
+        with self.assertRaisesRegex(PlanError, "no node type for lods"):
+            workflow.export(pipelines.get("prop-3d"), {"lods": "2"})
+
+
+class Run(unittest.TestCase):
+    def test_a_version_keeps_its_workflow_and_resumes_from_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "a.png"
+            src.write_bytes(b"picture")
+            data = graph([node("file", "file.picture", params={"path": str(src)}, approval="after")], [])
+            lib = Library(Path(tmp) / "lib")
+            asset = lib.create("Crate")["id"]
+            pipe = workflow.compile_workflow(data)
+            record = lib.new_version(asset, pipe.id, {})
+            record["workflow"] = data
+            lib.save_version(record)
+            done = run(lib, asset, record["version"], workflow.pipeline_of(record), default_registry(),
+                       log=lambda m: None)
+            self.assertEqual(done["status"], "awaiting-approval")
+            self.assertEqual(workflow.pipeline_of(done).id, "workflow-toy")
+            self.assertEqual(done["main_artifact"], "file:source")
+
+
+if __name__ == "__main__":
+    unittest.main()

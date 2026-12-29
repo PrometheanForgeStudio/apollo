@@ -1171,9 +1171,10 @@ function Asset({ id }: { id: string }) {
           setBudget("")
         }}
       >
-        {/* Only while no kept stage was built to the old budget. */}
+        {/* Only while no kept stage was built to the old budget. A workflow's is in its file. */}
         {runFrom &&
         rec &&
+        !rec.pipeline.startsWith("workflow-") &&
         rec.plan.findIndex((r) => r.params?.max_triangles !== undefined) >=
           rec.plan.findIndex((r) => r.id === runFrom.id) ? (
           <div className="grid gap-1.5">

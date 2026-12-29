@@ -1,0 +1,381 @@
+"""`apollo.workflow/1`: a pipeline written as a JSON graph of nodes and typed connections.
+
+A workflow compiles to an ordinary `Pipeline`, so the engine gives it the same locks, approvals,
+resume and licence records as a built-in one. The built-in pipelines stay in Python, because their
+stages depend on their parameters; `export` writes down the graph one of them builds for a given
+set of parameters.
+
+A workflow can read any file its nodes name, so only the command line runs a file. A version keeps
+its workflow in its record, which is what `resume` and a run from a stage read.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tools.core import engines
+from tools.core.pipeline import Pipeline, PlanError, Stage
+from tools.core.pipelines import _validate_prop, get as builtin_pipeline
+from tools.core.providers.importer import MODELS
+from tools.core.storage import slug
+
+SCHEMA = "apollo.workflow/1"
+PREFIX = "workflow-"
+ENGINE_EXPORT = "engine.export"
+
+_ID = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
+_WORKFLOW_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
+# Stage ids the engine or the package step give a meaning of their own.
+_RESERVED = ("request", "engine-import", "engine-check", "package", "web", "lods")
+APPROVALS = ("none", "before", "after")
+
+
+@dataclass(frozen=True)
+class NodeType:
+    capability: str | None = None           # None: built into Apollo
+    provider: str | None = None
+    inputs: dict[str, str] = field(default_factory=dict)          # port -> type
+    optional_inputs: tuple[str, ...] = ()
+    outputs: dict[str, tuple[str, str]] = field(default_factory=dict)   # port -> (type, artifact)
+    params: dict[str, type] = field(default_factory=dict)         # name -> str, int, float or bool
+    defaults: dict[str, object] = field(default_factory=dict)
+    required: tuple[str, ...] = ()
+    title: str = ""
+    marks: str | None = None
+    timeout_s: float | None = None
+    optional: bool = False
+
+
+_IMPORT = {"path": str, "licence": str, "licence_note": str}
+
+NODE_TYPES: dict[str, NodeType] = {
+    "file.picture": NodeType("source.import", "file-import", outputs={"image": ("image", "source")},
+                             params=_IMPORT, required=("path",), title="Picture from a file"),
+    "file.mesh": NodeType("source.import", "file-import", outputs={"mesh": ("mesh", "source")},
+                          params=_IMPORT, required=("path",), title="Model from a file", marks="generated"),
+    "image.generate": NodeType("image.generate", "mflux-flux2", outputs={"image": ("image", "image")},
+                               params={"prompt": str, "seed": int, "width": int, "height": int, "steps": int},
+                               required=("prompt",), title="Draw a picture", marks="generated", timeout_s=1800),
+    "image.remove-background": NodeType("image.remove-background", "birefnet", inputs={"image": "image"},
+                                        outputs={"image": ("image", "image")}, title="Remove the background"),
+    "mesh.from-image": NodeType("mesh.generate.from-image", "pixal3d", inputs={"image": "image"},
+                                outputs={"mesh": ("mesh", "mesh"), "raw": ("mesh", "raw"),
+                                         "cameras": ("json", "cameras"), "picture": ("image", "picture")},
+                                params={"seed": int}, title="Make the mesh", marks="generated"),
+    "mesh.paint-from-photo": NodeType("mesh.paint-from-photo", "pixel-match",
+                                      inputs={"mesh": "mesh", "cameras": "json", "picture": "image"},
+                                      outputs={"mesh": ("mesh", "mesh")}, title="Paint from the picture",
+                                      marks="generated", timeout_s=1800),
+    "mesh.procedural": NodeType("mesh.generate.procedural", "blender-procedural",
+                                outputs={"mesh": ("mesh", "mesh"), "report": ("report", "report")},
+                                params={"recipe": str, "seed": int, "height_m": float, "name": str},
+                                defaults={"recipe": "crate", "height_m": 1.0}, title="Make the mesh",
+                                marks="generated"),
+    "mesh.inspect": NodeType("mesh.inspect", "gltf-inspect", inputs={"mesh": "mesh"},
+                             outputs={"report": ("report", "report")}, title="Measure the mesh", timeout_s=300),
+    "mesh.process": NodeType("mesh.process", "blender-process", inputs={"mesh": "mesh"},
+                             outputs={"mesh": ("mesh", "mesh"), "report": ("report", "report")},
+                             params={"cleanup": str, "max_triangles": int, "target_height_m": float, "join": bool,
+                                     "make_uvs": bool, "upright": bool, "texture_format": str,
+                                     "max_texture_px": int},
+                             defaults={"cleanup": "auto", "max_triangles": 20000, "join": True, "make_uvs": True,
+                                       "upright": False, "texture_format": "keep", "max_texture_px": 2048},
+                             title="Clean up for a game engine", marks="processed", timeout_s=1800),
+    "mesh.preview": NodeType("render.preview.png", "blender-thumbnail", inputs={"mesh": "mesh"},
+                             outputs={"png": ("image", "png")}, params={"size": int}, defaults={"size": 512},
+                             title="Preview thumbnail", timeout_s=600, optional=True),
+    "check.prop": NodeType(inputs={"mesh": "mesh", "processing": "report"}, optional_inputs=("processing",),
+                           outputs={"report": ("report", "report")},
+                           params={"max_triangles": int, "target_height_m": float, "max_texture_px": int},
+                           defaults={"max_triangles": 20000, "max_texture_px": 2048},
+                           title="Validate (prop-3d profile)", marks="validated"),
+    ENGINE_EXPORT: NodeType(inputs={"mesh": "mesh"}),
+}
+
+
+def _value_ok(value: object, kind: type) -> bool:
+    if value is None:
+        return True
+    if kind is bool or isinstance(value, bool):
+        return kind is bool and isinstance(value, bool)
+    if kind is float:
+        return isinstance(value, (int, float))
+    return isinstance(value, kind)
+
+
+def _only(data: dict, known: tuple[str, ...], what: str, problems: list[str]) -> None:
+    unknown = sorted(set(data) - set(known))
+    if unknown:
+        problems.append(f"{what}: {', '.join(unknown)} is not supported")
+
+
+def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
+    nodes: dict[str, dict] = {}
+    exports = 0
+    for node in data.get("nodes") or []:
+        if not isinstance(node, dict) or not _ID.match(str(node.get("id") or "")):
+            problems.append(f"a node needs an id of a-z, 0-9, _ . - (got {node!r:.60})")
+            continue
+        nid = node["id"]
+        _only(node, ("id", "type", "title", "provider", "params", "position", "approval"), f"node {nid}", problems)
+        kind = NODE_TYPES.get(str(node.get("type")))
+        if kind is None:
+            problems.append(f"node {nid}: no node type {node.get('type')!r}; known: {', '.join(NODE_TYPES)}")
+            continue
+        export = node["type"] == ENGINE_EXPORT
+        exports += export
+        if nid in nodes:
+            problems.append(f"node id {nid!r} used twice")
+        if nid in _RESERVED and not (export and nid == "package"):
+            problems.append(f"node id {nid!r} is reserved")
+        nodes[nid] = node
+        approval = node.get("approval") or "none"
+        if approval not in (("none", "before") if export else APPROVALS):
+            problems.append(f"node {nid}: approval cannot be {approval!r}")
+        if node.get("provider") and not kind.capability:
+            problems.append(f"node {nid}: {node['type']} has no provider to choose")
+        params = node.get("params") or {}
+        if not isinstance(params, dict):
+            problems.append(f"node {nid}: params must be an object")
+            continue
+        _only(params, tuple(kind.params), f"node {nid}: params", problems)
+        for name, value in params.items():
+            if name in kind.params and not _value_ok(value, kind.params[name]):
+                problems.append(f"node {nid}: {name} must be {kind.params[name].__name__}, not {value!r}")
+        for name in kind.required:
+            if params.get(name) in (None, ""):
+                problems.append(f"node {nid}: {name} is required")
+    if not nodes:
+        problems.append("a workflow needs at least one node")
+    if exports > 1:
+        problems.append(f"only one {ENGINE_EXPORT} node is supported")
+    return nodes
+
+
+def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str, dict[str, tuple[str, str]]]:
+    """{target: {target port: (source, source port)}}."""
+    wires: dict[str, dict[str, tuple[str, str]]] = {nid: {} for nid in nodes}
+    for edge in data.get("edges") or []:
+        if not isinstance(edge, dict):
+            problems.append(f"an edge must be an object, not {edge!r:.60}")
+            continue
+        _only(edge, ("id", "source", "sourcePort", "target", "targetPort", "portType"), "an edge", problems)
+        ends = [str(edge.get(k)) for k in ("source", "sourcePort", "target", "targetPort")]
+        source, out, target, port = ends
+        name = f"edge {source}:{out} -> {target}:{port}"
+        if source not in nodes or target not in nodes:
+            problems.append(f"{name}: no such node")
+            continue
+        made = NODE_TYPES[nodes[source]["type"]].outputs.get(out)
+        takes = NODE_TYPES[nodes[target]["type"]].inputs.get(port)
+        if made is None or takes is None:
+            problems.append(f"{name}: no such port")
+        elif made[0] != takes or edge.get("portType") not in (None, takes):
+            problems.append(f"{name}: {made[0]} does not fit a {takes} port")
+        elif port in wires[target]:
+            problems.append(f"{name}: {target}:{port} has two connections")
+        else:
+            wires[target][port] = (source, out)
+    for nid, node in nodes.items():
+        kind = NODE_TYPES[node["type"]]
+        for port in kind.inputs:
+            if port not in wires[nid] and port not in kind.optional_inputs:
+                problems.append(f"node {nid}: nothing is connected to {port}")
+    return wires
+
+
+def _order(nodes: dict[str, dict], wires: dict, problems: list[str]) -> list[str]:
+    """Every node after what feeds it, otherwise as written."""
+    order: list[str] = []
+    waiting = list(nodes)
+    while waiting:
+        ready = next((n for n in waiting if all(src in order for src, _ in wires[n].values())), None)
+        if ready is None:
+            problems.append(f"the connections go in a circle through {', '.join(waiting)}")
+            break
+        order.append(ready)
+        waiting.remove(ready)
+    return order
+
+
+def _check(data: object) -> tuple[dict[str, dict], dict, list[str]]:
+    """Nodes by id, their wires and the order they run in. Raises PlanError with every problem."""
+    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
+        raise PlanError(f"not a workflow: schema must be {SCHEMA!r}")
+    problems: list[str] = []
+    _only(data, ("schema", "id", "version", "label", "nodes", "edges", "main"), "workflow", problems)
+    if not _WORKFLOW_ID.match(str(data.get("id") or "")):
+        problems.append("id must be a-z, 0-9 and -, at most 55 characters")
+    if not isinstance(data.get("nodes", []), list) or not isinstance(data.get("edges", []), list):
+        raise PlanError("nodes and edges must be lists")
+    nodes = _nodes(data, problems)
+    wires = _wires(data, nodes, problems)
+    order = _order(nodes, wires, problems) if not problems else []
+    main = data.get("main")
+    if main is not None and not problems:
+        nid, _, port = str(main).partition(":")
+        if nid not in nodes or port not in NODE_TYPES[nodes[nid]["type"]].outputs:
+            problems.append(f"main {main!r} is not an output of a node")
+    if problems:
+        raise PlanError("; ".join(problems))
+    return nodes, wires, order
+
+
+def _ref(nodes: dict[str, dict], source: str, port: str) -> str:
+    return f"{source}:{NODE_TYPES[nodes[source]['type']].outputs[port][1]}"
+
+
+def _main(data: dict, nodes: dict, wires: dict, order: list[str]) -> str:
+    """The version's main file: as named, else the mesh that is exported, else the last mesh made."""
+    if data.get("main"):
+        return _ref(nodes, *data["main"].split(":", 1))
+    for nid in order:
+        if nodes[nid]["type"] == ENGINE_EXPORT:
+            return _ref(nodes, *wires[nid]["mesh"])
+    outputs = [(n, port, kind) for n in order
+               for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items() if port != "raw"]
+    meshes = [o for o in outputs if o[2] == "mesh"]
+    node, port, _ = (meshes or outputs)[-1]
+    return _ref(nodes, node, port)
+
+
+def compile_workflow(data: dict) -> Pipeline:
+    """The workflow as a pipeline the engine runs."""
+    nodes, wires, order = _check(data)
+
+    def build(params: dict) -> list[Stage]:
+        seed = params.get("seed")
+        if seed is None:
+            seed = params["seed"] = random.randrange(2 ** 31)    # recorded, so the run can be repeated
+        stages: list[Stage] = []
+        for nid in order:
+            node, kind = nodes[nid], NODE_TYPES[nodes[nid]["type"]]
+            inputs = {port: _ref(nodes, *source) for port, source in wires[nid].items()}
+            approval = node.get("approval")
+            approval = None if approval in (None, "none") else approval
+            if node["type"] == ENGINE_EXPORT:
+                engine = engines.get(params.get("engine") or "godot")
+                stages += engines.engine_tail_stages(
+                    engine, params, inputs["mesh"],
+                    timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+                    engine_marks="engine-verified", approval_before_package=approval == "before")
+                continue
+            values = {**kind.defaults, **{k: v for k, v in (node.get("params") or {}).items() if v is not None}}
+            if "seed" in kind.params:
+                values.setdefault("seed", int(seed))
+            if node["type"] == "mesh.procedural":
+                values.setdefault("name", slug(params.get("name") or "prop").replace("-", "_"))
+            stages.append(Stage(
+                nid, capability=kind.capability,
+                provider=node.get("provider") or kind.provider,
+                builtin=_validate_prop if node["type"] == "check.prop" else None,
+                inputs=inputs, params=values, marks=kind.marks, timeout_s=kind.timeout_s,
+                optional=kind.optional, approval=approval, title=str(node.get("title") or kind.title)))
+        return stages
+
+    label = str(data.get("label") or data["id"])
+    return Pipeline(PREFIX + data["id"], label, "workflow", f"Workflow {label}", [], build,
+                    _main(data, nodes, wires, order))
+
+
+def pipeline_of(record: dict) -> Pipeline:
+    """The pipeline a version was made with: its own workflow, or a built-in one."""
+    if record.get("workflow"):
+        return compile_workflow(record["workflow"])
+    return builtin_pipeline(record["pipeline"])
+
+
+def run_params(carried: dict, given: dict, asset: dict) -> dict:
+    """A workflow run's parameters. Its settings are in the file: only what names the run is taken."""
+    extra = sorted(k for k in given if k not in ("engine", "name", "seed") and not k.startswith("provider."))
+    if extra:
+        raise ValueError(f"{', '.join(extra)}: a workflow's settings are in its file")
+    params = {**carried, **given}
+    params.setdefault("name", asset["name"])
+    params.setdefault("engine", asset.get("engine", "godot"))
+    return params
+
+
+# --- the graph a built-in pipeline builds ----------------------------------------------------------
+
+def _type_of(stage: Stage) -> str | None:
+    if stage.builtin is _validate_prop:
+        return "check.prop"
+    if stage.capability == "source.import":
+        mesh = Path(str(stage.params.get("path") or "")).suffix.lower() in (*MODELS, "")
+        return "file.mesh" if mesh else "file.picture"
+    return next((name for name, kind in NODE_TYPES.items()
+                 if kind.capability and kind.capability == stage.capability), None)
+
+
+def export(pipeline: Pipeline, params: dict) -> dict:
+    """The workflow that builds what `pipeline` builds with `params`. Raises PlanError when a stage
+    has no node type yet: a graph with a stage left out would not be the same pipeline."""
+    given = dict(params)
+    params = dict(params)
+    try:
+        stages = pipeline.build(params)
+    except (ValueError, TypeError, KeyError) as e:
+        raise PlanError(str(e.args[0]) if e.args else str(e)) from None
+    tail = {s.id: s for s in stages if s.id in ("engine-import", "engine-check", "package")}
+    nodes: list[dict] = []
+    edges: list[dict] = []
+    ports: dict[str, tuple[str, str]] = {}      # "<stage>:<artifact>" -> (node, port)
+    missing: list[str] = []
+
+    def connect(target: str, port: str, ref: str, stage_id: str) -> None:
+        if ref not in ports:
+            if ref.split(":", 1)[0] not in missing:    # already named if it is
+                missing.append(f"{stage_id} (its {port} comes from {ref})")
+            return
+        source, out = ports[ref]
+        edges.append({"id": f"{source}-{target}-{port}", "source": source, "sourcePort": out,
+                      "target": target, "targetPort": port})
+
+    for stage in stages:
+        if stage.id in tail:
+            continue
+        name = _type_of(stage)
+        if name is None or stage.id in _RESERVED:
+            missing.append(stage.id)
+            continue
+        kind = NODE_TYPES[name]
+        node: dict = {"id": stage.id, "type": name}
+        if stage.title != kind.title:
+            node["title"] = stage.title
+        if kind.capability and stage.provider != kind.provider:
+            node["provider"] = stage.provider
+        values = {k: v for k, v in stage.params.items() if v is not None}
+        extra = sorted(set(values) - set(kind.params))
+        if extra:
+            missing.append(f"{stage.id} (params {', '.join(extra)})")
+        # A seed or a name nobody gave is each run's own, as in the built-in pipeline.
+        for own in ("seed", "name"):
+            if own not in given:
+                values.pop(own, None)
+        if values:
+            node["params"] = values
+        if stage.approval:
+            node["approval"] = stage.approval
+        nodes.append(node)
+        for port, ref in stage.inputs.items():
+            connect(stage.id, port, ref, stage.id)
+        for port, (_, artifact) in kind.outputs.items():
+            ports[f"{stage.id}:{artifact}"] = (stage.id, port)
+    if "package" in tail:
+        node = {"id": "package", "type": ENGINE_EXPORT}
+        if tail["package"].approval:
+            node["approval"] = tail["package"].approval
+        nodes.append(node)
+        connect("package", "mesh", tail["package"].params["main"], "package")
+    if missing:
+        raise PlanError(f"cannot write {pipeline.id} as a workflow yet: no node type for {', '.join(missing)}")
+    for i, node in enumerate(nodes):
+        node["position"] = {"x": 260 * i, "y": 0}
+    data = {"schema": SCHEMA, "id": pipeline.id, "version": 1, "label": pipeline.title,
+            "nodes": nodes, "edges": edges}
+    compile_workflow(data)      # what is written must be readable
+    return data

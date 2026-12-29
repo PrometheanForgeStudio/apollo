@@ -110,7 +110,11 @@ function NewAsset() {
   const isModel = !reviseId && MODEL_CATEGORIES.includes(category)
   const byAssistant = isModel && way === "assistant"
 
-  const pipelineId = picked ?? source?.pipeline ?? "prop-3d"
+  // A workflow is run from its file, so it is not one of the pipelines to pick from.
+  const sourcePipeline = source?.pipeline.startsWith("workflow-")
+    ? undefined
+    : source?.pipeline
+  const pipelineId = picked ?? sourcePipeline ?? "prop-3d"
   const pipeline = pipelines?.find((p) => p.id === pipelineId)
   const values = React.useMemo<ParamValues>(() => {
     if (!pipeline) return {}

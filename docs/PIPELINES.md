@@ -381,6 +381,43 @@ Pillow only; no model unless you ask for drawn pictures. Both end in a check gat
   again near the edges. Look at it repeated before using it.
 - `engine=generic`: the pictures and `layout.json` only. Unity and Unreal have no resource here.
 
+## 2r. Workflows (`apollo.workflow/1`)
+
+A workflow is a pipeline written as a JSON file: `nodes`, and `edges` between their typed ports
+(`image`, `mesh`, `report`, `json`). `tools/core/workflow.py` checks it and compiles it to an
+ordinary pipeline, so approvals, resume, a run from a stage and licence records work as for a
+built-in one. A version keeps its workflow in `version.json`.
+
+```sh
+python -m tools workflow export prop-3d --param source=procedural --out crate.workflow.json
+python -m tools workflow check crate.workflow.json
+python -m tools asset run <id> --workflow crate.workflow.json
+```
+
+```json
+{"schema": "apollo.workflow/1", "id": "tidy", "label": "Tidy a model",
+ "nodes": [{"id": "source", "type": "file.mesh", "params": {"path": "/models/chair.fbx"}},
+           {"id": "process", "type": "mesh.process", "params": {"max_triangles": 5000}},
+           {"id": "package", "type": "engine.export", "approval": "before"}],
+ "edges": [{"source": "source", "sourcePort": "mesh", "target": "process", "targetPort": "mesh"},
+           {"source": "process", "sourcePort": "mesh", "target": "package", "targetPort": "mesh"}]}
+```
+
+Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-background`,
+`mesh.from-image`, `mesh.paint-from-photo`, `mesh.procedural`, `mesh.inspect`, `mesh.process`,
+`mesh.preview`, `check.prop`, `engine.export`. `NODE_TYPES` holds their ports and parameters.
+
+- A node has `id`, `type`, and optionally `title`, `provider`, `params`, `approval` (`none`, `before`,
+  `after`) and `position`. Anything else is refused.
+- A node's id is its stage id. A node named `preview` gives the asset its thumbnail.
+- Settings are in the file: `--param` takes only `engine`, `name`, `seed` and `provider.<node>`.
+  The asset's detail tier and target do not set a workflow's triangle budget or texture size.
+- A file can name any file on the machine to import, so only the command line runs one.
+- The built-in pipelines stay in Python: their stages depend on their parameters. `export` writes
+  the graph one of them builds, and refuses when a stage has no node type yet (levels of detail,
+  web copies, drawn back and side views, brushes, spot fixes, characters, 2D and sound).
+- Not built yet: caching per node, `--until` and `--node`, subgraphs.
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |
