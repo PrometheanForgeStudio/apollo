@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} metingen",
       "fromCache": "Uit {{version}}, ongewijzigd",
       "keptFrom": "Behouden uit {{version}}",
-      "readFirst": "Eerst lezen bij Fasen"
+      "readFirst": "Eerst lezen bij Fasen",
+      "nodeActions": "Acties voor {{stage}}",
+      "runNode": "Dit knooppunt opnieuw uitvoeren",
+      "runUntil": "Tot hier uitvoeren",
+      "forgetNode": "Cache ervan wissen",
+      "forgotten": "De volgende run maakt het opnieuw"
     },
     "variants": {
       "title": "Varianten en afwerkingen",

@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} pengukuran",
       "fromCache": "Dari {{version}}, tidak berubah",
       "keptFrom": "Dipertahankan dari {{version}}",
-      "readFirst": "Baca dulu di Tahap"
+      "readFirst": "Baca dulu di Tahap",
+      "nodeActions": "Tindakan untuk {{stage}}",
+      "runNode": "Jalankan node ini lagi",
+      "runUntil": "Jalankan sampai sini",
+      "forgetNode": "Hapus cache-nya",
+      "forgotten": "Proses berikutnya membuatnya lagi"
     },
     "variants": {
       "title": "Variasi dan Finishing",

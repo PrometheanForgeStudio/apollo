@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} phép đo",
       "fromCache": "Từ {{version}}, không đổi",
       "keptFrom": "Giữ từ {{version}}",
-      "readFirst": "Đọc trước ở mục Các bước"
+      "readFirst": "Đọc trước ở mục Các bước",
+      "nodeActions": "Thao tác cho {{stage}}",
+      "runNode": "Chạy lại nút này",
+      "runUntil": "Chạy đến đây",
+      "forgetNode": "Xóa bộ nhớ đệm của nút",
+      "forgotten": "Lần chạy sau sẽ tạo lại"
     },
     "variants": {
       "title": "Biến thể và hoàn thiện",

@@ -573,6 +573,8 @@ class RunIn(BaseModel):
     params: dict[str, Any] = {}
     from_version: str | None = None
     from_stage: str | None = None  # keep from_version's stages before this one
+    until: str | None = None  # a workflow: run this node and what feeds it, no more
+    node: str | None = None  # the same, and make this node's outputs again
     allow_remote: bool = False
 
 
@@ -686,6 +688,8 @@ def run_asset(
         body.from_version,
         body.allow_remote,
         from_stage=body.from_stage,
+        until=body.until,
+        node=body.node,
     )
     action = "studio.asset.run_remote" if body.allow_remote else "studio.asset.run"
     audit.record(db, me.user.username, action, f"{asset_id} {body.pipeline}")
@@ -695,6 +699,20 @@ def run_asset(
 @router.post("/assets/{asset_id}/resume")
 def resume_asset(asset_id: str, body: VersionIn, project: Active, runs: Runs) -> dict:
     return assets.resume(runs, project, asset_id, body.version)
+
+
+class StageIn(BaseModel):
+    stage: str
+
+
+@router.post("/assets/{asset_id}/forget")
+def forget_stage(
+    asset_id: str, body: StageIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    """The next run makes this workflow node again instead of reusing it."""
+    assets.forget(project, asset_id, body.stage)
+    audit.record(db, me.user.username, "studio.asset.forget", f"{asset_id} {body.stage}")
+    return {"ok": True}
 
 
 @router.post("/assets/{asset_id}/decide")

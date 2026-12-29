@@ -1,6 +1,8 @@
 """apollo.workflow/1: what it refuses, what it compiles to, and what a built-in pipeline exports."""
 
 import copy
+import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -265,6 +267,57 @@ class Cache(unittest.TestCase):
         record = self.go(self.data(approval="before"))
         self.assertEqual((record["status"], record["stages"]["b"]["status"]),
                          ("awaiting-approval", "awaiting-approval"))
+
+    def test_a_forgotten_node_is_made_again_and_its_files_stay(self):
+        first = self.go(self.data())
+        self.assertEqual(workflow.forget(self.lib, self.asset, "b"), 1)
+        self.go(self.data())
+        self.assertEqual(Toy.ran, 3)
+        made = self.lib.version_dir(self.asset, "v0001") / first["artifacts"]["b:mesh"]["path"]
+        self.assertTrue(made.is_file())
+
+
+class Files(unittest.TestCase):
+    """What a run from the web may import."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve() / "game"
+        self.root.mkdir()
+
+    def stages(self, path: Path) -> list:
+        data = graph([node("file", "file.mesh", params={"path": str(path)})], [])
+        return workflow.compile_workflow(data).build({})
+
+    def glb(self, name: str, doc: dict) -> Path:
+        body = json.dumps(doc).encode()
+        body += b" " * (-len(body) % 4)
+        path = self.root / name
+        path.write_bytes(struct.pack("<4sII", b"glTF", 2, 20 + len(body)) + struct.pack("<I4s", len(body), b"JSON")
+                         + body)
+        return path
+
+    def test_a_file_given_as_an_input_is_held_to_the_project_too(self):
+        data = {**graph([node("file", "file.mesh", params={"path": {"input": "model"}})], []),
+                "inputs": {"model": {}}}
+        pipe = workflow.compile_workflow(data)
+        with self.assertRaisesRegex(PlanError, "not inside"):
+            workflow.refuse_files(pipe.build({"model": str(self.root.parent / "a.glb")}), [str(self.root)])
+
+    def test_only_files_inside_the_project(self):
+        ok = self.glb("ok.glb", {"images": [{"uri": "textures/a.png"}, {"uri": "data:image/png;base64,AA=="}]})
+        workflow.refuse_files(self.stages(ok), [str(self.root)])
+        outside = self.root.parent / "secret.png"
+        outside.write_bytes(b"x")
+        link = self.root / "link.png"
+        link.symlink_to(outside)
+        for path, why in ((outside, "not inside"), (link, "not inside"),
+                          (self.root / ".." / "secret.png", "not inside"),
+                          (self.glb("out.glb", {"images": [{"uri": "%2E%2E/secret.png"}]}), "not inside"),
+                          (self.root / "a.gltf", "command line"), (self.root / "a.blend", "command line")):
+            with self.subTest(path=path.name), self.assertRaisesRegex(PlanError, why):
+                workflow.refuse_files(self.stages(path), [str(self.root)])
 
 
 if __name__ == "__main__":

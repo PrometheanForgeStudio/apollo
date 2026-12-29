@@ -445,7 +445,12 @@
       "measurements_other": "{{count} měření",
       "fromCache": "Z {{version}}, beze změny",
       "keptFrom": "Ponecháno z {{version}}",
-      "readFirst": "Nejdřív přečíst v Krocích"
+      "readFirst": "Nejdřív přečíst v Krocích",
+      "nodeActions": "Akce pro {{stage}}",
+      "runNode": "Spustit tento uzel znovu",
+      "runUntil": "Spustit až sem",
+      "forgetNode": "Vymazat jeho mezipaměť",
+      "forgotten": "Příští spuštění ho vytvoří znovu"
     },
     "variants": {
       "title": "Variace a povrchové úpravy",

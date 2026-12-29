@@ -4856,6 +4856,79 @@
         }
       }
     },
+    "/api/studio/assets/{asset_id}/forget": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Forget Stage",
+        "description": "The next run makes this workflow node again instead of reusing it.",
+        "operationId": "forget_stage_api_studio_assets__asset_id__forget_post",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Forget Stage Api Studio Assets  Asset Id  Forget Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/assets/{asset_id}/decide": {
       "post": {
         "tags": [
@@ -12482,6 +12555,28 @@
             ],
             "title": "From Stage"
           },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node"
+          },
           "allow_remote": {
             "type": "boolean",
             "title": "Allow Remote",
@@ -12664,6 +12759,19 @@
           "url"
         ],
         "title": "Source"
+      },
+      "StageIn": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "title": "StageIn"
       },
       "Subtask": {
         "properties": {

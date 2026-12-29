@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} 次测量",
       "fromCache": "来自 {{version}}，未变",
       "keptFrom": "沿用 {{version}}",
-      "readFirst": "先在“阶段”中查看"
+      "readFirst": "先在“阶段”中查看",
+      "nodeActions": "{{stage}} 的操作",
+      "runNode": "重新运行此节点",
+      "runUntil": "运行到此处",
+      "forgetNode": "清除其缓存",
+      "forgotten": "下次运行会重新生成"
     },
     "variants": {
       "title": "变体和表面处理",

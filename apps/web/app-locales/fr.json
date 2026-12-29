@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} mesures",
       "fromCache": "Repris de {{version}}, inchangé",
       "keptFrom": "Conservé de {{version}}",
-      "readFirst": "À lire d’abord dans Étapes"
+      "readFirst": "À lire d’abord dans Étapes",
+      "nodeActions": "Actions pour {{stage}}",
+      "runNode": "Relancer ce nœud",
+      "runUntil": "Exécuter jusqu’ici",
+      "forgetNode": "Vider son cache",
+      "forgotten": "La prochaine exécution le refera"
     },
     "variants": {
       "title": "Variations et finitions",

@@ -445,7 +445,12 @@
       "measurements_other": "{{count} măsurări",
       "fromCache": "Din {{version}}, neschimbat",
       "keptFrom": "Păstrat din {{version}}",
-      "readFirst": "Citește întâi în Pași"
+      "readFirst": "Citește întâi în Pași",
+      "nodeActions": "Acțiuni pentru {{stage}}",
+      "runNode": "Rulează din nou acest nod",
+      "runUntil": "Rulează până aici",
+      "forgetNode": "Golește memoria lui cache",
+      "forgotten": "Următoarea rulare îl va reface"
     },
     "variants": {
       "title": "Variații și Finisaje",

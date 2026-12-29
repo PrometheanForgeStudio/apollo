@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 import random
 import re
+import struct
+from urllib.parse import unquote
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,7 +26,7 @@ from tools.core import engines
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.pipelines import _validate_prop, get as builtin_pipeline
 from tools.core.providers.importer import MODELS
-from tools.core.storage import slug
+from tools.core.storage import FileLock, Locked, slug
 
 SCHEMA = "apollo.workflow/1"
 PREFIX = "workflow-"
@@ -434,6 +436,65 @@ def last_seed(library, asset_id: str, pipeline_id: str) -> object:
         if record.get("pipeline") == pipeline_id and record["params"].get("seed") is not None:
             return record["params"]["seed"]
     return None
+
+
+# --- which files a run from the web may read ----------------------------------------------------
+
+def _glb_uris(path: Path) -> list[str]:
+    """The files a GLB says it needs beside itself."""
+    with open(path, "rb") as f:
+        head = f.read(20)
+        if len(head) < 20 or head[:4] != b"glTF" or head[16:20] != b"JSON":
+            raise ValueError(f"{path.name} is not a GLB")
+        doc = json.loads(f.read(struct.unpack("<I", head[12:16])[0]).rstrip(b" \x00"))
+    return [str(item["uri"]) for key in ("buffers", "images") for item in doc.get(key) or []
+            if item.get("uri") and not str(item["uri"]).startswith("data:")]
+
+
+def refuse_files(stages: list[Stage], roots: list[str]) -> None:
+    """Raise PlanError unless every file these stages would import is inside `roots`.
+
+    Other model formats than GLB name files of their own, which Blender would follow anywhere,
+    so they are left to the command line."""
+    inside = [Path(r).expanduser().resolve() for r in roots]
+
+    def check(path: Path, stage: str) -> Path:
+        real = path.expanduser().resolve()
+        if not any(real.is_relative_to(root) for root in inside):
+            raise PlanError(f"{stage}: {path} is not inside the project; run it from the command line")
+        return real
+
+    for stage in stages:
+        if stage.capability != "source.import":
+            continue
+        path = check(Path(str(stage.params.get("path") or "")), stage.id)
+        suffix = path.suffix.lower()
+        if suffix in MODELS and suffix != ".glb":
+            raise PlanError(f"{stage.id}: a {suffix} file can name files anywhere; "
+                            "use a .glb, or run it from the command line")
+        if suffix == ".glb" and path.is_file():
+            try:
+                uris = _glb_uris(path)
+            except (ValueError, OSError) as e:
+                raise PlanError(f"{stage.id}: {e}") from None
+            for uri in uris:
+                check(path.parent / unquote(uri), stage.id)
+
+
+def forget(library, asset_id: str, stage: str) -> int:
+    """Stop later runs from reusing what `stage` made so far. No file or result is touched; a
+    version that is running is left as it is. Returns how many versions were changed."""
+    changed = 0
+    for version in library.get(asset_id)["versions"]:
+        try:
+            with FileLock(library.version_dir(asset_id, version) / ".lock"):
+                record = library.get_version(asset_id, version)
+                if record["stages"].get(stage, {}).pop("cache", None):
+                    library.save_version(record)
+                    changed += 1
+        except (KeyError, ValueError, OSError, Locked):
+            continue
+    return changed
 
 
 # --- the graph a built-in pipeline builds ----------------------------------------------------------

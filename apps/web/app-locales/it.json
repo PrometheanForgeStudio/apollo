@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} misurazioni",
       "fromCache": "Da {{version}}, invariato",
       "keptFrom": "Mantenuto da {{version}}",
-      "readFirst": "Prima leggi in Fasi"
+      "readFirst": "Prima leggi in Fasi",
+      "nodeActions": "Azioni per {{stage}}",
+      "runNode": "Riesegui questo nodo",
+      "runUntil": "Esegui fino a qui",
+      "forgetNode": "Svuota la sua cache",
+      "forgotten": "La prossima esecuzione lo rifarà"
     },
     "variants": {
       "title": "Variazioni e finiture",

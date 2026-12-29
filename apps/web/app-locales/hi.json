@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} माप",
       "fromCache": "{{version}} से, बिना बदलाव",
       "keptFrom": "{{version}} से रखा गया",
-      "readFirst": "पहले चरणों में पढ़ें"
+      "readFirst": "पहले चरणों में पढ़ें",
+      "nodeActions": "{{stage}} की क्रियाएँ",
+      "runNode": "यह नोड फिर चलाएँ",
+      "runUntil": "यहाँ तक चलाएँ",
+      "forgetNode": "इसका कैश साफ़ करें",
+      "forgotten": "अगला रन इसे फिर से बनाएगा"
     },
     "variants": {
       "title": "वेरिएशन और फिनिश",

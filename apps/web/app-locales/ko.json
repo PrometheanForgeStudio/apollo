@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} 측정",
       "fromCache": "{{version}}에서 가져옴, 변경 없음",
       "keptFrom": "{{version}}에서 유지",
-      "readFirst": "먼저 단계에서 읽기"
+      "readFirst": "먼저 단계에서 읽기",
+      "nodeActions": "{{stage}} 작업",
+      "runNode": "이 노드 다시 실행",
+      "runUntil": "여기까지 실행",
+      "forgetNode": "이 캐시 지우기",
+      "forgotten": "다음 실행에서 다시 만듭니다"
     },
     "variants": {
       "title": "변형 및 마감",

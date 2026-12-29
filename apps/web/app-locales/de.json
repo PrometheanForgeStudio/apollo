@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} Messungen",
       "fromCache": "Aus {{version}} übernommen, unverändert",
       "keptFrom": "Aus {{version}} behalten",
-      "readFirst": "Erst unter Stufen lesen"
+      "readFirst": "Erst unter Stufen lesen",
+      "nodeActions": "Aktionen für {{stage}}",
+      "runNode": "Diesen Knoten erneut ausführen",
+      "runUntil": "Bis hierher ausführen",
+      "forgetNode": "Seinen Cache leeren",
+      "forgotten": "Der nächste Lauf erzeugt ihn neu"
     },
     "variants": {
       "title": "Varianten und Oberflächen",

@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} measurements",
       "fromCache": "From {{version}}, unchanged",
       "keptFrom": "Kept from {{version}}",
-      "readFirst": "Read it in Stages first"
+      "readFirst": "Read it in Stages first",
+      "nodeActions": "Actions for {{stage}}",
+      "runNode": "Run this node again",
+      "runUntil": "Run up to here",
+      "forgetNode": "Clear its cache",
+      "forgotten": "The next run makes it again"
     },
     "variants": {
       "title": "Variations and finishes",

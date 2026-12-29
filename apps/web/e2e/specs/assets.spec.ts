@@ -4,7 +4,7 @@
  * and are skipped without it.
  */
 import { execFileSync } from "node:child_process"
-import { existsSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { runsFinished } from "../support/game"
@@ -181,6 +181,72 @@ test.describe("3D", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Approve", exact: true }).click()
     await expect(node.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0)
     await expect.poll(async () => (await latest(apollo, asset.id)).status).toBe("completed")
+  })
+
+  test("a node of a workflow runs again from its menu, on the project's files only", async ({ page, apollo }) => {
+    const game = await apollo.newGame()
+    const asset = await apollo.post("/api/studio/assets", { name: "Vase", category: "prop" })
+    const file = path.join(game.folder, "vase.workflow.json")
+    writeFileSync(
+      file,
+      JSON.stringify({
+        schema: "apollo.workflow/1",
+        id: "vase",
+        nodes: [
+          { id: "source", type: "mesh.procedural", title: "Make the vase" },
+          { id: "measure", type: "mesh.inspect", title: "Measure the vase" },
+        ],
+        edges: [{ source: "source", sourcePort: "mesh", target: "measure", targetPort: "mesh" }],
+      })
+    )
+    execFileSync(PYTHON, ["-m", "tools", "asset", "run", asset.id, "--workflow", file], {
+      cwd: path.join(REPO, "packages/pipeline"),
+      env: {
+        ...process.env,
+        HOME: apollo.home,
+        USERPROFILE: apollo.home,
+        APOLLO_LIBRARY: path.join(game.folder, "apollo/assets"),
+      },
+    })
+
+    await page.goto(`/assets/view/?id=${asset.id}`)
+    await page.getByRole("tab", { name: "Workflow" }).click()
+    await page.getByRole("button", { name: "Actions for Make the vase" }).click()
+    await page.getByRole("menuitem", { name: "Run up to here" }).click()
+    await expect.poll(async () => (await latest(apollo, asset.id)).version).toBe("v0002")
+    await runsFinished(apollo)
+    const upTo = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0002`)
+    expect(Object.keys(upTo.stages)).toEqual(["source"])
+    expect(upTo.stages.source.from).toBe("v0001")
+
+    await page.getByRole("button", { name: "Actions for Make the vase" }).click()
+    await page.getByRole("menuitem", { name: "Run this node again" }).click()
+    await expect.poll(async () => (await latest(apollo, asset.id)).version).toBe("v0003")
+    await runsFinished(apollo)
+    const again = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0003`)
+    expect(again.stages.source.from).toBeUndefined()
+    expect(again.status).toBe("completed")
+
+    // A workflow that names a file outside the project does not run from the web.
+    const outside = path.join(apollo.home, "outside.glb")
+    writeFileSync(outside, "not read")
+    const record = path.join(game.folder, "apollo/assets", asset.id, "v0001/version.json")
+    const made = JSON.parse(readFileSync(record, "utf-8"))
+    made.workflow.nodes = [{ id: "source", type: "file.mesh", params: { path: outside } }]
+    made.workflow.edges = []
+    writeFileSync(record, JSON.stringify(made))
+    const run = await apollo.post(`/api/studio/assets/${asset.id}/run`, {
+      pipeline: "workflow-vase",
+      from_version: "v0001",
+      until: "source",
+    })
+    await runsFinished(apollo)
+    const refused = await apollo.get(`/api/studio/runs/${run.id}`)
+    expect(refused.run.status).toBe("failed")
+    // The stream ends by itself, the run being over.
+    const log = await apollo.api.get(`/api/studio/runs/${run.id}/log`)
+    expect(await log.text()).toContain("is not inside the project")
+    expect((await latest(apollo, asset.id)).version).toBe("v0003")
   })
 
   test("a new version runs again from a stage and keeps what came before", async ({ page, apollo }) => {

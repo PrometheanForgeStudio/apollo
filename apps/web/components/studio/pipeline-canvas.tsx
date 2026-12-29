@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslation } from "react-i18next"
+import { MoreHorizontalIcon } from "lucide-react"
 import {
   Background,
   Controls,
@@ -16,6 +17,12 @@ import "@xyflow/react/dist/style.css"
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type {
@@ -78,6 +85,15 @@ type Port = { name: string; kind: Kind; wired: boolean }
 /** Gates with something to read before deciding, which the Stages tab shows. */
 const READ_FIRST = ["request", "change", "download"]
 
+type Actions = {
+  /** Make this stage again, with what feeds it, and stop there. */
+  onAgain: (stageId: string) => void
+  /** Run what leads to this stage, and it, reusing what can be. */
+  onUntil: (stageId: string) => void
+  /** Don't reuse what this stage made so far. */
+  onForget: (stageId: string) => void
+}
+
 type Picture = { name: string; path: string }
 
 /** What a waiting gate decides on: what the stage drew, or what it is about to be made from. */
@@ -115,6 +131,7 @@ type StageNode = Node<
     outputs: Port[]
     /** Set while the stage waits for a person. */
     waiting?: Gates & { pictures: Picture[] }
+    actions?: Actions
   },
   "stage"
 >
@@ -257,7 +274,7 @@ function Ports({ ports, side }: { ports: Port[]; side: "target" | "source" }) {
 }
 
 function StageCard({
-  data: { row, state, gate, inputs, outputs, waiting },
+  data: { row, state, gate, inputs, outputs, waiting, actions },
 }: NodeProps<StageNode>) {
   const { t } = useTranslation("studio")
   const status = state?.status ?? (row.skip_reason ? "skipped" : "pending")
@@ -281,7 +298,36 @@ function StageCard({
       />
       <div className="flex items-start gap-2 text-sm">
         <span className="pt-0.5">{STAGE_ICON[status]}</span>
-        <span className="line-clamp-2 font-medium">{row.title}</span>
+        <span className="line-clamp-2 flex-1 font-medium">{row.title}</span>
+        {actions ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="nodrag nopan -mt-1 -mr-1 size-6"
+                />
+              }
+              aria-label={t("panels.nodeActions", { stage: row.title })}
+            >
+              <MoreHorizontalIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto min-w-44">
+              <DropdownMenuItem onClick={() => actions.onAgain(row.id)}>
+                {t("panels.runNode")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => actions.onUntil(row.id)}>
+                {t("panels.runUntil")}
+              </DropdownMenuItem>
+              {state?.cache ? (
+                <DropdownMenuItem onClick={() => actions.onForget(row.id)}>
+                  {t("panels.forgetNode")}
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
       </div>
       <span className="truncate font-mono text-xs text-muted-foreground">
         {row.provider_name ?? row.provider}
@@ -354,6 +400,7 @@ export function PipelineCanvas({
   approvals = [],
   artifacts = {},
   gates,
+  actions,
 }: {
   plan: PlanRow[]
   stages?: Record<string, StageState>
@@ -362,6 +409,8 @@ export function PipelineCanvas({
   artifacts?: Record<string, Artifact>
   /** Given, a waiting stage is decided on its node. */
   gates?: Gates
+  /** Given for a workflow's version: run or forget a stage from its node. */
+  actions?: Actions
 }) {
   const { t } = useTranslation("studio")
   const { places, edges } = layout(plan, artifacts, approvals)
@@ -378,6 +427,8 @@ export function PipelineCanvas({
           outputs,
           state: stages?.[row.id],
           gate,
+          // The request gate is not a node of the graph.
+          actions: row.id === "request" ? undefined : actions,
           waiting:
             gates && gate?.state === "pending"
               ? { ...gates, pictures: pictures(row, artifacts) }

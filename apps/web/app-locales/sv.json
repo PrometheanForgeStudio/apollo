@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} mätningar",
       "fromCache": "Från {{version}}, oförändrat",
       "keptFrom": "Behållet från {{version}}",
-      "readFirst": "Läs först under Steg"
+      "readFirst": "Läs först under Steg",
+      "nodeActions": "Åtgärder för {{stage}}",
+      "runNode": "Kör den här noden igen",
+      "runUntil": "Kör fram till hit",
+      "forgetNode": "Rensa dess cache",
+      "forgotten": "Nästa körning gör om den"
     },
     "variants": {
       "title": "Variationer och ytbehandling",

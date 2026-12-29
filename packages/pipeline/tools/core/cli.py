@@ -173,6 +173,8 @@ def add_parsers(subparsers) -> None:
     ar.add_argument("--pipeline", help="Default: prop-3d")
     ar.add_argument("--workflow", help="An apollo.workflow/1 file to run instead of a built-in pipeline")
     ar.add_argument("--param", action="append", default=[], help="name=value (repeat)")
+    ar.add_argument("--files-under", action="append", metavar="DIR",
+                    help="A workflow may only import files inside this folder (repeat)")
     ar.add_argument("--until", metavar="NODE", help="Workflow only: run this node and what feeds it, no more")
     ar.add_argument("--node", help="Workflow only: like --until, and make this node's outputs again")
     ar.add_argument("--no-cache", action="store_true",
@@ -185,6 +187,11 @@ def add_parsers(subparsers) -> None:
     ars.add_argument("id")
     ars.add_argument("version")
     ars.add_argument("--allow-remote", action="store_true")
+    ars.add_argument("--files-under", action="append", metavar="DIR",
+                     help="A workflow may only import files inside this folder (repeat)")
+    af = asub.add_parser("forget", help="Make a workflow node's outputs again next time, without running now")
+    af.add_argument("id")
+    af.add_argument("stage")
     ae = asub.add_parser("export", help="Copy a version's package into a folder (e.g. your game's assets folder)")
     ae.add_argument("id")
     ae.add_argument("--version", help="Default: latest exported version")
@@ -617,6 +624,10 @@ def _handle(args: argparse.Namespace) -> int:
             s.update(_publishing(lib, args.id), publish_to=_publish_to(lib))
             _print(s, args.json, json.dumps(s, indent=2))
         return 0
+    if cmd == "forget":
+        count = workflow.forget(lib, args.id, args.stage)
+        _print({"ok": True, "versions": count}, False, f"{args.stage}: {count} version(s) will not be reused")
+        return 0
     if cmd in ("run", "resume"):
         cancel = CancelFlag().install()
         if cmd == "run":
@@ -676,6 +687,13 @@ def _handle(args: argparse.Namespace) -> int:
                 except (ValueError, OSError) as e:
                     print(f"✗ {e}", file=sys.stderr)
                     return 1
+            if graph and args.files_under:
+                done = kept if args.from_stage else []
+                try:
+                    workflow.refuse_files([s for s in pipe.build(dict(params)) if s.id not in done], args.files_under)
+                except PlanError as e:
+                    print(f"✗ {e}", file=sys.stderr)
+                    return 1
             rec = lib.new_version(args.id, pipe.id, params, parent)
             version = rec["version"]
             if graph:
@@ -702,7 +720,16 @@ def _handle(args: argparse.Namespace) -> int:
             print(f"{args.id} {version}: {pipe.title}" + (f" (revision of {parent})" if parent else ""), flush=True)
         else:
             version = args.version
-            pipe = workflow.pipeline_of(lib.get_version(args.id, version))
+            record = lib.get_version(args.id, version)
+            pipe = workflow.pipeline_of(record)
+            if record.get("workflow") and args.files_under:
+                left = [s for s in pipe.build(dict(record["params"]))
+                        if record["stages"].get(s.id, {}).get("status") not in ("completed", "awaiting-approval")]
+                try:
+                    workflow.refuse_files(left, args.files_under)
+                except PlanError as e:
+                    print(f"✗ {e}", file=sys.stderr)
+                    return 1
         result = run_pipeline(lib, args.id, version, pipe, registry, cancelled=cancel,
                               allow_remote=args.allow_remote, log=lambda m: print(m, flush=True))
         print(f"Manifest: {lib.version_dir(args.id, version) / 'version.json'}")

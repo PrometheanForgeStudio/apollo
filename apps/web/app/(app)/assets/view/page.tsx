@@ -418,6 +418,45 @@ function Asset({ id }: { id: string }) {
     setBudget("")
   }
 
+  /** The workflow node a stage came from: exporting is one node and three stages. */
+  function nodeOf(stage: string) {
+    if (!["engine-import", "engine-check", "package"].includes(stage))
+      return stage
+    return (
+      rec!.workflow?.nodes.find((n) => n.type === "engine.export")?.id ?? stage
+    )
+  }
+
+  async function runTo(stage: string, again: boolean) {
+    try {
+      const started = await studio<Run>(`/assets/${id}/run`, {
+        method: "POST",
+        body: {
+          pipeline: rec!.pipeline,
+          from_version: version,
+          params: {},
+          [again ? "node" : "until"]: nodeOf(stage),
+        },
+      })
+      setRun(started.id)
+    } catch (e) {
+      failed(e)
+    }
+  }
+
+  async function forget(stage: string) {
+    try {
+      await studio(`/assets/${id}/forget`, {
+        method: "POST",
+        body: { stage },
+      })
+      done(t("panels.forgotten"))
+      refresh()
+    } catch (e) {
+      failed(e)
+    }
+  }
+
   async function makeCurrent() {
     try {
       const started = await studio<Run>(`/assets/${id}/run`, {
@@ -580,6 +619,15 @@ function Asset({ id }: { id: string }) {
                     stages={rec.stages}
                     approvals={rec.approvals}
                     artifacts={rec.artifacts}
+                    actions={
+                      rec.workflow && !running
+                        ? {
+                            onAgain: (stage) => runTo(stage, true),
+                            onUntil: (stage) => runTo(stage, false),
+                            onForget: forget,
+                          }
+                        : undefined
+                    }
                     gates={{
                       src: (path) => versionUrl(id, version, path),
                       onOpen: (path) => setOpened(file(path)),

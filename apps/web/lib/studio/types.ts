@@ -202,6 +202,8 @@ export type StageState = {
   from?: string
   /** Copied because nothing that goes into the stage had changed. */
   cached?: boolean
+  /** Set when later runs may reuse what this stage made. */
+  cache?: string
   attempts?: number
   error?: string | null
   reason?: string
@@ -271,6 +273,8 @@ export type VersionRecord = {
   error: string | null
   dir?: string
   approvals: Approval[]
+  /** The graph this version was made from, when it came from a workflow file. */
+  workflow?: { nodes: { id: string; type: string }[] }
 }
 
 export type Counts = {

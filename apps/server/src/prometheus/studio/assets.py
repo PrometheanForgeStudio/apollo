@@ -9,7 +9,7 @@ from statistics import median
 from typing import Any
 
 from prometheus.studio import commands, market_keys, phone, qr
-from prometheus.studio.pipeline import PipelineError, run_json
+from prometheus.studio.pipeline import PipelineError, run_json, run_text
 from prometheus.studio.projects import Project
 from prometheus.studio.runs import RunStore
 
@@ -614,6 +614,8 @@ def start_run(
     allow_remote: bool = False,
     asked_by: str | None = None,
     from_stage: str | None = None,
+    until: str | None = None,
+    node: str | None = None,
 ) -> dict:
     args = [
         "asset",
@@ -626,6 +628,12 @@ def start_run(
         args.append(f"--from-version={check(VERSION, from_version, 'version')}")
     if from_stage:
         args.append(f"--from-stage={check(STAGE, from_stage, 'stage')}")
+    if until:
+        args.append(f"--until={check(STAGE, until, 'node')}")
+    if node:
+        args.append(f"--node={check(STAGE, node, 'node')}")
+    if pipeline.startswith("workflow-"):
+        args += _files_under(project)
     if allow_remote:
         args.append("--allow-remote")
     if asked_by:
@@ -639,8 +647,20 @@ def resume(runs: RunStore, project: Project, asset_id: str, version: str) -> dic
         "resume",
         check(ASSET_ID, asset_id, "asset id"),
         check(VERSION, version, "version"),
+        *_files_under(project),  # read only when the version is a workflow's
     ]
     return runs.start(project, args, ["asset", "resume"])
+
+
+def _files_under(project: Project) -> list[str]:
+    """Where a workflow run from the web may import files from: the project, nowhere else."""
+    roots = [project.folder] if project.folder else [project.library, project.source_assets]
+    return [f"--files-under={root}" for root in roots]
+
+
+def forget(project: Project, asset_id: str, stage: str) -> None:
+    asset_id, stage = check(ASSET_ID, asset_id, "asset id"), check(STAGE, stage, "stage")
+    run_text(project, "asset", "forget", asset_id, stage)
 
 
 def continue_after_gates(

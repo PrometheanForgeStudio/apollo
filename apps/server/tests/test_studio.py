@@ -313,6 +313,28 @@ def test_run_export_and_resume_are_recorded(admin: TestClient, tmp_path: Path) -
     assert "studio.asset.run" in actions and "studio.asset.create" in actions
 
 
+def test_a_workflow_run_from_the_web_is_held_to_the_project(
+    admin: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started: list[list[str]] = []
+    monkeypatch.setattr(
+        RunStore, "start", lambda self, project, args, command: started.append(args) or {"id": "x"}
+    )
+    asset_id = new_asset(admin)
+    body = {"pipeline": "workflow-toy", "from_version": "v0001", "node": "source"}
+    assert admin.post(f"/api/studio/assets/{asset_id}/run", json=body).status_code == 200
+    assert admin.post(f"/api/studio/assets/{asset_id}/resume", json={"version": "v0001"}).is_success
+    run, resume = started
+    assert "--node=source" in run
+    for args in (run, resume):
+        assert any(a.startswith("--files-under=") for a in args)
+    bad = {**body, "node": "--allow-remote"}
+    assert admin.post(f"/api/studio/assets/{asset_id}/run", json=bad).status_code == 400
+    res = admin.post(f"/api/studio/assets/{asset_id}/forget", json={"stage": "source"})
+    assert res.is_success, res.text
+    assert "studio.asset.forget" in [e["action"] for e in admin.get("/api/audit").json()]
+
+
 def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
     by_name = {t.name: t for t in TOOLS}
     changing = {n for n, t in by_name.items() if t.requires_approval}

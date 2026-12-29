@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} 測定",
       "fromCache": "{{version}} から（変更なし）",
       "keptFrom": "{{version}} から引き継ぎ",
-      "readFirst": "先に「ステージ」で確認"
+      "readFirst": "先に「ステージ」で確認",
+      "nodeActions": "{{stage}} の操作",
+      "runNode": "このノードを再実行",
+      "runUntil": "ここまで実行",
+      "forgetNode": "このキャッシュを消去",
+      "forgotten": "次の実行で作り直します"
     },
     "variants": {
       "title": "バリエーションと仕上げ",

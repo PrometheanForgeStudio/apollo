@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} pomiary",
       "fromCache": "Z {{version}}, bez zmian",
       "keptFrom": "Zachowane z {{version}}",
-      "readFirst": "Najpierw przeczytaj w Etapach"
+      "readFirst": "Najpierw przeczytaj w Etapach",
+      "nodeActions": "Akcje dla {{stage}}",
+      "runNode": "Uruchom ten węzeł ponownie",
+      "runUntil": "Uruchom do tego miejsca",
+      "forgetNode": "Wyczyść jego pamięć podręczną",
+      "forgotten": "Następne uruchomienie utworzy go od nowa"
     },
     "variants": {
       "title": "Wariacje i wykończenia",

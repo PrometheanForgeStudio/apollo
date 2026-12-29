@@ -445,7 +445,12 @@
       "measurements_other": "{{count}} ölçüm",
       "fromCache": "{{version}} sürümünden, değişmedi",
       "keptFrom": "{{version}} sürümünden korundu",
-      "readFirst": "Önce Aşamalar'da okuyun"
+      "readFirst": "Önce Aşamalar'da okuyun",
+      "nodeActions": "{{stage}} işlemleri",
+      "runNode": "Bu düğümü yeniden çalıştır",
+      "runUntil": "Buraya kadar çalıştır",
+      "forgetNode": "Önbelleğini temizle",
+      "forgotten": "Sonraki çalıştırma yeniden üretir"
     },
     "variants": {
       "title": "Varyasyonlar ve Bitişler",

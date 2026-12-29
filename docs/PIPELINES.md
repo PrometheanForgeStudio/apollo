@@ -424,7 +424,9 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 - A node's id is its stage id. A node named `preview` gives the asset its thumbnail.
 - Settings are in the file: `--param` takes only `engine`, `name`, `seed` and `provider.<node>`.
   The asset's detail tier and target do not set a workflow's triangle budget or texture size.
-- A file can name any file on the machine to import, so only the command line runs one.
+- A file can name any file on the machine to import, so only the command line runs one. From the
+  asset page a version's workflow can run again, and then imports only from inside the project
+  (`--files-under`), and no model format but `.glb`, since the others can name files elsewhere.
 - The built-in pipelines stay in Python: their stages depend on their parameters. `export` writes
   the graph one of them builds, and refuses when a stage has no node type yet (levels of detail,
   web copies, drawn back and side views, brushes, spot fixes, characters, 2D and sound).
