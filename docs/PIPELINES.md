@@ -403,6 +403,18 @@ python -m tools asset run <id> --workflow crate.workflow.json
            {"source": "process", "sourcePort": "mesh", "target": "package", "targetPort": "mesh"}]}
 ```
 
+What changes from run to run goes under `inputs`, and a parameter takes it with `{"input": name}`:
+
+```json
+{"inputs": {"model": {"title": "Model to tidy"}},
+ "nodes": [{"id": "source", "type": "file.mesh", "params": {"path": {"input": "model"}}}]}
+```
+
+`asset run <id> --workflow tidy.workflow.json --param model=/models/chair.fbx` gives it. An input
+with a `default` may be left out. `licence` and `licence_note` written for a file are not applied to
+another file given in its place: that one is `unknown` unless the run says otherwise. `export` turns
+a file or prompt into an input that defaults to the one it was exported with.
+
 Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-background`,
 `mesh.from-image`, `mesh.paint-from-photo`, `mesh.procedural`, `mesh.inspect`, `mesh.process`,
 `mesh.preview`, `check.prop`, `engine.export`. `NODE_TYPES` holds their ports and parameters.

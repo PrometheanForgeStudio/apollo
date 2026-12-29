@@ -61,10 +61,10 @@ class Check(unittest.TestCase):
             edges=[edge("a", "mesh", "b", "mesh"), edge("b", "mesh", "a", "mesh")]))
 
     def test_run_params_take_only_what_names_the_run(self):
-        params = workflow.run_params({}, {"engine": "unity"}, {"name": "Crate"})
+        params = workflow.run_params({}, {}, {"engine": "unity"}, {"name": "Crate"})
         self.assertEqual(params, {"engine": "unity", "name": "Crate"})
         with self.assertRaisesRegex(ValueError, "in its file"):
-            workflow.run_params({}, {"max_triangles": "10"}, {"name": "Crate"})
+            workflow.run_params({}, {}, {"max_triangles": "10"}, {"name": "Crate"})
 
 
 class Export(unittest.TestCase):
@@ -92,6 +92,52 @@ class Export(unittest.TestCase):
         for name, params in cases.items():
             with self.subTest(name), self.assertRaisesRegex(PlanError, "no node type for .*package"):
                 workflow.export(pipelines.get(name), params)
+
+
+class Inputs(unittest.TestCase):
+    def data(self, inputs=None, **params) -> dict:
+        given = {"path": {"input": "model"}, **params}
+        return {**graph([node("file", "file.mesh", params=given)], []),
+                "inputs": {"model": {"title": "Model"}} if inputs is None else inputs}
+
+    def params(self, data: dict, **given) -> dict:
+        return workflow.compile_workflow(data).build(given)[0].params
+
+    def test_a_run_gives_what_the_file_leaves_open(self):
+        self.assertEqual(self.params(self.data(), model="a.glb")["path"], "a.glb")
+        with self.assertRaisesRegex(ValueError, r"give model \(Model\)"):
+            self.params(self.data())
+        self.assertEqual(self.params(self.data({"model": {"default": "d.glb"}}))["path"], "d.glb")
+        self.assertEqual(workflow.placeholders(self.data()), {"model": "<model>"})
+
+    def test_a_number_given_for_text_stays_as_typed(self):
+        self.assertEqual(self.params(self.data(), model=42)["path"], "42")
+
+    def test_what_is_refused(self):
+        cases = [(self.data({}), "not declared"),
+                 (self.data({"model": {}, "other": {}}), "not used"),
+                 (self.data({"model": {"default": 3}}), "default must be str"),
+                 (self.data({"model": {"kind": "x"}}), "kind is not supported")]
+        for data, message in cases:
+            with self.subTest(message), self.assertRaisesRegex(PlanError, message):
+                workflow.compile_workflow(data)
+
+    def test_a_licence_does_not_follow_to_another_file(self):
+        fixed = self.data({"model": {"default": "mine.glb"}}, licence="own")
+        self.assertEqual(self.params(fixed)["licence"], "own")
+        self.assertEqual(self.params(fixed, model="theirs.glb")["licence"], "unknown")
+        asked = self.data({"model": {}, "licence": {"default": "own"}}, licence={"input": "licence"})
+        self.assertEqual(self.params(asked, model="a.glb")["licence"], "unknown")
+        self.assertEqual(self.params(asked, model="a.glb", licence="cc0")["licence"], "cc0")
+        carried = {"model": "a.glb", "licence": "cc0"}
+        again = workflow.run_params(asked, carried, {"model": "b.glb"}, {"name": "x"})
+        self.assertNotIn("licence", again)
+        self.assertEqual(workflow.run_params(asked, carried, {}, {"name": "x"})["licence"], "cc0")
+
+    def test_an_exported_file_is_asked_for_at_run_time(self):
+        data = workflow.export(pipelines.get("prop-3d"), {"source": "import", "path": "a.glb"})
+        self.assertEqual(data["inputs"]["path"]["default"], "a.glb")
+        self.assertEqual(self.params(data, path="b.glb")["path"], "b.glb")
 
 
 class Run(unittest.TestCase):

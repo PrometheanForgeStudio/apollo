@@ -530,7 +530,8 @@ def _handle(args: argparse.Namespace) -> int:
                     print(json.dumps(data, indent=2))
                 return 0
             pipe = workflow.compile_workflow(read_json(Path(args.file)))
-            _, rows = plan(pipe, {}, registry, allow_remote=args.allow_remote)
+            graph = read_json(Path(args.file))
+            _, rows = plan(pipe, workflow.placeholders(graph), registry, allow_remote=args.allow_remote)
         except (PlanError, KeyError, ValueError, OSError) as e:
             error = str(e.args[0]) if isinstance(e, KeyError) and e.args else str(e)
             if args.workflow_cmd == "export":
@@ -538,8 +539,11 @@ def _handle(args: argparse.Namespace) -> int:
             else:
                 _print({"ok": False, "error": error}, args.json, f"✗ {error}")
             return 1
-        _print({"ok": True, "pipeline": pipe.id, "plan": rows}, args.json,
-               "\n".join(f"{r['id']:<14} {r.get('provider', '')}  {r.get('skip_reason', '')}" for r in rows))
+        inputs = graph.get("inputs") or {}
+        _print({"ok": True, "pipeline": pipe.id, "inputs": inputs, "plan": rows}, args.json,
+               "\n".join([f"input {k:<8} {'default ' + str(v['default']) if 'default' in v else 'required'}"
+                          for k, v in inputs.items()]
+                         + [f"{r['id']:<14} {r.get('provider', '')}  {r.get('skip_reason', '')}" for r in rows]))
         return 0
 
     if args.domain == "benchmark":
@@ -652,7 +656,7 @@ def _handle(args: argparse.Namespace) -> int:
                     pipe = workflow.compile_workflow(graph, until)
                     # What another pipeline was told (a provider for its stage) is not this graph's.
                     same = carried if before.get("pipeline") == pipe.id else {}
-                    params = workflow.run_params(same, given, meant)
+                    params = workflow.run_params(graph, same, given, meant)
                     if args.no_cache:
                         if "seed" not in given:
                             params.pop("seed", None)
@@ -660,6 +664,7 @@ def _handle(args: argparse.Namespace) -> int:
                         seed = workflow.last_seed(lib, args.id, pipe.id)
                         if seed is not None:
                             params["seed"] = seed
+                    pipe.build(dict(params))    # a missing input is said before a version is made
             except (PlanError, ValueError, OSError) as e:
                 print(f"✗ {e}", file=sys.stderr)
                 return 1

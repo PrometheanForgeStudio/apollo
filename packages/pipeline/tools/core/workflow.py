@@ -5,12 +5,16 @@ resume and licence records as a built-in one. The built-in pipelines stay in Pyt
 stages depend on their parameters; `export` writes down the graph one of them builds for a given
 set of parameters.
 
+What changes from run to run is declared under `inputs`, and a node's parameter takes one with
+`{"input": name}`. An input without a `default` has to be given.
+
 A workflow can read any file its nodes name, so only the command line runs a file. A version keeps
 its workflow in its record, which is what `resume` and a run from a stage read.
 """
 
 from __future__ import annotations
 
+import json
 import random
 import re
 from dataclasses import dataclass, field
@@ -31,6 +35,11 @@ _WORKFLOW_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 # Stage ids the engine or the package step give a meaning of their own.
 _RESERVED = ("request", "engine-import", "engine-check", "package", "web", "lods")
 APPROVALS = ("none", "before", "after")
+_INPUT_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+# Run parameters that mean something of their own.
+_TAKEN = ("engine", "name", "seed", "change_version")
+# What a file is declared to be. It speaks for that file, not for another given in its place.
+_DECLARED = {"licence": "unknown", "licence_note": ""}
 
 
 @dataclass(frozen=True)
@@ -106,6 +115,13 @@ def _value_ok(value: object, kind: type) -> bool:
     return isinstance(value, kind)
 
 
+def _input_of(value: object) -> str | None:
+    """The input a parameter takes its value from, if it does."""
+    if isinstance(value, dict) and set(value) == {"input"} and isinstance(value["input"], str):
+        return value["input"]
+    return None
+
+
 def _only(data: dict, known: tuple[str, ...], what: str, problems: list[str]) -> None:
     unknown = sorted(set(data) - set(known))
     if unknown:
@@ -143,7 +159,7 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             continue
         _only(params, tuple(kind.params), f"node {nid}: params", problems)
         for name, value in params.items():
-            if name in kind.params and not _value_ok(value, kind.params[name]):
+            if name in kind.params and _input_of(value) is None and not _value_ok(value, kind.params[name]):
                 problems.append(f"node {nid}: {name} must be {kind.params[name].__name__}, not {value!r}")
         for name in kind.required:
             if params.get(name) in (None, ""):
@@ -153,6 +169,37 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
     if exports > 1:
         problems.append(f"only one {ENGINE_EXPORT} node is supported")
     return nodes
+
+
+def input_types(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str, type]:
+    """What each declared input has to be: the type of the parameters that take it."""
+    declared = data.get("inputs") or {}
+    if not isinstance(declared, dict):
+        problems.append("inputs must be an object")
+        return {}
+    types: dict[str, type] = {}
+    for nid, node in nodes.items():
+        params = node.get("params")
+        for name, value in params.items() if isinstance(params, dict) else ():
+            source, kind = _input_of(value), NODE_TYPES[node["type"]].params.get(name)
+            if source is None or kind is None:
+                continue
+            if source not in declared:
+                problems.append(f"node {nid}: {name} takes input {source!r}, which is not declared")
+            elif types.setdefault(source, kind) is not kind:
+                problems.append(f"input {source!r} feeds both {types[source].__name__} and {kind.__name__}")
+    for name, spec in declared.items():
+        if not _INPUT_NAME.match(name) or name in _TAKEN:
+            problems.append(f"input {name!r}: the name must be a-z, 0-9, _ -, and not {', '.join(_TAKEN)}")
+        if not isinstance(spec, dict):
+            problems.append(f"input {name!r} must be an object")
+            continue
+        _only(spec, ("title", "default"), f"input {name!r}", problems)
+        if name not in types:
+            problems.append(f"input {name!r} is not used by any node")
+        elif not _value_ok(spec.get("default"), types[name]):
+            problems.append(f"input {name!r}: the default must be {types[name].__name__}")
+    return types
 
 
 def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str, dict[str, tuple[str, str]]]:
@@ -206,12 +253,13 @@ def _check(data: object) -> tuple[dict[str, dict], dict, list[str]]:
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise PlanError(f"not a workflow: schema must be {SCHEMA!r}")
     problems: list[str] = []
-    _only(data, ("schema", "id", "version", "label", "nodes", "edges", "main"), "workflow", problems)
+    _only(data, ("schema", "id", "version", "label", "inputs", "nodes", "edges", "main"), "workflow", problems)
     if not _WORKFLOW_ID.match(str(data.get("id") or "")):
         problems.append("id must be a-z, 0-9 and -, at most 55 characters")
     if not isinstance(data.get("nodes", []), list) or not isinstance(data.get("edges", []), list):
         raise PlanError("nodes and edges must be lists")
     nodes = _nodes(data, problems)
+    input_types(data, nodes, problems)
     wires = _wires(data, nodes, problems)
     order = _order(nodes, wires, problems) if not problems else []
     main = data.get("main")
@@ -253,9 +301,50 @@ def _feeding(wires: dict, nid: str) -> set[str]:
     return found
 
 
+def _given(params: dict, name: str, kind: type, spec: dict) -> object:
+    """The value of an input for this run, recorded in `params` when it was given."""
+    value = params.get(name)
+    if value is None or value == "":
+        if "default" in spec:
+            return spec["default"]
+        raise ValueError(f"give {name}" + (f" ({spec['title']})" if spec.get("title") else ""))
+    if kind is str and not isinstance(value, str):
+        value = json.dumps(value)    # the command line reads `42` as a number
+    if not _value_ok(value, kind):
+        raise ValueError(f"{name} must be {kind.__name__}, not {value!r}")
+    params[name] = value
+    return value
+
+
+def _values(data: dict, node: dict, types: dict[str, type], params: dict) -> dict:
+    """A node's parameters for this run."""
+    declared = data.get("inputs") or {}
+    written = node.get("params") or {}
+    values = {}
+    for name, value in written.items():
+        source = _input_of(value)
+        values[name] = value if source is None else _given(params, source, types[source], declared[source])
+    path = _input_of(written.get("path"))
+    if path and values["path"] != declared[path].get("default"):
+        for name, unsaid in _DECLARED.items():
+            source = _input_of(written.get(name))
+            if source is None or params.get(source) in (None, ""):
+                values[name] = unsaid
+    return values
+
+
+def placeholders(data: dict) -> dict:
+    """A stand-in for every input that has to be given, to resolve a workflow without running it."""
+    nodes, _, _ = _check(data)
+    stand_in = {str: "<{}>", int: 1, float: 1.0, bool: False}
+    return {name: stand_in[kind].format(name) if kind is str else stand_in[kind]
+            for name, kind in input_types(data, nodes, []).items() if "default" not in data["inputs"][name]}
+
+
 def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
     """The workflow as a pipeline the engine runs. `until` stops at that node: it and what feeds it."""
     nodes, wires, order = _check(data)
+    types = input_types(data, nodes, [])
     if until:
         if until not in nodes:
             raise PlanError(f"no node {until!r}; nodes: {', '.join(order)}")
@@ -282,7 +371,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                     timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
                     engine_marks="engine-verified", approval_before_package=approval == "before")
                 continue
-            values = {**kind.defaults, **{k: v for k, v in (node.get("params") or {}).items() if v is not None}}
+            values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None}}
             if "seed" in kind.params:
                 values.setdefault("seed", int(seed))
             if node["type"] == "mesh.procedural":
@@ -307,11 +396,22 @@ def pipeline_of(record: dict) -> Pipeline:
     return builtin_pipeline(record["pipeline"])
 
 
-def run_params(carried: dict, given: dict, asset: dict) -> dict:
-    """A workflow run's parameters. Its settings are in the file: only what names the run is taken."""
-    extra = sorted(k for k in given if k not in ("engine", "name", "seed") and not k.startswith("provider."))
+def run_params(data: dict, carried: dict, given: dict, asset: dict) -> dict:
+    """A workflow run's parameters: what names the run, and the workflow's inputs. Its other
+    settings are in the file."""
+    inputs = data.get("inputs") or {}
+    extra = sorted(k for k in given
+                   if k not in ("engine", "name", "seed", *inputs) and not k.startswith("provider."))
     if extra:
-        raise ValueError(f"{', '.join(extra)}: a workflow's settings are in its file")
+        takes = f" It takes: {', '.join(inputs)}." if inputs else ""
+        raise ValueError(f"{', '.join(extra)}: a workflow's settings are in its file.{takes}")
+    carried = dict(carried)
+    for node in data.get("nodes") or []:
+        written = node.get("params") or {}
+        path = _input_of(written.get("path"))
+        if path in given and given[path] != carried.get(path):
+            for name in _DECLARED:    # said about the earlier file
+                carried.pop(_input_of(written.get(name)), None)
     params = {**carried, **given}
     params.setdefault("name", asset["name"])
     params.setdefault("engine", asset.get("engine", "godot"))
@@ -366,6 +466,16 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     edges: list[dict] = []
     ports: dict[str, tuple[str, str]] = {}      # "<stage>:<artifact>" -> (node, port)
     missing: list[str] = []
+    inputs: dict[str, dict] = {}
+
+    def ask(stage: Stage, name: str, value: object) -> dict:
+        """Declare an input that defaults to what was written, and refer to it."""
+        spec = {"title": f"{stage.title}: {name.replace('_', ' ')}", "default": value}
+        key = name
+        if inputs.get(key, spec)["default"] != value:
+            key = f"{stage.id}-{name}".replace(".", "-")
+        inputs.setdefault(key, spec)
+        return {"input": key}
 
     def connect(target: str, port: str, ref: str, stage_id: str) -> None:
         if ref not in ports:
@@ -397,6 +507,11 @@ def export(pipeline: Pipeline, params: dict) -> dict:
         for own in ("seed", "name"):
             if own not in given:
                 values.pop(own, None)
+        asked = [k for k in ("prompt", "path") if values.get(k)]
+        if "path" in asked:
+            asked += [k for k in _DECLARED if k in values]
+        for k in asked:
+            values[k] = ask(stage, k, values[k])
         if values:
             node["params"] = values
         if stage.approval:
@@ -417,6 +532,6 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     for i, node in enumerate(nodes):
         node["position"] = {"x": 260 * i, "y": 0}
     data = {"schema": SCHEMA, "id": pipeline.id, "version": 1, "label": pipeline.title,
-            "nodes": nodes, "edges": edges}
+            **({"inputs": inputs} if inputs else {}), "nodes": nodes, "edges": edges}
     compile_workflow(data)      # what is written must be readable
     return data
