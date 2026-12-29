@@ -84,6 +84,8 @@ class ForAnEditor(unittest.TestCase):
         self.assertTrue(types["file.mesh"]["params"]["path"]["required"])
         for kind in types.values():
             self.assertTrue(kind["title"])
+        self.assertTrue(types["text.script"]["params"]["script"]["lines"])
+        self.assertFalse(types["file.mesh"]["params"]["path"]["lines"])
         json.dumps(types)  # the server passes it on as it is
 
 
@@ -101,8 +103,8 @@ class Export(unittest.TestCase):
             self.assertEqual(shape(again), shape(built))
 
     def test_a_stage_with_no_node_type_is_named_not_left_out(self):
-        with self.assertRaisesRegex(PlanError, "no node type for source, process"):
-            workflow.export(pipelines.get("prop-3d"), {"fix_version": "v0001", "spots": "fill,0,0,0,small"})
+        with self.assertRaisesRegex(PlanError, "no node type for listing, download"):
+            workflow.export(pipelines.get("market-3d"), {"source": "sketchfab", "model_id": "abc"})
 
     def test_the_2d_and_audio_pipelines_are_workflows(self):
         def shape(stages, seeded):
@@ -328,6 +330,78 @@ class Characters(unittest.TestCase):
                       edge("small", "mesh", "out", "web")])
         stages = {s.id: s for s in workflow.compile_workflow(data).build({})}
         self.assertEqual(stages["package"].inputs, {"web": "small:mesh"})
+
+
+class Changes(unittest.TestCase):
+    def test_the_change_pipelines_are_workflows(self):
+        def shape(stages):
+            # "auto" and "" are what these do when nothing is said.
+            return [(s.id, s.title, s.capability, s.provider, s.inputs, s.approval, s.marks, s.optional, s.timeout_s,
+                     getattr(s.builtin, "__qualname__", None),
+                     {k: v for k, v in s.params.items()
+                      if v is not None and (k, v) not in (("cleanup", "auto"), ("textures", ""))})
+                    for s in stages]
+
+        fix = {"fix_version": "v0001", "spots": "fill,0,0,0,small"}
+        skin = {"skin_version": "v0001", "skin": "make it gold", "skin_seed": 5}
+        cases = {
+            "change-3d": [{"change_version": "v0001", "script": "print(1)"},
+                          {"change_version": "v0001", "script": "print(1)", "textures": "wood:1k",
+                           "engine": "generic"}],
+            "create-3d": [{"script": "print(1)"}],
+            "copy-3d": [{"path": "a.glb"}, {"path": "a.glb", "base_version": "v0001"},
+                        {"from_asset": "x", "from_version": "v0002", "max_triangles": 100}],
+            "finishes-3d": [{"change_version": "v0001",
+                             "finishes": '[{"name": "Red", "materials": {"Paint": [1, 0, 0]}}]'}],
+            "prop-3d": [fix, skin, {**skin, "back_view": "draw", "web_copy": "yes", "lods": "2"}],
+            "character-3d": [fix, skin, {**skin, "back_view": "draw", "web_copy": "yes"},
+                             {**fix, "provider.rig": "skintokens", "motions": "walk"}],
+        }
+        for installed in (True, False):
+            with mock.patch.object(BirefNet, "detect", lambda self: ProviderStatus(True)), \
+                    mock.patch.object(PixelMatch, "detect", lambda self: ProviderStatus(installed)), \
+                    mock.patch.object(Pixal3D, "detect", lambda self: ProviderStatus(False)):
+                for name, given in cases.items():
+                    for case in given:
+                        with self.subTest(name, installed=installed, case=str(case)):
+                            params = {"name": "thing", "engine": "godot", "seed": 41, **case}
+                            data = workflow.export(pipelines.get(name), dict(params))
+                            built = pipelines.get(name).build(dict(params))
+                            pipe = workflow.compile_workflow(data)
+                            again = pipe.build({"name": "thing", "engine": params["engine"], "seed": 41})
+                            self.assertEqual(shape(again), shape(built))
+                            ids = {s.id for s in built}
+                            self.assertEqual([r for s in built for r in s.inputs.values()
+                                              if r.split(":")[0] not in ids], [])
+
+    def script(self, step: str = "change", text: str = "script", **more) -> dict:
+        return graph([node(text, "text.script", params={"script": "print(1)"}), node(step, "mesh.change", **more)],
+                     [edge(text, "script", step, "script")])
+
+    def test_a_script_always_waits_for_a_person(self):
+        stages = {s.id: s for s in workflow.compile_workflow(self.script()).build({})}
+        self.assertEqual(stages["change"].approval, "before")
+        with self.assertRaisesRegex(PlanError, "approval cannot be 'none'"):
+            workflow.compile_workflow(self.script(approval="none"))
+
+    def test_a_script_node_cannot_hide_under_another_name(self):
+        # The server keeps agents from approving `change`, and the asset page shows `script`.
+        with self.assertRaisesRegex(PlanError, "must be called 'change'"):
+            workflow.compile_workflow(self.script(step="tidy"))
+        with self.assertRaisesRegex(PlanError, "must be called 'script'"):
+            workflow.compile_workflow(self.script(text="notes"))
+
+    def test_the_web_cannot_copy_a_model_from_outside_the_project(self):
+        stages = workflow.compile_workflow(graph([node("c", "mesh.copy", params={"path": "/elsewhere/a.glb"})],
+                                                 [])).build({})
+        with self.assertRaisesRegex(PlanError, "not inside the project"):
+            workflow.refuse_files(stages, ["."])
+
+    def test_only_a_copy_over_a_version_has_a_before(self):
+        data = graph([node("c", "mesh.copy", params={"path": "a.glb"}), node("k", "rig.still-there")],
+                     [edge("c", "before", "k", "before"), edge("c", "mesh", "k", "after")])
+        with self.assertRaisesRegex(PlanError, "before needs base_version"):
+            workflow.compile_workflow(data)
 
 
 class Connections(unittest.TestCase):

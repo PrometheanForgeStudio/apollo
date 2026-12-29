@@ -25,8 +25,9 @@ from pathlib import Path
 from tools.core import engines
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.licensing import CLASSIFICATIONS
-from tools.core.pipelines import (_animation_parts, _bind_parts, _face_front, _graft_base, _joint_base, _move_joints,
-                                  _package_sheet, _package_sprites, _part_drawing, _parts_base, _rigged_version,
+from tools.core.pipelines import (SCRIPT_LIMIT, _animation_parts, _bind_parts, _change_base, _change_script, _copy_model,
+                                  _face_front, _finish_model, _graft_base, _joint_base, _keep_rig, _move_joints,
+                                  _reuse_version, _skin_base, _skin_rig, _package_sheet, _package_sprites, _part_drawing, _parts_base, _rigged_version,
                                   _sprite_preview, _unity_bone_names, _validate_character, _validate_prop,
                                   _validate_sheet, _validate_sprites, get as builtin_pipeline)
 # After `pipelines`, which these two and it import each other through.
@@ -363,6 +364,68 @@ NODE_TYPES.update({
         params={"max_triangles": int, "target_height_m": float, "max_texture_px": int},
         defaults={"max_texture_px": 2048}, marks="validated"),
 })
+# What a skin starts from, by port: the type of each artifact of the version.
+_SKIN_BASE = {"mesh": "mesh", "report": "report", "final": "mesh", "final_report": "report", "shape": "shape",
+              "shape_info": "report", "input": "image", "input_back": "image"}
+
+NODE_TYPES.update({
+    # Changes to an earlier version
+    "version.edit": _rig_step(_change_base, "Take the model of a version to change", params={"version": str},
+                              required=("version",), marks="generated"),
+    "text.script": _own(_change_script, "Save the change script", outputs={"script": ("script", "script")},
+                        params={"script": str}, required=("script",), marks="generated", gates=("none",)),
+    "mesh.change": NodeType(
+        "mesh.script", "blender-script", inputs={"mesh": "mesh", "script": "script"}, optional_inputs=("mesh",),
+        outputs=dict(_RIGGED), params={"textures": str}, defaults={"textures": ""},
+        title="Run the change script", marks="processed", timeout_s=900, gates=("before",)),
+    "rig.still-there": _own(_keep_rig, "Bones and motions are still there",
+                            inputs={"before": "mesh", "after": "mesh"}),
+    "mesh.copy": _own(_copy_model, "Copy the model",
+                      outputs={"mesh": ("mesh", "mesh"), "before": ("mesh", "before")},
+                      params={"path": str, "from_asset": str, "from_version": str, "base_version": str},
+                      marks="generated"),
+    "mesh.finishes": _rig_step(_finish_model, "Add the finishes", inputs={"mesh": "mesh"},
+                               params={"finishes": str}, required=("finishes",)),
+    "check.model": _own(
+        _validate_prop, "Check the model", inputs={"mesh": "mesh"}, outputs={"report": ("report", "report")},
+        params={"max_triangles": int, "max_texture_px": int}, defaults={"max_texture_px": 2048},
+        fixed={"report_only": True}, marks="validated"),
+    # Spot fix
+    "version.spot-base": _own(
+        _reuse_version, "Take the mesh of a version",
+        outputs={"mesh": ("mesh", "mesh"), "report": ("report", "report"), "views": ("views", "views")},
+        params={"version": str}, required=("version",), marks="generated"),
+    "mesh.fix-spot": NodeType(
+        "mesh.patch-spot", "spot-fix", inputs={"mesh": "mesh", "report": "report", "views": "views"},
+        outputs=dict(_RIGGED), params={"spots": str}, required=("spots",), title="Spot fix", marks="processed",
+        timeout_s=1800),
+    # Skins
+    "version.skin-base": _own(
+        _skin_base, "Take the model of a version to repaint",
+        outputs={port: (kind, port) for port, kind in _SKIN_BASE.items()},
+        params={"version": str, "back": bool}, defaults={"back": False}, required=("version",), marks="generated"),
+    "image.recolour": _redraw("image.recolour", "Repaint the picture", params={"instruction": str, "side": str},
+                              required=("instruction",)),
+    "mesh.repaint": NodeType(
+        "mesh.repaint.shape", "pixal3d",
+        inputs={"image": "image", "back": "image", "original": "image", "original_back": "image",
+                "shape": "shape", "shape_info": "report"},
+        optional_inputs=("back", "original_back"),
+        outputs={"mesh": ("mesh", "mesh"), "raw": ("mesh", "raw"), "cameras": ("json", "cameras"),
+                 "picture": ("image", "picture"), "picture_back": ("image", "picture_back")},
+        params=_SEEDED, title="Paint the saved shape", marks="generated"),
+    "mesh.bake-paint": NodeType(
+        "mesh.bake-paint", "blender-repaint", inputs={"mesh": "mesh", "report": "report", "paint": "mesh"},
+        outputs={**_RIGGED, "colour": ("image", "colour"), "orm": ("image", "orm")}, title="Bake the new paint",
+        marks="processed", timeout_s=1800),
+    "rig.repaint": _rig_step(
+        _skin_rig, "Put the paint on the rigged model",
+        inputs={"final": "mesh", "report": "report", "colour": "image", "orm": "image"},
+        optional_inputs=("colour", "orm"), outputs=dict(_RIGGED)),
+})
+# The server lets only a person approve the stage named `change`, and the asset page shows the script
+# of the stage named `script` beside it. Under another name, neither would hold.
+_NAMED = {"text.script": "script", "mesh.change": "change"}
 # The step names these two are given by the built-in pipelines, which are otherwise reserved.
 _OWN_IDS = {"lods": "mesh.lod", "web": "mesh.compress"}
 # A version has one check record and one export folder.
@@ -378,7 +441,7 @@ _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list
 
 
 # Text settings that can run to several lines: an editor must give them a field that keeps the breaks.
-_LINES = ("prompt", "prompts", "lyrics", "annotation", "instruction", "inputs")
+_LINES = ("script", "prompt", "prompts", "lyrics", "annotation", "instruction", "inputs")
 
 
 def node_types() -> dict:
@@ -444,7 +507,9 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
                 and _OWN_IDS.get(nid) != node["type"]:
             problems.append(f"node id {nid!r} is reserved")
         nodes[nid] = node
-        approval = node.get("approval") or "none"
+        if nid != _NAMED.get(node["type"], nid):
+            problems.append(f"node {nid}: a {node['type']} node must be called {_NAMED[node['type']]!r}")
+        approval = node.get("approval") or kind.gates[0]
         if approval not in kind.gates:
             problems.append(f"node {nid}: approval cannot be {approval!r}")
         if node.get("provider") and not kind.capability:
@@ -524,6 +589,10 @@ def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str,
             problems.append(f"{name}: {target}:{port} has two connections")
         else:
             wires[target][port] = (source, out)
+    for source, port in (w for ports in wires.values() for w in ports.values()):
+        if nodes[source]["type"] == "mesh.copy" and port == "before" \
+                and not (nodes[source].get("params") or {}).get("base_version"):
+            problems.append(f"node {source}: before needs base_version")
     for nid, node in nodes.items():
         kind = NODE_TYPES[node["type"]]
         for port in kind.inputs:
@@ -586,7 +655,7 @@ def _main(data: dict, nodes: dict, wires: dict, order: list[str]) -> str:
         if nodes[nid]["type"] == ENGINE_EXPORT:
             return _ref(nodes, *wires[nid]["mesh"])
     outputs = [(n, port, kind) for n in order
-               for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items() if port != "raw"]
+               for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items() if port not in ("raw", "before")]
     made = [o for o in outputs if not nodes[o[0]]["type"].endswith(".preview")
             and not nodes[o[0]]["type"].startswith("preview.")]
     for wanted in ("mesh", "sheet-prop", "audio", "image"):
@@ -685,8 +754,8 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
         for nid in order:
             node, kind = nodes[nid], NODE_TYPES[nodes[nid]["type"]]
             inputs = {port: _ref(nodes, *source) for port, source in wires[nid].items()}
-            approval = node.get("approval")
-            approval = None if approval in (None, "none") else approval
+            approval = node.get("approval") or kind.gates[0]
+            approval = None if approval == "none" else approval
             if node["type"] == ENGINE_EXPORT:
                 engine = engines.get(params.get("engine") or "godot")
                 stages += engines.engine_tail_stages(
@@ -697,6 +766,8 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 continue
             values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None},
                       **kind.fixed}
+            if len(str(values.get("script") or "")) > SCRIPT_LIMIT:
+                raise ValueError(f"node {nid}: a script has at most {SCRIPT_LIMIT} characters")
             offset = values.pop("seed_offset", 0)
             written = node.get("params") or {}
             # `"seed": null` leaves the tool its own.
@@ -809,7 +880,8 @@ def refuse_files(stages: list[Stage], roots: list[str]) -> None:
             raise PlanError(f"{stage.id}: an add-on's inputs can name any file; run it from the command line")
         if stage.capability == "mesh.compile.from-text" and stage.params.get("source"):
             raise PlanError(f"{stage.id}: a Kiln source file is compiled as written; run it from the command line")
-        if stage.capability != "source.import":
+        copied = stage.builtin is _copy_model and not stage.params.get("from_asset") and stage.params.get("path")
+        if stage.capability != "source.import" and not copied:
             continue
         path = check(Path(str(stage.params.get("path") or "")), stage.id)
         suffix = path.suffix.lower()
@@ -847,7 +919,11 @@ def _type_of(stage: Stage, stages: list[Stage]) -> str | None:
     if stage.builtin:
         if hasattr(stage.builtin, "part"):
             return "version.part"
-        return next((name for name, kind in NODE_TYPES.items() if kind.builtin is stage.builtin), None)
+        # Two node types can be the same step, told apart by a setting one of them fixes.
+        found = [(name, kind) for name, kind in NODE_TYPES.items() if kind.builtin is stage.builtin]
+        fixed = [name for name, kind in found
+                 if kind.fixed and all(stage.params.get(k) == v for k, v in kind.fixed.items())]
+        return next(iter(fixed or [name for name, kind in found if not kind.fixed]), None)
     if stage.capability == "source.import":
         if stage.params.get("made_in_apollo"):
             return "file.mask"

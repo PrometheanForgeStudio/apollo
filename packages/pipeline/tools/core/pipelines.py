@@ -416,7 +416,8 @@ def _skin_stages(p: dict, stages: list[Stage], character: bool) -> list[Stage]:
         final = "rig:mesh"
     # From the validation on, the pipeline is the usual one, pointed at the skinned model.
     moved = {ref: final for ref in ("animate:mesh", "bone-names:mesh")}
-    for stage in stages[next(i for i, s in enumerate(stages) if s.id == "validate"):]:
+    # A character's web copy is made just before it, of the model the package step also takes.
+    for stage in stages[next(i for i, s in enumerate(stages) if s.id == "validate" or (character and s.id == "web")):]:
         plan.append(replace(stage, inputs={k: moved.get(v, v) for k, v in stage.inputs.items()},
                             params={k: moved.get(v, v) if isinstance(v, str) else v
                                     for k, v in stage.params.items()}))

@@ -166,6 +166,7 @@ test("every starting point is drawn, with its connections, and can be run", asyn
     "prop-3d-from-brief",
     "prop-sheet-3d",
     "character-3d",
+    "copy-3d",
     "sprite-2d",
     "tileset-2d",
     "texture-pbr",
@@ -237,4 +238,23 @@ test("a setting of several lines keeps them, and leaving a field changes nothing
     "An object jumps.",
     "An object waves.",
   ])
+})
+
+test("a script keeps its lines in the editor", async ({ page, apollo }) => {
+  await apollo.newGame()
+  await page.goto("/workflows/")
+  await page.getByRole("button", { name: "New workflow" }).click()
+  await page.getByRole("dialog").getByLabel("Name").fill("Scripted")
+  await page.getByRole("button", { name: "Create" }).click()
+
+  await add(page, "text.script")
+  await node(page, "text.script").click()
+  const script = page.getByLabel("script *")
+  const lines = "import bpy\nprint(bpy.app.version)"
+  await script.fill(lines)
+  // Leaving the field keeps what was typed; coming back and leaving again must not flatten it.
+  await page.getByLabel("Title").click()
+  await script.click()
+  await page.getByLabel("Title").click()
+  await expect(script).toHaveValue(lines)
 })
