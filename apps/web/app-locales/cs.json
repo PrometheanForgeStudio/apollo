@@ -1360,7 +1360,20 @@
       "fit": "Přizpůsobit zobrazení",
       "showRun": "Zobrazit běh na",
       "noRun": "Tento postup ještě neběžel.",
-      "openAsset": "Otevřít asset"
+      "openAsset": "Otevřít asset",
+      "runTo": "Spustit až sem",
+      "runToDescription": "Spustí {{node}} a to, co do něj vede, nic dalšího.",
+      "batch": "Hromadné spuštění",
+      "batchDescription": "Jeden běh uloženého postupu na řádek, každý na novém assetu. Náročné běhy na sebe čekají.",
+      "batchName": "Název assetu",
+      "batchStatus": "Stav",
+      "batchAdd": "Přidat řádek",
+      "batchRun": "Spustit řádky: {{count}}",
+      "batchRemove": "Odebrat řádek {{number}}",
+      "askAssistant": "Zeptat se Apolla",
+      "export": "Exportovat",
+      "changedOutside": "Uložený postup se změnil jinde. Vaše neuložené úpravy zůstávají; uložením tu změnu přepíšete.",
+      "reloaded": "Načtena změna tohoto postupu. Krok zpět ji vrátí."
     }
   },
   "assistant": {

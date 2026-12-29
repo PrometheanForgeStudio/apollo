@@ -1354,7 +1354,20 @@
       "fit": "Ajustar vista",
       "showRun": "Mostrar una ejecución en",
       "noRun": "Este flujo aún no se ha ejecutado.",
-      "openAsset": "Abrir asset"
+      "openAsset": "Abrir asset",
+      "runTo": "Ejecutar hasta aquí",
+      "runToDescription": "Ejecuta {{node}} y lo que lo alimenta, nada más.",
+      "batch": "Ejecución por lotes",
+      "batchDescription": "Una ejecución del flujo guardado por fila, cada una en un asset nuevo. Las ejecuciones pesadas esperan su turno.",
+      "batchName": "Nombre del asset",
+      "batchStatus": "Estado",
+      "batchAdd": "Añadir fila",
+      "batchRun": "Ejecutar filas: {{count}}",
+      "batchRemove": "Quitar fila {{number}}",
+      "askAssistant": "Preguntar a Apollo",
+      "export": "Exportar",
+      "changedOutside": "El flujo guardado ha cambiado en otro sitio. Se conservan tus cambios sin guardar; al guardar se sustituye ese cambio.",
+      "reloaded": "Se ha cargado un cambio de este flujo. Deshacer lo revierte."
     }
   },
   "assistant": {

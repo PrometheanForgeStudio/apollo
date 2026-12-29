@@ -1360,7 +1360,20 @@
       "fit": "Dopasuj widok",
       "showRun": "Pokaż przebieg dla",
       "noRun": "Ten przepływ nie był jeszcze uruchomiony.",
-      "openAsset": "Otwórz zasób"
+      "openAsset": "Otwórz zasób",
+      "runTo": "Uruchom do tego miejsca",
+      "runToDescription": "Uruchamia {{node}} i to, co go zasila, nic więcej.",
+      "batch": "Uruchomienie wsadowe",
+      "batchDescription": "Jeden przebieg zapisanego przepływu na wiersz, każdy na nowym zasobie. Ciężkie przebiegi czekają w kolejce.",
+      "batchName": "Nazwa zasobu",
+      "batchStatus": "Stan",
+      "batchAdd": "Dodaj wiersz",
+      "batchRun": "Uruchom wiersze: {{count}}",
+      "batchRemove": "Usuń wiersz {{number}}",
+      "askAssistant": "Zapytaj Apollo",
+      "export": "Eksportuj",
+      "changedOutside": "Zapisany przepływ zmienił się gdzie indziej. Niezapisane zmiany zostają; zapis zastąpi tamtą zmianę.",
+      "reloaded": "Wczytano zmianę tego przepływu. Cofnij ją usunie."
     }
   },
   "assistant": {

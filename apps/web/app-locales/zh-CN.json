@@ -1354,7 +1354,20 @@
       "fit": "适应视图",
       "showRun": "显示其运行结果",
       "noRun": "此工作流尚未运行。",
-      "openAsset": "打开资产"
+      "openAsset": "打开资产",
+      "runTo": "运行到此处",
+      "runToDescription": "只运行 {{node}} 及其上游节点。",
+      "batch": "批量运行",
+      "batchDescription": "每行用新资产运行一次已保存的工作流。耗资源的任务依次排队。",
+      "batchName": "资产名称",
+      "batchStatus": "状态",
+      "batchAdd": "添加行",
+      "batchRun": "运行行数：{{count}}",
+      "batchRemove": "删除第 {{number}} 行",
+      "askAssistant": "询问 Apollo",
+      "export": "导出",
+      "changedOutside": "已保存的工作流在别处被更改。你未保存的编辑已保留；保存将覆盖那次更改。",
+      "reloaded": "已载入对此工作流的更改。撤销即可还原。"
     }
   },
   "assistant": {

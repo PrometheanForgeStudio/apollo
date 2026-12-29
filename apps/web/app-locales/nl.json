@@ -1354,7 +1354,20 @@
       "fit": "Passend maken",
       "showRun": "Run tonen op",
       "noRun": "Deze workflow is nog niet uitgevoerd.",
-      "openAsset": "Asset openen"
+      "openAsset": "Asset openen",
+      "runTo": "Tot hier uitvoeren",
+      "runToDescription": "Voert {{node}} en wat eraan voorafgaat uit, meer niet.",
+      "batch": "Batchrun",
+      "batchDescription": "Eén run van de opgeslagen workflow per rij, elk op een nieuwe asset. Zware runs wachten op elkaar.",
+      "batchName": "Naam van asset",
+      "batchStatus": "Status",
+      "batchAdd": "Rij toevoegen",
+      "batchRun": "Rijen uitvoeren: {{count}}",
+      "batchRemove": "Rij {{number}} verwijderen",
+      "askAssistant": "Vraag Apollo",
+      "export": "Exporteren",
+      "changedOutside": "De opgeslagen workflow is elders gewijzigd. Je niet-opgeslagen bewerkingen blijven; opslaan vervangt die wijziging.",
+      "reloaded": "Een wijziging van deze workflow is geladen. Ongedaan maken draait die terug."
     }
   },
   "assistant": {

@@ -1357,7 +1357,20 @@
       "fit": "Potrivește vizualizarea",
       "showRun": "Arată o rulare pentru",
       "noRun": "Acest flux nu a fost rulat încă.",
-      "openAsset": "Deschide resursa"
+      "openAsset": "Deschide resursa",
+      "runTo": "Rulează până aici",
+      "runToDescription": "Rulează {{node}} și ce îl alimentează, nimic altceva.",
+      "batch": "Rulare în serie",
+      "batchDescription": "O rulare a fluxului salvat pentru fiecare rând, fiecare pe o resursă nouă. Rulările grele își așteaptă rândul.",
+      "batchName": "Numele resursei",
+      "batchStatus": "Stare",
+      "batchAdd": "Adaugă rând",
+      "batchRun": "Rânduri de rulat: {{count}}",
+      "batchRemove": "Elimină rândul {{number}}",
+      "askAssistant": "Întreabă Apollo",
+      "export": "Exportă",
+      "changedOutside": "Fluxul salvat s-a schimbat în altă parte. Modificările nesalvate se păstrează; salvarea înlocuiește acea schimbare.",
+      "reloaded": "S-a încărcat o modificare a acestui flux. Anulează o retrage."
     }
   },
   "assistant": {

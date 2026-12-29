@@ -26,6 +26,9 @@ function setOpen(next: boolean) {
   listeners.forEach((listener) => listener())
 }
 
+/** Opens the side panel, for a page that has something to ask there. */
+export const openAssistant = () => setOpen(true)
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => void listeners.delete(listener)

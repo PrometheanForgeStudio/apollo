@@ -1354,7 +1354,20 @@
       "fit": "Ansicht anpassen",
       "showRun": "Lauf anzeigen für",
       "noRun": "Noch kein Lauf dieses Workflows.",
-      "openAsset": "Asset öffnen"
+      "openAsset": "Asset öffnen",
+      "runTo": "Bis hier ausführen",
+      "runToDescription": "Führt {{node}} und dessen Vorstufen aus, mehr nicht.",
+      "batch": "Stapellauf",
+      "batchDescription": "Ein Lauf des gespeicherten Workflows pro Zeile, jeweils auf einem neuen Asset. Aufwendige Läufe warten aufeinander.",
+      "batchName": "Asset-Name",
+      "batchStatus": "Status",
+      "batchAdd": "Zeile hinzufügen",
+      "batchRun": "Zeilen ausführen: {{count}}",
+      "batchRemove": "Zeile {{number}} entfernen",
+      "askAssistant": "Apollo fragen",
+      "export": "Exportieren",
+      "changedOutside": "Der gespeicherte Workflow wurde anderswo geändert. Ihre ungespeicherten Änderungen bleiben; Speichern ersetzt jene Änderung.",
+      "reloaded": "Eine Änderung an diesem Workflow wurde geladen. Rückgängig nimmt sie zurück."
     }
   },
   "assistant": {

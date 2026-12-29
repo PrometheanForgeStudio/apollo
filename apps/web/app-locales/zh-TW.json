@@ -1354,7 +1354,20 @@
       "fit": "符合視窗",
       "showRun": "顯示其執行結果",
       "noRun": "此工作流程尚未執行。",
-      "openAsset": "開啟資產"
+      "openAsset": "開啟資產",
+      "runTo": "執行到此處",
+      "runToDescription": "只執行 {{node}} 及其上游節點。",
+      "batch": "批次執行",
+      "batchDescription": "每列用新資產執行一次已儲存的工作流程。耗資源的工作依序排隊。",
+      "batchName": "資產名稱",
+      "batchStatus": "狀態",
+      "batchAdd": "新增列",
+      "batchRun": "執行列數：{{count}}",
+      "batchRemove": "刪除第 {{number}} 列",
+      "askAssistant": "詢問 Apollo",
+      "export": "匯出",
+      "changedOutside": "已儲存的工作流程在別處被變更。你未儲存的編輯已保留；儲存會覆蓋那次變更。",
+      "reloaded": "已載入對此工作流程的變更。復原即可還原。"
     }
   },
   "assistant": {

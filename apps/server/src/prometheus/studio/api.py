@@ -1248,6 +1248,7 @@ class WorkflowIn(BaseModel):
 class WorkflowRunIn(BaseModel):
     asset_id: str
     inputs: dict[str, str] = {}
+    until: str | None = None  # run this node and what feeds it, no more
 
 
 @router.get("/workflows")
@@ -1305,7 +1306,9 @@ def run_workflow(
     me: AdminUser,
     db: DbSession,
 ) -> dict:
-    run = workflows.run(runs, project, workflow_id, body.asset_id, body.inputs)
+    run = workflows.run(
+        runs, project, workflow_id, body.asset_id, body.inputs, body.until
+    )
     audit.record(db, me.user.username, "studio.workflow.run", f"{body.asset_id} {workflow_id}")
     return run
 

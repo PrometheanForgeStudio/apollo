@@ -1354,7 +1354,20 @@
       "fit": "全体を表示",
       "showRun": "実行結果を表示する対象",
       "noRun": "このワークフローはまだ実行されていません。",
-      "openAsset": "アセットを開く"
+      "openAsset": "アセットを開く",
+      "runTo": "ここまで実行",
+      "runToDescription": "{{node}} とその入力元だけを実行します。",
+      "batch": "一括実行",
+      "batchDescription": "保存したワークフローを行ごとに1回、それぞれ新しいアセットで実行します。重い処理は順番待ちになります。",
+      "batchName": "アセット名",
+      "batchStatus": "状態",
+      "batchAdd": "行を追加",
+      "batchRun": "実行する行: {{count}}",
+      "batchRemove": "{{number}} 行目を削除",
+      "askAssistant": "Apollo に聞く",
+      "export": "書き出し",
+      "changedOutside": "保存済みワークフローが別の場所で変更されました。未保存の編集は残っています。保存するとその変更を上書きします。",
+      "reloaded": "このワークフローの変更を読み込みました。元に戻すで取り消せます。"
     }
   },
   "assistant": {

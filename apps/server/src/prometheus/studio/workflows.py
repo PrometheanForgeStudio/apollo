@@ -111,7 +111,12 @@ def template(project: Project, template_id: str) -> dict:
 
 
 def run(
-    runs: RunStore, project: Project, workflow_id: str, asset_id: str, inputs: dict[str, str]
+    runs: RunStore,
+    project: Project,
+    workflow_id: str,
+    asset_id: str,
+    inputs: dict[str, str],
+    until: str | None = None,
 ) -> dict:
     path = _file(project, workflow_id)
     if not path.is_file():
@@ -128,5 +133,7 @@ def run(
             raise ValueError(f"{name} is too long")
         if value:
             args.append(f"--param={name}={value}")
+    if until:
+        args.append(f"--until={assets.check(INPUT, until, 'node id')}")
     args += assets.files_under(project)
     return runs.start(project, args, ["asset", "run"])

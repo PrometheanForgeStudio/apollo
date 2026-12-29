@@ -14033,6 +14033,17 @@
             "type": "object",
             "title": "Inputs",
             "default": {}
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
           }
         },
         "type": "object",

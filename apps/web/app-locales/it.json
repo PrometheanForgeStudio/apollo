@@ -1354,7 +1354,20 @@
       "fit": "Adatta vista",
       "showRun": "Mostra un’esecuzione su",
       "noRun": "Questo flusso non è ancora stato eseguito.",
-      "openAsset": "Apri asset"
+      "openAsset": "Apri asset",
+      "runTo": "Esegui fino a qui",
+      "runToDescription": "Esegue {{node}} e ciò che lo alimenta, nient’altro.",
+      "batch": "Esecuzione in serie",
+      "batchDescription": "Un’esecuzione del flusso salvato per riga, ciascuna su un nuovo asset. Le esecuzioni pesanti si mettono in coda.",
+      "batchName": "Nome dell’asset",
+      "batchStatus": "Stato",
+      "batchAdd": "Aggiungi riga",
+      "batchRun": "Righe da eseguire: {{count}}",
+      "batchRemove": "Rimuovi riga {{number}}",
+      "askAssistant": "Chiedi ad Apollo",
+      "export": "Esporta",
+      "changedOutside": "Il flusso salvato è cambiato altrove. Le modifiche non salvate restano; salvando si sostituisce quella modifica.",
+      "reloaded": "Caricata una modifica a questo flusso. Annulla la ripristina."
     }
   },
   "assistant": {

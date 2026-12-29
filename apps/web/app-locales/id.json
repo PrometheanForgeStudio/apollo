@@ -1354,7 +1354,20 @@
       "fit": "Paskan tampilan",
       "showRun": "Tampilkan proses pada",
       "noRun": "Alur kerja ini belum pernah dijalankan.",
-      "openAsset": "Buka aset"
+      "openAsset": "Buka aset",
+      "runTo": "Jalankan sampai sini",
+      "runToDescription": "Menjalankan {{node}} dan yang memasoknya, tidak lebih.",
+      "batch": "Proses massal",
+      "batchDescription": "Satu proses alur kerja tersimpan per baris, masing-masing pada aset baru. Proses berat saling menunggu.",
+      "batchName": "Nama aset",
+      "batchStatus": "Status",
+      "batchAdd": "Tambah baris",
+      "batchRun": "Jalankan baris: {{count}}",
+      "batchRemove": "Hapus baris {{number}}",
+      "askAssistant": "Tanya Apollo",
+      "export": "Ekspor",
+      "changedOutside": "Alur kerja tersimpan berubah di tempat lain. Perubahan Anda yang belum disimpan tetap ada; menyimpan akan menggantikan perubahan itu.",
+      "reloaded": "Perubahan pada alur kerja ini dimuat. Urungkan untuk membatalkannya."
     }
   },
   "assistant": {

@@ -1354,7 +1354,20 @@
       "fit": "Fit View",
       "showRun": "Show a run on",
       "noRun": "No run of this workflow yet.",
-      "openAsset": "Open asset"
+      "openAsset": "Open asset",
+      "runTo": "Run up to here",
+      "runToDescription": "Runs {{node}} and what feeds it, no more.",
+      "batch": "Batch run",
+      "batchDescription": "One run of the saved workflow per row, each on a new asset. Heavy runs wait for each other.",
+      "batchName": "Asset name",
+      "batchStatus": "Status",
+      "batchAdd": "Add row",
+      "batchRun": "Run rows: {{count}}",
+      "batchRemove": "Remove row {{number}}",
+      "askAssistant": "Ask Apollo",
+      "export": "Export",
+      "changedOutside": "The saved workflow changed elsewhere. Your unsaved edits are kept; saving replaces that change.",
+      "reloaded": "Loaded a change made to this workflow. Undo takes it back."
     }
   },
   "assistant": {

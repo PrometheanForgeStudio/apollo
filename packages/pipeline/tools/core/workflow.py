@@ -1057,7 +1057,7 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     if missing:
         raise PlanError(f"cannot write {pipeline.id} as a workflow yet: no node type for {', '.join(missing)}")
     for i, node in enumerate(nodes):
-        node["position"] = {"x": 260 * i, "y": 0}
+        node["position"] = {"x": 330 * i, "y": 0}
     data = {"schema": SCHEMA, "id": pipeline.id, "version": 1, "label": pipeline.title,
             **({"inputs": inputs} if inputs else {}), "nodes": nodes, "edges": edges}
     checked, wires, order = _check(data)

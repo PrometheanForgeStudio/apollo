@@ -3,7 +3,12 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { SaveIcon } from "lucide-react"
+import {
+  DownloadIcon,
+  ListPlusIcon,
+  SaveIcon,
+  SparklesIcon,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -11,6 +16,8 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { openAssistant } from "@/components/assistant/panel"
+import { useAuth } from "@/components/auth-provider"
 import {
   Choice,
   Confirm,
@@ -24,6 +31,8 @@ import { FileDialog, type Shown } from "@/components/studio/file-preview"
 import { DecideDialog, type Deciding } from "@/components/studio/gates"
 import { RunView } from "@/components/studio/run-view"
 import { useHistory, WorkflowEditor } from "@/components/studio/workflow-editor"
+import { WorkflowBatch } from "@/components/studio/workflow-batch"
+import { CanvasContext } from "@/components/studio/workflow-node"
 import { useWorkflowRun } from "@/components/studio/workflow-run"
 import { assetHref, studio, useStudio, versionUrl } from "@/lib/studio/api"
 import type { AssetDetail, AssetSummary, Run } from "@/lib/studio/types"
@@ -65,6 +74,24 @@ function Editing({
   const [opened, setOpened] = React.useState<Shown | null>(null)
   const [gate, setGate] = React.useState<Deciding | null>(null)
   const last = useWorkflowRun(graph, shown, since)
+  const { user } = useAuth()
+  const [batch, setBatch] = React.useState(false)
+  const [until, setUntil] = React.useState("")
+  const [stopping, setStopping] = React.useState(false)
+  // A reload forgets which run was started here: the queue still knows.
+  const { data: queue } = useStudio<Run[]>(shown ? "/runs" : null, 3000)
+  // Any run on this asset: the one that goes on after a gate names no workflow. Only a node that the
+  // shown version says is running takes it.
+  const going =
+    queue?.find(
+      (r) =>
+        (r.status === "running" || r.status === "queued") &&
+        r.args.includes(shown)
+    )?.id ?? run
+  const { data: live } = useStudio<{ run: Run }>(
+    going ? `/runs/${going}` : null,
+    2000
+  )
 
   function show(id: string) {
     setShown(id)
@@ -129,6 +156,51 @@ function Editing({
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty])
 
+  // Saved by someone else, an agent say: take it, unless that would lose an edit made here.
+  const { data: listing } = useStudio<{
+    workflows: { id: string; updated: number }[]
+  }>("/workflows", 3000)
+  const updated = listing?.workflows.find((w) => w.id === graph.id)?.updated
+  const [outside, setOutside] = React.useState(false)
+  const take = React.useEffectEvent(async () => {
+    try {
+      const { workflow, problem } = await studio<{
+        workflow: Graph
+        problem: string | null
+      }>(`/workflows/${graph.id}`)
+      const next = workflow.nodes.every((n) => n.position)
+        ? workflow
+        : arrange(workflow)
+      const theirs = JSON.stringify(next)
+      if (theirs === saved) return
+      if (dirty) return setOutside(true)
+      history.commit(() => next)
+      setSaved(theirs)
+      setChecked({ text: theirs, problem })
+      done(t("workflows.reloaded"))
+    } catch (e) {
+      failed(e)
+    }
+  })
+  React.useEffect(() => {
+    if (updated) void take()
+  }, [updated])
+
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(graph, null, 2) + "\n"], {
+        type: "application/json",
+      })
+    )
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `${graph.id}.workflow.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+  // What runs is the saved file, and only a whole graph runs.
+  const runnable = !dirty && !problem && text === checked.text
+
   async function save() {
     try {
       const { problem } = await studio<{ problem: string | null }>(
@@ -136,6 +208,7 @@ function Editing({
         { method: "PUT", body: { workflow: graph } }
       )
       setSaved(text)
+      setOutside(false)
       setChecked({ text, problem })
       done(t("workflows.saved"))
     } catch (e) {
@@ -153,6 +226,22 @@ function Editing({
         >
           {t("workflows.all")}
         </Button>
+        {user.is_admin ? (
+          <Button variant="outline" onClick={openAssistant}>
+            <SparklesIcon data-icon="inline-start" />{" "}
+            {t("workflows.askAssistant")}
+          </Button>
+        ) : null}
+        <Button variant="outline" onClick={download}>
+          <DownloadIcon data-icon="inline-start" /> {t("workflows.export")}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => setBatch(true)}
+          disabled={!runnable}
+        >
+          <ListPlusIcon data-icon="inline-start" /> {t("workflows.batch")}
+        </Button>
         <Button variant="outline" onClick={save} disabled={!dirty}>
           <SaveIcon data-icon="inline-start" /> {t("workflows.save")}
         </Button>
@@ -162,6 +251,7 @@ function Editing({
       ) : dirty ? (
         <Muted>{t("workflows.unsaved")}</Muted>
       ) : null}
+      {outside ? <Muted>{t("workflows.changedOutside")}</Muted> : null}
       <div className="flex flex-wrap items-center gap-2">
         <Label htmlFor="shown-asset">{t("workflows.showRun")}</Label>
         <div className="w-56">
@@ -196,19 +286,53 @@ function Editing({
           <Muted>{t("workflows.noRun")}</Muted>
         ) : null}
       </div>
-      {/* What runs is the saved file, and only a whole graph runs. */}
-      <WorkflowEditor
-        history={history}
-        kinds={kinds}
-        runs={runs}
-        onRun={
-          dirty || problem || text !== checked.text
-            ? undefined
-            : () => {
+      <CanvasContext.Provider
+        value={{
+          onRunTo: runnable
+            ? (node) => {
+                setUntil(node)
                 setAsset(shown)
                 setRunning(true)
               }
-        }
+            : undefined,
+          live:
+            live?.run.status === "running"
+              ? { run: live.run, onStop: () => setStopping(true) }
+              : undefined,
+        }}
+      >
+        <WorkflowEditor
+          history={history}
+          kinds={kinds}
+          runs={runs}
+          onRun={
+            runnable
+              ? () => {
+                  setUntil("")
+                  setAsset(shown)
+                  setRunning(true)
+                }
+              : undefined
+          }
+        />
+      </CanvasContext.Provider>
+      <Confirm
+        open={stopping}
+        title={t("runView.stopTitle")}
+        description={t("runView.stopDescription")}
+        action={t("runView.stopAction")}
+        destructive
+        onClose={() => setStopping(false)}
+        onConfirm={async () => {
+          await studio(`/runs/${going}/cancel`, { method: "POST" })
+          done(t("runView.stopping"))
+        }}
+      />
+      <WorkflowBatch
+        graph={graph}
+        several={several}
+        open={batch}
+        onClose={() => setBatch(false)}
       />
       {run ? (
         <RunView key={run} id={run} compact onFinished={last.refresh} />
@@ -225,7 +349,11 @@ function Editing({
       <Confirm
         open={running}
         title={t("workflows.run")}
-        description={t("workflows.runDescription")}
+        description={
+          until
+            ? t("workflows.runToDescription", { node: until })
+            : t("workflows.runDescription")
+        }
         action={t("workflows.run")}
         disabled={
           !asset ||
@@ -237,7 +365,7 @@ function Editing({
           const before = await studio<AssetDetail>(`/assets/${asset}`)
           const started = await studio<Run>(`/workflows/${graph.id}/run`, {
             method: "POST",
-            body: { asset_id: asset, inputs: given },
+            body: { asset_id: asset, inputs: given, until: until || null },
           })
           setSince(
             before.versions_detail.filter(

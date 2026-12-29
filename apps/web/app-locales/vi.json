@@ -1354,7 +1354,20 @@
       "fit": "Vừa khung nhìn",
       "showRun": "Xem lần chạy trên",
       "noRun": "Quy trình này chưa được chạy.",
-      "openAsset": "Mở tài sản"
+      "openAsset": "Mở tài sản",
+      "runTo": "Chạy đến đây",
+      "runToDescription": "Chạy {{node}} và những gì cấp cho nó, không hơn.",
+      "batch": "Chạy hàng loạt",
+      "batchDescription": "Mỗi hàng chạy quy trình đã lưu một lần, trên một tài sản mới. Các lần chạy nặng chờ nhau.",
+      "batchName": "Tên tài sản",
+      "batchStatus": "Trạng thái",
+      "batchAdd": "Thêm hàng",
+      "batchRun": "Số hàng sẽ chạy: {{count}}",
+      "batchRemove": "Xóa hàng {{number}}",
+      "askAssistant": "Hỏi Apollo",
+      "export": "Xuất",
+      "changedOutside": "Quy trình đã lưu đã thay đổi ở nơi khác. Chỉnh sửa chưa lưu của bạn được giữ; lưu sẽ thay thế thay đổi đó.",
+      "reloaded": "Đã tải một thay đổi của quy trình này. Hoàn tác để bỏ."
     }
   },
   "assistant": {

@@ -37,6 +37,7 @@ import {
 } from "@/components/studio/param-form"
 import { StageTimeline } from "@/components/studio/panels"
 import { assetHref, studio, useStudio } from "@/lib/studio/api"
+import { CATEGORIES, ENGINES } from "@/lib/studio/asset-kinds"
 import type {
   AssetDetail,
   PipelineInfo,
@@ -45,22 +46,9 @@ import type {
   VersionRecord,
 } from "@/lib/studio/types"
 
-const CATEGORIES = [
-  "prop",
-  "environment",
-  "character",
-  "sprite",
-  "texture",
-  "ui",
-  "audio",
-  "music",
-  "vfx",
-  "other",
-]
 // What the create-asset skill can make, so what the assistant is offered for.
 const MODEL_CATEGORIES = ["prop", "environment", "character"]
 const WAYS = ["assistant", "pipeline"] as const
-const ENGINES = ["godot", "unreal", "unity", "generic"] as const
 
 type Past = { runs: number; typical: number; shortest: number; longest: number }
 type Plan = {

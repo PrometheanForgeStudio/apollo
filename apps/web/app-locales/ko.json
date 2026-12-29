@@ -1354,7 +1354,20 @@
       "fit": "화면에 맞추기",
       "showRun": "실행 결과를 볼 대상",
       "noRun": "이 워크플로는 아직 실행되지 않았습니다.",
-      "openAsset": "에셋 열기"
+      "openAsset": "에셋 열기",
+      "runTo": "여기까지 실행",
+      "runToDescription": "{{node}}와 그 입력만 실행합니다.",
+      "batch": "일괄 실행",
+      "batchDescription": "저장된 워크플로를 행마다 한 번씩, 각각 새 에셋에 실행합니다. 무거운 작업은 차례를 기다립니다.",
+      "batchName": "에셋 이름",
+      "batchStatus": "상태",
+      "batchAdd": "행 추가",
+      "batchRun": "실행할 행: {{count}}",
+      "batchRemove": "{{number}}행 삭제",
+      "askAssistant": "Apollo에게 묻기",
+      "export": "내보내기",
+      "changedOutside": "저장된 워크플로가 다른 곳에서 변경되었습니다. 저장하지 않은 편집은 유지되며, 저장하면 그 변경을 덮어씁니다.",
+      "reloaded": "이 워크플로의 변경 사항을 불러왔습니다. 실행 취소로 되돌릴 수 있습니다."
     }
   },
   "assistant": {

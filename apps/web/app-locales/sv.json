@@ -1354,7 +1354,20 @@
       "fit": "Anpassa vyn",
       "showRun": "Visa en körning på",
       "noRun": "Arbetsflödet har inte körts än.",
-      "openAsset": "Öppna asset"
+      "openAsset": "Öppna asset",
+      "runTo": "Kör hit",
+      "runToDescription": "Kör {{node}} och det som matar den, inget mer.",
+      "batch": "Batchkörning",
+      "batchDescription": "En körning av det sparade flödet per rad, var och en på en ny asset. Tunga körningar väntar på varandra.",
+      "batchName": "Assetens namn",
+      "batchStatus": "Status",
+      "batchAdd": "Lägg till rad",
+      "batchRun": "Kör rader: {{count}}",
+      "batchRemove": "Ta bort rad {{number}}",
+      "askAssistant": "Fråga Apollo",
+      "export": "Exportera",
+      "changedOutside": "Det sparade flödet har ändrats någon annanstans. Dina osparade ändringar finns kvar; att spara ersätter den ändringen.",
+      "reloaded": "En ändring av flödet lästes in. Ångra tar bort den."
     }
   },
   "assistant": {

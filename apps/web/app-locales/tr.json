@@ -1354,7 +1354,20 @@
       "fit": "Görünüme sığdır",
       "showRun": "Çalıştırmayı şunda göster",
       "noRun": "Bu iş akışı henüz çalıştırılmadı.",
-      "openAsset": "Varlığı aç"
+      "openAsset": "Varlığı aç",
+      "runTo": "Buraya kadar çalıştır",
+      "runToDescription": "{{node}} ve onu besleyenleri çalıştırır, fazlasını değil.",
+      "batch": "Toplu çalıştırma",
+      "batchDescription": "Kaydedilen iş akışı her satır için bir kez, yeni bir varlıkta çalışır. Ağır çalıştırmalar sırayla yürür.",
+      "batchName": "Varlık adı",
+      "batchStatus": "Durum",
+      "batchAdd": "Satır ekle",
+      "batchRun": "Çalıştırılacak satır: {{count}}",
+      "batchRemove": "{{number}}. satırı kaldır",
+      "askAssistant": "Apollo’ya sor",
+      "export": "Dışa aktar",
+      "changedOutside": "Kaydedilen iş akışı başka yerde değişti. Kaydedilmemiş düzenlemeleriniz duruyor; kaydetmek o değişikliğin yerini alır.",
+      "reloaded": "Bu iş akışındaki bir değişiklik yüklendi. Geri al ile dönebilirsiniz."
     }
   },
   "assistant": {

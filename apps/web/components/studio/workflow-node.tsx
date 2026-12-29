@@ -8,6 +8,7 @@ import {
   FileIcon,
   ImageIcon,
   PackageIcon,
+  PlayIcon,
   StoreIcon,
   TypeIcon,
   WorkflowIcon,
@@ -24,12 +25,14 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { versionUrl } from "@/lib/studio/api"
+import type { Run } from "@/lib/studio/types"
 import type { GraphNode, NodeKind } from "@/lib/studio/workflow"
 import { StatusBadge } from "./badges"
 import { GlbView } from "./file-preview"
 import { DecideButtons } from "./gates"
 import { CopiedFrom } from "./panels"
 import { COLOUR, type Kind } from "./pipeline-canvas"
+import { RunProgress, useLog } from "./run-view"
 import type { NodeRun } from "./workflow-run"
 
 export type EditorNode = Node<
@@ -47,6 +50,14 @@ export type EditorNode = Node<
   },
   "node"
 >
+
+/** What the page around the canvas gives its nodes. */
+export const CanvasContext = React.createContext<{
+  /** Run a node and what feeds it. Absent while the workflow cannot run. */
+  onRunTo?: (node: string) => void
+  /** The run going on now, shown on the node it is at. */
+  live?: { run: Run; onStop: () => void }
+}>({})
 
 // Port types that carry a mesh or a picture under a name of their own.
 const AS: Record<string, Kind> = {
@@ -110,6 +121,26 @@ function Ports({
   )
 }
 
+/** How far the run is and what it says, on the node it is at. */
+function Live({ run, onStop }: { run: Run; onStop: () => void }) {
+  const { t } = useTranslation("studio")
+  const log = useLog(run.id, "started")
+  const last = log.trimEnd().split("\n").slice(-4).join("\n")
+  return (
+    <div className="grid gap-2">
+      <RunProgress run={run} className="w-full" />
+      {last ? (
+        <pre className="nowheel max-h-24 overflow-auto rounded-md bg-muted/40 p-2 font-mono text-[10px] break-all whitespace-pre-wrap">
+          {last}
+        </pre>
+      ) : null}
+      <Button size="sm" variant="destructive" onClick={onStop}>
+        {t("runView.stop")}
+      </Button>
+    </div>
+  )
+}
+
 /** What the last run of this node made, and the decision it waits for. */
 function Result({
   run,
@@ -119,6 +150,7 @@ function Result({
   selected: boolean
 }) {
   const { t } = useTranslation("studio")
+  const { live } = React.useContext(CanvasContext)
   const url = (path: string) => versionUrl(run.asset, run.version, path)
   const pictures = run.made.filter((a) => a.kind.startsWith("image."))
   const sounds = run.made.filter((a) => a.kind.startsWith("audio."))
@@ -129,6 +161,7 @@ function Result({
         <StatusBadge status={run.status} />
         <CopiedFrom state={run.state} />
       </span>
+      {run.status === "running" && live ? <Live {...live} /> : null}
       {run.state?.error ? (
         <p className="line-clamp-3 text-xs break-words text-destructive">
           {run.state.error}
@@ -195,6 +228,8 @@ export function EditorCard({
   selected,
 }: NodeProps<EditorNode>) {
   // Ports come and go; the connections have to be told where they are.
+  const { t } = useTranslation("studio")
+  const { onRunTo } = React.useContext(CanvasContext)
   const measure = useUpdateNodeInternals()
   const ports = Object.keys(inputs).join()
   React.useEffect(() => measure(id), [measure, id, ports])
@@ -221,7 +256,7 @@ export function EditorCard({
         }}
       >
         <Icon className="size-4 shrink-0" style={{ color: tint }} />
-        <span className="grid min-w-0">
+        <span className="grid min-w-0 flex-1">
           <span className="truncate text-sm font-medium">
             {node.title ?? kind?.title ?? node.type}
           </span>
@@ -229,6 +264,21 @@ export function EditorCard({
             {node.type}
           </span>
         </span>
+        {onRunTo ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="nodrag nopan"
+            aria-label={t("workflows.runTo")}
+            title={t("workflows.runTo")}
+            onClick={(e) => {
+              e.stopPropagation()
+              onRunTo(id)
+            }}
+          >
+            <PlayIcon />
+          </Button>
+        ) : null}
       </div>
       <div className="flex justify-between gap-2 p-3">
         <Ports ports={inputs} side="target" />

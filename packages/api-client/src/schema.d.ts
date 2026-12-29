@@ -4449,6 +4449,8 @@ export interface components {
             inputs: {
                 [key: string]: string;
             };
+            /** Until */
+            until?: string | null;
         };
     };
     responses: never;

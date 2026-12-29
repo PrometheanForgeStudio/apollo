@@ -1354,7 +1354,20 @@
       "fit": "Ajuster la vue",
       "showRun": "Afficher une exécution sur",
       "noRun": "Ce workflow n’a pas encore été exécuté.",
-      "openAsset": "Ouvrir l’asset"
+      "openAsset": "Ouvrir l’asset",
+      "runTo": "Exécuter jusqu’ici",
+      "runToDescription": "Exécute {{node}} et ce qui l’alimente, rien de plus.",
+      "batch": "Exécution par lot",
+      "batchDescription": "Une exécution du workflow enregistré par ligne, chacune sur un nouvel asset. Les exécutions lourdes attendent leur tour.",
+      "batchName": "Nom de l’asset",
+      "batchStatus": "État",
+      "batchAdd": "Ajouter une ligne",
+      "batchRun": "Lignes à exécuter : {{count}}",
+      "batchRemove": "Supprimer la ligne {{number}}",
+      "askAssistant": "Demander à Apollo",
+      "export": "Exporter",
+      "changedOutside": "Le workflow enregistré a changé ailleurs. Vos modifications non enregistrées sont conservées ; enregistrer remplace ce changement.",
+      "reloaded": "Une modification de ce workflow a été chargée. Annuler la retire."
     }
   },
   "assistant": {

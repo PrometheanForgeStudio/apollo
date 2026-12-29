@@ -37,7 +37,7 @@ export function elapsed(run: Run): string {
 }
 
 /** The log as the server streams it: appended to, without terminal colours or overwritten lines. */
-function useLog(id: string, restart: string) {
+export function useLog(id: string, restart: string) {
   const [log, setLog] = React.useState({ id, text: "" })
   React.useEffect(() => {
     let text = ""
