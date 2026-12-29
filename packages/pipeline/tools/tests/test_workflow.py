@@ -6,9 +6,11 @@ import unittest
 from pathlib import Path
 
 from tools.core import pipelines, workflow
+from tools.core.approvals import set_approval
 from tools.core.assets import Library
 from tools.core.pipeline import PlanError, run
-from tools.core.providers import default_registry
+from tools.core.providers import (Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput,
+                                  default_registry)
 
 
 def node(nid: str, kind: str, **more) -> dict:
@@ -100,6 +102,114 @@ class Run(unittest.TestCase):
             self.assertEqual(done["status"], "awaiting-approval")
             self.assertEqual(workflow.pipeline_of(done).id, "workflow-toy")
             self.assertEqual(done["main_artifact"], "file:source")
+
+
+class Toy(Provider):
+    """Writes what it is told after what it is given, and counts how often it ran."""
+    id, name, kind, homepage = "toy-process", "Toy", "local-process", ""
+    capabilities = [Capability("mesh.process", "toy")]
+    requirements = Requirements()
+    licences: list = []
+    ran = 0
+
+    def detect(self) -> ProviderStatus:
+        return ProviderStatus(True, version="1")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        Toy.ran += 1
+        out, report = ctx.work_dir / "out.glb", ctx.work_dir / "report.json"
+        out.write_bytes(ctx.inputs["mesh"].read_bytes() + str(ctx.params["max_triangles"]).encode())
+        report.write_text("{}")
+        return StageOutput({"mesh": out, "report": report})
+
+
+class Cache(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        src = Path(tmp.name) / "a.glb"
+        src.write_bytes(b"mesh")
+        self.src = src
+        self.lib = Library(Path(tmp.name) / "lib")
+        self.asset = self.lib.create("Crate")["id"]
+        self.registry = default_registry()
+        self.registry.register(Toy())
+        Toy.ran = 0
+
+    def data(self, first: int = 10, **second) -> dict:
+        step = {"provider": "toy-process"}
+        return graph([node("file", "file.mesh", params={"path": str(self.src)}),
+                      node("a", "mesh.process", params={"max_triangles": first}, **step),
+                      node("b", "mesh.process", **step, **second)],
+                     [edge("file", "mesh", "a", "mesh"), edge("a", "mesh", "b", "mesh")])
+
+    def go(self, data: dict, **order) -> dict:
+        pipe = workflow.compile_workflow(data, order.get("until"))
+        record = self.lib.new_version(self.asset, pipe.id, {})
+        record.update(workflow=data, **order)
+        self.lib.save_version(record)
+        return run(self.lib, self.asset, record["version"], pipe, self.registry, log=lambda m: None)
+
+    def test_a_second_run_takes_what_the_first_made(self):
+        self.go(self.data())
+        again = self.go(self.data())
+        self.assertEqual((Toy.ran, again["status"]), (2, "completed"))
+        self.assertEqual(again["stages"]["b"]["from"], "v0001")
+        self.assertNotIn("seconds", again["stages"]["b"])
+        made = self.lib.version_dir(self.asset, again["version"]) / again["artifacts"]["b:mesh"]["path"]
+        self.assertEqual(made.read_bytes(), b"mesh1020000")
+
+    def test_a_change_runs_the_node_and_what_it_feeds(self):
+        self.go(self.data())
+        self.go(self.data(first=11))
+        self.assertEqual(Toy.ran, 4)
+        self.go(self.data(first=11, params={"max_triangles": 5}))
+        self.assertEqual(Toy.ran, 5)
+        self.src.write_bytes(b"other")
+        self.go(self.data())
+        self.assertEqual(Toy.ran, 7)
+
+    def test_a_licence_declared_differently_is_not_reused(self):
+        self.go(self.data())
+        data = self.data()
+        data["nodes"][0]["params"]["licence"] = "non-commercial"
+        record = self.go(data)
+        self.assertEqual(Toy.ran, 4)
+        self.assertEqual(record["artifacts"]["b:mesh"]["licence"]["classification"], "non-commercial")
+
+    def test_changed_files_and_fresh_nodes_are_made_again(self):
+        first = self.go(self.data())
+        (self.lib.version_dir(self.asset, "v0001") / first["artifacts"]["b:mesh"]["path"]).write_bytes(b"edited")
+        self.go(self.data())
+        self.assertEqual(Toy.ran, 3)
+        self.go(self.data(), fresh=["b"])
+        self.assertEqual(Toy.ran, 4)
+        self.go(self.data(), fresh=["*"])
+        self.assertEqual(Toy.ran, 6)
+
+    def test_until_leaves_what_follows(self):
+        record = self.go(self.data(), until="a")
+        self.assertEqual((Toy.ran, sorted(record["stages"])), (1, ["a", "file"]))
+        self.assertEqual(record["main_artifact"], "a:mesh")
+        self.assertEqual([s.id for s in workflow.pipeline_of(record).build({})], ["file", "a"])
+        with self.assertRaisesRegex(PlanError, "no node"):
+            workflow.compile_workflow(self.data(), "nope")
+
+    def test_an_approval_of_the_same_outputs_holds_and_a_pending_one_asks_again(self):
+        data = self.data(approval="after")
+        self.assertEqual(self.go(data)["status"], "awaiting-approval")
+        self.assertEqual(self.go(data)["status"], "awaiting-approval")
+        record = self.lib.get_version(self.asset, "v0001")
+        set_approval(record, "b", "after", "approved")
+        self.lib.save_version(record)
+        done = self.go(data)
+        self.assertEqual((done["status"], Toy.ran), ("completed", 2))
+
+    def test_a_gate_in_front_is_not_passed_by_an_older_run(self):
+        self.go(self.data())
+        record = self.go(self.data(approval="before"))
+        self.assertEqual((record["status"], record["stages"]["b"]["status"]),
+                         ("awaiting-approval", "awaiting-approval"))
 
 
 if __name__ == "__main__":

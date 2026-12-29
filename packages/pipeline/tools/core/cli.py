@@ -173,6 +173,10 @@ def add_parsers(subparsers) -> None:
     ar.add_argument("--pipeline", help="Default: prop-3d")
     ar.add_argument("--workflow", help="An apollo.workflow/1 file to run instead of a built-in pipeline")
     ar.add_argument("--param", action="append", default=[], help="name=value (repeat)")
+    ar.add_argument("--until", metavar="NODE", help="Workflow only: run this node and what feeds it, no more")
+    ar.add_argument("--node", help="Workflow only: like --until, and make this node's outputs again")
+    ar.add_argument("--no-cache", action="store_true",
+                    help="Workflow only: reuse nothing from earlier versions, and draw a new seed")
     ar.add_argument("--from-version", help="Start from this version's params (a revision); --param overrides")
     ar.add_argument("--from-stage", help="With --from-version: keep the stages before this one, run the rest")
     ar.add_argument("--allow-remote", action="store_true", help="Allow remote providers for this run (may upload data, may cost)")
@@ -559,7 +563,7 @@ def _handle(args: argparse.Namespace) -> int:
     if args.domain == "qa":
         return _qa(args)
 
-    from tools.core import pipelines, rerun, workflow
+    from tools.core import pipelines, rerun, stage_cache, workflow
     from tools.core.approvals import APPROVED, PENDING, REJECTED, pending_approvals, set_approval
     from tools.core.assets import AssetNotFound, Library
     from tools.core.pipeline import PlanError, run as run_pipeline
@@ -634,16 +638,28 @@ def _handle(args: argparse.Namespace) -> int:
                         raise ValueError(f"{args.pipeline}: give --workflow, or --from-version of a version it made")
                     graph = before["workflow"]
                 if graph is None:
+                    if args.until or args.node or args.no_cache:
+                        raise ValueError("--until, --node and --no-cache are for workflows")
                     name = args.pipeline or "prop-3d"
                     params = pipelines.run_params(name, carried, given, meant, same_build=bool(args.from_stage))
                     params.setdefault("name", asset["name"])
                     params.setdefault("engine", asset.get("engine", "godot"))
                     pipe = pipelines.get(name)
                 else:
-                    pipe = workflow.compile_workflow(graph)
+                    if args.until and args.node:
+                        raise ValueError("give --until or --node, not both")
+                    until = args.until or args.node
+                    pipe = workflow.compile_workflow(graph, until)
                     # What another pipeline was told (a provider for its stage) is not this graph's.
                     same = carried if before.get("pipeline") == pipe.id else {}
                     params = workflow.run_params(same, given, meant)
+                    if args.no_cache:
+                        if "seed" not in given:
+                            params.pop("seed", None)
+                    elif params.get("seed") is None:
+                        seed = workflow.last_seed(lib, args.id, pipe.id)
+                        if seed is not None:
+                            params["seed"] = seed
             except (PlanError, ValueError, OSError) as e:
                 print(f"✗ {e}", file=sys.stderr)
                 return 1
@@ -659,6 +675,16 @@ def _handle(args: argparse.Namespace) -> int:
             version = rec["version"]
             if graph:
                 rec["workflow"] = graph
+                if until:
+                    rec["until"] = until
+                # A stage asked for again is really run again.
+                fresh = workflow.node_stages(graph, args.node) if args.node else []
+                if args.from_stage:
+                    fresh += [s.id for s in pipe.build(dict(params)) if s.id not in kept]
+                if args.no_cache:
+                    fresh = [stage_cache.ALL]
+                if fresh:
+                    rec["fresh"] = fresh
                 lib.save_version(rec)
             if args.from_stage:
                 rerun.keep(lib, args.id, args.from_version, rec, kept)

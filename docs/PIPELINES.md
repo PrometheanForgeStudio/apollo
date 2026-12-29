@@ -416,7 +416,23 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 - The built-in pipelines stay in Python: their stages depend on their parameters. `export` writes
   the graph one of them builds, and refuses when a stage has no node type yet (levels of detail,
   web copies, drawn back and side views, brushes, spot fixes, characters, 2D and sound).
-- Not built yet: caching per node, `--until` and `--node`, subgraphs.
+- Not built yet: subgraphs.
+
+**Reuse.** A node a tool runs is taken from an earlier version of the asset when nothing that goes
+into it changed: the tool, its version and licences, Apollo's pipeline code, the settings, and each
+input's content and licence (`tools/core/stage_cache.py`). Importing a file, checks and packaging
+always run. A node without a `seed` keeps the seed of the workflow's last version, so a repeat gives
+the same result. Model weights and a tool's settings outside Apollo are not seen: use `--node` or
+`--no-cache`.
+
+| Flag on `asset run --workflow` | Effect |
+|---|---|
+| `--until <node>` | Run that node and what feeds it, nothing after |
+| `--node <node>` | The same, and make that node's outputs again |
+| `--no-cache` | Reuse nothing, and draw a new seed |
+
+An approval carries over with the outputs it was given for. A gate in front of a node that nobody
+passed still stops the run. A run from a stage makes that stage and what follows again.
 
 ## 3. Planned pipelines
 

@@ -579,6 +579,8 @@ def past_minutes(project: Project, pipeline: str) -> dict | None:
             continue
         if any(s.get("from") for s in record["stages"].values()):
             continue  # run from a stage: only part of the work was done here
+        if record.get("until"):
+            continue  # stopped at a node on purpose
         seconds = [s["seconds"] for s in record["stages"].values() if s.get("seconds") is not None]
         if seconds:
             took.append(sum(seconds) / 60)

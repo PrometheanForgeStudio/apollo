@@ -242,9 +242,28 @@ def _main(data: dict, nodes: dict, wires: dict, order: list[str]) -> str:
     return _ref(nodes, node, port)
 
 
-def compile_workflow(data: dict) -> Pipeline:
-    """The workflow as a pipeline the engine runs."""
+def _feeding(wires: dict, nid: str) -> set[str]:
+    """`nid` and every node it takes something from, directly or not."""
+    found, look = set(), [nid]
+    while look:
+        nid = look.pop()
+        if nid not in found:
+            found.add(nid)
+            look += [source for source, _ in wires[nid].values()]
+    return found
+
+
+def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
+    """The workflow as a pipeline the engine runs. `until` stops at that node: it and what feeds it."""
     nodes, wires, order = _check(data)
+    if until:
+        if until not in nodes:
+            raise PlanError(f"no node {until!r}; nodes: {', '.join(order)}")
+        wanted = _feeding(wires, until)
+        order = [n for n in order if n in wanted]
+        nodes = {n: nodes[n] for n in order}
+        if str(data.get("main") or "").partition(":")[0] not in nodes:
+            data = {**data, "main": None}
 
     def build(params: dict) -> list[Stage]:
         seed = params.get("seed")
@@ -278,13 +297,13 @@ def compile_workflow(data: dict) -> Pipeline:
 
     label = str(data.get("label") or data["id"])
     return Pipeline(PREFIX + data["id"], label, "workflow", f"Workflow {label}", [], build,
-                    _main(data, nodes, wires, order))
+                    _main(data, nodes, wires, order), cached=True)
 
 
 def pipeline_of(record: dict) -> Pipeline:
     """The pipeline a version was made with: its own workflow, or a built-in one."""
     if record.get("workflow"):
-        return compile_workflow(record["workflow"])
+        return compile_workflow(record["workflow"], record.get("until"))
     return builtin_pipeline(record["pipeline"])
 
 
@@ -297,6 +316,24 @@ def run_params(carried: dict, given: dict, asset: dict) -> dict:
     params.setdefault("name", asset["name"])
     params.setdefault("engine", asset.get("engine", "godot"))
     return params
+
+
+def node_stages(data: dict, nid: str) -> list[str]:
+    """The stage ids a node becomes."""
+    kind = next((n.get("type") for n in data.get("nodes", []) if n.get("id") == nid), None)
+    return ["engine-import", "engine-check", "package"] if kind == ENGINE_EXPORT else [nid]
+
+
+def last_seed(library, asset_id: str, pipeline_id: str) -> object:
+    """The seed of the newest version this workflow made, so that running it again gives the same."""
+    for version in reversed(library.get(asset_id)["versions"]):
+        try:
+            record = library.get_version(asset_id, version)
+        except (KeyError, ValueError, OSError):
+            continue
+        if record.get("pipeline") == pipeline_id and record["params"].get("seed") is not None:
+            return record["params"]["seed"]
+    return None
 
 
 # --- the graph a built-in pipeline builds ----------------------------------------------------------

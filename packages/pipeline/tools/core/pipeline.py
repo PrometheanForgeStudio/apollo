@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from tools.core import procs
+from tools.core import procs, stage_cache
 from tools.core.assets import LEVELS, Library
 from tools.core.approvals import PENDING, REJECTED, approval_state, pending_approvals, set_approval
 from tools.core.hardware import probe
@@ -72,6 +72,7 @@ class Pipeline:
     build: Callable[[dict], list[Stage]]
     main_artifact: str                     # "<stage>:<artifact>"
     follow_validate: bool = False          # the main model is whatever `validate` checked
+    cached: bool = False                   # reuse a stage an earlier version made the same way
 
     def describe(self) -> dict:
         from dataclasses import asdict
@@ -334,6 +335,16 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 reporter.close()
             return record
 
+        def hold(stage: Stage, st: dict) -> dict:
+            """Pause after a stage for consent of its outputs."""
+            _ensure_gate(record, stage)
+            log(f"⚸ {stage.id}: done, awaiting approval of outputs")
+            result = finish(AWAITING_APPROVAL)
+            # The level counts this stage's work; the gate only holds back what follows.
+            st.update(status=AWAITING_APPROVAL, ended_at=now())
+            state.save()
+            return result
+
         reporter = Reporter.for_job(library.root)
         for stage in stages:
             st = record["stages"].setdefault(stage.id, {"status": "pending"})
@@ -393,6 +404,17 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 failed = f"{stage.id}: inputs not ready"
                 break
 
+            wanted = None
+            if pipeline.cached and row.get("provider") and stage.capability:
+                wanted = stage_cache.key(record, stage, row, registry.get(row["provider"]).licences)
+            made_in = wanted and stage_cache.take(library, record, stage, wanted)
+            if made_in:
+                state.save()
+                log(f"• {stage.id}: taken from {made_in}")
+                if stage.approval == "after" and approval_state(record, stage.id) != "approved":
+                    return hold(stage, record["stages"][stage.id])
+                continue
+
             # Approval gate before running the stage.
             if stage.approval == "before":
                 _ensure_gate(record, stage)
@@ -409,6 +431,8 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 del record["artifacts"][k]
             stage_log = work / "log.txt"
             attempts = 1 + (stage.retries if stage.idempotent else 0)
+            for stale in ("cache", "cached", "from"):
+                st.pop(stale, None)
             st.update(status="running", started_at=now(), attempts=0, error=None,
                       log=stage_log.relative_to(vdir).as_posix(), provider=row.get("provider"))
             state.save()
@@ -434,6 +458,8 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                         _record_outputs(state, stage, prov.id, row.get("provider_version"), prov.licences, out)
                     st.update(status="completed", ended_at=now(), seconds=round(time.monotonic() - t0, 2),
                               metadata=_small(out.metadata))
+                    if wanted:
+                        st["cache"] = wanted
                     break
                 except procs.Cancelled:
                     st.update(status="cancelled", ended_at=now())
@@ -455,13 +481,7 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 # Approval gate after running: wait for consent of the outputs
                 # before any dependent stage can start.
                 if stage.approval == "after":
-                    _ensure_gate(record, stage)
-                    log(f"⚸ {stage.id}: done, awaiting approval of outputs")
-                    result = finish(AWAITING_APPROVAL)
-                    # The level counts this stage's work; the gate only holds back what follows.
-                    st.update(status=AWAITING_APPROVAL, ended_at=now())
-                    state.save()
-                    return result
+                    return hold(stage, st)
             if failed:
                 break
         if failed in ("cancelled", "rejected"):
