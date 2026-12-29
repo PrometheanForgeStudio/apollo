@@ -424,11 +424,18 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `file.audio`, `audio.music`, `audio.sfx-preset`, `audio.sfx`, `audio.process`, `check.audio`,
 `export.audio`. For props: `file.mask`, `image.brush`, `image.draw-front`, `image.draw-back`,
 `image.draw-side`, `mesh.from-views`, `mesh.kiln`, `mesh.addon`, `mesh.lod`, `mesh.compress`,
-`mesh.split-props`, `check.sheet`, `export.sheet`. `NODE_TYPES` holds their ports and parameters.
+`mesh.split-props`, `check.sheet`, `export.sheet`. For characters: `version.model`, `version.rig`,
+`version.graft-parts`, `image.head-crop`, `mesh.graft-head`, `mesh.turn`, `mesh.rig`,
+`mesh.bind-parts`, `rig.move-joints`, `rig.animate`, `rig.animate-quadruped`, `rig.animate-text`,
+`rig.unity-names`, `check.character`. `NODE_TYPES` holds their ports and parameters.
 
 - Levels of detail and web copies are packaged when they are connected to `engine.export`.
 - `"seed": null` leaves a tool its own seed instead of the run's.
 - A run from the web refuses inputs for an add-on and a source file for Kiln.
+- A `version.*` node reads a version of the asset the workflow runs on. What it takes is found by
+  step name (`rig:mesh`, `body-process:mesh`, …), so a version made by a workflow whose nodes are
+  named otherwise cannot be taken from.
+- Meshes and pictures that only feed `mesh.graft-head` are marked generated, not processed.
 
 - Some nodes take any number of connections on numbered or named ports: `image_1`, `image_2`, …,
   `audio_1`, …, and `part_<name>`.
@@ -446,12 +453,13 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
   files elsewhere.
 - The built-in pipelines stay in Python: their stages depend on their parameters. `export` writes
   the graph one of them builds, and refuses when a stage has no node type yet (spot fixes, skins,
-  characters, changes to a mesh, marketplace downloads).
+  changes to a mesh, marketplace downloads).
 - Not built yet: subgraphs.
 
 **In the app.** The **Workflows** page keeps a project's workflows in `apollo/workflows/`, as
 `<id>.workflow.json`. A new one is empty or a copy of a built-in (`prop-3d`,
-`prop-3d-from-brief`, `prop-sheet-3d`, `sprite-2d`, `tileset-2d`, `texture-pbr`, `music`, `sfx`). Its editor adds, wires, sets,
+`prop-3d-from-brief`, `prop-sheet-3d`, `character-3d`,
+`sprite-2d`, `tileset-2d`, `texture-pbr`, `music`, `sfx`). Its editor adds, wires, sets,
 deletes and arranges nodes; **Undo** and **Redo** (⌘Z and ⇧⌘Z, or Ctrl) take back changes to the
 graph, never a run or a file, until the page is left. An unfinished graph can be saved; it says what
 it lacks and cannot run. `workflow types` and `workflow validate` are what the editor reads; unlike

@@ -25,9 +25,10 @@ from pathlib import Path
 from tools.core import engines
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.licensing import CLASSIFICATIONS
-from tools.core.pipelines import (_animation_parts, _package_sheet, _package_sprites, _part_drawing, _parts_base,
-                                  _sprite_preview, _validate_prop, _validate_sheet, _validate_sprites,
-                                  get as builtin_pipeline)
+from tools.core.pipelines import (_animation_parts, _bind_parts, _face_front, _graft_base, _joint_base, _move_joints,
+                                  _package_sheet, _package_sprites, _part_drawing, _parts_base, _rigged_version,
+                                  _sprite_preview, _unity_bone_names, _validate_character, _validate_prop,
+                                  _validate_sheet, _validate_sprites, get as builtin_pipeline)
 # After `pipelines`, which these two and it import each other through.
 from tools.core import audio_pipelines as audio, surface_pipelines as surfaces
 from tools.core.providers.blender import RECIPES
@@ -296,6 +297,72 @@ NODE_TYPES.update({
                         defaults={"max_triangles": 5000, "max_texture_px": 2048}, marks="validated"),
     "export.sheet": _export(_package_sheet, "Package the props", {"report": "sheet-check"}),
 })
+_RIGGED = {"mesh": ("mesh", "mesh"), "report": ("report", "report")}
+# What `version.graft-parts` hands to `mesh.graft-head`: port -> type.
+_GRAFT = {"body": "mesh", "rig": "mesh", "cutout": "image", "head": "mesh", "head_cutout": "image",
+          "crop": "crop-report"}
+
+
+def _rig_step(builtin, title: str, **more) -> NodeType:
+    """A built-in step that hands on a mesh."""
+    return _own(builtin, title, **{"outputs": {"mesh": ("mesh", "mesh")}, "marks": "processed", **more})
+
+
+def _motion(capability: str, provider: str, title: str, params: dict, defaults: dict, **more) -> NodeType:
+    return NodeType(capability, provider, inputs={"mesh": "mesh"}, outputs=dict(_RIGGED), params=params,
+                    defaults=defaults, title=title, **{"marks": "processed", "timeout_s": 1800, **more})
+
+
+NODE_TYPES.update({
+    # Characters
+    "version.model": _rig_step(_rigged_version, "Take the model of a version",
+                               params={"version": str, "rigged": str}, required=("version",), marks="generated"),
+    "version.rig": _rig_step(_joint_base, "Take the rig of a version", outputs=dict(_RIGGED),
+                             params={"version": str}, required=("version",)),
+    "version.graft-parts": _rig_step(
+        _graft_base, "Take the body and head of a version",
+        outputs={port: (kind, port) for port, kind in _GRAFT.items()},
+        params={"version": str}, required=("version",), marks="generated"),
+    "image.head-crop": NodeType(
+        "image.head-crop", "head-crop", inputs={"body": "mesh", "rig": "mesh", "cutout": "image"},
+        outputs={"image": ("image", "image"), "report": ("crop-report", "report")},
+        title="Crop and upscale the head", marks="generated", timeout_s=900),
+    "mesh.graft-head": NodeType(
+        "mesh.graft-head", "head-graft", inputs=dict(_GRAFT), outputs=dict(_RIGGED), params={"neck_cut": float},
+        title="Put the new head on the body", marks="generated", timeout_s=900),
+    "mesh.turn": _rig_step(_face_front, "Turn it to face forward", inputs={"mesh": "mesh"},
+                           params={"degrees": float, "square": bool}, defaults={"degrees": 0, "square": False},
+                           marks="generated"),
+    "mesh.rig": _motion(
+        "mesh.rig", "blender-rigify", "Rig the character",
+        {"target_height_m": float, "skin": bool, "body": str, "allow_missing": str, "lids": str, "ears": str},
+        {"skin": True}),
+    "mesh.bind-parts": _rig_step(_bind_parts, "Fold loose parts into the skin", inputs={"mesh": "mesh"}),
+    "rig.move-joints": _rig_step(_move_joints, "Move the joints", inputs={"mesh": "mesh", "report": "report"},
+                                 outputs=dict(_RIGGED), params={"joints": str}, required=("joints",)),
+    "rig.animate": _motion(
+        "mesh.animate", "kiln-motions", "Play preset motions",
+        {"motions": str, "speed": float, "take": str, "loop": str, "no_fix": str, "stiff_fingers": str,
+         "calm": str, "blink": str},
+        {"speed": 1.0, "take": "A", "loop": "yes", "no_fix": "", "stiff_fingers": "no", "calm": "no", "blink": "no"},
+        required=("motions",)),
+    "rig.animate-quadruped": _motion(
+        "mesh.animate.quadruped", "kiln-quadruped", "Walk and idle cycles",
+        {"motions": str, "period": int, "stride": float, "crouch": float, "lid_blink": str},
+        {"motions": "walk,idle"}),
+    "rig.animate-text": _motion(
+        "mesh.animate.text", "unimate", "Motion from the description",
+        {"prompts": str, "reps": int, "take": int, "seed": int, "cfg": float, "loop": str, "annotation": str,
+         "force": str},
+        {"reps": 4, "take": 1, "loop": "yes", "annotation": "", "force": "no"},
+        required=("prompts",), marks="generated", timeout_s=7200),
+    "rig.unity-names": _rig_step(_unity_bone_names, "Unity Humanoid bone names", inputs={"mesh": "mesh"}),
+    "check.character": _own(
+        _validate_character, "Validate (character-3d profile)", inputs={"mesh": "mesh", "processing": "report"},
+        optional_inputs=("processing",), outputs={"report": ("report", "report")},
+        params={"max_triangles": int, "target_height_m": float, "max_texture_px": int},
+        defaults={"max_texture_px": 2048}, marks="validated"),
+})
 # The step names these two are given by the built-in pipelines, which are otherwise reserved.
 _OWN_IDS = {"lods": "mesh.lod", "web": "mesh.compress"}
 # A version has one check record and one export folder.
@@ -305,7 +372,8 @@ _EXPORTS = (ENGINE_EXPORT, *(t for t in NODE_TYPES if t.startswith("export.")))
 
 # The values a parameter can take, where there is a fixed list.
 _CHOICES = {"recipe": RECIPES, "cleanup": ("auto", "rebuild", "quads", "decimate"),
-            "texture_format": ("keep", "webp"), "licence": CLASSIFICATIONS, "preset": PRESETS}
+            "texture_format": ("keep", "webp"), "licence": CLASSIFICATIONS, "preset": PRESETS,
+            "body": ("humanoid", "quadruped"), "rigged": ("humanoid", "quadruped")}
 _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list"}
 
 
@@ -592,6 +660,18 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
     # With no mesh in the graph, a picture brought or cut out is what the version is made of.
     flat = not any(kind == "mesh" for n in nodes.values() for kind, _ in NODE_TYPES[n["type"]].outputs.values())
 
+    grafted = {n for graft in order if nodes[graft]["type"] == "mesh.graft-head"
+               for n in _feeding(wires, graft) - {graft}}
+
+    def marks(nid: str, kind: NodeType) -> str | None:
+        if nid in grafted and kind.marks == "processed":
+            return "generated"
+        if nid in grafted and any(nodes[source]["type"] == "image.head-crop" for source, _ in wires[nid].values()):
+            return "generated"
+        if flat and nodes[nid]["type"] in ("file.picture", "image.remove-background"):
+            return "generated"
+        return kind.marks
+
     def build(params: dict) -> list[Stage]:
         seed = params.get("seed")
         if seed is None:
@@ -636,7 +716,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 nid, capability=kind.capability,
                 provider=node.get("provider") or kind.provider,
                 builtin=builtin, inputs=inputs, params=values, timeout_s=kind.timeout_s,
-                marks="generated" if flat and node["type"] in ("file.picture", "image.remove-background") else kind.marks,
+                marks=marks(nid, kind),
                 optional=kind.optional, approval=approval, title=title))
         return stages
 
@@ -838,7 +918,7 @@ def export(pipeline: Pipeline, params: dict) -> dict:
                 values["seed_offset"] = offset
         if "name" not in given:
             values.pop("name", None)
-        if "seed" in kind.params and "seed" not in stage.params:
+        if "seed" in kind.params and stage.params.get("seed") is None:
             values["seed"] = None
         if name == "image.generate":
             for frame in surfaces.FRAMES:
@@ -884,6 +964,8 @@ def export(pipeline: Pipeline, params: dict) -> dict:
             **({"inputs": inputs} if inputs else {}), "nodes": nodes, "edges": edges}
     checked, wires, order = _check(data)
     main = pipeline.main_artifact
+    if pipeline.follow_validate:    # as the run does: the model that was checked
+        main = next((s.inputs["mesh"] for s in stages if s.id == "validate"), main)
     if main in ports and _main(data, checked, wires, order) != main:
         data["main"] = ":".join(ports[main])
     compile_workflow(data)      # what is written must be readable

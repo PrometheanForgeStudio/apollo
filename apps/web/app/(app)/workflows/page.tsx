@@ -28,6 +28,7 @@ const TEMPLATES = [
   "prop-3d",
   "prop-3d-from-brief",
   "prop-sheet-3d",
+  "character-3d",
   "sprite-2d",
   "tileset-2d",
   "texture-pbr",

@@ -13,7 +13,7 @@ from unittest import mock
 from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow  # noqa: F401
 from tools.core.approvals import set_approval
 from tools.core.assets import Library
-from tools.core.pipeline import PlanError, run
+from tools.core.pipeline import PlanError, StageFailed, run
 from tools.core.providers.birefnet import BirefNet
 from tools.core.providers.pixal3d import Pixal3D
 from tools.core.providers.pixel_match import PixelMatch
@@ -101,8 +101,8 @@ class Export(unittest.TestCase):
             self.assertEqual(shape(again), shape(built))
 
     def test_a_stage_with_no_node_type_is_named_not_left_out(self):
-        with self.assertRaisesRegex(PlanError, "no node type for base, bind, animate"):
-            workflow.export(pipelines.get("animate-3d"), {"from_version": "v0001", "motions": "walk"})
+        with self.assertRaisesRegex(PlanError, "no node type for source, process"):
+            workflow.export(pipelines.get("prop-3d"), {"fix_version": "v0001", "spots": "fill,0,0,0,small"})
 
     def test_the_2d_and_audio_pipelines_are_workflows(self):
         def shape(stages, seeded):
@@ -245,6 +245,75 @@ class Props(unittest.TestCase):
                      [edge("m", "mask", "c", "image")])
         with self.assertRaisesRegex(PlanError, "does not fit"):
             workflow.compile_workflow(data)
+
+
+class Characters(unittest.TestCase):
+    def test_the_character_pipelines_are_workflows(self):
+        def shape(stages):
+            return [(s.id, s.title, s.capability, s.provider, s.inputs, s.approval, s.marks, s.optional, s.timeout_s,
+                     getattr(s.builtin, "__qualname__", None),
+                     # "auto" is what the clean-up does when nothing is said.
+                     {k: v for k, v in s.params.items() if v is not None and (k, v) != ("cleanup", "auto")})
+                    for s in stages]
+
+        picture = {"source": "image", "image": "a.png"}
+        cases = {
+            "character-3d": [
+                {"path": "a.glb"},
+                {"path": "a.glb", "provider.rig": "skintokens", "motions": "walk,idle", "bone_names": "unity",
+                 "web_copy": "yes", "facing": "left", "lids": "L,R"},
+                {"path": "a.glb", "body": "quadruped", "motions": "walk", "period": 20},
+                picture, {**picture, "back_view": "draw", "side_view": "draw"},
+                {**picture, "hero_face": "yes", "neck_cut": 80},
+                {"from_version": "v0001"},
+                {"graft_version": "v0001"},
+                {"joint_version": "v0001", "joints": "Head=0,1,0", "provider.rig": "skintokens"}],
+            "animate-3d": [
+                {"from_version": "v0001", "motions": "walk,idle"},
+                {"from_version": "v0001", "motions": "walk", "body": "quadruped", "web_copy": "yes"},
+                {"from_version": "v0001", "text_motions": "An object waves."},
+                {"from_version": "v0001", "text_motions": "An object waves.", "text_seed": 4}],
+        }
+        for installed in (True, False):
+            with mock.patch.object(BirefNet, "detect", lambda self: ProviderStatus(installed)), \
+                    mock.patch.object(PixelMatch, "detect", lambda self: ProviderStatus(installed)), \
+                    mock.patch.object(Pixal3D, "detect", lambda self: ProviderStatus(False)):
+                for name, given in cases.items():
+                    for case in given:
+                        with self.subTest(name, installed=installed, case=str(case)):
+                            params = {"name": "thing", "engine": "godot", "seed": 41, **case}
+                            data = workflow.export(pipelines.get(name), dict(params))
+                            built = pipelines.get(name).build(dict(params))
+                            pipe = workflow.compile_workflow(data)
+                            again = pipe.build({"name": "thing", "engine": "godot", "seed": 41})
+                            self.assertEqual(shape(again), shape(built))
+                            checked = next(s.inputs["mesh"] for s in built if s.id == "validate")
+                            self.assertEqual(pipe.main_artifact, checked)
+
+    def test_a_text_motion_keeps_the_tools_own_seed(self):
+        data = workflow.export(pipelines.get("animate-3d"),
+                               {"from_version": "v0001", "text_motions": "An object waves."})
+        stages = {s.id: s for s in workflow.compile_workflow(data).build({"seed": 41})}
+        self.assertIsNone(stages["animate"].params.get("seed"))
+
+    def test_a_rig_a_workflow_made_is_still_known_to_stand_on_four_legs(self):
+        old = {"main_artifact": "rig:mesh", "artifacts": {"rig:mesh": {"kind": "mesh.glb"}}, "params": {},
+               "workflow": graph([node("rig", "mesh.rig", params={"body": "quadruped"})], [])}
+        state = mock.Mock(record={"asset_id": "dog"})
+        state.library.get_version.return_value = old
+        ctx = mock.Mock(params={"version": "v0001", "rigged": "humanoid"})
+        with mock.patch.object(pipelines, "_take", return_value=(old, {"mesh": "m.glb"}, {}, [])), \
+                mock.patch.object(pipelines.glb, "_load", return_value=({"skins": [1]}, b"")):
+            with self.assertRaisesRegex(StageFailed, "four legs"):
+                pipelines._rigged_version(state, ctx)
+
+    def test_a_web_copy_is_packaged_whatever_its_node_is_called(self):
+        data = graph([node("a", "file.mesh", params={"path": "a.glb"}), node("small", "mesh.compress"),
+                      node("out", "engine.export")],
+                     [edge("a", "mesh", "small", "mesh"), edge("a", "mesh", "out", "mesh"),
+                      edge("small", "mesh", "out", "web")])
+        stages = {s.id: s for s in workflow.compile_workflow(data).build({})}
+        self.assertEqual(stages["package"].inputs, {"web": "small:mesh"})
 
 
 class Connections(unittest.TestCase):

@@ -28,6 +28,7 @@ TEMPLATES = {
     "prop-3d": None,
     "prop-3d-from-brief": ("prompt=-", "prompt"),
     "prop-sheet-3d": ("image=sheet.png", "path"),
+    "character-3d": ("path=character.glb", "path"),
     "sprite-2d": ("prompt=-", "prompt"),
     "tileset-2d": ("prompt=-", "prompt"),
     "texture-pbr": ("prompt=-", "prompt"),

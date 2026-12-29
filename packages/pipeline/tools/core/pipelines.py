@@ -119,6 +119,11 @@ def _web_stage(meshes: dict) -> Stage:
                  inputs=meshes, timeout_s=900)
 
 
+def _web_copy(stages: list[Stage]) -> dict[str, str]:
+    """What the package step takes of a character's web copy."""
+    return {"web": "web:mesh"} if any(s.id == "web" for s in stages) else {}
+
+
 def _upright(p: dict, generated: bool) -> bool:
     """`auto` stands up what a model generated; a file the user made keeps its own angle."""
     choice = p.get("upright")
@@ -994,7 +999,9 @@ def _rigged_version(state: RunState, ctx: StageContext) -> StageOutput:
     if ctx.params.get("rigged"):
         if not glb._load(files["mesh"])[0].get("skins"):
             raise StageFailed(f"{version} has no rig: rig it first (character-3d with from_version)")
-        if (old.get("params") or {}).get("body") == "quadruped" and ctx.params["rigged"] != "quadruped":
+        written = [n.get("params") or {} for n in (old.get("workflow") or {}).get("nodes", [])]
+        four = "quadruped" in [(old.get("params") or {}).get("body"), *(n.get("body") for n in written)]
+        if four and ctx.params["rigged"] != "quadruped":
             raise StageFailed(f"{version} stands on four legs: pass body=quadruped")
     return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
 
@@ -1103,7 +1110,7 @@ def _animate_3d_stages(p: dict) -> list[Stage]:
     engine = engines.get(p.get("engine") or "godot")
     return stages + engines.engine_tail_stages(
         engine, p, final, timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
-        engine_marks="engine-verified", approval_before_package=True)
+        engine_marks="engine-verified", approval_before_package=True, extras=_web_copy(stages))
 
 
 def _character_3d_stages(p: dict) -> list[Stage]:
@@ -1223,6 +1230,7 @@ def _character_3d_stages(p: dict) -> list[Stage]:
         timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
         engine_marks="engine-verified",
         approval_before_package=True,
+        extras=_web_copy(stages),
     )
     return stages
 
