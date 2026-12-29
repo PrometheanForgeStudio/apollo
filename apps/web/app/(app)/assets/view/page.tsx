@@ -267,6 +267,7 @@ function Asset({ id }: { id: string }) {
   const [budget, setBudget] = React.useState("")
   const [dest, setDest] = React.useState("")
   const [draft, setDraft] = React.useState<Draft | null>(null)
+  const [view, setView] = React.useState("stages")
   const { data: notes, reload: reloadNotes } = useStudio<Note[]>(
     `/assets/${id}/notes`,
     4000
@@ -558,603 +559,665 @@ function Asset({ id }: { id: string }) {
             </div>
             <Problem error={rec.error ?? undefined} />
 
-            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>
-                      {glb || spritesOf(rec).length || soundsOf(rec).length
-                        ? t("assetViewPage.result")
-                        : t("assetViewPage.noResult")}
-                    </CardTitle>
-                    {glb ? (
-                      <CardDescription className="font-mono text-xs">
-                        {glb.path} · {formatBytes(glb.bytes)}
-                      </CardDescription>
-                    ) : null}
-                    {glb && asset.versions.length > 1 ? (
-                      <CardAction className="flex flex-wrap items-center justify-end gap-2">
-                        {version !== asset.latest && status === "completed" ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={makeCurrent}
-                            title={t("assetViewPage.makeNewestHint")}
-                          >
-                            {t("assetViewPage.makeNewest")}
-                          </Button>
-                        ) : null}
-                        <span className="text-xs text-muted-foreground">
-                          {t("assetViewPage.compareWith")}
-                        </span>
-                        <div className="w-28">
-                          <Choice
-                            value={against === version ? "" : against}
-                            choices={[
-                              { value: "", label: t("assetViewPage.nothing") },
-                              ...asset.versions
-                                .filter((v) => v !== version)
-                                .map((v) => ({ value: v, label: v })),
-                            ]}
-                            onChange={setAgainst}
-                          />
-                        </div>
-                        {compare ? (
-                          <div className="w-32">
-                            <Choice
-                              value={mode}
-                              choices={[
-                                {
-                                  value: "slider",
-                                  label: t("assetViewPage.slider"),
-                                },
-                                {
-                                  value: "side",
-                                  label: t("assetViewPage.sideBySide"),
-                                },
-                              ]}
-                              onChange={(v) => setMode(v as Comparison["mode"])}
-                            />
-                          </div>
-                        ) : null}
-                      </CardAction>
-                    ) : null}
-                  </CardHeader>
-                  <CardContent className="grid gap-3">
-                    {against && against !== version && otherRec && !otherGlb ? (
-                      <Muted>
-                        {t("assetViewPage.noModel", { version: against })}
-                      </Muted>
-                    ) : null}
-                    {rec.stages.change?.status === "running" ? (
-                      <LiveModel key={version} asset={id} version={version} />
-                    ) : null}
-                    {glb ? (
-                      <GlbView
-                        src={versionUrl(id, version, glb.path)}
-                        className="h-[calc(100vh-24rem)] min-h-80"
-                        tools
-                        compare={compare}
-                        marks={marks}
-                        pins={pins}
-                        onPin={openNote}
-                        onSelect={select}
-                        onController={setController}
-                        onPick={draft ? pin : undefined}
-                        actions={[
-                          {
-                            key: "n",
-                            label: t("assetViewPage.addNote"),
-                            run: () =>
-                              setDraft((d) => d ?? { text: "", point: null }),
-                          },
-                          ...(rec.parent && asset.versions.includes(rec.parent)
-                            ? [
-                                {
-                                  key: "c",
-                                  label: t("assetViewPage.compareWithVersion", {
-                                    version: rec.parent,
-                                  }),
-                                  run: () =>
-                                    setAgainst((v) => (v ? "" : rec.parent!)),
-                                },
-                              ]
-                            : []),
-                          ...(["open", "all", "none"] as const).map((v) => ({
-                            label: t(`assetViewPage.notePins.${v}`),
-                            run: () => setPinsShown(v),
-                          })),
-                        ]}
-                      />
-                    ) : spritesOf(rec).length ? (
-                      <SpriteResult asset={id} record={rec!} />
-                    ) : soundsOf(rec).length ? (
-                      <SoundResult key={version} asset={id} record={rec!} />
-                    ) : (
-                      <div className="checker h-[40vh] rounded-lg" />
-                    )}
-                    {canBrush(rec) && !canRecut(rec) && status !== "running" ? (
-                      <PictureBrush
-                        key={`brush-${version}`}
-                        asset={id}
-                        record={rec}
-                        onStarted={setRun}
-                      />
-                    ) : null}
-                    {canMakeParts(rec) && status !== "running" ? (
-                      <AnimationParts
-                        key={`parts-${version}`}
-                        asset={id}
-                        record={rec}
-                        onStarted={setRun}
-                      />
-                    ) : null}
-                    {canSkin(rec) && !canRecut(rec) && status !== "running" ? (
-                      <NewSkin
-                        key={`skin-${version}`}
-                        asset={id}
-                        record={rec}
-                        onStarted={setRun}
-                      />
-                    ) : null}
-                    {canRecut(rec) && status !== "running" ? (
-                      <NeckCut
-                        key={`neck-${version}`}
-                        asset={id}
-                        record={rec}
-                        onStarted={setRun}
-                      />
-                    ) : null}
-                    {canFix(rec) && !canRecut(rec) && status !== "running" ? (
-                      <SpotFix
-                        key={version}
-                        asset={id}
-                        record={rec}
-                        onStarted={setRun}
-                      />
-                    ) : null}
-                    {canMoveJoints(rec) && status !== "running" ? (
-                      <MoveJoints
-                        key={`joints-${version}`}
-                        asset={id}
-                        record={rec}
-                        onStarted={setRun}
-                      />
-                    ) : null}
-                    {glb ? (
-                      <PhonePreview
-                        key={`phone-${version}`}
-                        asset={id}
-                        version={version}
-                      />
-                    ) : null}
-                    {raw && glb && raw.path !== glb.path ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setOpened(file(raw.path))}
-                      >
-                        {t("assetViewPage.showRaw")}
-                      </Button>
-                    ) : null}
-                  </CardContent>
-                </Card>
-                <Tabs defaultValue="validation" className="min-w-0">
-                  <TabsList className="max-w-full justify-start overflow-x-auto">
-                    {glb ? (
-                      <TabsTrigger value="checks">
-                        {t("assetViewPage.checks")}
-                      </TabsTrigger>
-                    ) : null}
-                    <TabsTrigger value="validation">
-                      {t("assetViewPage.validation")}
-                      {rec.validation && !rec.validation.passed ? " ✗" : ""}
-                    </TabsTrigger>
-                    <TabsTrigger value="licence">
-                      {t("assetViewPage.licence")}
-                    </TabsTrigger>
-                    <TabsTrigger value="history">
-                      {t("assetViewPage.history")}
-                    </TabsTrigger>
-                    <TabsTrigger value="provenance">
-                      {t("assetViewPage.provenance")}
-                    </TabsTrigger>
-                    <TabsTrigger value="export">
-                      {t("assetViewPage.export")}
-                    </TabsTrigger>
-                    {glb ? null : (
-                      <TabsTrigger value="compare">
-                        {t("assetViewPage.compare")}
-                      </TabsTrigger>
-                    )}
-                  </TabsList>
-
-                  {glb ? (
-                    <TabsContent value="checks" className="pt-2">
-                      <OutputsPanel
-                        key={`${id}/${version}`}
-                        asset={id}
-                        version={version}
-                        onStarted={setRun}
-                      />
-                    </TabsContent>
-                  ) : null}
-
-                  <TabsContent value="validation" className="grid gap-4 pt-2">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>{t("assetViewPage.assetChecks")}</CardTitle>
-                        <CardDescription>
-                          {t("assetViewPage.assetChecksHint")}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <Report
-                          asset={id}
-                          version={version}
-                          path={rec.validation?.report}
-                          absent={t("assetViewPage.notValidated")}
-                          fix={glb && status === "completed" ? rec : undefined}
-                          onNoted={reloadNotes}
-                          onStarted={setRun}
-                        />
-                      </CardContent>
-                    </Card>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>{t("assetViewPage.engineCheck")}</CardTitle>
-                        <CardDescription>
-                          {t("assetViewPage.engineCheckHint")}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <Report
-                          asset={id}
-                          version={version}
-                          path={rec.engine_validation?.report}
-                          absent={
-                            rec.stages["engine-import"]?.reason ??
-                            rec.stages["engine-import"]?.error ??
-                            t("assetViewPage.notRun")
-                          }
-                          fix={glb && status === "completed" ? rec : undefined}
-                          onNoted={reloadNotes}
-                          onStarted={setRun}
-                        />
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-
-                  <TabsContent value="licence" className="pt-2">
-                    <Card>
-                      <CardContent>
-                        {rec.licence ? (
-                          <LicencePanel licence={rec.licence} />
-                        ) : (
-                          <Muted>{t("assetViewPage.noLicence")}</Muted>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-
-                  <TabsContent value="history" className="pt-2">
-                    <HistoryFeed
-                      asset={id}
-                      versions={asset.versions_detail}
-                      notes={notes ?? []}
-                      onOpen={(v) => {
-                        setPicked(v)
-                        setDraft(null)
-                      }}
-                    />
-                  </TabsContent>
-
-                  <TabsContent value="provenance" className="grid gap-4 pt-2">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>{t("assetViewPage.artifacts")}</CardTitle>
-                        <CardDescription>
-                          {t("assetViewPage.artifactsHint")}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              {[
-                                t("assetViewPage.artifact"),
-                                t("assetViewPage.kind"),
-                                t("assetViewPage.provider"),
-                                t("assetViewPage.modelSeed"),
-                                t("assetViewPage.fromColumn"),
-                                t("assetViewPage.licence"),
-                                "sha256",
-                              ].map((h) => (
-                                <TableHead key={h}>{h}</TableHead>
-                              ))}
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {Object.entries(rec.artifacts).map(([key, a]) => (
-                              <TableRow key={key}>
-                                <TableCell>
-                                  <button
-                                    type="button"
-                                    className="font-mono text-xs underline underline-offset-4"
-                                    onClick={() => setOpened(file(a.path))}
-                                  >
-                                    {key}
-                                  </button>
-                                </TableCell>
-                                <TableCell>{a.kind}</TableCell>
-                                <TableCell>
-                                  {a.provider} {a.provider_version ?? ""}
-                                </TableCell>
-                                <TableCell>
-                                  {[a.model, a.seed]
-                                    .filter(
-                                      (x) => x !== null && x !== undefined
-                                    )
-                                    .join(" · ")}
-                                </TableCell>
-                                <TableCell className="font-mono text-xs">
-                                  {a.parents.join(", ")}
-                                </TableCell>
-                                <TableCell>
-                                  <LicenceBadge
-                                    classification={a.licence.classification}
-                                  />
-                                </TableCell>
-                                <TableCell
-                                  className="font-mono text-xs text-muted-foreground"
-                                  title={a.sha256}
-                                >
-                                  {a.sha256.slice(0, 12)}
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </CardContent>
-                    </Card>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>{t("assetViewPage.settings")}</CardTitle>
-                      </CardHeader>
-                      <CardContent className="grid gap-2">
-                        <pre className="overflow-x-auto rounded-lg bg-muted/40 p-3 text-xs">
-                          {JSON.stringify(rec.params, null, 2)}
-                        </pre>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="w-fit"
-                          onClick={() => setOpened(file("version.json"))}
-                        >
-                          {t("assetViewPage.fullManifest")}
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-
-                  <TabsContent value="export" className="pt-2">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>{t("assetViewPage.package")}</CardTitle>
-                        <CardDescription>
-                          {rec.exported
-                            ? t("assetViewPage.packaged", {
-                                engine: asset.engine,
-                              })
-                            : t("assetViewPage.notPackaged")}
-                        </CardDescription>
-                      </CardHeader>
-                      {rec.exported ? (
-                        <CardContent className="grid gap-4">
-                          <FileGrid
-                            files={packaged.map((a) => ({
-                              ...file(a.path),
-                              bytes: a.bytes,
-                            }))}
-                          />
-                          <div className="grid gap-1.5">
-                            <Muted>{t("assetViewPage.destinationHint")}</Muted>
-                            <div className="flex flex-wrap gap-2">
-                              <Input
-                                value={dest}
-                                onChange={(e) => setDest(e.target.value)}
-                                placeholder="/path/to/game/assets/props"
-                                aria-label={t("assetViewPage.destination")}
-                                className="min-w-64 flex-1 font-mono text-xs"
-                              />
-                              <Button
-                                variant="outline"
-                                onClick={disclose}
-                                disabled={!dest}
-                              >
-                                {t("assetViewPage.writeDisclosure")}
-                              </Button>
-                            </div>
-                          </div>
-                          <RobloxExport
-                            key={version}
-                            asset={id}
-                            version={version}
-                            to={dest}
-                          />
-                        </CardContent>
-                      ) : null}
-                    </Card>
-                  </TabsContent>
-
-                  <TabsContent value="compare" className="pt-2">
+            <Tabs
+              value={view}
+              onValueChange={(v) => setView(String(v))}
+              className="min-w-0 gap-4"
+            >
+              <TabsList>
+                <TabsTrigger value="stages">
+                  {t("assetViewPage.stages")}
+                </TabsTrigger>
+                <TabsTrigger value="workflow">
+                  {t("assetViewPage.workflow")}
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="workflow">
+                {rec.plan.length > 0 ? (
+                  <PipelineCanvas
+                    key={version}
+                    plan={rec.plan}
+                    stages={rec.stages}
+                    approvals={rec.approvals}
+                  />
+                ) : (
+                  <Muted>{t("assetViewPage.waitingRun")}</Muted>
+                )}
+              </TabsContent>
+              <TabsContent value="stages">
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+                  <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
                     <Card>
                       <CardHeader>
                         <CardTitle>
-                          {t("assetViewPage.compareVersions")}
+                          {glb || spritesOf(rec).length || soundsOf(rec).length
+                            ? t("assetViewPage.result")
+                            : t("assetViewPage.noResult")}
                         </CardTitle>
+                        {glb ? (
+                          <CardDescription className="font-mono text-xs">
+                            {glb.path} · {formatBytes(glb.bytes)}
+                          </CardDescription>
+                        ) : null}
+                        {glb && asset.versions.length > 1 ? (
+                          <CardAction className="flex flex-wrap items-center justify-end gap-2">
+                            {version !== asset.latest &&
+                            status === "completed" ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={makeCurrent}
+                                title={t("assetViewPage.makeNewestHint")}
+                              >
+                                {t("assetViewPage.makeNewest")}
+                              </Button>
+                            ) : null}
+                            <span className="text-xs text-muted-foreground">
+                              {t("assetViewPage.compareWith")}
+                            </span>
+                            <div className="w-28">
+                              <Choice
+                                value={against === version ? "" : against}
+                                choices={[
+                                  {
+                                    value: "",
+                                    label: t("assetViewPage.nothing"),
+                                  },
+                                  ...asset.versions
+                                    .filter((v) => v !== version)
+                                    .map((v) => ({ value: v, label: v })),
+                                ]}
+                                onChange={setAgainst}
+                              />
+                            </div>
+                            {compare ? (
+                              <div className="w-32">
+                                <Choice
+                                  value={mode}
+                                  choices={[
+                                    {
+                                      value: "slider",
+                                      label: t("assetViewPage.slider"),
+                                    },
+                                    {
+                                      value: "side",
+                                      label: t("assetViewPage.sideBySide"),
+                                    },
+                                  ]}
+                                  onChange={(v) =>
+                                    setMode(v as Comparison["mode"])
+                                  }
+                                />
+                              </div>
+                            ) : null}
+                          </CardAction>
+                        ) : null}
                       </CardHeader>
-                      <CardContent className="grid gap-4 md:grid-cols-2">
-                        <CompareSide
-                          asset={id}
-                          versions={asset.versions}
-                          initial={asset.versions.at(-2) ?? version}
-                        />
-                        <CompareSide
-                          asset={id}
-                          versions={asset.versions}
-                          initial={asset.latest ?? version}
-                        />
+                      <CardContent className="grid gap-3">
+                        {against &&
+                        against !== version &&
+                        otherRec &&
+                        !otherGlb ? (
+                          <Muted>
+                            {t("assetViewPage.noModel", { version: against })}
+                          </Muted>
+                        ) : null}
+                        {rec.stages.change?.status === "running" ? (
+                          <LiveModel
+                            key={version}
+                            asset={id}
+                            version={version}
+                          />
+                        ) : null}
+                        {glb ? (
+                          <GlbView
+                            src={versionUrl(id, version, glb.path)}
+                            className="h-[calc(100vh-24rem)] min-h-80"
+                            tools
+                            compare={compare}
+                            marks={marks}
+                            pins={pins}
+                            onPin={openNote}
+                            onSelect={select}
+                            onController={setController}
+                            onPick={draft ? pin : undefined}
+                            actions={[
+                              {
+                                key: "n",
+                                label: t("assetViewPage.addNote"),
+                                run: () =>
+                                  setDraft(
+                                    (d) => d ?? { text: "", point: null }
+                                  ),
+                              },
+                              ...(rec.parent &&
+                              asset.versions.includes(rec.parent)
+                                ? [
+                                    {
+                                      key: "c",
+                                      label: t(
+                                        "assetViewPage.compareWithVersion",
+                                        {
+                                          version: rec.parent,
+                                        }
+                                      ),
+                                      run: () =>
+                                        setAgainst((v) =>
+                                          v ? "" : rec.parent!
+                                        ),
+                                    },
+                                  ]
+                                : []),
+                              ...(["open", "all", "none"] as const).map(
+                                (v) => ({
+                                  label: t(`assetViewPage.notePins.${v}`),
+                                  run: () => setPinsShown(v),
+                                })
+                              ),
+                            ]}
+                          />
+                        ) : spritesOf(rec).length ? (
+                          <SpriteResult asset={id} record={rec!} />
+                        ) : soundsOf(rec).length ? (
+                          <SoundResult key={version} asset={id} record={rec!} />
+                        ) : (
+                          <div className="checker h-[40vh] rounded-lg" />
+                        )}
+                        {canBrush(rec) &&
+                        !canRecut(rec) &&
+                        status !== "running" ? (
+                          <PictureBrush
+                            key={`brush-${version}`}
+                            asset={id}
+                            record={rec}
+                            onStarted={setRun}
+                          />
+                        ) : null}
+                        {canMakeParts(rec) && status !== "running" ? (
+                          <AnimationParts
+                            key={`parts-${version}`}
+                            asset={id}
+                            record={rec}
+                            onStarted={setRun}
+                          />
+                        ) : null}
+                        {canSkin(rec) &&
+                        !canRecut(rec) &&
+                        status !== "running" ? (
+                          <NewSkin
+                            key={`skin-${version}`}
+                            asset={id}
+                            record={rec}
+                            onStarted={setRun}
+                          />
+                        ) : null}
+                        {canRecut(rec) && status !== "running" ? (
+                          <NeckCut
+                            key={`neck-${version}`}
+                            asset={id}
+                            record={rec}
+                            onStarted={setRun}
+                          />
+                        ) : null}
+                        {canFix(rec) &&
+                        !canRecut(rec) &&
+                        status !== "running" ? (
+                          <SpotFix
+                            key={version}
+                            asset={id}
+                            record={rec}
+                            onStarted={setRun}
+                          />
+                        ) : null}
+                        {canMoveJoints(rec) && status !== "running" ? (
+                          <MoveJoints
+                            key={`joints-${version}`}
+                            asset={id}
+                            record={rec}
+                            onStarted={setRun}
+                          />
+                        ) : null}
+                        {glb ? (
+                          <PhonePreview
+                            key={`phone-${version}`}
+                            asset={id}
+                            version={version}
+                          />
+                        ) : null}
+                        {raw && glb && raw.path !== glb.path ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setOpened(file(raw.path))}
+                          >
+                            {t("assetViewPage.showRaw")}
+                          </Button>
+                        ) : null}
                       </CardContent>
                     </Card>
-                  </TabsContent>
-                </Tabs>
-              </div>
-              <div className="grid content-start gap-4">
-                {pending.length ? (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>
-                        {t("assetViewPage.waitingDecision")}
-                      </CardTitle>
-                      <CardDescription>
-                        {t("assetViewPage.decisionHint")}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid gap-2">
-                      {pending.map((a) => (
-                        <div key={a.stage_id} className="grid gap-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm">
-                              {a.stage_id}{" "}
-                              <span className="text-muted-foreground">
-                                ({a.when})
-                              </span>
-                            </span>
-                            <DecideButtons
-                              onDecide={(approve) =>
-                                setGate({
-                                  asset: id,
-                                  version,
-                                  stage: a.stage_id,
-                                  approve,
-                                })
+                    <Tabs defaultValue="validation" className="min-w-0">
+                      <TabsList className="max-w-full justify-start overflow-x-auto">
+                        {glb ? (
+                          <TabsTrigger value="checks">
+                            {t("assetViewPage.checks")}
+                          </TabsTrigger>
+                        ) : null}
+                        <TabsTrigger value="validation">
+                          {t("assetViewPage.validation")}
+                          {rec.validation && !rec.validation.passed ? " ✗" : ""}
+                        </TabsTrigger>
+                        <TabsTrigger value="licence">
+                          {t("assetViewPage.licence")}
+                        </TabsTrigger>
+                        <TabsTrigger value="history">
+                          {t("assetViewPage.history")}
+                        </TabsTrigger>
+                        <TabsTrigger value="provenance">
+                          {t("assetViewPage.provenance")}
+                        </TabsTrigger>
+                        <TabsTrigger value="export">
+                          {t("assetViewPage.export")}
+                        </TabsTrigger>
+                        {glb ? null : (
+                          <TabsTrigger value="compare">
+                            {t("assetViewPage.compare")}
+                          </TabsTrigger>
+                        )}
+                      </TabsList>
+
+                      {glb ? (
+                        <TabsContent value="checks" className="pt-2">
+                          <OutputsPanel
+                            key={`${id}/${version}`}
+                            asset={id}
+                            version={version}
+                            onStarted={setRun}
+                          />
+                        </TabsContent>
+                      ) : null}
+
+                      <TabsContent
+                        value="validation"
+                        className="grid gap-4 pt-2"
+                      >
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>
+                              {t("assetViewPage.assetChecks")}
+                            </CardTitle>
+                            <CardDescription>
+                              {t("assetViewPage.assetChecksHint")}
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Report
+                              asset={id}
+                              version={version}
+                              path={rec.validation?.report}
+                              absent={t("assetViewPage.notValidated")}
+                              fix={
+                                glb && status === "completed" ? rec : undefined
                               }
+                              onNoted={reloadNotes}
+                              onStarted={setRun}
                             />
-                          </div>
-                          {a.stage_id === "request" ? (
-                            <RunRequest record={rec} />
-                          ) : null}
-                          {a.stage_id === "change" &&
-                          rec.artifacts["script:script"] ? (
-                            <ChangeScript
+                          </CardContent>
+                        </Card>
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>
+                              {t("assetViewPage.engineCheck")}
+                            </CardTitle>
+                            <CardDescription>
+                              {t("assetViewPage.engineCheckHint")}
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Report
                               asset={id}
                               version={version}
-                              path={rec.artifacts["script:script"].path}
-                              textures={String(rec.params.textures ?? "")}
+                              path={rec.engine_validation?.report}
+                              absent={
+                                rec.stages["engine-import"]?.reason ??
+                                rec.stages["engine-import"]?.error ??
+                                t("assetViewPage.notRun")
+                              }
+                              fix={
+                                glb && status === "completed" ? rec : undefined
+                              }
+                              onNoted={reloadNotes}
+                              onStarted={setRun}
                             />
+                          </CardContent>
+                        </Card>
+                      </TabsContent>
+
+                      <TabsContent value="licence" className="pt-2">
+                        <Card>
+                          <CardContent>
+                            {rec.licence ? (
+                              <LicencePanel licence={rec.licence} />
+                            ) : (
+                              <Muted>{t("assetViewPage.noLicence")}</Muted>
+                            )}
+                          </CardContent>
+                        </Card>
+                      </TabsContent>
+
+                      <TabsContent value="history" className="pt-2">
+                        <HistoryFeed
+                          asset={id}
+                          versions={asset.versions_detail}
+                          notes={notes ?? []}
+                          onOpen={(v) => {
+                            setPicked(v)
+                            setDraft(null)
+                          }}
+                        />
+                      </TabsContent>
+
+                      <TabsContent
+                        value="provenance"
+                        className="grid gap-4 pt-2"
+                      >
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>
+                              {t("assetViewPage.artifacts")}
+                            </CardTitle>
+                            <CardDescription>
+                              {t("assetViewPage.artifactsHint")}
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  {[
+                                    t("assetViewPage.artifact"),
+                                    t("assetViewPage.kind"),
+                                    t("assetViewPage.provider"),
+                                    t("assetViewPage.modelSeed"),
+                                    t("assetViewPage.fromColumn"),
+                                    t("assetViewPage.licence"),
+                                    "sha256",
+                                  ].map((h) => (
+                                    <TableHead key={h}>{h}</TableHead>
+                                  ))}
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {Object.entries(rec.artifacts).map(
+                                  ([key, a]) => (
+                                    <TableRow key={key}>
+                                      <TableCell>
+                                        <button
+                                          type="button"
+                                          className="font-mono text-xs underline underline-offset-4"
+                                          onClick={() =>
+                                            setOpened(file(a.path))
+                                          }
+                                        >
+                                          {key}
+                                        </button>
+                                      </TableCell>
+                                      <TableCell>{a.kind}</TableCell>
+                                      <TableCell>
+                                        {a.provider} {a.provider_version ?? ""}
+                                      </TableCell>
+                                      <TableCell>
+                                        {[a.model, a.seed]
+                                          .filter(
+                                            (x) => x !== null && x !== undefined
+                                          )
+                                          .join(" · ")}
+                                      </TableCell>
+                                      <TableCell className="font-mono text-xs">
+                                        {a.parents.join(", ")}
+                                      </TableCell>
+                                      <TableCell>
+                                        <LicenceBadge
+                                          classification={
+                                            a.licence.classification
+                                          }
+                                        />
+                                      </TableCell>
+                                      <TableCell
+                                        className="font-mono text-xs text-muted-foreground"
+                                        title={a.sha256}
+                                      >
+                                        {a.sha256.slice(0, 12)}
+                                      </TableCell>
+                                    </TableRow>
+                                  )
+                                )}
+                              </TableBody>
+                            </Table>
+                          </CardContent>
+                        </Card>
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>{t("assetViewPage.settings")}</CardTitle>
+                          </CardHeader>
+                          <CardContent className="grid gap-2">
+                            <pre className="overflow-x-auto rounded-lg bg-muted/40 p-3 text-xs">
+                              {JSON.stringify(rec.params, null, 2)}
+                            </pre>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-fit"
+                              onClick={() => setOpened(file("version.json"))}
+                            >
+                              {t("assetViewPage.fullManifest")}
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      </TabsContent>
+
+                      <TabsContent value="export" className="pt-2">
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>{t("assetViewPage.package")}</CardTitle>
+                            <CardDescription>
+                              {rec.exported
+                                ? t("assetViewPage.packaged", {
+                                    engine: asset.engine,
+                                  })
+                                : t("assetViewPage.notPackaged")}
+                            </CardDescription>
+                          </CardHeader>
+                          {rec.exported ? (
+                            <CardContent className="grid gap-4">
+                              <FileGrid
+                                files={packaged.map((a) => ({
+                                  ...file(a.path),
+                                  bytes: a.bytes,
+                                }))}
+                              />
+                              <div className="grid gap-1.5">
+                                <Muted>
+                                  {t("assetViewPage.destinationHint")}
+                                </Muted>
+                                <div className="flex flex-wrap gap-2">
+                                  <Input
+                                    value={dest}
+                                    onChange={(e) => setDest(e.target.value)}
+                                    placeholder="/path/to/game/assets/props"
+                                    aria-label={t("assetViewPage.destination")}
+                                    className="min-w-64 flex-1 font-mono text-xs"
+                                  />
+                                  <Button
+                                    variant="outline"
+                                    onClick={disclose}
+                                    disabled={!dest}
+                                  >
+                                    {t("assetViewPage.writeDisclosure")}
+                                  </Button>
+                                </div>
+                              </div>
+                              <RobloxExport
+                                key={version}
+                                asset={id}
+                                version={version}
+                                to={dest}
+                              />
+                            </CardContent>
                           ) : null}
-                          {a.stage_id === "download" &&
-                          rec.artifacts["listing:listing"] ? (
-                            <MarketListing
+                        </Card>
+                      </TabsContent>
+
+                      <TabsContent value="compare" className="pt-2">
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>
+                              {t("assetViewPage.compareVersions")}
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="grid gap-4 md:grid-cols-2">
+                            <CompareSide
                               asset={id}
-                              version={version}
-                              path={rec.artifacts["listing:listing"].path}
+                              versions={asset.versions}
+                              initial={asset.versions.at(-2) ?? version}
                             />
-                          ) : null}
-                          {a.when === "before" ? (
-                            <GatePictures record={rec} stage={a.stage_id} />
-                          ) : null}
-                          {rec.artifacts[`${a.stage_id}:image`] ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
-                            <img
-                              src={versionUrl(
-                                id,
-                                version,
-                                rec.artifacts[`${a.stage_id}:image`]!.path
-                              )}
-                              alt={t("assetViewPage.stageDrew", {
-                                stage: a.stage_id,
-                              })}
-                              className="checker max-h-96 justify-self-center rounded-md"
+                            <CompareSide
+                              asset={id}
+                              versions={asset.versions}
+                              initial={asset.latest ?? version}
                             />
-                          ) : null}
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                ) : null}
-                {glb ? (
-                  <ChangeNotes
-                    asset={id}
-                    version={version}
-                    notes={notes ?? []}
-                    draft={draft}
-                    onDraft={setDraft}
-                    onChanged={reloadNotes}
-                    onCompare={(before, after) => {
-                      setPicked(after)
-                      setAgainst(before)
-                      setDraft(null)
-                    }}
-                  />
-                ) : null}
-                {glb && status === "completed" ? (
-                  <Variants
-                    key={version}
-                    asset={id}
-                    version={version}
-                    name={asset.name}
-                    src={versionUrl(id, version, glb.path)}
-                    onStarted={setRun}
-                  />
-                ) : null}
-                <AssetDetails key={asset.id} asset={asset} onSaved={reload} />
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{t("assetViewPage.stages")}</CardTitle>
-                    {rec.plan.length > 0 ? (
-                      <CardAction>
-                        <Dialog>
-                          <DialogTrigger
-                            render={<Button variant="outline" size="sm" />}
-                          >
-                            {t("assetViewPage.stagesCanvas")}
-                          </DialogTrigger>
-                          <DialogContent className="sm:max-w-[92vw]">
-                            <DialogHeader>
-                              <DialogTitle>
-                                {t("assetViewPage.stages")}
-                              </DialogTitle>
-                            </DialogHeader>
-                            <PipelineCanvas
-                              plan={rec.plan}
-                              stages={rec.stages}
-                              approvals={rec.approvals}
-                            />
-                          </DialogContent>
-                        </Dialog>
-                      </CardAction>
+                          </CardContent>
+                        </Card>
+                      </TabsContent>
+                    </Tabs>
+                  </div>
+                  <div className="grid content-start gap-4">
+                    {pending.length ? (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>
+                            {t("assetViewPage.waitingDecision")}
+                          </CardTitle>
+                          <CardDescription>
+                            {t("assetViewPage.decisionHint")}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid gap-2">
+                          {pending.map((a) => (
+                            <div key={a.stage_id} className="grid gap-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm">
+                                  {a.stage_id}{" "}
+                                  <span className="text-muted-foreground">
+                                    ({a.when})
+                                  </span>
+                                </span>
+                                <DecideButtons
+                                  onDecide={(approve) =>
+                                    setGate({
+                                      asset: id,
+                                      version,
+                                      stage: a.stage_id,
+                                      approve,
+                                    })
+                                  }
+                                />
+                              </div>
+                              {a.stage_id === "request" ? (
+                                <RunRequest record={rec} />
+                              ) : null}
+                              {a.stage_id === "change" &&
+                              rec.artifacts["script:script"] ? (
+                                <ChangeScript
+                                  asset={id}
+                                  version={version}
+                                  path={rec.artifacts["script:script"].path}
+                                  textures={String(rec.params.textures ?? "")}
+                                />
+                              ) : null}
+                              {a.stage_id === "download" &&
+                              rec.artifacts["listing:listing"] ? (
+                                <MarketListing
+                                  asset={id}
+                                  version={version}
+                                  path={rec.artifacts["listing:listing"].path}
+                                />
+                              ) : null}
+                              {a.when === "before" ? (
+                                <GatePictures record={rec} stage={a.stage_id} />
+                              ) : null}
+                              {rec.artifacts[`${a.stage_id}:image`] ? (
+                                // eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is
+                                <img
+                                  src={versionUrl(
+                                    id,
+                                    version,
+                                    rec.artifacts[`${a.stage_id}:image`]!.path
+                                  )}
+                                  alt={t("assetViewPage.stageDrew", {
+                                    stage: a.stage_id,
+                                  })}
+                                  className="checker max-h-96 justify-self-center rounded-md"
+                                />
+                              ) : null}
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
                     ) : null}
-                  </CardHeader>
-                  <CardContent>
-                    <StageTimeline
-                      plan={rec.plan}
-                      stages={rec.stages}
-                      approvals={rec.approvals}
-                      onRunFrom={running ? undefined : setRunFrom}
-                      onOpenLog={(s) =>
-                        rec.stages[s]?.log &&
-                        setOpened(file(rec.stages[s].log!))
-                      }
+                    {glb ? (
+                      <ChangeNotes
+                        asset={id}
+                        version={version}
+                        notes={notes ?? []}
+                        draft={draft}
+                        onDraft={setDraft}
+                        onChanged={reloadNotes}
+                        onCompare={(before, after) => {
+                          setPicked(after)
+                          setAgainst(before)
+                          setDraft(null)
+                        }}
+                      />
+                    ) : null}
+                    {glb && status === "completed" ? (
+                      <Variants
+                        key={version}
+                        asset={id}
+                        version={version}
+                        name={asset.name}
+                        src={versionUrl(id, version, glb.path)}
+                        onStarted={setRun}
+                      />
+                    ) : null}
+                    <AssetDetails
+                      key={asset.id}
+                      asset={asset}
+                      onSaved={reload}
                     />
-                    {rec.plan.length === 0 ? (
-                      <Muted>{t("assetViewPage.waitingRun")}</Muted>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>{t("assetViewPage.stages")}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <StageTimeline
+                          plan={rec.plan}
+                          stages={rec.stages}
+                          approvals={rec.approvals}
+                          onRunFrom={running ? undefined : setRunFrom}
+                          onOpenLog={(s) =>
+                            rec.stages[s]?.log &&
+                            setOpened(file(rec.stages[s].log!))
+                          }
+                        />
+                        {rec.plan.length === 0 ? (
+                          <Muted>{t("assetViewPage.waitingRun")}</Muted>
+                        ) : null}
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
         ) : null}
       </div>

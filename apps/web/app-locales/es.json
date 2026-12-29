@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} advertencia",
       "warnings_other": "{{count}} advertencias",
       "measurements_one": "{{count}} medida",
-      "measurements_other": "{{count}} medidas"
+      "measurements_other": "{{count}} medidas",
+      "fromCache": "De {{version}}, sin cambios",
+      "keptFrom": "Conservado de {{version}}"
     },
     "variants": {
       "title": "Variantes y acabados",
@@ -983,7 +985,6 @@
       "compareVersions": "Comparar versiones",
       "waitingDecision": "Esperando tu decisión",
       "stages": "Etapas",
-      "stagesCanvas": "Lienzo",
       "runFromTitle": "¿Volver a ejecutar desde «{{stage}}»?",
       "runFromDescription": "Una nueva versión conserva los pasos anteriores, con sus aprobaciones, y vuelve a ejecutar este paso y los siguientes.",
       "rerunBudget": "Presupuesto de triángulos (vacío: como antes)",
@@ -1013,7 +1014,8 @@
       "deleted": "Eliminado",
       "pickAsset": "Elegir un asset",
       "picture": "La imagen {{name}}",
-      "front": "frontal"
+      "front": "frontal",
+      "workflow": "Flujo"
     },
     "overview": {
       "engine": "Motor",

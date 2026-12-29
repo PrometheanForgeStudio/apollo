@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} चेतावनियां",
       "warnings_other": "{{count}} चेतावनियां",
       "measurements_one": "{{count}} माप",
-      "measurements_other": "{{count}} माप"
+      "measurements_other": "{{count}} माप",
+      "fromCache": "{{version}} से, बिना बदलाव",
+      "keptFrom": "{{version}} से रखा गया"
     },
     "variants": {
       "title": "वेरिएशन और फिनिश",
@@ -983,7 +985,6 @@
       "compareVersions": "संस्करणों की तुलना करें",
       "waitingDecision": "आपके निर्णय की प्रतीक्षा कर रहा है",
       "stages": "चरण",
-      "stagesCanvas": "कैनवस",
       "runFromTitle": "“{{stage}}” से दोबारा चलाएँ?",
       "runFromDescription": "नया संस्करण इससे पहले के चरणों को उनकी स्वीकृतियों सहित रखता है, और यह चरण तथा बाकी दोबारा चलाता है।",
       "rerunBudget": "त्रिभुज बजट (खाली: पहले जैसा)",
@@ -1013,7 +1014,8 @@
       "deleted": "हटा दिया गया",
       "pickAsset": "एसेट चुनें",
       "picture": "{{name}} की छवि",
-      "front": "फ्रंट"
+      "front": "फ्रंट",
+      "workflow": "वर्कफ़्लो"
     },
     "overview": {
       "engine": "इंजन",

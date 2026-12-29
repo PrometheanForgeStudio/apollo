@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} 個警告",
       "warnings_other": "{{count}} 個警告",
       "measurements_one": "{{count}} 次量測",
-      "measurements_other": "{{count}} 次量測"
+      "measurements_other": "{{count}} 次量測",
+      "fromCache": "來自 {{version}}，未變更",
+      "keptFrom": "沿用自 {{version}}"
     },
     "variants": {
       "title": "變體和表面處理",
@@ -983,7 +985,6 @@
       "compareVersions": "比較版本",
       "waitingDecision": "正等待您的決定",
       "stages": "階段",
-      "stagesCanvas": "畫布",
       "runFromTitle": "從「{{stage}}」重新執行？",
       "runFromDescription": "新版本會保留此步驟之前的步驟及其核准，並重新執行此步驟及之後的步驟。",
       "rerunBudget": "三角形預算（留空：與之前相同）",
@@ -1013,7 +1014,8 @@
       "deleted": "已刪除",
       "pickAsset": "選擇資產",
       "picture": "{{name}} 的圖片",
-      "front": "正面"
+      "front": "正面",
+      "workflow": "工作流程"
     },
     "overview": {
       "engine": "引擎",

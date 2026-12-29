@@ -18,11 +18,11 @@ import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { Approval, PlanRow, StageState } from "@/lib/studio/types"
-import { ApprovalChip, STAGE_ICON } from "./panels"
+import { ApprovalChip, CopiedFrom, STAGE_ICON } from "./panels"
 
 const WIDTH = 224
 const COLUMN = WIDTH + 64
-const ROW = 128
+const ROW = 152
 
 type StageNode = Node<
   { row: PlanRow; state?: StageState; gate?: Approval },
@@ -88,6 +88,7 @@ function StageCard({ data: { row, state, gate } }: NodeProps<StageNode>) {
       <span className="truncate font-mono text-xs text-muted-foreground">
         {row.provider_name ?? row.provider}
       </span>
+      <CopiedFrom state={state} />
       {row.approval && gate ? (
         <ApprovalChip state={gate.state} when={row.approval} />
       ) : row.approval ? (

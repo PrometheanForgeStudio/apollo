@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} попередження",
       "warnings_other": "{{count}} попередження",
       "measurements_one": "{{count}} вимірювання",
-      "measurements_other": "{{count}} вимірювання"
+      "measurements_other": "{{count}} вимірювання",
+      "fromCache": "З {{version}}, без змін",
+      "keptFrom": "Збережено з {{version}}"
     },
     "variants": {
       "title": "Варіації та фініші",
@@ -983,7 +985,6 @@
       "compareVersions": "Порівняти версії",
       "waitingDecision": "Очікування вашого рішення",
       "stages": "Етапи",
-      "stagesCanvas": "Полотно",
       "runFromTitle": "Запустити знову з кроку «{{stage}}»?",
       "runFromDescription": "Нова версія збереже попередні кроки разом із їх схваленнями та заново виконає цей крок і наступні.",
       "rerunBudget": "Бюджет трикутників (порожньо: як раніше)",
@@ -1013,7 +1014,8 @@
       "deleted": "Видалено",
       "pickAsset": "Обрати ассет",
       "picture": "Картинка {{name}}",
-      "front": "лице"
+      "front": "лице",
+      "workflow": "Схема"
     },
     "overview": {
       "engine": "Двигун",

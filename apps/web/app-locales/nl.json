@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} waarschuwing",
       "warnings_other": "{{count}} waarschuwingen",
       "measurements_one": "{{count}} meting",
-      "measurements_other": "{{count}} metingen"
+      "measurements_other": "{{count}} metingen",
+      "fromCache": "Uit {{version}}, ongewijzigd",
+      "keptFrom": "Behouden uit {{version}}"
     },
     "variants": {
       "title": "Varianten en afwerkingen",
@@ -983,7 +985,6 @@
       "compareVersions": "Versies vergelijken",
       "waitingDecision": "Wacht op uw beslissing",
       "stages": "Fasen",
-      "stagesCanvas": "Canvas",
       "runFromTitle": "Vanaf “{{stage}}” opnieuw uitvoeren?",
       "runFromDescription": "Een nieuwe versie houdt de eerdere stappen met hun goedkeuringen en voert deze stap en de rest opnieuw uit.",
       "rerunBudget": "Driehoeksbudget (leeg: zoals eerder)",
@@ -1013,7 +1014,8 @@
       "deleted": "Verwijderd",
       "pickAsset": "Een asset kiezen",
       "picture": "De {{name}} foto",
-      "front": "voor"
+      "front": "voor",
+      "workflow": "Workflow"
     },
     "overview": {
       "engine": "Engine",

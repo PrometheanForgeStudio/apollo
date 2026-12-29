@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} peringatan",
       "warnings_other": "{{count}} peringatan",
       "measurements_one": "{{count}} pengukuran",
-      "measurements_other": "{{count}} pengukuran"
+      "measurements_other": "{{count}} pengukuran",
+      "fromCache": "Dari {{version}}, tidak berubah",
+      "keptFrom": "Dipertahankan dari {{version}}"
     },
     "variants": {
       "title": "Variasi dan Finishing",
@@ -983,7 +985,6 @@
       "compareVersions": "Bandingkan Versi",
       "waitingDecision": "Menunggu keputusan Anda",
       "stages": "Tahap",
-      "stagesCanvas": "Kanvas",
       "runFromTitle": "Jalankan ulang dari “{{stage}}”?",
       "runFromDescription": "Versi baru mempertahankan langkah sebelumnya beserta persetujuannya, lalu menjalankan ulang langkah ini dan selebihnya.",
       "rerunBudget": "Anggaran segitiga (kosong: seperti sebelumnya)",
@@ -1013,7 +1014,8 @@
       "deleted": "Dihapus",
       "pickAsset": "Pilih Aset",
       "picture": "Gambar {{name}}",
-      "front": "Depan"
+      "front": "Depan",
+      "workflow": "Alur kerja"
     },
     "overview": {
       "engine": "Mesin",

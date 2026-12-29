@@ -442,7 +442,9 @@
       "warnings_one": "{{count} upozornění",
       "warnings_other": "{{count} upozornění",
       "measurements_one": "{{count} měření",
-      "measurements_other": "{{count} měření"
+      "measurements_other": "{{count} měření",
+      "fromCache": "Z {{version}}, beze změny",
+      "keptFrom": "Ponecháno z {{version}}"
     },
     "variants": {
       "title": "Variace a povrchové úpravy",
@@ -983,7 +985,6 @@
       "compareVersions": "Porovnat verze",
       "waitingDecision": "Čeká se na vaše rozhodnutí",
       "stages": "Kroky",
-      "stagesCanvas": "Plátno",
       "runFromTitle": "Spustit znovu od „{{stage}}“?",
       "runFromDescription": "Nová verze zachová kroky před tímto i s jejich schváleními a tento krok i zbytek spustí znovu.",
       "rerunBudget": "Rozpočet trojúhelníků (prázdné: jako dřív)",
@@ -1013,7 +1014,8 @@
       "deleted": "Odstraněno",
       "pickAsset": "Vybrat asset",
       "picture": "Obrázek {{name}}",
-      "front": "Přední"
+      "front": "Přední",
+      "workflow": "Postup"
     },
     "overview": {
       "engine": "Motor",

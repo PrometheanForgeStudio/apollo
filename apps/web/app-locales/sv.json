@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} varningar",
       "warnings_other": "{{count}} varningar",
       "measurements_one": "{{count}} mätningar",
-      "measurements_other": "{{count}} mätningar"
+      "measurements_other": "{{count}} mätningar",
+      "fromCache": "Från {{version}}, oförändrat",
+      "keptFrom": "Behållet från {{version}}"
     },
     "variants": {
       "title": "Variationer och ytbehandling",
@@ -983,7 +985,6 @@
       "compareVersions": "Jämför versioner",
       "waitingDecision": "Väntar på ditt beslut",
       "stages": "Steg",
-      "stagesCanvas": "Arbetsyta",
       "runFromTitle": "Kör om från ”{{stage}}”?",
       "runFromDescription": "En ny version behåller stegen före, med deras godkännanden, och kör det här steget och resten igen.",
       "rerunBudget": "Triangelbudget (tomt: som förut)",
@@ -1013,7 +1014,8 @@
       "deleted": "Borttagen",
       "pickAsset": "Välj tillgång",
       "picture": "Bild av {{name}}",
-      "front": "Fram"
+      "front": "Fram",
+      "workflow": "Arbetsflöde"
     },
     "overview": {
       "engine": "Motor",

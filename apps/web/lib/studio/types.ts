@@ -198,6 +198,10 @@ export type StageState = {
   started_at?: string
   ended_at?: string
   seconds?: number
+  /** The earlier version these outputs were copied from. */
+  from?: string
+  /** Copied because nothing that goes into the stage had changed. */
+  cached?: boolean
   attempts?: number
   error?: string | null
   reason?: string

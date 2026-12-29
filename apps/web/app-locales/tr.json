@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} uyarı",
       "warnings_other": "{{count}} uyarı",
       "measurements_one": "{{count}} ölçüm",
-      "measurements_other": "{{count}} ölçüm"
+      "measurements_other": "{{count}} ölçüm",
+      "fromCache": "{{version}} sürümünden, değişmedi",
+      "keptFrom": "{{version}} sürümünden korundu"
     },
     "variants": {
       "title": "Varyasyonlar ve Bitişler",
@@ -983,7 +985,6 @@
       "compareVersions": "Sürümleri Karşılaştır",
       "waitingDecision": "Kararınız Bekleniyor",
       "stages": "Aşamalar",
-      "stagesCanvas": "Tuval",
       "runFromTitle": "“{{stage}}” adımından yeniden çalıştırılsın mı?",
       "runFromDescription": "Yeni sürüm önceki adımları onaylarıyla birlikte korur, bu adımı ve sonrasını yeniden çalıştırır.",
       "rerunBudget": "Üçgen bütçesi (boş: önceki gibi)",
@@ -1013,7 +1014,8 @@
       "deleted": "Silindi",
       "pickAsset": "Bir Varlık Seç",
       "picture": "{{name}} Resmi",
-      "front": "ön"
+      "front": "ön",
+      "workflow": "İş akışı"
     },
     "overview": {
       "engine": "Motor",

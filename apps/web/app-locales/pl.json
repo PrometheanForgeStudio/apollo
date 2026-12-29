@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} ostrzeżenie",
       "warnings_other": "{{count}} ostrzeżenia",
       "measurements_one": "{{count}} pomiar",
-      "measurements_other": "{{count}} pomiary"
+      "measurements_other": "{{count}} pomiary",
+      "fromCache": "Z {{version}}, bez zmian",
+      "keptFrom": "Zachowane z {{version}}"
     },
     "variants": {
       "title": "Wariacje i wykończenia",
@@ -983,7 +985,6 @@
       "compareVersions": "Porównaj wersje",
       "waitingDecision": "Czeka na Twoją decyzję",
       "stages": "Etapy",
-      "stagesCanvas": "Płótno",
       "runFromTitle": "Uruchomić ponownie od „{{stage}}”?",
       "runFromDescription": "Nowa wersja zachowuje wcześniejsze kroki wraz z zatwierdzeniami i ponownie wykonuje ten krok oraz kolejne.",
       "rerunBudget": "Budżet trójkątów (puste: jak poprzednio)",
@@ -1013,7 +1014,8 @@
       "deleted": "Usunięte",
       "pickAsset": "Wybierz zasób",
       "picture": "Zdjęcie {{name}}",
-      "front": "przód"
+      "front": "przód",
+      "workflow": "Przepływ"
     },
     "overview": {
       "engine": "Silnik",

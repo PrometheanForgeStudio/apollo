@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} avvertenza",
       "warnings_other": "{{count}} avvertenze",
       "measurements_one": "{{count}} misura",
-      "measurements_other": "{{count}} misurazioni"
+      "measurements_other": "{{count}} misurazioni",
+      "fromCache": "Da {{version}}, invariato",
+      "keptFrom": "Mantenuto da {{version}}"
     },
     "variants": {
       "title": "Variazioni e finiture",
@@ -983,7 +985,6 @@
       "compareVersions": "Confronta versioni",
       "waitingDecision": "In attesa della tua decisione",
       "stages": "Fasi",
-      "stagesCanvas": "Tela",
       "runFromTitle": "Rieseguire da «{{stage}}»?",
       "runFromDescription": "Una nuova versione mantiene i passaggi precedenti, con le loro approvazioni, e riesegue questo passaggio e i successivi.",
       "rerunBudget": "Budget di triangoli (vuoto: come prima)",
@@ -1013,7 +1014,8 @@
       "deleted": "Eliminato",
       "pickAsset": "Scegli un asset",
       "picture": "L'immagine {{name}}",
-      "front": "fronte"
+      "front": "fronte",
+      "workflow": "Flusso"
     },
     "overview": {
       "engine": "Motore",

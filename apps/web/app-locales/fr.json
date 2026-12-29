@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} avertissement",
       "warnings_other": "{{count}} avertissements",
       "measurements_one": "{{count}} mesure",
-      "measurements_other": "{{count}} mesures"
+      "measurements_other": "{{count}} mesures",
+      "fromCache": "Repris de {{version}}, inchangé",
+      "keptFrom": "Conservé de {{version}}"
     },
     "variants": {
       "title": "Variations et finitions",
@@ -983,7 +985,6 @@
       "compareVersions": "Comparer les versions",
       "waitingDecision": "En attente de votre décision",
       "stages": "Étapes",
-      "stagesCanvas": "Canevas",
       "runFromTitle": "Relancer à partir de « {{stage}} » ?",
       "runFromDescription": "Une nouvelle version garde les étapes précédentes, avec leurs approbations, et relance cette étape et les suivantes.",
       "rerunBudget": "Budget de triangles (vide : comme avant)",
@@ -1013,7 +1014,8 @@
       "deleted": "Supprimé",
       "pickAsset": "Choisir un asset",
       "picture": "La photo {{name}}",
-      "front": "face"
+      "front": "face",
+      "workflow": "Flux"
     },
     "overview": {
       "engine": "Moteur",

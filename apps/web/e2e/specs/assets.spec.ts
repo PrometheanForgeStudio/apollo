@@ -3,11 +3,12 @@
  * an agent modelling with scripts. These run the real pipeline; the 3D ones run real Blender
  * and are skipped without it.
  */
-import { existsSync, readdirSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { existsSync, readdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { runsFinished } from "../support/game"
-import { find } from "../support/server"
+import { find, PYTHON, REPO } from "../support/server"
 import { approve, expect, send, test, type Apollo } from "../support/test"
 
 const blender = find("blender", "APOLLO_BLENDER")
@@ -45,11 +46,11 @@ test("a sound is synthesised, listed, listened to and deleted", async ({ page, a
   await expect(page.locator("audio").first()).toBeAttached()
 
   // The stages as a graph: a node for each, joined by what they read.
-  await page.getByRole("button", { name: "Canvas", exact: true }).click()
+  await page.getByRole("tab", { name: "Workflow" }).click()
   const canvas = page.getByRole("group", { name: "Pipeline stages as a graph" })
   await expect(canvas.locator(".react-flow__node").first()).toBeVisible()
   await expect(canvas.locator(".react-flow__edge").first()).toBeAttached()
-  await page.keyboard.press("Escape")
+  await page.getByRole("tab", { name: "Stages" }).click()
   await expect(canvas).toHaveCount(0)
 
   for (const tab of ["Validation", "Licence", "History", "Provenance", "Export"]) {
@@ -99,6 +100,43 @@ test.describe("3D", () => {
     await page.getByRole("textbox", { name: "What should change" }).fill("Make the lid darker")
     await page.getByRole("button", { name: "Add the note" }).click()
     await expect(page.getByText("Make the lid darker")).toBeVisible()
+  })
+
+  test("a workflow run again shows what it took from the version before", async ({ page, apollo }) => {
+    const game = await apollo.newGame()
+    const asset = await apollo.post("/api/studio/assets", { name: "Urn", category: "prop" })
+    const file = path.join(game.folder, "urn.workflow.json")
+    writeFileSync(
+      file,
+      JSON.stringify({
+        schema: "apollo.workflow/1",
+        id: "urn",
+        nodes: [
+          { id: "source", type: "mesh.procedural", title: "Make the urn" },
+          { id: "measure", type: "mesh.inspect" },
+        ],
+        edges: [{ source: "source", sourcePort: "mesh", target: "measure", targetPort: "mesh" }],
+      })
+    )
+    // Only the command line runs a workflow file.
+    for (let i = 0; i < 2; i++)
+      execFileSync(PYTHON, ["-m", "tools", "asset", "run", asset.id, "--workflow", file], {
+        cwd: path.join(REPO, "packages/pipeline"),
+        env: {
+          ...process.env,
+          HOME: apollo.home,
+          USERPROFILE: apollo.home,
+          APOLLO_LIBRARY: path.join(game.folder, "apollo/assets"),
+        },
+      })
+
+    await page.goto(`/assets/view/?id=${asset.id}`)
+    const stage = page.getByRole("listitem").filter({ hasText: "Make the urn" })
+    await expect(stage).toContainText("From v0001, unchanged")
+    await page.getByRole("tab", { name: "Workflow" }).click()
+    await expect(page.locator(".react-flow__node").filter({ hasText: "Make the urn" })).toContainText(
+      "From v0001, unchanged"
+    )
   })
 
   test("a new version runs again from a stage and keeps what came before", async ({ page, apollo }) => {

@@ -442,7 +442,9 @@
       "warnings_one": "{{count} avertizare",
       "warnings_other": "{{count} avertizări",
       "measurements_one": "{{count} măsurare",
-      "measurements_other": "{{count} măsurări"
+      "measurements_other": "{{count} măsurări",
+      "fromCache": "Din {{version}}, neschimbat",
+      "keptFrom": "Păstrat din {{version}}"
     },
     "variants": {
       "title": "Variații și Finisaje",
@@ -983,7 +985,6 @@
       "compareVersions": "Compară Versiuni",
       "waitingDecision": "Așteaptă decizia ta",
       "stages": "Pași",
-      "stagesCanvas": "Planșă",
       "runFromTitle": "Rulați din nou de la „{{stage}}”?",
       "runFromDescription": "O versiune nouă păstrează pașii anteriori, cu aprobările lor, și rulează din nou acest pas și restul.",
       "rerunBudget": "Buget de triunghiuri (gol: ca înainte)",
@@ -1013,7 +1014,8 @@
       "deleted": "Șters",
       "pickAsset": "Alege Activ",
       "picture": "Imagine {{name}}",
-      "front": "Fata"
+      "front": "Fata",
+      "workflow": "Flux"
     },
     "overview": {
       "engine": "Motor",

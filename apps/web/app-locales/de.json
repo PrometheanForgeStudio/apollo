@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} Warnung",
       "warnings_other": "{{count}} Warnungen",
       "measurements_one": "{{count}} Messung",
-      "measurements_other": "{{count}} Messungen"
+      "measurements_other": "{{count}} Messungen",
+      "fromCache": "Aus {{version}} übernommen, unverändert",
+      "keptFrom": "Aus {{version}} behalten"
     },
     "variants": {
       "title": "Varianten und Oberflächen",
@@ -983,7 +985,6 @@
       "compareVersions": "Versionen vergleichen",
       "waitingDecision": "Auf deine Entscheidung wartend",
       "stages": "Stufen",
-      "stagesCanvas": "Arbeitsfläche",
       "runFromTitle": "Ab „{{stage}}“ neu ausführen?",
       "runFromDescription": "Eine neue Version behält die Schritte davor samt Freigaben und führt diesen Schritt und den Rest erneut aus.",
       "rerunBudget": "Dreiecksbudget (leer: wie bisher)",
@@ -1013,7 +1014,8 @@
       "deleted": "Gelöscht",
       "pickAsset": "Asset auswählen",
       "picture": "Das Bild {{name}}",
-      "front": "vorne"
+      "front": "vorne",
+      "workflow": "Workflow"
     },
     "overview": {
       "engine": "Engine",

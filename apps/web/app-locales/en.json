@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} warnings",
       "warnings_other": "{{count}} warnings",
       "measurements_one": "{{count}} measurements",
-      "measurements_other": "{{count}} measurements"
+      "measurements_other": "{{count}} measurements",
+      "fromCache": "From {{version}}, unchanged",
+      "keptFrom": "Kept from {{version}}"
     },
     "variants": {
       "title": "Variations and finishes",
@@ -983,7 +985,6 @@
       "compareVersions": "Compare versions",
       "waitingDecision": "Waiting on your decision",
       "stages": "Stages",
-      "stagesCanvas": "Canvas",
       "runFromTitle": "Run again from “{{stage}}”?",
       "runFromDescription": "A new version keeps the steps before this one, with their approvals, and runs this step and the rest again.",
       "rerunBudget": "Triangle budget (empty: as before)",
@@ -1013,7 +1014,8 @@
       "deleted": "Deleted",
       "pickAsset": "Pick an asset",
       "picture": "The {{name}} picture",
-      "front": "front"
+      "front": "front",
+      "workflow": "Workflow"
     },
     "board": {
       "open": "Open board",

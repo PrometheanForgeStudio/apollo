@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} cảnh báo",
       "warnings_other": "{{count}} cảnh báo",
       "measurements_one": "{{count}} phép đo",
-      "measurements_other": "{{count}} phép đo"
+      "measurements_other": "{{count}} phép đo",
+      "fromCache": "Từ {{version}}, không đổi",
+      "keptFrom": "Giữ từ {{version}}"
     },
     "variants": {
       "title": "Biến thể và hoàn thiện",
@@ -983,7 +985,6 @@
       "compareVersions": "So sánh phiên bản",
       "waitingDecision": "Đang chờ quyết định của bạn",
       "stages": "Các bước",
-      "stagesCanvas": "Sơ đồ",
       "runFromTitle": "Chạy lại từ “{{stage}}”?",
       "runFromDescription": "Phiên bản mới giữ các bước trước đó cùng phê duyệt của chúng, rồi chạy lại bước này và các bước sau.",
       "rerunBudget": "Ngân sách tam giác (để trống: như trước)",
@@ -1013,7 +1014,8 @@
       "deleted": "Đã xóa",
       "pickAsset": "Chọn tài sản",
       "picture": "Ảnh của {{name}}",
-      "front": "Mặt trước"
+      "front": "Mặt trước",
+      "workflow": "Quy trình"
     },
     "overview": {
       "engine": "Động cơ",

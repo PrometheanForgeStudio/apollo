@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} 경고",
       "warnings_other": "{{count}} 경고",
       "measurements_one": "{{count}} 측정",
-      "measurements_other": "{{count}} 측정"
+      "measurements_other": "{{count}} 측정",
+      "fromCache": "{{version}}에서 가져옴, 변경 없음",
+      "keptFrom": "{{version}}에서 유지"
     },
     "variants": {
       "title": "변형 및 마감",
@@ -983,7 +985,6 @@
       "compareVersions": "버전 비교",
       "waitingDecision": "귀하의 결정을 기다리는 중",
       "stages": "단계",
-      "stagesCanvas": "캔버스",
       "runFromTitle": "“{{stage}}”부터 다시 실행할까요?",
       "runFromDescription": "새 버전은 이전 단계와 그 승인을 유지하고, 이 단계부터 다시 실행합니다.",
       "rerunBudget": "삼각형 예산 (비우면 이전과 동일)",
@@ -1013,7 +1014,8 @@
       "deleted": "삭제됨",
       "pickAsset": "애셋 선택",
       "picture": "{{name}}의 이미지",
-      "front": "정면"
+      "front": "정면",
+      "workflow": "워크플로"
     },
     "overview": {
       "engine": "엔진",

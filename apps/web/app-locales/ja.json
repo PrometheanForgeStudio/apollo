@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} 警告",
       "warnings_other": "{{count}} 警告",
       "measurements_one": "{{count}} 測定",
-      "measurements_other": "{{count}} 測定"
+      "measurements_other": "{{count}} 測定",
+      "fromCache": "{{version}} から（変更なし）",
+      "keptFrom": "{{version}} から引き継ぎ"
     },
     "variants": {
       "title": "バリエーションと仕上げ",
@@ -983,7 +985,6 @@
       "compareVersions": "バージョンを比較",
       "waitingDecision": "あなたの決定を待っています",
       "stages": "ステージ",
-      "stagesCanvas": "キャンバス",
       "runFromTitle": "「{{stage}}」から再実行しますか？",
       "runFromDescription": "新しいバージョンはこれより前の手順を承認ごと引き継ぎ、この手順以降をもう一度実行します。",
       "rerunBudget": "三角形の上限（空欄：前回と同じ）",
@@ -1013,7 +1014,8 @@
       "deleted": "削除済み",
       "pickAsset": "アセットを選択",
       "picture": "{{name}} の画像",
-      "front": "前面"
+      "front": "前面",
+      "workflow": "ワークフロー"
     },
     "overview": {
       "engine": "エンジン",

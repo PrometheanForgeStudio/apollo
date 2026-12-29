@@ -133,6 +133,19 @@ const passed = (
   })
 
 /** The plan, stage by stage, with each stage's live state when there is one. */
+/** Says that a stage's outputs were made in an earlier version. */
+export function CopiedFrom({ state }: { state?: StageState }) {
+  const { t } = useTranslation("studio")
+  if (!state?.from) return null
+  return (
+    <Badge variant="secondary" className="text-[10px]">
+      {t(state.cached ? "panels.fromCache" : "panels.keptFrom", {
+        version: state.from,
+      })}
+    </Badge>
+  )
+}
+
 export function StageTimeline({
   plan,
   stages,
@@ -184,6 +197,7 @@ export function StageTimeline({
                     → {row.marks}
                   </Badge>
                 )}
+                <CopiedFrom state={st} />
                 {row.approval && gate && (
                   <ApprovalChip state={gate.state} when={row.approval} />
                 )}

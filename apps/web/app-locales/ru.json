@@ -442,7 +442,9 @@
       "warnings_one": "{{count}} предупреждение",
       "warnings_other": "{{count}} предупреждения",
       "measurements_one": "{{count}} измерение",
-      "measurements_other": "{{count}} измерения"
+      "measurements_other": "{{count}} измерения",
+      "fromCache": "Из {{version}}, без изменений",
+      "keptFrom": "Сохранено из {{version}}"
     },
     "variants": {
       "title": "Вариации и отделочные материалы",
@@ -983,7 +985,6 @@
       "compareVersions": "Сравнить версии",
       "waitingDecision": "Ожидание вашего решения",
       "stages": "Этапы",
-      "stagesCanvas": "Холст",
       "runFromTitle": "Запустить заново с шага «{{stage}}»?",
       "runFromDescription": "Новая версия сохранит предыдущие шаги вместе с их одобрениями и заново выполнит этот шаг и остальные.",
       "rerunBudget": "Бюджет треугольников (пусто: как раньше)",
@@ -1013,7 +1014,8 @@
       "deleted": "Удалено",
       "pickAsset": "Выбрать ассет",
       "picture": "Картинка {{name}}",
-      "front": "лицо"
+      "front": "лицо",
+      "workflow": "Схема"
     },
     "overview": {
       "engine": "Движок",
