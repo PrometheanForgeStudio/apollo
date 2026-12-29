@@ -197,6 +197,7 @@ class NewTask(BaseModel):
     detail: str = Field(default="", max_length=4000)
     criteria: list[str] = Field(default=[], max_length=overview.MAX_CRITERIA)
     role: str = Field(default="", max_length=40)
+    depends_on: list[str] = Field(default=[], max_length=50)
     priority: Literal["", "low", "medium", "high"] = ""
 
 
@@ -348,6 +349,7 @@ def add_task(body: NewTask, project: Active) -> dict:
         detail=body.detail,
         criteria=body.criteria,
         role=body.role,
+        depends_on=body.depends_on,
         priority=body.priority,
     )
 

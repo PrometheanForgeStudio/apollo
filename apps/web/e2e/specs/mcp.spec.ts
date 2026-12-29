@@ -67,7 +67,7 @@ test("a full-control token designs and plans without a card", async ({ page, apo
 
   for (const [name, args] of [
     ["write_design", { page: "story", text: "Written from outside." }],
-    ["plan_task", { title: "Planned from outside" }],
+    ["plan_task", { title: "Planned from outside", priority: "high", depends_on: [] }],
   ] as const) {
     const answer = await rpc(apollo, token, "tools/call", { name, arguments: args })
     expect(answer.body.isError, `${name}: ${answer.body.content[0].text}`).toBeFalsy()

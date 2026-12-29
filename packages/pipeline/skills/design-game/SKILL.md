@@ -36,7 +36,9 @@ questions at a time and offer a default with each. If they want you to decide, d
 ## Plan
 
 - The first milestone is the smallest thing that is playable from start to end.
-- `plan_task(title, detail, criteria)` for each piece, with what has to be true for it to work as
+- `plan_task(title, priority, depends_on, detail, criteria)` for each piece. `priority` is low,
+  medium or high. `depends_on` holds the ids of the tasks that have to be done first, so add those
+  first; empty when it can start now. What has to be true for it to work goes in
   `criteria`, one checkable statement each: one task is one change a person can review. The detail
   names the design page, says what to build and how to tell that it works.
 - Don't add a task that is already on the list; `update_task` rewords or removes one. Don't mark

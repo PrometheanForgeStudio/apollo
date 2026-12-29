@@ -82,7 +82,7 @@ test("a game from an empty folder to a played export", async ({ page, apollo }) 
     await apollo.script("design", [
       { tool: "game_overview" },
       { tool: "write_design", args: { page: "core-loop", text: "# Core loop\n\nPlace traps with gold." } },
-      { tool: "plan_task", args: { title: "Place traps", detail: "From core-loop.", criteria: CRITERIA } },
+      { tool: "plan_task", args: { title: "Place traps", detail: "From core-loop.", criteria: CRITERIA, priority: "high", depends_on: [] } },
       { say: "Designed and planned." },
     ])
     await page.goto("/design/")

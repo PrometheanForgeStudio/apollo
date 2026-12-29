@@ -12085,6 +12085,15 @@
             "title": "Role",
             "default": ""
           },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Depends On",
+            "default": []
+          },
           "priority": {
             "type": "string",
             "enum": [

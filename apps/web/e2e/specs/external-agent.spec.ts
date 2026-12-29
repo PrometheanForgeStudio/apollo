@@ -66,7 +66,7 @@ test("the agent reads and plans through Apollo, and running code still asks", as
   const game = await apollo.newGame()
   await apollo.script("agent-tools", [
     { tool: "game_overview" },
-    { tool: "plan_task", args: { title: "Add a door", criteria: ["The door opens"] } },
+    { tool: "plan_task", args: { title: "Add a door", criteria: ["The door opens"], priority: "high", depends_on: [] } },
     { tool: "start_game", args: { kind: "game" } },
     { tool: "stop_game" },
     { say: "Planned the door and ran the game." },

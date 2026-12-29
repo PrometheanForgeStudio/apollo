@@ -22,7 +22,7 @@ the game adds in `apollo/team/<name>.md`. `read_role(name)` says how one works.
 
 ## Plan so it outlasts the chat
 
-- `plan_task` with `role`, `depends_on` and `criteria`. A task whose dependencies are open can't be
+- `plan_task` with `role`, `priority`, `depends_on` and `criteria`. A task whose dependencies are open can't be
   started.
 - Code tasks are built on their own branch: the person presses Build, and that chat works as the
   task's role.

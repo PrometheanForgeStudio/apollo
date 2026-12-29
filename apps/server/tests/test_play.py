@@ -310,7 +310,7 @@ def test_an_agent_knows_designs_and_plays_the_game(app, admin: TestClient, game:
     page = admin.get("/api/studio/design/mechanics").json()["text"]
     assert "They open." in page
     assert "A game about doors" in game_tools.read_design(ctx)
-    game_tools.plan_task(ctx, "Build the door", "From mechanics. It opens on click.")
+    game_tools.plan_task(ctx, "Build the door", "high", [], "From mechanics. It opens on click.")
     seen = game_tools.game_overview(ctx)
     assert [p["name"] for p in seen["design_pages"]] == ["mechanics"]
     assert "project.godot" in seen["files"] and not any("apollo/" in f for f in seen["files"])
@@ -359,7 +359,7 @@ def test_an_agent_watches_and_hears_the_game(app, admin: TestClient, game: Path)
 
 def test_tasks_and_pages_can_be_changed(app, admin: TestClient, game: Path) -> None:
     ctx = context(app)
-    task = game_tools.plan_task(ctx, "Build the door")
+    task = game_tools.plan_task(ctx, "Build the door", "medium", [])
     game_tools.update_task(ctx, task["id"], title="Build two doors", detail="Both open.")
     [seen] = game_tools.game_overview(ctx)["tasks"]
     changed = [seen[k] for k in ("title", "detail", "status")]
@@ -410,7 +410,7 @@ def test_an_editor_script_changes_only_a_branch(app, admin: TestClient, game: Pa
     script = "extends SceneTree\n"
     with pytest.raises(ModelRetry, match="branch"):
         game_tools.run_editor_script(ctx, script, "")
-    task = game_tools.plan_task(ctx, "Add a level")
+    task = game_tools.plan_task(ctx, "Add a level", "medium", [])
     res = admin.post(f"/api/studio/overview/tasks/{task['id']}/build")
     assert res.status_code == 200, res.text
     [build] = [t["build"] for t in game_tools.game_overview(ctx)["tasks"]]

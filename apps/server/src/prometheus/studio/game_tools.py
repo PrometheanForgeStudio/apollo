@@ -182,11 +182,11 @@ def edit_design(ctx: RunContext[ToolContext], page: str, old: str, new: str) -> 
 def plan_task(
     ctx: RunContext[ToolContext],
     title: str,
+    priority: Literal["low", "medium", "high"],
+    depends_on: list[str],
     detail: str = "",
     criteria: list[str] | None = None,
     role: str = "",
-    depends_on: list[str] | None = None,
-    priority: Literal["", "low", "medium", "high"] = "",
     subtasks: list[str] | None = None,
 ) -> dict:
     """Add a task to the game's list. Make each one small enough to build and check on its own.
@@ -197,8 +197,10 @@ def plan_task(
         criteria: What has to be true for it to work, one checkable statement each, like
             "the player cannot jump again before landing".
         role: Who on the team does it, from list_team.
-        depends_on: Ids of tasks that have to be done first, such as one changing the same files.
-        priority: How soon it matters.
+        priority: How soon it matters: high for what the next playable version needs, low for what
+            can wait.
+        depends_on: Ids of tasks that have to be done first, such as one that makes what this one
+            uses or changes the same files. An empty list only when it can start now.
         subtasks: Smaller steps of this task, one line each, ticked off as they are done.
     """
     try:

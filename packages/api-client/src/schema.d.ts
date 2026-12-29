@@ -3764,6 +3764,11 @@ export interface components {
              */
             role: string;
             /**
+             * Depends On
+             * @default []
+             */
+            depends_on: string[];
+            /**
              * Priority
              * @default
              * @enum {string}

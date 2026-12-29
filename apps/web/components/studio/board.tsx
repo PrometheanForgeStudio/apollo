@@ -16,7 +16,13 @@ import {
   type CollisionDetection,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import { BotIcon, GripVerticalIcon, PlusIcon, UserIcon } from "lucide-react"
+import {
+  BotIcon,
+  GripVerticalIcon,
+  PlusIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react"
 
 import { api, errorMessage } from "@workspace/api-client"
 import { Badge } from "@workspace/ui/components/badge"
@@ -78,6 +84,10 @@ function refusal(task: Task, to: Column) {
 /** The column under the pointer; with the keyboard, the one the card is over. */
 const under: CollisionDetection = (args) =>
   args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)
+
+/** Higher first; equal ones keep the list's order, as the autopilot takes them. */
+const rank = (task: Task) =>
+  task.priority ? PRIORITIES.indexOf(task.priority) : -1
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
   const { t } = useTranslation("studio")
@@ -267,13 +277,15 @@ function Lane({
 }
 
 function NewTask({
+  tasks,
   roles,
   onClose,
   add,
 }: {
+  tasks: Task[]
   roles: TeamRole[]
   onClose: () => void
-  add: (body: Record<string, string>) => Promise<boolean>
+  add: (body: Record<string, string | string[]>) => Promise<boolean>
 }) {
   const { t } = useTranslation("studio")
   const [form, setForm] = React.useState({
@@ -284,6 +296,10 @@ function NewTask({
   })
   const set = (key: keyof typeof form) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }))
+  const [depends, setDepends] = React.useState<string[]>([])
+  const open = tasks.filter(
+    (x) => x.status !== "done" && !depends.includes(x.id)
+  )
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -294,7 +310,7 @@ function NewTask({
           className="grid gap-3"
           onSubmit={async (e) => {
             e.preventDefault()
-            if (await add(form)) onClose()
+            if (await add({ ...form, depends_on: depends })) onClose()
           }}
         >
           <Input
@@ -340,7 +356,43 @@ function NewTask({
                 </NativeSelectOption>
               ))}
             </NativeSelect>
+            {open.length ? (
+              <NativeSelect
+                aria-label={t("overview.dependsOf", { title: form.title })}
+                value=""
+                onChange={(e) => setDepends([...depends, e.target.value])}
+              >
+                <NativeSelectOption value="">
+                  {t("overview.addDependency")}
+                </NativeSelectOption>
+                {open.map((x) => (
+                  <NativeSelectOption key={x.id} value={x.id}>
+                    {x.title}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            ) : null}
           </div>
+          {depends.length ? (
+            <div className="flex flex-wrap gap-1">
+              {depends.map((id) => {
+                const title = tasks.find((x) => x.id === id)?.title ?? id
+                return (
+                  <Button
+                    key={id}
+                    type="button"
+                    size="xs"
+                    variant="secondary"
+                    aria-label={t("overview.removeDependency", { title })}
+                    onClick={() => setDepends(depends.filter((d) => d !== id))}
+                  >
+                    {t("overview.after", { title })}
+                    <XIcon />
+                  </Button>
+                )
+              })}
+            </div>
+          ) : null}
           <Button
             type="submit"
             className="justify-self-end"
@@ -544,7 +596,9 @@ export function Board() {
       >
         <div className="flex min-h-[60vh] items-stretch gap-3 overflow-x-auto pb-2">
           {COLUMNS.map((column) => {
-            const here = shown.filter((x) => columnOf(x) === column)
+            const here = shown
+              .filter((x) => columnOf(x) === column)
+              .sort((a, b) => rank(b) - rank(a))
             return (
               <Lane key={column} column={column} count={here.length}>
                 {here.map((task) => (
@@ -593,6 +647,7 @@ export function Board() {
       ) : null}
       {adding ? (
         <NewTask
+          tasks={tasks}
           roles={roles}
           onClose={() => setAdding(false)}
           add={(body) => change("", "POST", body)}
