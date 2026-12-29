@@ -11,6 +11,8 @@ from unittest import mock
 from tools.core import components, klein, optin, pipelines, sdcpp_setup
 from tools.core.hardware import probe
 from tools.core.providers import UNSUPPORTED, ProviderStatus, assess, default_registry
+from tools.core.pipelines.builtin.views import back_stages
+from tools.core.pipelines.builtin.views import picture_provider
 
 
 class Qwen(unittest.TestCase):
@@ -59,12 +61,12 @@ class Qwen(unittest.TestCase):
         self.assertIsNotNone(sdcpp_setup.weights("flux"))
 
     def test_the_choice_picks_the_provider_of_every_picture(self):
-        self.assertEqual(pipelines._painter({}), "flux2-back-view")
-        self.assertEqual(pipelines._painter({"picture_model": "qwen"}, False), "qwen-image")
-        stages = pipelines._back_stages({"picture_model": "qwen"}, 1, "cutout:image")
+        self.assertEqual(picture_provider({}), "flux2-back-view")
+        self.assertEqual(picture_provider({"picture_model": "qwen"}, False), "qwen-image")
+        stages = back_stages({"picture_model": "qwen"}, 1, "cutout:image")
         self.assertEqual(stages[0].provider, "qwen-views")
         with self.assertRaises(ValueError):
-            pipelines._painter({"picture_model": "other"})
+            picture_provider({"picture_model": "other"})
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ def engine(edit: bool = False, model: str = "flux") -> str | None:
 def _size(reference: Path, step: int = 16) -> tuple[int, int]:
     """The reference's own size, in the multiples the model takes (FLUX 16, Qwen 32), no side over 1024."""
     with open(reference, "rb") as f:
-        width, height = glb._image_size(f.read(1 << 16))
+        width, height = glb.image_size(f.read(1 << 16))
     if not width or not height:
         return 1024, 1024
     scale = min(1.0, 1024 / max(width, height))

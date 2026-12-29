@@ -13,7 +13,7 @@ import shutil
 
 from tools.core.approvals import APPROVED, approval_state
 from tools.core.assets import Library
-from tools.core.pipeline import AWAITING_APPROVAL, Pipeline, RunState, _outputs_intact, plan
+from tools.core.pipeline import AWAITING_APPROVAL, Pipeline, RunState, outputs_intact, plan
 from tools.core.providers import Registry
 
 _MADE_THE_SAME = ("capability", "provider", "params", "inputs")
@@ -47,7 +47,7 @@ def kept_stages(library: Library, asset_id: str, parent: str, from_stage: str, p
         now = json.loads(json.dumps(row))        # as a manifest would hold it
         if any(was.get(key) != now.get(key) for key in _MADE_THE_SAME):
             raise ValueError(f"the settings of {stage.id} are not those of {parent}: run from {stage.id}")
-        if not _outputs_intact(state, stage.id):
+        if not outputs_intact(state, stage.id):
             raise ValueError(f"files of {stage.id} in {parent} changed or are gone: run from {stage.id}")
         kept.append(stage.id)
     return kept

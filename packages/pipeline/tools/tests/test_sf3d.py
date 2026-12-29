@@ -8,7 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, optin, sf3d_setup
+from tools.core import optin, sf3d_setup
+from tools.core.components import models_3d
 from tools.core.providers.sf3d import StableFast3D
 
 
@@ -38,8 +39,8 @@ class Sf3dTest(unittest.TestCase):
             sf3d_setup.patch_baker("something else")
 
     def test_it_is_listed_with_its_terms_on_a_mac(self):
-        with mock.patch.object(components.sys, "platform", "darwin"):
-            found = components._sf3d()
+        with mock.patch.object(models_3d.sf3d_setup.sys, "platform", "darwin"):
+            found = models_3d.sf3d()
         self.assertTrue(found.terms)
         self.assertFalse(found.installable)
 

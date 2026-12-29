@@ -67,8 +67,8 @@ def main():
             args.id = f"{args.domain}_{getattr(args, 'test_cmd', None) or getattr(args, 'validate_cmd', None) or getattr(args, 'manifest_cmd', None) or args.domain}"
 
     # Dispatch to domain handlers
-    if args.domain in ("hardware", "provider", "component", "blender-helpers", "polyhaven", "market", "addon", "pipeline", "workflow", "nodes", "asset", "benchmark", "blender", "upgrade"):
-        from tools.core.cli import handle as handle_core
+    from tools.core.cli import DOMAINS, handle as handle_core
+    if args.domain in DOMAINS:
         return handle_core(args)
     if args.domain == "validate":
         from tools.validate import handle_validate

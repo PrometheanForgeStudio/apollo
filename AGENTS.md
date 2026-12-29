@@ -54,6 +54,14 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 ## Conventions
 
 - New capability → provider in `packages/pipeline/tools/core/providers/` following `docs/PLUGIN_SDK.md`.
+- New workflow node → one module in `tools/core/workflow/catalog/<family>/` and its line in the catalog's
+  `__init__.py`. What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
+- New engine-internal step → a module in `tools/core/pipelines/steps/`; new built-in pipeline → one in
+  `pipelines/builtin/`, listed in `pipelines/registry.py`.
+- New `apollo` command → a module in `tools/core/cli/` with `NAME`, `add` and `run`, listed in `COMMANDS`.
+- A new Downloads tab component → its row and `Recipe` in its family in `tools/core/components/`, and
+  its line in `catalog`. A new check or output format → a function in `tools/core/outputs/`.
+- One concern per module. Split a module that has grown a second one.
 - New CLI command → it appears in the UI automatically (schema); add a page only when needed.
 - Apollo's server code is `apps/server/src/prometheus/studio`, its web code `apps/web/**/studio*` and the
   feature `apps/web/features/studio.ts`. Keep other template files as they are, so template updates apply.

@@ -21,7 +21,8 @@ from tools.core.assets import AssetNotFound, Library
 from tools.core.hardware import Accelerator, Hardware
 from tools.core.licensing import LicenceRecord, combine, worst
 from tools.core.pipeline import ParamSpec, Pipeline, PlanError, Stage, run, validate_dag
-from tools.core.pipelines import _package, _unreal_verdict
+from tools.core.pipelines.steps.package import package_model
+from tools.core.pipelines.steps.engine_verdicts import unreal_verdict
 
 
 PILLOW = importlib.util.find_spec("PIL") is not None
@@ -43,6 +44,7 @@ def run_to_completion(lib, asset_id, version, pipe, reg, log=lambda m: None):
 from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Capability,
                                   Provider, ProviderStatus, Registry, Requirements, StageContext, StageOutput,
                                   assess, default_registry)
+from tools.core.providers.pixal3d import Pixal3D
 
 
 # --- a tiny GLB writer for fixtures ---------------------------------------------------------------
@@ -399,7 +401,7 @@ class EngineTest(unittest.TestCase):
     def setUp(self):
         self.lib = Library(Path(tempfile.mkdtemp()))
         self.asset = self.lib.create("Thing")
-        self.probe = mock.patch("tools.core.pipeline.probe", return_value=hw())
+        self.probe = mock.patch("tools.core.pipeline.planning.probe", return_value=hw())
         self.probe.start()
 
     def tearDown(self):
@@ -569,9 +571,9 @@ class EngineTest(unittest.TestCase):
                           marks="generated"),
                     Stage("engine-import", capability="engine.import-check.unreal", provider="unreal-import",
                           title="Import into Unreal", inputs={"mesh": "make:out"}, optional=True),
-                    Stage("engine-check", builtin=_unreal_verdict, title="Check the Unreal import", marks="engine-verified",
+                    Stage("engine-check", builtin=unreal_verdict, title="Check the Unreal import", marks="engine-verified",
                           inputs={"unreal": "engine-import:report", "mesh": "make:out"}, optional=True),
-                    Stage("package", builtin=_package, title="Package", marks="exported", params={"main": "make:out"})]
+                    Stage("package", builtin=package_model, title="Package", marks="exported", params={"main": "make:out"})]
         pipe = Pipeline("prop-3d-unreal", "Prop (unreal)", "prop", "test",
                         [ParamSpec("seed", "Seed"), ParamSpec("engine", "Engine", "choice", "unreal",
                                    ("godot", "unreal", "unity", "generic"))], build, "make:out")
@@ -935,7 +937,7 @@ class RealUprightTest(unittest.TestCase):
         def build(**params):
             return {s.id: s for s in pipelines.get("prop-3d-from-brief").build({"name": "x", **params})}
 
-        with mock.patch.object(pipelines.Pixal3D, "detect", return_value=ProviderStatus(False)):
+        with mock.patch.object(Pixal3D, "detect", return_value=ProviderStatus(False)):
             stages = build()
             single = build(views="none")
         self.assertEqual("after", stages["concept"].approval)

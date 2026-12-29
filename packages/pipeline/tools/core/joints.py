@@ -68,14 +68,14 @@ def _worlds(nodes: list[dict]) -> dict[int, list[float]]:
         index, parent = stack.pop()
         if index in world:
             continue
-        world[index] = glb._mat_mul(parent, glb._node_matrix(nodes[index]))
+        world[index] = glb.mat_mul(parent, glb.node_matrix(nodes[index]))
         stack.extend((c, world[index]) for c in nodes[index].get("children", []))
     return world
 
 
 def positions(path) -> dict[str, list[float]]:
     """Where each joint is, in the model's own coordinates."""
-    doc, _ = glb._load(path)
+    doc, _ = glb.load(path)
     world = _worlds(doc.get("nodes", []))
     return {doc["nodes"][i].get("name") or f"node{i}": world[i][12:15]
             for skin in doc.get("skins", []) for i in skin.get("joints", [])}
@@ -83,7 +83,7 @@ def positions(path) -> dict[str, list[float]]:
 
 def move(source, target, moves: dict[str, tuple[float, float, float]]) -> None:
     """Copy a rigged GLB with each joint in `moves` shifted by its offset, the mesh unchanged."""
-    doc, binary = glb._load(source)
+    doc, binary = glb.load(source)
     if doc.get("animations"):
         raise glb.GlbError("joints are moved on the rig before its motions are added, and this file has motions")
     nodes, data = doc.get("nodes", []), bytearray(binary)

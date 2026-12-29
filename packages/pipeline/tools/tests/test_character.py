@@ -13,6 +13,7 @@ from tools.core import glb, pipelines
 from tools.core.providers import ProviderStatus
 from tools.core.providers.birefnet import BirefNet
 from tools.core.providers.pixel_match import PixelMatch
+from tools.core.pipelines.steps.unity_bone_names import _UNITY_NAMES
 
 
 class CharacterPipelineTest(unittest.TestCase):
@@ -157,7 +158,7 @@ class CharacterPipelineTest(unittest.TestCase):
             old.write_bytes(build(b"old"))
             new.write_bytes(b"a longer new picture")
             glb.repaint(old, out, {"colour": new, "orm": new})     # no roughness map: colour only
-            doc, binary = glb._load(out)
+            doc, binary = glb.load(out)
         views = [binary[v["byteOffset"]:v["byteOffset"] + v["byteLength"]] for v in doc["bufferViews"]]
         self.assertEqual(views, [b"\x01\x02\x03\x04" * 2, b"a longer new picture", b"\x09" * 8])
         self.assertTrue(all(v["byteOffset"] % 4 == 0 for v in doc["bufferViews"]))
@@ -170,7 +171,7 @@ class CharacterPipelineTest(unittest.TestCase):
     def test_unity_names_stay_unique_on_the_rig_chain(self):
         rig = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm",
                "LeftHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase"]
-        names = [pipelines._UNITY_NAMES.get(n, n) for n in rig]
+        names = [_UNITY_NAMES.get(n, n) for n in rig]
         self.assertEqual(len(set(names)), len(names))
         self.assertEqual(names[1:4], ["Spine", "Chest", "UpperChest"])
 
@@ -182,7 +183,7 @@ class CharacterPipelineTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source, target = Path(tmp) / "a.glb", Path(tmp) / "b.glb"
             source.write_bytes(data)
-            self.assertEqual(glb.rename_nodes(source, target, pipelines._UNITY_NAMES), 1)
+            self.assertEqual(glb.rename_nodes(source, target, _UNITY_NAMES), 1)
             out = target.read_bytes()
             doc = json.loads(out[20:20 + struct.unpack_from("<I", out, 12)[0]])
             self.assertEqual([n["name"] for n in doc["nodes"]], ["LeftUpperLeg", "Head"])

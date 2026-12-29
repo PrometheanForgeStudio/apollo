@@ -35,7 +35,7 @@ class ImportFormatsTest(unittest.TestCase):
         for source, size in ((stl, 0.1), (obj, 100)):   # an STL is read as millimetres
             out = self.dir / (source.stem + ".glb")
             take_model(source, out, self.dir)
-            document = glb._load(out)[0]
+            document = glb.load(out)[0]
             top = max(max(a["max"]) for a in document["accessors"] if a.get("max") and a["type"] == "VEC3")
             self.assertAlmostEqual(size, top, places=4, msg=source.name)
 

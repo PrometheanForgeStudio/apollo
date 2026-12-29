@@ -16,10 +16,10 @@ from tools.core.assets import Library
 from tools.core.hardware import Hardware
 from tools.core.licensing import LicenceRecord, combine
 from tools.core.pipeline import (
-    Pipeline, Stage, StageContext, StageOutput, run,
+    Pipeline, Stage, run,
 )
 from tools.core.providers import (Capability, Provider, ProviderStatus, Registry,
-                                  Requirements)
+                                  Requirements, StageContext, StageOutput)
 
 
 class LicensingProvider(Provider):

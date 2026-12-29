@@ -1,4 +1,4 @@
-"""Measure a GLB with the stdlib reader (tools/core/glb.py). Always available."""
+"""Measure a GLB with the stdlib reader (tools/core/glb/). Always available."""
 
 from __future__ import annotations
 

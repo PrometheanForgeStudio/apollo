@@ -266,7 +266,7 @@ Decision records it suggested: orchestration, storage, execution isolation, agen
 engine support, model routing, evidence.
 
 Code to audit first: `studio/builds.py`, `play.py`, `game_tools.py`, `runs.py`,
-`pipeline/tools/core/pipeline.py`, `tools/lib/runjob.py`.
+`pipeline/tools/core/pipeline/`, `tools/lib/runjob.py`.
 
 ## 16. Position, users, others
 

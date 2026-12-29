@@ -11,6 +11,7 @@ from unittest import mock
 
 from tools.core import claude_acp_setup as claude_acp
 from tools.core import components
+from tools.core.components import motion, python_env
 from tools.core import pixal3d_setup as pixal
 
 
@@ -24,8 +25,9 @@ class ComponentsTest(unittest.TestCase):
         patched.start()
         self.addCleanup(patched.stop)
         # Nothing here may probe this machine's Python or caches.
-        for name, value in (("missing_python", []), ("_skintokens", components.Component("skintokens", "S", "model", ""))):
-            fake = mock.patch.object(components, name, return_value=value)
+        for module, name, value in ((python_env, "missing_python", []),
+                                    (motion, "skintokens", components.Component("skintokens", "S", "model", ""))):
+            fake = mock.patch.object(module, name, return_value=value)
             fake.start()
             self.addCleanup(fake.stop)
 
@@ -70,10 +72,10 @@ class ComponentsTest(unittest.TestCase):
         home = self.engine.parent
         env = {"APOLLO_AI_ENV": str(home / "ai")}
         for patched in (mock.patch.dict(os.environ, env),
-                        mock.patch.object(components.sys, "platform", platform),
-                        mock.patch.object(components.locate, "find",
+                        mock.patch.object(python_env.sys, "platform", platform),
+                        mock.patch.object(python_env.locate, "find",
                                           side_effect=lambda name, **_: f"/x/{name}" if name in programs else None),
-                        mock.patch.object(components, "mlx_venv_python", return_value="python")):
+                        mock.patch.object(python_env, "mlx_venv_python", return_value="python")):
             patched.start()
             self.addCleanup(patched.stop)
 
@@ -98,7 +100,7 @@ class ComponentsTest(unittest.TestCase):
 
     def test_the_ai_environment_comes_before_its_packages(self):
         self.bare_machine("darwin", "uv")
-        components.missing_python.return_value = None          # no environment to look in
+        python_env.missing_python.return_value = None          # no environment to look in
         with self.assertRaisesRegex(RuntimeError, "install AI Python environment first"):
             components.install("python-packages")
         self.assertIn("venv --seed --python 3.12", components.get("python-env").command)
@@ -112,7 +114,7 @@ class ComponentsTest(unittest.TestCase):
 
     def test_skintokens_is_set_up_by_apollos_own_copy_of_the_rigger(self):
         row = components.Component("skintokens", "SkinTokens auto-rig", "model", "")
-        self.assertEqual(Path(components._command(row)[2]).parent.name, "kiln")
+        self.assertEqual(Path(components.command(row)[2]).parent.name, "kiln")
 
     def test_the_claude_adapter_installs_only_into_its_own_folder(self):
         folder = self.engine.parent / "acp"

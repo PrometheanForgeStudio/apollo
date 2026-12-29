@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from tools.core.pipeline import RunState, Stage, StageContext, StageOutput
+from tools.core.pipeline import RunState, Stage
+from tools.core.providers import StageContext, StageOutput
 from tools.core.storage import now
 
 
@@ -46,35 +47,35 @@ class Engine:
 
 
 def godot_engine() -> Engine:
-    from tools.core.pipelines import _godot_verdict
+    from tools.core.pipelines.steps.engine_verdicts import godot_verdict
 
     return Engine(
         id="godot",
         name="Godot 4",
         import_capability="engine.import-check.godot",
-        verdict=_godot_verdict,
+        verdict=godot_verdict,
     )
 
 
 def unreal_engine() -> Engine:
-    from tools.core.pipelines import _unreal_verdict
+    from tools.core.pipelines.steps.engine_verdicts import unreal_verdict
 
     return Engine(
         id="unreal",
         name="Unreal Engine 5",
         import_capability="engine.import-check.unreal",
-        verdict=_unreal_verdict,
+        verdict=unreal_verdict,
     )
 
 
 def unity_engine() -> Engine:
-    from tools.core.pipelines import _unity_verdict
+    from tools.core.pipelines.steps.engine_verdicts import unity_verdict
 
     return Engine(
         id="unity",
         name="Unity 6",
         import_capability="engine.import-check.unity",
-        verdict=_unity_verdict,
+        verdict=unity_verdict,
     )
 
 
@@ -226,12 +227,12 @@ def engine_tail_stages(
 
 
 def _package_for(engine: Engine) -> Callable[[RunState, StageContext], StageOutput]:
-    """Wrap the shared `_package` so it records the engine and target."""
+    """Wrap the shared `package_model` so it records the engine and target."""
 
     def _package_engine(state: RunState, ctx: StageContext) -> StageOutput:
-        from tools.core.pipelines import _package
+        from tools.core.pipelines.steps.package import package_model
 
         ctx.params["engine"] = engine.id
-        return _package(state, ctx)
+        return package_model(state, ctx)
 
     return _package_engine

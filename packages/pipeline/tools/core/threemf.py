@@ -41,7 +41,7 @@ def _values(doc: dict, binary: bytes, index: int):
     if any(name in extensions for name in _COMPRESSION):
         raise glb.GlbError("meshopt-compressed geometry is not supported; export the model uncompressed")
     report = glb.GlbReport("", 0, None, None)
-    _, values = glb._accessor_view(doc, binary, index, report)
+    _, values = glb.accessor_view(doc, binary, index, report)
     if values is None:
         raise glb.GlbError("; ".join(report.errors) or f"accessor {index} could not be read")
     return values
@@ -92,7 +92,7 @@ def _placed(doc: dict, binary: bytes):
         index, parent = stack.pop()
         if index >= len(nodes) or index in world:
             raise glb.GlbError("the node tree is broken (missing node or a node used twice)")
-        world[index] = glb._mat_mul(parent, glb._node_matrix(nodes[index]))
+        world[index] = glb.mat_mul(parent, glb.node_matrix(nodes[index]))
         stack.extend((child, world[index]) for child in reversed(nodes[index].get("children", [])))
     for index, matrix in world.items():
         node = nodes[index]
@@ -104,7 +104,7 @@ def _placed(doc: dict, binary: bytes):
             if joint in world:
                 bind = (list(_values(doc, binary, skin["inverseBindMatrices"])[:16])
                         if "inverseBindMatrices" in skin else _IDENTITY)
-                matrix = glb._mat_mul(world[joint], bind)
+                matrix = glb.mat_mul(world[joint], bind)
         yield node["mesh"], matrix
 
 
@@ -127,7 +127,7 @@ def parts(path) -> list[tuple[str, list, list]]:
     data = Path(path).read_bytes()
     if len(data) < 20 or struct.unpack_from("<II", data) != (glb.GLB_MAGIC, 2):
         raise glb.GlbError("not a binary glTF 2.0 file")
-    doc, binary = glb._load(path)
+    doc, binary = glb.load(path)
     found: list[tuple[str, list, list]] = []
     cache: dict[int, list] = {}
     for mesh, m in _placed(doc, binary):
@@ -142,7 +142,7 @@ def parts(path) -> list[tuple[str, list, list]]:
         for positions, faces in cache[mesh]:
             remap = []
             for position in positions:
-                x, y, z = glb._transform(m, position)
+                x, y, z = glb.transform(m, position)
                 point = tuple(round(v, 5) + 0.0 for v in (x * 1000, -z * 1000, y * 1000))
                 if point not in welded:
                     welded[point] = len(vertices)

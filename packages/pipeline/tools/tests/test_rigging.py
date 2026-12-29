@@ -12,6 +12,7 @@ from unittest import mock
 from tools.core import components, glb, pipelines
 from tools.core.providers import ProviderStatus, StageContext, approval_needed, kiln_rig
 from tools.core.providers.blender import blender_exe
+from tools.core.pipelines.steps.bind_parts import bind_parts
 
 MAKE_RIG = r'''
 import sys, bpy
@@ -132,7 +133,7 @@ class UniMateLicenceTests(unittest.TestCase):
             self.assertIn("non-commercial", row.terms)
             with self.assertRaisesRegex(RuntimeError, "does not install"):
                 components.install("unimate")
-            self.assertEqual(components._command(row)[2:], [str(kiln_rig.KILN / "unimate.py"), "setup"])
+            self.assertEqual(components.command(row)[2:], [str(kiln_rig.KILN / "unimate.py"), "setup"])
 
 
 @unittest.skipUnless(blender_exe(), "needs Blender")
@@ -166,7 +167,7 @@ class BlenderTests(unittest.TestCase):
     def test_loose_parts_are_bound_then_presets_add_and_replace_clips(self):
         rig = self.dir / "humanoid.glb"
         self.assertEqual(glb.rigid_parts(rig), ["Eye"])
-        bound = pipelines._bind_parts(None, self.context(rig)).artifacts["mesh"]
+        bound = bind_parts(None, self.context(rig)).artifacts["mesh"]
         self.assertEqual(glb.rigid_parts(bound), [])
         one = kiln_rig.KilnMotions().run(self.context(bound, motions="walk,wave")).artifacts["mesh"]
         self.assertEqual(self.clips(one), ["walk_full", "walk_loop", "wave"])

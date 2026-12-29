@@ -15,7 +15,7 @@ from tempfile import mkdtemp
 from tools.core.assets import Library
 from tools.core.hardware import Hardware
 from tools.core.pipeline import (
-    Pipeline, PlanError, Stage, assess, plan, run, validate_dag,
+    Pipeline, PlanError, Stage, plan, run, validate_dag,
 )
 from tools.core.providers import (EXTERNAL, NOT_INSTALLED, SUITABLE, Capability,
                                   Provider, ProviderStatus, Registry, Requirements,

@@ -20,6 +20,9 @@ from tools.core.providers.pixal3d import Pixal3D
 from tools.core.providers.pixel_match import PixelMatch
 from tools.core.providers import (Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput,
                                   default_registry)
+from tools.core.pipeline import Pipeline
+from tools.core.pipelines.steps.rigged_version import _four_legged
+from tools.core.pipelines.steps import rigged_version
 
 
 def node(nid: str, kind: str, **more) -> dict:
@@ -124,7 +127,7 @@ class Export(unittest.TestCase):
             self.assertEqual(shape(again), shape(built))
 
     def test_a_stage_with_no_node_type_is_named_not_left_out(self):
-        made = pipelines.Pipeline("odd", "Odd", "prop", "", [], lambda p: [
+        made = Pipeline("odd", "Odd", "prop", "", [], lambda p: [
             Stage("first", capability="mesh.knit", provider="knitter"),
             Stage("second", capability="mesh.knit", provider="knitter")], "first:mesh")
         with self.assertRaisesRegex(PlanError, "no node type for first, second"):
@@ -328,10 +331,10 @@ class Characters(unittest.TestCase):
         state = mock.Mock(record={"asset_id": "dog"})
         state.library.get_version.return_value = old
         ctx = mock.Mock(params={"version": "v0001", "rigged": "humanoid"})
-        with mock.patch.object(pipelines, "_take", return_value=(old, {"mesh": "m.glb"}, {}, [])), \
-                mock.patch.object(pipelines.glb, "_load", return_value=({"skins": [1]}, b"")):
+        with mock.patch.object(rigged_version, "take", return_value=(old, {"mesh": "m.glb"}, {}, [])), \
+                mock.patch.object(rigged_version.glb, "load", return_value=({"skins": [1]}, b"")):
             with self.assertRaisesRegex(StageFailed, "four legs"):
-                pipelines._rigged_version(state, ctx)
+                rigged_version.rigged_version(state, ctx)
 
     def test_four_legs_are_known_however_a_workflow_said_them(self):
         def version(node_params, given=None, default=None):
@@ -341,11 +344,11 @@ class Characters(unittest.TestCase):
             return {"params": given or {}, "workflow": rig}
 
         legs = {"body": {"input": "legs"}}
-        self.assertTrue(pipelines._four_legged(version(legs, given={"legs": "quadruped"})))
-        self.assertTrue(pipelines._four_legged(version(legs, default="quadruped")))
-        self.assertTrue(pipelines._four_legged(version({"rigged": "quadruped"})))
-        self.assertFalse(pipelines._four_legged(version(legs, given={"legs": "humanoid"}, default="quadruped")))
-        self.assertFalse(pipelines._four_legged(version({})))
+        self.assertTrue(_four_legged(version(legs, given={"legs": "quadruped"})))
+        self.assertTrue(_four_legged(version(legs, default="quadruped")))
+        self.assertTrue(_four_legged(version({"rigged": "quadruped"})))
+        self.assertFalse(_four_legged(version(legs, given={"legs": "humanoid"}, default="quadruped")))
+        self.assertFalse(_four_legged(version({})))
 
     def test_a_web_copy_is_packaged_whatever_its_node_is_called(self):
         data = graph([node("a", "file.mesh", params={"path": "a.glb"}), node("small", "mesh.compress"),

@@ -55,11 +55,11 @@ def _takes(record: dict) -> list[str]:
     return sorted(k.split(":")[0] for k in record["artifacts"] if k.startswith("process") and k.endswith(":audio"))
 
 
-def _validate_audio(state: RunState, ctx: StageContext) -> StageOutput:
+def validate_audio(state: RunState, ctx: StageContext) -> StageOutput:
     merged = validation.Report("audio", state.record["asset_id"])
-    from tools.core.pipelines import _stage_of
+    from tools.core.pipelines.steps.versions import stage_of
 
-    takes = [_stage_of(state, ctx.inputs[port])
+    takes = [stage_of(state, ctx.inputs[port])
              for port in sorted(ctx.inputs, key=lambda port: int(port.rsplit("_", 1)[1]))]
     for n, stage in enumerate(takes, 1):
         audio = state.artifact_path(f"{stage}:audio")
@@ -77,8 +77,8 @@ def _validate_audio(state: RunState, ctx: StageContext) -> StageOutput:
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
 
 
-def _package_audio(state: RunState, ctx: StageContext) -> StageOutput:
-    from tools.core.pipelines import _licences_md
+def package_audio(state: RunState, ctx: StageContext) -> StageOutput:
+    from tools.core.pipelines.steps.package import licences_md
 
     record = state.record
     asset = state.library.get(record["asset_id"])
@@ -102,7 +102,7 @@ def _package_audio(state: RunState, ctx: StageContext) -> StageOutput:
     shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
     main = record["artifacts"][f"{takes[0]}:audio"]
     files["licences"] = pkg / "LICENSES.md"
-    files["licences"].write_text(_licences_md(record, main), encoding="utf-8")
+    files["licences"].write_text(licences_md(record, main), encoding="utf-8")
     manifest = {"schema": "apollo.asset-manifest/1", "exported_at": now(), "engine": engine,
                 "asset": {k: asset[k] for k in ("id", "name", "category", "brief", "tags")},
                 "version": record["version"], "parent": record.get("parent"), "pipeline": record["pipeline"],
@@ -121,10 +121,10 @@ def _package_audio(state: RunState, ctx: StageContext) -> StageOutput:
 
 def _tail(target: float, one_shot: bool, sounds: list[str]) -> list[Stage]:
     return [
-        Stage("validate", builtin=_validate_audio, title="Check the audio", marks="validated",
+        Stage("validate", builtin=validate_audio, title="Check the audio", marks="validated",
               inputs={f"audio_{n}": f"{stage}:audio" for n, stage in enumerate(sounds, 1)},
               params={"target_lufs": target, "one_shot": one_shot}, approval="after"),
-        Stage("package", builtin=_package_audio, title="Package the audio", inputs={"report": "validate:report"},
+        Stage("package", builtin=package_audio, title="Package the audio", inputs={"report": "validate:report"},
               marks="exported", approval="before"),
     ]
 

@@ -1,6 +1,6 @@
 # Asset quality: validation profiles and completion levels
 
-Code: `backend/tools/core/validation.py` **[designed]**, GLB measurement in `backend/tools/core/glb.py` **[in progress]**.
+Code: `backend/tools/core/validation.py` **[designed]**, GLB measurement in `packages/pipeline/tools/core/glb/` **[in progress]**.
 
 ## 1. Report format
 

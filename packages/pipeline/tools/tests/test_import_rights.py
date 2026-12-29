@@ -5,7 +5,8 @@ from __future__ import annotations
 import unittest
 
 from tools.core.licensing import CLASSIFICATIONS, combine
-from tools.core.pipelines import PIPELINES, _brush_stages
+from tools.core.pipelines import PIPELINES
+from tools.core.pipelines.builtin.views import brush_stages
 from tools.core.providers.importer import _declared
 
 DECLARED = "declared by the user, not verified"
@@ -32,7 +33,7 @@ class ImportRightsTest(unittest.TestCase):
 
     def test_brush_masks_apollo_made_stay_not_applicable(self):
         p = {"brushes": '[{"on": "front", "mask": "m.png", "text": "a hat"}]'}
-        mask = _brush_stages(p, 1, "front", "reference:source")[0][0]
+        mask = brush_stages(p, 1, "front", "reference:source")[0][0]
         self.assertEqual(_declared("m.png", mask.params).classification, "not-applicable")
 
     def test_every_form_that_asks_for_a_licence_takes_a_note(self):

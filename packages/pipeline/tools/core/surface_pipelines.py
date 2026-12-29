@@ -7,8 +7,12 @@ import random
 import shutil
 
 from tools.core.pipeline import ParamSpec, Pipeline, RunState, Stage, StageFailed
-from tools.core.pipelines import (_PICTURE_LICENCES, _licences_md, _painter, _ranged, _required,
-                                  _sprite_preview as _preview, _stage_of)
+from tools.core.pipelines.builtin.sprite_2d import PICTURE_LICENCES
+from tools.core.pipelines.steps.package import licences_md
+from tools.core.pipelines.builtin.views import picture_provider
+from tools.core.pipelines.params import ranged, required
+from tools.core.pipelines.steps.sprite_parts import sprite_preview as _preview
+from tools.core.pipelines.steps.versions import stage_of
 from tools.core.providers import StageContext, StageOutput
 from tools.core.storage import now, read_json, slug
 from tools.core import validation
@@ -44,14 +48,14 @@ def _pictures(p: dict, prompts: list[str], frame: str) -> tuple[list[Stage], lis
     """Stages that draw one picture a prompt, or bring the person's own."""
     if _choice(p, "source", ("prompt", "import"), "prompt") == "import":
         return [Stage("reference", capability="source.import", provider="file-import", title="Import the picture",
-                      params={"path": _required(p, "image", "a picture"),
+                      params={"path": required(p, "image", "a picture"),
                               "licence": p.get("image_licence") or "unknown",
                               "licence_note": p.get("licence_note") or ""}, marks="generated")], ["reference:source"]
     if not prompts:
         raise ValueError("say what to draw (prompt)")
     if p.get("seed") in (None, ""):
         p["seed"] = random.randrange(2 ** 31)
-    painter = _painter(p, False)
+    painter = picture_provider(p, False)
     stages = [Stage(f"draw-{n}", capability="image.generate", provider=painter, title=f"Draw {what[:40]}",
                     marks="generated", timeout_s=1800,
                     params={"prompt": frame.format(what), "seed": int(p["seed"]) + n - 1, "width": 1024,
@@ -72,10 +76,10 @@ def _tail(p: dict, made: str, check, engine_inputs: dict[str, str]) -> list[Stag
         stages += [
             Stage("engine-import", capability="engine.import-check.godot-resource", provider="godot-import",
                   title="Load it in Godot", inputs=engine_inputs, optional=True, timeout_s=900),
-            Stage("engine-check", builtin=_engine_verdict, title="Check the Godot load", marks="engine-verified",
+            Stage("engine-check", builtin=engine_verdict, title="Check the Godot load", marks="engine-verified",
                   inputs={"engine": "engine-import:report", "layout": f"{made}:layout"}, optional=True),
         ]
-    stages.append(Stage("package", builtin=_package, title="Package",
+    stages.append(Stage("package", builtin=package_surface, title="Package",
                         inputs={"report": "validate:report", "layout": f"{made}:layout"},
                         marks="exported", approval="before"))
     return stages
@@ -100,7 +104,7 @@ def _seam_check(r: validation.Report, cid: str, label: str, found: dict, wanted:
           "" if clean else "a line may show where it repeats")
 
 
-def _check_tiles(state: RunState, ctx: StageContext) -> StageOutput:
+def check_tiles(state: RunState, ctx: StageContext) -> StageOutput:
     layout = read_json(ctx.inputs["layout"])
     r = validation.Report("tileset-2d", str(ctx.inputs["layout"]))
     size = layout["tile_size"]
@@ -114,7 +118,7 @@ def _check_tiles(state: RunState, ctx: StageContext) -> StageOutput:
     return _finish(state, ctx, r, "validation")
 
 
-def _check_maps(state: RunState, ctx: StageContext) -> StageOutput:
+def check_maps(state: RunState, ctx: StageContext) -> StageOutput:
     layout = read_json(ctx.inputs["layout"])
     r = validation.Report("texture-pbr", str(ctx.inputs["layout"]))
     size = layout["size"]
@@ -129,7 +133,7 @@ def _check_maps(state: RunState, ctx: StageContext) -> StageOutput:
     return _finish(state, ctx, r, "validation")
 
 
-def _engine_verdict(state: RunState, ctx: StageContext) -> StageOutput:
+def engine_verdict(state: RunState, ctx: StageContext) -> StageOutput:
     found, layout = read_json(ctx.inputs["engine"]), read_json(ctx.inputs["layout"])
     load = found.get("load") or {}
     r = validation.Report("godot-import", str(ctx.inputs["engine"]))
@@ -152,11 +156,11 @@ def _engine_verdict(state: RunState, ctx: StageContext) -> StageOutput:
     return _finish(state, ctx, r, "engine_validation")
 
 
-def _package(state: RunState, ctx: StageContext) -> StageOutput:
+def package_surface(state: RunState, ctx: StageContext) -> StageOutput:
     record = state.record
     asset = state.library.get(record["asset_id"])
     engine = record["params"].get("engine") or "godot"
-    made = _stage_of(state, ctx.inputs["layout"])
+    made = stage_of(state, ctx.inputs["layout"])
     kind = "tiles" if "tiles" in read_json(ctx.inputs["layout"]) else "maps"
     name = slug(asset["name"])
     pkg = ctx.work_dir / name
@@ -174,7 +178,7 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     files["validation"] = pkg / "validation.json"
     shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
     files["licences"] = pkg / "LICENSES.md"
-    files["licences"].write_text(_licences_md(record, main), encoding="utf-8")
+    files["licences"].write_text(licences_md(record, main), encoding="utf-8")
     manifest = {"schema": "apollo.asset-manifest/1", "exported_at": now(), "engine": engine,
                 "asset": {k: asset[k] for k in ("id", "name", "category", "brief", "tags")},
                 "version": record["version"], "parent": record.get("parent"), "pipeline": record["pipeline"],
@@ -201,7 +205,7 @@ def _source_params(prompt_help: str) -> list[ParamSpec]:
                   help="FLUX.2 Klein, or Qwen-Image (approve its licence warning first)"),
         ParamSpec("seed", "Seed", "number", 1, show_when=drawn),
         ParamSpec("image", "Picture", "file", None, show_when=brought),
-        ParamSpec("image_licence", "Picture's licence", "choice", "unknown", _PICTURE_LICENCES, show_when=brought),
+        ParamSpec("image_licence", "Picture's licence", "choice", "unknown", PICTURE_LICENCES, show_when=brought),
         ParamSpec("licence_note", "Licence note", "text", None, show_when=brought),
     ]
 
@@ -212,9 +216,9 @@ _ENGINE = ParamSpec("engine", "Engine", "choice", "godot", ["godot", "generic"],
 
 def _tileset_stages(p: dict) -> list[Stage]:
     imported = (p.get("source") or "prompt") == "import"
-    size = _ranged(p, "tile_size", 64, 8, 512)
+    size = ranged(p, "tile_size", 64, 8, 512)
     pixel = _choice(p, "style", ("smooth", "pixel"), "smooth") == "pixel"
-    cell = _ranged(p, "cell_size", size, 4, 2048) if imported else None
+    cell = ranged(p, "cell_size", size, 4, 2048) if imported else None
     join = _choice(p, "seamless", ("auto", "yes", "no"), "auto")
     # Fading edges would invent colours in pixel art, and a sheet's corners must stay corners.
     join_them = join == "yes" or (join == "auto" and not imported and not pixel)
@@ -226,11 +230,11 @@ def _tileset_stages(p: dict) -> list[Stage]:
     stages.append(Stage("tiles", capability="image.tiles", provider="2d", title="Make the tileset", marks="processed",
                         inputs={f"image_{n}": ref for n, ref in enumerate(pictures, 1)},
                         params={"tile_size": size, "cell_size": cell, "pixel": pixel, "seamless": join_them}))
-    return stages + _tail(p, "tiles", _check_tiles, {"resource": "tiles:resource", "atlas": "tiles:atlas"})
+    return stages + _tail(p, "tiles", check_tiles, {"resource": "tiles:resource", "atlas": "tiles:atlas"})
 
 
 def _material_stages(p: dict) -> list[Stage]:
-    size = _ranged(p, "size", 1024, 64, 4096)
+    size = ranged(p, "size", 1024, 64, 4096)
     join = _choice(p, "seamless", ("yes", "no"), "yes") == "yes"
     what = str(p.get("prompt") or p.get("brief") or "").strip()
     stages, pictures = _pictures(p, [what] if what else [], MATERIAL_FRAME)
@@ -240,7 +244,7 @@ def _material_stages(p: dict) -> list[Stage]:
                                 "normal_strength": _fraction(p, "normal_strength", 1.0, 10),
                                 "roughness": _fraction(p, "roughness", 0.8),
                                 "metallic": _fraction(p, "metallic", 0.0)}))
-    return stages + _tail(p, "maps", _check_maps, {
+    return stages + _tail(p, "maps", check_maps, {
         "resource": "maps:resource", "albedo": "maps:albedo", "normal": "maps:normal", "roughness": "maps:roughness"})
 
 

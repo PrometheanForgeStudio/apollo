@@ -1,7 +1,7 @@
 # Pipelines
 
 A pipeline is an explicit, ordered DAG of stages with declared inputs, outputs and dependencies.
-Code: `backend/tools/core/pipeline.py` **[designed]**, definitions in `backend/tools/core/pipelines/`.
+Code: `packages/pipeline/tools/core/pipeline/` **[designed]**, definitions in `packages/pipeline/tools/core/pipelines/`.
 
 ## 1. Stage contract
 
@@ -384,7 +384,7 @@ Pillow only; no model unless you ask for drawn pictures. Both end in a check gat
 ## 2r. Workflows (`apollo.workflow/1`)
 
 A workflow is a pipeline written as a JSON file: `nodes`, and `edges` between their typed ports
-(`image`, `mesh`, `report`, `json`). `tools/core/workflow.py` checks it and compiles it to an
+(`image`, `mesh`, `report`, `json`). `tools/core/workflow/` checks it and compiles it to an
 ordinary pipeline, so approvals, resume, a run from a stage and licence records work as for a
 built-in one. A version keeps its workflow in `version.json`.
 
@@ -430,7 +430,7 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `rig.unity-names`, `check.character`. For changes to a model: `version.edit`, `text.script`,
 `mesh.change`, `rig.still-there`, `mesh.copy`, `mesh.finishes`, `check.model`, `version.spot-base`,
 `mesh.fix-spot`, `version.skin-base`, `image.recolour`, `mesh.repaint`, `mesh.bake-paint`,
-`rig.repaint`. For marketplaces: `market.listing`, `market.download`. `NODE_TYPES` holds their ports
+`rig.repaint`. For marketplaces: `market.listing`, `market.download`. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
 and parameters.
 
 - Levels of detail and web copies are packaged when they are connected to `engine.export`.
@@ -591,5 +591,5 @@ from Poly Haven after approval; the script reads the paths from `TEXTURES[id]`.
 `create-3d` is `change-3d` with an empty scene. `copy-3d` takes a `.glb` file, or another asset's
 version with its licence records. `finishes-3d` adds colour finishes (`KHR_materials_variants`).
 
-Checks and converted files do not make versions (`tools/core/outputs.py`): `asset check` writes to
+Checks and converted files do not make versions (`tools/core/outputs/`): `asset check` writes to
 `<asset>/reviews/<version>/`, `asset convert` to `<asset>/outputs/<version>/`.

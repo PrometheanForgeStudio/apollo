@@ -11,8 +11,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import addons, pipelines
+from tools.core import addons
 from tools.core.providers import StageContext, default_registry
+from tools.core.pipelines.builtin.prop_3d import prop3d_stages
 
 MANIFEST = {"schema": 1, "id": "cube", "name": "Cube", "version": "1", "author": {"name": "t"}, "licence": "MIT",
             "summary": "a cube", "setup": [sys.executable, "-c", "open('setup-ran','w')"],
@@ -72,7 +73,7 @@ class AddOns(unittest.TestCase):
             default_registry().get("addon").run(ctx)
 
     def test_a_prop_can_start_from_an_add_on(self):
-        stages = pipelines._prop3d_stages({"name": "box", "source": "addon", "addon": "cube", "addon_tool": "build"})
+        stages = prop3d_stages({"name": "box", "source": "addon", "addon": "cube", "addon_tool": "build"})
         self.assertEqual((stages[0].provider, stages[0].params["addon"]), ("addon", "cube"))
 
 

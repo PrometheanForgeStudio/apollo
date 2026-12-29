@@ -41,9 +41,9 @@ def _rig(path: Path) -> None:
 
 def _rest(path: Path) -> list[list[float]]:
     """jointWorld x inverseBind for each joint: the identity while the rest pose is untouched."""
-    doc, binary = glb._load(path)
+    doc, binary = glb.load(path)
     worlds = joints._worlds(doc["nodes"])
-    return [glb._mat_mul(worlds[i], list(struct.unpack_from("<16f", binary, 64 * i))) for i in range(3)]
+    return [glb.mat_mul(worlds[i], list(struct.unpack_from("<16f", binary, 64 * i))) for i in range(3)]
 
 
 class MoveJointTest(unittest.TestCase):

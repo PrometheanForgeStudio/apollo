@@ -210,6 +210,6 @@ The owner plans a separate app for making video, mainly for YouTube, built on Ap
 
 - `tools/core/nodes/` imports nothing of games, engines or assets, and a test keeps it so.
 - `VIDEO` is already a file type beside `IMAGE` and `AUDIO`.
-- Still tied to the game studio: the graph compiler (`workflow.py`), the asset library and the web
+- Still tied to the game studio: the graph compiler (`tools/core/workflow/`), the asset library and the web
   app. When the video app starts, move the engine, the runner and the editor into shared packages and
   leave the node sets to each app.

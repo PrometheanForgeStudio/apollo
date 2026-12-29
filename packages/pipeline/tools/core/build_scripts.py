@@ -173,7 +173,7 @@ def run(library: Library, asset_id: str, name: str, code: str, start: str = "", 
         report = {"script": str(path), "sandboxed": env is not None, **read_json(report_file), "images": []}
         if look and glb.is_file():
             try:      # the script has run and is saved: a picture that fails must not say otherwise
-                outputs._blender("review_sheet.py", [glb, "--out", shots / "views.png", "--res", "500"], shots)
+                outputs.run_script("review_sheet.py", [glb, "--out", shots / "views.png", "--res", "500"], shots)
                 report["images"] = [str(p) for p in (shots / "views.png", shots / "views_clay.png") if p.is_file()]
             except ValueError as e:
                 report["warning"] = f"no pictures: {e}"

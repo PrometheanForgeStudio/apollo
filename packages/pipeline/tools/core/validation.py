@@ -66,13 +66,13 @@ def _pow2(n: int | None) -> bool:
     return bool(n) and (n & (n - 1)) == 0
 
 
-def validate_prop_3d(mesh: Path, params: dict, processing: dict | None = None) -> Report:
-    r = Report("prop-3d", str(mesh))
+def _mesh_checks(r: Report, mesh: Path, params: dict) -> glb.GlbReport | None:
+    """The checks every finished model gets. Returns what was measured, or None when it cannot be read."""
     try:
         g = glb.read(mesh)
     except (glb.GlbError, ValueError, KeyError) as e:
         r.add("glb.parse", "Readable GLB 2.0", "error", "fail", message=str(e))
-        return r
+        return None
     r.add("glb.parse", "Readable GLB 2.0", "error", "pass", measured=g.generator)
     r.add("glb.structure", "No structural errors", "error", _ok(not g.errors), measured=len(g.errors),
           expected=0, message="; ".join(g.errors[:5]))
@@ -127,8 +127,16 @@ def validate_prop_3d(mesh: Path, params: dict, processing: dict | None = None) -
     unsupported = [e for e in g.extensions_required if e not in GODOT_EXTENSIONS]
     r.add("extensions.required", "Required extensions are supported", "error", _ok(not unsupported),
           measured=g.extensions_required, message=", ".join(unsupported))
+    return g
+
+
+def validate_prop_3d(mesh: Path, params: dict, processing: dict | None = None) -> Report:
+    r = Report("prop-3d", str(mesh))
+    g = _mesh_checks(r, mesh, params)
+    if g is None:
+        return r
     r.add("skin.absent", "Skins / joints", "info", "pass", measured={"skins": g.skins, "joints": g.joints})
-    r.add("info.size", "Size (m, x/y/z)", "info", "pass", measured=size)
+    r.add("info.size", "Size (m, x/y/z)", "info", "pass", measured=g.size)
     r.add("info.counts", "Vertices / materials / textures", "info", "pass",
           measured={"vertices": g.vertices, "materials": len(g.materials), "images": len(g.images)})
     if processing:
@@ -197,69 +205,13 @@ def validate_unity_import(report: dict) -> Report:
 def validate_character_3d(mesh: Path, params: dict, processing: dict | None = None) -> Report:
     """Validation profile for a rigged character: like prop-3d, but skins are required."""
     r = Report("character-3d", str(mesh))
-    try:
-        g = glb.read(mesh)
-    except (glb.GlbError, ValueError, KeyError) as e:
-        r.add("glb.parse", "Readable GLB 2.0", "error", "fail", message=str(e))
+    g = _mesh_checks(r, mesh, params)
+    if g is None:
         return r
-    r.add("glb.parse", "Readable GLB 2.0", "error", "pass", measured=g.generator)
-    r.add("glb.structure", "No structural errors", "error", _ok(not g.errors), measured=len(g.errors),
-          expected=0, message="; ".join(g.errors[:5]))
-    r.add("mesh.present", "Has triangle meshes", "error", _ok(g.triangles > 0), measured=g.triangles, expected="> 0")
-    r.add("mesh.finite", "No NaN/Inf positions", "error", _ok(g.non_finite_positions == 0),
-          measured=g.non_finite_positions, expected=0)
-    budget = params.get("max_triangles")
-    if budget:
-        r.add("mesh.triangles", "Triangle budget", "warning", _ok(g.triangles <= int(budget)),
-              measured=g.triangles, expected=f"<= {budget}")
-    else:
-        r.add("mesh.triangles", "Triangle budget", "info", "skip", measured=g.triangles, message="no budget set")
-    prims = g.primitives
-    no_normals = [p.mesh for p in prims if "NORMAL" not in p.attributes]
-    r.add("mesh.normals", "Every primitive has normals", "warning", _ok(not no_normals),
-          measured=len(prims) - len(no_normals), expected=len(prims), message=", ".join(no_normals[:5]))
-    textured = any(m["base_color_texture"] or m["normal_texture"] for m in g.materials)
-    no_uv = [p.mesh for p in prims if "TEXCOORD_0" not in p.attributes]
-    r.add("mesh.uvs", "Every primitive has UVs", "error" if textured else "warning", _ok(not no_uv),
-          measured=len(prims) - len(no_uv), expected=len(prims), message=", ".join(no_uv[:5]))
-    no_mat = [p.mesh for p in prims if p.material is None]
-    r.add("material.assigned", "Every primitive has a material", "warning", _ok(not no_mat),
-          measured=len(g.materials), message=", ".join(no_mat[:5]))
-    max_px = int(params.get("max_texture_px") or 2048)
-    big = [f"{i.name or i.index}: {i.width}x{i.height}" for i in g.images
-           if i.width and i.height and (max(i.width, i.height) > max_px or not (_pow2(i.width) and _pow2(i.height)))]
-    r.add("texture.size", f"Textures <= {max_px}px and power of two", "warning", _ok(not big),
-          measured=len(g.images), message="; ".join(big[:5]))
-    external = [i.external_uri for i in g.images if i.external_uri]
-    r.add("texture.external", "Self-contained (no external images)", "error", _ok(not external),
-          measured=len(external), expected=0, message=", ".join(external[:5]))
-    size = g.size
-    if size:
-        height = size[1]
-        target = params.get("target_height_m")
-        if target:
-            t = float(target)
-            r.add("scale.height", "Height matches target", "error", _ok(abs(height - t) <= 0.05 * t),
-                  measured=round(height, 4), expected=f"{t} m ±5%")
-        else:
-            r.add("scale.height", "Plausible real-world size", "error", _ok(0.01 <= height <= 100),
-                  measured=round(height, 4), expected="0.01–100 m")
-        r.add("origin.base", "Sits on the floor (min Y = 0)", "warning",
-              _ok(abs(g.bounds_min[1]) <= 0.01 * max(height, 1e-6)), measured=round(g.bounds_min[1], 5), expected=0)
-        cx = (g.bounds_min[0] + g.bounds_max[0]) / 2
-        cz = (g.bounds_min[2] + g.bounds_max[2]) / 2
-        span = max(size[0], size[2], 1e-6)
-        r.add("origin.centred", "Centred on the origin (XZ)", "warning",
-              _ok(abs(cx) <= 0.05 * span and abs(cz) <= 0.05 * span), measured=[round(cx, 4), round(cz, 4)], expected=[0, 0])
-    else:
-        r.add("scale.height", "Has measurable bounds", "error", "fail", message="no bounds could be computed")
-    unsupported = [e for e in g.extensions_required if e not in GODOT_EXTENSIONS]
-    r.add("extensions.required", "Required extensions are supported", "error", _ok(not unsupported),
-          measured=g.extensions_required, message=", ".join(unsupported))
     # A character must be rigged: at least one skin.
     r.add("skin.present", "Has at least one skin (skeleton + skin weights)", "error",
           _ok(g.skins > 0), measured=g.skins, expected=">= 1")
-    r.add("info.size", "Size (m, x/y/z)", "info", "pass", measured=size)
+    r.add("info.size", "Size (m, x/y/z)", "info", "pass", measured=g.size)
     r.add("info.counts", "Vertices / materials / textures / skins / joints", "info", "pass",
           measured={"vertices": g.vertices, "materials": len(g.materials), "images": len(g.images),
                     "skins": g.skins, "joints": g.joints})
