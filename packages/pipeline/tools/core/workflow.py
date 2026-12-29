@@ -377,6 +377,10 @@ _CHOICES = {"recipe": RECIPES, "cleanup": ("auto", "rebuild", "quads", "decimate
 _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list"}
 
 
+# Text settings that can run to several lines: an editor must give them a field that keeps the breaks.
+_LINES = ("prompt", "prompts", "lyrics", "annotation", "instruction", "inputs")
+
+
 def node_types() -> dict:
     """What an editor needs to draw each node type and ask for its settings."""
     return {name: {"title": kind.title or "Export to the engine", "inputs": kind.inputs,
@@ -386,7 +390,8 @@ def node_types() -> dict:
                             for prefix, (made, suffix) in kind.many.items()},
                    "outputs": {port: made for port, (made, _) in kind.outputs.items()},
                    "params": {p: {"kind": _KINDS[t], "choices": list(_CHOICES.get(p, ())),
-                                  "default": kind.defaults.get(p), "required": p in kind.required}
+                                  "default": kind.defaults.get(p), "required": p in kind.required,
+                                  "lines": p in _LINES}
                               for p, t in kind.params.items()},
                    "approvals": list(kind.gates),
                    "only": "export" if name in _EXPORTS else "check" if name in _CHECKS else None}

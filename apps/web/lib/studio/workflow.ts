@@ -35,6 +35,8 @@ export type ParamType = {
   choices: string[]
   default: unknown
   required: boolean
+  /** May run to several lines. */
+  lines: boolean
 }
 
 export type NodeKind = {

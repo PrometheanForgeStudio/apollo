@@ -1,4 +1,7 @@
 /** The workflow editor: a graph put together by hand, taken back, saved and run. */
+import fs from "node:fs"
+import path from "node:path"
+
 import { type Locator, type Page } from "@playwright/test"
 
 import { runsFinished } from "../support/game"
@@ -190,4 +193,48 @@ test("every starting point is drawn, with its connections, and can be run", asyn
     ).toBeEnabled()
   }
   expect(errors).toEqual([])
+})
+
+test("a setting of several lines keeps them, and leaving a field changes nothing", async ({
+  page,
+  apollo,
+}) => {
+  const game = await apollo.newGame()
+  const file = path.join(game.folder, "apollo/workflows/lines.workflow.json")
+  const prompts = "An object waves.\nAn object jumps."
+  const workflow = {
+    schema: "apollo.workflow/1",
+    id: "lines",
+    nodes: [
+      {
+        id: "say",
+        type: "rig.animate-text",
+        position: { x: 0, y: 0 },
+        params: { prompts },
+      },
+    ],
+    edges: [],
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(workflow))
+  await page.goto("/workflows/edit/?id=lines")
+  await page.locator(".react-flow__node").click()
+  const field = page.getByLabel("prompts *")
+  const save = page.getByRole("button", { name: "Save" })
+  await expect(field).toHaveValue(prompts)
+  await field.focus()
+  await field.blur()
+  await expect(save).toBeDisabled()
+
+  await field.fill(`${prompts}\nAn object bows.`)
+  await field.blur()
+  await save.click()
+  await expect(save).toBeDisabled()
+  const kept = JSON.parse(fs.readFileSync(file, "utf-8")).nodes[0].params
+    .prompts as string
+  expect(kept.split("\n").sort()).toEqual([
+    "An object bows.",
+    "An object jumps.",
+    "An object waves.",
+  ])
 })

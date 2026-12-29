@@ -307,6 +307,20 @@ class Characters(unittest.TestCase):
             with self.assertRaisesRegex(StageFailed, "four legs"):
                 pipelines._rigged_version(state, ctx)
 
+    def test_four_legs_are_known_however_a_workflow_said_them(self):
+        def version(node_params, given=None, default=None):
+            rig = graph([node("rig", "mesh.rig", params=node_params)], [])
+            if default:
+                rig["inputs"] = {"legs": {"default": default}}
+            return {"params": given or {}, "workflow": rig}
+
+        legs = {"body": {"input": "legs"}}
+        self.assertTrue(pipelines._four_legged(version(legs, given={"legs": "quadruped"})))
+        self.assertTrue(pipelines._four_legged(version(legs, default="quadruped")))
+        self.assertTrue(pipelines._four_legged(version({"rigged": "quadruped"})))
+        self.assertFalse(pipelines._four_legged(version(legs, given={"legs": "humanoid"}, default="quadruped")))
+        self.assertFalse(pipelines._four_legged(version({})))
+
     def test_a_web_copy_is_packaged_whatever_its_node_is_called(self):
         data = graph([node("a", "file.mesh", params={"path": "a.glb"}), node("small", "mesh.compress"),
                       node("out", "engine.export")],

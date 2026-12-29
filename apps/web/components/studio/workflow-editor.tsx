@@ -34,6 +34,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { Choice, Muted } from "@/components/studio/common"
@@ -232,20 +233,34 @@ function Typed({
   onCommit,
 }: {
   id: string
-  type: "text" | "number"
+  /** `lines` keeps line breaks, which a one-line field would drop. */
+  type: "text" | "number" | "lines"
   value: string
   placeholder: string
   onCommit: (value: string) => void
 }) {
-  return (
+  // Only what was typed is kept: a field may show a value differently from how it was written.
+  const edited = React.useRef(false)
+  const field = {
+    id,
+    defaultValue: value,
+    placeholder,
+    onChange: () => {
+      edited.current = true
+    },
+    onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (edited.current && e.target.value !== value) onCommit(e.target.value)
+      edited.current = false
+    },
+  }
+  // Undo changes the value underneath: the key starts the field over from it.
+  return type === "lines" ? (
+    <Textarea key={value} {...field} />
+  ) : (
     <Input
-      // Undo changes the value underneath: start over from it.
       key={value}
-      id={id}
       type={type}
-      defaultValue={value}
-      placeholder={placeholder}
-      onBlur={(e) => e.target.value !== value && onCommit(e.target.value)}
+      {...field}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
     />
   )
@@ -313,7 +328,13 @@ function Setting({
       ) : (
         <Typed
           id={id}
-          type={param.kind === "number" ? "number" : "text"}
+          type={
+            param.kind === "number"
+              ? "number"
+              : param.lines || param.kind === "list" || text.includes("\n")
+                ? "lines"
+                : "text"
+          }
           value={text}
           placeholder={usual}
           onCommit={(v) => onChange(read(v))}
