@@ -564,7 +564,8 @@ export function WorkflowEditor({
                 <Label htmlFor="node-approval">{t("workflows.approval")}</Label>
                 <Choice
                   id="node-approval"
-                  value={selected.approval ?? "none"}
+                  // Left unsaid, a node has the first of its gates: a script's always waits.
+                  value={selected.approval ?? kind?.approvals[0] ?? "none"}
                   choices={(kind?.approvals ?? ["none"]).map((a) => ({
                     value: a,
                     label: t(`workflows.approvals.${a}`),
@@ -572,7 +573,9 @@ export function WorkflowEditor({
                   onChange={(v) =>
                     set({
                       approval:
-                        v === "none" ? undefined : (v as GraphNode["approval"]),
+                        v === kind?.approvals[0]
+                          ? undefined
+                          : (v as GraphNode["approval"]),
                     })
                   }
                 />

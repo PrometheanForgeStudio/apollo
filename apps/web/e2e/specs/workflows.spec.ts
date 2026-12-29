@@ -259,3 +259,29 @@ test("a script keeps its lines in the editor", async ({ page, apollo }) => {
   await page.getByLabel("Title").click()
   await expect(script).toHaveValue(lines)
 })
+
+test("a script node says that it waits, and there is one of it", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  await page.goto("/workflows/")
+  await page.getByRole("button", { name: "New workflow" }).click()
+  await page.getByRole("dialog").getByLabel("Name").fill("Gated")
+  await page.getByRole("button", { name: "Create" }).click()
+
+  await add(page, "text.script")
+  await add(page, "mesh.change")
+  await add(page, "market.download")
+  for (const type of ["mesh.change", "market.download"]) {
+    await node(page, type).click()
+    await expect(page.getByLabel("Approval")).toContainText("Before it runs")
+  }
+
+  await page.getByRole("button", { name: "Add node" }).click()
+  for (const type of ["text.script", "mesh.change", "market.download"])
+    await expect(page.getByRole("menuitem", { name: type })).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
+})

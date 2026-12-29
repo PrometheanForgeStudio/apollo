@@ -87,6 +87,8 @@ class ForAnEditor(unittest.TestCase):
         self.assertTrue(types["text.script"]["params"]["script"]["lines"])
         self.assertFalse(types["file.mesh"]["params"]["path"]["lines"])
         json.dumps(types)  # the server passes it on as it is
+        # A script node's name is fixed, so a workflow has one of each.
+        self.assertEqual((types["text.script"]["only"], types["mesh.change"]["only"]), ("script", "change"))
 
 
 class Export(unittest.TestCase):

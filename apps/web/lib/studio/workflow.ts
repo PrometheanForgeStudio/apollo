@@ -48,8 +48,8 @@ export type NodeKind = {
   outputs: Record<string, string>
   params: Record<string, ParamType>
   approvals: ("none" | "before" | "after")[]
-  /** A workflow has one node that exports and one that checks. */
-  only: "export" | "check" | null
+  /** A workflow has one node of each kind named here: export, check, and each with a fixed name. */
+  only: string | null
 }
 
 export type NodeKinds = Record<string, NodeKind>

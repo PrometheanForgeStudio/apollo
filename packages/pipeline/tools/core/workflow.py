@@ -468,7 +468,8 @@ def node_types() -> dict:
                                   "lines": p in _LINES}
                               for p, t in kind.params.items()},
                    "approvals": list(kind.gates),
-                   "only": "export" if name in _EXPORTS else "check" if name in _CHECKS else None}
+                   # Of each of these a workflow has one; so of the nodes whose name is fixed.
+                   "only": "export" if name in _EXPORTS else "check" if name in _CHECKS else _NAMED.get(name)}
             for name, kind in NODE_TYPES.items()}
 
 
