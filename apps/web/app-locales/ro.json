@@ -1022,7 +1022,8 @@
       "pickAsset": "Alege Activ",
       "picture": "Imagine {{name}}",
       "front": "Fata",
-      "workflow": "Flux"
+      "workflow": "Flux",
+      "editWorkflow": "Editează fluxul de lucru"
     },
     "overview": {
       "engine": "Motor",
@@ -1370,7 +1371,12 @@
       "askAssistant": "Întreabă Apollo",
       "export": "Exportă",
       "changedOutside": "Fluxul salvat s-a schimbat în altă parte. Modificările nesalvate se păstrează; salvarea înlocuiește acea schimbare.",
-      "reloaded": "S-a încărcat o modificare a acestui flux. Anulează o retrage."
+      "reloaded": "S-a încărcat o modificare a acestui flux. Anulează o retrage.",
+      "searchNodes": "Caută noduri",
+      "noNodes": "Niciun nod nu se potrivește.",
+      "provider": "Furnizor",
+      "ask": "Întreabă la fiecare rulare",
+      "askName": "Întreabă {{name}} la fiecare rulare"
     }
   },
   "assistant": {

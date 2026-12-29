@@ -1022,7 +1022,8 @@
       "pickAsset": "Wybierz zasób",
       "picture": "Zdjęcie {{name}}",
       "front": "przód",
-      "workflow": "Przepływ"
+      "workflow": "Przepływ",
+      "editWorkflow": "Edytuj przepływ pracy"
     },
     "overview": {
       "engine": "Silnik",
@@ -1373,7 +1374,12 @@
       "askAssistant": "Zapytaj Apollo",
       "export": "Eksportuj",
       "changedOutside": "Zapisany przepływ zmienił się gdzie indziej. Niezapisane zmiany zostają; zapis zastąpi tamtą zmianę.",
-      "reloaded": "Wczytano zmianę tego przepływu. Cofnij ją usunie."
+      "reloaded": "Wczytano zmianę tego przepływu. Cofnij ją usunie.",
+      "searchNodes": "Szukaj węzłów",
+      "noNodes": "Żaden węzeł nie pasuje.",
+      "provider": "Dostawca",
+      "ask": "Pytaj przy każdym uruchomieniu",
+      "askName": "Pytaj o {{name}} przy każdym uruchomieniu"
     }
   },
   "assistant": {

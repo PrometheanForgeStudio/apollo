@@ -1022,7 +1022,8 @@
       "pickAsset": "选择资产",
       "picture": "{{name}} 的图片",
       "front": "正面",
-      "workflow": "工作流"
+      "workflow": "工作流",
+      "editWorkflow": "编辑工作流"
     },
     "overview": {
       "engine": "引擎",
@@ -1367,7 +1368,12 @@
       "askAssistant": "询问 Apollo",
       "export": "导出",
       "changedOutside": "已保存的工作流在别处被更改。你未保存的编辑已保留；保存将覆盖那次更改。",
-      "reloaded": "已载入对此工作流的更改。撤销即可还原。"
+      "reloaded": "已载入对此工作流的更改。撤销即可还原。",
+      "searchNodes": "搜索节点",
+      "noNodes": "没有匹配的节点。",
+      "provider": "提供方",
+      "ask": "每次运行时询问",
+      "askName": "每次运行时询问 {{name}}"
     }
   },
   "assistant": {

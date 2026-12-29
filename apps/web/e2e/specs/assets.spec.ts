@@ -314,6 +314,28 @@ test.describe("3D", () => {
     await page.goto(`/assets/view/?id=${id}`)
     await expect(page.getByRole("button", { name: /^v0001/ })).toBeVisible()
     await expect(page.getByText(/\d+ triangles ·/)).toBeVisible()
+
+    // The agent's script is a node of the version's workflow.
+    await page.getByRole("tab", { name: "Workflow" }).click()
+    await page.getByRole("button", { name: "Edit workflow" }).click()
+    await page.locator(".react-flow__node").filter({ hasText: "mesh.build" }).click()
+    const script = page.getByLabel("script *")
+    await expect(script).toHaveValue(/primitive_cylinder_add/)
+    await script.fill((await script.inputValue()).replace("depth=0.6", "depth=0.9"))
+    await script.blur()
+    await page.getByRole("button", { name: "Save" }).click()
+    await page.getByRole("button", { name: "Run", exact: true }).click()
+    await page.getByRole("dialog").getByRole("button", { name: "Run", exact: true }).click()
+
+    // Changed here, so a person reads it before it runs: the node does not offer to approve it.
+    const step = page.locator(".react-flow__node").filter({ hasText: "mesh.build" })
+    await expect(step.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0)
+    await step.getByRole("button", { name: "Read it in Stages first" }).click()
+    await expect(page).toHaveURL(new RegExp(`/assets/view/\\?id=${id}`))
+    await expect(page.locator('pre[aria-label="build"]')).toContainText("depth=0.9")
+    await decide(page, "Approve")
+    await runsFinished(apollo)
+    await expect.poll(async () => (await latest(apollo, id)).status).toBe("completed")
   })
 })
 

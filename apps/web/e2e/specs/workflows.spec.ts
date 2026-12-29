@@ -18,7 +18,12 @@ const edges = (page: Page) => page.locator(".react-flow__edge")
 
 async function add(page: Page, type: string) {
   await page.getByRole("button", { name: "Add node" }).click()
-  await page.getByRole("menuitem", { name: type }).click()
+  const picker = page.getByRole("dialog")
+  await picker.getByLabel("Search nodes").fill(type)
+  await picker
+    .getByRole("button")
+    .filter({ has: page.getByText(type, { exact: true }) })
+    .click()
   await expect(node(page, type)).toBeVisible()
 }
 
@@ -273,10 +278,9 @@ test("a script node says that it waits, and there is one of it", async ({
 
   await page.getByRole("button", { name: "Add node" }).click()
   for (const type of ["text.script", "mesh.change", "market.download"])
-    await expect(page.getByRole("menuitem", { name: type })).toHaveAttribute(
-      "aria-disabled",
-      "true"
-    )
+    await expect(
+      page.getByRole("dialog").getByRole("button", { name: type })
+    ).toBeDisabled()
 })
 
 test("a script is asked for at each run and keeps its lines", async ({
@@ -356,4 +360,93 @@ test("a gate of a run is decided on its node", async ({ page, apollo }) => {
   await expect(shape).toContainText("rejected")
   const made = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0001`)
   expect(made.approvals[0].state).toBe("rejected")
+})
+
+test("a version's workflow is opened from the asset, and runs on it", async ({
+  page,
+  apollo,
+}) => {
+  test.skip(!blender, "Blender is not installed")
+  await apollo.newGame()
+  const asset = await apollo.post("/api/studio/assets", {
+    name: "Box",
+    category: "prop",
+  })
+  await apollo.post(`/api/studio/assets/${asset.id}/run`, {
+    pipeline: "prop-3d",
+    params: { recipe: "crate" },
+  })
+  await runsFinished(apollo)
+
+  await page.goto(`/assets/view/?id=${asset.id}`)
+  await page.getByRole("tab", { name: "Workflow" }).click()
+  await page.getByRole("button", { name: "Edit workflow" }).click()
+  await expect(page).toHaveURL(
+    new RegExp(`/workflows/edit/\\?id=.*-v0001&asset=${asset.id}`)
+  )
+  await expect(node(page, "mesh.process")).toBeVisible()
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  // The asset it came from is already picked.
+  await expect(page.getByRole("dialog").getByRole("combobox")).toContainText(
+    "Box"
+  )
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Run", exact: true })
+    .click()
+  // The run stays on the canvas; wait for its version before waiting for it to end.
+  await expect
+    .poll(
+      async () =>
+        (await apollo.get(`/api/studio/assets/${asset.id}`)).versions_detail.at(-1)
+          .version
+    )
+    .toBe("v0002")
+  await runsFinished(apollo)
+  const second = await apollo.get(
+    `/api/studio/assets/${asset.id}/versions/v0002`
+  )
+  expect(second.stages.process.from).toBe("v0001")
+})
+
+test("a setting is asked for at a run, and a node's provider chosen", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  await apollo.put("/api/studio/workflows/asked", {
+    new: true,
+    workflow: {
+      schema: "apollo.workflow/1",
+      id: "asked",
+      nodes: [],
+      edges: [],
+    },
+  })
+  await page.goto("/workflows/edit/?id=asked")
+  await add(page, "image.generate")
+  await page.getByLabel("prompt *").fill("a red chair")
+  await page.getByLabel("prompt *").blur()
+  const asked = page.getByRole("switch", { name: "Ask for prompt at each run" })
+  await asked.click()
+  await expect(page.getByText("Taken from the input prompt")).toBeVisible()
+  // What was written is now what a run gets when it says nothing.
+  await expect(page.getByLabel("prompt *")).toHaveValue("a red chair")
+
+  await page.getByRole("combobox", { name: "Provider" }).click()
+  await page.getByRole("option", { name: "qwen-image" }).click()
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(async () => {
+      const { workflow } = await apollo.get("/api/studio/workflows/asked")
+      return [workflow.inputs, workflow.nodes[0].provider]
+    })
+    .toEqual([
+      { prompt: { title: "prompt", default: "a red chair" } },
+      "qwen-image",
+    ])
+
+  await asked.click()
+  await expect(page.getByText("Taken from the input prompt")).toHaveCount(0)
+  await expect(page.getByLabel("prompt *")).toHaveValue("a red chair")
 })

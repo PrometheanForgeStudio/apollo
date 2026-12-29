@@ -1022,7 +1022,8 @@
       "pickAsset": "Bir Varlık Seç",
       "picture": "{{name}} Resmi",
       "front": "ön",
-      "workflow": "İş akışı"
+      "workflow": "İş akışı",
+      "editWorkflow": "İş akışını düzenle"
     },
     "overview": {
       "engine": "Motor",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Apollo’ya sor",
       "export": "Dışa aktar",
       "changedOutside": "Kaydedilen iş akışı başka yerde değişti. Kaydedilmemiş düzenlemeleriniz duruyor; kaydetmek o değişikliğin yerini alır.",
-      "reloaded": "Bu iş akışındaki bir değişiklik yüklendi. Geri al ile dönebilirsiniz."
+      "reloaded": "Bu iş akışındaki bir değişiklik yüklendi. Geri al ile dönebilirsiniz.",
+      "searchNodes": "Düğüm ara",
+      "noNodes": "Eşleşen düğüm yok.",
+      "provider": "Sağlayıcı",
+      "ask": "Her çalıştırmada sor",
+      "askName": "Her çalıştırmada {{name}} sor"
     }
   },
   "assistant": {

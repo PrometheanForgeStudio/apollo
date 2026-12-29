@@ -1022,7 +1022,8 @@
       "pickAsset": "Choisir un asset",
       "picture": "La photo {{name}}",
       "front": "face",
-      "workflow": "Flux"
+      "workflow": "Flux",
+      "editWorkflow": "Modifier le workflow"
     },
     "overview": {
       "engine": "Moteur",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Demander à Apollo",
       "export": "Exporter",
       "changedOutside": "Le workflow enregistré a changé ailleurs. Vos modifications non enregistrées sont conservées ; enregistrer remplace ce changement.",
-      "reloaded": "Une modification de ce workflow a été chargée. Annuler la retire."
+      "reloaded": "Une modification de ce workflow a été chargée. Annuler la retire.",
+      "searchNodes": "Rechercher des nœuds",
+      "noNodes": "Aucun nœud ne correspond.",
+      "provider": "Fournisseur",
+      "ask": "Demander à chaque exécution",
+      "askName": "Demander {{name}} à chaque exécution"
     }
   },
   "assistant": {

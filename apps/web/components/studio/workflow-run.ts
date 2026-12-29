@@ -23,7 +23,7 @@ const FIRST = [
   "skipped",
 ]
 /** Gates with something to read before deciding, which the asset's page shows. */
-const READ_FIRST = ["request", "change"]
+const READ_FIRST = /^(request|change|build(-\d+)?)$/
 
 export type NodeRun = {
   status: StageState["status"] | "interrupted"
@@ -69,7 +69,7 @@ function nodeRuns(graph: Graph, rec: VersionRecord) {
       made: shownBy(rec, stages),
       gate: waits && {
         stage: waits.stage_id,
-        readFirst: READ_FIRST.includes(waits.stage_id),
+        readFirst: READ_FIRST.test(waits.stage_id),
       },
     }
   }

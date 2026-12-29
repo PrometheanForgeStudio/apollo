@@ -244,7 +244,7 @@ def default_registry() -> Registry:
     from tools.core.providers.sf3d import StableFast3D
     from tools.core.providers.pixal3d import Pixal3D
     from tools.core.providers.blender import (BlenderLods, BlenderProcessor, BlenderProps, BlenderProcedural,
-                                              BlenderRepaint, BlenderScript,
+                                              BlenderBuild, BlenderRepaint, BlenderScript,
                                               BlenderThumbnail)
     from tools.core.providers.comfyui import ComfyUI
     from tools.core.providers.gltfpack import Gltfpack
@@ -276,7 +276,8 @@ def default_registry() -> Registry:
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  HfFlux(), HfTrellis(),
-                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript()]
+                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript(),
+                 BlenderBuild()]
     for p in providers:
         reg.register(p)
     load_plugins(reg)

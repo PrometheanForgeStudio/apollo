@@ -467,6 +467,18 @@ and parameters.
   type.
 - Not built yet: subgraphs.
 
+**Every version has a graph.** A built-in run keeps what it built as `graph` in `version.json`, as a
+workflow run keeps `workflow`; for a version from before that, it is written from the record when
+asked. **Edit workflow** on an asset's Workflow tab (`asset workflow <id> <version>`) saves it as
+the project workflow `<asset>-<version>` and opens the editor, with the run's inputs and seed, and
+imported files read from the version's own copy. Running it makes a new version and reuses the
+stages nothing changed: built-in runs record the same keys. A model that an agent's build scripts made has a
+`mesh.build` node for each script instead of the import, chained through the Blender scene. The
+scripts are known by the imported file's hash (`scripts/handed.json`); for an older import from
+`apollo/incoming/`, they are the ones that had run by then. A build step is named `build` or
+`build-N`, always waits for a person, and runs in the same sandbox as the agent's run, without write
+access to the asset's scripts folder. Its export line writes to `apollo/incoming/` again.
+
 **The library.** `tools/core/workflow_library.py` lists template workflows: a built-in with the
 parameters it is exported with, such as `prop-3d-picture` or `sfx-prompt`. Each built-in has at
 least one. `workflow templates` lists them and `workflow template <id>` writes one. A new built-in,
@@ -479,8 +491,9 @@ another of the project's. Its editor adds, wires, sets,
 deletes and arranges nodes; **Undo** and **Redo** (⌘Z and ⇧⌘Z, or Ctrl) take back changes to the
 graph, never a run or a file, until the page is left. An unfinished graph can be saved; it says what
 it lacks and cannot run. `workflow types` and `workflow validate` are what the editor reads; unlike
-`check`, `validate` compiles the graph without planning a run. Inputs declared in a file are kept
-and asked for at a run, but not yet made in the editor, and a node's provider is not chosen there.
+`check`, `validate` compiles the graph without planning a run. **Add node** finds a node
+type by name. A node with more than one provider has a list of them. **Ask at each run** on a setting
+makes it an input, whose default is what the setting was.
 
 **Reuse.** A node a tool runs is taken from an earlier version of the asset when nothing that goes
 into it changed: the tool, its version and licences, Apollo's pipeline code, the settings, and each

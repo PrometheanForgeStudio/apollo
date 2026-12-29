@@ -1022,7 +1022,8 @@
       "pickAsset": "Chọn tài sản",
       "picture": "Ảnh của {{name}}",
       "front": "Mặt trước",
-      "workflow": "Quy trình"
+      "workflow": "Quy trình",
+      "editWorkflow": "Sửa quy trình"
     },
     "overview": {
       "engine": "Động cơ",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Hỏi Apollo",
       "export": "Xuất",
       "changedOutside": "Quy trình đã lưu đã thay đổi ở nơi khác. Chỉnh sửa chưa lưu của bạn được giữ; lưu sẽ thay thế thay đổi đó.",
-      "reloaded": "Đã tải một thay đổi của quy trình này. Hoàn tác để bỏ."
+      "reloaded": "Đã tải một thay đổi của quy trình này. Hoàn tác để bỏ.",
+      "searchNodes": "Tìm nút",
+      "noNodes": "Không có nút phù hợp.",
+      "provider": "Nhà cung cấp",
+      "ask": "Hỏi mỗi lần chạy",
+      "askName": "Hỏi {{name}} mỗi lần chạy"
     }
   },
   "assistant": {

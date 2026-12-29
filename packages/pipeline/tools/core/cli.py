@@ -198,6 +198,10 @@ def add_parsers(subparsers) -> None:
     ars.add_argument("--allow-remote", action="store_true")
     ars.add_argument("--files-under", action="append", metavar="DIR",
                      help="A workflow may only import files inside this folder (repeat)")
+    aw = asub.add_parser("workflow", help="The graph a version was made from, to change and run again")
+    aw.add_argument("id")
+    aw.add_argument("version")
+    aw.add_argument("--json", action="store_true")
     af = asub.add_parser("forget", help="Make a workflow node's outputs again next time, without running now")
     af.add_argument("id")
     af.add_argument("stage")
@@ -658,6 +662,15 @@ def _handle(args: argparse.Namespace) -> int:
             s.update(_publishing(lib, args.id), publish_to=_publish_to(lib))
             _print(s, args.json, json.dumps(s, indent=2))
         return 0
+    if cmd == "workflow":
+        try:
+            record = lib.get_version(args.id, args.version)
+            graph = workflow.editable(record, lib.version_dir(args.id, args.version))
+        except (AssetNotFound, PlanError, KeyError, ValueError, OSError) as e:
+            print(f"✗ {e}", file=sys.stderr)
+            return 1
+        _print({"ok": True, "workflow": graph}, args.json, json.dumps(graph, indent=2))
+        return 0
     if cmd == "forget":
         count = workflow.forget(lib, args.id, args.stage)
         _print({"ok": True, "versions": count}, False, f"{args.stage}: {count} version(s) will not be reused")
@@ -766,6 +779,12 @@ def _handle(args: argparse.Namespace) -> int:
                     return 1
         result = run_pipeline(lib, args.id, version, pipe, registry, cancelled=cancel,
                               allow_remote=args.allow_remote, log=lambda m: print(m, flush=True))
+        if not result.get("workflow"):
+            try:
+                result["graph"] = workflow.graph_of(result, lib.asset_dir(result["asset_id"]))
+                lib.save_version(result)
+            except (PlanError, KeyError, ValueError, OSError) as e:
+                print(f"No workflow kept with {version}: {e}", file=sys.stderr)
         print(f"Manifest: {lib.version_dir(args.id, version) / 'version.json'}")
         return 0 if result["status"] in ("completed", "awaiting-approval") else 1
     if cmd == "delete":

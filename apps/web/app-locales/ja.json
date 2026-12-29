@@ -1022,7 +1022,8 @@
       "pickAsset": "アセットを選択",
       "picture": "{{name}} の画像",
       "front": "前面",
-      "workflow": "ワークフロー"
+      "workflow": "ワークフロー",
+      "editWorkflow": "ワークフローを編集"
     },
     "overview": {
       "engine": "エンジン",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Apollo に聞く",
       "export": "書き出し",
       "changedOutside": "保存済みワークフローが別の場所で変更されました。未保存の編集は残っています。保存するとその変更を上書きします。",
-      "reloaded": "このワークフローの変更を読み込みました。元に戻すで取り消せます。"
+      "reloaded": "このワークフローの変更を読み込みました。元に戻すで取り消せます。",
+      "searchNodes": "ノードを検索",
+      "noNodes": "一致するノードはありません。",
+      "provider": "プロバイダー",
+      "ask": "実行のたびに入力する",
+      "askName": "{{name}} を実行のたびに入力する"
     }
   },
   "assistant": {

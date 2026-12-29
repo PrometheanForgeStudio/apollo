@@ -20,7 +20,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 
 ### What an agent writes and Apollo runs
 
-On macOS these run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build scripts;
+On macOS these run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build scripts, and the same scripts as `mesh.build` steps of a workflow (which also wait for a person);
 a Godot game's tests, simulation, editor script, window, export and played build; and a web game's tests,
 simulation and build. Game runs are sandboxed in the main folder and on task branches alike.
 

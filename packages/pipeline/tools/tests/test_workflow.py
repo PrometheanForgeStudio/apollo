@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow, workflow_library  # noqa: F401
+from tools.core import audio_pipelines, build_scripts, pipelines, surface_pipelines, workflow, workflow_library  # noqa: F401
 from tools.core.pipelines import PIPELINES
 from tools.core.approvals import set_approval
 from tools.core.assets import Library
@@ -668,6 +668,85 @@ class Files(unittest.TestCase):
                           (self.root / "a.gltf", "command line"), (self.root / "a.blend", "command line")):
             with self.subTest(path=path.name), self.assertRaisesRegex(PlanError, why):
                 workflow.refuse_files(self.stages(path), [str(self.root)])
+
+
+class VersionGraphTest(unittest.TestCase):
+    """What is edited from a version."""
+
+    def version(self, root: Path, params: dict, **record) -> dict:
+        (root / "stages" / "source").mkdir(parents=True)
+        (root / "stages" / "source" / "mesh.glb").write_bytes(b"glTF")
+        return {"pipeline": "copy-3d", "params": params,
+                "artifacts": {"source:mesh": {"path": "stages/source/mesh.glb"}}, **record}
+
+    def test_a_built_in_version_reads_its_own_copy_of_an_imported_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = self.version(Path(tmp), {"path": "/gone/chair.glb", "engine": "godot"})
+            data = workflow.editable(record, Path(tmp))
+            self.assertEqual(data["inputs"]["path"]["default"],
+                             str((Path(tmp) / "stages/source/mesh.glb").resolve()))
+            workflow.compile_workflow(data)
+
+    def test_a_workflow_version_keeps_what_was_given_and_its_seed(self):
+        graph = {"schema": workflow.SCHEMA, "id": "w", "inputs": {"what": {"default": "a chair"}},
+                 "nodes": [{"id": "draw", "type": "image.generate", "params": {"prompt": {"input": "what"}}}],
+                 "edges": []}
+        record = {"pipeline": "workflow-w", "params": {"what": "a stool", "seed": 7},
+                  "artifacts": {}, "workflow": graph}
+        data = workflow.editable(record, Path("."))
+        self.assertEqual(data["inputs"]["what"]["default"], "a stool")
+        self.assertEqual(data["nodes"][0]["params"]["seed"], 7)
+        self.assertNotIn("seed", graph["nodes"][0]["params"])   # the version's own is not touched
+
+
+class BuildStepsTest(unittest.TestCase):
+    """A model that an agent's build scripts made is edited as a node for each script."""
+
+    def record(self, root: Path, path: str, **params) -> dict:
+        return {"pipeline": "copy-3d", "params": {"path": path, **params}, "created_at": "2100-01-01T00:00:00Z",
+                "artifacts": {"source:mesh": {"path": "stages/source/mesh.glb", "sha256": "abc"}}}
+
+    def scripts(self, root: Path, *steps: tuple[str, str]) -> None:
+        folder = root / "scripts"
+        folder.mkdir(exist_ok=True)
+        for name, start in steps:
+            (folder / f"{name}.py").write_text(
+                build_scripts.HEADER.format(asset_id="a", start=start) + f"# {name}\n", encoding="utf-8")
+
+    def test_each_script_of_the_last_chain_is_a_step_that_waits_for_a_person(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.scripts(root, ("001-old", "an empty scene"), ("002-top", "an empty scene"),
+                         ("003-leg", "the previous script"))
+            data = workflow.graph_of(self.record(root, "/game/apollo/incoming/table.glb"), root)
+            steps = [n for n in data["nodes"] if n["type"] == "mesh.build"]
+            self.assertEqual([(n["id"], n["title"], n["approval"]) for n in steps],
+                             [("build", "top", "before"), ("build-2", "leg", "before")])
+            self.assertEqual(steps[0]["params"]["script"], "# 002-top\n")
+
+    def test_the_hash_names_the_chain_and_a_version_it_started_from_is_taken(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.scripts(root, ("001-taller", "v0001"), ("002-later", "an empty scene"))
+            (root / "scripts" / "handed.json").write_text(
+                json.dumps({"abc": {"start": "v0001", "scripts": ["001-taller.py"]}}), encoding="utf-8")
+            data = workflow.graph_of(self.record(root, "/elsewhere/table.glb", base_version="v0001"), root)
+            self.assertEqual([n["type"] for n in data["nodes"]][:2], ["version.edit", "mesh.build"])
+            self.assertIn("rig.still-there", [n["type"] for n in data["nodes"]])
+            self.assertNotIn("mesh.copy", [n["type"] for n in data["nodes"]])
+
+    def test_a_file_no_script_made_keeps_the_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.scripts(root, ("001-top", "an empty scene"))
+            data = workflow.graph_of(self.record(root, "/downloads/chair.glb"), root)
+            self.assertIn("mesh.copy", [n["type"] for n in data["nodes"]])
+
+    def test_a_build_step_cannot_hide_under_another_name(self):
+        data = {"schema": workflow.SCHEMA, "id": "w", "edges": [],
+                "nodes": [{"id": "harmless", "type": "mesh.build", "params": {"script": "pass"}}]}
+        with self.assertRaises(PlanError):
+            workflow.compile_workflow(data)
 
 
 class LibraryTest(unittest.TestCase):

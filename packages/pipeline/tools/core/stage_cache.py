@@ -46,7 +46,8 @@ def key(record: dict, stage, row: dict, licences: list) -> str | None:
         inputs[name] = [art["sha256"], art.get("licence")]
     data = {"code": _code(), "capability": stage.capability, "provider": row.get("provider"),
             "version": row.get("provider_version"), "licences": [lic.to_dict() for lic in licences],
-            "params": stage.params, "inputs": inputs}
+            # A setting left out and one set to nothing are the same setting.
+            "params": {k: v for k, v in stage.params.items() if v is not None}, "inputs": inputs}
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 

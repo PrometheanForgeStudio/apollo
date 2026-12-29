@@ -76,12 +76,18 @@ def _words(value: str) -> list[str]:
     return [a or b or c for a, b, c in re.findall(r'"([^"]*)"|\'([^\']*)\'|(\S+)', value)]
 
 
+def person_only(stage: str) -> bool:
+    """Whether only a person may approve this stage: a change script, a download, or a workflow's
+    build script step."""
+    return stage in ("change", "download") or bool(re.fullmatch(r"build(-[0-9]+)?", stage))
+
+
 def build_args(command: dict, values: dict[str, str | bool]) -> list[str]:
     if command["path"] in PERSON_ONLY:
         raise CommandError("A person does this on the Models & tools page")
     # The same for letting an agent's change script run (ADR 0008).
     approving = command["path"] == ["asset", "approve"] and values.get("approve") is True
-    if approving and str(values.get("stage", "")).strip() in ("change", "download"):
+    if approving and person_only(str(values.get("stage", "")).strip()):
         raise CommandError("A person approves a change script or a download, on the asset's page")
     positional: list[str] = []
     optional: list[str] = []

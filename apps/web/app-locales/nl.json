@@ -1022,7 +1022,8 @@
       "pickAsset": "Een asset kiezen",
       "picture": "De {{name}} foto",
       "front": "voor",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "editWorkflow": "Workflow bewerken"
     },
     "overview": {
       "engine": "Engine",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Vraag Apollo",
       "export": "Exporteren",
       "changedOutside": "De opgeslagen workflow is elders gewijzigd. Je niet-opgeslagen bewerkingen blijven; opslaan vervangt die wijziging.",
-      "reloaded": "Een wijziging van deze workflow is geladen. Ongedaan maken draait die terug."
+      "reloaded": "Een wijziging van deze workflow is geladen. Ongedaan maken draait die terug.",
+      "searchNodes": "Nodes zoeken",
+      "noNodes": "Geen node gevonden.",
+      "provider": "Provider",
+      "ask": "Bij elke run vragen",
+      "askName": "{{name}} bij elke run vragen"
     }
   },
   "assistant": {

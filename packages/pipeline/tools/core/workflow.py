@@ -14,17 +14,20 @@ its workflow in its record, which is what `resume` and a run from a stage read.
 
 from __future__ import annotations
 
+import copy
 import json
 import random
 import re
 import struct
+from datetime import datetime
 from urllib.parse import unquote
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from tools.core import engines, market
+from tools.core import build_scripts, engines, market
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.licensing import CLASSIFICATIONS
+from tools.core.providers import default_registry
 from tools.core.pipelines import (SCRIPT_LIMIT, _animation_parts, _bind_parts, _change_base, _change_script, _copy_model,
                                   _face_front, _finish_model, _graft_base, _joint_base, _keep_rig, _market_download,
                                   _market_listing, _move_joints,
@@ -45,6 +48,7 @@ ENGINE_EXPORT = "engine.export"
 _ID = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 _WORKFLOW_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 # Stage ids the engine or the package step give a meaning of their own.
+_BUILD_ID = re.compile(r"build(-[0-9]+)?")
 _RESERVED = ("request", "engine-import", "engine-check", "package", "web", "lods")
 APPROVALS = ("none", "before", "after")
 _INPUT_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
@@ -379,6 +383,12 @@ NODE_TYPES.update({
         "mesh.script", "blender-script", inputs={"mesh": "mesh", "script": "script"}, optional_inputs=("mesh",),
         outputs=dict(_RIGGED), params={"textures": str}, defaults={"textures": ""},
         title="Run the change script", marks="processed", timeout_s=900, gates=("before",)),
+    "mesh.build": NodeType(
+        "mesh.build", "blender-build", inputs={"scene": "blend", "mesh": "mesh"},
+        optional_inputs=("scene", "mesh"),
+        outputs={"scene": ("blend", "scene"), "mesh": ("mesh", "mesh"), "report": ("report", "report")},
+        params={"script": str}, required=("script",), title="Build script", marks="generated",
+        timeout_s=1800, gates=("before",)),
     "rig.still-there": _own(_keep_rig, "Bones and motions are still there",
                             inputs={"before": "mesh", "after": "mesh"}),
     "mesh.copy": _own(_copy_model, "Copy the model",
@@ -457,7 +467,11 @@ _LINES = ("script", "finishes", "prompt", "prompts", "lyrics", "annotation", "in
 
 def node_types() -> dict:
     """What an editor needs to draw each node type and ask for its settings."""
+    registry = default_registry()
     return {name: {"title": kind.title or "Export to the engine", "inputs": kind.inputs,
+                   # What can do this node's work, its usual one first.
+                   "providers": sorted((p.id for p in registry.for_capability(kind.capability)),
+                                       key=lambda p: p != kind.provider) if kind.capability else [],
                    "optional_inputs": list(kind.optional_inputs),
                    # Ports there can be any number of: `image_1`, or `part_` with a name of `parts`.
                    "many": {prefix: {"type": made, "numbered": suffix == _NUMBERED}
@@ -519,6 +533,9 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
                 and _OWN_IDS.get(nid) != node["type"]:
             problems.append(f"node id {nid!r} is reserved")
         nodes[nid] = node
+        # Only a person approves a step of these names (`PERSON_STAGES` in the web app).
+        if node["type"] == "mesh.build" and not _BUILD_ID.fullmatch(nid):
+            problems.append(f"node {nid}: a mesh.build node must be called 'build', 'build-2', …")
         if nid != _NAMED.get(node["type"], nid):
             problems.append(f"node {nid}: a {node['type']} node must be called {_NAMED[node['type']]!r}")
         approval = node.get("approval") or kind.gates[0]
@@ -778,8 +795,9 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 continue
             values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None},
                       **kind.fixed}
-            if len(str(values.get("script") or "")) > SCRIPT_LIMIT:
-                raise ValueError(f"node {nid}: a script has at most {SCRIPT_LIMIT} characters")
+            limit = build_scripts.LIMIT if node["type"] == "mesh.build" else SCRIPT_LIMIT
+            if len(str(values.get("script") or "")) > limit:
+                raise ValueError(f"node {nid}: a script has at most {limit} characters")
             offset = values.pop("seed_offset", 0)
             written = node.get("params") or {}
             # `"seed": null` leaves the tool its own.
@@ -818,6 +836,101 @@ def pipeline_of(record: dict) -> Pipeline:
     if record.get("workflow"):
         return compile_workflow(record["workflow"], record.get("until"))
     return builtin_pipeline(record["pipeline"])
+
+
+def scripted(record: dict, asset_dir: Path) -> dict | None:
+    """The graph of a model that build scripts made and an import brought in: a node for each
+    script, then what the import does with a model. None when no script made it."""
+    params = record["params"]
+    copied = record["artifacts"].get("source:mesh")
+    if record["pipeline"] != "copy-3d" or params.get("from_asset") or not params.get("path") or not copied:
+        return None
+    path = Path(str(params["path"]))
+    handed = ("apollo", "incoming") in zip(path.parts, path.parts[1:])
+    made = None
+    if handed and record.get("created_at"):
+        made = datetime.fromisoformat(record["created_at"].replace("Z", "+00:00")).timestamp() + 1
+    history = build_scripts.history(asset_dir, copied.get("sha256", ""), made)
+    if history is None:
+        return None
+    data = export(builtin_pipeline("copy-3d"), dict(params))
+    nodes, edges = [], []
+
+    def add(nid: str, kind: str, params: dict, **more) -> str:
+        nodes.append({"id": nid, "type": kind, "params": params, **more})
+        return nid
+
+    def wire(source: str, out: str, target: str, port: str) -> None:
+        edges.append({"id": f"{source}-{target}-{port}", "source": source, "sourcePort": out,
+                      "target": target, "targetPort": port})
+
+    start = None if history["start"] == "new" else add("base", "version.edit", {"version": history["start"]})
+    last = None
+    for n, (title, code) in enumerate(history["steps"], 1):
+        step = add("build" if n == 1 else f"build-{n}", "mesh.build", {"script": code}, title=title,
+                   approval="before")
+        if last:
+            wire(last, "scene", step, "scene")
+        elif start:
+            wire(start, "mesh", step, "mesh")
+        last = step
+    base = params.get("base_version")
+    before = (start if base == history["start"] else add("before", "version.edit", {"version": base})) if base else None
+    for edge in data["edges"]:
+        if edge["source"] != "source":
+            edges.append(edge)
+        elif edge["sourcePort"] == "mesh":
+            wire(last, "mesh", edge["target"], edge["targetPort"])
+        else:
+            wire(before, "mesh", edge["target"], edge["targetPort"])
+    nodes += [n for n in data["nodes"] if n["id"] != "source"]
+    for i, node in enumerate(nodes):
+        node["position"] = {"x": 260 * i, "y": 0}
+    data.update(nodes=nodes, edges=edges)
+    data.pop("inputs", None)       # the file the import asked for is what the scripts make now
+    if str(data.get("main", "")).startswith("source:"):
+        data["main"] = f"{last}:mesh"
+    compile_workflow(data)
+    return data
+
+
+def graph_of(record: dict, asset_dir: Path | None = None) -> dict:
+    """The graph a version was made from: its workflow, or what its built-in pipeline builds. Kept
+    in the version's record; written again for a version made before that was done."""
+    kept = record.get("workflow") or record.get("graph")
+    if not kept and asset_dir:
+        kept = scripted(record, asset_dir)
+    return kept or export(builtin_pipeline(record["pipeline"]), dict(record["params"]))
+
+
+def editable(record: dict, version_dir: Path) -> dict:
+    """A version's graph to change and run again: as it ran, with what was given for the run, its
+    seed, and each imported file read from the version's own copy, which outlives the original."""
+    data = copy.deepcopy(graph_of(record, version_dir.parent))
+    params = record["params"]
+    for name, spec in (data.get("inputs") or {}).items():
+        if params.get(name) not in (None, ""):
+            spec["default"] = params[name]
+    for node in data["nodes"]:
+        kind = NODE_TYPES[node["type"]]
+        written = node.get("params") or {}
+        # A node left to the run's seed would take another one in a new workflow.
+        if record.get("workflow") and "seed" in kind.params and "seed" not in written and params.get("seed") is not None:
+            written["seed"] = int(params["seed"]) + written.pop("seed_offset", 0)
+            node["params"] = written
+        if "path" not in written:
+            continue
+        # An import keeps its copy as `source`; a copied model is its `mesh`.
+        copied = record["artifacts"].get(f"{node['id']}:{'mesh' if node['type'] == 'mesh.copy' else 'source'}")
+        if not copied or not (version_dir / copied["path"]).is_file():
+            continue
+        path = str((version_dir / copied["path"]).resolve())
+        source = _input_of(written["path"])
+        if source:
+            data["inputs"][source]["default"] = path
+        else:
+            written["path"] = path
+    return data
 
 
 def run_params(data: dict, carried: dict, given: dict, asset: dict) -> dict:

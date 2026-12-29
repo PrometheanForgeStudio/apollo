@@ -655,6 +655,11 @@ def show_version(asset_id: str, version: str, project: Active) -> dict:
     return assets.show(project, asset_id, version)
 
 
+@router.get("/assets/{asset_id}/versions/{version}/workflow")
+def version_workflow(asset_id: str, version: str, project: Active) -> dict:
+    return {"workflow": assets.version_workflow(project, asset_id, version)}
+
+
 @router.get("/assets/{asset_id}/versions/{version}/file")
 def asset_file(asset_id: str, version: str, path: str, project: Active) -> FileResponse:
     return _file(assets.version_file(project, asset_id, version, path))
@@ -724,7 +729,7 @@ def decide_gate(
 ) -> dict:
     """Record the decision. Approving the last waiting gate carries the run on (`run`)."""
     # A call with an MCP token has no browser session. It may reject a script, never approve one.
-    if body.approve and body.stage in assets.PERSON_STAGES and not me.session.token_hash:
+    if body.approve and assets.person_only(body.stage) and not me.session.token_hash:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
             "A person approves a change script or a download, in the web app",

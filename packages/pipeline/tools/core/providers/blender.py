@@ -310,3 +310,40 @@ class BlenderScript(_Blender):
                 write_json(ctx.work_dir / "blender-report.json", report)
         return StageOutput({"mesh": out, "report": ctx.work_dir / "blender-report.json"},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata=report, licences=licences)
+
+
+class BlenderBuild(_Blender):
+    """One build script as a workflow step (ADR 0011). The stage that uses it waits for a person:
+    the script may have been edited since it last ran."""
+
+    id = "blender-build"
+    name = "Blender build script"
+    generative_ai = True
+    capabilities = [Capability("mesh.build", "Run a build script in a background Blender",
+                               inputs={"scene": "blend of the step before", "mesh": "mesh.glb to start from",
+                                       "script": "text"},
+                               outputs={"scene": "blend", "mesh": "mesh.glb", "report": "report.json"})]
+    requirements = Requirements(min_memory_gb=2, disk_gb=1,
+                                evidence="Blender's own minimums; what the script does decides the rest")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        from tools.core import build_scripts      # it imports this module
+
+        script, report = ctx.work_dir / "build.py", ctx.work_dir / "report.json"
+        scene, out = ctx.work_dir / "scene.blend", ctx.work_dir / "mesh.glb"
+        script.write_text(str(ctx.params["script"]), encoding="utf-8")
+        args = {"script": str(script), "blend": str(scene), "glb": str(out), "report": str(report),
+                "source": str(ctx.inputs["scene"]) if "scene" in ctx.inputs else None,
+                "model": str(ctx.inputs["mesh"]) if "mesh" in ctx.inputs else None}
+        # <library>/<asset>/<version>/stages/<stage>: the script may read the library, as when it first ran.
+        command, env = build_scripts.blender(blender_exe(), args, ctx.work_dir.parents[3], ctx.work_dir)
+        try:
+            procs.run(command, ctx.log, cwd=ctx.work_dir, env=env, timeout_s=ctx.timeout_s,
+                      cancelled=ctx.cancelled)
+        except procs.ProcessFailed as e:
+            why = script_error(e.tail)
+            raise RuntimeError(f"the script failed: {why}" if why else str(e)) from None
+        made = {"scene": scene, "report": report, **({"mesh": out} if out.is_file() else {})}
+        return StageOutput(made, kinds={"scene": "blend", "mesh": "mesh.glb", "report": "report.json"},
+                           # A script can read any file of the project: nothing says whose they are.
+                           licences=[LicenceRecord("Built by a script", "unknown")])

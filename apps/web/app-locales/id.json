@@ -1022,7 +1022,8 @@
       "pickAsset": "Pilih Aset",
       "picture": "Gambar {{name}}",
       "front": "Depan",
-      "workflow": "Alur kerja"
+      "workflow": "Alur kerja",
+      "editWorkflow": "Edit alur kerja"
     },
     "overview": {
       "engine": "Mesin",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Tanya Apollo",
       "export": "Ekspor",
       "changedOutside": "Alur kerja tersimpan berubah di tempat lain. Perubahan Anda yang belum disimpan tetap ada; menyimpan akan menggantikan perubahan itu.",
-      "reloaded": "Perubahan pada alur kerja ini dimuat. Urungkan untuk membatalkannya."
+      "reloaded": "Perubahan pada alur kerja ini dimuat. Urungkan untuk membatalkannya.",
+      "searchNodes": "Cari node",
+      "noNodes": "Tidak ada node yang cocok.",
+      "provider": "Penyedia",
+      "ask": "Tanyakan setiap dijalankan",
+      "askName": "Tanyakan {{name}} setiap dijalankan"
     }
   },
   "assistant": {

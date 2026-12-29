@@ -17,12 +17,14 @@ import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { Choice, Muted } from "@/components/studio/common"
 import {
   addNode,
   arrange,
+  ask,
   change,
   connect,
   feeds,
@@ -30,10 +32,12 @@ import {
   type GraphNode,
   inputOf,
   inputPorts,
+  keep,
   type NodeKind,
   type NodeKinds,
   type ParamType,
   remove,
+  setDefault,
 } from "@/lib/studio/workflow"
 import { colour, EditorCard, type EditorNode } from "./workflow-node"
 import { FIT, type Tool, WorkflowToolbar } from "./workflow-toolbar"
@@ -154,7 +158,7 @@ function Typed({
   }
   // Undo changes the value underneath: the key starts the field over from it.
   return type === "lines" ? (
-    <Textarea key={value} {...field} />
+    <Textarea key={value} {...field} className="max-h-96 font-mono text-xs" />
   ) : (
     <Input
       key={value}
@@ -166,19 +170,26 @@ function Typed({
 }
 
 function Setting({
+  graph,
   node,
   name,
   param,
   onChange,
+  onAsk,
 }: {
+  graph: Graph
+  /** Ask for it at every run, or stop asking. */
+  onAsk: (asked: boolean) => void
   node: GraphNode
   name: string
   param: ParamType
   onChange: (value: unknown) => void
 }) {
   const { t } = useTranslation("studio")
-  const value = node.params?.[name]
-  const from = inputOf(value)
+  const written = node.params?.[name]
+  const from = inputOf(written)
+  // Of a setting asked for at a run, what is set here is what the run gets when it says nothing.
+  const value = from === null ? written : graph.inputs?.[from]?.default
   const id = `setting-${node.id}-${name}`
   const usual =
     param.default === null || param.default === undefined
@@ -210,7 +221,8 @@ function Setting({
       </Label>
       {from !== null ? (
         <Muted>{t("workflows.fromInput", { name: from })}</Muted>
-      ) : choices.length ? (
+      ) : null}
+      {choices.length ? (
         <Choice
           id={id}
           value={value === undefined ? "" : String(value)}
@@ -239,6 +251,17 @@ function Setting({
           onCommit={(v) => onChange(read(v))}
         />
       )}
+      {param.kind !== "list" ? (
+        <Label className="text-xs font-normal text-muted-foreground">
+          <Switch
+            size="sm"
+            checked={from !== null}
+            onCheckedChange={onAsk}
+            aria-label={t("workflows.askName", { name })}
+          />
+          {t("workflows.ask")}
+        </Label>
+      ) : null}
     </div>
   )
 }
@@ -428,16 +451,43 @@ export function WorkflowEditor({
               {Object.entries(kind?.params ?? {}).map(([name, param]) => (
                 <Setting
                   key={`${selected.id}-${name}`}
+                  graph={graph}
                   node={selected}
                   name={name}
                   param={param}
                   onChange={(value) => {
+                    const input = inputOf(selected.params?.[name])
+                    if (input !== null)
+                      return commit((g) => setDefault(g, input, value))
                     const params = { ...selected.params, [name]: value }
                     if (value === undefined) delete params[name]
                     set({ params })
                   }}
+                  onAsk={(asked) =>
+                    commit((g) => (asked ? ask : keep)(g, selected.id, name))
+                  }
                 />
               ))}
+              {(kind?.providers.length ?? 0) > 1 ? (
+                <div className="grid gap-1.5">
+                  <Label htmlFor="node-provider">
+                    {t("workflows.provider")}
+                  </Label>
+                  <Choice
+                    id="node-provider"
+                    value={selected.provider ?? kind!.providers[0]!}
+                    choices={kind!.providers.map((p) => ({
+                      value: p,
+                      label: p,
+                    }))}
+                    onChange={(v) =>
+                      set({
+                        provider: v === kind!.providers[0] ? undefined : v,
+                      })
+                    }
+                  />
+                </div>
+              ) : null}
               <div className="grid gap-1.5">
                 <Label htmlFor="node-approval">{t("workflows.approval")}</Label>
                 <Choice

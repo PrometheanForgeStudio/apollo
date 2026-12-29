@@ -405,9 +405,11 @@ def run(library: Library, asset_id: str, version: str, pipeline: Pipeline, regis
                 break
 
             wanted = None
-            if pipeline.cached and row.get("provider") and stage.capability:
+            if row.get("provider") and stage.capability:
                 wanted = stage_cache.key(record, stage, row, registry.get(row["provider"]).licences)
-            made_in = wanted and stage_cache.take(library, record, stage, wanted)
+            # A built-in run reuses nothing, but says how it made each stage, so that the workflow
+            # edited from its version can.
+            made_in = pipeline.cached and wanted and stage_cache.take(library, record, stage, wanted)
             if made_in:
                 state.save()
                 log(f"• {stage.id}: taken from {made_in}")

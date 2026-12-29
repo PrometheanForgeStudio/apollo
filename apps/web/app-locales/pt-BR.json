@@ -1022,7 +1022,8 @@
       "pickAsset": "Escolher um ativo",
       "picture": "A imagem {{name}}",
       "front": "da frente",
-      "workflow": "Fluxo"
+      "workflow": "Fluxo",
+      "editWorkflow": "Editar fluxo de trabalho"
     },
     "overview": {
       "engine": "Motor",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Perguntar ao Apollo",
       "export": "Exportar",
       "changedOutside": "O fluxo salvo mudou em outro lugar. Suas edições não salvas foram mantidas; salvar substitui essa mudança.",
-      "reloaded": "Uma mudança neste fluxo foi carregada. Desfazer a reverte."
+      "reloaded": "Uma mudança neste fluxo foi carregada. Desfazer a reverte.",
+      "searchNodes": "Buscar nós",
+      "noNodes": "Nenhum nó corresponde.",
+      "provider": "Provedor",
+      "ask": "Perguntar a cada execução",
+      "askName": "Perguntar {{name}} a cada execução"
     }
   },
   "assistant": {

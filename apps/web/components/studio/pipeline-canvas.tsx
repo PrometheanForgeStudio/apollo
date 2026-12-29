@@ -83,7 +83,7 @@ function kindOf(
 type Port = { name: string; kind: Kind; wired: boolean }
 
 /** Gates with something to read before deciding, which the Stages tab shows. */
-const READ_FIRST = ["request", "change", "download"]
+const READ_FIRST = /^(request|change|download|build(-\d+)?)$/
 
 type Actions = {
   /** Make this stage again, with what feeds it, and stop there. */
@@ -370,7 +370,7 @@ function StageCard({
               ))}
             </div>
           ) : null}
-          {READ_FIRST.includes(row.id) ? (
+          {READ_FIRST.test(row.id) ? (
             <Button size="sm" variant="outline" onClick={waiting.onRead}>
               {t("panels.readFirst")}
             </Button>

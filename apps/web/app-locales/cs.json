@@ -1022,7 +1022,8 @@
       "pickAsset": "Vybrat asset",
       "picture": "Obrázek {{name}}",
       "front": "Přední",
-      "workflow": "Postup"
+      "workflow": "Postup",
+      "editWorkflow": "Upravit pracovní postup"
     },
     "overview": {
       "engine": "Motor",
@@ -1373,7 +1374,12 @@
       "askAssistant": "Zeptat se Apolla",
       "export": "Exportovat",
       "changedOutside": "Uložený postup se změnil jinde. Vaše neuložené úpravy zůstávají; uložením tu změnu přepíšete.",
-      "reloaded": "Načtena změna tohoto postupu. Krok zpět ji vrátí."
+      "reloaded": "Načtena změna tohoto postupu. Krok zpět ji vrátí.",
+      "searchNodes": "Hledat uzly",
+      "noNodes": "Žádný uzel neodpovídá.",
+      "provider": "Poskytovatel",
+      "ask": "Zeptat se při každém spuštění",
+      "askName": "Zeptat se na {{name}} při každém spuštění"
     }
   },
   "assistant": {

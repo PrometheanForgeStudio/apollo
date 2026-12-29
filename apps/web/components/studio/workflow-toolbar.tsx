@@ -8,7 +8,6 @@ import {
   MaximizeIcon,
   MousePointer2Icon,
   PlayIcon,
-  PlusIcon,
   Redo2Icon,
   Undo2Icon,
   ZoomInIcon,
@@ -17,14 +16,9 @@ import {
 import { Panel, useReactFlow, useViewport } from "@xyflow/react"
 
 import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
 import { Separator } from "@workspace/ui/components/separator"
 
+import { NodePicker } from "@/components/studio/node-picker"
 import type { Graph, NodeKinds } from "@/lib/studio/workflow"
 
 export type Tool = "pan" | "select"
@@ -85,28 +79,7 @@ export function WorkflowToolbar({
       position="bottom-center"
       className="flex w-max max-w-[calc(100%-1rem)] flex-wrap items-center justify-center gap-1 rounded-xl border bg-card p-1.5 shadow-md"
     >
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>
-          <PlusIcon data-icon="inline-start" /> {t("workflows.addNode")}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" className="max-h-80 w-auto min-w-56">
-          {Object.entries(kinds).map(([type, k]) => (
-            <DropdownMenuItem
-              key={type}
-              disabled={
-                !!k.only &&
-                graph.nodes.some((n) => kinds[n.type]?.only === k.only)
-              }
-              onClick={() => onAdd(type)}
-            >
-              <span>{k.title}</span>
-              <span className="ml-auto font-mono text-xs text-muted-foreground">
-                {type}
-              </span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <NodePicker graph={graph} kinds={kinds} onPick={onAdd} />
       <Separator orientation="vertical" className="h-6" />
       <Icon
         label={t("workflows.select")}

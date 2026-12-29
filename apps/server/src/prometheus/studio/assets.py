@@ -65,7 +65,7 @@ def create(project: Project, name: str, category: str, engine: str, brief: str) 
 NOTE = re.compile(r"^n\d{1,6}$")
 CHANGE_STAGE = "change"
 """The stage that runs an agent's Blender script. Only a person approves it (ADR 0008)."""
-PERSON_STAGES = (CHANGE_STAGE, "download")
+person_only = commands.person_only
 """Gates only a person opens: running a script, and fetching a model from a marketplace."""
 MARKET_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
@@ -656,6 +656,12 @@ def files_under(project: Project) -> list[str]:
     """Where a workflow run from the web may import files from: the project, nowhere else."""
     roots = [project.folder] if project.folder else [project.library, project.source_assets]
     return [f"--files-under={root}" for root in roots]
+
+
+def version_workflow(project: Project, asset_id: str, version: str) -> dict:
+    """The graph a version was made from, ready to change and run again."""
+    asset_id, version = check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")
+    return run_json(project, "asset", "workflow", asset_id, version)["workflow"]
 
 
 def forget(project: Project, asset_id: str, stage: str) -> None:

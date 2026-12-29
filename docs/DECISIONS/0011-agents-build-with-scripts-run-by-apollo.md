@@ -36,3 +36,9 @@ nobody could read how a model was made or make it again, and Blender had to be o
 - Save the script in Apollo and run it through Blender MCP: saving would rest on the agent following
   instructions.
 - Run it in the open Blender through the add-on's socket: needs Blender open. Not chosen.
+
+## Addition, 2026-12-29: the scripts as workflow steps
+
+The owner asked for a model's build scripts to be editable nodes of its workflow. Run from there,
+each is a `mesh.build` stage that waits for a person, as ADR 0008 has it for scripts run from the web
+app, since it may have been edited. An agent's own `run_build_script` is unchanged.

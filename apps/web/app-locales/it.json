@@ -1022,7 +1022,8 @@
       "pickAsset": "Scegli un asset",
       "picture": "L'immagine {{name}}",
       "front": "fronte",
-      "workflow": "Flusso"
+      "workflow": "Flusso",
+      "editWorkflow": "Modifica flusso di lavoro"
     },
     "overview": {
       "engine": "Motore",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Chiedi ad Apollo",
       "export": "Esporta",
       "changedOutside": "Il flusso salvato è cambiato altrove. Le modifiche non salvate restano; salvando si sostituisce quella modifica.",
-      "reloaded": "Caricata una modifica a questo flusso. Annulla la ripristina."
+      "reloaded": "Caricata una modifica a questo flusso. Annulla la ripristina.",
+      "searchNodes": "Cerca nodi",
+      "noNodes": "Nessun nodo corrisponde.",
+      "provider": "Fornitore",
+      "ask": "Chiedi a ogni esecuzione",
+      "askName": "Chiedi {{name}} a ogni esecuzione"
     }
   },
   "assistant": {

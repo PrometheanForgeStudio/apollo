@@ -1022,7 +1022,8 @@
       "pickAsset": "애셋 선택",
       "picture": "{{name}}의 이미지",
       "front": "정면",
-      "workflow": "워크플로"
+      "workflow": "워크플로",
+      "editWorkflow": "워크플로 편집"
     },
     "overview": {
       "engine": "엔진",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Apollo에게 묻기",
       "export": "내보내기",
       "changedOutside": "저장된 워크플로가 다른 곳에서 변경되었습니다. 저장하지 않은 편집은 유지되며, 저장하면 그 변경을 덮어씁니다.",
-      "reloaded": "이 워크플로의 변경 사항을 불러왔습니다. 실행 취소로 되돌릴 수 있습니다."
+      "reloaded": "이 워크플로의 변경 사항을 불러왔습니다. 실행 취소로 되돌릴 수 있습니다.",
+      "searchNodes": "노드 검색",
+      "noNodes": "일치하는 노드가 없습니다.",
+      "provider": "제공자",
+      "ask": "실행할 때마다 묻기",
+      "askName": "실행할 때마다 {{name}} 묻기"
     }
   },
   "assistant": {

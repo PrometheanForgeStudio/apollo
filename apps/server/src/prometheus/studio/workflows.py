@@ -21,7 +21,7 @@ from prometheus.studio.runs import RunStore
 SCHEMA = "apollo.workflow/1"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 INPUT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
-SIZE_LIMIT = 200_000
+SIZE_LIMIT = 2_000_000    # a model's build scripts are in its graph
 def folder(project: Project) -> Path:
     base = project.folder / HOME if project.folder else project.source_assets
     return base / "workflows"

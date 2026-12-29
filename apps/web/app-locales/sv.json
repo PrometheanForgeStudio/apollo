@@ -1022,7 +1022,8 @@
       "pickAsset": "Välj tillgång",
       "picture": "Bild av {{name}}",
       "front": "Fram",
-      "workflow": "Arbetsflöde"
+      "workflow": "Arbetsflöde",
+      "editWorkflow": "Redigera arbetsflöde"
     },
     "overview": {
       "engine": "Motor",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Fråga Apollo",
       "export": "Exportera",
       "changedOutside": "Det sparade flödet har ändrats någon annanstans. Dina osparade ändringar finns kvar; att spara ersätter den ändringen.",
-      "reloaded": "En ändring av flödet lästes in. Ångra tar bort den."
+      "reloaded": "En ändring av flödet lästes in. Ångra tar bort den.",
+      "searchNodes": "Sök noder",
+      "noNodes": "Ingen nod matchar.",
+      "provider": "Leverantör",
+      "ask": "Fråga vid varje körning",
+      "askName": "Fråga om {{name}} vid varje körning"
     }
   },
   "assistant": {

@@ -368,6 +368,27 @@ def test_every_workflow_template_is_a_graph_that_runs(admin):
     assert admin.get("/api/studio/workflow-templates/nothing").status_code >= 400
 
 
+def test_only_a_person_approves_a_build_step():
+    from prometheus.studio import commands
+
+    assert all(commands.person_only(s) for s in ("change", "download", "build", "build-12"))
+    assert not any(commands.person_only(s) for s in ("rebuild", "build-a", "validate"))
+
+
+def test_a_versions_workflow_is_asked_of_the_pipeline(admin, monkeypatch):
+    from prometheus.studio import assets
+
+    asked: list = []
+    monkeypatch.setattr(
+        assets, "run_json", lambda project, *args: asked.append(args) or {"workflow": {"nodes": []}}
+    )
+    res = admin.get("/api/studio/assets/chair-1a2b3c/versions/v0001/workflow")
+    assert res.json() == {"workflow": {"nodes": []}}
+    assert asked == [("asset", "workflow", "chair-1a2b3c", "v0001")]
+    bad = admin.get("/api/studio/assets/chair-1a2b3c/versions/--json/workflow")
+    assert bad.status_code == 400
+
+
 def test_a_projects_workflows_are_kept_checked_and_run(
     admin: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

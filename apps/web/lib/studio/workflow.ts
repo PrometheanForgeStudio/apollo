@@ -50,6 +50,8 @@ export type NodeKind = {
   approvals: ("none" | "before" | "after")[]
   /** A workflow has one node of each kind named here: export, check, and each with a fixed name. */
   only: string | null
+  /** What can do the node's work, its usual one first. Empty when Apollo does it. */
+  providers: string[]
 }
 
 export type NodeKinds = Record<string, NodeKind>
@@ -62,6 +64,59 @@ export function inputOf(value: unknown): string | null {
   return value && typeof value === "object" && "input" in value
     ? String(value.input)
     : null
+}
+
+// What a run already takes under these names.
+const TAKEN = ["engine", "name", "seed", "change_version"]
+
+/** Ask for a setting at every run. What it was set to stays as what a run gets when none is given. */
+export function ask(graph: Graph, id: string, name: string): Graph {
+  const node = graph.nodes.find((n) => n.id === id)!
+  const value = node.params?.[name]
+  const taken = new Set([...TAKEN, ...Object.keys(graph.inputs ?? {})])
+  let input = name
+  if (taken.has(input)) input = `${id}-${name}`.replaceAll(".", "-")
+  for (let n = 2; taken.has(input); n++) input = `${id}-${name}-${n}`
+  input = input.replaceAll(".", "-").slice(0, 64)
+  const spec = value === undefined ? {} : { default: value }
+  return change(
+    { ...graph, inputs: { ...graph.inputs, [input]: { title: name, ...spec } } },
+    id,
+    { params: { ...node.params, [name]: { input } } }
+  )
+}
+
+/** Write a setting into the node again, with what its input gave when nothing else was. */
+export function keep(graph: Graph, id: string, name: string): Graph {
+  const node = graph.nodes.find((n) => n.id === id)!
+  const input = inputOf(node.params?.[name])
+  if (input === null) return graph
+  const value = graph.inputs?.[input]?.default
+  const params = { ...node.params, [name]: value }
+  if (value === undefined) delete params[name]
+  return unused(change(graph, id, { params }))
+}
+
+/** What an input gives when a run says nothing; without it, every run has to. */
+export function setDefault(graph: Graph, input: string, value: unknown): Graph {
+  const spec = { ...graph.inputs?.[input], default: value }
+  if (value === undefined) delete spec.default
+  return { ...graph, inputs: { ...graph.inputs, [input]: spec } }
+}
+
+/** Without the inputs no setting takes. */
+function unused(graph: Graph): Graph {
+  const used = new Set(
+    graph.nodes.flatMap((n) => Object.values(n.params ?? {}).map(inputOf))
+  )
+  return {
+    ...graph,
+    inputs:
+      graph.inputs &&
+      Object.fromEntries(
+        Object.entries(graph.inputs).filter(([name]) => used.has(name))
+      ),
+  }
 }
 
 /**
@@ -122,10 +177,7 @@ export function remove(
   edges: { target: string; targetPort: string }[]
 ): Graph {
   const nodes = graph.nodes.filter((n) => !nodeIds.includes(n.id))
-  const used = new Set(
-    nodes.flatMap((n) => Object.values(n.params ?? {}).map(inputOf))
-  )
-  return {
+  return unused({
     ...graph,
     nodes,
     edges: graph.edges.filter(
@@ -136,15 +188,10 @@ export function remove(
           (x) => x.target === e.target && x.targetPort === e.targetPort
         )
     ),
-    inputs:
-      graph.inputs &&
-      Object.fromEntries(
-        Object.entries(graph.inputs).filter(([name]) => used.has(name))
-      ),
     main: nodeIds.includes(graph.main?.split(":")[0] ?? "")
       ? undefined
       : graph.main,
-  }
+  })
 }
 
 /** Connect two ports. An input takes one connection, so a new one replaces it. */

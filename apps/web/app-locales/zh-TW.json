@@ -1022,7 +1022,8 @@
       "pickAsset": "選擇資產",
       "picture": "{{name}} 的圖片",
       "front": "正面",
-      "workflow": "工作流程"
+      "workflow": "工作流程",
+      "editWorkflow": "編輯工作流程"
     },
     "overview": {
       "engine": "引擎",
@@ -1367,7 +1368,12 @@
       "askAssistant": "詢問 Apollo",
       "export": "匯出",
       "changedOutside": "已儲存的工作流程在別處被變更。你未儲存的編輯已保留；儲存會覆蓋那次變更。",
-      "reloaded": "已載入對此工作流程的變更。復原即可還原。"
+      "reloaded": "已載入對此工作流程的變更。復原即可還原。",
+      "searchNodes": "搜尋節點",
+      "noNodes": "沒有符合的節點。",
+      "provider": "提供者",
+      "ask": "每次執行時詢問",
+      "askName": "每次執行時詢問 {{name}}"
     }
   },
   "assistant": {

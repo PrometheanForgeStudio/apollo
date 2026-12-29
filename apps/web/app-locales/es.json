@@ -1022,7 +1022,8 @@
       "pickAsset": "Elegir un asset",
       "picture": "La imagen {{name}}",
       "front": "frontal",
-      "workflow": "Flujo"
+      "workflow": "Flujo",
+      "editWorkflow": "Editar flujo de trabajo"
     },
     "overview": {
       "engine": "Motor",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Preguntar a Apollo",
       "export": "Exportar",
       "changedOutside": "El flujo guardado ha cambiado en otro sitio. Se conservan tus cambios sin guardar; al guardar se sustituye ese cambio.",
-      "reloaded": "Se ha cargado un cambio de este flujo. Deshacer lo revierte."
+      "reloaded": "Se ha cargado un cambio de este flujo. Deshacer lo revierte.",
+      "searchNodes": "Buscar nodos",
+      "noNodes": "Ningún nodo coincide.",
+      "provider": "Proveedor",
+      "ask": "Pedir en cada ejecución",
+      "askName": "Pedir {{name}} en cada ejecución"
     }
   },
   "assistant": {

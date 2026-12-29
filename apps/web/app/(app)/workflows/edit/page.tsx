@@ -47,7 +47,10 @@ function Editing({
   initial,
   kinds,
   problem: first,
+  forAsset,
 }: {
+  /** The asset it was opened from, which a run makes a version of unless another is picked. */
+  forAsset: string
   initial: Graph
   kinds: NodeKinds
   problem: string | null
@@ -62,7 +65,7 @@ function Editing({
     problem: first,
   })
   const [running, setRunning] = React.useState(false)
-  const [asset, setAsset] = React.useState("")
+  const [asset, setAsset] = React.useState(forAsset)
   const [given, setGiven] = React.useState<Record<string, string>>({})
   const { data: assets } = useStudio<{ assets: AssetSummary[] }>("/assets")
   // The asset whose run is on the canvas, kept in the address so a reload has it.
@@ -416,7 +419,8 @@ function Editing({
 }
 
 function FromQuery() {
-  const id = useSearchParams().get("id")
+  const query = useSearchParams()
+  const id = query.get("id")
   const { data: saved, error } = useStudio<{
     workflow: Graph
     problem: string | null
@@ -441,6 +445,7 @@ function FromQuery() {
       initial={first.workflow}
       kinds={types.types}
       problem={first.problem}
+      forAsset={query.get("asset") ?? ""}
     />
   )
 }

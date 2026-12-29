@@ -1022,7 +1022,8 @@
       "pickAsset": "Asset auswählen",
       "picture": "Das Bild {{name}}",
       "front": "vorne",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "editWorkflow": "Workflow bearbeiten"
     },
     "overview": {
       "engine": "Engine",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Apollo fragen",
       "export": "Exportieren",
       "changedOutside": "Der gespeicherte Workflow wurde anderswo geändert. Ihre ungespeicherten Änderungen bleiben; Speichern ersetzt jene Änderung.",
-      "reloaded": "Eine Änderung an diesem Workflow wurde geladen. Rückgängig nimmt sie zurück."
+      "reloaded": "Eine Änderung an diesem Workflow wurde geladen. Rückgängig nimmt sie zurück.",
+      "searchNodes": "Knoten suchen",
+      "noNodes": "Kein Knoten passt.",
+      "provider": "Anbieter",
+      "ask": "Bei jedem Lauf abfragen",
+      "askName": "{{name}} bei jedem Lauf abfragen"
     }
   },
   "assistant": {

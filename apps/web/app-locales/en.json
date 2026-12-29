@@ -1022,7 +1022,8 @@
       "pickAsset": "Pick an asset",
       "picture": "The {{name}} picture",
       "front": "front",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "editWorkflow": "Edit workflow"
     },
     "board": {
       "open": "Open board",
@@ -1367,7 +1368,12 @@
       "askAssistant": "Ask Apollo",
       "export": "Export",
       "changedOutside": "The saved workflow changed elsewhere. Your unsaved edits are kept; saving replaces that change.",
-      "reloaded": "Loaded a change made to this workflow. Undo takes it back."
+      "reloaded": "Loaded a change made to this workflow. Undo takes it back.",
+      "searchNodes": "Search nodes",
+      "noNodes": "No node matches.",
+      "provider": "Provider",
+      "ask": "Ask at each run",
+      "askName": "Ask for {{name}} at each run"
     }
   },
   "assistant": {
