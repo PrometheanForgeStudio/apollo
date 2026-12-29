@@ -824,7 +824,7 @@
       "importAssets": "Importovat assety",
       "open": "Otevřít",
       "forget": "Zapomenout",
-      "importDescription": "Vyberte složku knihovny assetů. Assety jsou zkopírovány do tohoto projektu, originál zůstává na svém místě.",
+      "importDescription": "Vyberte složku. Assety v ní a v jejích podsložkách se zkopírují do tohoto projektu; originály zůstávají na svém místě.",
       "copyFromFolder": "Kopírovat z této složky",
       "copied_one": "{{count}} assetů zkopírováno",
       "copied_other": "{{count}} assetů zkopírováno",

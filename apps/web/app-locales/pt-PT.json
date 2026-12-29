@@ -824,7 +824,7 @@
       "importAssets": "Importar assets",
       "open": "Abrir",
       "forget": "Esquecer",
-      "importDescription": "Escolhe uma pasta de biblioteca de assets. Os seus assets são copiados para este projeto; os originais ficam onde estão.",
+      "importDescription": "Escolhe uma pasta. Os assets nela e nas subpastas são copiados para este projeto; os originais ficam onde estão.",
       "copyFromFolder": "Copiar desta pasta",
       "copied_one": "{{count}} assets copiados",
       "copied_other": "{{count}} assets copiados",

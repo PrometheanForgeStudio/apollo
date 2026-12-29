@@ -824,7 +824,7 @@
       "importAssets": "Importa asset",
       "open": "Apri",
       "forget": "Dimentica",
-      "importDescription": "Scegli una cartella della libreria degli asset. I suoi asset vengono copiati in questo progetto; gli originali restano dov'erano.",
+      "importDescription": "Scegli una cartella. Gli asset al suo interno e nelle sottocartelle vengono copiati in questo progetto; gli originali restano dov'erano.",
       "copyFromFolder": "Copia da questa cartella",
       "copied_one": "{{count}} asset copiati",
       "copied_other": "{{count}} asset copiati",

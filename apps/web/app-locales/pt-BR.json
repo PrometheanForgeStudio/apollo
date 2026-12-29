@@ -824,7 +824,7 @@
       "importAssets": "Importar ativos",
       "open": "Abrir",
       "forget": "Esquecer",
-      "importDescription": "Escolha uma pasta de biblioteca de ativos. Seus ativos são copiados para este projeto; os originais ficam onde estão.",
+      "importDescription": "Escolha uma pasta. Os ativos nela e nas subpastas são copiados para este projeto; os originais ficam onde estão.",
       "copyFromFolder": "Copiar desta pasta",
       "copied_one": "{{count}} ativos copiados",
       "copied_other": "{{count}} ativos copiados",

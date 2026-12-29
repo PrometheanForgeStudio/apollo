@@ -824,7 +824,7 @@
       "importAssets": "Nhập khẩu tài sản",
       "open": "Mở",
       "forget": "Quên",
-      "importDescription": "Chọn thư viện tài sản thư mục. Tài sản được sao chép vào dự án này, bản gốc giữ nguyên nơi cũ.",
+      "importDescription": "Chọn một thư mục. Tài sản trong thư mục đó và các thư mục con được sao chép vào dự án này; bản gốc giữ nguyên chỗ cũ.",
       "copyFromFolder": "Sao chép từ thư mục này",
       "copied_one": "{{count}} tài sản đã sao chép",
       "copied_other": "{{count}} tài sản đã sao chép",

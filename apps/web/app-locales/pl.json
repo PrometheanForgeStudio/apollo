@@ -824,7 +824,7 @@
       "importAssets": "Importuj zasoby",
       "open": "Otwórz",
       "forget": "Zapomnij",
-      "importDescription": "Wybierz folder biblioteki zasobów. Zasoby są kopiowane do tego projektu; oryginały pozostają na swoim miejscu.",
+      "importDescription": "Wybierz folder. Zasoby z niego i jego podfolderów są kopiowane do tego projektu; oryginały pozostają na swoim miejscu.",
       "copyFromFolder": "Skopiuj z tego folderu",
       "copied_one": "{{count} zasobów skopiowanych",
       "copied_other": "{{count} zasobów skopiowanych",

@@ -824,7 +824,7 @@
       "importAssets": "Import assets",
       "open": "Open",
       "forget": "Forget",
-      "importDescription": "Choose an asset library folder. Its assets are copied into this project; the originals stay where they are.",
+      "importDescription": "Choose a folder. The assets in it and its subfolders are copied into this project; the originals stay where they are.",
       "copyFromFolder": "Copy from this folder",
       "copied_one": "Copied {{count}} assets",
       "copied_other": "Copied {{count}} assets",

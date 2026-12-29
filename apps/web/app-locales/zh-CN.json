@@ -824,7 +824,7 @@
       "importAssets": "导入资产",
       "open": "打开",
       "forget": "遗忘",
-      "importDescription": "选择资产库文件夹。资产将复制到此项目，原始文件保留在原位。",
+      "importDescription": "选择文件夹。其中及其子文件夹中的资产将复制到此项目，原始文件保留在原位。",
       "copyFromFolder": "从此文件夹复制",
       "copied_one": "已复制 {{count}} 个资产",
       "copied_other": "已复制 {{count}} 个资产",

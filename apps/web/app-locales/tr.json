@@ -824,7 +824,7 @@
       "importAssets": "Varlıkları İçe Aktar",
       "open": "Aç",
       "forget": "Unut",
-      "importDescription": "Bir varlık kütüphanesi klasörü seçin. Varlıkları bu projeye kopyalanır; orijinal yerinde kalır.",
+      "importDescription": "Bir klasör seçin. İçindeki ve alt klasörlerindeki varlıklar bu projeye kopyalanır; orijinaller yerinde kalır.",
       "copyFromFolder": "Bu Klasörden Kopyala",
       "copied_one": "{{count}} varlık kopyalandı",
       "copied_other": "{{count}} varlık kopyalandı",

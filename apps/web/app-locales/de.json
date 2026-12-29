@@ -824,7 +824,7 @@
       "importAssets": "Assets importieren",
       "open": "Öffnen",
       "forget": "Vergessen",
-      "importDescription": "Wähle einen Asset-Bibliotheksordner. Seine Assets werden in dieses Projekt kopiert; die Originale bleiben, wo sie sind.",
+      "importDescription": "Wähle einen Ordner. Die Assets darin und in seinen Unterordnern werden in dieses Projekt kopiert; die Originale bleiben, wo sie sind.",
       "copyFromFolder": "Aus diesem Ordner kopieren",
       "copied_one": "{{count}} Assets kopiert",
       "copied_other": "{{count}} Assets kopiert",

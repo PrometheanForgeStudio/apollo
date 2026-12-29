@@ -824,7 +824,7 @@
       "importAssets": "Import Active",
       "open": "Deschide",
       "forget": "Uite",
-      "importDescription": "Alege un dosar bibliotecă activ. Active sunt copiate în acest proiect, originale rămân la locul lor.",
+      "importDescription": "Alege un dosar. Activele din el și din subdosare sunt copiate în acest proiect; originalele rămân la locul lor.",
       "copyFromFolder": "Copiază din Acest Dosar",
       "copied_one": "{{count}} active copiate",
       "copied_other": "{{count}} active copiate",

@@ -824,7 +824,7 @@
       "importAssets": "匯入資產",
       "open": "開啟",
       "forget": "遺忘",
-      "importDescription": "選擇資產資料庫資料夾。資產將複製到此專案，原始檔案保留在原位。",
+      "importDescription": "選擇資料夾。其中及其子資料夾中的資產將複製到此專案，原始檔案保留在原位。",
       "copyFromFolder": "從此資料夾複製",
       "copied_one": "已複製 {{count}} 個資產",
       "copied_other": "已複製 {{count}} 個資產",

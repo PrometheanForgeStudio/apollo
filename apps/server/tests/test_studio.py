@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -222,6 +223,25 @@ def test_an_old_library_is_copied_in(admin: TestClient, tmp_path: Path) -> None:
     assert [a["id"] for a in admin.get("/api/studio/assets").json()["assets"]] == [asset_id]
     res = admin.post("/api/studio/projects/import", json=body)
     assert res.json() == {"copied": [], "skipped": [asset_id]}
+
+
+def test_import_searches_subfolders(admin: TestClient, tmp_path: Path) -> None:
+    asset_id = new_asset(admin)
+    source = tmp_path / "packs"
+    nested = source / "a" / "b"
+    nested.mkdir(parents=True)
+    shutil.copytree(tmp_path / "library" / asset_id, nested / asset_id)
+    shutil.copytree(tmp_path / "library" / asset_id, source / ".cache" / "hidden")
+    (source / "other").mkdir()
+    (source / "other" / "asset.json").write_text('{"name": "not ours"}')
+    game = tmp_path / "new"
+    game.mkdir()
+    open_folder(admin, game)
+    res = admin.post("/api/studio/projects/import", json={"path": str(source)})
+    assert res.json() == {"copied": [asset_id], "skipped": []}
+    # The project's own library is not a source, even inside the chosen folder.
+    res = admin.post("/api/studio/projects/import", json={"path": str(game)})
+    assert res.status_code == 400
 
 
 def test_entries_saved_before_folders_still_work(app, admin: TestClient, tmp_path: Path) -> None:

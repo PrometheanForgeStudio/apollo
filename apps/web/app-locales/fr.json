@@ -824,7 +824,7 @@
       "importAssets": "Importer des actifs",
       "open": "Ouvrir",
       "forget": "Oublier",
-      "importDescription": "Choisissez un dossier de bibliothèque d'actifs. Ses actifs sont copiés dans ce projet ; les originaux restent à leur place.",
+      "importDescription": "Choisissez un dossier. Les actifs qu'il contient, sous-dossiers compris, sont copiés dans ce projet ; les originaux restent à leur place.",
       "copyFromFolder": "Copier depuis ce dossier",
       "copied_one": "{{count}} actif copié",
       "copied_other": "{{count}} actifs copiés",

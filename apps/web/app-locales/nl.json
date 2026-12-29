@@ -824,7 +824,7 @@
       "importAssets": "Assets importeren",
       "open": "Openen",
       "forget": "Vergeten",
-      "importDescription": "Kies een assetbibliotheek-map. De assets worden in dit project gekopieerd; de originelen blijven waar ze zijn.",
+      "importDescription": "Kies een map. De assets in de map en de submappen worden in dit project gekopieerd; de originelen blijven waar ze zijn.",
       "copyFromFolder": "Kopieer van deze map",
       "copied_one": "{{count}} assets gekopieerd",
       "copied_other": "{{count}} assets gekopieerd",

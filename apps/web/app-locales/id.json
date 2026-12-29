@@ -824,7 +824,7 @@
       "importAssets": "Impor Aset",
       "open": "Buka",
       "forget": "Lupakan",
-      "importDescription": "Pilih folder perpustakaan aset. Aset akan disalin ke proyek ini, asli tetap di tempatnya.",
+      "importDescription": "Pilih folder. Aset di dalamnya dan di subfoldernya akan disalin ke proyek ini; aslinya tetap di tempatnya.",
       "copyFromFolder": "Salin dari Folder Ini",
       "copied_one": "{{count}} aset disalin",
       "copied_other": "{{count}} aset disalin",

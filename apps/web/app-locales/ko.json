@@ -824,7 +824,7 @@
       "importAssets": "애셋 가져오기",
       "open": "열기",
       "forget": "잊기",
-      "importDescription": "애셋 라이브러리 폴더를 선택하세요. 애셋은 이 프로젝트에 복사되며 원본은 원래 위치에 그대로 유지됩니다.",
+      "importDescription": "폴더를 선택하세요. 폴더와 하위 폴더의 애셋이 이 프로젝트에 복사되며 원본은 원래 위치에 그대로 유지됩니다.",
       "copyFromFolder": "이 폴더에서 복사",
       "copied_one": "{{count}}개의 애셋이 복사되었습니다",
       "copied_other": "{{count}}개의 애셋이 복사되었습니다",
