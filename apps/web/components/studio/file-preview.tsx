@@ -53,7 +53,7 @@ const KINDS: [string, RegExp][] = [
   ["audio", /\.(wav|mp3|ogg|flac)$/i],
   ["video", /\.(mp4|webm|mov)$/i],
   ["markdown", /\.md$/i],
-  ["text", /\.(json|txt|log|py|csv|ink|ya?ml|ini|sh)$/i],
+  ["text", /\.(json|txt|log|py|csv|ink|ya?ml|ini|sh|tres|tscn|gd)$/i],
 ]
 export const fileKind = (name: string) =>
   KINDS.find(([, re]) => re.test(name))?.[0] ?? "other"
@@ -176,7 +176,13 @@ export function FileDialog({
 const pictures = new Map<string, Promise<string>>()
 
 /** A picture of a model for its tile, made when the tile first comes into view. */
-export function ModelThumbnail({ url, bytes }: { url: string; bytes?: number }) {
+export function ModelThumbnail({
+  url,
+  bytes,
+}: {
+  url: string
+  bytes?: number
+}) {
   const box = React.useRef<HTMLDivElement>(null)
   const key = `${url} ${bytes ?? ""}`
   const [drawn, setDrawn] = React.useState<{ key: string; src: string }>()
@@ -252,12 +258,12 @@ export function FileGrid({
           const kind = fileKind(file.name)
           const Icon =
             kind === "audio"
-                ? MusicIcon
-                : kind === "video"
-                  ? VideoIcon
-                  : kind === "text" || kind === "markdown"
-                    ? FileTextIcon
-                    : FileIcon
+              ? MusicIcon
+              : kind === "video"
+                ? VideoIcon
+                : kind === "text" || kind === "markdown"
+                  ? FileTextIcon
+                  : FileIcon
           return (
             <button
               key={`${i} ${file.url}`}

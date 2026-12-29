@@ -102,3 +102,22 @@ export const versionUrl = (asset: string, version: string, path: string) =>
 export const assetHref = (asset: string, extra: Record<string, string> = {}) =>
   `/assets/view/?${new URLSearchParams({ id: asset, ...extra })}`
 export const runHref = (run: string) => `/runs/view/?id=${q(run)}`
+
+/** The JSON of one of a version's files, which never changes once written. A null url reads
+ * nothing. */
+export function useStudioFile<T>(url: string | null) {
+  const [read, setRead] = React.useState<{ url: string; data: T }>()
+  React.useEffect(() => {
+    if (!url) return
+    let gone = false
+    fetch(url)
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data: T) => !gone && setRead({ url, data }))
+      // The button still opens the file, which says what is wrong with it.
+      .catch(() => {})
+    return () => {
+      gone = true
+    }
+  }, [url])
+  return read?.url === url ? read?.data : undefined
+}

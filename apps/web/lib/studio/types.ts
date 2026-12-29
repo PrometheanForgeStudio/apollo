@@ -275,6 +275,8 @@ export type VersionRecord = {
   approvals: Approval[]
   /** The graph this version was made from, when it came from a workflow file. */
   workflow?: { nodes: { id: string; type: string }[] }
+  /** The graph a built-in or scripted version was made from, where it was written down. */
+  graph?: { nodes: { id: string; type: string }[] }
 }
 
 export type Counts = {
@@ -552,13 +554,7 @@ export type Result = {
 export type PlayState = {
   run: {
     kind:
-      | "game"
-      | "build"
-      | "tests"
-      | "simulate"
-      | "script"
-      | "export"
-      | "install"
+      "game" | "build" | "tests" | "simulate" | "script" | "export" | "install"
     build: string | null
     running: boolean
     exit_code: number | null

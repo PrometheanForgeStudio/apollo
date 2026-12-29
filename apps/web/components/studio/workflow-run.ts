@@ -48,13 +48,20 @@ function shownBy(rec: VersionRecord, stages: string[]): Artifact[] {
   return made.length ? made : refs.flatMap((ref) => rec.artifacts[ref] ?? [])
 }
 
+/** The workflow a version is edited as, from its asset. */
+export const versionWorkflowId = (asset: string, version: string) =>
+  `${asset.slice(0, 47)}-${version}`
+
 function nodeRuns(graph: Graph, rec: VersionRecord) {
   const runs: Record<string, NodeRun> = {}
   for (const node of graph.nodes) {
-    // A node added or replaced since the run has nothing to show.
-    const then = rec.workflow?.nodes.find((n) => n.id === node.id)
-    if (then?.type !== node.type) continue
+    // A node added or replaced since the run has nothing to show. A built-in pipeline's version
+    // keeps no graph: there, a node is the stage of its name.
+    const kept = rec.workflow ?? rec.graph
+    if (kept && kept.nodes.find((n) => n.id === node.id)?.type !== node.type)
+      continue
     const stages = stagesOf(node)
+    if (!stages.some((id) => rec.plan.some((row) => row.id === id))) continue
     const states = stages.flatMap((id) => rec.stages[id] ?? [])
     const state = states.sort(
       (a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)
@@ -76,7 +83,8 @@ function nodeRuns(graph: Graph, rec: VersionRecord) {
   return runs
 }
 
-/** The latest version this workflow made of an asset, node by node. */
+/** The latest version this workflow made of an asset, node by node. A workflow taken from a
+ * version shows that version until it has made one of its own. */
 export function useWorkflowRun(
   graph: Graph,
   asset: string,
@@ -93,7 +101,17 @@ export function useWorkflowRun(
           (v) => v.pipeline === `workflow-${graph.id}`
         )
       : []
-  const version = mine.length > since ? mine.at(-1)!.version : ""
+  const source = mine.length
+    ? undefined
+    : detail?.versions_detail.find(
+        (v) => graph.id === versionWorkflowId(asset, v.version)
+      )
+  const version =
+    mine.length > since
+      ? mine.at(-1)!.version
+      : detail?.id === asset
+        ? (source?.version ?? "")
+        : ""
   const { data: rec, reload: reloadVersion } = useStudio<VersionRecord>(
     version ? `/assets/${asset}/versions/${version}` : null,
     2000

@@ -78,6 +78,7 @@ import { OutputsPanel } from "@/components/studio/outputs-panel"
 import { Variants } from "@/components/studio/variants"
 import { LicencePanel, StageTimeline } from "@/components/studio/panels"
 import { PipelineCanvas } from "@/components/studio/pipeline-canvas"
+import { versionWorkflowId } from "@/components/studio/workflow-run"
 import { PublishButton } from "@/components/studio/publish-button"
 import { RobloxExport } from "@/components/studio/roblox-export"
 import type {
@@ -427,7 +428,7 @@ function Asset({ id }: { id: string }) {
   /** Open this version's graph in the editor, as a workflow of the project. Opened again, it is
    * the one that was saved, with what was changed in it. */
   async function editWorkflow() {
-    const workflowId = `${id.slice(0, 47)}-${version}`
+    const workflowId = versionWorkflowId(id, version)
     try {
       const { workflows } = await studio<{ workflows: { id: string }[] }>(
         "/workflows"

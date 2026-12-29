@@ -6,6 +6,7 @@ import {
   AudioLinesIcon,
   BoxIcon,
   FileIcon,
+  FileTextIcon,
   ImageIcon,
   PackageIcon,
   PlayIcon,
@@ -24,11 +25,11 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { versionUrl } from "@/lib/studio/api"
-import type { Run } from "@/lib/studio/types"
+import { useStudioFile, versionUrl } from "@/lib/studio/api"
+import type { Artifact, Run, ValidationReport } from "@/lib/studio/types"
 import type { GraphNode, NodeKind } from "@/lib/studio/workflow"
 import { StatusBadge } from "./badges"
-import { GlbView } from "./file-preview"
+import { fileKind, GlbView } from "./file-preview"
 import { DecideButtons } from "./gates"
 import { CopiedFrom } from "./panels"
 import { COLOUR, type Kind } from "./pipeline-canvas"
@@ -141,6 +142,53 @@ function Live({ run, onStop }: { run: Run; onStop: () => void }) {
   )
 }
 
+/** A file that is opened to be seen. A check's report says on the button's line how it went. */
+function Made({
+  art,
+  url,
+  onOpen,
+}: {
+  art: Artifact
+  url: string
+  onOpen: () => void
+}) {
+  const { t } = useTranslation("studio")
+  const report = useStudioFile<Partial<ValidationReport>>(
+    art.kind.startsWith("report.") ? url : null
+  )
+  const counts = report?.counts
+  const file = art.path.split("/").pop()!
+  return (
+    <div className="grid min-w-0 gap-1">
+      <Button
+        size="sm"
+        variant="outline"
+        className="min-w-0 justify-start"
+        title={art.name}
+        onClick={onOpen}
+      >
+        {fileKind(file) === "model" ? (
+          <BoxIcon data-icon="inline-start" />
+        ) : (
+          <FileTextIcon data-icon="inline-start" />
+        )}
+        <span className="truncate">{file}</span>
+      </Button>
+      {counts ? (
+        <p
+          className={cn(
+            "text-xs text-muted-foreground",
+            !report.passed && "text-destructive"
+          )}
+        >
+          {t("panels.errors", { count: counts.error })} ·{" "}
+          {t("panels.warnings", { count: counts.warning })}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 /** What the last run of this node made, and the decision it waits for. */
 function Result({
   run,
@@ -152,9 +200,17 @@ function Result({
   const { t } = useTranslation("studio")
   const { live } = React.useContext(CanvasContext)
   const url = (path: string) => versionUrl(run.asset, run.version, path)
-  const pictures = run.made.filter((a) => a.kind.startsWith("image."))
-  const sounds = run.made.filter((a) => a.kind.startsWith("audio."))
-  const mesh = run.made.find((a) => a.kind === "mesh.glb")
+  const pictures = run.made
+    .filter((a) => a.kind.startsWith("image."))
+    .slice(0, 4)
+  const sounds = run.made.filter((a) => a.kind.startsWith("audio.")).slice(0, 2)
+  const meshes = run.made.filter((a) => a.kind === "mesh.glb")
+  // One model is drawn: the node's own, over what it was made from.
+  const mesh = meshes.find((a) => a.name === "mesh") ?? meshes[0]
+  const drawn = mesh && (selected || run.gate) ? mesh : undefined
+  const files = run.made.filter(
+    (a) => a !== drawn && !pictures.includes(a) && !sounds.includes(a)
+  )
   return (
     <div className="nodrag grid gap-2 border-t p-3">
       <span className="flex flex-wrap items-center gap-1">
@@ -169,7 +225,7 @@ function Result({
       ) : null}
       {pictures.length ? (
         <div className="grid grid-cols-2 gap-1">
-          {pictures.slice(0, 4).map((art) => (
+          {pictures.map((art) => (
             <button
               key={art.path}
               type="button"
@@ -186,7 +242,7 @@ function Result({
           ))}
         </div>
       ) : null}
-      {sounds.slice(0, 2).map((art) => (
+      {sounds.map((art) => (
         <audio
           key={art.path}
           controls
@@ -196,18 +252,22 @@ function Result({
         />
       ))}
       {/* A browser draws only so many models at once: the ones being looked at. */}
-      {mesh && (selected || run.gate) ? (
+      {drawn ? (
         <div className="nowheel">
-          <GlbView src={url(mesh.path)} className="aspect-square" />
+          <GlbView src={url(drawn.path)} className="aspect-square" />
         </div>
-      ) : mesh ? (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => run.onOpen(mesh.path)}
-        >
-          <BoxIcon data-icon="inline-start" /> {mesh.name}
-        </Button>
+      ) : null}
+      {files.length ? (
+        <div className="nowheel grid max-h-48 gap-1 overflow-y-auto">
+          {files.map((art) => (
+            <Made
+              key={art.path}
+              art={art}
+              url={url(art.path)}
+              onOpen={() => run.onOpen(art.path)}
+            />
+          ))}
+        </div>
       ) : null}
       {run.gate?.readFirst ? (
         <Button size="sm" variant="outline" onClick={run.onRead}>

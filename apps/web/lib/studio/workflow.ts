@@ -233,8 +233,8 @@ export function change(
 }
 
 const COLUMNS = 3
-// Room for a card with its ports and the start of what a run made.
-const ROW = 220
+// Room for a card with its ports and the picture a run made.
+const ROW = 280
 
 /**
  * A column per step of the longest chain that leads to a node, wrapped into a grid: a long chain in

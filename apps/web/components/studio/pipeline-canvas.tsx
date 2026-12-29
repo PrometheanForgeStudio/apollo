@@ -96,13 +96,32 @@ type Actions = {
 
 type Picture = { name: string; path: string }
 
-/** What a waiting gate decides on: what the stage drew, or what it is about to be made from. */
+/** The pictures on a stage's card: none before it is done, unless a gate waits on it. */
+function onCard(
+  row: PlanRow,
+  artifacts: Record<string, Artifact>,
+  state: StageState | undefined,
+  waits: boolean
+) {
+  return waits || state?.status === "completed"
+    ? pictures(row, artifacts, waits)
+    : []
+}
+
+/** The sounds on a stage's card: the first two of what it made. */
+const heard = (row: PlanRow, artifacts: Record<string, Artifact>) =>
+  Object.values(artifacts)
+    .filter((a) => a.stage === row.id && a.kind.startsWith("audio."))
+    .slice(0, 2)
+
+/** What the stage drew; for a gate that waits before it, what it is about to be made from. */
 function pictures(
   row: PlanRow,
-  artifacts: Record<string, Artifact>
+  artifacts: Record<string, Artifact>,
+  waits: boolean
 ): Picture[] {
   const refs: [string, string][] =
-    row.approval === "before"
+    waits && row.approval === "before"
       ? Object.entries(row.inputs ?? {})
       : Object.keys(artifacts)
           .filter((ref) => artifacts[ref]!.stage === row.id)
@@ -130,7 +149,11 @@ type StageNode = Node<
     inputs: Port[]
     outputs: Port[]
     /** Set while the stage waits for a person. */
-    waiting?: Gates & { pictures: Picture[] }
+    waiting?: Gates
+    /** The sounds the stage made, to hear on its card. */
+    sounds?: { path: string; url: string }[]
+    /** What the card draws: what was made, or what a waiting gate decides on. */
+    shown?: Gates & { pictures: Picture[] }
     actions?: Actions
   },
   "stage"
@@ -150,6 +173,7 @@ function reads(row: PlanRow): [string, string][] {
 function layout(
   plan: PlanRow[],
   artifacts: Record<string, Artifact>,
+  stages: Record<string, StageState> | undefined,
   approvals: Approval[]
 ) {
   const depth = new Map<string, number>()
@@ -197,9 +221,13 @@ function layout(
     const waits = approvals.some(
       (a) => a.stage_id === row.id && a.state === "pending"
     )
-    // The card's height: its text, a gate's badge, a copy's badge, its ports and a decision.
+    const drawn = onCard(row, artifacts, stages?.[row.id], waits).slice(0, 4)
+    // The card's height: its text, a gate's badge, a copy's badge, its ports, its pictures and a
+    // decision.
     const height =
-      (waits ? 40 + (pictures(row, artifacts).length ? 104 : 0) : 0) +
+      (waits ? 40 : 0) +
+      Math.ceil(drawn.length / 2) * 104 +
+      heard(row, artifacts).length * 36 +
       80 +
       (row.approval ? 24 : 0) +
       24 +
@@ -274,7 +302,7 @@ function Ports({ ports, side }: { ports: Port[]; side: "target" | "source" }) {
 }
 
 function StageCard({
-  data: { row, state, gate, inputs, outputs, waiting, actions },
+  data: { row, state, gate, inputs, outputs, waiting, shown, sounds, actions },
 }: NodeProps<StageNode>) {
   const { t } = useTranslation("studio")
   const status = state?.status ?? (row.skip_reason ? "skipped" : "pending")
@@ -350,26 +378,36 @@ function StageCard({
           <Ports ports={outputs} side="source" />
         </div>
       ) : null}
+      {shown ? (
+        <div className="nodrag nopan grid grid-cols-2 gap-1 pt-1">
+          {shown.pictures.slice(0, 4).map((picture) => (
+            <button
+              key={picture.path}
+              type="button"
+              className={cn(shown.pictures.length === 1 && "col-span-2")}
+              onClick={() => shown.onOpen(picture.path)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- the version's own file, as it is */}
+              <img
+                src={shown.src(picture.path)}
+                alt={t("assetViewPage.picture", { name: picture.name })}
+                className="checker h-24 w-full rounded-md object-contain"
+              />
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {sounds?.map((sound) => (
+        <audio
+          key={sound.path}
+          controls
+          preload="none"
+          src={sound.url}
+          className="nodrag nopan h-8 w-full"
+        />
+      ))}
       {waiting ? (
         <div className="nodrag nopan grid gap-2 pt-1">
-          {waiting.pictures.length ? (
-            <div className="grid grid-cols-2 gap-1">
-              {waiting.pictures.slice(0, 4).map((picture) => (
-                <button
-                  key={picture.path}
-                  type="button"
-                  onClick={() => waiting.onOpen(picture.path)}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is */}
-                  <img
-                    src={waiting.src(picture.path)}
-                    alt={t("assetViewPage.picture", { name: picture.name })}
-                    className="checker h-24 w-full rounded-md object-contain"
-                  />
-                </button>
-              ))}
-            </div>
-          ) : null}
           {READ_FIRST.test(row.id) ? (
             <Button size="sm" variant="outline" onClick={waiting.onRead}>
               {t("panels.readFirst")}
@@ -413,10 +451,16 @@ export function PipelineCanvas({
   actions?: Actions
 }) {
   const { t } = useTranslation("studio")
-  const { places, edges } = layout(plan, artifacts, approvals)
+  const { places, edges } = layout(plan, artifacts, stages, approvals)
   const nodes: StageNode[] = places.map(
     ({ row, position, inputs, outputs }) => {
       const gate = approvals.find((a) => a.stage_id === row.id)
+      const drawn = onCard(
+        row,
+        artifacts,
+        stages?.[row.id],
+        gate?.state === "pending"
+      )
       return {
         id: row.id,
         type: "stage",
@@ -429,10 +473,15 @@ export function PipelineCanvas({
           gate,
           // The request gate is not a node of the graph.
           actions: row.id === "request" ? undefined : actions,
-          waiting:
-            gates && gate?.state === "pending"
-              ? { ...gates, pictures: pictures(row, artifacts) }
-              : undefined,
+          waiting: gate?.state === "pending" ? gates : undefined,
+          sounds:
+            gates &&
+            heard(row, artifacts).map((a) => ({
+              path: a.path,
+              url: gates.src(a.path),
+            })),
+          shown:
+            gates && drawn.length ? { ...gates, pictures: drawn } : undefined,
         },
       }
     }
