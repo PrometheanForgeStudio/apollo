@@ -357,7 +357,11 @@ def export(pipeline: Pipeline, params: dict) -> dict:
         stages = pipeline.build(params)
     except (ValueError, TypeError, KeyError) as e:
         raise PlanError(str(e.args[0]) if e.args else str(e)) from None
+    # Only the engine tail becomes `engine.export`. Its package step names the mesh it packs; a pipeline
+    # with a package step of its own has no node type for it.
     tail = {s.id: s for s in stages if s.id in ("engine-import", "engine-check", "package")}
+    if "package" in tail and "main" not in tail["package"].params:
+        tail = {}
     nodes: list[dict] = []
     edges: list[dict] = []
     ports: dict[str, tuple[str, str]] = {}      # "<stage>:<artifact>" -> (node, port)

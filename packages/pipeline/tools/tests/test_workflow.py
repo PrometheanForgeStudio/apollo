@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import pipelines, workflow
+from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow  # noqa: F401
 from tools.core.approvals import set_approval
 from tools.core.assets import Library
 from tools.core.pipeline import PlanError, run
@@ -83,6 +83,15 @@ class Export(unittest.TestCase):
     def test_a_stage_with_no_node_type_is_named_not_left_out(self):
         with self.assertRaisesRegex(PlanError, "no node type for lods"):
             workflow.export(pipelines.get("prop-3d"), {"lods": "2"})
+
+    def test_a_package_step_of_its_own_is_refused_like_any_other(self):
+        """2D, audio and prop sheet pipelines package without the engine tail."""
+        cases = {"prop-sheet-3d": {"image": "a.png"}, "sprite-2d": {"prompt": "x"},
+                 "tileset-2d": {"prompt": "x"}, "texture-pbr": {"prompt": "x"},
+                 "music": {"prompt": "x"}, "sfx": {}}
+        for name, params in cases.items():
+            with self.subTest(name), self.assertRaisesRegex(PlanError, "no node type for .*package"):
+                workflow.export(pipelines.get(name), params)
 
 
 class Run(unittest.TestCase):
