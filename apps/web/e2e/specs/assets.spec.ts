@@ -141,6 +141,48 @@ test.describe("3D", () => {
     await expect(page.locator(".react-flow__edge-path")).toHaveCSS("stroke", "rgb(139, 92, 246)")
   })
 
+  test("a gate is decided on its node, and the workflow goes on", async ({ page, apollo }) => {
+    const game = await apollo.newGame()
+    const asset = await apollo.post("/api/studio/assets", { name: "Banner", category: "prop" })
+    const picture = path.join(game.folder, "banner.png")
+    // One pixel, so the picture on the node really loads.
+    writeFileSync(
+      picture,
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "base64"
+      )
+    )
+    const file = path.join(game.folder, "banner.workflow.json")
+    writeFileSync(
+      file,
+      JSON.stringify({
+        schema: "apollo.workflow/1",
+        id: "banner",
+        nodes: [{ id: "picture", type: "file.picture", params: { path: picture }, approval: "after" }],
+        edges: [],
+      })
+    )
+    execFileSync(PYTHON, ["-m", "tools", "asset", "run", asset.id, "--workflow", file], {
+      cwd: path.join(REPO, "packages/pipeline"),
+      env: {
+        ...process.env,
+        HOME: apollo.home,
+        USERPROFILE: apollo.home,
+        APOLLO_LIBRARY: path.join(game.folder, "apollo/assets"),
+      },
+    })
+
+    await page.goto(`/assets/view/?id=${asset.id}`)
+    await page.getByRole("tab", { name: "Workflow" }).click()
+    const node = page.locator(".react-flow__node").filter({ hasText: "Picture from a file" })
+    await expect(node.getByRole("img", { name: /source/ })).toHaveJSProperty("naturalWidth", 1)
+    await node.getByRole("button", { name: "Approve", exact: true }).click()
+    await page.getByRole("dialog").getByRole("button", { name: "Approve", exact: true }).click()
+    await expect(node.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0)
+    await expect.poll(async () => (await latest(apollo, asset.id)).status).toBe("completed")
+  })
+
   test("a new version runs again from a stage and keeps what came before", async ({ page, apollo }) => {
     await apollo.newGame()
     const id = await newAsset(apollo, "Barrel", "prop", "prop-3d", { source: "procedural" })

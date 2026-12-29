@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} pomiar",
       "measurements_other": "{{count}} pomiary",
       "fromCache": "Z {{version}}, bez zmian",
-      "keptFrom": "Zachowane z {{version}}"
+      "keptFrom": "Zachowane z {{version}}",
+      "readFirst": "Najpierw przeczytaj w Etapach"
     },
     "variants": {
       "title": "Wariacje i wykończenia",

@@ -444,7 +444,8 @@
       "measurements_one": "{{count} măsurare",
       "measurements_other": "{{count} măsurări",
       "fromCache": "Din {{version}}, neschimbat",
-      "keptFrom": "Păstrat din {{version}}"
+      "keptFrom": "Păstrat din {{version}}",
+      "readFirst": "Citește întâi în Pași"
     },
     "variants": {
       "title": "Variații și Finisaje",

@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} misura",
       "measurements_other": "{{count}} misurazioni",
       "fromCache": "Da {{version}}, invariato",
-      "keptFrom": "Mantenuto da {{version}}"
+      "keptFrom": "Mantenuto da {{version}}",
+      "readFirst": "Prima leggi in Fasi"
     },
     "variants": {
       "title": "Variazioni e finiture",

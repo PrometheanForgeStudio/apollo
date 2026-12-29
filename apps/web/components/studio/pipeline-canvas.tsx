@@ -15,6 +15,7 @@ import {
 import "@xyflow/react/dist/style.css"
 
 import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type {
@@ -23,6 +24,7 @@ import type {
   PlanRow,
   StageState,
 } from "@/lib/studio/types"
+import { DecideButtons } from "./gates"
 import { ApprovalChip, CopiedFrom, STAGE_ICON } from "./panels"
 
 const WIDTH = 224
@@ -73,6 +75,37 @@ function kindOf(
 
 type Port = { name: string; kind: Kind; wired: boolean }
 
+/** Gates with something to read before deciding, which the Stages tab shows. */
+const READ_FIRST = ["request", "change", "download"]
+
+type Picture = { name: string; path: string }
+
+/** What a waiting gate decides on: what the stage drew, or what it is about to be made from. */
+function pictures(
+  row: PlanRow,
+  artifacts: Record<string, Artifact>
+): Picture[] {
+  const refs: [string, string][] =
+    row.approval === "before"
+      ? Object.entries(row.inputs ?? {})
+      : Object.keys(artifacts)
+          .filter((ref) => artifacts[ref]!.stage === row.id)
+          .map((ref) => [ref.split(":")[1]!, ref])
+  return refs.flatMap(([name, ref]) => {
+    const art = artifacts[ref]
+    return art?.kind.startsWith("image.") ? [{ name, path: art.path }] : []
+  })
+}
+
+type Gates = {
+  /** Where a file of the version is. */
+  src: (path: string) => string
+  onOpen: (path: string) => void
+  onDecide: (stageId: string, approve: boolean) => void
+  /** Show the Stages tab, for a gate that has to be read first. */
+  onRead: () => void
+}
+
 type StageNode = Node<
   {
     row: PlanRow
@@ -80,6 +113,8 @@ type StageNode = Node<
     gate?: Approval
     inputs: Port[]
     outputs: Port[]
+    /** Set while the stage waits for a person. */
+    waiting?: Gates & { pictures: Picture[] }
   },
   "stage"
 >
@@ -95,7 +130,11 @@ function reads(row: PlanRow): [string, string][] {
 }
 
 /** A column per step of the longest chain that leads to a stage; stages in the same column stack. */
-function layout(plan: PlanRow[], artifacts: Record<string, Artifact>) {
+function layout(
+  plan: PlanRow[],
+  artifacts: Record<string, Artifact>,
+  approvals: Approval[]
+) {
   const depth = new Map<string, number>()
   const bottom = new Map<number, number>()
   const source = (ref: string) => ref.split(":")[0]!
@@ -138,8 +177,12 @@ function layout(plan: PlanRow[], artifacts: Record<string, Artifact>) {
     )
     const y = bottom.get(x) ?? 0
     depth.set(row.id, x)
-    // The card's height: its text, a gate's badge, a copy's badge and its ports.
+    const waits = approvals.some(
+      (a) => a.stage_id === row.id && a.state === "pending"
+    )
+    // The card's height: its text, a gate's badge, a copy's badge, its ports and a decision.
     const height =
+      (waits ? 40 + (pictures(row, artifacts).length ? 104 : 0) : 0) +
       80 +
       (row.approval ? 24 : 0) +
       24 +
@@ -214,7 +257,7 @@ function Ports({ ports, side }: { ports: Port[]; side: "target" | "source" }) {
 }
 
 function StageCard({
-  data: { row, state, gate, inputs, outputs },
+  data: { row, state, gate, inputs, outputs, waiting },
 }: NodeProps<StageNode>) {
   const { t } = useTranslation("studio")
   const status = state?.status ?? (row.skip_reason ? "skipped" : "pending")
@@ -222,7 +265,8 @@ function StageCard({
   return (
     <div
       className={cn(
-        "grid gap-1 rounded-lg border bg-card p-3 text-card-foreground shadow-sm",
+        // A canvas nobody edits turns the pointer off on its nodes.
+        "pointer-events-auto grid gap-1 rounded-lg border bg-card p-3 text-card-foreground shadow-sm",
         status === "awaiting-approval" && "border-amber-500",
         (status === "failed" || status === "rejected") && "border-destructive"
       )}
@@ -260,6 +304,37 @@ function StageCard({
           <Ports ports={outputs} side="source" />
         </div>
       ) : null}
+      {waiting ? (
+        <div className="nodrag nopan grid gap-2 pt-1">
+          {waiting.pictures.length ? (
+            <div className="grid grid-cols-2 gap-1">
+              {waiting.pictures.slice(0, 4).map((picture) => (
+                <button
+                  key={picture.path}
+                  type="button"
+                  onClick={() => waiting.onOpen(picture.path)}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the picture being decided on, as it is */}
+                  <img
+                    src={waiting.src(picture.path)}
+                    alt={t("assetViewPage.picture", { name: picture.name })}
+                    className="checker h-24 w-full rounded-md object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {READ_FIRST.includes(row.id) ? (
+            <Button size="sm" variant="outline" onClick={waiting.onRead}>
+              {t("panels.readFirst")}
+            </Button>
+          ) : (
+            <DecideButtons
+              onDecide={(approve) => waiting.onDecide(row.id, approve)}
+            />
+          )}
+        </div>
+      ) : null}
       <Handle
         id="order"
         type="source"
@@ -272,34 +347,44 @@ function StageCard({
 
 const NODE_TYPES = { stage: StageCard }
 
-/** The same plan as `StageTimeline`, drawn as a graph. Read only: gates are decided in the list. */
+/** The same plan as `StageTimeline`, drawn as a graph. Nothing is edited here; a waiting gate is decided on its node. */
 export function PipelineCanvas({
   plan,
   stages,
   approvals = [],
   artifacts = {},
+  gates,
 }: {
   plan: PlanRow[]
   stages?: Record<string, StageState>
   approvals?: Approval[]
   /** What the version has made so far, which says what each connection carries. */
   artifacts?: Record<string, Artifact>
+  /** Given, a waiting stage is decided on its node. */
+  gates?: Gates
 }) {
   const { t } = useTranslation("studio")
-  const { places, edges } = layout(plan, artifacts)
+  const { places, edges } = layout(plan, artifacts, approvals)
   const nodes: StageNode[] = places.map(
-    ({ row, position, inputs, outputs }) => ({
-      id: row.id,
-      type: "stage",
-      position,
-      data: {
-        row,
-        inputs,
-        outputs,
-        state: stages?.[row.id],
-        gate: approvals.find((a) => a.stage_id === row.id),
-      },
-    })
+    ({ row, position, inputs, outputs }) => {
+      const gate = approvals.find((a) => a.stage_id === row.id)
+      return {
+        id: row.id,
+        type: "stage",
+        position,
+        data: {
+          row,
+          inputs,
+          outputs,
+          state: stages?.[row.id],
+          gate,
+          waiting:
+            gates && gate?.state === "pending"
+              ? { ...gates, pictures: pictures(row, artifacts) }
+              : undefined,
+        },
+      }
+    }
   )
   return (
     <div

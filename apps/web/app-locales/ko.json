@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} 측정",
       "measurements_other": "{{count}} 측정",
       "fromCache": "{{version}}에서 가져옴, 변경 없음",
-      "keptFrom": "{{version}}에서 유지"
+      "keptFrom": "{{version}}에서 유지",
+      "readFirst": "먼저 단계에서 읽기"
     },
     "variants": {
       "title": "변형 및 마감",

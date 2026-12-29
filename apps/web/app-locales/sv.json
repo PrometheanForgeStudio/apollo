@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} mätningar",
       "measurements_other": "{{count}} mätningar",
       "fromCache": "Från {{version}}, oförändrat",
-      "keptFrom": "Behållet från {{version}}"
+      "keptFrom": "Behållet från {{version}}",
+      "readFirst": "Läs först under Steg"
     },
     "variants": {
       "title": "Variationer och ytbehandling",

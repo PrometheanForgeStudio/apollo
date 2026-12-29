@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} 測定",
       "measurements_other": "{{count}} 測定",
       "fromCache": "{{version}} から（変更なし）",
-      "keptFrom": "{{version}} から引き継ぎ"
+      "keptFrom": "{{version}} から引き継ぎ",
+      "readFirst": "先に「ステージ」で確認"
     },
     "variants": {
       "title": "バリエーションと仕上げ",

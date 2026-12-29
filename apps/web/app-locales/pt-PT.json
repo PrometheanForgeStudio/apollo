@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} medida",
       "measurements_other": "{{count}} medidas",
       "fromCache": "De {{version}}, sem alterações",
-      "keptFrom": "Mantido de {{version}}"
+      "keptFrom": "Mantido de {{version}}",
+      "readFirst": "Leia primeiro em Etapas"
     },
     "variants": {
       "title": "Variantes e acabamentos",

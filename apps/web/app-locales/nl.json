@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} meting",
       "measurements_other": "{{count}} metingen",
       "fromCache": "Uit {{version}}, ongewijzigd",
-      "keptFrom": "Behouden uit {{version}}"
+      "keptFrom": "Behouden uit {{version}}",
+      "readFirst": "Eerst lezen bij Fasen"
     },
     "variants": {
       "title": "Varianten en afwerkingen",

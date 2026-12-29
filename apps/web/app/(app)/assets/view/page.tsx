@@ -580,6 +580,13 @@ function Asset({ id }: { id: string }) {
                     stages={rec.stages}
                     approvals={rec.approvals}
                     artifacts={rec.artifacts}
+                    gates={{
+                      src: (path) => versionUrl(id, version, path),
+                      onOpen: (path) => setOpened(file(path)),
+                      onDecide: (stage, approve) =>
+                        setGate({ asset: id, version, stage, approve }),
+                      onRead: () => setView("stages"),
+                    }}
                   />
                 ) : (
                   <Muted>{t("assetViewPage.waitingRun")}</Muted>

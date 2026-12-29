@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} Messung",
       "measurements_other": "{{count}} Messungen",
       "fromCache": "Aus {{version}} übernommen, unverändert",
-      "keptFrom": "Aus {{version}} behalten"
+      "keptFrom": "Aus {{version}} behalten",
+      "readFirst": "Erst unter Stufen lesen"
     },
     "variants": {
       "title": "Varianten und Oberflächen",

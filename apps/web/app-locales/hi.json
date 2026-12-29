@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} माप",
       "measurements_other": "{{count}} माप",
       "fromCache": "{{version}} से, बिना बदलाव",
-      "keptFrom": "{{version}} से रखा गया"
+      "keptFrom": "{{version}} से रखा गया",
+      "readFirst": "पहले चरणों में पढ़ें"
     },
     "variants": {
       "title": "वेरिएशन और फिनिश",

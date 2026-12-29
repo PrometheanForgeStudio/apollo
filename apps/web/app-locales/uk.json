@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} вимірювання",
       "measurements_other": "{{count}} вимірювання",
       "fromCache": "З {{version}}, без змін",
-      "keptFrom": "Збережено з {{version}}"
+      "keptFrom": "Збережено з {{version}}",
+      "readFirst": "Спочатку прочитайте в «Етапах»"
     },
     "variants": {
       "title": "Варіації та фініші",

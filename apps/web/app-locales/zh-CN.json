@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} 次测量",
       "measurements_other": "{{count}} 次测量",
       "fromCache": "来自 {{version}}，未变",
-      "keptFrom": "沿用 {{version}}"
+      "keptFrom": "沿用 {{version}}",
+      "readFirst": "先在“阶段”中查看"
     },
     "variants": {
       "title": "变体和表面处理",

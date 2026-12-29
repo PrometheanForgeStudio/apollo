@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} pengukuran",
       "measurements_other": "{{count}} pengukuran",
       "fromCache": "Dari {{version}}, tidak berubah",
-      "keptFrom": "Dipertahankan dari {{version}}"
+      "keptFrom": "Dipertahankan dari {{version}}",
+      "readFirst": "Baca dulu di Tahap"
     },
     "variants": {
       "title": "Variasi dan Finishing",

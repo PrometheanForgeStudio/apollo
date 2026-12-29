@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} phép đo",
       "measurements_other": "{{count}} phép đo",
       "fromCache": "Từ {{version}}, không đổi",
-      "keptFrom": "Giữ từ {{version}}"
+      "keptFrom": "Giữ từ {{version}}",
+      "readFirst": "Đọc trước ở mục Các bước"
     },
     "variants": {
       "title": "Biến thể và hoàn thiện",

@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} измерение",
       "measurements_other": "{{count}} измерения",
       "fromCache": "Из {{version}}, без изменений",
-      "keptFrom": "Сохранено из {{version}}"
+      "keptFrom": "Сохранено из {{version}}",
+      "readFirst": "Сначала прочитайте в «Этапах»"
     },
     "variants": {
       "title": "Вариации и отделочные материалы",

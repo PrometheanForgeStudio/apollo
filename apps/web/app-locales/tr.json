@@ -444,7 +444,8 @@
       "measurements_one": "{{count}} ölçüm",
       "measurements_other": "{{count}} ölçüm",
       "fromCache": "{{version}} sürümünden, değişmedi",
-      "keptFrom": "{{version}} sürümünden korundu"
+      "keptFrom": "{{version}} sürümünden korundu",
+      "readFirst": "Önce Aşamalar'da okuyun"
     },
     "variants": {
       "title": "Varyasyonlar ve Bitişler",

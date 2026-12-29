@@ -444,7 +444,8 @@
       "measurements_one": "{{count} měření",
       "measurements_other": "{{count} měření",
       "fromCache": "Z {{version}}, beze změny",
-      "keptFrom": "Ponecháno z {{version}}"
+      "keptFrom": "Ponecháno z {{version}}",
+      "readFirst": "Nejdřív přečíst v Krocích"
     },
     "variants": {
       "title": "Variace a povrchové úpravy",
