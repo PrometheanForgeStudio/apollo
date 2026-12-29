@@ -125,7 +125,7 @@ test("a built-in is a starting point, and numbered ports grow as they are wired"
   const dialog = page.getByRole("dialog")
   await dialog.getByLabel("Name").fill("Sprites")
   await dialog.getByRole("combobox").click()
-  await page.getByRole("option", { name: "sprite-2d" }).click()
+  await page.getByRole("option", { name: "Sprite from a description" }).click()
   await dialog.getByRole("button", { name: "Create" }).click()
 
   // The drawing is in the first picture port, and a second one waits.
@@ -158,36 +158,21 @@ test("every starting point is drawn, with its connections, and can be run", asyn
   page,
   apollo,
 }) => {
+  test.slow() // every template in the library
   await apollo.newGame()
   const errors: string[] = []
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()))
-  const starts = [
-    "prop-3d",
-    "prop-3d-from-brief",
-    "prop-sheet-3d",
-    "character-3d",
-    "animate-3d",
-    "change-3d",
-    "create-3d",
-    "finishes-3d",
-    "copy-3d",
-    "market-3d",
-    "sprite-2d",
-    "tileset-2d",
-    "texture-pbr",
-    "music",
-    "sfx",
-  ]
-  for (const start of starts) {
+  const { templates } = await apollo.get("/api/studio/workflow-templates")
+  for (const { id, title } of templates) {
     const { workflow } = await apollo.get(
-      `/api/studio/workflow-templates/${start}`
+      `/api/studio/workflow-templates/${id}`
     )
     await page.goto("/workflows/")
-    await page.getByRole("button", { name: "New workflow" }).click()
+    await page
+      .getByRole("button", { name: `Use ${title}`, exact: true })
+      .click()
     const dialog = page.getByRole("dialog")
-    await dialog.getByLabel("Name").fill(`From ${start}`)
-    await dialog.getByRole("combobox").click()
-    await page.getByRole("option", { name: start, exact: true }).click()
+    await dialog.getByLabel("Name").fill(`From ${id}`)
     await dialog.getByRole("button", { name: "Create" }).click()
     await expect(page.locator(".react-flow__node")).toHaveCount(
       workflow.nodes.length
@@ -304,7 +289,7 @@ test("a script is asked for at each run and keeps its lines", async ({
   const dialog = page.getByRole("dialog")
   await dialog.getByLabel("Name").fill("Build it")
   await dialog.getByRole("combobox").click()
-  await page.getByRole("option", { name: "create-3d" }).click()
+  await page.getByRole("option", { name: "Model from a script" }).click()
   await dialog.getByRole("button", { name: "Create" }).click()
   await page.getByRole("button", { name: "Run", exact: true }).click()
 

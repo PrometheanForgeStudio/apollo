@@ -355,17 +355,17 @@ def test_a_workflow_run_from_the_web_is_held_to_the_project(
     assert "studio.asset.forget" in [e["action"] for e in admin.get("/api/audit").json()]
 
 
-def test_every_workflow_starting_point_is_a_graph_that_runs(admin):
-    from prometheus.studio import workflows
-
-    for name, needs in workflows.TEMPLATES.items():
-        made = admin.get(f"/api/studio/workflow-templates/{name}")
+def test_every_workflow_template_is_a_graph_that_runs(admin):
+    listed = admin.get("/api/studio/workflow-templates").json()["templates"]
+    assert {"prop-3d", "prop-3d-picture", "sfx-prompt"} <= {t["id"] for t in listed}
+    for template in listed:
+        made = admin.get(f"/api/studio/workflow-templates/{template['id']}")
         assert made.status_code == 200, made.text
         graph = made.json()["workflow"]
-        for asked in needs[1] if needs else ():  # asked for at every run
-            assert "default" not in graph["inputs"][asked]
-        body = {"workflow": graph | {"id": name}}
+        assert graph["label"] == template["title"]
+        body = {"workflow": graph}
         assert admin.post("/api/studio/workflow-check", json=body).json() == {"problem": None}
+    assert admin.get("/api/studio/workflow-templates/nothing").status_code >= 400
 
 
 def test_a_projects_workflows_are_kept_checked_and_run(

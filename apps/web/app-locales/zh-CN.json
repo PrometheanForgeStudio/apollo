@@ -1308,7 +1308,7 @@
       "heading": "工作流",
       "description": "以图的方式组装的流水线，随项目保存。",
       "new": "新建工作流",
-      "newDescription": "从空白开始，或基于内置流水线。",
+      "newDescription": "从空白开始，或使用模板库中的模板。",
       "create": "创建",
       "name": "名称",
       "startFrom": "起点",
@@ -1340,7 +1340,13 @@
         "none": "无",
         "before": "运行前",
         "after": "运行后"
-      }
+      },
+      "yours": "你的工作流",
+      "library": "模板库",
+      "use": "使用 {{name}}",
+      "useAction": "使用",
+      "duplicate": "复制 {{name}}",
+      "copyName": "{{name}} 副本"
     }
   },
   "assistant": {

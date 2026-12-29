@@ -467,10 +467,15 @@ and parameters.
   type.
 - Not built yet: subgraphs.
 
+**The library.** `tools/core/workflow_library.py` lists template workflows: a built-in with the
+parameters it is exported with, such as `prop-3d-picture` or `sfx-prompt`. Each built-in has at
+least one. `workflow templates` lists them and `workflow template <id>` writes one. A new built-in,
+or a way of using one that people should start from, gets an entry there. A spot fix and a repaint
+have none: the asset page picks their spots and pictures.
+
 **In the app.** The **Workflows** page keeps a project's workflows in `apollo/workflows/`, as
-`<id>.workflow.json`. A new one is empty or a copy of a built-in (`prop-3d`,
-`prop-3d-from-brief`, `prop-sheet-3d`, `character-3d`,
-`animate-3d`, `change-3d`, `create-3d`, `finishes-3d`, `copy-3d`, `market-3d`, `sprite-2d`, `tileset-2d`, `texture-pbr`, `music`, `sfx`). Its editor adds, wires, sets,
+`<id>.workflow.json`. A new one is empty, a copy of a template from the library, or a duplicate of
+another of the project's. Its editor adds, wires, sets,
 deletes and arranges nodes; **Undo** and **Redo** (⌘Z and ⇧⌘Z, or Ctrl) take back changes to the
 graph, never a run or a file, until the page is left. An unfinished graph can be saved; it says what
 it lacks and cannot run. `workflow types` and `workflow validate` are what the editor reads; unlike

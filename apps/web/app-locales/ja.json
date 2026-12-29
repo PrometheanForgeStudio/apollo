@@ -1308,7 +1308,7 @@
       "heading": "ワークフロー",
       "description": "グラフとして組み立てるパイプライン。プロジェクトに保存されます。",
       "new": "新しいワークフロー",
-      "newDescription": "空から始めるか、組み込みパイプラインの内容から始めます。",
+      "newDescription": "空から始めるか、ライブラリのテンプレートから始めます。",
       "create": "作成",
       "name": "名前",
       "startFrom": "開始元",
@@ -1340,7 +1340,13 @@
         "none": "なし",
         "before": "実行前",
         "after": "実行後"
-      }
+      },
+      "yours": "自分のワークフロー",
+      "library": "ライブラリ",
+      "use": "{{name}} を使う",
+      "useAction": "使う",
+      "duplicate": "{{name}} を複製",
+      "copyName": "{{name}} のコピー"
     }
   },
   "assistant": {

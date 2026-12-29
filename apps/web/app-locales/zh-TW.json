@@ -1308,7 +1308,7 @@
       "heading": "工作流程",
       "description": "以圖形方式組裝的管線，隨專案儲存。",
       "new": "新增工作流程",
-      "newDescription": "從空白開始，或以內建管線為基礎。",
+      "newDescription": "從空白開始，或使用範本庫中的範本。",
       "create": "建立",
       "name": "名稱",
       "startFrom": "起點",
@@ -1340,7 +1340,13 @@
         "none": "無",
         "before": "執行前",
         "after": "執行後"
-      }
+      },
+      "yours": "你的工作流程",
+      "library": "範本庫",
+      "use": "使用 {{name}}",
+      "useAction": "使用",
+      "duplicate": "複製 {{name}}",
+      "copyName": "{{name}} 副本"
     }
   },
   "assistant": {

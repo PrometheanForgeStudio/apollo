@@ -1308,7 +1308,7 @@
       "heading": "Quy trình",
       "description": "Pipeline bạn ghép thành đồ thị, lưu cùng dự án.",
       "new": "Quy trình mới",
-      "newDescription": "Bắt đầu trống, hoặc từ một pipeline có sẵn.",
+      "newDescription": "Bắt đầu trống hoặc từ một mẫu trong thư viện.",
       "create": "Tạo",
       "name": "Tên",
       "startFrom": "Bắt đầu từ",
@@ -1340,7 +1340,13 @@
         "none": "Không",
         "before": "Trước khi chạy",
         "after": "Sau khi chạy"
-      }
+      },
+      "yours": "Quy trình của bạn",
+      "library": "Thư viện",
+      "use": "Dùng {{name}}",
+      "useAction": "Dùng",
+      "duplicate": "Nhân bản {{name}}",
+      "copyName": "Bản sao {{name}}"
     }
   },
   "assistant": {

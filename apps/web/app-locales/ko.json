@@ -1308,7 +1308,7 @@
       "heading": "워크플로",
       "description": "그래프로 구성하는 파이프라인으로, 프로젝트에 저장됩니다.",
       "new": "새 워크플로",
-      "newDescription": "빈 상태 또는 기본 파이프라인에서 시작합니다.",
+      "newDescription": "빈 상태에서 시작하거나 라이브러리의 템플릿으로 시작하세요.",
       "create": "만들기",
       "name": "이름",
       "startFrom": "시작 위치",
@@ -1340,7 +1340,13 @@
         "none": "없음",
         "before": "실행 전",
         "after": "실행 후"
-      }
+      },
+      "yours": "내 워크플로",
+      "library": "라이브러리",
+      "use": "{{name}} 사용",
+      "useAction": "사용",
+      "duplicate": "{{name}} 복제",
+      "copyName": "{{name}} 사본"
     }
   },
   "assistant": {

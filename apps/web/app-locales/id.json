@@ -1308,7 +1308,7 @@
       "heading": "Alur kerja",
       "description": "Pipeline yang Anda susun sebagai graf, disimpan bersama proyek.",
       "new": "Alur kerja baru",
-      "newDescription": "Mulai kosong, atau dari yang dibangun pipeline bawaan.",
+      "newDescription": "Mulai dari kosong, atau dari templat di pustaka.",
       "create": "Buat",
       "name": "Nama",
       "startFrom": "Mulai dari",
@@ -1340,7 +1340,13 @@
         "none": "Tidak ada",
         "before": "Sebelum berjalan",
         "after": "Setelah berjalan"
-      }
+      },
+      "yours": "Alur kerja Anda",
+      "library": "Pustaka",
+      "use": "Gunakan {{name}}",
+      "useAction": "Gunakan",
+      "duplicate": "Duplikatkan {{name}}",
+      "copyName": "Salinan {{name}}"
     }
   },
   "assistant": {

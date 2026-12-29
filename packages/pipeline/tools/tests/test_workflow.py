@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow  # noqa: F401
+from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow, workflow_library  # noqa: F401
+from tools.core.pipelines import PIPELINES
 from tools.core.approvals import set_approval
 from tools.core.assets import Library
 from tools.core.pipeline import PlanError, Stage, StageFailed, run
@@ -667,6 +668,23 @@ class Files(unittest.TestCase):
                           (self.root / "a.gltf", "command line"), (self.root / "a.blend", "command line")):
             with self.subTest(path=path.name), self.assertRaisesRegex(PlanError, why):
                 workflow.refuse_files(self.stages(path), [str(self.root)])
+
+
+class LibraryTest(unittest.TestCase):
+    def test_every_template_compiles_and_asks_for_what_it_has_no_value_for(self):
+        for entry in workflow_library.listing():
+            data = workflow_library.build(entry["id"])
+            workflow.compile_workflow(data)
+            self.assertEqual(data["id"], entry["id"])
+            for _, name in workflow_library.TEMPLATES[entry["id"]].asked.values():
+                self.assertNotIn("default", data["inputs"][name], entry["id"])
+
+    def test_every_built_in_pipeline_has_a_template(self):
+        self.assertEqual({t.pipeline for t in workflow_library.TEMPLATES.values()}, set(PIPELINES))
+
+    def test_there_is_no_such_template(self):
+        with self.assertRaises(ValueError):
+            workflow_library.build("nothing")
 
 
 if __name__ == "__main__":

@@ -1308,7 +1308,7 @@
       "heading": "İş akışları",
       "description": "Graf olarak kurduğunuz, projeyle saklanan işlem hatları.",
       "new": "Yeni iş akışı",
-      "newDescription": "Boş başlayın veya yerleşik bir işlem hattından.",
+      "newDescription": "Boş başlayın ya da kitaplıktaki bir şablondan.",
       "create": "Oluştur",
       "name": "Ad",
       "startFrom": "Başlangıç",
@@ -1340,7 +1340,13 @@
         "none": "Yok",
         "before": "Çalışmadan önce",
         "after": "Çalıştıktan sonra"
-      }
+      },
+      "yours": "İş akışlarınız",
+      "library": "Kitaplık",
+      "use": "{{name}} kullan",
+      "useAction": "Kullan",
+      "duplicate": "{{name}} öğesini çoğalt",
+      "copyName": "{{name}} kopyası"
     }
   },
   "assistant": {

@@ -1308,7 +1308,7 @@
       "heading": "Flujos",
       "description": "Pipelines que montas como un grafo, guardados con el proyecto.",
       "new": "Nuevo flujo",
-      "newDescription": "Empieza vacío o desde lo que construye un pipeline integrado.",
+      "newDescription": "Empieza en blanco o desde una plantilla de la biblioteca.",
       "create": "Crear",
       "name": "Nombre",
       "startFrom": "Empezar desde",
@@ -1340,7 +1340,13 @@
         "none": "Ninguna",
         "before": "Antes de ejecutar",
         "after": "Después de ejecutar"
-      }
+      },
+      "yours": "Tus flujos de trabajo",
+      "library": "Biblioteca",
+      "use": "Usar {{name}}",
+      "useAction": "Usar",
+      "duplicate": "Duplicar {{name}}",
+      "copyName": "Copia de {{name}}"
     }
   },
   "assistant": {

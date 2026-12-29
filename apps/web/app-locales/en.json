@@ -1308,7 +1308,7 @@
       "heading": "Workflows",
       "description": "Pipelines you put together as a graph, kept with the project.",
       "new": "New workflow",
-      "newDescription": "Start empty, or from what a built-in pipeline builds.",
+      "newDescription": "Start empty, or from a template in the library.",
       "create": "Create",
       "name": "Name",
       "startFrom": "Start from",
@@ -1340,7 +1340,13 @@
         "none": "None",
         "before": "Before it runs",
         "after": "After it runs"
-      }
+      },
+      "yours": "Your workflows",
+      "library": "Library",
+      "use": "Use {{name}}",
+      "useAction": "Use",
+      "duplicate": "Duplicate {{name}}",
+      "copyName": "{{name}} copy"
     }
   },
   "assistant": {

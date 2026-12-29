@@ -22,28 +22,6 @@ SCHEMA = "apollo.workflow/1"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 INPUT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 SIZE_LIMIT = 200_000
-# Built-ins a new workflow can start from. For those that need something before they can be written:
-# the parameters to export with, and the inputs they land in that every run is then asked for.
-TEMPLATES = {
-    "prop-3d": None,
-    "prop-3d-from-brief": (("prompt=-",), ("prompt",)),
-    "prop-sheet-3d": (("image=sheet.png",), ("path",)),
-    "character-3d": (("path=character.glb",), ("path",)),
-    # The motions keep a default: the same ones are often wanted again.
-    "animate-3d": (("from_version=v0001", "motions=walk,idle"), ("version",)),
-    "change-3d": (("change_version=v0001", "script=pass"), ("version", "script")),
-    "create-3d": (("script=pass",), ("script",)),
-    "finishes-3d": (("change_version=v0001", "finishes=-"), ("version", "finishes")),
-    "copy-3d": (("path=model.glb",), ("path",)),
-    "market-3d": (("source=sketchfab", "model_id=model"), ("model_id",)),
-    "sprite-2d": (("prompt=-",), ("prompt",)),
-    "tileset-2d": (("prompt=-",), ("prompt",)),
-    "texture-pbr": (("prompt=-",), ("prompt",)),
-    "music": (("prompt=-",), ("prompt",)),
-    "sfx": None,
-}
-
-
 def folder(project: Project) -> Path:
     base = project.folder / HOME if project.folder else project.source_assets
     return base / "workflows"
@@ -122,17 +100,14 @@ def delete(project: Project, workflow_id: str) -> None:
     _file(project, workflow_id).unlink(missing_ok=True)
 
 
-def template(project: Project, pipeline: str) -> dict:
-    if pipeline not in TEMPLATES:
-        raise ValueError(f"No template {pipeline[:64]!r}")
-    if not TEMPLATES[pipeline]:
-        return json.loads(run_text(project, "workflow", "export", pipeline))
-    params, asked = TEMPLATES[pipeline]
-    given = [f"--param={param}" for param in params]
-    data = json.loads(run_text(project, "workflow", "export", pipeline, *given))
-    for name in asked:
-        data["inputs"][name].pop("default")  # the stand-in
-    return data
+def templates(project: Project) -> list[dict]:
+    """The library: what the pipeline package can write as a starting graph."""
+    return run_json(project, "workflow", "templates")["templates"]
+
+
+def template(project: Project, template_id: str) -> dict:
+    assets.check(ID, template_id, "template id")
+    return json.loads(run_text(project, "workflow", "template", template_id))
 
 
 def run(

@@ -103,6 +103,10 @@ def add_parsers(subparsers) -> None:
     wfv = wfsub.add_parser("validate", help="Check a workflow file's graph, whatever is installed here")
     wfv.add_argument("file")
     wfv.add_argument("--json", action="store_true")
+    wfl = wfsub.add_parser("templates", help="The library of template workflows")
+    wfl.add_argument("--json", action="store_true")
+    wft = wfsub.add_parser("template", help="Write one template workflow")
+    wft.add_argument("template")
     wfe = wfsub.add_parser("export", help="Write the workflow a built-in pipeline builds with these parameters")
     wfe.add_argument("pipeline")
     wfe.add_argument("--param", action="append", default=[], help="name=value (repeat)")
@@ -529,12 +533,25 @@ def _handle(args: argparse.Namespace) -> int:
         return 0
 
     if args.domain == "workflow":
-        from tools.core import pipelines, workflow
+        from tools.core import pipelines, workflow, workflow_library
         from tools.core.pipeline import PlanError, plan
 
         if args.workflow_cmd == "types":
             types = workflow.node_types()
             _print({"ok": True, "types": types}, args.json, "\n".join(types))
+            return 0
+        if args.workflow_cmd == "templates":
+            found = workflow_library.listing()
+            _print({"ok": True, "templates": found}, args.json,
+                   "\n".join(f"{t['id']:<24} {t['title']}" for t in found))
+            return 0
+        if args.workflow_cmd == "template":
+            try:
+                data = workflow_library.build(args.template)
+            except (PlanError, ValueError) as e:
+                print(f"✗ {e}", file=sys.stderr)
+                return 1
+            print(json.dumps(data, indent=2))
             return 0
         if args.workflow_cmd == "validate":
             problem = None

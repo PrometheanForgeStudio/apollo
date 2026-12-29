@@ -1314,7 +1314,7 @@
       "heading": "Przepływy",
       "description": "Potoki składane w postaci grafu, przechowywane z projektem.",
       "new": "Nowy przepływ",
-      "newDescription": "Zacznij od pustego lub od tego, co buduje wbudowany potok.",
+      "newDescription": "Zacznij od pustego lub od szablonu z biblioteki.",
       "create": "Utwórz",
       "name": "Nazwa",
       "startFrom": "Zacznij od",
@@ -1346,7 +1346,13 @@
         "none": "Brak",
         "before": "Przed uruchomieniem",
         "after": "Po uruchomieniu"
-      }
+      },
+      "yours": "Twoje przepływy pracy",
+      "library": "Biblioteka",
+      "use": "Użyj {{name}}",
+      "useAction": "Użyj",
+      "duplicate": "Duplikuj {{name}}",
+      "copyName": "{{name}} – kopia"
     }
   },
   "assistant": {

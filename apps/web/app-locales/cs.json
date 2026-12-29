@@ -1314,7 +1314,7 @@
       "heading": "Postupy",
       "description": "Pipeline, které si sestavíte jako graf; ukládají se s projektem.",
       "new": "Nový postup",
-      "newDescription": "Začněte prázdný, nebo z toho, co staví vestavěná pipeline.",
+      "newDescription": "Začněte s prázdným, nebo ze šablony v knihovně.",
       "create": "Vytvořit",
       "name": "Název",
       "startFrom": "Začít z",
@@ -1346,7 +1346,13 @@
         "none": "Žádné",
         "before": "Před spuštěním",
         "after": "Po spuštění"
-      }
+      },
+      "yours": "Vaše pracovní postupy",
+      "library": "Knihovna",
+      "use": "Použít {{name}}",
+      "useAction": "Použít",
+      "duplicate": "Duplikovat {{name}}",
+      "copyName": "{{name}} – kopie"
     }
   },
   "assistant": {

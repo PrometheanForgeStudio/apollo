@@ -3,11 +3,19 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { PlusIcon, Trash2Icon, WorkflowIcon } from "lucide-react"
+import { CopyIcon, PlusIcon, Trash2Icon, WorkflowIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { Card, CardContent } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
@@ -23,24 +31,22 @@ import { arrange, type Graph, SCHEMA, WORKFLOW_ID } from "@/lib/studio/workflow"
 
 type Saved = { id: string; label: string; nodes: number }
 
-/** The built-in pipelines that can be written as a workflow, as the server takes them. */
-const TEMPLATES = [
-  "prop-3d",
-  "prop-3d-from-brief",
-  "prop-sheet-3d",
-  "character-3d",
-  "animate-3d",
-  "change-3d",
-  "create-3d",
-  "finishes-3d",
-  "copy-3d",
-  "market-3d",
-  "sprite-2d",
-  "tileset-2d",
-  "texture-pbr",
-  "music",
-  "sfx",
-]
+type Template = {
+  id: string
+  category: string
+  title: string
+  description: string
+}
+
+/** What a new workflow is a copy of: nothing, a template or one of the project's own. */
+type From = { template: string } | { saved: string }
+
+const idOf = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 55)
 
 export default function WorkflowsPage() {
   const { t } = useTranslation("studio")
@@ -49,24 +55,43 @@ export default function WorkflowsPage() {
     "/workflows",
     10000
   )
-  const [making, setMaking] = React.useState(false)
+  const { data: library } = useStudio<{ templates: Template[] }>(
+    "/workflow-templates"
+  )
+  const [making, setMaking] = React.useState<From | null>(null)
   const [name, setName] = React.useState("")
-  const [start, setStart] = React.useState("")
   const [deleting, setDeleting] = React.useState<Saved | null>(null)
-  const id = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 55)
+  const id = idOf(name)
+  const templates = library?.templates ?? []
+
+  /** The name, or with a number when a workflow has it already. */
+  function free(wanted: string) {
+    const taken = new Set(data?.workflows.map((w) => w.id))
+    let name = wanted
+    for (let n = 2; taken.has(idOf(name)); n++) name = `${wanted} ${n}`
+    return name
+  }
+
+  function make(from: From, wanted: string) {
+    setName(wanted && free(wanted))
+    setMaking(from)
+  }
+
+  async function graphFrom(from: From): Promise<Graph> {
+    if ("saved" in from)
+      return (await studio<{ workflow: Graph }>(`/workflows/${from.saved}`))
+        .workflow
+    if (!from.template)
+      return { schema: SCHEMA, id, version: 1, nodes: [], edges: [] }
+    const { workflow } = await studio<{ workflow: Graph }>(
+      `/workflow-templates/${from.template}`
+    )
+    // A template comes in one row, too long to read.
+    return arrange(workflow)
+  }
 
   async function create() {
-    const graph: Graph = start
-      ? // A built-in comes in one row, too long to read.
-        arrange(
-          (await studio<{ workflow: Graph }>(`/workflow-templates/${start}`))
-            .workflow
-        )
-      : { schema: SCHEMA, id, version: 1, nodes: [], edges: [] }
+    const graph = await graphFrom(making!)
     await studio(`/workflows/${id}`, {
       method: "PUT",
       body: { workflow: { ...graph, id, label: name }, new: true },
@@ -80,11 +105,12 @@ export default function WorkflowsPage() {
         title={t("workflows.heading")}
         description={t("workflows.description")}
       >
-        <Button onClick={() => setMaking(true)}>
+        <Button onClick={() => make({ template: "" }, "")}>
           <PlusIcon data-icon="inline-start" /> {t("workflows.new")}
         </Button>
       </PageTitle>
       <Problem error={error} />
+      <h2 className="font-medium">{t("workflows.yours")}</h2>
       {data && !data.workflows.length ? (
         <Muted>{t("workflows.none")}</Muted>
       ) : null}
@@ -105,6 +131,19 @@ export default function WorkflowsPage() {
               variant="ghost"
               size="icon"
               className="ml-auto"
+              aria-label={t("workflows.duplicate", { name: w.label })}
+              onClick={() =>
+                make(
+                  { saved: w.id },
+                  t("workflows.copyName", { name: w.label })
+                )
+              }
+            >
+              <CopyIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label={t("workflows.delete", { name: w.label })}
               onClick={() => setDeleting(w)}
             >
@@ -113,14 +152,38 @@ export default function WorkflowsPage() {
           </CardContent>
         </Card>
       ))}
+      <h2 className="font-medium">{t("workflows.library")}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {templates.map((template) => (
+          <Card key={template.id}>
+            <CardHeader>
+              <CardTitle>{template.title}</CardTitle>
+              <CardDescription>{template.description}</CardDescription>
+            </CardHeader>
+            <CardFooter className="mt-auto justify-between gap-2">
+              <Badge variant="secondary">{template.category}</Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={t("workflows.use", { name: template.title })}
+                onClick={() =>
+                  make({ template: template.id }, template.title)
+                }
+              >
+                {t("workflows.useAction")}
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
       <Confirm
-        open={making}
+        open={!!making}
         title={t("workflows.new")}
         description={t("workflows.newDescription")}
         action={t("workflows.create")}
         disabled={!WORKFLOW_ID.test(id)}
         onConfirm={create}
-        onClose={() => setMaking(false)}
+        onClose={() => setMaking(null)}
       >
         <div className="grid gap-1.5">
           <Label htmlFor="workflow-name">{t("workflows.name")}</Label>
@@ -130,18 +193,20 @@ export default function WorkflowsPage() {
             onChange={(e) => setName(e.target.value)}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="workflow-start">{t("workflows.startFrom")}</Label>
-          <Choice
-            id="workflow-start"
-            value={start}
-            choices={[
-              { value: "", label: t("workflows.empty") },
-              ...TEMPLATES.map((id) => ({ value: id, label: id })),
-            ]}
-            onChange={setStart}
-          />
-        </div>
+        {making && "template" in making ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor="workflow-start">{t("workflows.startFrom")}</Label>
+            <Choice
+              id="workflow-start"
+              value={making.template}
+              choices={[
+                { value: "", label: t("workflows.empty") },
+                ...templates.map((x) => ({ value: x.id, label: x.title })),
+              ]}
+              onChange={(template) => setMaking({ template })}
+            />
+          </div>
+        ) : null}
       </Confirm>
       <Confirm
         open={!!deleting}

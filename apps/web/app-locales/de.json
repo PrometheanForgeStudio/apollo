@@ -1308,7 +1308,7 @@
       "heading": "Workflows",
       "description": "Pipelines, die du als Graph zusammenstellst, im Projekt gespeichert.",
       "new": "Neuer Workflow",
-      "newDescription": "Leer beginnen oder mit dem, was eine eingebaute Pipeline baut.",
+      "newDescription": "Leer beginnen oder mit einer Vorlage aus der Bibliothek.",
       "create": "Erstellen",
       "name": "Name",
       "startFrom": "Beginnen mit",
@@ -1340,7 +1340,13 @@
         "none": "Keine",
         "before": "Vor dem Lauf",
         "after": "Nach dem Lauf"
-      }
+      },
+      "yours": "Deine Workflows",
+      "library": "Bibliothek",
+      "use": "{{name}} verwenden",
+      "useAction": "Verwenden",
+      "duplicate": "{{name}} duplizieren",
+      "copyName": "{{name}} (Kopie)"
     }
   },
   "assistant": {

@@ -2364,7 +2364,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/studio/workflow-templates/{pipeline}": {
+    "/api/studio/workflow-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workflow Templates */
+        get: operations["workflow_templates_api_studio_workflow_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studio/workflow-templates/{template_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2372,7 +2389,7 @@ export interface paths {
             cookie?: never;
         };
         /** Workflow Template */
-        get: operations["workflow_template_api_studio_workflow_templates__pipeline__get"];
+        get: operations["workflow_template_api_studio_workflow_templates__template_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9350,7 +9367,41 @@ export interface operations {
             };
         };
     };
-    workflow_template_api_studio_workflow_templates__pipeline__get: {
+    workflow_templates_api_studio_workflow_templates_get: {
+        parameters: {
+            query?: {
+                /** @description The project's name. Without it, the one opened last. */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workflow_template_api_studio_workflow_templates__template_id__get: {
         parameters: {
             query?: {
                 /** @description The project's name. Without it, the one opened last. */
@@ -9358,7 +9409,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                pipeline: string;
+                template_id: string;
             };
             cookie?: never;
         };

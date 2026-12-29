@@ -1308,7 +1308,7 @@
       "heading": "Arbetsflöden",
       "description": "Pipelines som du bygger som en graf, sparade med projektet.",
       "new": "Nytt arbetsflöde",
-      "newDescription": "Börja tomt eller med det en inbyggd pipeline bygger.",
+      "newDescription": "Börja tomt eller från en mall i biblioteket.",
       "create": "Skapa",
       "name": "Namn",
       "startFrom": "Börja från",
@@ -1340,7 +1340,13 @@
         "none": "Inget",
         "before": "Före körning",
         "after": "Efter körning"
-      }
+      },
+      "yours": "Dina arbetsflöden",
+      "library": "Bibliotek",
+      "use": "Använd {{name}}",
+      "useAction": "Använd",
+      "duplicate": "Duplicera {{name}}",
+      "copyName": "Kopia av {{name}}"
     }
   },
   "assistant": {

@@ -1311,7 +1311,7 @@
       "heading": "Fluxuri",
       "description": "Fluxuri de lucru compuse ca graf, păstrate cu proiectul.",
       "new": "Flux nou",
-      "newDescription": "Începe gol sau de la ce construiește un flux integrat.",
+      "newDescription": "Începe de la zero sau de la un șablon din bibliotecă.",
       "create": "Creează",
       "name": "Nume",
       "startFrom": "Începe de la",
@@ -1343,7 +1343,13 @@
         "none": "Niciuna",
         "before": "Înainte de rulare",
         "after": "După rulare"
-      }
+      },
+      "yours": "Fluxurile tale de lucru",
+      "library": "Bibliotecă",
+      "use": "Folosește {{name}}",
+      "useAction": "Folosește",
+      "duplicate": "Duplică {{name}}",
+      "copyName": "Copie {{name}}"
     }
   },
   "assistant": {

@@ -1308,7 +1308,7 @@
       "heading": "Workflows",
       "description": "Pipelines die je als graaf samenstelt, bewaard bij het project.",
       "new": "Nieuwe workflow",
-      "newDescription": "Begin leeg, of met wat een ingebouwde pipeline bouwt.",
+      "newDescription": "Begin leeg of met een sjabloon uit de bibliotheek.",
       "create": "Maken",
       "name": "Naam",
       "startFrom": "Beginnen met",
@@ -1340,7 +1340,13 @@
         "none": "Geen",
         "before": "Vóór de run",
         "after": "Na de run"
-      }
+      },
+      "yours": "Jouw workflows",
+      "library": "Bibliotheek",
+      "use": "{{name}} gebruiken",
+      "useAction": "Gebruiken",
+      "duplicate": "{{name}} dupliceren",
+      "copyName": "Kopie van {{name}}"
     }
   },
   "assistant": {

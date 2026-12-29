@@ -7658,21 +7658,74 @@
         }
       }
     },
-    "/api/studio/workflow-templates/{pipeline}": {
+    "/api/studio/workflow-templates": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Workflow Templates",
+        "operationId": "workflow_templates_api_studio_workflow_templates_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Workflow Templates Api Studio Workflow Templates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/workflow-templates/{template_id}": {
       "get": {
         "tags": [
           "studio"
         ],
         "summary": "Workflow Template",
-        "operationId": "workflow_template_api_studio_workflow_templates__pipeline__get",
+        "operationId": "workflow_template_api_studio_workflow_templates__template_id__get",
         "parameters": [
           {
-            "name": "pipeline",
+            "name": "template_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Pipeline"
+              "title": "Template Id"
             }
           },
           {
@@ -7702,7 +7755,7 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Workflow Template Api Studio Workflow Templates  Pipeline  Get"
+                  "title": "Response Workflow Template Api Studio Workflow Templates  Template Id  Get"
                 }
               }
             }

@@ -1308,7 +1308,7 @@
       "heading": "Flux",
       "description": "Des pipelines assemblés en graphe, conservés avec le projet.",
       "new": "Nouveau flux",
-      "newDescription": "Partir de zéro, ou de ce que construit un pipeline intégré.",
+      "newDescription": "Partez de zéro ou d’un modèle de la bibliothèque.",
       "create": "Créer",
       "name": "Nom",
       "startFrom": "Partir de",
@@ -1340,7 +1340,13 @@
         "none": "Aucune",
         "before": "Avant l’exécution",
         "after": "Après l’exécution"
-      }
+      },
+      "yours": "Vos workflows",
+      "library": "Bibliothèque",
+      "use": "Utiliser {{name}}",
+      "useAction": "Utiliser",
+      "duplicate": "Dupliquer {{name}}",
+      "copyName": "Copie de {{name}}"
     }
   },
   "assistant": {

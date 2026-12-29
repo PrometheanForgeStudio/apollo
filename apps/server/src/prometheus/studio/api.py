@@ -1260,9 +1260,14 @@ def workflow_types(project: Active) -> dict:
     return {"types": workflows.types(project)}
 
 
-@router.get("/workflow-templates/{pipeline}")
-def workflow_template(pipeline: str, project: Active) -> dict:
-    return {"workflow": workflows.template(project, pipeline)}
+@router.get("/workflow-templates")
+def workflow_templates(project: Active) -> dict:
+    return {"templates": workflows.templates(project)}
+
+
+@router.get("/workflow-templates/{template_id}")
+def workflow_template(template_id: str, project: Active) -> dict:
+    return {"workflow": workflows.template(project, template_id)}
 
 
 @router.post("/workflow-check")

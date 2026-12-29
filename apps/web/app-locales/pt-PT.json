@@ -1308,7 +1308,7 @@
       "heading": "Fluxos",
       "description": "Pipelines montados como grafo, guardados com o projeto.",
       "new": "Novo fluxo",
-      "newDescription": "Comece vazio ou pelo que um pipeline integrado monta.",
+      "newDescription": "Comece do zero ou a partir de um modelo da biblioteca.",
       "create": "Criar",
       "name": "Nome",
       "startFrom": "Começar de",
@@ -1340,7 +1340,13 @@
         "none": "Nenhuma",
         "before": "Antes de executar",
         "after": "Depois de executar"
-      }
+      },
+      "yours": "Os seus fluxos de trabalho",
+      "library": "Biblioteca",
+      "use": "Utilizar {{name}}",
+      "useAction": "Utilizar",
+      "duplicate": "Duplicar {{name}}",
+      "copyName": "Cópia de {{name}}"
     }
   },
   "assistant": {

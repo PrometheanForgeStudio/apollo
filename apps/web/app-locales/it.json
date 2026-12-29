@@ -1308,7 +1308,7 @@
       "heading": "Flussi",
       "description": "Pipeline composte come grafo, conservate con il progetto.",
       "new": "Nuovo flusso",
-      "newDescription": "Parti da zero, o da ciò che costruisce una pipeline integrata.",
+      "newDescription": "Parti da zero o da un modello della libreria.",
       "create": "Crea",
       "name": "Nome",
       "startFrom": "Parti da",
@@ -1340,7 +1340,13 @@
         "none": "Nessuna",
         "before": "Prima dell’esecuzione",
         "after": "Dopo l’esecuzione"
-      }
+      },
+      "yours": "I tuoi flussi di lavoro",
+      "library": "Libreria",
+      "use": "Usa {{name}}",
+      "useAction": "Usa",
+      "duplicate": "Duplica {{name}}",
+      "copyName": "Copia di {{name}}"
     }
   },
   "assistant": {
