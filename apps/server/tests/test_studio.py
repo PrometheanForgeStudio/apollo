@@ -342,8 +342,8 @@ def test_every_workflow_starting_point_is_a_graph_that_runs(admin):
         made = admin.get(f"/api/studio/workflow-templates/{name}")
         assert made.status_code == 200, made.text
         graph = made.json()["workflow"]
-        if needs:  # asked for at every run
-            assert "default" not in graph["inputs"][needs[1]]
+        for asked in needs[1] if needs else ():  # asked for at every run
+            assert "default" not in graph["inputs"][asked]
         body = {"workflow": graph | {"id": name}}
         assert admin.post("/api/studio/workflow-check", json=body).json() == {"problem": None}
 

@@ -166,6 +166,10 @@ test("every starting point is drawn, with its connections, and can be run", asyn
     "prop-3d-from-brief",
     "prop-sheet-3d",
     "character-3d",
+    "animate-3d",
+    "change-3d",
+    "create-3d",
+    "finishes-3d",
     "copy-3d",
     "market-3d",
     "sprite-2d",
@@ -284,4 +288,40 @@ test("a script node says that it waits, and there is one of it", async ({
       "aria-disabled",
       "true"
     )
+})
+
+test("a script is asked for at each run and keeps its lines", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  const asset = await apollo.post("/api/studio/assets", {
+    name: "Bench",
+    category: "prop",
+  })
+  await page.goto("/workflows/")
+  await page.getByRole("button", { name: "New workflow" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill("Build it")
+  await dialog.getByRole("combobox").click()
+  await page.getByRole("option", { name: "create-3d" }).click()
+  await dialog.getByRole("button", { name: "Create" }).click()
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+
+  const run = dialog.getByRole("button", { name: "Run", exact: true })
+  await dialog.getByLabel("Asset").click()
+  await page.getByRole("option", { name: "Bench" }).click()
+  await expect(run).toBeDisabled()
+  const lines = "import bpy\nprint(bpy.app.version)"
+  await dialog.getByLabel("Blender script").fill(lines)
+  await run.click()
+  await expect(page).toHaveURL(new RegExp(`/assets/view/\\?id=${asset.id}`))
+  await runsFinished(apollo)
+
+  // The script reaches the run as it was typed.
+  const made = await apollo.get(`/api/studio/assets/${asset.id}/versions/v0001`)
+  expect(made.workflow.inputs.script).toBeDefined()
+  expect(made.params.script).toBe(lines)
+  // Without Blender the run stops before it gets as far as asking.
+  if (blender) expect(made.status).toBe("awaiting-approval")
 })

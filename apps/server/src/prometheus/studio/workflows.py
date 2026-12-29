@@ -23,19 +23,24 @@ ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 INPUT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 SIZE_LIMIT = 200_000
 # Built-ins a new workflow can start from. For those that need something before they can be written:
-# the parameters to export with, and the input one of them lands in, asked for at every run.
+# the parameters to export with, and the inputs they land in that every run is then asked for.
 TEMPLATES = {
     "prop-3d": None,
-    "prop-3d-from-brief": (("prompt=-",), "prompt"),
-    "prop-sheet-3d": (("image=sheet.png",), "path"),
-    "character-3d": (("path=character.glb",), "path"),
-    "copy-3d": (("path=model.glb",), "path"),
-    "sprite-2d": (("prompt=-",), "prompt"),
-    "tileset-2d": (("prompt=-",), "prompt"),
-    "texture-pbr": (("prompt=-",), "prompt"),
-    "music": (("prompt=-",), "prompt"),
+    "prop-3d-from-brief": (("prompt=-",), ("prompt",)),
+    "prop-sheet-3d": (("image=sheet.png",), ("path",)),
+    "character-3d": (("path=character.glb",), ("path",)),
+    # The motions keep a default: the same ones are often wanted again.
+    "animate-3d": (("from_version=v0001", "motions=walk,idle"), ("version",)),
+    "change-3d": (("change_version=v0001", "script=pass"), ("version", "script")),
+    "create-3d": (("script=pass",), ("script",)),
+    "finishes-3d": (("change_version=v0001", "finishes=-"), ("version", "finishes")),
+    "copy-3d": (("path=model.glb",), ("path",)),
+    "market-3d": (("source=sketchfab", "model_id=model"), ("model_id",)),
+    "sprite-2d": (("prompt=-",), ("prompt",)),
+    "tileset-2d": (("prompt=-",), ("prompt",)),
+    "texture-pbr": (("prompt=-",), ("prompt",)),
+    "music": (("prompt=-",), ("prompt",)),
     "sfx": None,
-    "market-3d": (("source=sketchfab", "model_id=model"), "model_id"),
 }
 
 
@@ -125,7 +130,8 @@ def template(project: Project, pipeline: str) -> dict:
     params, asked = TEMPLATES[pipeline]
     given = [f"--param={param}" for param in params]
     data = json.loads(run_text(project, "workflow", "export", pipeline, *given))
-    data["inputs"][asked].pop("default")  # the stand-in
+    for name in asked:
+        data["inputs"][name].pop("default")  # the stand-in
     return data
 
 

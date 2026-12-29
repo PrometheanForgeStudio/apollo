@@ -446,6 +446,29 @@ class Market(unittest.TestCase):
         self.assertEqual(types["mesh.kiln"]["params"]["source"]["choices"], [])
 
 
+class StartingPoints(unittest.TestCase):
+    def test_what_another_run_gives_another_of_is_asked_for(self):
+        finishes = '[{"name": "Red", "materials": {"Paint": [1, 0, 0]}}]'
+        for name, params, asked in (
+                ("animate-3d", {"from_version": "v0001", "motions": "walk"}, {"version", "motions"}),
+                ("change-3d", {"change_version": "v0001", "script": "print(1)"}, {"version", "script"}),
+                ("create-3d", {"script": "print(1)"}, {"script"}),
+                ("finishes-3d", {"change_version": "v0001", "finishes": finishes}, {"version", "finishes"})):
+            with self.subTest(name):
+                data = workflow.export(pipelines.get(name), params)
+                self.assertEqual(set(data["inputs"]), asked)
+
+    def test_a_run_gives_the_version_and_the_script(self):
+        data = workflow.export(pipelines.get("change-3d"), {"change_version": "v0001", "script": "print(1)"})
+        stages = {s.id: s for s in workflow.compile_workflow(data).build(
+            {"version": "v0007", "script": "print(2)\nprint(3)"})}
+        self.assertEqual(stages["base"].params["version"], "v0007")
+        self.assertEqual(stages["script"].params["script"], "print(2)\nprint(3)")
+        self.assertEqual(stages["change"].approval, "before")
+        with self.assertRaisesRegex(ValueError, "at most"):
+            workflow.compile_workflow(data).build({"script": "x" * 20_001})
+
+
 class Connections(unittest.TestCase):
     def test_the_module_imports_on_its_own(self):
         root = Path(__file__).resolve().parents[2]

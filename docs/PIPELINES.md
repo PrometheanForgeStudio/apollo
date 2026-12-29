@@ -441,6 +441,8 @@ and parameters.
   and the asset page shows the script of `script`.
 - In the same way a marketplace listing is read by a node named `listing` and fetched by one named
   `download`, which always waits for a person. `export` makes the model id an input of the run.
+- `export` also makes an input of a version of the asset, a change script, finishes and motions, so
+  that a run can give others.
 - A `version.*` node reads a version of the asset the workflow runs on. What it takes is found by
   step name (`rig:mesh`, `body-process:mesh`, …), so a version made by a workflow whose nodes are
   named otherwise cannot be taken from.
@@ -468,7 +470,7 @@ and parameters.
 **In the app.** The **Workflows** page keeps a project's workflows in `apollo/workflows/`, as
 `<id>.workflow.json`. A new one is empty or a copy of a built-in (`prop-3d`,
 `prop-3d-from-brief`, `prop-sheet-3d`, `character-3d`,
-`copy-3d`, `market-3d`, `sprite-2d`, `tileset-2d`, `texture-pbr`, `music`, `sfx`). Its editor adds, wires, sets,
+`animate-3d`, `change-3d`, `create-3d`, `finishes-3d`, `copy-3d`, `market-3d`, `sprite-2d`, `tileset-2d`, `texture-pbr`, `music`, `sfx`). Its editor adds, wires, sets,
 deletes and arranges nodes; **Undo** and **Redo** (⌘Z and ⇧⌘Z, or Ctrl) take back changes to the
 graph, never a run or a file, until the page is left. An unfinished graph can be saved; it says what
 it lacks and cannot run. `workflow types` and `workflow validate` are what the editor reads; unlike

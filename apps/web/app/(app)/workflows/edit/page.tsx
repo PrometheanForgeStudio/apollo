@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import { Textarea } from "@workspace/ui/components/textarea"
 
 import {
   Choice,
@@ -22,7 +23,12 @@ import {
 import { useHistory, WorkflowEditor } from "@/components/studio/workflow-editor"
 import { studio, useStudio } from "@/lib/studio/api"
 import type { AssetSummary } from "@/lib/studio/types"
-import { arrange, type Graph, type NodeKinds } from "@/lib/studio/workflow"
+import {
+  arrange,
+  inputOf,
+  type Graph,
+  type NodeKinds,
+} from "@/lib/studio/workflow"
 
 function Editing({
   initial,
@@ -52,6 +58,14 @@ function Editing({
   const dirty = text !== saved
   const problem = checked.problem
   const inputs = Object.entries(graph.inputs ?? {})
+  // An input that feeds a setting of several lines is typed in a box that keeps them.
+  const several = (input: string) =>
+    graph.nodes.some((n) =>
+      Object.entries(n.params ?? {}).some(
+        ([name, value]) =>
+          inputOf(value) === input && kinds[n.type]?.params[name]?.lines
+      )
+    )
 
   // Say what is wrong while it is edited, once the changes pause.
   React.useEffect(() => {
@@ -149,12 +163,22 @@ function Editing({
         {inputs.map(([name, spec]) => (
           <div key={name} className="grid gap-1.5">
             <Label htmlFor={`input-${name}`}>{spec.title ?? name}</Label>
-            <Input
-              id={`input-${name}`}
-              value={given[name] ?? ""}
-              placeholder={String(spec.default ?? "")}
-              onChange={(e) => setGiven({ ...given, [name]: e.target.value })}
-            />
+            {several(name) ? (
+              <Textarea
+                id={`input-${name}`}
+                className="max-h-64"
+                value={given[name] ?? ""}
+                placeholder={String(spec.default ?? "")}
+                onChange={(e) => setGiven({ ...given, [name]: e.target.value })}
+              />
+            ) : (
+              <Input
+                id={`input-${name}`}
+                value={given[name] ?? ""}
+                placeholder={String(spec.default ?? "")}
+                onChange={(e) => setGiven({ ...given, [name]: e.target.value })}
+              />
+            )}
           </div>
         ))}
       </Confirm>

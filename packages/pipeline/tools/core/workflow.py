@@ -452,7 +452,7 @@ _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list
 
 
 # Text settings that can run to several lines: an editor must give them a field that keeps the breaks.
-_LINES = ("script", "prompt", "prompts", "lyrics", "annotation", "instruction", "inputs")
+_LINES = ("script", "finishes", "prompt", "prompts", "lyrics", "annotation", "instruction", "inputs")
 
 
 def node_types() -> dict:
@@ -967,7 +967,8 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     missing: list[str] = []
     inputs: dict[str, dict] = {}
 
-    titles = {"prompt": "Description", "path": "File", "licence": "Licence", "licence_note": "Licence note", "model_id": "Model id"}
+    titles = {"prompt": "Description", "path": "File", "licence": "Licence", "licence_note": "Licence note", "model_id": "Model id",
+              "version": "Version", "script": "Blender script", "finishes": "Finishes (JSON)", "motions": "Motions"}
 
     def ask(stage: Stage, name: str, value: object, key: str | None = None) -> dict:
         """Declare an input that defaults to what was written, and refer to it."""
@@ -1024,8 +1025,10 @@ def export(pipeline: Pipeline, params: dict) -> dict:
                     break
         if title != kind.title:
             node["title"] = title
-        if values.get("model_id"):    # another model each time
-            values["model_id"] = ask(stage, "model_id", values["model_id"])
+        # What another run would give another of: a model, a version of the asset, what to do to it.
+        for k in ("model_id", "version", "script", "finishes", "motions"):
+            if values.get(k):
+                values[k] = ask(stage, k, values[k])
         if values.get("prompt"):
             values["prompt"] = ask(stage, "prompt", values["prompt"])
         if values.get("path") and name != "file.mask":    # a mask belongs to one picture
