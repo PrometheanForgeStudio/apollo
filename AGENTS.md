@@ -59,6 +59,8 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 - New engine-internal step → a module in `tools/core/pipelines/steps/`; new built-in pipeline → one in
   `pipelines/builtin/`, listed in `pipelines/registry.py`.
 - New `apollo` command → a module in `tools/core/cli/` with `NAME`, `add` and `run`, listed in `COMMANDS`.
+- New studio route → the area's module in `apps/server/src/prometheus/studio/api/`; a new area has its
+  own router, listed in that package's `_AREAS`.
 - A new Downloads tab component → its row and `Recipe` in its family in `tools/core/components/`, and
   its line in `catalog`. A new check or output format → a function in `tools/core/outputs/`.
 - One concern per module. Split a module that has grown a second one.

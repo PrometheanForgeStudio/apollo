@@ -12,7 +12,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -51,7 +50,7 @@ class Project:
     @property
     def title(self) -> str:
         if self.folder:
-            return str(_marker(self.folder).get("name") or self.folder.name)
+            return str(marker(self.folder).get("name") or self.folder.name)
         return "Shared library" if self.name == DEFAULT else self.name
 
     @property
@@ -86,7 +85,7 @@ class Project:
         }
 
 
-def _marker(folder: Path) -> dict:
+def marker(folder: Path) -> dict:
     """The folder's project.json if it is Apollo's, else {}."""
     try:
         data = json.loads((folder / HOME / "project.json").read_text("utf-8"))
@@ -96,10 +95,10 @@ def _marker(folder: Path) -> dict:
 
 
 def is_project(folder: Path) -> bool:
-    return bool(_marker(folder))
+    return bool(marker(folder))
 
 
-def _existing(path: str) -> Path:
+def existing_folder(path: str) -> Path:
     folder = Path(path.strip()).expanduser()
     if not path.strip() or not folder.is_absolute() or not folder.is_dir():
         raise ProjectError("Choose an existing folder (absolute path)")
@@ -131,7 +130,7 @@ def _key(folder: Path) -> str:
 
 def browse(path: str | None) -> dict:
     """The folders inside one, for the Open folder dialog. Hidden ones are left out."""
-    folder = _existing(path) if path else Path.home().resolve()
+    folder = existing_folder(path) if path else Path.home().resolve()
     try:
         children = sorted(
             (c for c in folder.iterdir() if not c.name.startswith(".") and c.is_dir()),
@@ -145,79 +144,6 @@ def browse(path: str | None) -> dict:
         "is_project": is_project(folder),
         "folders": [{"name": c.name, "path": str(c)} for c in children],
     }
-
-
-def assets_dir(project: Project) -> str | None:
-    """Where published assets go in an open folder, written down the first time. None otherwise."""
-    if not project.folder or not is_project(project.folder):
-        return None
-    if not _marker(project.folder).get("assets_dir"):
-        set_assets_dir(project)
-    return str(_marker(project.folder)["assets_dir"])
-
-
-def set_assets_dir(project: Project, value: str | None = None) -> None:
-    """Choose it, or with no value write down the default for this kind of game."""
-    # The pipeline does the publishing, so it owns the rules. It imports Project: import late.
-    from prometheus.studio.pipeline import run_json
-
-    if not project.folder:
-        raise ProjectError("Open a folder first")
-    run_json(project, "asset", "assets-dir", *([] if value is None else [f"--set={value}"]))
-
-
-def _is_asset(folder: Path) -> bool:
-    try:
-        record = json.loads((folder / "asset.json").read_text("utf-8"))
-        return str(record["schema"]).startswith("apollo.asset/")
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
-
-
-def _find_assets(origin: Path, library: Path) -> list[Path]:
-    """Every asset folder in `origin`. Hidden folders and the project's own library are left out,
-    a linked folder is taken only if it is an asset itself, and an asset is not searched inside."""
-    if _is_asset(origin):
-        return [origin]
-    found = []
-    for root, folders, _ in os.walk(origin):
-        deeper = []
-        for name in sorted(folders):
-            folder = Path(root) / name
-            if name.startswith(".") or folder == library:
-                continue
-            if _is_asset(folder):
-                found.append(folder)
-            else:
-                deeper.append(name)
-        folders[:] = deeper  # os.walk does not follow links
-    return sorted(found)
-
-
-def import_assets(project: Project, source: str) -> dict:
-    """Copy the assets in a folder, at any depth, into the project. The originals stay put."""
-    origin = _existing(source)
-    if not project.folder:
-        raise ProjectError("Open a folder first")
-    copied, skipped = [], []
-    for asset in _find_assets(origin, project.library.resolve()):
-        target = project.library / asset.name
-        if target.exists():
-            skipped.append(asset.name)
-            continue
-        # Copied aside first: a half-copied asset must never show up in the library.
-        partial = project.library / f".{asset.name}.part"
-        shutil.rmtree(partial, ignore_errors=True)
-        try:
-            shutil.copytree(asset, partial)
-            partial.rename(target)
-        except OSError as exc:
-            shutil.rmtree(partial, ignore_errors=True)
-            raise ProjectError(f"Couldn't copy {asset.name}: {exc}") from exc
-        copied.append(asset.name)
-    if not copied and not skipped:
-        raise ProjectError(f"No assets in {origin}")
-    return {"copied": copied, "skipped": skipped}
 
 
 class ProjectStore:
@@ -278,7 +204,7 @@ class ProjectStore:
 
     def open(self, path: str) -> Project:
         """Open a folder as a project, making `<folder>/apollo/` the first time."""
-        folder = _existing(path)
+        folder = existing_folder(path)
         # Picking a project's own apollo folder means the project.
         if folder.name == HOME and is_project(folder.parent):
             folder = folder.parent

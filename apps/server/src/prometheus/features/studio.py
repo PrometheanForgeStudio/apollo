@@ -15,7 +15,7 @@ from fastapi import FastAPI
 
 from prometheus import workspace
 from prometheus.features import Feature
-from prometheus.studio import api, autopilot, builds, overview, play, team
+from prometheus.studio import api, autopilot, builds, play, task_list, team
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, skills_root
@@ -89,7 +89,7 @@ def _briefing(data_dir: Path, conversation_id: str) -> str:
     if conversation_id in reviews and "reviewer" in found:
         return team.briefing(found["reviewer"])
     try:
-        task = next((t for t in overview.tasks(project) if t.get("id") == build["task_id"]), {})
+        task = next((t for t in task_list.tasks(project) if t.get("id") == build["task_id"]), {})
     except ValueError:
         return ""
     role = found.get(task.get("role") or "")

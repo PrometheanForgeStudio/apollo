@@ -1,0 +1,120 @@
+"""What the assistant, and agents over MCP, can do with the studio.
+
+Tools that only read are also offered over MCP, so Claude Code, omp and other agents see the
+library, plans and runs. Tools that change something ask an admin in the chat first.
+"""
+
+from pydantic_ai import Tool
+
+from prometheus.studio.agent_context import PROPOSES
+from prometheus.studio.agent_ui import UI_TOOLS
+from prometheus.studio.game_tools import GAME_TOOLS
+from prometheus.studio.page_tools import PAGE_TOOLS
+from prometheus.studio.tools.about import list_team, read_role, studio_project
+from prometheus.studio.tools.library import (
+    create_asset,
+    create_batch,
+    duplicate_model,
+    export_model,
+    get_batch,
+    import_project_model,
+    list_assets,
+    list_project_models,
+    log_asset,
+    make_variations,
+    publish_asset,
+    read_asset_log,
+    show_asset,
+    update_asset,
+)
+from prometheus.studio.tools.making import add_finishes, project_photo, run_build_script
+from prometheus.studio.tools.pipelines import (
+    list_commands,
+    list_pipelines,
+    list_providers,
+    list_runs,
+    plan_pipeline,
+    propose_run,
+    read_run_log,
+    read_script_log,
+    run_command,
+    run_pipeline,
+)
+from prometheus.studio.tools.review import (
+    add_note,
+    check_model,
+    inspect_model,
+    inspect_project_model,
+    list_notes,
+    reply_to_note,
+    view_model,
+    view_note,
+    view_reference,
+)
+from prometheus.studio.tools.skills import list_skills, read_skill, skills_root
+from prometheus.studio.tools.sources import (
+    get_market_model,
+    get_polyhaven,
+    search_market,
+    search_polyhaven,
+)
+
+__all__ = ["TOOLS", "skills_root"]
+
+TOOLS = (
+    Tool(studio_project),
+    Tool(list_team),
+    Tool(read_role),
+    Tool(list_skills),
+    Tool(read_skill),
+    Tool(list_assets),
+    Tool(show_asset),
+    Tool(list_pipelines),
+    Tool(plan_pipeline),
+    Tool(list_providers),
+    Tool(list_commands),
+    Tool(list_runs),
+    Tool(read_run_log),
+    Tool(read_script_log),
+    Tool(list_notes),
+    Tool(view_model),
+    Tool(view_reference),
+    Tool(view_note),
+    Tool(check_model),
+    Tool(inspect_model),
+    Tool(read_asset_log),
+    Tool(list_project_models),
+    Tool(get_batch),
+    Tool(inspect_project_model),
+    Tool(search_polyhaven),
+    # A download: not `proposes`, so only the chat's Approve card can start it.
+    Tool(get_polyhaven, requires_approval=True),
+    Tool(search_market),
+    # No Approve card (ADR 0011). It runs code, so only who may propose gets it.
+    Tool(run_build_script, metadata={"proposes": True, "changes": True}),
+    *(
+        Tool(f, requires_approval=True, metadata=PROPOSES)
+        for f in (
+            create_asset,
+            get_market_model,
+            add_note,
+            reply_to_note,
+            add_finishes,
+            duplicate_model,
+            import_project_model,
+            export_model,
+            project_photo,
+            propose_run,
+            log_asset,
+            update_asset,
+            make_variations,
+            create_batch,
+        )
+    ),
+    *GAME_TOOLS,
+    *PAGE_TOOLS,
+    *UI_TOOLS,
+    Tool(run_pipeline, requires_approval=True),
+    Tool(publish_asset, requires_approval=True),
+    Tool(run_command, requires_approval=True),
+)

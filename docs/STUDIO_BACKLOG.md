@@ -44,7 +44,7 @@ from the docs, keyword searches and the code touched while writing this, not fro
 - [ ] Before dispatch, know the base commit, files the task may change, what it depends on, and overlap with other tasks.
 - [ ] Tasks that overlap run one after another; nothing is silently overwritten.
 - [ ] Checks run automatically before review.
-- [ ] A thin coordinator that calls `builds.py`, `play.py` and the run code; it doesn't redo worktrees or processes.
+- [ ] A thin coordinator that calls `builds.py`, `play/` and the run code; it doesn't redo worktrees or processes.
 
 **Play**
 - [x] Start, picture, input, log, tests, stop; also on a branch.
@@ -265,7 +265,7 @@ publish the project, method and limits.
 Decision records it suggested: orchestration, storage, execution isolation, agents, verification,
 engine support, model routing, evidence.
 
-Code to audit first: `studio/builds.py`, `play.py`, `game_tools.py`, `runs.py`,
+Code to audit first: `studio/builds.py`, `play.py`, `game_tools/`, `runs.py`,
 `pipeline/tools/core/pipeline/`, `tools/lib/runjob.py`.
 
 ## 16. Position, users, others

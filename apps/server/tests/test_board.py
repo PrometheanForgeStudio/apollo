@@ -6,7 +6,7 @@ import pytest
 
 from prometheus.assistant.turns import Turn
 from prometheus.db.models import AiConversation
-from prometheus.studio import activity, overview
+from prometheus.studio import activity, task_list
 from prometheus.studio.projects import Project, ProjectError
 
 
@@ -17,11 +17,11 @@ def _project(folder):
 
 def test_task_fields(tmp_path):
     project = _project(tmp_path)
-    task = overview.add_task(project, "Jump", priority="high", subtasks=[{"title": " land "}])
+    task = task_list.add_task(project, "Jump", priority="high", subtasks=[{"title": " land "}])
     assert task["priority"] == "high"
     assert task["subtasks"] == [{"title": "land", "done": False}]
 
-    overview.edit_task(
+    task_list.edit_task(
         project,
         task["id"],
         detail="from the design",
@@ -29,17 +29,17 @@ def test_task_fields(tmp_path):
         subtasks=[{"title": "land", "done": True}],
         assets=["hero", "hero", " "],
     )
-    (changed,) = overview.tasks(project)
+    (changed,) = task_list.tasks(project)
     assert changed["title"] == "Jump" and changed["assignee"] == "sam"
     assert changed["subtasks"][0]["done"] and changed["assets"] == ["hero"]
 
-    overview.edit_task(project, task["id"], detail="", priority="", assets=[])
-    (changed,) = overview.tasks(project)
+    task_list.edit_task(project, task["id"], detail="", priority="", assets=[])
+    (changed,) = task_list.tasks(project)
     assert (changed["detail"], changed["priority"], changed["assets"]) == ("", "", [])
     assert changed["subtasks"], "what is left out stays"
 
     with pytest.raises(ProjectError):
-        overview.edit_task(project, task["id"], priority="urgent")
+        task_list.edit_task(project, task["id"], priority="urgent")
 
 
 def test_board_route(admin, tmp_path):

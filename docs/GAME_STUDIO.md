@@ -60,7 +60,7 @@ Commands and flags above are to be confirmed by running them; none has been run 
 
 ## What an agent can do with a game
 
-One set of tools for every engine (`studio/game_tools.py`), so an agent knows the game and can
+One set of tools for every engine (`studio/game_tools/`), so an agent knows the game and can
 try it: `game_overview` and `read_design` to read it all; `write_design`, `plan_task` and
 `edit_design` and `update_task` to design and plan; `start_game`, `simulate_game`,
 `run_editor_script`, `export_game`, `install_packages` to run it (an Approve card each time);
@@ -318,7 +318,7 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 - Done when: an agent makes one small change to Dungeon Heart, and the person reviews and merges it.
 
 ### 3. Godot: play (built 2026-12-27)
-- How: `studio/play.py` and the Play page. Pictures come from `godot_capture.gd`, passed to Godot
+- How: `studio/play/` and the Play page. Pictures come from `godot_capture.gd`, passed to Godot
   from outside the project. Tests are `tests/run_tests.gd`, if the game has one. A branch runs only
   after a person agrees, and again after it changes.
 - Since then: agents send input and see the result.

@@ -14,134 +14,29 @@ import re
 import signal
 import subprocess
 import threading
-import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
 from prometheus.studio import commands, market_keys
 from prometheus.studio.env import pipeline_settings
+from prometheus.studio.liveness import job_alive
 from prometheus.studio.projects import Project, ProjectError, ProjectStore
+from prometheus.studio.run_log import parse_progress, pipeline_progress, tail
 
 ID = re.compile(r"^[0-9a-f]{32}$")
 ACTIVE = ("queued", "running")
-ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _lock = threading.RLock()
 _children: dict[str, subprocess.Popen] = {}
 """Runs this process started, kept so their exits are collected (no zombies)."""
-QUIET = 30
-"""Seconds without a heartbeat before a job's pid is taken to belong to something else."""
-_quiet: dict[str, tuple[float, float]] = {}
-"""Per run: the old heartbeat seen, and when. Watched again, as a machine may just have woken."""
 
 
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
-def _alive(pid: int | None) -> bool:
-    if not pid:
-        return False
-    if os.name == "nt":  # os.kill(pid, 0) would send Ctrl+C on Windows
-        import ctypes
-
-        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
-        if handle:
-            ctypes.windll.kernel32.CloseHandle(handle)
-        return bool(handle)
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
-
-
-def _group_alive(pid: int) -> bool:
-    """Whether anything the wrapper started is still running (it leads their process group)."""
-    if os.name == "nt":
-        return False
-    try:
-        os.killpg(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
-
-
 def _job_alive(run: dict, folder: Path) -> bool:
-    pid = run.get("pid")
-    if run["id"] in _children:
-        return True
-    if not pid:
-        return False
-    if not _alive(pid):
-        return _group_alive(pid)  # the wrapper was killed, its work carries on
-    try:
-        beat = (folder / "alive").stat().st_mtime
-    except OSError:
-        return True  # a job from before heartbeats
-    if time.time() - beat < QUIET:
-        return True
-    seen, since = _quiet.get(run["id"], (None, 0.0))
-    if seen != beat:
-        _quiet[run["id"]] = (beat, time.monotonic())
-        return True
-    return time.monotonic() - since < QUIET
-
-
-def tail(file: Path, limit: int = 8192) -> str:
-    try:
-        with file.open("rb") as handle:
-            handle.seek(max(0, file.stat().st_size - limit))
-            return handle.read().decode("utf-8", "replace")
-    except OSError:
-        return ""
-
-
-def parse_progress(text: str) -> dict | None:
-    """How far a run has got, from the end of its log: a tqdm bar, or the last "n/m"."""
-    text = ANSI.sub("", text)
-    bars = re.findall(
-        r"(?:^|[\r\n])([^\r\n|]{0,40}?):?\s*(\d{1,3})%\|[^|]*\|\s*(\d+)/(\d+)\s*"
-        r"\[[\d:]+<([\d:?]+)",
-        text,
-    )
-    if bars:
-        label, percent, done, total, left = bars[-1]
-        fraction = int(done) / int(total) if int(total) else int(percent) / 100
-        label = re.sub(r"^[^\w]+", "", label.strip())
-        return {
-            "fraction": min(fraction, 1),
-            "label": f"{label} {done}/{total}".strip(),
-            "remaining": None if left == "?" else left,
-        }
-    step = re.compile(
-        r"(?:^|[\s\[(])(?:step|stage|phase|view|round|build|frame|batch)?s?\s*\[?(\d{1,5})\s*"
-        r"(?:/|of)\s*(\d{1,5})\]?",
-        re.I,
-    )
-    for line in reversed([ln for ln in re.split(r"[\r\n]+", text) if ln][-12:]):
-        found = [m for m in step.findall(line) if 1 < int(m[1]) >= int(m[0])]
-        if found:
-            done, total = found[-1]
-            return {
-                "fraction": int(done) / int(total),
-                "label": line.strip()[:80],
-                "remaining": None,
-            }
-    return None
-
-
-def pipeline_progress(file: Path) -> dict | None:
-    """What a pipeline run reports about itself (`progress.json`, written by the pipeline)."""
-    try:
-        data = json.loads(file.read_text("utf-8"))
-    except (OSError, ValueError):
-        return None
-    return {**data, "remaining": None} if isinstance(data, dict) else None
+    return run["id"] in _children or job_alive(run, folder)
 
 
 class RunStore:

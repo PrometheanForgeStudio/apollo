@@ -17,10 +17,11 @@ from test_mcp_server import names, rpc, token
 from prometheus.assistant import chat
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
-from prometheus.studio import agent_ui, assets, commands, tools
+from prometheus.studio import agent_ui, assets, commands
 from prometheus.studio.projects import ProjectStore
-from prometheus.studio.runs import RunStore, parse_progress
-from prometheus.studio.tools import TOOLS
+from prometheus.studio.run_log import parse_progress
+from prometheus.studio.runs import RunStore
+from prometheus.studio.tools import TOOLS, library
 from prometheus.tooling import ToolContext
 
 
@@ -409,7 +410,9 @@ def test_a_versions_workflow_is_asked_of_the_pipeline(admin, monkeypatch):
 
     asked: list = []
     monkeypatch.setattr(
-        assets, "run_json", lambda project, *args: asked.append(args) or {"workflow": {"nodes": []}}
+        assets.running,
+        "run_json",
+        lambda project, *args: asked.append(args) or {"workflow": {"nodes": []}},
     )
     res = admin.get("/api/studio/assets/chair-1a2b3c/versions/v0001/workflow")
     assert res.json() == {"workflow": {"nodes": []}}
@@ -430,9 +433,10 @@ def test_a_projects_workflows_are_kept_checked_and_run(
     res = admin.put("/api/studio/workflows/tidy", json={"workflow": graph, "new": True})
     assert res.is_success, res.text
     assert "path is required" in res.json()["problem"]  # a draft is kept, and says what it lacks
-    assert admin.put(
-        "/api/studio/workflows/tidy", json={"workflow": graph, "new": True}
-    ).status_code == 400
+    assert (
+        admin.put("/api/studio/workflows/tidy", json={"workflow": graph, "new": True}).status_code
+        == 400
+    )
     assert [w["id"] for w in admin.get("/api/studio/workflows").json()["workflows"]] == ["tidy"]
     graph["nodes"][0]["params"] = {"path": {"input": "model"}}
     graph["inputs"] = {"model": {}}
@@ -509,8 +513,10 @@ def test_approving_the_last_gate_carries_the_run_on(
         return {"ok": True}
 
     monkeypatch.setattr(assets, "decide", decide)
-    monkeypatch.setattr(assets, "show", lambda *_: record)
-    monkeypatch.setattr(assets, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"})
+    monkeypatch.setattr(assets.running, "show", lambda *_: record)
+    monkeypatch.setattr(
+        assets.running, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"}
+    )
     body = {"version": "v0001", "stage": "validate", "approve": True}
     assert admin.post("/api/studio/assets/a/decide", json=body).json()["run"] == {"id": "r"}
     assert resumed == ["v0001"]
@@ -577,7 +583,7 @@ def test_a_reused_pid_is_not_a_live_job(tmp_path: Path, monkeypatch: pytest.Monk
     assert runs.get(run_id)["status"] == "running"
     os.utime(beat, (0, 0))
     assert runs.get(run_id)["status"] == "running"  # watched first
-    monkeypatch.setattr("prometheus.studio.runs.QUIET", 0)
+    monkeypatch.setattr("prometheus.studio.liveness.QUIET", 0)
     run = runs.get(run_id)
     assert run["status"] == "lost"
 
@@ -774,7 +780,7 @@ def test_an_agent_is_told_why_and_reads_no_scripts_back(app, admin: TestClient) 
     )
     with pytest.raises(ModelRetry, match="nope"):
         by_name["show_asset"](ctx, "nope")
-    shown = tools._without_scripts({"params": {"script": "x" * 300}, "stages": [{"script": "a"}]})
+    shown = library._without_scripts({"params": {"script": "x" * 300}, "stages": [{"script": "a"}]})
     assert "left out" in shown["params"]["script"] and shown["stages"] == [{"script": "a"}]
 
 
@@ -785,7 +791,9 @@ def test_a_build_script_needs_no_card_and_stays_from_those_who_only_look(monkeyp
     assert "run_build_script" in offered_tools(TOOLS, proposing=True)
 
     ran: list[str] = []
-    monkeypatch.setattr(assets, "run_json", lambda project, *args, **k: ran.extend(args) or {})
+    monkeypatch.setattr(
+        assets.processing, "run_json", lambda project, *args, **k: ran.extend(args) or {}
+    )
     assets.build(None, "crate", "lid", "pass", "v0001", look=False)
     assert ran[:2] == ["blender", "crate"]
     assert ran[3:] == ["--name=lid", "--start=v0001", "--no-look"]

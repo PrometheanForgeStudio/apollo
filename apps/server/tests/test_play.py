@@ -14,11 +14,20 @@ from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
 
 from prometheus.mcp_server import offered_tools
-from prometheus.studio import builds, game_tools, overview, play
+from prometheus.studio import builds, game_tools, play, task_list
+from prometheus.studio.play import drive, logs, results, sandbox, session
+from prometheus.studio.play.engines import base as engine_base
+from prometheus.studio.play.engines import godot as godot_engine
+from prometheus.studio.play.engines.base import Engine
+from prometheus.studio.play.engines.godot import Godot
+from prometheus.studio.play.engines.unity import Unity
+from prometheus.studio.play.engines.web import Web
+from prometheus.studio.play.model import Run
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext, preapproved
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the stand-in is a script")
+
 
 @pytest.fixture(autouse=True)
 def no_sandbox(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -175,7 +184,7 @@ def test_script_errors_fail_tests_that_end_well(admin: TestClient, game: Path) -
 def test_a_script_error_does_not_leave_tests_hanging(
     admin: TestClient, game: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(play, "QUIET_AFTER_ERROR", 1)
+    monkeypatch.setattr(drive, "QUIET_AFTER_ERROR", 1)
     (game / "tests").mkdir()
     (game / "tests" / "run_tests.gd").write_text("hangs", "utf-8")
     run(admin, kind="tests")
@@ -399,9 +408,9 @@ def test_a_closed_branch_leaves_the_games_own_tests(
     run(admin, kind="tests")
     wait(admin, lambda s: not s["busy"])
     # As if that run had been of a branch that is merged and gone by now.
-    play._runs[ctx.deps.data_dir].build = "gone"
+    session._runs[ctx.deps.data_dir].build = "gone"
     gone = {"worktree": str(game / "no-such-copy")}
-    monkeypatch.setattr(play.builds, "get", lambda *_: gone)
+    monkeypatch.setattr(builds, "get", lambda *_: gone)
     assert game_tools.game_overview(ctx)["has_tests"]
 
 
@@ -511,7 +520,7 @@ def test_unreal_compiles_then_tests(
     admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     binaries = tmp_path / "Engine" / "Binaries" / "Host"
-    tools = tmp_path / "Engine" / "Build" / "BatchFiles" / play.HOST
+    tools = tmp_path / "Engine" / "Build" / "BatchFiles" / engine_base.HOST
     binaries.mkdir(parents=True)
     tools.mkdir(parents=True)
     uat = tools.parent / "RunUAT.sh"
@@ -526,7 +535,7 @@ def test_unreal_compiles_then_tests(
     assert admin.post("/api/studio/projects/new-game", json=body).status_code == 200
     assert (tmp_path / "Probe" / "Source" / "Probe" / "Probe.Build.cs").is_file()
     state = admin.get("/api/studio/play").json()
-    assert state["has_tests"] and state["presets"][0]["name"] == play.HOST
+    assert state["has_tests"] and state["presets"][0]["name"] == engine_base.HOST
     run(admin, kind="tests")
     log = wait(admin, lambda s: not s["busy"])["log"]
     assert log.index("Build.sh ProbeEditor") < log.index("UnrealEditor-Cmd ")
@@ -582,7 +591,7 @@ def test_a_test_run_marks_each_criterion(admin: TestClient, app, game: Path) -> 
     task = admin.post(
         "/api/studio/overview/tasks", json={"title": "Jump", "criteria": wanted}
     ).json()
-    keys = [overview.check_key(c) for c in wanted]
+    keys = [task_list.check_key(c) for c in wanted]
     # The stand-in runs the tests of the folder it is given; this one says what to print.
     (game / "tests").mkdir(exist_ok=True)
     (game / "tests" / "run_tests.gd").write_text("extends SceneTree\n", "utf-8")
@@ -624,9 +633,9 @@ def test_an_ok_from_a_failed_run_is_not_a_pass(tmp_path: Path) -> None:
         "APOLLO-CHECK 0000000b ok\nAPOLLO-CHECK [0000000c] ok\n",
         "utf-8",
     )
-    check = play.Run("tests", "Dungeon", None, log, log, log)
-    assert play._checks(check, 0, True) == {"0000000a": "ok", "0000000b": "fail", "0000000c": "ok"}
-    assert play._checks(check, 0, False) == {"0000000b": "fail"}
+    check = Run("tests", "Dungeon", None, log, log, log)
+    assert logs.checks(check, 0, True) == {"0000000a": "ok", "0000000b": "fail", "0000000c": "ok"}
+    assert logs.checks(check, 0, False) == {"0000000b": "fail"}
 
 
 def test_a_branch_keeps_its_test_result_after_the_game_is_tested(tmp_path: Path) -> None:
@@ -634,8 +643,8 @@ def test_a_branch_keeps_its_test_result_after_the_game_is_tested(tmp_path: Path)
     log = tmp_path / "studio" / "play" / "log.txt"
     log.parent.mkdir(parents=True)
     for build, code in (("abc", 1), (None, 0)):
-        run = play.Run("tests", "Dungeon", build, log, log, log, exit_code=code)
-        play._remember(run)
+        run = Run("tests", "Dungeon", build, log, log, log, exit_code=code)
+        results.remember(run)
     assert play.branch_tests(tmp_path, project, "abc")["exit_code"] == 1
     assert list(play.last_results(tmp_path, project)) == ["tests"]
 
@@ -664,14 +673,14 @@ def test_a_branch_run_reaches_only_the_branch_and_its_saves(
     (copy / ".git").write_text("gitdir: elsewhere")
     (copy / "project.godot").write_text("config_version=5\n")
     script = HOSTILE.replace("SECRET", str(tmp_path / "secret"))
-    (copy / play.TESTS).write_text(script)
+    (copy / godot_engine.TESTS).write_text(script)
     log = tmp_path / "log.txt"
-    run = play.Run("tests", "Dungeon", "abc", log, log, log, saves=saves, folder=copy)
-    steps = play._steps(run, {"id": "godot", "program": shutil.which("godot")}, copy, tmp_path)
-    engine = {"id": "godot", "program": shutil.which("godot")}
-    wrapped = play._sandbox(run, steps, tmp_path, engine, copy / "apollo" / "shots")
+    run = Run("tests", "Dungeon", "abc", log, log, log, saves=saves, folder=copy)
+    engine = Godot(shutil.which("godot"))
+    steps = engine.steps(run, copy, tmp_path)
+    wrapped = sandbox.wrap(run, steps, tmp_path, engine, copy / "apollo" / "shots")
     assert wrapped
-    play._drive(run, wrapped, True)
+    drive.drive(run, engine, wrapped, True)
     out = log.read_text("utf-8", errors="replace")
     assert run.exit_code == 0, out
     for line in ("read false", "wrote false", "saved true", "git false"):
@@ -687,16 +696,16 @@ def test_what_is_sandboxed_and_what_it_may_write(
     shots = game / "apollo" / "shots"
     for folder in (game, saves, work / "io"):
         folder.mkdir(parents=True)
-    (game / play.PRESETS).write_text(
+    (game / godot_engine.PRESETS).write_text(
         '[preset.0]\nname="Web"\nplatform="Web"\n\n[preset.1]\nname="Phone"\nplatform="Android"\n'
     )
-    godot = {"id": "godot", "program": "godot"}
+    godot = Godot("godot")
 
-    def wrapped(kind: str, engine: dict = godot, preset: str = "") -> list[str] | None:
+    def wrapped(kind: str, engine: Engine = godot, preset: str = "") -> list[str] | None:
         log, request = work / "log.txt", work / "io" / "shot-request"
-        run = play.Run(kind, "g", None, log, request, request, saves=saves, folder=game)
+        run = Run(kind, "g", None, log, request, request, saves=saves, folder=game)
         run.preset = preset
-        steps = play._sandbox(run, [(["true"], 1)], tmp_path, engine, shots)
+        steps = sandbox.wrap(run, [(["true"], 1)], tmp_path, engine, shots)
         return steps and steps[0][0]
 
     window = wrapped("game")
@@ -707,9 +716,9 @@ def test_what_is_sandboxed_and_what_it_may_write(
     for kind, preset in (("tests", ""), ("export", "Web")):
         assert (argv := wrapped(kind, preset=preset)) and "--window" not in argv
     assert wrapped("export", preset="Phone") is None
-    web = {"id": "threejs", "program": "/usr/local/bin/node"}
+    web = Web("/usr/local/bin/node")
     assert wrapped("tests", web) and not wrapped("install", web) and not wrapped("game", web)
-    assert wrapped("game", {"id": "unity", "program": "unity"}) is None
+    assert wrapped("game", Unity("unity")) is None
 
     # A link in the game doesn't lead the game's writes out of it.
     shutil.rmtree(shots)

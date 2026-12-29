@@ -25,7 +25,7 @@ from prometheus.api.chat import start_reply
 from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import history
 from prometheus.db.models import AiConversation, User
-from prometheus.studio import builds, overview, play
+from prometheus.studio import builds, overview, play, task_list
 from prometheus.studio.projects import Project, ProjectError, ProjectStore
 
 log = logging.getLogger(__name__)
@@ -174,9 +174,9 @@ class _Work:
         branches = builds.open_builds(self.data, self.project)
         if sum(task_id in branches for task_id in taken) >= MAX_UNMERGED:
             return
-        items = overview.tasks(self.project)
+        items = task_list.tasks(self.project)
         # The highest priority first, then the order of the list.
-        rank = {name: i for i, name in enumerate(reversed(overview.PRIORITIES))}
+        rank = {name: i for i, name in enumerate(reversed(task_list.PRIORITIES))}
         task = next(
             (
                 t
@@ -186,7 +186,7 @@ class _Work:
                 and not t.get("assignee")
                 and t.get("id") not in taken
                 and t.get("id") not in branches
-                and not overview.waiting_for(t, items)
+                and not task_list.waiting_for(t, items)
                 # Marked done is not merged: the code it needs would be missing.
                 and not any(i in branches for i in t.get("depends_on", []))
             ),
@@ -276,7 +276,7 @@ class _Work:
         )
 
     def _task(self, task_id: str) -> dict:
-        return next((t for t in overview.tasks(self.project) if t.get("id") == task_id), {})
+        return next((t for t in task_list.tasks(self.project) if t.get("id") == task_id), {})
 
     def _checks(self, task: dict) -> list[dict]:
         if not task.get("criteria"):
@@ -313,7 +313,7 @@ class _Work:
             f"from the left, {round(n['y'] * 100)}% from the top)"
             for n in task.get("notes", [])
         ]
-        criteria = [f"- [{overview.check_key(c)}] {c}" for c in task.get("criteria", [])]
+        criteria = [f"- [{task_list.check_key(c)}] {c}" for c in task.get("criteria", [])]
         brief = overview.brief(self.project).strip()
         steps = [f"- {s['title']}" for s in task.get("subtasks", []) if not s.get("done")]
         return "\n\n".join(

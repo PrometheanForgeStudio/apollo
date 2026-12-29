@@ -5,28 +5,26 @@ from typing import Any, Literal
 from pydantic_ai import BinaryContent, ModelRetry, RunContext, Tool
 
 from prometheus.studio import assets
+from prometheus.studio.agent_context import active_project
 from prometheus.studio.page import HUB, NoPage, png
 from prometheus.studio.pipeline import PipelineError
-from prometheus.studio.projects import Project, ProjectStore
 from prometheus.tooling import ToolContext
 
 View = Literal["angle", "front", "back", "left", "right", "top", "bottom"]
 
 
-def _project(ctx: RunContext[ToolContext]) -> Project:
-    return ProjectStore(ctx.deps.data_dir).active()
-
-
 def _send(ctx: RunContext[ToolContext], kind: str, args: dict[str, Any]) -> dict[str, Any]:
     try:
-        return HUB.send(_project(ctx).name, kind, {k: v for k, v in args.items() if v is not None})
+        return HUB.send(
+            active_project(ctx).name, kind, {k: v for k, v in args.items() if v is not None}
+        )
     except NoPage as exc:
         raise ModelRetry(str(exc)) from None
 
 
 def _version(ctx: RunContext[ToolContext], asset_id: str, version: str | None) -> str:
     try:
-        versions = assets.show(_project(ctx), asset_id)["versions"]
+        versions = assets.show(active_project(ctx), asset_id)["versions"]
     except (ValueError, PipelineError) as exc:
         raise ModelRetry(str(exc)) from None
     if not versions:
@@ -43,7 +41,7 @@ def get_selection(ctx: RunContext[ToolContext]) -> dict:
     when they say "this", "here" or "what I am looking at".
     """
     try:
-        return HUB.state(_project(ctx).name)
+        return HUB.state(active_project(ctx).name)
     except NoPage as exc:
         raise ModelRetry(str(exc)) from None
 
