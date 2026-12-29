@@ -20,7 +20,7 @@ import {
 import { runHref, studio, useStudio } from "@/lib/studio/api"
 import type { Component, Run } from "@/lib/studio/types"
 import { AddOns } from "./addons"
-import { MarketKeys } from "./market"
+import { MarketKeys } from "./market/keys"
 import { Confirm, Muted, Problem, failed } from "./common"
 
 const GROUPS: {

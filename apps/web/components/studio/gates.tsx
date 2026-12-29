@@ -10,7 +10,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { studio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
 import { Confirm, done } from "./common"
-import { MarketListing } from "./market"
+import { MarketListing } from "./market/listing"
 
 export type Deciding = {
   asset: string

@@ -9,7 +9,7 @@ import { studio } from "@/lib/studio/api"
 import { fixesFor, type Fix } from "@/lib/studio/fixes"
 import type { Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
 import { done, failed } from "./common"
-import { ValidationTable } from "./panels"
+import { ValidationTable } from "@/components/studio/validation-table"
 
 /** The checks, and under them what to do about each one that did not pass. */
 export function Findings({
