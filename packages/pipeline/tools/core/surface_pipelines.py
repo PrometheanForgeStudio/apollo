@@ -7,7 +7,8 @@ import random
 import shutil
 
 from tools.core.pipeline import ParamSpec, Pipeline, RunState, Stage, StageFailed
-from tools.core.pipelines import _PICTURE_LICENCES, _licences_md, _painter, _ranged, _required
+from tools.core.pipelines import (_PICTURE_LICENCES, _licences_md, _painter, _ranged, _required,
+                                  _sprite_preview as _preview, _stage_of)
 from tools.core.providers import StageContext, StageOutput
 from tools.core.storage import now, read_json, slug
 from tools.core import validation
@@ -29,6 +30,14 @@ def _fraction(p: dict, name: str, default: float, high: float = 1.0) -> float:
     if not 0 <= value <= high:
         raise ValueError(f"{name} must be between 0 and {high}, not {value}")
     return value
+
+
+# The words put around what is asked for, so that the picture suits its use.
+TILE_FRAME = "{}, top-down game ground texture filling the whole picture, evenly lit, no border, no objects"
+PIXEL_TILE_FRAME = TILE_FRAME + ", pixel art"
+MATERIAL_FRAME = ("{}, flat surface material seen straight on, filling the whole picture, "
+                  "even light, no shadows, no perspective")
+FRAMES = (PIXEL_TILE_FRAME, TILE_FRAME, MATERIAL_FRAME)
 
 
 def _pictures(p: dict, prompts: list[str], frame: str) -> tuple[list[Stage], list[str]]:
@@ -66,15 +75,10 @@ def _tail(p: dict, made: str, check, engine_inputs: dict[str, str]) -> list[Stag
             Stage("engine-check", builtin=_engine_verdict, title="Check the Godot load", marks="engine-verified",
                   inputs={"engine": "engine-import:report", "layout": f"{made}:layout"}, optional=True),
         ]
-    stages.append(Stage("package", builtin=_package, title="Package", params={"made": made},
-                        inputs={"report": "validate:report"}, marks="exported", approval="before"))
+    stages.append(Stage("package", builtin=_package, title="Package",
+                        inputs={"report": "validate:report", "layout": f"{made}:layout"},
+                        marks="exported", approval="before"))
     return stages
-
-
-def _preview(state: RunState, ctx: StageContext) -> StageOutput:
-    out = ctx.work_dir / "preview.png"
-    shutil.copy2(ctx.inputs["image"], out)
-    return StageOutput({"png": out}, kinds={"png": "image.png"})
 
 
 def _finish(state: RunState, ctx: StageContext, report: validation.Report, key: str) -> StageOutput:
@@ -152,12 +156,13 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     record = state.record
     asset = state.library.get(record["asset_id"])
     engine = record["params"].get("engine") or "godot"
-    made = ctx.params["made"]
+    made = _stage_of(state, ctx.inputs["layout"])
+    kind = "tiles" if "tiles" in read_json(ctx.inputs["layout"]) else "maps"
     name = slug(asset["name"])
     pkg = ctx.work_dir / name
     pkg.mkdir(parents=True)
     files, kinds = {}, {}
-    for key in FILES[made]:
+    for key in FILES[kind]:
         art = record["artifacts"][f"{made}:{key}"]
         files[key] = pkg / art["path"].rsplit("/", 1)[-1]
         shutil.copy2(state.version_dir / art["path"], files[key])
@@ -165,7 +170,7 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     if engine != "godot":
         files.pop("resource").unlink()
         kinds.pop("resource")
-    main = record["artifacts"][f"{made}:{FILES[made][0]}"]
+    main = record["artifacts"][f"{made}:{FILES[kind][0]}"]
     files["validation"] = pkg / "validation.json"
     shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
     files["licences"] = pkg / "LICENSES.md"
@@ -216,8 +221,7 @@ def _tileset_stages(p: dict) -> list[Stage]:
     names = [t.strip() for t in str(p.get("prompt") or "").replace(";", "\n").splitlines() if t.strip()]
     if len(names) > 16:
         raise ValueError("draw at most 16 tiles at a time")
-    frame = ("{}, top-down game ground texture filling the whole picture, evenly lit, no border, no objects"
-             + (", pixel art" if pixel else ""))
+    frame = PIXEL_TILE_FRAME if pixel else TILE_FRAME
     stages, pictures = _pictures(p, names, frame)
     stages.append(Stage("tiles", capability="image.tiles", provider="2d", title="Make the tileset", marks="processed",
                         inputs={f"image_{n}": ref for n, ref in enumerate(pictures, 1)},
@@ -229,9 +233,7 @@ def _material_stages(p: dict) -> list[Stage]:
     size = _ranged(p, "size", 1024, 64, 4096)
     join = _choice(p, "seamless", ("yes", "no"), "yes") == "yes"
     what = str(p.get("prompt") or p.get("brief") or "").strip()
-    stages, pictures = _pictures(p, [what] if what else [],
-                                 "{}, flat surface material seen straight on, filling the whole picture, "
-                                 "even light, no shadows, no perspective")
+    stages, pictures = _pictures(p, [what] if what else [], MATERIAL_FRAME)
     stages.append(Stage("maps", capability="image.material", provider="2d", title="Make the maps", marks="processed",
                         inputs={"image": pictures[0]},
                         params={"size": size, "seamless": join,

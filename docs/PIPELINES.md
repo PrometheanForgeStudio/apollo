@@ -417,7 +417,18 @@ a file or prompt into an input that defaults to the one it was exported with.
 
 Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-background`,
 `mesh.from-image`, `mesh.paint-from-photo`, `mesh.procedural`, `mesh.inspect`, `mesh.process`,
-`mesh.preview`, `check.prop`, `engine.export`. `NODE_TYPES` holds their ports and parameters.
+`mesh.preview`, `check.prop`, `engine.export`. For 2D: `image.pixelize`, `image.part`,
+`image.place-parts`, `image.sprites`, `image.tiles`, `image.material`, `version.picture`,
+`version.part`, `preview.picture`, `check.sprites`, `check.tileset`, `check.material`,
+`godot.load-resource`, `check.godot-resource`, `export.sprites`, `export.surface`. For audio:
+`file.audio`, `audio.music`, `audio.sfx-preset`, `audio.sfx`, `audio.process`, `check.audio`,
+`export.audio`. `NODE_TYPES` holds their ports and parameters.
+
+- Some nodes take any number of connections on numbered or named ports: `image_1`, `image_2`, …,
+  `audio_1`, …, and `part_<name>`.
+- A workflow has at most one export node and one check node.
+- `seed_offset` adds to the run's seed, so that several pictures or sounds differ. `frame` on
+  `image.generate` is the text put around the prompt, with `{}` where the prompt goes.
 
 - A node has `id`, `type`, and optionally `title`, `provider`, `params`, `approval` (`none`, `before`,
   `after`) and `position`. Anything else is refused.

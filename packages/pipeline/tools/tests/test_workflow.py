@@ -3,6 +3,8 @@
 import copy
 import json
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -86,14 +88,47 @@ class Export(unittest.TestCase):
         with self.assertRaisesRegex(PlanError, "no node type for lods"):
             workflow.export(pipelines.get("prop-3d"), {"lods": "2"})
 
-    def test_a_package_step_of_its_own_is_refused_like_any_other(self):
-        """2D, audio and prop sheet pipelines package without the engine tail."""
-        cases = {"prop-sheet-3d": {"image": "a.png"}, "sprite-2d": {"prompt": "x"},
-                 "tileset-2d": {"prompt": "x"}, "texture-pbr": {"prompt": "x"},
-                 "music": {"prompt": "x"}, "sfx": {}}
-        for name, params in cases.items():
-            with self.subTest(name), self.assertRaisesRegex(PlanError, "no node type for .*package"):
-                workflow.export(pipelines.get(name), params)
+    def test_a_package_step_with_no_node_type_is_refused(self):
+        with self.assertRaisesRegex(PlanError, "no node type for .*package"):
+            workflow.export(pipelines.get("prop-sheet-3d"), {"image": "a.png"})
+
+    def test_the_2d_and_audio_pipelines_are_workflows(self):
+        def shape(stages, seeded):
+            return [(s.id, s.title, s.capability, s.provider, s.inputs, s.approval, s.marks, s.optional, s.timeout_s,
+                     getattr(s.builtin, "__qualname__", None),
+                     {k: v for k, v in s.params.items() if v is not None and (seeded or k != "seed")}) for s in stages]
+
+        parts = [{"name": "arm", "box": [0.1, 0.2, 0.4, 0.6]},
+                 {"name": "leg", "box": [0.5, 0.5, 0.9, 0.9], "from": "v0001"}]
+        cases = {
+            "sprite-2d": [{"prompt": "a knight", "variations": 3}, {"source": "import", "image": "a.png"},
+                          {"prompt": "a knight", "style": "pixel", "redraw": "yes"},
+                          {"parts_version": "v0001", "parts": parts}],
+            "tileset-2d": [{"prompt": "grass\nstone path"}, {"prompt": "grass", "style": "pixel", "engine": "generic"},
+                           {"source": "import", "image": "a.png"}],
+            "texture-pbr": [{"prompt": "oak planks"}, {"source": "import", "image": "a.png"}],
+            "music": [{"prompt": "boss fight"}, {"source": "import", "audio": "a.wav", "loop": "no"}],
+            "sfx": [{"variations": 3}, {"source": "prompt", "prompt": "door", "variations": 2},
+                    {"source": "import", "audio": "a.wav"}],
+        }
+        for name, given in cases.items():
+            for case in given:
+                with self.subTest(name, **{"case": str(case)}):
+                    params = {"name": "thing", "engine": "godot", **case}
+                    data = workflow.export(pipelines.get(name), params)
+                    seeded = "parts_version" not in case    # those steps do not take the run's seed
+                    built = pipelines.get(name).build({**params, "seed": 41})
+                    again = workflow.compile_workflow(data)
+                    stages = again.build({"name": "thing", "engine": params["engine"], "seed": 41})
+                    self.assertEqual(shape(stages, seeded), shape(built, seeded))
+                    self.assertEqual(again.main_artifact, pipelines.get(name).main_artifact)
+
+    def test_a_framed_prompt_is_asked_for_without_its_frame(self):
+        data = workflow.export(pipelines.get("texture-pbr"), {"prompt": "oak planks"})
+        self.assertEqual(data["inputs"]["prompt"]["default"], "oak planks")
+        drawn = workflow.compile_workflow(data).build({"prompt": "slate"})[0]
+        self.assertIn("slate, flat surface material", drawn.params["prompt"])
+        self.assertEqual(drawn.title, "Draw slate")
 
 
 class Inputs(unittest.TestCase):
@@ -140,6 +175,28 @@ class Inputs(unittest.TestCase):
         data = workflow.export(pipelines.get("prop-3d"), {"source": "import", "path": "a.glb"})
         self.assertEqual(data["inputs"]["path"]["default"], "a.glb")
         self.assertEqual(self.params(data, path="b.glb")["path"], "b.glb")
+
+
+class Connections(unittest.TestCase):
+    def test_the_module_imports_on_its_own(self):
+        root = Path(__file__).resolve().parents[2]
+        done = subprocess.run([sys.executable, "-c", "import tools.core.workflow"], cwd=root, capture_output=True)
+        self.assertEqual(done.returncode, 0, done.stderr.decode())
+
+    def test_what_is_refused(self):
+        audio = node("a", "file.audio", params={"path": "a.wav"})
+        cases = [
+            (graph([node("t", "image.tiles")], []), r"connected to image_\*"),
+            (graph([audio, node("c", "check.audio")], [edge("a", "audio", "c", "audio_x")]), "no such port"),
+            (graph([audio, node("c", "check.audio"), node("d", "check.audio")],
+                   [edge("a", "audio", "c", "audio_1"), edge("a", "audio", "d", "audio_1")]), "one check node"),
+            (graph([node("m", "file.picture", params={"path": "a.png"}), node("maps", "image.material"),
+                    node("c", "check.tileset")],
+                   [edge("m", "image", "maps", "image"), edge("maps", "layout", "c", "layout")]), "does not fit"),
+        ]
+        for data, message in cases:
+            with self.subTest(message), self.assertRaisesRegex(PlanError, message):
+                workflow.compile_workflow(data)
 
 
 class Run(unittest.TestCase):

@@ -24,7 +24,10 @@ from pathlib import Path
 
 from tools.core import engines
 from tools.core.pipeline import Pipeline, PlanError, Stage
-from tools.core.pipelines import _validate_prop, get as builtin_pipeline
+from tools.core.pipelines import (_animation_parts, _package_sprites, _part_drawing, _parts_base, _sprite_preview,
+                                  _validate_prop, _validate_sprites, get as builtin_pipeline)
+# After `pipelines`, which these two and it import each other through.
+from tools.core import audio_pipelines as audio, surface_pipelines as surfaces
 from tools.core.providers.importer import MODELS
 from tools.core.storage import FileLock, Locked, slug
 
@@ -58,6 +61,16 @@ class NodeType:
     marks: str | None = None
     timeout_s: float | None = None
     optional: bool = False
+    builtin: object = None                  # the function that does it, when Apollo does
+    many: dict[str, tuple[str, str]] = field(default_factory=dict)   # port prefix -> (type, suffix pattern)
+    gates: tuple[str, ...] = APPROVALS
+
+    def takes(self, port: str) -> str | None:
+        """The type an input port takes ("a|b": either), or None when there is no such port."""
+        if port in self.inputs:
+            return self.inputs[port]
+        return next((kind for prefix, (kind, suffix) in self.many.items()
+                     if port.startswith(prefix) and re.fullmatch(suffix, port[len(prefix):])), None)
 
 
 _IMPORT = {"path": str, "licence": str, "licence_note": str}
@@ -102,9 +115,125 @@ NODE_TYPES: dict[str, NodeType] = {
                            outputs={"report": ("report", "report")},
                            params={"max_triangles": int, "target_height_m": float, "max_texture_px": int},
                            defaults={"max_triangles": 20000, "max_texture_px": 2048},
-                           title="Validate (prop-3d profile)", marks="validated"),
-    ENGINE_EXPORT: NodeType(inputs={"mesh": "mesh"}),
+                           title="Validate (prop-3d profile)", marks="validated", builtin=_validate_prop),
+    ENGINE_EXPORT: NodeType(inputs={"mesh": "mesh"}, gates=("none", "before")),
 }
+
+_NUMBERED = r"\d+"
+_PICTURES = {"image_": ("image", _NUMBERED)}
+
+
+def _picture_type(capability: str, provider: str, title: str, outputs: dict, **more) -> NodeType:
+    return NodeType(capability, provider, outputs=outputs, title=title, **more)
+
+
+def _own(builtin, title: str, **more) -> NodeType:
+    return NodeType(builtin=builtin, title=title, **more)
+
+
+def _export(builtin, title: str, inputs: dict) -> NodeType:
+    return NodeType(builtin=builtin, title=title, inputs=inputs, marks="exported", gates=("none", "before"))
+
+
+_SFX_PARAMS = {"seed": int, "seed_offset": int}
+_PROCESS = {"trim": bool, "one_shot": bool, "loop": bool, "composed": bool, "bpm": int, "loop_seconds": float,
+            "target_lufs": float}
+_MATERIAL = {"size": int, "seamless": bool, "normal_strength": float, "roughness": float, "metallic": float}
+_SPRITES = {"transparent": bool, "split": bool, "size": int, "pixel": bool, "colours": int, "padding": int,
+            "square": bool, "svg": bool, "block": float, "lattice": int}
+_MAPS = ("albedo", "height", "normal", "roughness")
+
+NODE_TYPES["image.generate"].params.update(frame=str, seed_offset=int)
+NODE_TYPES.update({
+    # 2D
+    "image.pixelize": _picture_type(
+        "image.pixelize", "mflux-pixelize", "Redraw as pixel art", {"image": ("image", "image")},
+        inputs={"image": "image"}, params={"canvas": int, "seed": int, "seed_offset": int},
+        defaults={"canvas": 64}, marks="generated", timeout_s=1800),
+    "image.part": _picture_type(
+        "image.part", "mflux-part", "Draw one part", {"image": ("image", "image")}, inputs={"image": "image"},
+        params={"what": str, "seed": int, "seed_offset": int}, required=("what",), marks="generated",
+        timeout_s=1800),
+    "image.place-parts": _picture_type(
+        "image.place-parts", "place-parts", "Put the parts in place", {"placement": ("placement", "placement")},
+        inputs={"reference": "image"}, many={"part_": ("image", r"[a-z0-9_-]+")}, params={"parts": list},
+        required=("parts",), marks="processed", timeout_s=1800),
+    "image.sprites": _picture_type(
+        "image.sprites", "sprite-process", "Make the sprites",
+        {"atlas": ("image", "atlas"), "atlas_map": ("json", "atlas_map"), "report": ("sprite-report", "report")},
+        inputs={"placement": "placement"}, optional_inputs=("placement",), many=_PICTURES, params=_SPRITES,
+        defaults={"transparent": True, "split": False, "size": None, "pixel": False, "colours": None, "padding": 2,
+                  "square": False, "svg": False, "block": None, "lattice": None},
+        marks="processed", timeout_s=900),
+    "image.tiles": _picture_type(
+        "image.tiles", "2d", "Make the tileset",
+        {"atlas": ("image", "atlas"), "resource": ("resource", "resource"), "layout": ("tileset", "layout")},
+        many=_PICTURES, params={"tile_size": int, "cell_size": int, "pixel": bool, "seamless": bool},
+        defaults={"tile_size": 64, "cell_size": None, "pixel": False, "seamless": True}, marks="processed"),
+    "image.material": _picture_type(
+        "image.material", "2d", "Make the maps",
+        {**{m: ("image", m) for m in _MAPS}, "resource": ("resource", "resource"),
+         "layout": ("material", "layout")},
+        inputs={"image": "image"}, params=_MATERIAL,
+        defaults={"size": 1024, "seamless": True, "normal_strength": 1.0, "roughness": 0.8, "metallic": 0.0},
+        marks="processed"),
+    "version.picture": _own(_parts_base, "Take the picture of a version", outputs={"image": ("image", "picture")},
+                            params={"version": str}, required=("version",), marks="generated"),
+    "version.part": _own(None, "Take a part of a version", outputs={"image": ("image", "image")},
+                         params={"version": str, "part": str}, required=("version", "part"), marks="generated"),
+    "preview.picture": _own(_sprite_preview, "Preview", inputs={"image": "image"},
+                            outputs={"png": ("image", "png")}),
+    "godot.load-resource": NodeType(
+        "engine.import-check.godot-resource", "godot-import", title="Load it in Godot",
+        inputs={"resource": "resource", **{port: "image" for port in ("atlas", *_MAPS)}},
+        optional_inputs=("atlas", *_MAPS), outputs={"report": ("godot-report", "report")},
+        timeout_s=900, optional=True),
+    "check.godot-resource": _own(
+        surfaces._engine_verdict, "Check the Godot load",
+        inputs={"engine": "godot-report", "layout": "tileset|material"},
+        outputs={"report": ("report", "report")}, marks="engine-verified", optional=True),
+    "check.tileset": _own(surfaces._check_tiles, "Check the tiles", inputs={"layout": "tileset"},
+                          outputs={"report": ("surface-check", "report")}, marks="validated"),
+    "check.material": _own(surfaces._check_maps, "Check the maps", inputs={"layout": "material"},
+                           outputs={"report": ("surface-check", "report")}, marks="validated"),
+    "check.sprites": _own(_validate_sprites, "Check the sprites", inputs={"report": "sprite-report"},
+                          outputs={"report": ("sprite-check", "report")}, params={"colours": int, "transparent": bool},
+                          defaults={"colours": None, "transparent": True}, marks="validated"),
+    "export.surface": _export(surfaces._package, "Package", {"report": "surface-check",
+                                                             "layout": "tileset|material"}),
+    "export.sprites": _export(_package_sprites, "Package the sprites", {"report": "sprite-check", "atlas": "image"}),
+    # Audio
+    "file.audio": NodeType("source.import", "file-import", outputs={"audio": ("audio", "source")}, params=_IMPORT,
+                           required=("path",), title="Sound from a file", marks="generated"),
+    "audio.music": NodeType(
+        "audio.generate.music", "ace-step", outputs={"audio": ("audio", "audio")},
+        params={"prompt": str, "lyrics": str, "duration": float, "seed": int, "bpm": int, "key": str,
+                "planning": bool, "seed_offset": int},
+        defaults={"lyrics": "", "duration": 60.0, "bpm": None, "key": "", "planning": False},
+        required=("prompt",), title="Make the music", marks="generated", timeout_s=3600),
+    "audio.sfx-preset": NodeType(
+        "audio.generate.sfx", "sfx-synth", outputs={"audio": ("audio", "audio")},
+        params={"preset": str, **_SFX_PARAMS}, defaults={"preset": "click"}, title="Make the sound",
+        marks="generated", timeout_s=3600),
+    "audio.sfx": NodeType(
+        "audio.generate.sfx", "moss-sfx", outputs={"audio": ("audio", "audio")},
+        params={"prompt": str, "seconds": float, "steps": int, **_SFX_PARAMS},
+        defaults={"seconds": 5.0, "steps": 100}, required=("prompt",), title="Make the sound", marks="generated",
+        timeout_s=3600),
+    "audio.process": NodeType(
+        "audio.process", "ffmpeg-audio", inputs={"audio": "audio"},
+        outputs={"audio": ("audio", "audio"), "ogg": ("audio", "ogg"), "report": ("report", "report")},
+        params=_PROCESS, defaults={"trim": True}, title="Trim and set the loudness",
+        marks="processed", timeout_s=900),
+    "check.audio": _own(audio._validate_audio, "Check the audio", many={"audio_": ("audio", _NUMBERED)},
+                        outputs={"report": ("audio-check", "report")},
+                        params={"target_lufs": float, "one_shot": bool},
+                        defaults={"target_lufs": -24.0, "one_shot": False}, marks="validated"),
+    "export.audio": _export(audio._package_audio, "Package the audio", {"report": "audio-check"}),
+})
+# A version has one check record and one export folder.
+_CHECKS = tuple(t for t in NODE_TYPES if t.startswith("check.") and t != "check.godot-resource")
+_EXPORTS = (ENGINE_EXPORT, *(t for t in NODE_TYPES if t.startswith("export.")))
 
 
 def _value_ok(value: object, kind: type) -> bool:
@@ -132,7 +261,7 @@ def _only(data: dict, known: tuple[str, ...], what: str, problems: list[str]) ->
 
 def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
     nodes: dict[str, dict] = {}
-    exports = 0
+    exports = checks = 0
     for node in data.get("nodes") or []:
         if not isinstance(node, dict) or not _ID.match(str(node.get("id") or "")):
             problems.append(f"a node needs an id of a-z, 0-9, _ . - (got {node!r:.60})")
@@ -143,15 +272,17 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
         if kind is None:
             problems.append(f"node {nid}: no node type {node.get('type')!r}; known: {', '.join(NODE_TYPES)}")
             continue
-        export = node["type"] == ENGINE_EXPORT
+        export = node["type"] in _EXPORTS
         exports += export
+        checks += node["type"] in _CHECKS
         if nid in nodes:
             problems.append(f"node id {nid!r} used twice")
-        if nid in _RESERVED and not (export and nid == "package"):
+        engine_load = node["type"] in ("godot.load-resource", "check.godot-resource")
+        if nid in _RESERVED and not (export and nid == "package") and not (engine_load and nid.startswith("engine-")):
             problems.append(f"node id {nid!r} is reserved")
         nodes[nid] = node
         approval = node.get("approval") or "none"
-        if approval not in (("none", "before") if export else APPROVALS):
+        if approval not in kind.gates:
             problems.append(f"node {nid}: approval cannot be {approval!r}")
         if node.get("provider") and not kind.capability:
             problems.append(f"node {nid}: {node['type']} has no provider to choose")
@@ -169,7 +300,9 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
     if not nodes:
         problems.append("a workflow needs at least one node")
     if exports > 1:
-        problems.append(f"only one {ENGINE_EXPORT} node is supported")
+        problems.append("only one export node is supported")
+    if checks > 1:
+        problems.append("only one check node is supported")
     return nodes
 
 
@@ -219,10 +352,10 @@ def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str,
             problems.append(f"{name}: no such node")
             continue
         made = NODE_TYPES[nodes[source]["type"]].outputs.get(out)
-        takes = NODE_TYPES[nodes[target]["type"]].inputs.get(port)
+        takes = NODE_TYPES[nodes[target]["type"]].takes(port)
         if made is None or takes is None:
             problems.append(f"{name}: no such port")
-        elif made[0] != takes or edge.get("portType") not in (None, takes):
+        elif made[0] not in takes.split("|") or edge.get("portType") not in (None, made[0]):
             problems.append(f"{name}: {made[0]} does not fit a {takes} port")
         elif port in wires[target]:
             problems.append(f"{name}: {target}:{port} has two connections")
@@ -233,6 +366,10 @@ def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str,
         for port in kind.inputs:
             if port not in wires[nid] and port not in kind.optional_inputs:
                 problems.append(f"node {nid}: nothing is connected to {port}")
+        for prefix in kind.many:
+            # Sprites are made from pictures, or from parts already placed.
+            if not any(p.startswith(prefix) for p in wires[nid]) and "placement" not in wires[nid]:
+                problems.append(f"node {nid}: nothing is connected to {prefix}*")
     return wires
 
 
@@ -287,8 +424,14 @@ def _main(data: dict, nodes: dict, wires: dict, order: list[str]) -> str:
             return _ref(nodes, *wires[nid]["mesh"])
     outputs = [(n, port, kind) for n in order
                for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items() if port != "raw"]
-    meshes = [o for o in outputs if o[2] == "mesh"]
-    node, port, _ = (meshes or outputs)[-1]
+    made = [o for o in outputs if not nodes[o[0]]["type"].endswith(".preview")
+            and not nodes[o[0]]["type"].startswith("preview.")]
+    for wanted in ("mesh", "audio", "image"):
+        found = [o for o in made if o[2] == wanted]
+        if found:    # the first sound or picture out of a node, the last mesh
+            node, port, _ = found[-1] if wanted == "mesh" else next(o for o in found if o[0] == found[-1][0])
+            return _ref(nodes, node, port)
+    node, port, _ = outputs[-1]
     return _ref(nodes, node, port)
 
 
@@ -356,6 +499,9 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
         if str(data.get("main") or "").partition(":")[0] not in nodes:
             data = {**data, "main": None}
 
+    # With no mesh in the graph, a picture brought or cut out is what the version is made of.
+    flat = not any(kind == "mesh" for n in nodes.values() for kind, _ in NODE_TYPES[n["type"]].outputs.values())
+
     def build(params: dict) -> list[Stage]:
         seed = params.get("seed")
         if seed is None:
@@ -374,16 +520,30 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                     engine_marks="engine-verified", approval_before_package=approval == "before")
                 continue
             values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None}}
+            offset = values.pop("seed_offset", 0)
             if "seed" in kind.params:
-                values.setdefault("seed", int(seed))
+                values.setdefault("seed", int(seed) + offset)
+            title = str(node.get("title") or kind.title)
+            frame = values.pop("frame", None)
+            if frame:
+                title = title.replace("{}", values["prompt"][:40])
+                values["prompt"] = frame.replace("{}", values["prompt"])
+            builtin = kind.builtin
+            if node["type"] == "version.part":
+                builtin = _part_drawing(values["part"])
+            if node["type"] == "image.place-parts":
+                values["parts"] = _animation_parts({"parts": values["parts"]})
+                unwired = [p["name"] for p in values["parts"] if f"part_{p['name']}" not in inputs]
+                if unwired:
+                    raise ValueError(f"node {nid}: nothing is connected for {', '.join(unwired)}")
             if node["type"] == "mesh.procedural":
                 values.setdefault("name", slug(params.get("name") or "prop").replace("-", "_"))
             stages.append(Stage(
                 nid, capability=kind.capability,
                 provider=node.get("provider") or kind.provider,
-                builtin=_validate_prop if node["type"] == "check.prop" else None,
-                inputs=inputs, params=values, marks=kind.marks, timeout_s=kind.timeout_s,
-                optional=kind.optional, approval=approval, title=str(node.get("title") or kind.title)))
+                builtin=builtin, inputs=inputs, params=values, timeout_s=kind.timeout_s,
+                marks="generated" if flat and node["type"] in ("file.picture", "image.remove-background") else kind.marks,
+                optional=kind.optional, approval=approval, title=title))
         return stages
 
     label = str(data.get("label") or data["id"])
@@ -499,14 +659,18 @@ def forget(library, asset_id: str, stage: str) -> int:
 
 # --- the graph a built-in pipeline builds ----------------------------------------------------------
 
-def _type_of(stage: Stage) -> str | None:
-    if stage.builtin is _validate_prop:
-        return "check.prop"
+def _type_of(stage: Stage, stages: list[Stage]) -> str | None:
+    if stage.builtin:
+        if hasattr(stage.builtin, "part"):
+            return "version.part"
+        return next((name for name, kind in NODE_TYPES.items() if kind.builtin is stage.builtin), None)
     if stage.capability == "source.import":
+        if any(s.capability == "audio.process" and f"{stage.id}:source" in s.inputs.values() for s in stages):
+            return "file.audio"
         mesh = Path(str(stage.params.get("path") or "")).suffix.lower() in (*MODELS, "")
         return "file.mesh" if mesh else "file.picture"
-    return next((name for name, kind in NODE_TYPES.items()
-                 if kind.capability and kind.capability == stage.capability), None)
+    found = [name for name, kind in NODE_TYPES.items() if kind.capability == stage.capability]
+    return next((n for n in found if NODE_TYPES[n].provider == stage.provider), found[0] if found else None)
 
 
 def export(pipeline: Pipeline, params: dict) -> dict:
@@ -521,7 +685,7 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     # Only the engine tail becomes `engine.export`. Its package step names the mesh it packs; a pipeline
     # with a package step of its own has no node type for it.
     tail = {s.id: s for s in stages if s.id in ("engine-import", "engine-check", "package")}
-    if "package" in tail and "main" not in tail["package"].params:
+    if "package" not in tail or "main" not in tail["package"].params:
         tail = {}
     nodes: list[dict] = []
     edges: list[dict] = []
@@ -529,9 +693,11 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     missing: list[str] = []
     inputs: dict[str, dict] = {}
 
+    titles = {"prompt": "Description", "path": "File", "licence": "Licence", "licence_note": "Licence note"}
+
     def ask(stage: Stage, name: str, value: object) -> dict:
         """Declare an input that defaults to what was written, and refer to it."""
-        spec = {"title": f"{stage.title}: {name.replace('_', ' ')}", "default": value}
+        spec = {"title": titles[name], "default": value}
         key = name
         if inputs.get(key, spec)["default"] != value:
             key = f"{stage.id}-{name}".replace(".", "-")
@@ -550,14 +716,13 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     for stage in stages:
         if stage.id in tail:
             continue
-        name = _type_of(stage)
-        if name is None or stage.id in _RESERVED:
+        name = _type_of(stage, stages)
+        if name is None or (stage.id in _RESERVED and stage.id not in ("package", "engine-import", "engine-check")):
             missing.append(stage.id)
             continue
         kind = NODE_TYPES[name]
         node: dict = {"id": stage.id, "type": name}
-        if stage.title != kind.title:
-            node["title"] = stage.title
+        title = stage.title
         if kind.capability and stage.provider != kind.provider:
             node["provider"] = stage.provider
         values = {k: v for k, v in stage.params.items() if v is not None}
@@ -565,9 +730,23 @@ def export(pipeline: Pipeline, params: dict) -> dict:
         if extra:
             missing.append(f"{stage.id} (params {', '.join(extra)})")
         # A seed or a name nobody gave is each run's own, as in the built-in pipeline.
-        for own in ("seed", "name"):
-            if own not in given:
-                values.pop(own, None)
+        if "seed" not in given and "seed" in values and params.get("seed") is not None:
+            offset = values.pop("seed") - int(params["seed"])
+            if offset:
+                values["seed_offset"] = offset
+        if "name" not in given:
+            values.pop("name", None)
+        if name == "image.generate":
+            for frame in surfaces.FRAMES:
+                before, after = frame.split("{}")
+                prompt = str(values.get("prompt") or "")
+                if prompt.startswith(before) and prompt.endswith(after):
+                    subject = prompt[len(before):len(prompt) - len(after)]
+                    values.update(prompt=subject, frame=frame)
+                    title = title.replace(subject[:40], "{}")
+                    break
+        if title != kind.title:
+            node["title"] = title
         asked = [k for k in ("prompt", "path") if values.get(k)]
         if "path" in asked:
             asked += [k for k in _DECLARED if k in values]
@@ -594,5 +773,9 @@ def export(pipeline: Pipeline, params: dict) -> dict:
         node["position"] = {"x": 260 * i, "y": 0}
     data = {"schema": SCHEMA, "id": pipeline.id, "version": 1, "label": pipeline.title,
             **({"inputs": inputs} if inputs else {}), "nodes": nodes, "edges": edges}
+    checked, wires, order = _check(data)
+    main = pipeline.main_artifact
+    if main in ports and _main(data, checked, wires, order) != main:
+        data["main"] = ":".join(ports[main])
     compile_workflow(data)      # what is written must be readable
     return data

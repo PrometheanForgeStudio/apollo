@@ -51,13 +51,16 @@ def _import_stage(p: dict) -> Stage:
 
 
 def _takes(record: dict) -> list[str]:
-    """The processing stages of a version, one per sound."""
+    """The processing stages of a version checked before its check recorded them."""
     return sorted(k.split(":")[0] for k in record["artifacts"] if k.startswith("process") and k.endswith(":audio"))
 
 
 def _validate_audio(state: RunState, ctx: StageContext) -> StageOutput:
     merged = validation.Report("audio", state.record["asset_id"])
-    takes = _takes(state.record)
+    from tools.core.pipelines import _stage_of
+
+    takes = [_stage_of(state, ctx.inputs[port])
+             for port in sorted(ctx.inputs, key=lambda port: int(port.rsplit("_", 1)[1]))]
     for n, stage in enumerate(takes, 1):
         audio = state.artifact_path(f"{stage}:audio")
         report = validation.validate_audio(audio, ctx.params, read_json(state.artifact_path(f"{stage}:report")))
@@ -68,7 +71,7 @@ def _validate_audio(state: RunState, ctx: StageContext) -> StageOutput:
     out = ctx.work_dir / "validation.json"
     data = validation.write(merged, out)
     state.record["validation"] = {"profile": "audio", "passed": data["passed"], "counts": data["counts"],
-                                  "report": out.relative_to(state.version_dir).as_posix()}
+                                  "report": out.relative_to(state.version_dir).as_posix(), "takes": takes}
     if not merged.passed:
         raise StageFailed("validation failed: see the report")
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
@@ -84,7 +87,7 @@ def _package_audio(state: RunState, ctx: StageContext) -> StageOutput:
     pkg = ctx.work_dir / name
     pkg.mkdir(parents=True)
     files, kinds, sounds = {}, {}, []
-    takes = _takes(record)
+    takes = record["validation"].get("takes") or _takes(record)
     for n, stage in enumerate(takes, 1):
         stem = name if len(takes) == 1 else f"{name}_{n:02d}"
         report = read_json(state.artifact_path(f"{stage}:report"))
@@ -116,9 +119,10 @@ def _package_audio(state: RunState, ctx: StageContext) -> StageOutput:
                                      "validation": "report.json"}, metadata={"export_dir": str(dest / name)})
 
 
-def _tail(target: float, one_shot: bool) -> list[Stage]:
+def _tail(target: float, one_shot: bool, sounds: list[str]) -> list[Stage]:
     return [
         Stage("validate", builtin=_validate_audio, title="Check the audio", marks="validated",
+              inputs={f"audio_{n}": f"{stage}:audio" for n, stage in enumerate(sounds, 1)},
               params={"target_lufs": target, "one_shot": one_shot}, approval="after"),
         Stage("package", builtin=_package_audio, title="Package the audio", inputs={"report": "validate:report"},
               marks="exported", approval="before"),
@@ -159,7 +163,7 @@ def _music_stages(p: dict) -> list[Stage]:
         "loop_seconds": duration if loop and source == "prompt" else None,
         "composed": loop and source == "prompt"},
         "Trim, loop and set the loudness" if loop else "Trim and set the loudness"))
-    return stages + _tail(target, one_shot=False)
+    return stages + _tail(target, False, ["process"])
 
 
 def _sfx_stages(p: dict) -> list[Stage]:
@@ -185,7 +189,7 @@ def _sfx_stages(p: dict) -> list[Stage]:
                    for n in range(1, count + 1)]
     else:
         stages += [_import_stage(p), _process("process-1", "reference:source", params, "Trim and level")]
-    return stages + _tail(-24.0, one_shot=True)
+    return stages + _tail(-24.0, True, [s.id for s in stages if s.id.startswith("process")])
 
 
 _IMPORT = [

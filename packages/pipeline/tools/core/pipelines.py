@@ -254,6 +254,11 @@ def _unity_verdict(state: RunState, ctx: StageContext) -> StageOutput:
     return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=data["counts"])
 
 
+def _stage_of(state: RunState, path: Path) -> str:
+    """The stage that made the file connected to an input."""
+    return next(a["stage"] for a in state.record["artifacts"].values() if state.version_dir / a["path"] == path)
+
+
 def _take(state: RunState, ctx: StageContext, version: str, wanted: dict, needed: tuple):
     """Copies of an earlier version's artifacts, with their licence records. The stages that made
     them are remembered too: the disclosure has to name them, though none runs again here."""
@@ -1542,7 +1547,7 @@ def _validate_sprites(state: RunState, ctx: StageContext) -> StageOutput:
 def _sprite_preview(state: RunState, ctx: StageContext) -> StageOutput:
     """The library's thumbnail: the atlas itself."""
     out = ctx.work_dir / "preview.png"
-    shutil.copy2(ctx.inputs["atlas"], out)
+    shutil.copy2(ctx.inputs["image"], out)
     return StageOutput({"png": out}, kinds={"png": "image.png"})
 
 
@@ -1554,8 +1559,9 @@ def _package_sprites(state: RunState, ctx: StageContext) -> StageOutput:
     pkg = ctx.work_dir / name
     pkg.mkdir(parents=True)
     files, kinds = {}, {}
+    made = _stage_of(state, ctx.inputs["atlas"])
     for art in record["artifacts"].values():
-        if art["stage"] == "sprites" and art["name"] != "report":
+        if art["stage"] == made and art["name"] != "report":
             fname = {"atlas_map": "atlas.json", "atlas": "atlas.png"}.get(
                 art["name"], f"{art['name'][:-4]}.svg" if art["kind"] == "image.svg" else f"{art['name']}.png")
             files[art["name"]] = pkg / fname
@@ -1563,7 +1569,7 @@ def _package_sprites(state: RunState, ctx: StageContext) -> StageOutput:
             kinds[art["name"]] = art["kind"]
     files["validation"] = pkg / "validation.json"
     shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
-    main = record["artifacts"]["sprites:atlas"]
+    main = record["artifacts"][f"{made}:atlas"]
     files["licences"] = pkg / "LICENSES.md"
     files["licences"].write_text(_licences_md(record, main), encoding="utf-8")
     manifest = {"schema": "apollo.asset-manifest/1", "exported_at": now(), "engine": engine,
@@ -1643,6 +1649,7 @@ def _part_drawing(name: str):
         version = ctx.params["version"]
         _, files, kinds, licences = _take(state, ctx, version, {"image": f"part-cut-{name}:image"}, ("image",))
         return StageOutput(files, kinds=kinds, licences=licences, metadata={"from_version": version})
+    run.part = name
     return run
 
 
@@ -1737,7 +1744,8 @@ def _sprite_stages(p: dict) -> list[Stage]:
             name = part["name"]
             if part.get("from"):
                 stages.append(Stage(f"part-cut-{name}", builtin=_part_drawing(name), marks="generated",
-                                    title=f"Take {name} of {part['from']}", params={"version": part["from"]}))
+                                    title=f"Take {name} of {part['from']}",
+                                    params={"version": part["from"], "part": name}))
                 continue
             seed = part.get("seed", int(p.get("seed") or 1) + n)
             stages.append(Stage(f"part-{name}", capability="image.part", provider="mflux-part", title=f"Draw {name}",
@@ -1758,11 +1766,12 @@ def _sprite_stages(p: dict) -> list[Stage]:
                       "padding": padding, "square": (p.get("shape") or "tight") == "square",
                       "svg": (p.get("svg") or "no") == "yes", "block": block if pixel and not redraw else None,
                       "lattice": 8 if redraw else None}),
-        Stage("preview", builtin=_sprite_preview, title="Preview", inputs={"atlas": "sprites:atlas"}),
+        Stage("preview", builtin=_sprite_preview, title="Preview", inputs={"image": "sprites:atlas"}),
         Stage("validate", builtin=_validate_sprites, title="Check the sprites", marks="validated",
               inputs={"report": "sprites:report"}, params={"colours": colours, "transparent": clear},
               approval="after"),
-        Stage("package", builtin=_package_sprites, title="Package the sprites", inputs={"report": "validate:report"},
+        Stage("package", builtin=_package_sprites, title="Package the sprites",
+              inputs={"report": "validate:report", "atlas": "sprites:atlas"},
               marks="exported", approval="before"),
     ]
     return stages
