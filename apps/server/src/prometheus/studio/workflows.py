@@ -22,14 +22,17 @@ SCHEMA = "apollo.workflow/1"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 INPUT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 SIZE_LIMIT = 200_000
-# Built-ins a new workflow can start from, and whether each asks for a description.
+# Built-ins a new workflow can start from. For those that need something before they can be written:
+# the parameter to export with, and the input it lands in, which every run is then asked for.
 TEMPLATES = {
-    "prop-3d": False,
-    "sprite-2d": True,
-    "tileset-2d": True,
-    "texture-pbr": True,
-    "music": True,
-    "sfx": False,
+    "prop-3d": None,
+    "prop-3d-from-brief": ("prompt=-", "prompt"),
+    "prop-sheet-3d": ("image=sheet.png", "path"),
+    "sprite-2d": ("prompt=-", "prompt"),
+    "tileset-2d": ("prompt=-", "prompt"),
+    "texture-pbr": ("prompt=-", "prompt"),
+    "music": ("prompt=-", "prompt"),
+    "sfx": None,
 }
 
 
@@ -114,11 +117,11 @@ def delete(project: Project, workflow_id: str) -> None:
 def template(project: Project, pipeline: str) -> dict:
     if pipeline not in TEMPLATES:
         raise ValueError(f"No template {pipeline[:64]!r}")
-    # The export wants a description; it lands only in the `prompt` input, so every run is asked.
-    asks = ["--param=prompt=-"] if TEMPLATES[pipeline] else []
-    data = json.loads(run_text(project, "workflow", "export", pipeline, *asks))
-    if asks:
-        data["inputs"]["prompt"].pop("default")
+    if not TEMPLATES[pipeline]:
+        return json.loads(run_text(project, "workflow", "export", pipeline))
+    param, asked = TEMPLATES[pipeline]
+    data = json.loads(run_text(project, "workflow", "export", pipeline, f"--param={param}"))
+    data["inputs"][asked].pop("default")  # the stand-in
     return data
 
 

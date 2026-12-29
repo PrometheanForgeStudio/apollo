@@ -167,8 +167,10 @@ def engine_tail_stages(
     engine_marks: str | None = None,
     package_marks: str = "exported",
     approval_before_package: bool = False,
+    extras: dict[str, str] | None = None,
 ) -> list[Stage]:
     """The shared tail of every pipeline: (optional) engine import check,
+    (`extras` are the levels of detail and web copies to pack with the mesh),
     (optional) engine verdict, then package for this engine.
 
     `mesh_ref` is the "<stage>:<artifact>" of the mesh to check and package,
@@ -215,6 +217,7 @@ def engine_tail_stages(
             builtin=_package_for(engine),
             title=f"Package for {engine.name}",
             params={"main": mesh_ref},
+            inputs=dict(extras or {}),
             marks=package_marks,
             approval="before" if approval_before_package else None,
         )

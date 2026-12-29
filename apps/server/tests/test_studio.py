@@ -338,11 +338,12 @@ def test_a_workflow_run_from_the_web_is_held_to_the_project(
 def test_every_workflow_starting_point_is_a_graph_that_runs(admin):
     from prometheus.studio import workflows
 
-    for name, asks in workflows.TEMPLATES.items():
+    for name, needs in workflows.TEMPLATES.items():
         made = admin.get(f"/api/studio/workflow-templates/{name}")
         assert made.status_code == 200, made.text
         graph = made.json()["workflow"]
-        assert ("default" not in graph.get("inputs", {}).get("prompt", {"default": 0})) == asks
+        if needs:  # asked for at every run
+            assert "default" not in graph["inputs"][needs[1]]
         body = {"workflow": graph | {"id": name}}
         assert admin.post("/api/studio/workflow-check", json=body).json() == {"problem": None}
 

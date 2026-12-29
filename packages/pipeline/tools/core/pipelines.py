@@ -459,14 +459,17 @@ def _package(state: RunState, ctx: StageContext) -> StageOutput:
     glb_path = pkg / f"{name}.glb"
     shutil.copy2(state.version_dir / main["path"], glb_path)
     files = {"mesh": glb_path}
+    made = {state.version_dir / a["path"]: a for a in record["artifacts"].values()}
+    wired = {port: made[path] for port, path in ctx.inputs.items()}
     for level in (1, 2, 3):
-        lod = record["artifacts"].get(f"lods:lod{level}")
+        lod = wired.get(f"lod{level}") or record["artifacts"].get(f"lods:lod{level}")
         if lod:
             files[f"lod{level}"] = pkg / f"{name}_LOD{level}.glb"
             shutil.copy2(state.version_dir / lod["path"], files[f"lod{level}"])
     web_kinds = {}
-    for art in record["artifacts"].values():
-        if art["stage"] == "web" and art["kind"] == "mesh.glb":
+    web = [a for port, a in wired.items() if port.startswith("web")]
+    for art in web or [a for a in record["artifacts"].values() if a["stage"] == "web"]:
+        if art["kind"] == "mesh.glb":
             suffix = "" if art["name"] == "mesh" else art["name"].replace("lod", "_LOD")
             key = f"web_{art['name']}"
             files[key] = pkg / f"{name}{suffix}.web.glb"
@@ -662,6 +665,9 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
               inputs={"mesh": "process:mesh"}, params={"size": 512}, timeout_s=600, optional=True),
     ]
     lods = _levels(p)
+    packed = {f"lod{n}": f"lods:lod{n}" for n in range(1, lods + 1)}
+    if _yes(p, "web_copy", "no"):
+        packed |= {"web": "web:mesh", **{f"web_lod{n}": f"web:lod{n}" for n in range(1, lods + 1)}}
     if lods:
         stages.append(Stage("lods", capability="mesh.lod", provider="blender-lod", title="Levels of detail",
                             inputs={"mesh": "process:mesh"}, params=_lod_params(p, lods), timeout_s=1800))
@@ -673,6 +679,7 @@ def _prop3d_tail_stages(p: dict, mesh_name: str = "mesh", start_from: str = "sou
         timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
         engine_marks="engine-verified",
         approval_before_package=True,
+        extras=packed,
     )
     return stages
 
@@ -786,9 +793,9 @@ def _prop3d_from_brief_stages(p: dict) -> list[Stage]:
     stages: list[Stage] = [
         Stage("concept", capability="image.generate", provider=_painter(p, False), title="Concept image from brief",
               params={"prompt": p.get("brief") or name, "seed": seed, "width": width, "height": height, "steps": steps},
-              marks="generated", approval="after"),
+              marks="generated", approval="after", timeout_s=1800),
         Stage("cutout", capability="image.remove-background", provider="birefnet", title="Remove the background",
-              inputs={"image": "concept:image"}, marks="generated"),
+              inputs={"image": "concept:image"}),
     ]
     pictures = {"image": "cutout:image"}
     back = views == "draw"
@@ -1381,17 +1388,18 @@ CHARACTER_3D = Pipeline(
 # --- prop-sheet-3d ---------------------------------------------------------------------------------
 
 
-def _sheet_props(state: RunState) -> list[str]:
+def _sheet_props(state: RunState, made: str) -> list[str]:
     """The prop names the split made, in reading order."""
     return sorted(a["name"] for a in state.record["artifacts"].values()
-                  if a["stage"] == "props" and a["name"].startswith("prop_") and "_lod" not in a["name"])
+                  if a["stage"] == made and a["name"].startswith("prop_") and "_lod" not in a["name"])
 
 
 def _validate_sheet(state: RunState, ctx: StageContext) -> StageOutput:
     details = {p["name"]: p for p in read_json(ctx.inputs["report"])["props"]}
     results = {}
-    for name in _sheet_props(state):
-        mesh = state.artifact_path(f"props:{name}")
+    made = _stage_of(state, ctx.inputs["report"])
+    for name in _sheet_props(state, made):
+        mesh = state.artifact_path(f"{made}:{name}")
         params = {**ctx.params, "target_height_m": details[name]["height_m"]}
         results[name] = validation.validate_prop_3d(mesh, params, details[name]["processing"]).to_dict()
     out = ctx.work_dir / "validation.json"
@@ -1399,7 +1407,7 @@ def _validate_sheet(state: RunState, ctx: StageContext) -> StageOutput:
     passed = all(r["passed"] for r in results.values())
     counts = {k: sum(r["counts"][k] for r in results.values()) for k in next(iter(results.values()))["counts"]}
     state.record["validation"] = {"profile": "prop-3d", "passed": passed, "counts": counts,
-                                  "report": out.relative_to(state.version_dir).as_posix()}
+                                  "report": out.relative_to(state.version_dir).as_posix(), "stage": made}
     if not passed:
         failed = [n for n, r in results.items() if not r["passed"]]
         raise StageFailed(f"validation failed for {', '.join(failed)}; see the report")
@@ -1414,15 +1422,16 @@ def _package_sheet(state: RunState, ctx: StageContext) -> StageOutput:
     pkg = ctx.work_dir / name
     pkg.mkdir(parents=True)
     files = {}
-    for ref, art in record["artifacts"].items():
-        if art["stage"] == "props" and art["kind"] == "mesh.glb":
+    made = record["validation"].get("stage") or "props"
+    for art in record["artifacts"].values():
+        if art["stage"] == made and art["kind"] == "mesh.glb":
             prop = art["name"].removeprefix("web_").replace("_lod", "_LOD")
             suffix = ".web.glb" if art["name"].startswith("web_") else ".glb"
             files[art["name"]] = pkg / f"{name}_{prop}{suffix}"
             shutil.copy2(state.version_dir / art["path"], files[art["name"]])
     files["validation"] = pkg / "validation.json"
     shutil.copy2(state.version_dir / record["validation"]["report"], files["validation"])
-    main = record["artifacts"][f"props:{_sheet_props(state)[0]}"]
+    main = record["artifacts"][f"{made}:{_sheet_props(state, made)[0]}"]
     files["licences"] = pkg / "LICENSES.md"
     files["licences"].write_text(_licences_md(record, main))
     manifest = {"schema": "apollo.asset-manifest/1", "exported_at": now(), "engine": engine,

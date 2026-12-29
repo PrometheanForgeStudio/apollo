@@ -116,10 +116,19 @@ type EditorNode = Node<
   "node"
 >
 
+// Port types that carry a mesh or a picture under a name of their own.
+const AS: Record<string, Kind> = {
+  json: "data",
+  lod: "mesh",
+  "web-mesh": "mesh",
+  "sheet-prop": "mesh",
+  mask: "image",
+}
+
 const colour = (kind: string) => {
   const first = kind.split("|")[0]!
   if (/(report|check)$/.test(first)) return COLOUR.report
-  return COLOUR[(first === "json" ? "data" : first) as Kind] ?? COLOUR.other
+  return COLOUR[AS[first] ?? (first as Kind)] ?? COLOUR.other
 }
 
 function Ports({

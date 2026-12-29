@@ -26,6 +26,8 @@ type Saved = { id: string; label: string; nodes: number }
 /** The built-in pipelines that can be written as a workflow, as the server takes them. */
 const TEMPLATES = [
   "prop-3d",
+  "prop-3d-from-brief",
+  "prop-sheet-3d",
   "sprite-2d",
   "tileset-2d",
   "texture-pbr",

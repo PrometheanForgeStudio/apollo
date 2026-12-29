@@ -19,14 +19,15 @@ import random
 import re
 import struct
 from urllib.parse import unquote
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from tools.core import engines
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.licensing import CLASSIFICATIONS
-from tools.core.pipelines import (_animation_parts, _package_sprites, _part_drawing, _parts_base, _sprite_preview,
-                                  _validate_prop, _validate_sprites, get as builtin_pipeline)
+from tools.core.pipelines import (_animation_parts, _package_sheet, _package_sprites, _part_drawing, _parts_base,
+                                  _sprite_preview, _validate_prop, _validate_sheet, _validate_sprites,
+                                  get as builtin_pipeline)
 # After `pipelines`, which these two and it import each other through.
 from tools.core import audio_pipelines as audio, surface_pipelines as surfaces
 from tools.core.providers.blender import RECIPES
@@ -67,6 +68,7 @@ class NodeType:
     builtin: object = None                  # the function that does it, when Apollo does
     many: dict[str, tuple[str, str]] = field(default_factory=dict)   # port prefix -> (type, suffix pattern)
     gates: tuple[str, ...] = APPROVALS
+    fixed: dict[str, object] = field(default_factory=dict)     # settings a workflow cannot change
 
     def takes(self, port: str) -> str | None:
         """The type an input port takes ("a|b": either), or None when there is no such port."""
@@ -234,6 +236,68 @@ NODE_TYPES.update({
                         defaults={"target_lufs": -24.0, "one_shot": False}, marks="validated"),
     "export.audio": _export(audio._package_audio, "Package the audio", {"report": "audio-check"}),
 })
+_LODS = ("lod1", "lod2", "lod3")
+_PACKED = {**{n: "lod" for n in _LODS}, **{port: "web-mesh" for port in ("web", *(f"web_{n}" for n in _LODS))}}
+_SEEDED = {"seed": int, "seed_offset": int}
+_SHEET = {"max_triangles": int, "target_height_m": float, "lods": int, "max_texture_px": int, "upright": bool,
+          "texture_format": str, "cleanup": str, "lod_bake": bool, "web_copy": bool}
+
+
+def _redraw(capability: str, title: str, **more) -> NodeType:
+    """A picture drawn from a picture."""
+    return NodeType(capability, "flux2-back-view", inputs={"image": "image", **more.pop("inputs", {})},
+                    outputs={"image": ("image", "image")}, params={**more.pop("params", {}), **_SEEDED},
+                    title=title, marks="generated", timeout_s=1800, **more)
+
+
+NODE_TYPES[ENGINE_EXPORT].inputs.update(_PACKED)
+NODE_TYPES[ENGINE_EXPORT] = replace(NODE_TYPES[ENGINE_EXPORT], optional_inputs=tuple(_PACKED))
+NODE_TYPES["mesh.paint-from-photo"].inputs["picture_back"] = "image"
+NODE_TYPES["mesh.paint-from-photo"] = replace(NODE_TYPES["mesh.paint-from-photo"], optional_inputs=("picture_back",))
+NODE_TYPES.update({
+    # Props
+    "file.mask": NodeType("source.import", "file-import", outputs={"mask": ("mask", "source")}, params={"path": str},
+                          required=("path",), title="Brush mask from a file",
+                          fixed={"licence": "not-applicable", "licence_note": "brush mask", "made_in_apollo": True}),
+    "image.brush": _redraw("image.brush", "Brush the picture", inputs={"mask": "mask"},
+                           params={"instruction": str}, required=("instruction",)),
+    "image.draw-front": _redraw("image.draw-front", "Draw the front"),
+    "image.draw-back": _redraw("image.draw-back", "Draw the back"),
+    "image.draw-side": _redraw("image.draw-side", "Draw the side"),
+    "mesh.from-views": NodeType(
+        "mesh.generate.from-views", "pixal3d", inputs={p: "image" for p in ("image", "back", "right", "left")},
+        optional_inputs=("right", "left"),
+        outputs={"mesh": ("mesh", "mesh"), "raw": ("mesh", "raw"), "cameras": ("json", "cameras"),
+                 "picture": ("image", "picture"), "picture_back": ("image", "picture_back")},
+        params=_SEEDED, title="Make the mesh", marks="generated"),
+    "mesh.kiln": NodeType("mesh.compile.from-text", "kiln3d", outputs={"mesh": ("mesh", "mesh")},
+                          params={"name": str, "template": str, "style": str, "source": str, **_SEEDED},
+                          defaults={"template": "bean", "style": None}, title="Make the mesh", marks="generated"),
+    "mesh.addon": NodeType("mesh.generate.addon", "addon", outputs={"mesh": ("mesh", "mesh")},
+                           params={"addon": str, "tool": str, "inputs": str, **_SEEDED}, defaults={"inputs": ""},
+                           required=("addon", "tool"), title="Make the mesh", marks="generated"),
+    "mesh.lod": NodeType(
+        "mesh.lod", "blender-lod", inputs={"mesh": "mesh"}, outputs={n: ("lod", n) for n in _LODS},
+        params={"levels": int, "bake": bool, "max_texture_px": int},
+        defaults={"levels": 2, "bake": True, "max_texture_px": 2048}, title="Levels of detail", timeout_s=1800),
+    "mesh.compress": NodeType(
+        "mesh.compress", "gltfpack", inputs={"mesh": "mesh", **{n: "lod" for n in _LODS}}, optional_inputs=_LODS,
+        outputs={port: ("web-mesh", port) for port in ("mesh", *_LODS)}, title="Compressed copies for the web",
+        timeout_s=900),
+    "mesh.split-props": NodeType(
+        "mesh.split-props", "blender-props", inputs={"mesh": "mesh"},
+        outputs={"prop_01": ("sheet-prop", "prop_01"), "report": ("sheet-report", "report")}, params=_SHEET,
+        defaults={"max_triangles": 5000, "target_height_m": None, "lods": 2, "max_texture_px": 2048, "upright": True,
+                  "texture_format": "keep", "cleanup": "auto", "lod_bake": True, "web_copy": False},
+        title="Split into props", marks="processed", timeout_s=3600),
+    "check.sheet": _own(_validate_sheet, "Validate each prop", inputs={"report": "sheet-report"},
+                        outputs={"report": ("sheet-check", "report")},
+                        params={"max_triangles": int, "max_texture_px": int},
+                        defaults={"max_triangles": 5000, "max_texture_px": 2048}, marks="validated"),
+    "export.sheet": _export(_package_sheet, "Package the props", {"report": "sheet-check"}),
+})
+# The step names these two are given by the built-in pipelines, which are otherwise reserved.
+_OWN_IDS = {"lods": "mesh.lod", "web": "mesh.compress"}
 # A version has one check record and one export folder.
 _CHECKS = tuple(t for t in NODE_TYPES if t.startswith("check.") and t != "check.godot-resource")
 _EXPORTS = (ENGINE_EXPORT, *(t for t in NODE_TYPES if t.startswith("export.")))
@@ -303,7 +367,8 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
         if nid in nodes:
             problems.append(f"node id {nid!r} used twice")
         engine_load = node["type"] in ("godot.load-resource", "check.godot-resource")
-        if nid in _RESERVED and not (export and nid == "package") and not (engine_load and nid.startswith("engine-")):
+        if nid in _RESERVED and not (export and nid == "package") and not (engine_load and nid.startswith("engine-")) \
+                and _OWN_IDS.get(nid) != node["type"]:
             problems.append(f"node id {nid!r} is reserved")
         nodes[nid] = node
         approval = node.get("approval") or "none"
@@ -451,7 +516,7 @@ def _main(data: dict, nodes: dict, wires: dict, order: list[str]) -> str:
                for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items() if port != "raw"]
     made = [o for o in outputs if not nodes[o[0]]["type"].endswith(".preview")
             and not nodes[o[0]]["type"].startswith("preview.")]
-    for wanted in ("mesh", "audio", "image"):
+    for wanted in ("mesh", "sheet-prop", "audio", "image"):
         found = [o for o in made if o[2] == wanted]
         if found:    # the first sound or picture out of a node, the last mesh
             node, port, _ = found[-1] if wanted == "mesh" else next(o for o in found if o[0] == found[-1][0])
@@ -542,11 +607,15 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 stages += engines.engine_tail_stages(
                     engine, params, inputs["mesh"],
                     timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
-                    engine_marks="engine-verified", approval_before_package=approval == "before")
+                    engine_marks="engine-verified", approval_before_package=approval == "before",
+                    extras={port: ref for port, ref in inputs.items() if port != "mesh"})
                 continue
-            values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None}}
+            values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None},
+                      **kind.fixed}
             offset = values.pop("seed_offset", 0)
-            if "seed" in kind.params:
+            written = node.get("params") or {}
+            # `"seed": null` leaves the tool its own.
+            if "seed" in kind.params and not ("seed" in written and written["seed"] is None):
                 values.setdefault("seed", int(seed) + offset)
             title = str(node.get("title") or kind.title)
             frame = values.pop("frame", None)
@@ -561,7 +630,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 unwired = [p["name"] for p in values["parts"] if f"part_{p['name']}" not in inputs]
                 if unwired:
                     raise ValueError(f"node {nid}: nothing is connected for {', '.join(unwired)}")
-            if node["type"] == "mesh.procedural":
+            if node["type"] in ("mesh.procedural", "mesh.kiln"):
                 values.setdefault("name", slug(params.get("name") or "prop").replace("-", "_"))
             stages.append(Stage(
                 nid, capability=kind.capability,
@@ -650,6 +719,11 @@ def refuse_files(stages: list[Stage], roots: list[str]) -> None:
         return real
 
     for stage in stages:
+        # These two read files of their own choosing, so a run from the web cannot give them any.
+        if stage.capability == "mesh.generate.addon" and str(stage.params.get("inputs") or "").strip():
+            raise PlanError(f"{stage.id}: an add-on's inputs can name any file; run it from the command line")
+        if stage.capability == "mesh.compile.from-text" and stage.params.get("source"):
+            raise PlanError(f"{stage.id}: a Kiln source file is compiled as written; run it from the command line")
         if stage.capability != "source.import":
             continue
         path = check(Path(str(stage.params.get("path") or "")), stage.id)
@@ -690,6 +764,8 @@ def _type_of(stage: Stage, stages: list[Stage]) -> str | None:
             return "version.part"
         return next((name for name, kind in NODE_TYPES.items() if kind.builtin is stage.builtin), None)
     if stage.capability == "source.import":
+        if stage.params.get("made_in_apollo"):
+            return "file.mask"
         if any(s.capability == "audio.process" and f"{stage.id}:source" in s.inputs.values() for s in stages):
             return "file.audio"
         mesh = Path(str(stage.params.get("path") or "")).suffix.lower() in (*MODELS, "")
@@ -720,11 +796,11 @@ def export(pipeline: Pipeline, params: dict) -> dict:
 
     titles = {"prompt": "Description", "path": "File", "licence": "Licence", "licence_note": "Licence note"}
 
-    def ask(stage: Stage, name: str, value: object) -> dict:
+    def ask(stage: Stage, name: str, value: object, key: str | None = None) -> dict:
         """Declare an input that defaults to what was written, and refer to it."""
         spec = {"title": titles[name], "default": value}
-        key = name
-        if inputs.get(key, spec)["default"] != value:
+        key = key or name
+        if key == name and inputs.get(key, spec)["default"] != value:
             key = f"{stage.id}-{name}".replace(".", "-")
         inputs.setdefault(key, spec)
         return {"input": key}
@@ -742,7 +818,8 @@ def export(pipeline: Pipeline, params: dict) -> dict:
         if stage.id in tail:
             continue
         name = _type_of(stage, stages)
-        if name is None or (stage.id in _RESERVED and stage.id not in ("package", "engine-import", "engine-check")):
+        if name is None or (stage.id in _RESERVED and stage.id not in ("package", "engine-import", "engine-check")
+                            and _OWN_IDS.get(stage.id) != name):
             missing.append(stage.id)
             continue
         kind = NODE_TYPES[name]
@@ -750,7 +827,7 @@ def export(pipeline: Pipeline, params: dict) -> dict:
         title = stage.title
         if kind.capability and stage.provider != kind.provider:
             node["provider"] = stage.provider
-        values = {k: v for k, v in stage.params.items() if v is not None}
+        values = {k: v for k, v in stage.params.items() if v is not None and k not in kind.fixed}
         extra = sorted(set(values) - set(kind.params))
         if extra:
             missing.append(f"{stage.id} (params {', '.join(extra)})")
@@ -761,6 +838,8 @@ def export(pipeline: Pipeline, params: dict) -> dict:
                 values["seed_offset"] = offset
         if "name" not in given:
             values.pop("name", None)
+        if "seed" in kind.params and "seed" not in stage.params:
+            values["seed"] = None
         if name == "image.generate":
             for frame in surfaces.FRAMES:
                 before, after = frame.split("{}")
@@ -772,11 +851,14 @@ def export(pipeline: Pipeline, params: dict) -> dict:
                     break
         if title != kind.title:
             node["title"] = title
-        asked = [k for k in ("prompt", "path") if values.get(k)]
-        if "path" in asked:
-            asked += [k for k in _DECLARED if k in values]
-        for k in asked:
-            values[k] = ask(stage, k, values[k])
+        if values.get("prompt"):
+            values["prompt"] = ask(stage, "prompt", values["prompt"])
+        if values.get("path") and name != "file.mask":    # a mask belongs to one picture
+            values["path"] = ask(stage, "path", values["path"])
+            key = values["path"]["input"]
+            for k in _DECLARED:    # one licence for each file asked for
+                if k in values:
+                    values[k] = ask(stage, k, values[k], key.removesuffix("path") + k)
         if values:
             node["params"] = values
         if stage.approval:
@@ -792,6 +874,8 @@ def export(pipeline: Pipeline, params: dict) -> dict:
             node["approval"] = tail["package"].approval
         nodes.append(node)
         connect("package", "mesh", tail["package"].params["main"], "package")
+        for port, ref in tail["package"].inputs.items():
+            connect("package", port, ref, "package")
     if missing:
         raise PlanError(f"cannot write {pipeline.id} as a workflow yet: no node type for {', '.join(missing)}")
     for i, node in enumerate(nodes):

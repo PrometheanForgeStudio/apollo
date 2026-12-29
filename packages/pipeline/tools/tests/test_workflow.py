@@ -8,11 +8,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.core import audio_pipelines, pipelines, surface_pipelines, workflow  # noqa: F401
 from tools.core.approvals import set_approval
 from tools.core.assets import Library
 from tools.core.pipeline import PlanError, run
+from tools.core.providers.birefnet import BirefNet
+from tools.core.providers.pixal3d import Pixal3D
+from tools.core.providers.pixel_match import PixelMatch
 from tools.core.providers import (Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput,
                                   default_registry)
 
@@ -97,12 +101,8 @@ class Export(unittest.TestCase):
             self.assertEqual(shape(again), shape(built))
 
     def test_a_stage_with_no_node_type_is_named_not_left_out(self):
-        with self.assertRaisesRegex(PlanError, "no node type for lods"):
-            workflow.export(pipelines.get("prop-3d"), {"lods": "2"})
-
-    def test_a_package_step_with_no_node_type_is_refused(self):
-        with self.assertRaisesRegex(PlanError, "no node type for .*package"):
-            workflow.export(pipelines.get("prop-sheet-3d"), {"image": "a.png"})
+        with self.assertRaisesRegex(PlanError, "no node type for base, bind, animate"):
+            workflow.export(pipelines.get("animate-3d"), {"from_version": "v0001", "motions": "walk"})
 
     def test_the_2d_and_audio_pipelines_are_workflows(self):
         def shape(stages, seeded):
@@ -187,6 +187,64 @@ class Inputs(unittest.TestCase):
         data = workflow.export(pipelines.get("prop-3d"), {"source": "import", "path": "a.glb"})
         self.assertEqual(data["inputs"]["path"]["default"], "a.glb")
         self.assertEqual(self.params(data, path="b.glb")["path"], "b.glb")
+
+
+class Props(unittest.TestCase):
+    def test_the_prop_pipelines_are_workflows(self):
+        def shape(stages):
+            return [(s.id, s.title, s.capability, s.provider, s.inputs, s.approval, s.marks, s.optional, s.timeout_s,
+                     getattr(s.builtin, "__qualname__", None),
+                     {k: v for k, v in s.params.items() if v is not None}) for s in stages]
+
+        brushes = [{"on": "front", "mask": "m.png", "text": "a hat"}, {"on": "back", "mask": "n.png", "text": "a bag"}]
+        picture = {"source": "image", "image": "a.png"}
+        cases = {
+            "prop-3d": [{}, {"source": "kiln", "kiln_source": "a.kiln.yaml"},
+                        {"source": "addon", "addon": "x", "addon_tool": "y"}, {"source": "import", "path": "a.glb"},
+                        picture, {"lods": "2", "web_copy": "yes"}, {"engine": "generic"},
+                        {**picture, "back_view": "draw", "side_view": "draw", "approve_cutout": "yes",
+                         "brushes": brushes},
+                        {**picture, "back_image": "b.png", "right_image": "r.png", "left_image": "l.png",
+                         "image_licence": "cc0"}],
+            "prop-3d-from-brief": [{"brief": "a red barrel"}, {"brief": "a barrel", "views": "none"},
+                                   {"brief": "a barrel", "picture_model": "qwen", "lods": "1"}],
+            "prop-sheet-3d": [{"image": "a.png"}, {"source": "import", "path": "a.glb", "web_copy": "yes"}],
+        }
+        # What is installed decides some steps: try both, on any machine.
+        for installed in (True, False):
+            with mock.patch.object(BirefNet, "detect", lambda self: ProviderStatus(installed)), \
+                    mock.patch.object(PixelMatch, "detect", lambda self: ProviderStatus(installed)), \
+                    mock.patch.object(Pixal3D, "detect", lambda self: ProviderStatus(False)):
+                for name, given in cases.items():
+                    for case in given:
+                        with self.subTest(name, installed=installed, case=str(case)):
+                            params = {"name": "thing", "engine": "godot", **case}
+                            data = workflow.export(pipelines.get(name), dict(params))
+                            built = pipelines.get(name).build({**params, "seed": 41})
+                            pipe = workflow.compile_workflow(data)
+                            again = pipe.build({"name": "thing", "engine": params["engine"], "seed": 41})
+                            self.assertEqual(shape(again), shape(built))
+                            self.assertEqual(pipe.main_artifact, pipelines.get(name).main_artifact)
+
+    def test_each_file_has_its_own_licence_input(self):
+        data = workflow.export(pipelines.get("prop-3d"), {"source": "image", "image": "a.png",
+                                                          "back_image": "b.png", "image_licence": "cc0"})
+        stages = {s.id: s for s in workflow.compile_workflow(data).build({"back-path": "other.png"})}
+        self.assertEqual(stages["reference"].params["licence"], "cc0")
+        self.assertEqual(stages["back"].params["licence"], "unknown")
+
+    def test_the_web_gives_a_tool_that_reads_files_none(self):
+        for kind, params, why in (("mesh.addon", {"addon": "x", "tool": "y", "inputs": "f=/etc/x"}, "add-on"),
+                                  ("mesh.kiln", {"source": "/x.kiln.yaml"}, "Kiln source")):
+            stages = workflow.compile_workflow(graph([node("m", kind, params=params)], [])).build({})
+            with self.subTest(kind), self.assertRaisesRegex(PlanError, why):
+                workflow.refuse_files(stages, ["."])
+
+    def test_a_brush_mask_is_only_a_mask(self):
+        data = graph([node("m", "file.mask", params={"path": "m.png"}), node("c", "image.remove-background")],
+                     [edge("m", "mask", "c", "image")])
+        with self.assertRaisesRegex(PlanError, "does not fit"):
+            workflow.compile_workflow(data)
 
 
 class Connections(unittest.TestCase):

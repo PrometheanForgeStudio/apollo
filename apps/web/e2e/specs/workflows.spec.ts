@@ -150,3 +150,43 @@ test("a built-in is a starting point, and numbered ports grow as they are wired"
     ""
   )
 })
+
+test("every starting point is drawn, with its connections, and can be run", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  const errors: string[] = []
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()))
+  const starts = [
+    "prop-3d",
+    "prop-3d-from-brief",
+    "prop-sheet-3d",
+    "sprite-2d",
+    "tileset-2d",
+    "texture-pbr",
+    "music",
+    "sfx",
+  ]
+  for (const start of starts) {
+    const { workflow } = await apollo.get(
+      `/api/studio/workflow-templates/${start}`
+    )
+    await page.goto("/workflows/")
+    await page.getByRole("button", { name: "New workflow" }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByLabel("Name").fill(`From ${start}`)
+    await dialog.getByRole("combobox").click()
+    await page.getByRole("option", { name: start, exact: true }).click()
+    await dialog.getByRole("button", { name: "Create" }).click()
+    await expect(page.locator(".react-flow__node")).toHaveCount(
+      workflow.nodes.length
+    )
+    // A connection to a port that is not drawn would be missing.
+    await expect(edges(page)).toHaveCount(workflow.edges.length)
+    await expect(
+      page.getByRole("button", { name: "Run", exact: true })
+    ).toBeEnabled()
+  }
+  expect(errors).toEqual([])
+})
