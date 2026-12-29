@@ -579,6 +579,7 @@ function Asset({ id }: { id: string }) {
                     plan={rec.plan}
                     stages={rec.stages}
                     approvals={rec.approvals}
+                    artifacts={rec.artifacts}
                   />
                 ) : (
                   <Muted>{t("assetViewPage.waitingRun")}</Muted>

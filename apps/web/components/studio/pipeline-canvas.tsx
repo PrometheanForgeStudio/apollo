@@ -17,56 +17,205 @@ import "@xyflow/react/dist/style.css"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 
-import type { Approval, PlanRow, StageState } from "@/lib/studio/types"
+import type {
+  Approval,
+  Artifact,
+  PlanRow,
+  StageState,
+} from "@/lib/studio/types"
 import { ApprovalChip, CopiedFrom, STAGE_ICON } from "./panels"
 
 const WIDTH = 224
-const COLUMN = WIDTH + 64
-const ROW = 152
+const COLUMN = WIDTH + 80
+const GAP = 24
+const PORT = 18
+
+/** What a connection carries, and its colour. The labels on the ports say the same without it. */
+const COLOUR = {
+  mesh: "#8b5cf6",
+  image: "#f59e0b",
+  report: "#94a3b8",
+  data: "#0ea5e9",
+  audio: "#10b981",
+  other: "#a8a29e",
+}
+type Kind = keyof typeof COLOUR
+
+/** For a stage that has not run: what its port or the artifact it reads is called. */
+const NAMED: Record<string, Kind> = {
+  mesh: "mesh",
+  raw: "mesh",
+  shape: "mesh",
+  image: "image",
+  back: "image",
+  left: "image",
+  right: "image",
+  mask: "image",
+  picture: "image",
+  picture_back: "image",
+  report: "report",
+  processing: "report",
+  engine: "report",
+  cameras: "data",
+  audio: "audio",
+}
+
+/** The kind of a "<stage>:<artifact>": what was made says, else the names. */
+function kindOf(
+  ref: string,
+  port: string,
+  artifacts: Record<string, Artifact>
+): Kind {
+  const made = artifacts[ref]?.kind.split(".")[0]
+  if (made && made in COLOUR) return made as Kind
+  return NAMED[port] ?? NAMED[ref.split(":")[1]!] ?? "other"
+}
+
+type Port = { name: string; kind: Kind; wired: boolean }
 
 type StageNode = Node<
-  { row: PlanRow; state?: StageState; gate?: Approval },
+  {
+    row: PlanRow
+    state?: StageState
+    gate?: Approval
+    inputs: Port[]
+    outputs: Port[]
+  },
   "stage"
 >
 
+/** What a stage reads, by port. Packaging records no input, only the file it packs. */
+function reads(row: PlanRow): [string, string][] {
+  const wired = Object.entries(row.inputs ?? {})
+  const main = row.params?.main
+  // The port takes the file's own name, "mesh" say.
+  return wired.length || typeof main !== "string"
+    ? wired
+    : [[main.split(":")[1]!, main]]
+}
+
 /** A column per step of the longest chain that leads to a stage; stages in the same column stack. */
-function layout(plan: PlanRow[]) {
+function layout(plan: PlanRow[], artifacts: Record<string, Artifact>) {
   const depth = new Map<string, number>()
-  const used = new Map<number, number>()
-  const reads = (row: PlanRow) => [
-    ...new Set(
-      Object.values(row.inputs ?? {}).map((ref) => ref.split(":")[0]!)
-    ),
-  ]
-  // A stage that records no input (packaging) still runs after the one listed before it.
-  const sources = (row: PlanRow, i: number) =>
-    reads(row).length || i === 0 ? reads(row) : [plan[i - 1]!.id]
-  // The plan lists a stage after everything it reads.
+  const bottom = new Map<number, number>()
+  const source = (ref: string) => ref.split(":")[0]!
+  // A stage that records no input still runs after the one listed before it.
+  const after = (row: PlanRow, i: number) => {
+    const wired = Object.values(row.inputs ?? {}).map(source)
+    return wired.length || i === 0 ? wired : [plan[i - 1]!.id]
+  }
   const places = plan.map((row, i) => {
+    const inputs: Port[] = reads(row).map(([name, ref]) => ({
+      name,
+      kind: kindOf(ref, name, artifacts),
+      wired: true,
+    }))
+    const outputs = new Map<string, Port>()
+    for (const other of plan)
+      for (const [port, ref] of reads(other))
+        if (source(ref) === row.id) {
+          const name = ref.split(":")[1]!
+          outputs.set(name, {
+            name,
+            kind: kindOf(ref, port, artifacts),
+            wired: true,
+          })
+        }
+    // A result nothing takes shows as a hollow port.
+    for (const [ref, art] of Object.entries(artifacts)) {
+      const name = ref.split(":")[1]!
+      const kind = kindOf(ref, name, artifacts)
+      if (
+        art.stage === row.id &&
+        !outputs.has(name) &&
+        (kind === "mesh" || kind === "image" || kind === "audio")
+      )
+        outputs.set(name, { name, kind, wired: false })
+    }
     const x = Math.max(
       0,
-      ...sources(row, i).map((id) => (depth.get(id) ?? -1) + 1)
+      ...after(row, i).map((id) => (depth.get(id) ?? -1) + 1)
     )
-    const y = used.get(x) ?? 0
+    const y = bottom.get(x) ?? 0
     depth.set(row.id, x)
-    used.set(x, y + 1)
-    return { row, position: { x: x * COLUMN, y: y * ROW } }
+    // The card's height: its text, a gate's badge, a copy's badge and its ports.
+    const height =
+      80 +
+      (row.approval ? 24 : 0) +
+      24 +
+      PORT * Math.max(inputs.length, outputs.size)
+    bottom.set(x, y + height + GAP)
+    return {
+      row,
+      inputs,
+      outputs: [...outputs.values()],
+      position: { x: x * COLUMN, y },
+    }
   })
-  // Dashed: the order only, nothing handed over.
-  const edges: Edge[] = plan.flatMap((row, i) =>
-    sources(row, i)
-      .filter((id) => depth.has(id))
-      .map((id) => ({
-        id: `${id}>${row.id}`,
-        source: id,
+  const edges: Edge[] = plan.flatMap((row, i) => {
+    const data: Edge[] = reads(row)
+      .filter(([, ref]) => depth.has(source(ref)))
+      .map(([port, ref]) => ({
+        id: `${ref}>${row.id}:${port}`,
+        source: source(ref),
+        sourceHandle: ref.split(":")[1],
         target: row.id,
-        style: reads(row).length ? undefined : { strokeDasharray: "4 4" },
+        targetHandle: port,
+        style: {
+          stroke: COLOUR[kindOf(ref, port, artifacts)],
+          strokeWidth: 2,
+        },
       }))
-  )
+    if (Object.keys(row.inputs ?? {}).length || i === 0) return data
+    // Dashed: the order only, nothing handed over.
+    return [
+      ...data,
+      {
+        id: `${plan[i - 1]!.id}>${row.id}`,
+        source: plan[i - 1]!.id,
+        sourceHandle: "order",
+        target: row.id,
+        targetHandle: "order",
+        style: { strokeDasharray: "4 4" },
+      },
+    ]
+  })
   return { places, edges }
 }
 
-function StageCard({ data: { row, state, gate } }: NodeProps<StageNode>) {
+/** One side's ports, each with its handle on the card's edge. */
+function Ports({ ports, side }: { ports: Port[]; side: "target" | "source" }) {
+  const left = side === "target"
+  return (
+    <ul className={cn("grid content-start", !left && "justify-items-end")}>
+      {ports.map((port) => (
+        <li
+          key={port.name}
+          className="relative font-mono text-[10px] text-muted-foreground"
+          style={{ height: PORT, lineHeight: `${PORT}px` }}
+        >
+          <Handle
+            id={port.name}
+            type={side}
+            position={left ? Position.Left : Position.Right}
+            style={{
+              [left ? "left" : "right"]: -13,
+              width: 9,
+              height: 9,
+              border: `2px solid ${COLOUR[port.kind]}`,
+              background: port.wired ? COLOUR[port.kind] : "var(--card)",
+            }}
+          />
+          {port.name}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function StageCard({
+  data: { row, state, gate, inputs, outputs },
+}: NodeProps<StageNode>) {
   const { t } = useTranslation("studio")
   const status = state?.status ?? (row.skip_reason ? "skipped" : "pending")
   const why = state?.error ?? state?.reason ?? row.skip_reason
@@ -80,7 +229,12 @@ function StageCard({ data: { row, state, gate } }: NodeProps<StageNode>) {
       style={{ width: WIDTH }}
       title={why}
     >
-      <Handle type="target" position={Position.Left} />
+      <Handle
+        id="order"
+        type="target"
+        position={Position.Left}
+        style={{ top: 20, opacity: 0 }}
+      />
       <div className="flex items-start gap-2 text-sm">
         <span className="pt-0.5">{STAGE_ICON[status]}</span>
         <span className="line-clamp-2 font-medium">{row.title}</span>
@@ -100,7 +254,18 @@ function StageCard({ data: { row, state, gate } }: NodeProps<StageNode>) {
           )}
         </Badge>
       ) : null}
-      <Handle type="source" position={Position.Right} />
+      {inputs.length || outputs.length ? (
+        <div className="flex justify-between gap-2">
+          <Ports ports={inputs} side="target" />
+          <Ports ports={outputs} side="source" />
+        </div>
+      ) : null}
+      <Handle
+        id="order"
+        type="source"
+        position={Position.Right}
+        style={{ top: 20, opacity: 0 }}
+      />
     </div>
   )
 }
@@ -112,23 +277,30 @@ export function PipelineCanvas({
   plan,
   stages,
   approvals = [],
+  artifacts = {},
 }: {
   plan: PlanRow[]
   stages?: Record<string, StageState>
   approvals?: Approval[]
+  /** What the version has made so far, which says what each connection carries. */
+  artifacts?: Record<string, Artifact>
 }) {
   const { t } = useTranslation("studio")
-  const { places, edges } = React.useMemo(() => layout(plan), [plan])
-  const nodes: StageNode[] = places.map(({ row, position }) => ({
-    id: row.id,
-    type: "stage",
-    position,
-    data: {
-      row,
-      state: stages?.[row.id],
-      gate: approvals.find((a) => a.stage_id === row.id),
-    },
-  }))
+  const { places, edges } = layout(plan, artifacts)
+  const nodes: StageNode[] = places.map(
+    ({ row, position, inputs, outputs }) => ({
+      id: row.id,
+      type: "stage",
+      position,
+      data: {
+        row,
+        inputs,
+        outputs,
+        state: stages?.[row.id],
+        gate: approvals.find((a) => a.stage_id === row.id),
+      },
+    })
+  )
   return (
     <div
       role="group"

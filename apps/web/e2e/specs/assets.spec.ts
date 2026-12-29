@@ -134,9 +134,11 @@ test.describe("3D", () => {
     const stage = page.getByRole("listitem").filter({ hasText: "Make the urn" })
     await expect(stage).toContainText("From v0001, unchanged")
     await page.getByRole("tab", { name: "Workflow" }).click()
-    await expect(page.locator(".react-flow__node").filter({ hasText: "Make the urn" })).toContainText(
-      "From v0001, unchanged"
-    )
+    const urn = page.locator(".react-flow__node").filter({ hasText: "Make the urn" })
+    await expect(urn).toContainText("From v0001, unchanged")
+    // The connection leaves the port it names, in the colour of a mesh.
+    await expect(urn.locator('.react-flow__handle[data-handleid="mesh"]')).toBeAttached()
+    await expect(page.locator(".react-flow__edge-path")).toHaveCSS("stroke", "rgb(139, 92, 246)")
   })
 
   test("a new version runs again from a stage and keeps what came before", async ({ page, apollo }) => {
