@@ -14,7 +14,10 @@ def _four_legged(old: dict) -> bool:
     params = old.get("params") or {}
     graph = old.get("workflow") or {}
     said = [params.get("body")]
-    for node in graph.get("nodes", []):
+    scopes = [graph, *(graph.get("subgraphs") or {}).values()]
+    for node in (n for scope in scopes for n in scope.get("nodes", [])):
+        if node.get("mode"):  # muted or bypassed: it did not run
+            continue
         for name in ("body", "rigged"):
             value = (node.get("params") or {}).get(name)
             if isinstance(value, dict):  # {"input": name}: what the run gave, else the default

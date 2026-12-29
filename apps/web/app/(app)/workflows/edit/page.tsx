@@ -14,11 +14,13 @@ import { CanvasContext } from "@/components/studio/workflow-node"
 import { studio, useStudio } from "@/lib/studio/api"
 import type { AssetSummary } from "@/lib/studio/types"
 import {
+  allNodes,
   arrange,
   inputOf,
   type Graph,
   type NodeKinds,
 } from "@/lib/studio/workflow"
+import { withSubgraphs } from "@/lib/studio/subgraphs"
 import { RunConfirm } from "@/components/studio/workflow-page/run-confirm"
 import { SaveStandardConfirm } from "@/components/studio/workflow-page/save-standard-confirm"
 import { ShownAsset } from "@/components/studio/workflow-page/shown-asset"
@@ -80,13 +82,15 @@ function Editing({
   const [until, setUntil] = React.useState("")
   const [stopping, setStopping] = React.useState(false)
   // An input that feeds a setting of several lines is typed in a box that keeps them.
-  const several = (input: string) =>
-    graph.nodes.some((n) =>
+  const several = (input: string) => {
+    const all = withSubgraphs(kinds, graph)
+    return allNodes(graph).some((n) =>
       Object.entries(n.params ?? {}).some(
         ([name, value]) =>
-          inputOf(value) === input && kinds[n.type]?.params[name]?.lines
+          inputOf(value) === input && all[n.type]?.params[name]?.lines
       )
     )
+  }
   // What runs is the saved file, and only a whole graph runs. An asset's own is saved by the run.
   const runnable = (!!own || !dirty) && !problem && text === checked.text
 

@@ -1373,7 +1373,37 @@
       "ask": "Fråga vid varje körning",
       "askName": "Fråga om {{name}} vid varje körning",
       "saveStandard": "Spara som standardflöde",
-      "saveStandardDescription": "Läggs till bland arbetsflödena så att andra tillgångar kan börja från det. Tillgångens filer, versioner, beskrivning och seeds utelämnas."
+      "saveStandardDescription": "Läggs till bland arbetsflödena så att andra tillgångar kan börja från det. Tillgångens filer, versioner, beskrivning och seeds utelämnas.",
+      "mode": "Den här noden",
+      "modes": {
+        "run": "Körs",
+        "mute": "Avstängd",
+        "bypass": "Förbikopplad"
+      },
+      "group": "Grupp",
+      "addGroup": "Lägg till grupp",
+      "groupTitle": "Gruppens rubrik",
+      "settingsOnNodes": "Inställningar på noder",
+      "randomSeed": "Slumpmässigt frö",
+      "sharedNone": "Dela en indata…",
+      "sharedInput": "Använd indata {{name}}",
+      "note": "Anteckning",
+      "noteText": "Anteckningstext",
+      "notWorkflow": "Den filen är inte ett arbetsflöde.",
+      "cannotDrop": "{{name}} kan inte släppas här.",
+      "added": "Lade till {{name}}",
+      "subgraph": "Delgraf",
+      "makeSubgraph": "Skapa en delgraf",
+      "openSubgraph": "Öppna delgrafen",
+      "unpack": "Packa upp",
+      "subgraphTitle": "Delgrafens rubrik",
+      "scope": "Var du är",
+      "shownOnSubgraph": "Visa på delgrafen",
+      "shown": {
+        "input": "Ingång {{name}}",
+        "output": "Utgång {{name}}",
+        "setting": "Inställning {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Nodpaket",

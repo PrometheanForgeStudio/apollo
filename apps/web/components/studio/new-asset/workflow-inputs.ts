@@ -1,13 +1,17 @@
 import {
+  allNodes,
   inputOf,
   setDefault,
   type Graph,
   type NodeKinds,
+  view,
+  writeBack,
 } from "@/lib/studio/workflow"
+import { withSubgraphs } from "@/lib/studio/subgraphs"
 
 /** The first setting that takes this input, which says what kind of thing it is. */
 export function takenBy(graph: Graph, input: string) {
-  for (const node of graph.nodes)
+  for (const node of allNodes(graph))
     for (const [param, value] of Object.entries(node.params ?? {}))
       if (inputOf(value) === input) return { node, param }
 }
@@ -19,10 +23,11 @@ export function filled(
   values: Record<string, string>
 ): Graph {
   let next = graph
+  const all = withSubgraphs(kinds, graph)
   for (const [input, text] of Object.entries(values)) {
     const taken = takenBy(graph, input)
     if (!taken || !text) continue
-    const kind = kinds[taken.node.type]?.params[taken.param]?.kind
+    const kind = all[taken.node.type]?.params[taken.param]?.kind
     const value =
       kind === "number"
         ? Number(text)
@@ -39,16 +44,27 @@ export function filled(
         const source = inputOf(written)
         if (source !== null) next = setDefault(next, source, unsaid)
         else if (written !== undefined)
-          next = {
-            ...next,
-            nodes: next.nodes.map((n) =>
-              n.id === taken.node.id
-                ? { ...n, params: { ...n.params, [name]: unsaid } }
-                : n
-            ),
-          }
+          next = rewrite(next, taken.node.id, { [name]: unsaid })
       }
     next = setDefault(next, input, value)
   }
   return next
+}
+
+/** Write settings into a node, wherever in the graph it is. */
+function rewrite(
+  graph: Graph,
+  id: string,
+  params: Record<string, unknown>
+): Graph {
+  return ["", ...Object.keys(graph.subgraphs ?? {})].reduce((next, name) => {
+    const seen = view(next, name)
+    if (!seen.nodes.some((n) => n.id === id)) return next
+    return writeBack(next, name, {
+      ...seen,
+      nodes: seen.nodes.map((n) =>
+        n.id === id ? { ...n, params: { ...n.params, ...params } } : n
+      ),
+    })
+  }, graph)
 }

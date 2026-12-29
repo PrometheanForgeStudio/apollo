@@ -13,6 +13,7 @@ import {
   StoreIcon,
   TypeIcon,
   WorkflowIcon,
+  SquarePenIcon,
 } from "lucide-react"
 import {
   Handle,
@@ -25,9 +26,15 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { EditorContext } from "@/components/studio/editor/editor-context"
+import { NodeSettings } from "@/components/studio/editor/node-settings"
+import { NoteCard } from "@/components/studio/editor/note-card"
+import { RerouteCard } from "@/components/studio/editor/reroute-card"
+
 import { useStudioFile, versionUrl } from "@/lib/studio/api"
 import type { Artifact, Run, ValidationReport } from "@/lib/studio/types"
 import type { GraphNode, NodeKind } from "@/lib/studio/workflow"
+import { outputType } from "@/lib/studio/workflow-edit"
 import { StatusBadge } from "./badges"
 import { fileKind, GlbView } from "./file-preview"
 import { DecideButtons } from "./gates"
@@ -282,6 +289,12 @@ function Result({
   )
 }
 
+/** The colour of what passes through a reroute. */
+function rerouted(editor: React.ContextType<typeof EditorContext>, id: string) {
+  if (!editor) return colour("other")
+  return colour(outputType(editor.graph, editor.kinds, id, "out") ?? "other")
+}
+
 export function EditorCard({
   id,
   data: { node, kind, inputs, run },
@@ -290,6 +303,7 @@ export function EditorCard({
   // Ports come and go; the connections have to be told where they are.
   const { t } = useTranslation("studio")
   const { onRunTo } = React.useContext(CanvasContext)
+  const editor = React.useContext(EditorContext)
   const measure = useUpdateNodeInternals()
   const ports = Object.keys(inputs).join()
   React.useEffect(() => measure(id), [measure, id, ports])
@@ -298,6 +312,10 @@ export function EditorCard({
     Object.values(outputs)[0] ?? Object.values(inputs)[0] ?? "other"
   )
   const Icon = ICONS[node.type.split(".")[0]!] ?? WorkflowIcon
+  if (kind?.editor === "note")
+    return <NoteCard node={node} selected={!!selected} />
+  if (kind?.editor === "reroute")
+    return <RerouteCard tint={rerouted(editor, id)} selected={!!selected} />
   return (
     <div
       className={cn(
@@ -306,7 +324,9 @@ export function EditorCard({
         run?.status === "awaiting-approval" && "border-amber-500",
         (run?.status === "failed" || run?.status === "rejected") &&
           "border-destructive",
-        selected && "border-primary ring-1 ring-primary"
+        selected && "border-primary ring-1 ring-primary",
+        node.mode === "mute" && "opacity-50",
+        node.mode === "bypass" && "border-dashed border-violet-500 opacity-70"
       )}
     >
       <div
@@ -324,7 +344,27 @@ export function EditorCard({
             {node.type}
           </span>
         </span>
-        {onRunTo ? (
+        {node.mode ? (
+          <span className="text-xs text-muted-foreground">
+            {t(`workflows.modes.${node.mode}`)}
+          </span>
+        ) : null}
+        {kind?.subgraph ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="nodrag nopan"
+            aria-label={t("workflows.openSubgraph")}
+            title={t("workflows.openSubgraph")}
+            onClick={(e) => {
+              e.stopPropagation()
+              editor?.open(kind.subgraph!)
+            }}
+          >
+            <SquarePenIcon />
+          </Button>
+        ) : null}
+        {onRunTo && !node.mode ? (
           <Button
             variant="ghost"
             size="icon-xs"
@@ -344,6 +384,17 @@ export function EditorCard({
         <Ports ports={inputs} side="target" />
         <Ports ports={outputs} side="source" />
       </div>
+      {editor?.settings && Object.keys(kind?.params ?? {}).length ? (
+        <div className="nodrag nowheel grid max-h-80 gap-2 overflow-y-auto border-t p-3">
+          <NodeSettings
+            graph={editor.graph}
+            node={node}
+            kinds={editor.kinds}
+            commit={editor.commit}
+            where="card"
+          />
+        </div>
+      ) : null}
       {run ? <Result run={run} selected={!!selected} /> : null}
     </div>
   )

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { done, failed } from "@/components/studio/common"
 import { studio } from "@/lib/studio/api"
 import type { AssetDetail, Run, VersionRecord } from "@/lib/studio/types"
+import { allNodes, type Graph } from "@/lib/studio/workflow"
 
 /** What can be asked of the version on screen. */
 export function useVersionActions({
@@ -72,7 +73,9 @@ export function useVersionActions({
     if (!["engine-import", "engine-check", "package"].includes(stage))
       return stage
     return (
-      rec!.workflow?.nodes.find((n) => n.type === "engine.export")?.id ?? stage
+      (rec!.workflow &&
+        allNodes(rec!.workflow as Graph).find((n) => n.type === "engine.export")?.id) ??
+      stage
     )
   }
 

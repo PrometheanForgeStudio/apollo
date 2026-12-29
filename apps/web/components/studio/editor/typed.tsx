@@ -11,6 +11,7 @@ export function Typed({
   type,
   value,
   placeholder,
+  label,
   onCommit,
 }: {
   id: string
@@ -18,6 +19,8 @@ export function Typed({
   type: "text" | "number" | "lines"
   value: string
   placeholder: string
+  /** For a field with no label of its own on screen. */
+  label?: string
   onCommit: (value: string) => void
 }) {
   // Only what was typed is kept: a field may show a value differently from how it was written.
@@ -26,6 +29,7 @@ export function Typed({
     id,
     defaultValue: value,
     placeholder,
+    "aria-label": label,
     onChange: () => {
       edited.current = true
     },

@@ -1373,7 +1373,37 @@
       "ask": "Hỏi mỗi lần chạy",
       "askName": "Hỏi {{name}} mỗi lần chạy",
       "saveStandard": "Lưu thành quy trình chuẩn",
-      "saveStandardDescription": "Được thêm vào Quy trình để tài sản khác bắt đầu từ đó. Tệp, phiên bản, mô tả và seed của tài sản này không được đưa vào."
+      "saveStandardDescription": "Được thêm vào Quy trình để tài sản khác bắt đầu từ đó. Tệp, phiên bản, mô tả và seed của tài sản này không được đưa vào.",
+      "mode": "Nút này",
+      "modes": {
+        "run": "Được chạy",
+        "mute": "Đã tắt",
+        "bypass": "Đã bỏ qua"
+      },
+      "group": "Nhóm",
+      "addGroup": "Thêm nhóm",
+      "groupTitle": "Tiêu đề nhóm",
+      "settingsOnNodes": "Cài đặt trên nút",
+      "randomSeed": "Seed ngẫu nhiên",
+      "sharedNone": "Dùng chung đầu vào…",
+      "sharedInput": "Dùng đầu vào {{name}}",
+      "note": "Ghi chú",
+      "noteText": "Nội dung ghi chú",
+      "notWorkflow": "Tệp đó không phải là quy trình.",
+      "cannotDrop": "Không thể thả {{name}} vào đây.",
+      "added": "Đã thêm {{name}}",
+      "subgraph": "Đồ thị con",
+      "makeSubgraph": "Tạo đồ thị con",
+      "openSubgraph": "Mở đồ thị con",
+      "unpack": "Tách ra",
+      "subgraphTitle": "Tiêu đề đồ thị con",
+      "scope": "Vị trí của bạn",
+      "shownOnSubgraph": "Hiện trên đồ thị con",
+      "shown": {
+        "input": "Đầu vào {{name}}",
+        "output": "Đầu ra {{name}}",
+        "setting": "Cài đặt {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Gói nút",

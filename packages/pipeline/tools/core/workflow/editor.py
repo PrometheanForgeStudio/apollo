@@ -16,6 +16,7 @@ def node_types() -> dict:
     return {
         name: {
             "title": kind.title or "Export to the engine",
+            "editor": kind.editor or None,
             "inputs": kind.inputs,
             # What can do this node's work, its usual one first.
             "providers": sorted(

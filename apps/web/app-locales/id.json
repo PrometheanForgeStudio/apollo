@@ -1373,7 +1373,37 @@
       "ask": "Tanyakan setiap dijalankan",
       "askName": "Tanyakan {{name}} setiap dijalankan",
       "saveStandard": "Simpan sebagai alur kerja standar",
-      "saveStandardDescription": "Ditambahkan ke Alur kerja agar aset lain bisa memulainya. Berkas, versi, deskripsi, dan seed aset ini tidak disertakan."
+      "saveStandardDescription": "Ditambahkan ke Alur kerja agar aset lain bisa memulainya. Berkas, versi, deskripsi, dan seed aset ini tidak disertakan.",
+      "mode": "Node ini",
+      "modes": {
+        "run": "Dijalankan",
+        "mute": "Dibisukan",
+        "bypass": "Dilewati"
+      },
+      "group": "Grup",
+      "addGroup": "Tambah grup",
+      "groupTitle": "Judul grup",
+      "settingsOnNodes": "Pengaturan pada node",
+      "randomSeed": "Seed acak",
+      "sharedNone": "Bagikan input…",
+      "sharedInput": "Gunakan input {{name}}",
+      "note": "Catatan",
+      "noteText": "Teks catatan",
+      "notWorkflow": "Berkas itu bukan alur kerja.",
+      "cannotDrop": "{{name}} tidak dapat dijatuhkan di sini.",
+      "added": "{{name}} ditambahkan",
+      "subgraph": "Subgraf",
+      "makeSubgraph": "Buat subgraf",
+      "openSubgraph": "Buka subgraf",
+      "unpack": "Bongkar",
+      "subgraphTitle": "Judul subgraf",
+      "scope": "Posisi Anda",
+      "shownOnSubgraph": "Tampilkan pada subgraf",
+      "shown": {
+        "input": "Input {{name}}",
+        "output": "Output {{name}}",
+        "setting": "Pengaturan {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Paket node",

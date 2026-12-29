@@ -1373,7 +1373,37 @@
       "ask": "Chiedi a ogni esecuzione",
       "askName": "Chiedi {{name}} a ogni esecuzione",
       "saveStandard": "Salva come flusso standard",
-      "saveStandardDescription": "Viene aggiunto ai flussi, come punto di partenza per altri asset. File, versioni, descrizione e seed di questo asset sono esclusi."
+      "saveStandardDescription": "Viene aggiunto ai flussi, come punto di partenza per altri asset. File, versioni, descrizione e seed di questo asset sono esclusi.",
+      "mode": "Questo nodo",
+      "modes": {
+        "run": "Viene eseguito",
+        "mute": "Disattivato",
+        "bypass": "Escluso"
+      },
+      "group": "Gruppo",
+      "addGroup": "Aggiungi gruppo",
+      "groupTitle": "Titolo del gruppo",
+      "settingsOnNodes": "Impostazioni sui nodi",
+      "randomSeed": "Seed casuale",
+      "sharedNone": "Condividi un input…",
+      "sharedInput": "Usa l’input {{name}}",
+      "note": "Nota",
+      "noteText": "Testo della nota",
+      "notWorkflow": "Quel file non è un workflow.",
+      "cannotDrop": "{{name}} non può essere rilasciato qui.",
+      "added": "{{name}} aggiunto",
+      "subgraph": "Sottografo",
+      "makeSubgraph": "Crea un sottografo",
+      "openSubgraph": "Apri sottografo",
+      "unpack": "Scomponi",
+      "subgraphTitle": "Titolo del sottografo",
+      "scope": "Dove ti trovi",
+      "shownOnSubgraph": "Mostra sul sottografo",
+      "shown": {
+        "input": "Input {{name}}",
+        "output": "Output {{name}}",
+        "setting": "Impostazione {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Pacchetti di nodi",

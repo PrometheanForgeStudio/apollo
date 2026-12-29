@@ -7,6 +7,9 @@ import {
   LayoutGridIcon,
   MaximizeIcon,
   MousePointer2Icon,
+  GroupIcon,
+  PackageIcon,
+  SlidersHorizontalIcon,
   PlayIcon,
   Redo2Icon,
   Undo2Icon,
@@ -57,6 +60,10 @@ export function WorkflowToolbar({
   onUndo,
   onRedo,
   onArrange,
+  onGroup,
+  onSubgraph,
+  settings,
+  onSettings,
   onRun,
 }: {
   graph: Graph
@@ -68,6 +75,12 @@ export function WorkflowToolbar({
   onUndo?: () => void
   onRedo?: () => void
   onArrange: () => void
+  onGroup: () => void
+  /** Absent while no node is selected. */
+  onSubgraph?: () => void
+  /** Whether nodes show their settings. */
+  settings: boolean
+  onSettings: () => void
   /** Absent while the workflow cannot run. */
   onRun?: () => void
 }) {
@@ -106,6 +119,24 @@ export function WorkflowToolbar({
       </Icon>
       <Icon label={t("workflows.arrange")} onClick={onArrange}>
         <LayoutGridIcon />
+      </Icon>
+      <Icon label={t("workflows.addGroup")} onClick={onGroup}>
+        <GroupIcon />
+      </Icon>
+      <Icon
+        label={t("workflows.makeSubgraph")}
+        onClick={onSubgraph}
+        disabled={!onSubgraph}
+      >
+        <PackageIcon />
+      </Icon>
+      <Icon
+        label={t("workflows.settingsOnNodes")}
+        variant={settings ? "secondary" : "ghost"}
+        aria-pressed={settings}
+        onClick={onSettings}
+      >
+        <SlidersHorizontalIcon />
       </Icon>
       <Separator orientation="vertical" className="h-6" />
       <Icon label={t("workflows.zoomOut")} onClick={() => flow.zoomOut()}>

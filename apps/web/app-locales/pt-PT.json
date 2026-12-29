@@ -1373,7 +1373,37 @@
       "ask": "Perguntar em cada execução",
       "askName": "Perguntar {{name}} em cada execução",
       "saveStandard": "Guardar como fluxo padrão",
-      "saveStandardDescription": "É adicionado aos fluxos para outros recursos partirem dele. Os ficheiros, versões, descrição e sementes deste recurso ficam de fora."
+      "saveStandardDescription": "É adicionado aos fluxos para outros recursos partirem dele. Os ficheiros, versões, descrição e sementes deste recurso ficam de fora.",
+      "mode": "Este nó",
+      "modes": {
+        "run": "Executa",
+        "mute": "Silenciado",
+        "bypass": "Ignorado"
+      },
+      "group": "Grupo",
+      "addGroup": "Adicionar grupo",
+      "groupTitle": "Título do grupo",
+      "settingsOnNodes": "Definições nos nós",
+      "randomSeed": "Semente aleatória",
+      "sharedNone": "Partilhar uma entrada…",
+      "sharedInput": "Usar a entrada {{name}}",
+      "note": "Nota",
+      "noteText": "Texto da nota",
+      "notWorkflow": "Esse ficheiro não é um fluxo de trabalho.",
+      "cannotDrop": "{{name}} não pode ser largado aqui.",
+      "added": "{{name}} adicionado",
+      "subgraph": "Subgrafo",
+      "makeSubgraph": "Criar um subgrafo",
+      "openSubgraph": "Abrir subgrafo",
+      "unpack": "Desagrupar",
+      "subgraphTitle": "Título do subgrafo",
+      "scope": "Onde está",
+      "shownOnSubgraph": "Mostrar no subgrafo",
+      "shown": {
+        "input": "Entrada {{name}}",
+        "output": "Saída {{name}}",
+        "setting": "Definição {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Pacotes de nós",

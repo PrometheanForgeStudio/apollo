@@ -15,6 +15,7 @@ from tools.core.workflow.compiler import DECLARED, compile_workflow
 from tools.core.workflow.node_type import CUSTOM
 from tools.core.workflow.packs import stages_of
 from tools.core.workflow.schema import check_data, input_of
+from tools.core.workflow.subgraphs import every_node, flatten
 from tools.core.workflow.writing import export
 
 
@@ -104,7 +105,11 @@ def editable(record: dict, version_dir: Path) -> dict:
     for name, spec in (data.get("inputs") or {}).items():
         if params.get(name) not in (None, ""):
             spec["default"] = params[name]
-    for node in data["nodes"]:
+    used = flatten(data).written  # a node of a subgraph is found where the subgraph writes it
+    uses: dict[int, int] = {}
+    for node in used.values():
+        uses[id(node)] = uses.get(id(node), 0) + 1
+    for nid, node in used.items():
         kind = NODE_TYPES[node["type"]]
         written = node.get("params") or {}
         # A node left to the run's seed would take another one in a new workflow.
@@ -116,10 +121,10 @@ def editable(record: dict, version_dir: Path) -> dict:
         ):
             written["seed"] = int(params["seed"]) + written.pop("seed_offset", 0)
             node["params"] = written
-        if "path" not in written:
+        if "path" not in written or uses[id(node)] > 1:
             continue
         # An import keeps its copy as `source`; a copied model is its `mesh`.
-        copied = record["artifacts"].get(f"{node['id']}:{'mesh' if node['type'] == 'mesh.copy' else 'source'}")
+        copied = record["artifacts"].get(f"{nid}:{'mesh' if node['type'] == 'mesh.copy' else 'source'}")
         if not copied or not (version_dir / copied["path"]).is_file():
             continue
         path = str((version_dir / copied["path"]).resolve())
@@ -140,7 +145,7 @@ def run_params(data: dict, carried: dict, given: dict, asset: dict) -> dict:
         takes = f" It takes: {', '.join(inputs)}." if inputs else ""
         raise ValueError(f"{', '.join(extra)}: a workflow's settings are in its file.{takes}")
     carried = dict(carried)
-    for node in data.get("nodes") or []:
+    for node in every_node(data):
         written = node.get("params") or {}
         path = input_of(written.get("path"))
         if path in given and given[path] != carried.get(path):
@@ -154,6 +159,10 @@ def run_params(data: dict, carried: dict, given: dict, asset: dict) -> dict:
 
 def node_stages(data: dict, nid: str) -> list[str]:
     """The stage ids a node becomes."""
+    flat = flatten(data)
+    if nid in flat.members:
+        return [stage for inner in flat.members[nid] for stage in node_stages(flat.data, inner)]
+    data = flat.data
     kind = next((n.get("type") for n in data.get("nodes", []) if n.get("id") == nid), None)
     known = NODE_TYPES.get(str(kind))
     if known and known.stage_ids:

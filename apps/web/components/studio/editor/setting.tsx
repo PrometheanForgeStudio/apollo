@@ -1,7 +1,9 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
+import { DicesIcon } from "lucide-react"
 import "@xyflow/react/dist/style.css"
+import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Choice, Muted } from "@/components/studio/common"
@@ -9,32 +11,44 @@ import {
   type Graph,
   type GraphNode,
   inputOf,
+  type NodeKinds,
   type ParamType,
 } from "@/lib/studio/workflow"
+import { sharable } from "@/lib/studio/workflow-edit"
 import { Typed } from "./typed"
 
 export function Setting({
+  id,
   graph,
+  kinds,
   node,
   name,
   param,
   onChange,
   onAsk,
+  onShare,
 }: {
+  id: string
   graph: Graph
+  kinds: NodeKinds
   /** Ask for it at every run, or stop asking. */
   onAsk: (asked: boolean) => void
   node: GraphNode
   name: string
   param: ParamType
   onChange: (value: unknown) => void
+  /** Take the value of an input another setting already asks for. */
+  onShare: (input: string) => void
 }) {
   const { t } = useTranslation("studio")
   const written = node.params?.[name]
   const from = inputOf(written)
   // Of a setting asked for at a run, what is set here is what the run gets when it says nothing.
   const value = from === null ? written : graph.inputs?.[from]?.default
-  const id = `setting-${node.id}-${name}`
+  const others =
+    from === null && param.kind !== "list"
+      ? sharable(graph, kinds, param.kind)
+      : []
   const usual =
     param.default === null || param.default === undefined
       ? ""
@@ -95,6 +109,31 @@ export function Setting({
           onCommit={(v) => onChange(read(v))}
         />
       )}
+      {name === "seed" ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => onChange(Math.floor(Math.random() * 2 ** 31))}
+        >
+          <DicesIcon data-icon="inline-start" />
+          {t("workflows.randomSeed")}
+        </Button>
+      ) : null}
+      {others.length ? (
+        <Choice
+          id={`${id}-shared`}
+          value=""
+          choices={[
+            { value: "", label: t("workflows.sharedNone") },
+            ...others.map((input) => ({
+              value: input,
+              label: t("workflows.sharedInput", { name: input }),
+            })),
+          ]}
+          onChange={(input) => input && onShare(input)}
+        />
+      ) : null}
       {param.kind !== "list" ? (
         <Label className="text-xs font-normal text-muted-foreground">
           <Switch

@@ -1373,7 +1373,37 @@
       "ask": "Her çalıştırmada sor",
       "askName": "Her çalıştırmada {{name}} sor",
       "saveStandard": "Standart iş akışı olarak kaydet",
-      "saveStandardDescription": "Başka varlıkların başlangıç alabilmesi için İş akışlarına eklenir. Bu varlığın dosyaları, sürümleri, açıklaması ve tohumları dahil edilmez."
+      "saveStandardDescription": "Başka varlıkların başlangıç alabilmesi için İş akışlarına eklenir. Bu varlığın dosyaları, sürümleri, açıklaması ve tohumları dahil edilmez.",
+      "mode": "Bu düğüm",
+      "modes": {
+        "run": "Çalışır",
+        "mute": "Susturuldu",
+        "bypass": "Atlandı"
+      },
+      "group": "Grup",
+      "addGroup": "Grup ekle",
+      "groupTitle": "Grup başlığı",
+      "settingsOnNodes": "Düğümlerde ayarlar",
+      "randomSeed": "Rastgele tohum",
+      "sharedNone": "Bir girdi paylaş…",
+      "sharedInput": "{{name}} girdisini kullan",
+      "note": "Not",
+      "noteText": "Not metni",
+      "notWorkflow": "Bu dosya bir iş akışı değil.",
+      "cannotDrop": "{{name}} buraya bırakılamaz.",
+      "added": "{{name}} eklendi",
+      "subgraph": "Alt grafik",
+      "makeSubgraph": "Alt grafik oluştur",
+      "openSubgraph": "Alt grafiği aç",
+      "unpack": "Dağıt",
+      "subgraphTitle": "Alt grafik başlığı",
+      "scope": "Bulunduğunuz yer",
+      "shownOnSubgraph": "Alt grafikte göster",
+      "shown": {
+        "input": "Girdi {{name}}",
+        "output": "Çıktı {{name}}",
+        "setting": "Ayar {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Düğüm paketleri",

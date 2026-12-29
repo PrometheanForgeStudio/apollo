@@ -1373,7 +1373,37 @@
       "ask": "每次執行時詢問",
       "askName": "每次執行時詢問 {{name}}",
       "saveStandard": "另存為標準工作流程",
-      "saveStandardDescription": "加入「工作流程」，供其他資產作為起點。不包含此資產的檔案、版本、描述和種子。"
+      "saveStandardDescription": "加入「工作流程」，供其他資產作為起點。不包含此資產的檔案、版本、描述和種子。",
+      "mode": "此節點",
+      "modes": {
+        "run": "執行",
+        "mute": "已靜音",
+        "bypass": "已略過"
+      },
+      "group": "群組",
+      "addGroup": "新增群組",
+      "groupTitle": "群組標題",
+      "settingsOnNodes": "在節點上顯示設定",
+      "randomSeed": "隨機種子",
+      "sharedNone": "共用輸入…",
+      "sharedInput": "使用輸入 {{name}}",
+      "note": "便條",
+      "noteText": "便條內容",
+      "notWorkflow": "該檔案不是工作流程。",
+      "cannotDrop": "無法將 {{name}} 拖到這裡。",
+      "added": "已新增 {{name}}",
+      "subgraph": "子圖",
+      "makeSubgraph": "建立子圖",
+      "openSubgraph": "開啟子圖",
+      "unpack": "解開",
+      "subgraphTitle": "子圖標題",
+      "scope": "目前位置",
+      "shownOnSubgraph": "在子圖上顯示",
+      "shown": {
+        "input": "輸入 {{name}}",
+        "output": "輸出 {{name}}",
+        "setting": "設定 {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "節點套件",

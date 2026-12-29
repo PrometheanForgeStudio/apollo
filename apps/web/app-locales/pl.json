@@ -1379,7 +1379,37 @@
       "ask": "Pytaj przy każdym uruchomieniu",
       "askName": "Pytaj o {{name}} przy każdym uruchomieniu",
       "saveStandard": "Zapisz jako standardowy przepływ",
-      "saveStandardDescription": "Trafi do przepływów, aby inne zasoby mogły od niego zaczynać. Pliki, wersje, opis i ziarna tego zasobu są pomijane."
+      "saveStandardDescription": "Trafi do przepływów, aby inne zasoby mogły od niego zaczynać. Pliki, wersje, opis i ziarna tego zasobu są pomijane.",
+      "mode": "Ten węzeł",
+      "modes": {
+        "run": "Uruchamiany",
+        "mute": "Wyciszony",
+        "bypass": "Pominięty"
+      },
+      "group": "Grupa",
+      "addGroup": "Dodaj grupę",
+      "groupTitle": "Tytuł grupy",
+      "settingsOnNodes": "Ustawienia na węzłach",
+      "randomSeed": "Losowy seed",
+      "sharedNone": "Współdziel wejście…",
+      "sharedInput": "Użyj wejścia {{name}}",
+      "note": "Notatka",
+      "noteText": "Treść notatki",
+      "notWorkflow": "Ten plik nie jest przepływem pracy.",
+      "cannotDrop": "{{name}} nie można tu upuścić.",
+      "added": "Dodano {{name}}",
+      "subgraph": "Podgraf",
+      "makeSubgraph": "Utwórz podgraf",
+      "openSubgraph": "Otwórz podgraf",
+      "unpack": "Rozpakuj",
+      "subgraphTitle": "Tytuł podgrafu",
+      "scope": "Gdzie jesteś",
+      "shownOnSubgraph": "Pokaż na podgrafie",
+      "shown": {
+        "input": "Wejście {{name}}",
+        "output": "Wyjście {{name}}",
+        "setting": "Ustawienie {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Pakiety węzłów",

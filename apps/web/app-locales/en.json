@@ -1373,7 +1373,37 @@
       "ask": "Ask at each run",
       "askName": "Ask for {{name}} at each run",
       "saveStandard": "Save as standard workflow",
-      "saveStandardDescription": "Adds it to Workflows, for other assets to start from. This asset’s files, versions, description and seeds are left out."
+      "saveStandardDescription": "Adds it to Workflows, for other assets to start from. This asset’s files, versions, description and seeds are left out.",
+      "mode": "This node",
+      "modes": {
+        "run": "Runs",
+        "mute": "Muted",
+        "bypass": "Bypassed"
+      },
+      "group": "Group",
+      "addGroup": "Add group",
+      "groupTitle": "Group title",
+      "settingsOnNodes": "Settings on nodes",
+      "randomSeed": "Random seed",
+      "sharedNone": "Share an input…",
+      "sharedInput": "Use the input {{name}}",
+      "note": "Note",
+      "noteText": "Note text",
+      "notWorkflow": "That file is not a workflow.",
+      "cannotDrop": "{{name}} cannot be dropped here.",
+      "added": "Added {{name}}",
+      "subgraph": "Subgraph",
+      "makeSubgraph": "Make a subgraph",
+      "openSubgraph": "Open subgraph",
+      "unpack": "Unpack",
+      "subgraphTitle": "Subgraph title",
+      "scope": "Where you are",
+      "shownOnSubgraph": "Show on the subgraph",
+      "shown": {
+        "input": "Input {{name}}",
+        "output": "Output {{name}}",
+        "setting": "Setting {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Node packs",

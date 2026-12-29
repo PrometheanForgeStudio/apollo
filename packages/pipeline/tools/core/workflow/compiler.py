@@ -11,6 +11,7 @@ from tools.core.workflow.catalog import NODE_TYPES
 from tools.core.workflow.node_type import NodeType
 from tools.core.workflow.packs import is_file, groups
 from tools.core.workflow.schema import check_data, input_of, value_ok, input_types
+from tools.core.workflow.subgraphs import flatten
 
 
 PREFIX = "workflow-"
@@ -97,6 +98,7 @@ def _values(data: dict, node: dict, types: dict[str, type], params: dict) -> dic
 
 def placeholders(data: dict) -> dict:
     """A stand-in for every input that has to be given, to resolve a workflow without running it."""
+    data = flatten(data).data
     nodes, _, _ = check_data(data)
     stand_in = {str: "<{}>", int: 1, float: 1.0, bool: False}
     return {
@@ -108,12 +110,17 @@ def placeholders(data: dict) -> dict:
 
 def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
     """The workflow as a pipeline the engine runs. `until` stops at that node: it and what feeds it."""
+    flat_graph = flatten(data)
+    data = flat_graph.data
     nodes, wires, order = check_data(data)
     types = input_types(data, nodes, [])
+    if str(data.get("main") or "").partition(":")[0] not in nodes:  # muted or bypassed
+        data = {**data, "main": None}
     if until:
-        if until not in nodes:
+        ends = [n for n in flat_graph.members.get(until, [until]) if n in nodes]
+        if not ends:
             raise PlanError(f"no node {until!r}; nodes: {', '.join(order)}")
-        wanted = _feeding(wires, until)
+        wanted = set().union(*(_feeding(wires, n) for n in ends))
         order = [n for n in order if n in wanted]
         nodes = {n: nodes[n] for n in order}
         if str(data.get("main") or "").partition(":")[0] not in nodes:

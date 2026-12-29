@@ -430,7 +430,10 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `rig.unity-names`, `check.character`. For changes to a model: `version.edit`, `text.script`,
 `mesh.change`, `rig.still-there`, `mesh.copy`, `mesh.finishes`, `check.model`, `version.spot-base`,
 `mesh.fix-spot`, `version.skin-base`, `image.recolour`, `mesh.repaint`, `mesh.bake-paint`,
-`rig.repaint`. For marketplaces: `market.listing`, `market.download`. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
+`rig.repaint`. For marketplaces: `market.listing`, `market.download`. Compiled from text sources:
+`image.pagan` and `audio.segan`. `image.pad-atlas` pads one picture into an atlas, and
+`image.report` reports on a picture without stopping a run. For arranging a graph:
+`utility.reroute` and `utility.note`. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
 and parameters.
 
 - Levels of detail and web copies are packaged when they are connected to `engine.export`.
@@ -455,7 +458,16 @@ and parameters.
   `image.generate` is the text put around the prompt, with `{}` where the prompt goes.
 
 - A node has `id`, `type`, and optionally `title`, `provider`, `params`, `approval` (`none`, `before`,
-  `after`) and `position`. Anything else is refused.
+  `after`), `mode` (`mute`, `bypass`) and `position`. Anything else is refused.
+- A muted node does not run, nor does what cannot do without it. A bypassed node does not run
+  either: what took its output takes what was connected to its first input of that type, or nothing.
+- `groups` are titled boxes (`x`, `y`, `width`, `height`) drawn around nodes. They run nothing.
+- `subgraphs` names sets of nodes used as one node of type `subgraph.<name>`. Each has `nodes`,
+  `edges`, the `inputs` (`{name, to: [{node, port}]}`) and `outputs` (`{name, node, port}`) it shows,
+  and the `settings` (`{name, node, param}`) a use may set in its `params`. A subgraph may use
+  another, not itself. A use may be muted or bypassed; gates are set on the nodes inside.
+- Nodes of a subgraph run under their own ids. Where an id is taken, as in a second use, it is
+  `<subgraph node>.<id>`; a node that must have a fixed name can then be used only once.
 - A node's id is its stage id. A node named `preview` gives the asset its thumbnail.
 - Settings are in the file: `--param` takes only `engine`, `name`, `seed` and `provider.<node>`.
   The asset's detail tier and target do not set a workflow's triangle budget or texture size.

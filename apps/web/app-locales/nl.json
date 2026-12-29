@@ -1373,7 +1373,37 @@
       "ask": "Bij elke run vragen",
       "askName": "{{name}} bij elke run vragen",
       "saveStandard": "Opslaan als standaardworkflow",
-      "saveStandardDescription": "Wordt aan Workflows toegevoegd, zodat andere assets ermee kunnen beginnen. Bestanden, versies, beschrijving en seeds van dit asset blijven achterwege."
+      "saveStandardDescription": "Wordt aan Workflows toegevoegd, zodat andere assets ermee kunnen beginnen. Bestanden, versies, beschrijving en seeds van dit asset blijven achterwege.",
+      "mode": "Deze node",
+      "modes": {
+        "run": "Wordt uitgevoerd",
+        "mute": "Gedempt",
+        "bypass": "Overgeslagen"
+      },
+      "group": "Groep",
+      "addGroup": "Groep toevoegen",
+      "groupTitle": "Groepstitel",
+      "settingsOnNodes": "Instellingen op nodes",
+      "randomSeed": "Willekeurige seed",
+      "sharedNone": "Een invoer delen…",
+      "sharedInput": "Invoer {{name}} gebruiken",
+      "note": "Notitie",
+      "noteText": "Notitietekst",
+      "notWorkflow": "Dat bestand is geen workflow.",
+      "cannotDrop": "{{name}} kan hier niet worden neergezet.",
+      "added": "{{name}} toegevoegd",
+      "subgraph": "Subgraaf",
+      "makeSubgraph": "Subgraaf maken",
+      "openSubgraph": "Subgraaf openen",
+      "unpack": "Uitpakken",
+      "subgraphTitle": "Titel van de subgraaf",
+      "scope": "Waar u bent",
+      "shownOnSubgraph": "Op de subgraaf tonen",
+      "shown": {
+        "input": "Invoer {{name}}",
+        "output": "Uitvoer {{name}}",
+        "setting": "Instelling {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Nodepakketten",

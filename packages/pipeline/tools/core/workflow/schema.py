@@ -6,6 +6,8 @@ import re
 
 from tools.core.pipeline import PlanError
 from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.modes import MODES, fits, mode_of, running
+from tools.core.workflow.subgraphs import flatten
 
 
 SCHEMA = "apollo.workflow/1"
@@ -50,14 +52,19 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             problems.append(f"a node needs an id of a-z, 0-9, _ . - (got {node!r:.60})")
             continue
         nid = node["id"]
-        _only(node, ("id", "type", "title", "provider", "params", "position", "approval"), f"node {nid}", problems)
+        _only(node, ("id", "type", "title", "provider", "params", "position", "approval", "mode"), f"node {nid}", problems)
         kind = NODE_TYPES.get(str(node.get("type")))
         if kind is None:
             problems.append(f"node {nid}: no node type {node.get('type')!r}; known: {', '.join(NODE_TYPES)}")
             continue
+        if node.get("mode") not in (None, *MODES):
+            problems.append(f"node {nid}: mode is one of {', '.join(MODES)}")
+        elif node.get("mode") and kind.editor:
+            problems.append(f"node {nid}: a {node['type']} node has no mode")
+        off = mode_of(node)
         export = kind.slot == "export"
-        exports += export
-        checks += kind.slot == "check"
+        exports += export and not off
+        checks += kind.slot == "check" and not off
         if nid in nodes:
             problems.append(f"node id {nid!r} used twice")
         if (
@@ -87,7 +94,7 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             if name in kind.params and input_of(value) is None and not value_ok(value, kind.params[name]):
                 problems.append(f"node {nid}: {name} must be {kind.params[name].__name__}, not {value!r}")
         for name in kind.required:
-            if params.get(name) in (None, ""):
+            if not off and params.get(name) in (None, ""):
                 problems.append(f"node {nid}: {name} is required")
     if not nodes:
         problems.append("a workflow needs at least one node")
@@ -147,12 +154,17 @@ def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str,
         takes = NODE_TYPES[nodes[target]["type"]].takes(port)
         if made is None or takes is None:
             problems.append(f"{name}: no such port")
-        elif made[0] not in takes.split("|") or edge.get("portType") not in (None, made[0]):
+        elif not fits(made[0], takes) or (made[0] != "*" and edge.get("portType") not in (None, made[0], "*")):
             problems.append(f"{name}: {made[0]} does not fit a {takes} port")
         elif port in wires[target]:
             problems.append(f"{name}: {target}:{port} has two connections")
         else:
             wires[target][port] = (source, out)
+    return wires
+
+
+def _connected(nodes: dict[str, dict], wires: dict, problems: list[str]) -> None:
+    """What the running nodes are still missing."""
     for source, port in (w for ports in wires.values() for w in ports.values()):
         check = NODE_TYPES[nodes[source]["type"]].check_output
         problem = check and check(source, nodes[source].get("params") or {}, port)
@@ -166,7 +178,6 @@ def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str,
         for prefix in kind.many:
             if not any(p.startswith(prefix) for p in wires[nid]) and kind.fed_by not in wires[nid]:
                 problems.append(f"node {nid}: nothing is connected to {prefix}*")
-    return wires
 
 
 def _order(nodes: dict[str, dict], wires: dict, problems: list[str]) -> list[str]:
@@ -183,24 +194,44 @@ def _order(nodes: dict[str, dict], wires: dict, problems: list[str]) -> list[str
     return order
 
 
+def _groups(data: dict, problems: list[str]) -> None:
+    """Boxes drawn around nodes: nothing of them runs."""
+    groups = data.get("groups", [])
+    if not isinstance(groups, list):
+        problems.append("groups must be a list")
+        return
+    for group in groups:
+        sides = ("x", "y", "width", "height")
+        if not isinstance(group, dict) or not all(isinstance(group.get(k), (int, float)) for k in sides):
+            problems.append(f"a group needs x, y, width and height (got {group!r:.60})")
+            continue
+        _only(group, ("id", "title", *sides), "a group", problems)
+
+
 def check_data(data: object) -> tuple[dict[str, dict], dict, list[str]]:
-    """Nodes by id, their wires and the order they run in. Raises PlanError with every problem."""
+    """The nodes that run by id, their wires and order. Raises PlanError with every problem."""
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise PlanError(f"not a workflow: schema must be {SCHEMA!r}")
     problems: list[str] = []
-    _only(data, ("schema", "id", "version", "label", "inputs", "nodes", "edges", "main"), "workflow", problems)
+    _only(data, ("schema", "id", "version", "label", "inputs", "nodes", "edges", "main", "groups", "subgraphs"), "workflow", problems)
     if not _WORKFLOW_ID.match(str(data.get("id") or "")):
         problems.append("id must be a-z, 0-9 and -, at most 55 characters")
     if not isinstance(data.get("nodes", []), list) or not isinstance(data.get("edges", []), list):
         raise PlanError("nodes and edges must be lists")
-    nodes = _nodes(data, problems)
-    input_types(data, nodes, problems)
-    wires = _wires(data, nodes, problems)
+    data = flatten(data).data
+    _groups(data, problems)
+    written = _nodes(data, problems)
+    input_types(data, written, problems)
+    wires = _wires(data, written, problems)
+    nodes, wires = running(written, wires, problems)
+    if written and not nodes:
+        problems.append("every node is muted or bypassed: nothing would run")
+    _connected(nodes, wires, problems)
     order = _order(nodes, wires, problems) if not problems else []
     main = data.get("main")
     if main is not None and not problems:
         nid, _, port = str(main).partition(":")
-        if nid not in nodes or port not in NODE_TYPES[nodes[nid]["type"]].outputs:
+        if nid not in written or port not in NODE_TYPES[written[nid]["type"]].outputs:
             problems.append(f"main {main!r} is not an output of a node")
     if problems:
         raise PlanError("; ".join(problems))

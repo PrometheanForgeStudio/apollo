@@ -1,39 +1,46 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
-import { Trash2Icon } from "lucide-react"
+import { PackageOpenIcon, SquarePenIcon, Trash2Icon } from "lucide-react"
 import "@xyflow/react/dist/style.css"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Label } from "@workspace/ui/components/label"
 import { Choice, Muted } from "@/components/studio/common"
 import {
-  ask,
   change,
   type Graph,
   type GraphNode,
-  inputOf,
-  keep,
-  type NodeKind,
+  type NodeKinds,
   remove,
-  setDefault,
 } from "@/lib/studio/workflow"
-import { Setting } from "./setting"
+import { type Mode, setMode } from "@/lib/studio/workflow-edit"
+import { unpack, usedBy } from "@/lib/studio/subgraphs"
+import { type Commit, NodeSettings } from "./node-settings"
 import { Typed } from "./typed"
 
 /** The picked node's title, settings, provider and gate. */
 export function NodeInspector({
   graph,
   selected,
-  kind,
+  kinds,
   commit,
+  onOpen,
+  taken,
+  children,
 }: {
   graph: Graph
   selected: GraphNode | undefined
-  kind: NodeKind | undefined
-  commit: (next: (graph: Graph) => Graph) => void
+  kinds: NodeKinds
+  commit: Commit
+  /** Show what is inside a subgraph. */
+  onOpen: (name: string) => void
+  taken: () => string[]
+  /** More about the picked node. */
+  children?: React.ReactNode
 }) {
   const { t } = useTranslation("studio")
+  const kind = selected ? kinds[selected.type] : undefined
   const set = (patch: Partial<GraphNode>) =>
     selected && commit((g) => change(g, selected.id, patch))
 
@@ -55,26 +62,33 @@ export function NodeInspector({
                 onCommit={(v) => set({ title: v || undefined })}
               />
             </div>
-            {Object.entries(kind?.params ?? {}).map(([name, param]) => (
-              <Setting
-                key={`${selected.id}-${name}`}
-                graph={graph}
-                node={selected}
-                name={name}
-                param={param}
-                onChange={(value) => {
-                  const input = inputOf(selected.params?.[name])
-                  if (input !== null)
-                    return commit((g) => setDefault(g, input, value))
-                  const params = { ...selected.params, [name]: value }
-                  if (value === undefined) delete params[name]
-                  set({ params })
-                }}
-                onAsk={(asked) =>
-                  commit((g) => (asked ? ask : keep)(g, selected.id, name))
-                }
-              />
-            ))}
+            {usedBy(selected) ? (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onOpen(usedBy(selected)!)}
+                >
+                  <SquarePenIcon data-icon="inline-start" />
+                  {t("workflows.openSubgraph")}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => commit((g) => unpack(g, selected.id, taken()))}
+                >
+                  <PackageOpenIcon data-icon="inline-start" />
+                  {t("workflows.unpack")}
+                </Button>
+              </div>
+            ) : null}
+            <NodeSettings
+              graph={graph}
+              node={selected}
+              kinds={kinds}
+              commit={commit}
+              where="panel"
+            />
             {(kind?.providers.length ?? 0) > 1 ? (
               <div className="grid gap-1.5">
                 <Label htmlFor="node-provider">{t("workflows.provider")}</Label>
@@ -93,26 +107,59 @@ export function NodeInspector({
                 />
               </div>
             ) : null}
-            <div className="grid gap-1.5">
-              <Label htmlFor="node-approval">{t("workflows.approval")}</Label>
-              <Choice
-                id="node-approval"
-                // Left unsaid, a node has the first of its gates: a script's always waits.
-                value={selected.approval ?? kind?.approvals[0] ?? "none"}
-                choices={(kind?.approvals ?? ["none"]).map((a) => ({
-                  value: a,
-                  label: t(`workflows.approvals.${a}`),
-                }))}
-                onChange={(v) =>
-                  set({
-                    approval:
-                      v === kind?.approvals[0]
-                        ? undefined
-                        : (v as GraphNode["approval"]),
-                  })
-                }
-              />
-            </div>
+            {kind?.editor ? null : (
+              <>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="node-mode">{t("workflows.mode")}</Label>
+                  <Choice
+                    id="node-mode"
+                    value={selected.mode ?? "run"}
+                    choices={(["run", "mute", "bypass"] as const).map(
+                      (mode) => ({
+                        value: mode,
+                        label: t(`workflows.modes.${mode}`),
+                      })
+                    )}
+                    onChange={(v) =>
+                      commit((g) =>
+                        setMode(
+                          g,
+                          [selected.id],
+                          v === "run" ? undefined : (v as Mode)
+                        )
+                      )
+                    }
+                  />
+                </div>
+                <div
+                  className="grid gap-1.5"
+                  // A subgraph has no gate of its own: its nodes keep theirs.
+                  hidden={!!kind?.subgraph}
+                >
+                  <Label htmlFor="node-approval">
+                    {t("workflows.approval")}
+                  </Label>
+                  <Choice
+                    id="node-approval"
+                    // Left unsaid, a node has the first of its gates: a script's always waits.
+                    value={selected.approval ?? kind?.approvals[0] ?? "none"}
+                    choices={(kind?.approvals ?? ["none"]).map((a) => ({
+                      value: a,
+                      label: t(`workflows.approvals.${a}`),
+                    }))}
+                    onChange={(v) =>
+                      set({
+                        approval:
+                          v === kind?.approvals[0]
+                            ? undefined
+                            : (v as GraphNode["approval"]),
+                      })
+                    }
+                  />
+                </div>
+              </>
+            )}
+            {children}
             <Button
               variant="destructive"
               size="sm"

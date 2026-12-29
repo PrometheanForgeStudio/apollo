@@ -1373,7 +1373,37 @@
       "ask": "Pedir en cada ejecución",
       "askName": "Pedir {{name}} en cada ejecución",
       "saveStandard": "Guardar como flujo estándar",
-      "saveStandardDescription": "Se añade a los flujos para que otros recursos partan de él. No se incluyen los archivos, versiones, descripción ni semillas de este recurso."
+      "saveStandardDescription": "Se añade a los flujos para que otros recursos partan de él. No se incluyen los archivos, versiones, descripción ni semillas de este recurso.",
+      "mode": "Este nodo",
+      "modes": {
+        "run": "Se ejecuta",
+        "mute": "Silenciado",
+        "bypass": "Omitido"
+      },
+      "group": "Grupo",
+      "addGroup": "Añadir grupo",
+      "groupTitle": "Título del grupo",
+      "settingsOnNodes": "Ajustes en los nodos",
+      "randomSeed": "Semilla aleatoria",
+      "sharedNone": "Compartir una entrada…",
+      "sharedInput": "Usar la entrada {{name}}",
+      "note": "Nota",
+      "noteText": "Texto de la nota",
+      "notWorkflow": "Ese archivo no es un flujo de trabajo.",
+      "cannotDrop": "{{name}} no se puede soltar aquí.",
+      "added": "{{name}} añadido",
+      "subgraph": "Subgrafo",
+      "makeSubgraph": "Crear un subgrafo",
+      "openSubgraph": "Abrir subgrafo",
+      "unpack": "Desempaquetar",
+      "subgraphTitle": "Título del subgrafo",
+      "scope": "Dónde estás",
+      "shownOnSubgraph": "Mostrar en el subgrafo",
+      "shown": {
+        "input": "Entrada {{name}}",
+        "output": "Salida {{name}}",
+        "setting": "Ajuste {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Paquetes de nodos",

@@ -15,7 +15,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 
 import { Muted } from "@/components/studio/common"
-import type { Graph, NodeKinds } from "@/lib/studio/workflow"
+import { allNodes, type Graph, type NodeKinds } from "@/lib/studio/workflow"
 
 /** Every node type, found by typing part of its name, grouped by the first word of its type. */
 export function NodePicker({
@@ -39,7 +39,7 @@ export function NodePicker({
   }
   const there = (type: string) =>
     !!kinds[type]!.only &&
-    graph.nodes.some((n) => kinds[n.type]?.only === kinds[type]!.only)
+    allNodes(graph).some((n) => kinds[n.type]?.only === kinds[type]!.only)
 
   function pick(type: string) {
     setOpen(false)

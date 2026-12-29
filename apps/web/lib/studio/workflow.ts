@@ -8,6 +8,18 @@ export type GraphNode = {
   params?: Record<string, unknown>
   position?: { x: number; y: number }
   approval?: "none" | "before" | "after"
+  /** A muted node does not run; a bypassed one hands on what it was given. */
+  mode?: "mute" | "bypass"
+}
+
+/** A box drawn around nodes. */
+export type Group = {
+  id?: string
+  title?: string
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 export type GraphEdge = {
@@ -28,6 +40,21 @@ export type Graph = {
   nodes: GraphNode[]
   edges: GraphEdge[]
   main?: string | null
+  groups?: Group[]
+  subgraphs?: Record<string, Subgraph>
+}
+
+export type Port = { node: string; port: string }
+
+/** Nodes used as one node, and what of them that node shows. */
+export type Subgraph = {
+  title?: string
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  inputs: { name: string; to: Port[] }[]
+  outputs: ({ name: string } & Port)[]
+  settings?: { name: string; node: string; param: string }[]
+  groups?: Group[]
 }
 
 export type ParamType = {
@@ -41,6 +68,10 @@ export type ParamType = {
 
 export type NodeKind = {
   title: string
+  /** It arranges the graph and nothing of it runs. */
+  editor: "reroute" | "note" | null
+  /** It is a use of this subgraph. */
+  subgraph?: string
   inputs: Record<string, string>
   optional_inputs: string[]
   /** Ports there can be any number of, by the start of their name. */
@@ -55,6 +86,44 @@ export type NodeKind = {
 }
 
 export type NodeKinds = Record<string, NodeKind>
+
+/** Every node of the graph and of its subgraphs. */
+export function allNodes(graph: Graph): GraphNode[] {
+  return [
+    ...graph.nodes,
+    ...Object.values(graph.subgraphs ?? {}).flatMap((s) => s.nodes),
+  ]
+}
+
+/** The graph as seen inside one of its subgraphs; with no name, the graph itself. */
+export function view(graph: Graph, name: string): Graph {
+  const inside = graph.subgraphs?.[name]
+  if (!inside) return graph
+  const { nodes, edges, groups } = inside
+  return { ...graph, nodes, edges, groups, main: undefined }
+}
+
+/** The graph with what was changed in that view put back. */
+export function writeBack(graph: Graph, name: string, next: Graph): Graph {
+  if (!name || !graph.subgraphs?.[name]) return next
+  const subgraphs = next.subgraphs ?? graph.subgraphs
+  return {
+    ...graph,
+    inputs: (graph.inputs || next.inputs) && {
+      ...graph.inputs,
+      ...next.inputs,
+    },
+    subgraphs: {
+      ...subgraphs,
+      [name]: {
+        ...subgraphs[name]!,
+        nodes: next.nodes,
+        edges: next.edges,
+        groups: next.groups,
+      },
+    },
+  }
+}
 
 export const SCHEMA = "apollo.workflow/1"
 export const WORKFLOW_ID = /^[a-z0-9][a-z0-9-]{0,54}$/
@@ -110,6 +179,13 @@ export function setDefault(graph: Graph, input: string, value: unknown): Graph {
 /** An asset's workflow without what is only that asset's: its files, versions, description and
  * seeds. Files and versions are asked for at every run. */
 export function standard(graph: Graph): Graph {
+  return Object.keys(graph.subgraphs ?? {}).reduce(
+    (next, name) => writeBack(next, name, cleared(view(next, name))),
+    cleared(graph)
+  )
+}
+
+function cleared(graph: Graph): Graph {
   const own = ["path", "version", "prompt", "model_id"]
   let next = graph
   for (const node of graph.nodes) {
@@ -137,9 +213,9 @@ export function standard(graph: Graph): Graph {
 }
 
 /** Without the inputs no setting takes. */
-function unused(graph: Graph): Graph {
+export function unused(graph: Graph): Graph {
   const used = new Set(
-    graph.nodes.flatMap((n) => Object.values(n.params ?? {}).map(inputOf))
+    allNodes(graph).flatMap((n) => Object.values(n.params ?? {}).map(inputOf))
   )
   return {
     ...graph,
@@ -184,16 +260,21 @@ export function inputPorts(
 }
 
 /** An id for a new node: its type's last word, numbered if taken. */
-function freshId(graph: Graph, type: string) {
+export function freshId(graph: Graph, type: string, others: string[] = []) {
   const base = type === "engine.export" ? "package" : type.split(".")[1]!
-  const taken = new Set(graph.nodes.map((n) => n.id))
+  const taken = new Set([...others, ...allNodes(graph).map((n) => n.id)])
   let id = base
   for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
   return id
 }
 
-export function addNode(graph: Graph, type: string): [Graph, string] {
-  const id = freshId(graph, type)
+export function addNode(
+  graph: Graph,
+  type: string,
+  /** Ids used where this view does not see. */
+  others: string[] = []
+): [Graph, string] {
+  const id = freshId(graph, type, others)
   // To the right of what is there, where it covers nothing.
   const x = graph.nodes.length
     ? Math.max(...graph.nodes.map((n) => n.position?.x ?? 0)) + 330

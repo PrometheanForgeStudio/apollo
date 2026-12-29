@@ -1379,7 +1379,37 @@
       "ask": "Zeptat se při každém spuštění",
       "askName": "Zeptat se na {{name}} při každém spuštění",
       "saveStandard": "Uložit jako standardní workflow",
-      "saveStandardDescription": "Přidá se do Workflow, aby z něj mohly vycházet další assety. Soubory, verze, popis a seedy tohoto assetu se vynechají."
+      "saveStandardDescription": "Přidá se do Workflow, aby z něj mohly vycházet další assety. Soubory, verze, popis a seedy tohoto assetu se vynechají.",
+      "mode": "Tento uzel",
+      "modes": {
+        "run": "Spouští se",
+        "mute": "Ztlumený",
+        "bypass": "Obejitý"
+      },
+      "group": "Skupina",
+      "addGroup": "Přidat skupinu",
+      "groupTitle": "Název skupiny",
+      "settingsOnNodes": "Nastavení na uzlech",
+      "randomSeed": "Náhodný seed",
+      "sharedNone": "Sdílet vstup…",
+      "sharedInput": "Použít vstup {{name}}",
+      "note": "Poznámka",
+      "noteText": "Text poznámky",
+      "notWorkflow": "Tento soubor není pracovní postup.",
+      "cannotDrop": "{{name}} sem nelze přetáhnout.",
+      "added": "Přidáno: {{name}}",
+      "subgraph": "Podgraf",
+      "makeSubgraph": "Vytvořit podgraf",
+      "openSubgraph": "Otevřít podgraf",
+      "unpack": "Rozbalit",
+      "subgraphTitle": "Název podgrafu",
+      "scope": "Kde jste",
+      "shownOnSubgraph": "Zobrazit na podgrafu",
+      "shown": {
+        "input": "Vstup {{name}}",
+        "output": "Výstup {{name}}",
+        "setting": "Nastavení {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Balíčky uzlů",

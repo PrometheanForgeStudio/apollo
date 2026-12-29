@@ -8,6 +8,7 @@ import type {
   VersionRecord,
 } from "@/lib/studio/types"
 import type { Graph, GraphNode } from "@/lib/studio/workflow"
+import { flatNodes } from "@/lib/studio/subgraphs"
 
 /** Exporting is one node and three stages. */
 const EXPORT = ["engine-import", "engine-check", "package"]
@@ -64,13 +65,17 @@ const versionWorkflowId = (asset: string, version: string) =>
 
 function nodeRuns(graph: Graph, rec: VersionRecord) {
   const runs: Record<string, NodeRun> = {}
+  const members = flatNodes(graph)
   for (const node of graph.nodes) {
     // A node added or replaced since the run has nothing to show. A built-in pipeline's version
     // keeps no graph: there, a node is the stage of its name.
     const kept = rec.workflow ?? rec.graph
     if (kept && kept.nodes.find((n) => n.id === node.id)?.type !== node.type)
       continue
-    const stages = stagesOf(node, rec)
+    // A use of a subgraph shows what all its nodes did.
+    const stages = (members.get(node.id) ?? [node]).flatMap((n) =>
+      stagesOf(n, rec)
+    )
     if (!stages.some((id) => rec.plan.some((row) => row.id === id))) continue
     const states = stages.flatMap((id) => rec.stages[id] ?? [])
     const state = states.sort(

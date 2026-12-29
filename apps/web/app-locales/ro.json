@@ -1376,7 +1376,37 @@
       "ask": "Întreabă la fiecare rulare",
       "askName": "Întreabă {{name}} la fiecare rulare",
       "saveStandard": "Salvează ca flux standard",
-      "saveStandardDescription": "Se adaugă la fluxuri, ca punct de plecare pentru alte asseturi. Fișierele, versiunile, descrierea și seed-urile acestui asset sunt lăsate deoparte."
+      "saveStandardDescription": "Se adaugă la fluxuri, ca punct de plecare pentru alte asseturi. Fișierele, versiunile, descrierea și seed-urile acestui asset sunt lăsate deoparte.",
+      "mode": "Acest nod",
+      "modes": {
+        "run": "Rulează",
+        "mute": "Dezactivat",
+        "bypass": "Ocolit"
+      },
+      "group": "Grup",
+      "addGroup": "Adaugă grup",
+      "groupTitle": "Titlul grupului",
+      "settingsOnNodes": "Setări pe noduri",
+      "randomSeed": "Seed aleatoriu",
+      "sharedNone": "Partajează o intrare…",
+      "sharedInput": "Folosește intrarea {{name}}",
+      "note": "Notă",
+      "noteText": "Textul notei",
+      "notWorkflow": "Fișierul nu este un flux de lucru.",
+      "cannotDrop": "{{name}} nu poate fi plasat aici.",
+      "added": "S-a adăugat {{name}}",
+      "subgraph": "Subgraf",
+      "makeSubgraph": "Creează un subgraf",
+      "openSubgraph": "Deschide subgraful",
+      "unpack": "Despachetează",
+      "subgraphTitle": "Titlul subgrafului",
+      "scope": "Unde te afli",
+      "shownOnSubgraph": "Arată pe subgraf",
+      "shown": {
+        "input": "Intrare {{name}}",
+        "output": "Ieșire {{name}}",
+        "setting": "Setare {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Pachete de noduri",

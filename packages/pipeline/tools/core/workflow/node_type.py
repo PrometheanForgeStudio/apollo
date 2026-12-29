@@ -32,6 +32,7 @@ class NodeType:
     many: dict[str, tuple[str, str]] = field(default_factory=dict)  # port prefix -> (type, suffix pattern)
     gates: tuple[str, ...] = APPROVALS
     fixed: dict[str, object] = field(default_factory=dict)  # settings a workflow cannot change
+    editor: str = ""  # "reroute" or "note": it arranges the graph, and nothing of it runs
     # A custom node's: its pack, and what its class says about its settings.
     pack: str = ""
     choices: dict[str, tuple] = field(default_factory=dict)

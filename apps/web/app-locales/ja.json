@@ -1373,7 +1373,37 @@
       "ask": "実行のたびに入力する",
       "askName": "{{name}} を実行のたびに入力する",
       "saveStandard": "標準ワークフローとして保存",
-      "saveStandardDescription": "ワークフローに追加され、他のアセットの出発点になります。このアセットのファイル、バージョン、説明、シードは含まれません。"
+      "saveStandardDescription": "ワークフローに追加され、他のアセットの出発点になります。このアセットのファイル、バージョン、説明、シードは含まれません。",
+      "mode": "このノード",
+      "modes": {
+        "run": "実行する",
+        "mute": "ミュート",
+        "bypass": "バイパス"
+      },
+      "group": "グループ",
+      "addGroup": "グループを追加",
+      "groupTitle": "グループ名",
+      "settingsOnNodes": "ノードに設定を表示",
+      "randomSeed": "ランダムなシード",
+      "sharedNone": "入力を共有…",
+      "sharedInput": "入力 {{name}} を使う",
+      "note": "メモ",
+      "noteText": "メモの本文",
+      "notWorkflow": "このファイルはワークフローではありません。",
+      "cannotDrop": "{{name}} はここにドロップできません。",
+      "added": "{{name}} を追加しました",
+      "subgraph": "サブグラフ",
+      "makeSubgraph": "サブグラフを作成",
+      "openSubgraph": "サブグラフを開く",
+      "unpack": "展開",
+      "subgraphTitle": "サブグラフ名",
+      "scope": "現在の場所",
+      "shownOnSubgraph": "サブグラフに表示",
+      "shown": {
+        "input": "入力 {{name}}",
+        "output": "出力 {{name}}",
+        "setting": "設定 {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "ノードパック",

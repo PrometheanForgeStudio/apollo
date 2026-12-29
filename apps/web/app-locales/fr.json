@@ -1373,7 +1373,37 @@
       "ask": "Demander à chaque exécution",
       "askName": "Demander {{name}} à chaque exécution",
       "saveStandard": "Enregistrer comme workflow standard",
-      "saveStandardDescription": "Il est ajouté aux workflows pour servir de départ à d’autres assets. Les fichiers, versions, description et graines de cet asset sont omis."
+      "saveStandardDescription": "Il est ajouté aux workflows pour servir de départ à d’autres assets. Les fichiers, versions, description et graines de cet asset sont omis.",
+      "mode": "Ce nœud",
+      "modes": {
+        "run": "S’exécute",
+        "mute": "Désactivé",
+        "bypass": "Contourné"
+      },
+      "group": "Groupe",
+      "addGroup": "Ajouter un groupe",
+      "groupTitle": "Titre du groupe",
+      "settingsOnNodes": "Réglages sur les nœuds",
+      "randomSeed": "Graine aléatoire",
+      "sharedNone": "Partager une entrée…",
+      "sharedInput": "Utiliser l’entrée {{name}}",
+      "note": "Note",
+      "noteText": "Texte de la note",
+      "notWorkflow": "Ce fichier n’est pas un workflow.",
+      "cannotDrop": "{{name}} ne peut pas être déposé ici.",
+      "added": "{{name}} ajouté",
+      "subgraph": "Sous-graphe",
+      "makeSubgraph": "Créer un sous-graphe",
+      "openSubgraph": "Ouvrir le sous-graphe",
+      "unpack": "Déballer",
+      "subgraphTitle": "Titre du sous-graphe",
+      "scope": "Où vous êtes",
+      "shownOnSubgraph": "Afficher sur le sous-graphe",
+      "shown": {
+        "input": "Entrée {{name}}",
+        "output": "Sortie {{name}}",
+        "setting": "Réglage {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Paquets de nœuds",

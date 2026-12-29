@@ -1373,7 +1373,37 @@
       "ask": "Bei jedem Lauf abfragen",
       "askName": "{{name}} bei jedem Lauf abfragen",
       "saveStandard": "Als Standard-Workflow speichern",
-      "saveStandardDescription": "Er kommt zu den Workflows, damit andere Assets damit beginnen können. Dateien, Versionen, Beschreibung und Seeds dieses Assets werden weggelassen."
+      "saveStandardDescription": "Er kommt zu den Workflows, damit andere Assets damit beginnen können. Dateien, Versionen, Beschreibung und Seeds dieses Assets werden weggelassen.",
+      "mode": "Dieser Knoten",
+      "modes": {
+        "run": "Wird ausgeführt",
+        "mute": "Stumm",
+        "bypass": "Umgangen"
+      },
+      "group": "Gruppe",
+      "addGroup": "Gruppe hinzufügen",
+      "groupTitle": "Gruppentitel",
+      "settingsOnNodes": "Einstellungen auf Knoten",
+      "randomSeed": "Zufälliger Seed",
+      "sharedNone": "Eingabe teilen…",
+      "sharedInput": "Eingabe {{name}} verwenden",
+      "note": "Notiz",
+      "noteText": "Notiztext",
+      "notWorkflow": "Diese Datei ist kein Workflow.",
+      "cannotDrop": "{{name}} kann hier nicht abgelegt werden.",
+      "added": "{{name}} hinzugefügt",
+      "subgraph": "Teilgraph",
+      "makeSubgraph": "Teilgraph erstellen",
+      "openSubgraph": "Teilgraph öffnen",
+      "unpack": "Auflösen",
+      "subgraphTitle": "Titel des Teilgraphen",
+      "scope": "Wo Sie sind",
+      "shownOnSubgraph": "Am Teilgraphen zeigen",
+      "shown": {
+        "input": "Eingang {{name}}",
+        "output": "Ausgang {{name}}",
+        "setting": "Einstellung {{name}}"
+      }
     },
     "nodePacks": {
       "heading": "Knotenpakete",

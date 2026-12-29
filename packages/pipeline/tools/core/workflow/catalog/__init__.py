@@ -91,6 +91,12 @@ _MODULES = (
     "rig.repaint",
     "market.listing",
     "market.download",
+    "image.pagan",
+    "image.pad_atlas",
+    "image.report",
+    "audio.segan",
+    "utility.reroute",
+    "utility.note",
 )
 
 

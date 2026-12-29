@@ -1,6 +1,6 @@
 # Plan: Apollo's own node engine, working like ComfyUI
 
-Status: 2026-12-29. Step 1 (§7) is built; the rest is a proposal.
+Status: 2026-12-29. Steps 1 and 2 (§7) are built; the rest is a proposal.
 
 Owner's direction: Apollo gets its own engine, nodes and custom nodes, working as ComfyUI's do; a
 node for each model Apollo already has; and one node that runs a ComfyUI workflow in ComfyUI. This

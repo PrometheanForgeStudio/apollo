@@ -1,15 +1,33 @@
 import type { EditorNode } from "@/components/studio/workflow-node"
 import { inputPorts, type Graph, type NodeKinds } from "@/lib/studio/workflow"
+import { GROUP, type GroupNode } from "./group-box"
 
-/** The nodes React Flow draws, keeping what it knows about them: their size and selection. */
+export type CanvasNode = EditorNode | GroupNode
+
+/** The nodes React Flow draws, keeping what it knows about them: their size and selection.
+ * Groups come first, so that they are behind. */
 export function drawn(
   graph: Graph,
   kinds: NodeKinds,
-  before: EditorNode[],
+  before: CanvasNode[],
   select?: string
-): EditorNode[] {
-  return graph.nodes.map((node) => {
-    const old = before.find((n) => n.id === node.id)
+): CanvasNode[] {
+  const was = (id: string) => before.find((n) => n.id === id)
+  const groups = (graph.groups ?? []).map((group): GroupNode => {
+    const id = GROUP + group.id
+    return {
+      ...(was(id) as GroupNode | undefined),
+      id,
+      type: "frame",
+      position: { x: group.x, y: group.y },
+      width: group.width,
+      height: group.height,
+      zIndex: -1,
+      data: { group },
+    }
+  })
+  const nodes = graph.nodes.map((node): EditorNode => {
+    const old = was(node.id) as EditorNode | undefined
     return {
       ...old,
       id: node.id,
@@ -25,4 +43,5 @@ export function drawn(
       },
     }
   })
+  return [...groups, ...nodes]
 }
