@@ -108,7 +108,11 @@ function Editing({
   return (
     <div className="grid gap-4">
       <PageTitle title={graph.label ?? graph.id} description={graph.id}>
-        <Button variant="outline" render={<Link href="/workflows/" />}>
+        <Button
+          variant="outline"
+          render={<Link href="/workflows/" />}
+          nativeButton={false}
+        >
           {t("workflows.all")}
         </Button>
         <Button variant="outline" onClick={save} disabled={!dirty}>
