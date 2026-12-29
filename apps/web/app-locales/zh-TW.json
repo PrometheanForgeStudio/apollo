@@ -1374,6 +1374,17 @@
       "askName": "每次執行時詢問 {{name}}",
       "saveStandard": "另存為標準工作流程",
       "saveStandardDescription": "加入「工作流程」，供其他資產作為起點。不包含此資產的檔案、版本、描述和種子。"
+    },
+    "nodePacks": {
+      "heading": "節點套件",
+      "none": "沒有自訂節點套件。請放一個到本專案的 apollo/nodes 資料夾。",
+      "approved": "已核准",
+      "notApproved": "未核准",
+      "approve": "核准",
+      "revoke": "撤銷核准",
+      "approveTitle": "核准 {{name}}？",
+      "approveDescription": "此程式碼會以你的權限在這台電腦上執行。請先閱讀檔案。檔案一旦變更，會再次詢問你。",
+      "licence": "授權：{{licence}}"
     }
   },
   "assistant": {

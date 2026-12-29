@@ -1374,6 +1374,17 @@
       "askName": "Pedir {{name}} en cada ejecución",
       "saveStandard": "Guardar como flujo estándar",
       "saveStandardDescription": "Se añade a los flujos para que otros recursos partan de él. No se incluyen los archivos, versiones, descripción ni semillas de este recurso."
+    },
+    "nodePacks": {
+      "heading": "Paquetes de nodos",
+      "none": "No hay paquetes de nodos propios. Pon uno en la carpeta apollo/nodes de este proyecto.",
+      "approved": "Aprobado",
+      "notApproved": "Sin aprobar",
+      "approve": "Aprobar",
+      "revoke": "Retirar aprobación",
+      "approveTitle": "¿Aprobar {{name}}?",
+      "approveDescription": "Este código se ejecuta en este equipo con tus permisos. Lee antes los archivos. Si cambian, se te preguntará de nuevo.",
+      "licence": "Licencia: {{licence}}"
     }
   },
   "assistant": {

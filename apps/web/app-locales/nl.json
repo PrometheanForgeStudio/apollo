@@ -1374,6 +1374,17 @@
       "askName": "{{name}} bij elke run vragen",
       "saveStandard": "Opslaan als standaardworkflow",
       "saveStandardDescription": "Wordt aan Workflows toegevoegd, zodat andere assets ermee kunnen beginnen. Bestanden, versies, beschrijving en seeds van dit asset blijven achterwege."
+    },
+    "nodePacks": {
+      "heading": "Nodepakketten",
+      "none": "Geen eigen nodepakketten. Zet er een in de map apollo/nodes van dit project.",
+      "approved": "Goedgekeurd",
+      "notApproved": "Niet goedgekeurd",
+      "approve": "Goedkeuren",
+      "revoke": "Goedkeuring intrekken",
+      "approveTitle": "{{name}} goedkeuren?",
+      "approveDescription": "Deze code draait op deze computer met jouw rechten. Lees eerst de bestanden. Veranderen ze, dan wordt het opnieuw gevraagd.",
+      "licence": "Licentie: {{licence}}"
     }
   },
   "assistant": {

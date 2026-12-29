@@ -1374,6 +1374,17 @@
       "askName": "每次运行时询问 {{name}}",
       "saveStandard": "另存为标准工作流",
       "saveStandardDescription": "添加到“工作流”，供其他资产作为起点。不包含此资产的文件、版本、描述和种子。"
+    },
+    "nodePacks": {
+      "heading": "节点包",
+      "none": "没有自定义节点包。请放一个到本项目的 apollo/nodes 文件夹中。",
+      "approved": "已批准",
+      "notApproved": "未批准",
+      "approve": "批准",
+      "revoke": "撤销批准",
+      "approveTitle": "批准 {{name}}？",
+      "approveDescription": "此代码将以你的权限在这台电脑上运行。请先阅读文件。文件一旦更改，会再次询问你。",
+      "licence": "许可证：{{licence}}"
     }
   },
   "assistant": {

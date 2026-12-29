@@ -1374,6 +1374,17 @@
       "askName": "{{name}} を実行のたびに入力する",
       "saveStandard": "標準ワークフローとして保存",
       "saveStandardDescription": "ワークフローに追加され、他のアセットの出発点になります。このアセットのファイル、バージョン、説明、シードは含まれません。"
+    },
+    "nodePacks": {
+      "heading": "ノードパック",
+      "none": "カスタムノードパックはありません。このプロジェクトの apollo/nodes フォルダーに置いてください。",
+      "approved": "承認済み",
+      "notApproved": "未承認",
+      "approve": "承認",
+      "revoke": "承認を取り消す",
+      "approveTitle": "{{name}} を承認しますか？",
+      "approveDescription": "このコードはこのコンピューター上であなたの権限で実行されます。先にファイルを読んでください。変更されると再度確認します。",
+      "licence": "ライセンス: {{licence}}"
     }
   },
   "assistant": {

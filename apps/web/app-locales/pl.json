@@ -1380,6 +1380,17 @@
       "askName": "Pytaj o {{name}} przy każdym uruchomieniu",
       "saveStandard": "Zapisz jako standardowy przepływ",
       "saveStandardDescription": "Trafi do przepływów, aby inne zasoby mogły od niego zaczynać. Pliki, wersje, opis i ziarna tego zasobu są pomijane."
+    },
+    "nodePacks": {
+      "heading": "Pakiety węzłów",
+      "none": "Brak własnych pakietów węzłów. Umieść pakiet w folderze apollo/nodes tego projektu.",
+      "approved": "Zatwierdzony",
+      "notApproved": "Niezatwierdzony",
+      "approve": "Zatwierdź",
+      "revoke": "Cofnij zatwierdzenie",
+      "approveTitle": "Zatwierdzić {{name}}?",
+      "approveDescription": "Ten kod działa na tym komputerze z Twoimi uprawnieniami. Najpierw przeczytaj pliki. Jeśli się zmienią, pytanie pojawi się ponownie.",
+      "licence": "Licencja: {{licence}}"
     }
   },
   "assistant": {

@@ -14,7 +14,7 @@ from prometheus.studio.projects import Project
 HEAVY = (("asset", "run"), ("asset", "resume"), ("benchmark", "run"), ("validate",))
 # A licence approval, or installing someone else's code, is a person's decision with its own dialog.
 # The command runner is also an agent's tool, so it does not run these.
-PERSON_ONLY = (["component", "accept"], ["addon", "add"])
+PERSON_ONLY = (["component", "accept"], ["addon", "add"], ["nodes", "approve"])
 # What the chat's run_command tool leaves out: a person's decisions, and commands that another
 # tool runs with more checks.
 _TOOLS_PAGE = "A person does this on the Models & tools page."
@@ -26,6 +26,8 @@ NOT_FOR_AGENTS = {
     "component remove": _TOOLS_PAGE,
     "provider install": _TOOLS_PAGE,
     "addon add": _TOOLS_PAGE,
+    "nodes approve": "A person approves a node pack on the Workflows page.",
+    "nodes revoke": "A person does this on the Workflows page.",
     "addon remove": _TOOLS_PAGE,
     "asset approve": "A person decides this on the asset's page.",
     "asset delete": "A person deletes assets.",
@@ -84,7 +86,7 @@ def person_only(stage: str) -> bool:
 
 def build_args(command: dict, values: dict[str, str | bool]) -> list[str]:
     if command["path"] in PERSON_ONLY:
-        raise CommandError("A person does this on the Models & tools page")
+        raise CommandError("A person does this in the web app, on its own page")
     # The same for letting an agent's change script run (ADR 0008).
     approving = command["path"] == ["asset", "approve"] and values.get("approve") is True
     if approving and person_only(str(values.get("stage", "")).strip()):

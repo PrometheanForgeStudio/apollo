@@ -114,6 +114,18 @@ def add_parsers(subparsers) -> None:
     wfe.add_argument("--param", action="append", default=[], help="name=value (repeat)")
     wfe.add_argument("--out", help="File to write; default: print it")
 
+    nd = subparsers.add_parser("nodes", help="Custom node packs and their approval")
+    ndsub = nd.add_subparsers(dest="nodes_cmd", required=True)
+    ndl = ndsub.add_parser("list", help="The packs, their files and whether they are approved")
+    ndl.add_argument("--json", action="store_true")
+    nda = ndsub.add_parser("approve", help="Approve a pack's files to run, as they are now")
+    nda.add_argument("name")
+    nda.add_argument("--hash", required=True, help="The hash `nodes list` shows")
+    nda.add_argument("--json", action="store_true")
+    ndr = ndsub.add_parser("revoke", help="Take a pack's approval back")
+    ndr.add_argument("name")
+    ndr.add_argument("--json", action="store_true")
+
     bl = subparsers.add_parser("blender", help="Run an agent's build script in a background Blender")
     bl.add_argument("asset_id")
     bl.add_argument("code_file", help="The script; a copy is kept in the asset's scripts folder")
@@ -414,7 +426,43 @@ def _print(data, as_json: bool, text: str) -> None:
     print(json.dumps(data, indent=2, default=str) if as_json else text)
 
 
+def _load_packs() -> None:
+    from tools.core import publish, workflow
+    from tools.core.assets import Library
+
+    workflow.load_packs(publish.project_folder(Library().root))
+
+
+def _nodes(args: argparse.Namespace) -> int:
+    from tools.core import nodes
+
+    if args.nodes_cmd == "list":
+        rows = [nodes.describe(p) for p in nodes.PACKS.values()]
+        _print({"ok": True, "packs": rows}, args.json, "\n".join(
+            f"{r['name']:<20} {'approved' if r['approved'] else 'not approved'}  {r['hash']}  {r['problem']}"
+            for r in rows) or "No node packs.")
+        return 0
+    pack = nodes.PACKS.get(args.name)
+    try:
+        if pack is None:
+            raise ValueError(f"no node pack {args.name}")
+        if args.nodes_cmd == "approve":
+            nodes.approve(pack, args.hash)
+        else:
+            nodes.revoke(pack)
+    except ValueError as e:
+        _print({"ok": False, "error": str(e)}, args.json, f"✗ {e}")
+        return 1
+    _print({"ok": True, "pack": nodes.describe(pack)}, args.json,
+           f"{pack.name}: {'approved' if args.nodes_cmd == 'approve' else 'not approved'}")
+    return 0
+
+
 def handle(args: argparse.Namespace) -> int:
+    if args.domain in ("asset", "workflow", "nodes"):
+        _load_packs()
+    if args.domain == "nodes":
+        return _nodes(args)
     try:
         return _handle(args)
     except (KeyError, ValueError, RuntimeError, NotImplementedError, OSError) as e:

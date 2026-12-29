@@ -1306,6 +1306,34 @@ def workflow_types(project: Active) -> dict:
     return {"types": workflows.types(project)}
 
 
+class PackApprovalIn(BaseModel):
+    hash: str = Field(pattern="^[0-9a-f]{64}$")
+
+
+@router.get("/node-packs")
+def list_node_packs(project: Active) -> dict:
+    return {"packs": workflows.node_packs(project)}
+
+
+# A node pack is code that runs with the person's rights: only a person approves it.
+@router.post("/node-packs/{name}/approve", openapi_extra={"x-mcp": False})
+def approve_node_pack(
+    name: str, body: PackApprovalIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    if not me.session.token_hash:
+        raise HTTPException(403, "A person approves a node pack, in the web app")
+    pack = workflows.approve_pack(project, name, body.hash)
+    audit.record(db, me.user.username, "studio.nodes.approve", f"{name} {body.hash[:12]}")
+    return pack
+
+
+@router.post("/node-packs/{name}/revoke")
+def revoke_node_pack(name: str, project: Active, me: AdminUser, db: DbSession) -> dict:
+    pack = workflows.revoke_pack(project, name)
+    audit.record(db, me.user.username, "studio.nodes.revoke", name)
+    return pack
+
+
 @router.get("/workflow-templates")
 def workflow_templates(project: Active) -> dict:
     return {"templates": workflows.templates(project)}

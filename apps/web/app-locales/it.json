@@ -1374,6 +1374,17 @@
       "askName": "Chiedi {{name}} a ogni esecuzione",
       "saveStandard": "Salva come flusso standard",
       "saveStandardDescription": "Viene aggiunto ai flussi, come punto di partenza per altri asset. File, versioni, descrizione e seed di questo asset sono esclusi."
+    },
+    "nodePacks": {
+      "heading": "Pacchetti di nodi",
+      "none": "Nessun pacchetto di nodi personalizzato. Mettine uno nella cartella apollo/nodes di questo progetto.",
+      "approved": "Approvato",
+      "notApproved": "Non approvato",
+      "approve": "Approva",
+      "revoke": "Revoca approvazione",
+      "approveTitle": "Approvare {{name}}?",
+      "approveDescription": "Questo codice viene eseguito su questo computer con i tuoi permessi. Leggi prima i file. Se cambiano, ti verrà chiesto di nuovo.",
+      "licence": "Licenza: {{licence}}"
     }
   },
   "assistant": {

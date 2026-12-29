@@ -1374,6 +1374,17 @@
       "askName": "Her çalıştırmada {{name}} sor",
       "saveStandard": "Standart iş akışı olarak kaydet",
       "saveStandardDescription": "Başka varlıkların başlangıç alabilmesi için İş akışlarına eklenir. Bu varlığın dosyaları, sürümleri, açıklaması ve tohumları dahil edilmez."
+    },
+    "nodePacks": {
+      "heading": "Düğüm paketleri",
+      "none": "Özel düğüm paketi yok. Bu projenin apollo/nodes klasörüne bir tane koyun.",
+      "approved": "Onaylandı",
+      "notApproved": "Onaylanmadı",
+      "approve": "Onayla",
+      "revoke": "Onayı geri al",
+      "approveTitle": "{{name}} onaylansın mı?",
+      "approveDescription": "Bu kod bu bilgisayarda sizin izinlerinizle çalışır. Önce dosyaları okuyun. Değişirlerse yeniden sorulur.",
+      "licence": "Lisans: {{licence}}"
     }
   },
   "assistant": {

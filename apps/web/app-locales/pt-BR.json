@@ -1374,6 +1374,17 @@
       "askName": "Perguntar {{name}} a cada execução",
       "saveStandard": "Salvar como fluxo padrão",
       "saveStandardDescription": "Ele é adicionado aos fluxos para outros assets partirem dele. Os arquivos, versões, descrição e seeds deste asset ficam de fora."
+    },
+    "nodePacks": {
+      "heading": "Pacotes de nós",
+      "none": "Nenhum pacote de nós próprio. Coloque um na pasta apollo/nodes deste projeto.",
+      "approved": "Aprovado",
+      "notApproved": "Não aprovado",
+      "approve": "Aprovar",
+      "revoke": "Revogar aprovação",
+      "approveTitle": "Aprovar {{name}}?",
+      "approveDescription": "Este código roda neste computador com as suas permissões. Leia os arquivos antes. Se mudarem, você será perguntado de novo.",
+      "licence": "Licença: {{licence}}"
     }
   },
   "assistant": {

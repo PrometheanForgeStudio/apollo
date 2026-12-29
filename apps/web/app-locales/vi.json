@@ -1374,6 +1374,17 @@
       "askName": "Hỏi {{name}} mỗi lần chạy",
       "saveStandard": "Lưu thành quy trình chuẩn",
       "saveStandardDescription": "Được thêm vào Quy trình để tài sản khác bắt đầu từ đó. Tệp, phiên bản, mô tả và seed của tài sản này không được đưa vào."
+    },
+    "nodePacks": {
+      "heading": "Gói nút",
+      "none": "Chưa có gói nút tùy chỉnh. Đặt một gói vào thư mục apollo/nodes của dự án này.",
+      "approved": "Đã duyệt",
+      "notApproved": "Chưa duyệt",
+      "approve": "Duyệt",
+      "revoke": "Thu hồi phê duyệt",
+      "approveTitle": "Duyệt {{name}}?",
+      "approveDescription": "Mã này chạy trên máy tính này với quyền của bạn. Hãy đọc các tệp trước. Nếu chúng thay đổi, bạn sẽ được hỏi lại.",
+      "licence": "Giấy phép: {{licence}}"
     }
   },
   "assistant": {

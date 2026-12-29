@@ -26,6 +26,7 @@ import {
   PageTitle,
   Problem,
 } from "@/components/studio/common"
+import { NodePacks } from "@/components/studio/node-packs"
 import { studio, useStudio } from "@/lib/studio/api"
 import { arrange, type Graph, SCHEMA, WORKFLOW_ID } from "@/lib/studio/workflow"
 
@@ -176,6 +177,7 @@ export default function WorkflowsPage() {
           </Card>
         ))}
       </div>
+      <NodePacks />
       <Confirm
         open={!!making}
         title={t("workflows.new")}

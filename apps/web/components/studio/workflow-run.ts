@@ -33,8 +33,18 @@ export type NodeRun = {
   gate?: { stage: string; readFirst: boolean }
 }
 
-const stagesOf = (node: GraphNode) =>
-  node.type === "engine.export" ? EXPORT : [node.id]
+function stagesOf(node: GraphNode, rec: VersionRecord) {
+  if (node.type === "engine.export") return EXPORT
+  if (!node.type.startsWith("custom.")) return [node.id]
+  // Custom nodes that share values in memory run as one stage.
+  return rec.plan
+    .filter((row) =>
+      (row.params?.graph as { id: string }[] | undefined)?.some(
+        (n) => n.id === node.id
+      )
+    )
+    .map((row) => row.id)
+}
 
 /** What a gate is decided on: what the stage drew, or what it is about to be made from. */
 function shownBy(rec: VersionRecord, stages: string[]): Artifact[] {
@@ -60,7 +70,7 @@ function nodeRuns(graph: Graph, rec: VersionRecord) {
     const kept = rec.workflow ?? rec.graph
     if (kept && kept.nodes.find((n) => n.id === node.id)?.type !== node.type)
       continue
-    const stages = stagesOf(node)
+    const stages = stagesOf(node, rec)
     if (!stages.some((id) => rec.plan.some((row) => row.id === id))) continue
     const states = stages.flatMap((id) => rec.stages[id] ?? [])
     const state = states.sort(

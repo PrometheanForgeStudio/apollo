@@ -1374,6 +1374,17 @@
       "askName": "Tanyakan {{name}} setiap dijalankan",
       "saveStandard": "Simpan sebagai alur kerja standar",
       "saveStandardDescription": "Ditambahkan ke Alur kerja agar aset lain bisa memulainya. Berkas, versi, deskripsi, dan seed aset ini tidak disertakan."
+    },
+    "nodePacks": {
+      "heading": "Paket node",
+      "none": "Belum ada paket node kustom. Taruh satu di folder apollo/nodes proyek ini.",
+      "approved": "Disetujui",
+      "notApproved": "Belum disetujui",
+      "approve": "Setujui",
+      "revoke": "Cabut persetujuan",
+      "approveTitle": "Setujui {{name}}?",
+      "approveDescription": "Kode ini berjalan di komputer ini dengan izin Anda. Baca dulu berkasnya. Jika berubah, Anda akan ditanya lagi.",
+      "licence": "Lisensi: {{licence}}"
     }
   },
   "assistant": {

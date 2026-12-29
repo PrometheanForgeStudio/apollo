@@ -961,3 +961,25 @@ def test_an_installed_agent_program_is_found_after_the_persons_own(
     studio._find_installed_agents()
     found = str(tmp_path / "acp" / "node_modules" / ".bin")
     assert os.environ["PATH"].split(os.pathsep) == ["/usr/bin", found]
+
+
+def test_a_node_pack_is_approved_by_a_person_for_the_files_they_saw(
+    admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pack = tmp_path / "nodes" / "words"
+    pack.mkdir(parents=True)
+    (pack / "nodes.py").write_text(
+        'import apollo\nclass A(apollo.Node):\n    RETURN_TYPES = ("IMAGE",)\n', "utf-8"
+    )
+    monkeypatch.setenv("APOLLO_NODES", str(tmp_path / "nodes"))
+    monkeypatch.setenv("APOLLO_NODE_APPROVALS", str(tmp_path / "approvals.json"))
+    [listed] = admin.get("/api/studio/node-packs").json()["packs"]
+    assert listed["name"] == "words" and not listed["approved"]
+    url = "/api/studio/node-packs/words/approve"
+    assert admin.post(url, json={"hash": "0" * 64}).status_code >= 400
+    assert admin.post(url, json={"hash": listed["hash"]}).json()["approved"]
+    assert "custom.words.A" in admin.get("/api/studio/workflow-types").json()["types"]
+    # The command runner is also an agent's tool.
+    body = {"command": ["nodes", "approve"], "values": {"name": "words", "hash": listed["hash"]}}
+    assert admin.post("/api/studio/commands", json=body).status_code >= 400
+    assert not admin.post("/api/studio/node-packs/words/revoke").json()["approved"]

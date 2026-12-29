@@ -25,6 +25,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from tools.core import build_scripts, engines, market
+from tools.core import nodes as nodepacks
+from tools.core.nodes import grouping
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.licensing import CLASSIFICATIONS
 from tools.core.providers import default_registry
@@ -76,6 +78,11 @@ class NodeType:
     many: dict[str, tuple[str, str]] = field(default_factory=dict)   # port prefix -> (type, suffix pattern)
     gates: tuple[str, ...] = APPROVALS
     fixed: dict[str, object] = field(default_factory=dict)     # settings a workflow cannot change
+    # A custom node's: its pack, and what its class says about its settings.
+    pack: str = ""
+    choices: dict[str, tuple] = field(default_factory=dict)
+    limits: dict[str, tuple] = field(default_factory=dict)
+    lines: tuple[str, ...] = ()
 
     def takes(self, port: str) -> str | None:
         """The type an input port takes ("a|b": either), or None when there is no such port."""
@@ -461,6 +468,49 @@ _CHOICES_OF = {("market.listing", "source"): market.SOURCES}
 _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list"}
 
 
+CUSTOM = "custom."
+
+
+def register_packs(packs) -> None:
+    """The node types of these packs, `custom.<pack>.<Class>`, in place of any registered before."""
+    for name in [n for n in NODE_TYPES if n.startswith(CUSTOM)]:
+        del NODE_TYPES[name]
+    for pack in packs:
+        for node in pack.nodes.values():
+            NODE_TYPES[f"{CUSTOM}{pack.name}.{node.name}"] = NodeType(
+                "nodes.run", "node-worker", inputs=dict(node.inputs), optional_inputs=node.optional,
+                outputs={port: (kind, port) for port, kind in node.outputs}, params=dict(node.params),
+                defaults=dict(node.defaults), title=node.title, marks="generated", pack=pack.name,
+                choices=node.choices, limits=node.limits, lines=node.lines)
+
+
+def _is_file(kind: str) -> bool:
+    return kind in nodepacks.FILE_TYPES.values()
+
+
+def load_packs(project: Path | None) -> None:
+    """Find the project's node packs and register their node types."""
+    nodepacks.load(project)
+    register_packs(nodepacks.PACKS.values())
+
+
+def groups(nodes: dict[str, dict], wires: dict, order: list[str]) -> list[list[str]]:
+    """The stages to make, each the nodes it runs (`nodes.grouping`)."""
+    def kind(nid: str) -> NodeType:
+        return NODE_TYPES[nodes[nid]["type"]]
+
+    try:
+        return grouping.groups(order, wires, lambda nid, port: bool(kind(nid).pack) and not _is_file(kind(nid).outputs[port][0]),
+                               lambda nid: bool(kind(nid).pack))
+    except ValueError as e:
+        raise PlanError(str(e)) from None
+
+
+def _stages_of(nodes: dict[str, dict], wires: dict, order: list[str]) -> dict[str, str]:
+    """{node: the id of the stage that runs it}: a group is called after its first node."""
+    return {nid: members[0] for members in groups(nodes, wires, order) for nid in members}
+
+
 # Text settings that can run to several lines: an editor must give them a field that keeps the breaks.
 _LINES = ("script", "finishes", "prompt", "prompts", "lyrics", "annotation", "instruction", "inputs")
 
@@ -477,9 +527,11 @@ def node_types() -> dict:
                    "many": {prefix: {"type": made, "numbered": suffix == _NUMBERED}
                             for prefix, (made, suffix) in kind.many.items()},
                    "outputs": {port: made for port, (made, _) in kind.outputs.items()},
-                   "params": {p: {"kind": _KINDS[t], "choices": list(_CHOICES_OF.get((name, p), _CHOICES.get(p, ()))),
+                   "params": {p: {"kind": _KINDS[t],
+                                  "choices": list(kind.choices.get(p, ()) if kind.pack
+                                                  else _CHOICES_OF.get((name, p), _CHOICES.get(p, ()))),
                                   "default": kind.defaults.get(p), "required": p in kind.required,
-                                  "lines": p in _LINES}
+                                  "lines": p in (kind.lines if kind.pack else _LINES)}
                               for p, t in kind.params.items()},
                    "approvals": list(kind.gates),
                    # Of each of these a workflow has one; so of the nodes whose name is fixed.
@@ -541,7 +593,7 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
         approval = node.get("approval") or kind.gates[0]
         if approval not in kind.gates:
             problems.append(f"node {nid}: approval cannot be {approval!r}")
-        if node.get("provider") and not kind.capability:
+        if node.get("provider") and (kind.pack or not kind.capability):
             problems.append(f"node {nid}: {node['type']} has no provider to choose")
         params = node.get("params") or {}
         if not isinstance(params, dict):
@@ -672,28 +724,36 @@ def _check(data: object) -> tuple[dict[str, dict], dict, list[str]]:
     return nodes, wires, order
 
 
-def _ref(nodes: dict[str, dict], source: str, port: str) -> str:
-    return f"{source}:{NODE_TYPES[nodes[source]['type']].outputs[port][1]}"
+def _ref(nodes: dict[str, dict], stage_of: dict[str, str], source: str, port: str) -> str:
+    kind = NODE_TYPES[nodes[source]["type"]]
+    artifact = kind.outputs[port][1]
+    return f"{stage_of[source]}:{source}.{artifact}" if kind.pack else f"{source}:{artifact}"
 
 
-def _main(data: dict, nodes: dict, wires: dict, order: list[str]) -> str:
+def _main(data: dict, nodes: dict, wires: dict, order: list[str], stage_of: dict[str, str]) -> str:
     """The version's main file: as named, else the mesh that is exported, else the last mesh made."""
     if data.get("main"):
-        return _ref(nodes, *data["main"].split(":", 1))
+        nid, port = data["main"].split(":", 1)
+        if NODE_TYPES[nodes[nid]["type"]].pack and not _is_file(NODE_TYPES[nodes[nid]["type"]].outputs[port][0]):
+            raise PlanError(f"main {data['main']!r} is kept in memory, not a file")
+        return _ref(nodes, stage_of, nid, port)
     for nid in order:
         if nodes[nid]["type"] == ENGINE_EXPORT:
-            return _ref(nodes, *wires[nid]["mesh"])
+            return _ref(nodes, stage_of, *wires[nid]["mesh"])
     outputs = [(n, port, kind) for n in order
-               for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items() if port not in ("raw", "before")]
+               for port, (kind, _) in NODE_TYPES[nodes[n]["type"]].outputs.items()
+               if port not in ("raw", "before") and (not NODE_TYPES[nodes[n]["type"]].pack or _is_file(kind))]
     made = [o for o in outputs if not nodes[o[0]]["type"].endswith(".preview")
             and not nodes[o[0]]["type"].startswith("preview.")]
     for wanted in ("mesh", "sheet-prop", "audio", "image"):
         found = [o for o in made if o[2] == wanted]
         if found:    # the first sound or picture out of a node, the last mesh
             node, port, _ = found[-1] if wanted == "mesh" else next(o for o in found if o[0] == found[-1][0])
-            return _ref(nodes, node, port)
+            return _ref(nodes, stage_of, node, port)
+    if not outputs:
+        raise PlanError("a workflow needs a node that makes a file")
     node, port, _ = outputs[-1]
-    return _ref(nodes, node, port)
+    return _ref(nodes, stage_of, node, port)
 
 
 def _feeding(wires: dict, nid: str) -> set[str]:
@@ -775,14 +835,67 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
             return "generated"
         return kind.marks
 
+    units = groups(nodes, wires, order)
+    stage_of = {nid: members[0] for members in units for nid in members}
+
+    def check_settings(nid: str, kind: NodeType, values: dict) -> None:
+        for name, value in values.items():
+            if name in kind.choices and value not in kind.choices[name]:
+                raise ValueError(f"node {nid}: {name} is one of {', '.join(kind.choices[name])}")
+            low, high = kind.limits.get(name, (None, None))
+            if (low is not None and value < low) or (high is not None and value > high):
+                raise ValueError(f"node {nid}: {name} must be from {low} to {high}")
+
+    def worker_stage(members: list[str], seed: int, params: dict) -> Stage:
+        """Custom nodes that run together, as one stage."""
+        graph, inputs, packs, titles = [], {}, {}, []
+        for nid in members:
+            node, kind = nodes[nid], NODE_TYPES[nodes[nid]["type"]]
+            approval = node.get("approval") or kind.gates[0]
+            if approval != "none" and len(members) > 1:
+                raise ValueError(f"node {nid}: it shares values in memory with other nodes, so it cannot "
+                                 "wait for approval between them")
+            values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None}}
+            written = node.get("params") or {}
+            if "seed" in kind.params and "seed" not in written:
+                values["seed"] = seed
+            check_settings(nid, kind, values)
+            wired = {}
+            for port, (source, out) in wires[nid].items():
+                if source in members:
+                    outputs = list(NODE_TYPES[nodes[source]["type"]].outputs)
+                    wired[port] = {"node": source, "output": outputs.index(out)}
+                else:
+                    name = f"{nid}.{port}"
+                    inputs[name] = _ref(nodes, stage_of, source, out)
+                    wired[port] = {"input": name}
+            pack = nodepacks.PACKS[kind.pack]
+            if not nodepacks.approved(pack):
+                raise ValueError(f"approve the node pack {pack.name} on the Workflows page before it runs")
+            declared = pack.nodes[nodes[nid]["type"].rsplit(".", 1)[1]]
+            packs[pack.name] = {"hash": pack.hash, "licence": pack.licence}
+            titles.append(str(node.get("title") or kind.title))
+            graph.append({"id": nid, "pack": pack.name, "module": declared.module, "class": declared.name,
+                          "function": declared.function, "params": values, "inputs": wired,
+                          "outputs": [[port, _is_file(made)] for port, (made, _) in kind.outputs.items()],
+                          "kinds": {port: made for port, (made, _) in kind.outputs.items() if _is_file(made)}})
+        approval = nodes[members[0]].get("approval") if len(members) == 1 else None
+        return Stage(members[0], capability="nodes.run", provider="node-worker", inputs=inputs,
+                     params={"graph": graph, "packs": packs}, marks="generated",
+                     approval=None if approval in (None, "none") else approval, title=", ".join(titles))
+
     def build(params: dict) -> list[Stage]:
         seed = params.get("seed")
         if seed is None:
             seed = params["seed"] = random.randrange(2 ** 31)    # recorded, so the run can be repeated
         stages: list[Stage] = []
-        for nid in order:
+        for members in units:
+            nid = members[0]
             node, kind = nodes[nid], NODE_TYPES[nodes[nid]["type"]]
-            inputs = {port: _ref(nodes, *source) for port, source in wires[nid].items()}
+            if kind.pack:
+                stages.append(worker_stage(members, int(seed), params))
+                continue
+            inputs = {port: _ref(nodes, stage_of, *source) for port, source in wires[nid].items()}
             approval = node.get("approval") or kind.gates[0]
             approval = None if approval == "none" else approval
             if node["type"] == ENGINE_EXPORT:
@@ -828,7 +941,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
 
     label = str(data.get("label") or data["id"])
     return Pipeline(PREFIX + data["id"], label, "workflow", f"Workflow {label}", [], build,
-                    _main(data, nodes, wires, order), cached=True)
+                    _main(data, nodes, wires, order, stage_of), cached=True)
 
 
 def pipeline_of(record: dict) -> Pipeline:
@@ -958,7 +1071,11 @@ def run_params(data: dict, carried: dict, given: dict, asset: dict) -> dict:
 def node_stages(data: dict, nid: str) -> list[str]:
     """The stage ids a node becomes."""
     kind = next((n.get("type") for n in data.get("nodes", []) if n.get("id") == nid), None)
-    return ["engine-import", "engine-check", "package"] if kind == ENGINE_EXPORT else [nid]
+    if kind == ENGINE_EXPORT:
+        return ["engine-import", "engine-check", "package"]
+    if str(kind).startswith(CUSTOM):
+        return [_stages_of(*_check(data))[nid]]
+    return [nid]
 
 
 def last_seed(library, asset_id: str, pipeline_id: str) -> object:
@@ -1177,7 +1294,7 @@ def export(pipeline: Pipeline, params: dict) -> dict:
     main = pipeline.main_artifact
     if pipeline.follow_validate:    # as the run does: the model that was checked
         main = next((s.inputs["mesh"] for s in stages if s.id == "validate"), main)
-    if main in ports and _main(data, checked, wires, order) != main:
+    if main in ports and _main(data, checked, wires, order, {n: n for n in checked}) != main:
         data["main"] = ":".join(ports[main])
     compile_workflow(data)      # what is written must be readable
     return data

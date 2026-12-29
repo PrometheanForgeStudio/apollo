@@ -233,3 +233,23 @@ def _start(
     if allow_remote:
         args.append("--allow-remote")
     return runs.start(project, args, ["asset", "run"])
+
+
+PACK = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
+HASH = re.compile(r"^[0-9a-f]{64}$")
+
+
+def node_packs(project: Project) -> list[dict]:
+    return run_json(project, "nodes", "list")["packs"]
+
+
+def approve_pack(project: Project, name: str, seen: str) -> dict:
+    """Record that a person approved the files of the hash they were shown."""
+    assets.check(PACK, name, "node pack")
+    assets.check(HASH, seen, "hash")
+    return run_json(project, "nodes", "approve", name, f"--hash={seen}")["pack"]
+
+
+def revoke_pack(project: Project, name: str) -> dict:
+    assets.check(PACK, name, "node pack")
+    return run_json(project, "nodes", "revoke", name)["pack"]

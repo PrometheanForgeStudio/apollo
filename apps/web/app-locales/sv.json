@@ -1374,6 +1374,17 @@
       "askName": "Fråga om {{name}} vid varje körning",
       "saveStandard": "Spara som standardflöde",
       "saveStandardDescription": "Läggs till bland arbetsflödena så att andra tillgångar kan börja från det. Tillgångens filer, versioner, beskrivning och seeds utelämnas."
+    },
+    "nodePacks": {
+      "heading": "Nodpaket",
+      "none": "Inga egna nodpaket. Lägg ett i projektets mapp apollo/nodes.",
+      "approved": "Godkänt",
+      "notApproved": "Inte godkänt",
+      "approve": "Godkänn",
+      "revoke": "Återkalla godkännande",
+      "approveTitle": "Godkänn {{name}}?",
+      "approveDescription": "Den här koden körs på datorn med dina rättigheter. Läs filerna först. Om de ändras får du frågan igen.",
+      "licence": "Licens: {{licence}}"
     }
   },
   "assistant": {

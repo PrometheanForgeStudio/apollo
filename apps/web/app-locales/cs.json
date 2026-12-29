@@ -1380,6 +1380,17 @@
       "askName": "Zeptat se na {{name}} při každém spuštění",
       "saveStandard": "Uložit jako standardní workflow",
       "saveStandardDescription": "Přidá se do Workflow, aby z něj mohly vycházet další assety. Soubory, verze, popis a seedy tohoto assetu se vynechají."
+    },
+    "nodePacks": {
+      "heading": "Balíčky uzlů",
+      "none": "Žádné vlastní balíčky uzlů. Vložte některý do složky apollo/nodes tohoto projektu.",
+      "approved": "Schváleno",
+      "notApproved": "Neschváleno",
+      "approve": "Schválit",
+      "revoke": "Zrušit schválení",
+      "approveTitle": "Schválit {{name}}?",
+      "approveDescription": "Tento kód běží na tomto počítači s vašimi oprávněními. Nejdřív si soubory přečtěte. Pokud se změní, budete dotázáni znovu.",
+      "licence": "Licence: {{licence}}"
     }
   },
   "assistant": {

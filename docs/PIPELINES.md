@@ -514,6 +514,44 @@ the same result. Model weights and a tool's settings outside Apollo are not seen
 An approval carries over with the outputs it was given for. A gate in front of a node that nobody
 passed still stops the run. A run from a stage makes that stage and what follows again.
 
+**Custom nodes.** A node pack is a folder in `~/apollo/nodes/` (or `APOLLO_NODES`) or in the
+project's `apollo/nodes/`. Every class that subclasses `apollo.Node` in its top-level `.py` files is
+a node type, `custom.<pack>.<Class>`:
+
+```python
+import apollo
+
+class Words(apollo.Node):
+    INPUT_TYPES = {"required": {"text": ("STRING", {"default": "a b c", "multiline": True})}}
+    RETURN_TYPES = ("WORDS",)            # optional: RETURN_NAMES, TITLE, CATEGORY, FUNCTION
+
+    def run(self, text):
+        return (text.split(),)
+
+class Picture(apollo.Node):
+    INPUT_TYPES = {"required": {"words": ("WORDS",)}}
+    RETURN_TYPES = ("IMAGE",)
+
+    def run(self, words):
+        out = self.work_dir / "out.ppm"  # files go in self.work_dir
+        out.write_text("P3 1 1 255 %d 0 0" % len(words))
+        return (out,)
+```
+
+- The class attributes are read without running the file, so they are written out, not computed.
+- `INT`, `FLOAT`, `STRING`, `BOOLEAN` and a list of choices are settings. Other types are ports.
+- `IMAGE`, `MASK`, `MESH`, `AUDIO` and `VIDEO` are files: a node is given a path and returns one, and
+  a version keeps it. Any other type stays in memory.
+- Nodes that hand each other a value in memory, and any custom node between them, run as one stage in
+  one worker process (`tools/core/nodes/`). It is reused as a whole, and a node in it cannot have an
+  approval gate.
+- A pack runs only after a person approved its exact files (**Workflows** page, or
+  `nodes list` then `nodes approve <pack> --hash <hash>`).
+- `pack.json` (optional) states the licence: `{"licence": "conditional", "source_url": "…"}`. Without
+  it, what the pack makes is `unknown`.
+- Not built: packages of the pack's own, images as arrays, lazy inputs, lists, node expansion,
+  skipping nodes that no output needs, previews.
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |

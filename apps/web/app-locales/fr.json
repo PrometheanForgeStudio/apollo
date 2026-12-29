@@ -1374,6 +1374,17 @@
       "askName": "Demander {{name}} à chaque exécution",
       "saveStandard": "Enregistrer comme workflow standard",
       "saveStandardDescription": "Il est ajouté aux workflows pour servir de départ à d’autres assets. Les fichiers, versions, description et graines de cet asset sont omis."
+    },
+    "nodePacks": {
+      "heading": "Paquets de nœuds",
+      "none": "Aucun paquet de nœuds personnalisé. Placez-en un dans le dossier apollo/nodes de ce projet.",
+      "approved": "Approuvé",
+      "notApproved": "Non approuvé",
+      "approve": "Approuver",
+      "revoke": "Retirer l'approbation",
+      "approveTitle": "Approuver {{name}} ?",
+      "approveDescription": "Ce code s'exécute sur cet ordinateur avec vos droits. Lisez d'abord les fichiers. S'ils changent, la question vous sera reposée.",
+      "licence": "Licence : {{licence}}"
     }
   },
   "assistant": {

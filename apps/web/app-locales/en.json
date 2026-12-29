@@ -1374,6 +1374,17 @@
       "askName": "Ask for {{name}} at each run",
       "saveStandard": "Save as standard workflow",
       "saveStandardDescription": "Adds it to Workflows, for other assets to start from. This asset’s files, versions, description and seeds are left out."
+    },
+    "nodePacks": {
+      "heading": "Node packs",
+      "none": "No custom node packs. Put one in this project's apollo/nodes folder.",
+      "approved": "Approved",
+      "notApproved": "Not approved",
+      "approve": "Approve",
+      "revoke": "Revoke approval",
+      "approveTitle": "Approve {{name}}?",
+      "approveDescription": "This code runs on this computer with your permissions. Read the files first. If they change, you are asked again.",
+      "licence": "Licence: {{licence}}"
     }
   },
   "assistant": {

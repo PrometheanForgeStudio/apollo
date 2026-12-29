@@ -1374,6 +1374,17 @@
       "askName": "{{name}} bei jedem Lauf abfragen",
       "saveStandard": "Als Standard-Workflow speichern",
       "saveStandardDescription": "Er kommt zu den Workflows, damit andere Assets damit beginnen können. Dateien, Versionen, Beschreibung und Seeds dieses Assets werden weggelassen."
+    },
+    "nodePacks": {
+      "heading": "Knotenpakete",
+      "none": "Keine eigenen Knotenpakete. Legen Sie eines in den Ordner apollo/nodes dieses Projekts.",
+      "approved": "Freigegeben",
+      "notApproved": "Nicht freigegeben",
+      "approve": "Freigeben",
+      "revoke": "Freigabe entziehen",
+      "approveTitle": "{{name}} freigeben?",
+      "approveDescription": "Dieser Code läuft auf diesem Computer mit Ihren Rechten. Lesen Sie zuerst die Dateien. Wenn sie sich ändern, werden Sie erneut gefragt.",
+      "licence": "Lizenz: {{licence}}"
     }
   },
   "assistant": {

@@ -267,6 +267,7 @@ def default_registry() -> Registry:
     from tools.core.providers.ffmpeg_audio import FfmpegAudio
     from tools.core.providers.sfx_synth import ProceduralSfx
     from tools.core.providers.moss_sfx import MossSoundEffect
+    from tools.core.providers.node_worker import NodeWorker
     from tools.core.providers.unreal import UnrealImport
     from tools.core.providers.unity import UnityImport
     from tools.core.plugins import load_plugins
@@ -277,7 +278,7 @@ def default_registry() -> Registry:
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  HfFlux(), HfTrellis(),
                  UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript(),
-                 BlenderBuild()]
+                 BlenderBuild(), NodeWorker()]
     for p in providers:
         reg.register(p)
     load_plugins(reg)

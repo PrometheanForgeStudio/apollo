@@ -1377,6 +1377,17 @@
       "askName": "Întreabă {{name}} la fiecare rulare",
       "saveStandard": "Salvează ca flux standard",
       "saveStandardDescription": "Se adaugă la fluxuri, ca punct de plecare pentru alte asseturi. Fișierele, versiunile, descrierea și seed-urile acestui asset sunt lăsate deoparte."
+    },
+    "nodePacks": {
+      "heading": "Pachete de noduri",
+      "none": "Niciun pachet de noduri propriu. Puneți unul în dosarul apollo/nodes al acestui proiect.",
+      "approved": "Aprobat",
+      "notApproved": "Neaprobat",
+      "approve": "Aprobă",
+      "revoke": "Retrage aprobarea",
+      "approveTitle": "Aprobați {{name}}?",
+      "approveDescription": "Acest cod rulează pe acest computer cu permisiunile dvs. Citiți mai întâi fișierele. Dacă se schimbă, sunteți întrebat din nou.",
+      "licence": "Licență: {{licence}}"
     }
   },
   "assistant": {
