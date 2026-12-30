@@ -72,6 +72,7 @@ const AS: Record<string, Kind> = {
   json: "data",
   lod: "mesh",
   "web-mesh": "mesh",
+  "mesh-file": "mesh",
   "sheet-prop": "mesh",
   mask: "image",
 }

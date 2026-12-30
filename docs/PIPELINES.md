@@ -453,6 +453,14 @@ With a model already in Apollo: `image.upscale` (Real-ESRGAN, 4x, a picture of a
 and `image.edit` (FLUX.2 Klein changes the picture as the instruction says; the result is opaque, at
 most 1024 a side).
 
+Mesh nodes (Blender, `blender_scripts/mesh_tools.py`; axes as an engine shows them, Y up and the
+front toward +Z): `mesh.origin` (each axis at the min, centre, max, centre of the surface or of the
+footprint), `mesh.face` (turns the front toward an axis), `mesh.level`, `mesh.fit` (to a size in
+metres), `mesh.watertight` (voxel remesh, optional flat base) and `mesh.unwrap` (both drop textures),
+`mesh.extract-textures` and `mesh.apply-textures` (the material on most faces; one material on the
+whole model), and `mesh.convert` (FBX, STL or USDZ). A rigged model can be moved, turned and scaled
+evenly, not leveled or remeshed.
+
 The **basic nodes** (`basic.*`) carry ComfyUI's class
 names as titles: `LoadImage`, `LoadImageMask`, `SaveImage`, `PreviewImage`, `ImageScale`,
 `ImageScaleBy`, `ImageInvert`, `ImagePadForOutpaint`, `ImageCrop`, `ImageCompositeMasked`,
