@@ -636,6 +636,17 @@ called "Workflow step: <node>": what changes something waits for approval there.
 holds the heavy queue. The node sends its prompt and context to the chosen model and does not ask
 for `--allow-remote`: choosing the model is the consent.
 
+### Guided templates and joining texts
+
+`tools/core/guided_templates.py` holds starting points laid out as numbered frames with a "Start
+here" note: `guided-game-asset`, `guided-sketch-asset`, `guided-art-directions` and
+`guided-animated-character`. An `agent.run` step turns what was typed, or a picture, into text that
+is wired into the drawing nodes; the nodes after the picture come from `prop-3d` and `character-3d`,
+so a change there reaches them. Approvals wait after the drawing (and the T-pose).
+
+`text.join` joins `text_1`, `text_2`, … made during a run, in number order, with `delimiter`
+(a blank line unless set). Value nodes (`StringConcatenate`) still join typed text before a run.
+
 ### Loading and sampling nodes
 
 `diffusion.*` nodes hand a loaded model, text encodings and latents to each other in memory, so

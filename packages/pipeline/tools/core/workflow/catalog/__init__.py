@@ -80,6 +80,7 @@ _MODULES = (
     "version.edit",
     "text.script",
     "text.value",
+    "text.join",
     "agent.run",
     "mesh.change",
     "mesh.build",

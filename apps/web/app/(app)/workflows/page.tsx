@@ -29,7 +29,7 @@ import {
 import { ComfyWorkflows } from "@/components/studio/comfy-workflows"
 import { NodePacks } from "@/components/studio/node-packs"
 import { studio, useStudio } from "@/lib/studio/api"
-import { arrange, type Graph, SCHEMA, WORKFLOW_ID } from "@/lib/studio/workflow"
+import { layoutTemplate, type Graph, SCHEMA, WORKFLOW_ID } from "@/lib/studio/workflow"
 
 type Saved = { id: string; label: string; nodes: number }
 
@@ -88,8 +88,7 @@ export default function WorkflowsPage() {
     const { workflow } = await studio<{ workflow: Graph }>(
       `/workflow-templates/${from.template}`
     )
-    // A template comes in one row, too long to read.
-    return arrange(workflow)
+    return layoutTemplate(workflow)
   }
 
   async function create() {

@@ -182,8 +182,9 @@ test("every starting point is drawn, with its connections, and can be run", asyn
     const dialog = page.getByRole("dialog")
     await dialog.getByLabel("Name").fill(`From ${id}`)
     await dialog.getByRole("button", { name: "Create" }).click()
+    // A frame around nodes is drawn as a node too.
     await expect(page.locator(".react-flow__node")).toHaveCount(
-      workflow.nodes.length
+      workflow.nodes.length + (workflow.groups?.length ?? 0)
     )
     // A connection to a port that is not drawn would be missing.
     await expect(edges(page)).toHaveCount(workflow.edges.length)

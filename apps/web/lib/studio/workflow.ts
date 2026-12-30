@@ -390,6 +390,14 @@ const ROW = 280
 const GAP = 40
 
 /**
+ * A template as it opens: one with frames is already laid out, any other comes in one row, too long
+ * to read.
+ */
+export function layoutTemplate(graph: Graph): Graph {
+  return graph.groups?.length ? graph : arrange(graph)
+}
+
+/**
  * A column per step of the longest chain that leads to a node, wrapped into a grid: a long chain in
  * one row is too small to read once it is fitted to the screen.
  */

@@ -6,7 +6,7 @@ import { done, failed } from "@/components/studio/common"
 import type { Meant } from "@/components/studio/meant"
 import { studio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
-import { arrange, type Graph, type NodeKinds } from "@/lib/studio/workflow"
+import { layoutTemplate, type Graph, type NodeKinds } from "@/lib/studio/workflow"
 import type { Choosing } from "./types"
 import { filled } from "./workflow-inputs"
 
@@ -83,7 +83,7 @@ export function useAssetCreation({
   async function keepOn(id: string) {
     const source =
       choice && choice !== "assistant" && "template" in choice
-        ? arrange(graph!) // a template comes in one row, too long to read
+        ? layoutTemplate(graph!)
         : graph!
     await studio(`/assets/${id}/workflow`, {
       method: "PUT",
