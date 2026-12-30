@@ -181,13 +181,15 @@ def _art_directions() -> dict:
         nodes, edges,
         [("Your picture", ["picture", "writer"]), ("Ten looks", [f"look-{i + 1}" for i in range(10)]),
          ("Compare", ["top", "bottom", "sheet"])],
-        "Choose a picture to see it in ten looks, side by side. The first five are the top row of the "
-        "sheet, in the order of the nodes. Ten edits take a while on one machine.",
+        "Choose a picture to see it in ten looks, side by side. The agent needs a model that can see "
+        "pictures (Settings, AI). The first five are the top row of the sheet, in the order of the "
+        "nodes. Ten edits take a while on one machine.",
     )
 
 
 def _animated_character() -> dict:
-    rest, wires, _ = _from_picture("character-3d", motions="walk,idle", **{"provider.rig": "skintokens"})
+    rest, wires, _ = _from_picture("character-3d", motions="walk,idle", target_height_m=1.8,
+                                   **{"provider.rig": "skintokens"})
     # The pipeline's own cut-out, when it plans one, is not needed here. The mesh is made from four
     # sides instead of one: the back and a side are drawn first.
     mesh = next(n["id"] for n in rest if n["type"] == "mesh.from-image")

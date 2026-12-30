@@ -44,6 +44,7 @@ class GuidedTest(unittest.TestCase):
         self.assertEqual(found["rig"].provider, "skintokens")
         self.assertEqual(found["animate"].params["motions"], "walk,idle")
         self.assertEqual(found["validate"].inputs["mesh"], "animate:mesh")
+        self.assertIn(1.8, [s.params.get("target_height_m") for s in found.values()])
 
     def test_every_node_is_in_one_numbered_frame_and_none_overlap(self):
         for name in GUIDED_TEMPLATES:
