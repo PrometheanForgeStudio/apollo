@@ -20,7 +20,7 @@ from tools.core.workflow.schema import input_of
 # in the editor before a run.
 _X, _WIDTH = 300, 256
 _HEIGHT = 460
-_TALL = {"agent.run": 920, "image.generate": 920, "image.edit": 700, "mesh.process": 720,
+_TALL = {"agent.run": 1060, "image.generate": 920, "image.edit": 700, "mesh.process": 720,
          "mesh.rig": 660, "rig.animate": 720, "utility.note": 320}
 # Where a second row starts: below the first one's cards, with room for what a run shows on them.
 _SIDES, _LOOKS = 720, 960

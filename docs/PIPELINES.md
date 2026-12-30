@@ -640,6 +640,18 @@ While that chat waits for an approval or an answer, the app keeps `agent-<node>.
 run's folder. The version's stage then has `waiting.chat`, which the editor and the asset page
 link to.
 
+`answer` sets the shape of the reply (`tools/core/agent_answer.py`):
+
+- `text` (the usual): whatever it replies.
+- `choice`: one line of `choices`. `text` gives it as written there, whatever the case or quoting
+  of the reply.
+- `json`: JSON matching `schema`, on both `json` and `text`. Checked: `type`, `properties`,
+  `required`, `additionalProperties` (true or false), `items` and `enum`. A schema with any other
+  keyword is refused before the run.
+
+A reply that does not fit is asked for once more, in a second chat, with the reason; then the step
+fails.
+
 ### Guided templates and joining texts
 
 `tools/core/guided_templates.py` holds starting points laid out as numbered frames with a "Start

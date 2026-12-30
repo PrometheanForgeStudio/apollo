@@ -87,6 +87,57 @@ class ProviderTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "waiting for your approval"):
                 Agent().run(ctx)
 
+    def answering(self, replies, **shape):
+        """Run the node against an app that gives these replies in turn; what it was asked."""
+        asked = []
+        with tempfile.TemporaryDirectory() as tmp:
+            work, job = Path(tmp) / "work", Path(tmp) / "job"
+            work.mkdir()
+            job.mkdir()
+
+            def app():
+                request, response = job / "agent-run.request.json", job / "agent-run.response.json"
+                for reply in replies:
+                    while not request.is_file() or response.is_file():
+                        time.sleep(0.05)
+                    asked.append(json.loads(request.read_text()))
+                    response.write_text(json.dumps({"ok": True, "text": reply}))
+
+            os.environ["STUDIO_JOB_DIR"] = str(job)
+            self.addCleanup(os.environ.pop, "STUDIO_JOB_DIR", None)
+            threading.Thread(target=app, daemon=True).start()
+            out = Agent().run(StageContext("run", "agent.run", work, {}, {"prompt": "go", **shape},
+                                           work / "log.txt", lambda: False, 20))
+            return asked, out, (work / "reply.md").read_text(encoding="utf-8")
+
+    def test_a_choice_comes_out_as_written_in_the_list(self):
+        asked, _, text = self.answering(['"STONE".'], answer="choice", choices="wood\nstone")
+        self.assertEqual(text, "stone")
+        self.assertIn("exactly one of these lines", asked[0]["instructions"])
+
+    def test_an_answer_that_does_not_fit_is_asked_for_once_more(self):
+        asked, _, text = self.answering(["I would say stone.", "stone"], answer="choice", choices="wood\nstone")
+        self.assertEqual((len(asked), text), (2, "stone"))
+        self.assertIn("not accepted", asked[1]["instructions"])
+        with self.assertRaisesRegex(RuntimeError, "does not fit"):
+            self.answering(["maybe", "perhaps"], answer="choice", choices="wood\nstone")
+
+    def test_json_is_checked_against_the_schema_and_comes_out_as_data(self):
+        schema = json.dumps({"type": "object", "required": ["n"], "additionalProperties": False,
+                             "properties": {"n": {"type": "integer"}}})
+        asked, out, text = self.answering(['{"n": true}', '```json\n{"n": 3}\n```'], answer="json", schema=schema)
+        self.assertEqual(json.loads(text), {"n": 3})
+        self.assertIn("reply.n is not of type integer", asked[1]["instructions"])
+        self.assertEqual(out.kinds["json"], "data.json")
+
+    def test_a_shape_that_cannot_be_checked_is_refused_before_the_run(self):
+        for params, why in (({"answer": "choice", "choices": "one"}, "at least two"),
+                            ({"answer": "json", "schema": "{"}, "not JSON"),
+                            ({"answer": "json", "schema": '{"minimum": 1}'}, "uses minimum")):
+            node = {"id": "run", "type": "agent.run", "params": {"prompt": "hi", **params}}
+            with self.assertRaisesRegex(Exception, why):
+                compile_workflow(graph([node])).build({})
+
     def test_a_failure_is_the_stages(self):
         with self.assertRaisesRegex(RuntimeError, "no model"):
             self.run_stage({"ok": False, "error": "no model"})

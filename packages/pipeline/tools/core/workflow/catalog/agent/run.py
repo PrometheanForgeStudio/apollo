@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+from tools.core import agent_answer
 from tools.core.workflow.catalog.shared import NUMBERED
 from tools.core.workflow.node_type import NodeType
 
 
 TYPE = "agent.run"
+
+
+def _configure(nid: str, values: dict, inputs: dict, params: dict, title: str) -> tuple:
+    """A shape that cannot be checked is refused now, not after the agent has worked."""
+    answer = values.get("answer") or "text"
+    settled = not {"answer", "choices", "schema"} & set(inputs)  # a wire gives it during the run
+    if settled and (found := agent_answer.problem(answer, values.get("choices") or "", values.get("schema") or "")):
+        raise ValueError(found)
+    return values, title, None
 
 
 NODE = NodeType(
@@ -25,11 +35,15 @@ NODE = NodeType(
         "json": ("json", "json"),
         "text": ("text", "text"),
     },
-    params={"prompt": str, "instructions": str, "agent": str, "model": str, "role": str, "seed": int},
+    params={"prompt": str, "instructions": str, "answer": str, "choices": str, "schema": str,
+            "agent": str, "model": str, "role": str, "seed": int},
+    defaults={"answer": "text"},
+    choices={"answer": agent_answer.ANSWERS},
+    configure=_configure,
     required=("prompt",),
     title="Run an agent",
     marks="generated",
     timeout_s=3600,
-    lines=("prompt", "instructions"),
+    lines=("prompt", "instructions", "choices", "schema"),
     preview=True,  # what it makes is the version's main file only when nothing else is
 )

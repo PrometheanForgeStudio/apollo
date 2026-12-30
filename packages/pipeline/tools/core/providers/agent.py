@@ -11,7 +11,7 @@ import os
 import time
 from pathlib import Path
 
-from tools.core import procs
+from tools.core import agent_answer, procs
 from tools.core.licensing import LicenceRecord
 from tools.core.providers.contract import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -54,19 +54,17 @@ class Agent(Provider):
     def detect(self) -> ProviderStatus:
         return ProviderStatus(True, None, "the Apollo app")
 
-    def run(self, ctx: StageContext) -> StageOutput:
-        job = os.environ.get("STUDIO_JOB_DIR")
-        if not job:
-            raise RuntimeError("an agent node runs from the Apollo app, which holds the agents and models")
-        out = ctx.work_dir.resolve() / "out"
-        out.mkdir()
-        request = Path(job) / f"agent-{ctx.stage_id}.request.json"
+    def _ask(self, ctx: StageContext, job: Path, out: Path, instructions: str, ends: float) -> dict:
+        """Put one request to the app and wait for its answer. Raises when there is none."""
+        request = job / f"agent-{ctx.stage_id}.request.json"
         answer = request.with_name(f"agent-{ctx.stage_id}.response.json")
+        request.unlink(missing_ok=True)  # first: a request without an answer starts a chat
         answer.unlink(missing_ok=True)
         part = request.with_suffix(".part")
         part.write_text(json.dumps({
             "stage": ctx.stage_id,
-            **{name: ctx.params.get(name) or "" for name in ("prompt", "instructions", "agent", "model", "role")},
+            **{name: ctx.params.get(name) or "" for name in ("prompt", "agent", "model", "role")},
+            "instructions": instructions,
             "files": [str(path.resolve()) for name, path in sorted(ctx.inputs.items()) if name.startswith(CONTEXT)],
             "out": str(out),
         }), encoding="utf-8")
@@ -74,7 +72,6 @@ class Agent(Provider):
         with open(ctx.log, "a", encoding="utf-8") as log:
             log.write("Waiting for the agent. It works in a chat of its own, where it asks before changing things.\n")
 
-        ends = time.monotonic() + (ctx.timeout_s or 3600)
         while not answer.is_file():
             if ctx.cancelled():
                 request.unlink(missing_ok=True)
@@ -88,10 +85,40 @@ class Agent(Provider):
         reply = json.loads(answer.read_text(encoding="utf-8"))
         if not reply.get("ok"):
             raise RuntimeError(reply.get("error") or "the agent failed")
+        return reply
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        job = os.environ.get("STUDIO_JOB_DIR")
+        if not job:
+            raise RuntimeError("an agent node runs from the Apollo app, which holds the agents and models")
+        out = ctx.work_dir.resolve() / "out"
+        out.mkdir()
+        shape = [str(ctx.params.get(name) or "") for name in ("answer", "choices", "schema")]
+        shape[0] = shape[0] or "text"
+        if found := agent_answer.problem(*shape):
+            raise RuntimeError(found)
+        ends = time.monotonic() + (ctx.timeout_s or 3600)
+        refused = ""
+        while True:
+            told = [str(ctx.params.get("instructions") or ""), agent_answer.asked(*shape), refused]
+            reply = self._ask(ctx, Path(job), out, "\n\n".join(filter(None, told)), ends)
+            try:
+                said = agent_answer.read(reply.get("text") or "", *shape)
+                break
+            except ValueError as exc:
+                if refused:  # asked twice
+                    raise RuntimeError(f"the agent's answer does not fit: {exc}") from exc
+                refused = f"Your earlier answer was not accepted: {exc}. Answer again."
+                with open(ctx.log, "a", encoding="utf-8") as log:
+                    log.write(f"Asking again: {exc}\n")
 
         text = ctx.work_dir / "reply.md"
-        text.write_text(reply.get("text") or "", encoding="utf-8")
+        text.write_text(said, encoding="utf-8")
         made = _made(out)
+        if shape[0] == "json":  # the reply, over a file the agent may also have left
+            data = ctx.work_dir / "data.json"
+            data.write_text(said, encoding="utf-8")
+            made["json"] = (data, "data.json")
         return StageOutput(
             {"text": text, **{port: path for port, (path, _) in made.items()}},
             kinds={"text": "text.markdown", **{port: kind for port, (_, kind) in made.items()}},
