@@ -32,5 +32,5 @@ class Pygame(CommandLine):
     def steps(self, run: Run, folder: Path, data_dir: Path) -> list[Step]:
         python = self._python(folder)
         if run.kind == "simulate":
-            return [([python, SIMULATION], SIMULATION_TIMEOUT)]
-        return [([python, "-m", "unittest", "discover", "-s", "tests", "-t", "."], TEST_TIMEOUT)]
+            return [([python, "-m", "tests.simulate"], SIMULATION_TIMEOUT)]
+        return [([python, "-m", "unittest", "discover", "-s", "tests"], TEST_TIMEOUT)]

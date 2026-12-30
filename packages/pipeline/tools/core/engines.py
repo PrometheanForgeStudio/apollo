@@ -15,11 +15,14 @@ skipped (recorded as skipped), never a hard failure.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from tools.core import locate
 from tools.core.pipeline import RunState, Stage
 from tools.core.providers import StageContext, StageOutput
 from tools.core.storage import now
@@ -117,6 +120,18 @@ PROGRAMS = {
     "pygame": ("python3", "APOLLO_GAME_PYTHON", ("python",)),
     "roblox": ("rojo", "APOLLO_ROJO"),
 }
+
+
+def program(engine_id: str) -> str | None:
+    """The program that runs the games of an engine in `PROGRAMS`, or None."""
+    name, env_var, *aliases = PROGRAMS[engine_id]
+    if engine_id != "pygame" or os.environ.get(env_var):
+        return locate.find(name, env_var, *aliases)
+    # A virtual environment on the PATH is Apollo's, or whoever started it: never the game's.
+    path = os.pathsep.join(
+        d for d in os.environ.get("PATH", "").split(os.pathsep) if d and not (Path(d).parent / "pyvenv.cfg").is_file()
+    )
+    return next(filter(None, (shutil.which(n, path=path) for n in (name, *aliases[0]))), None)
 
 
 # --- which engine a game folder is for ---------------------------------------

@@ -1,6 +1,7 @@
 """Bevy games, built with Cargo."""
 
 import re
+import sys
 from pathlib import Path
 
 from prometheus.studio.play.engines.base import (
@@ -36,7 +37,8 @@ class Bevy(CommandLine):
         name = re.search(r'^name\s*=\s*"([\w-]+)"', text(folder / "Cargo.toml"), re.MULTILINE)
         if not name:
             return []
-        return [{"name": self.host_preset, "platform": HOST, "file": name[1]}]
+        file = f"{name[1]}.exe" if HOST == "Win64" else name[1]
+        return [{"name": self.host_preset, "platform": HOST, "file": file}]
 
     def steps(self, run: Run, folder: Path, data_dir: Path) -> list[Step]:
         if run.kind == "tests":
@@ -44,5 +46,12 @@ class Bevy(CommandLine):
         if run.kind == "simulate":
             simulate = [self.program, "run", "--release", "--example", "simulate"]
             return [(simulate, SIMULATION_TIMEOUT)]
-        build = [self.program, "build", "--release", "--target-dir", str(run.output.parent)]
-        return [(build, EXPORT_TIMEOUT)]
+        # The game's own target folder keeps what is compiled from one export to the next.
+        target = folder / "target"
+        build = [self.program, "build", "--release", "--target-dir", str(target)]
+        made = target / "release" / run.output.name
+        copy = "import shutil, sys; shutil.copy2(sys.argv[1], sys.argv[2])"
+        return [
+            (build, EXPORT_TIMEOUT),
+            ([sys.executable, "-I", "-c", copy, str(made), str(run.output)], EXPORT_TIMEOUT),
+        ]

@@ -748,5 +748,19 @@ def test_the_command_line_engines_are_told_apart(
     for preset in found.presets(tmp_path):
         run = SimpleNamespace(kind="export", output=tmp_path / "out" / preset["file"])
         program = type(found)("tool")
-        [(argv, limit)] = program.steps(run, tmp_path, tmp_path)
-        assert argv and limit
+        steps = program.steps(run, tmp_path, tmp_path)
+        assert steps and all(argv and limit for argv, limit in steps)
+
+
+def test_a_bevy_export_is_copied_to_where_apollo_says(tmp_path: Path) -> None:
+    (tmp_path / "Cargo.toml").write_text('[package]\nname = "g"\n[dependencies]\nbevy = "0.20"\n')
+    bevy = engines.of_folder(tmp_path)
+    [preset] = bevy.presets(tmp_path)
+    run = SimpleNamespace(kind="export", output=tmp_path / "out" / preset["file"])
+    run.output.parent.mkdir()
+    [_build, (copy, _)] = bevy.steps(run, tmp_path, tmp_path)
+    built = tmp_path / "target" / "release" / preset["file"]
+    built.parent.mkdir(parents=True)
+    built.write_text("program")
+    subprocess.run(copy, check=True)
+    assert run.output.read_text() == "program"
