@@ -38,7 +38,7 @@ export function drawn(
         node,
         kind: kinds[node.type],
         inputs: kinds[node.type]
-          ? inputPorts(graph, node, kinds[node.type]!)
+          ? inputPorts(graph, node, kinds[node.type]!, kinds)
           : {},
       },
     }

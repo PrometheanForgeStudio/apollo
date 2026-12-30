@@ -1401,6 +1401,7 @@
       "subgraph": "서브그래프",
       "makeSubgraph": "서브그래프 만들기",
       "openSubgraph": "서브그래프 열기",
+      "fromNode": "{{name}}에서 연결됨",
       "unpack": "풀기",
       "subgraphTitle": "서브그래프 제목",
       "scope": "현재 위치",

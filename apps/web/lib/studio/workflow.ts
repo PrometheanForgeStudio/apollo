@@ -64,12 +64,16 @@ export type ParamType = {
   required: boolean
   /** May run to several lines. */
   lines: boolean
+  /** The port type a connection needs to fill it; null where it cannot. */
+  takes: string | null
 }
 
 export type NodeKind = {
   title: string
   /** It arranges the graph and nothing of it runs. */
   editor: "reroute" | "note" | null
+  /** It works out a value for settings, and is not run as a step. */
+  value: boolean
   /** It is a use of this subgraph. */
   subgraph?: string
   inputs: Record<string, string>
@@ -229,12 +233,14 @@ export function unused(graph: Graph): Graph {
 
 /**
  * A node's input ports and what each takes ("a|b": either). Of the numbered ones, those connected
- * and one more; the others are named after the node's `parts`.
+ * and one more; the others are named after the node's `parts`. A setting is a port too when it
+ * is connected, or when the graph has a node that works out values.
  */
 export function inputPorts(
   graph: Graph,
   node: GraphNode,
-  kind: NodeKind
+  kind: NodeKind,
+  kinds?: NodeKinds
 ): Record<string, string> {
   const ports = { ...kind.inputs }
   const wired = graph.edges
@@ -256,7 +262,23 @@ export function inputPorts(
     ))
       ports[name] = many.type
   }
+  const values = graph.nodes.some((n) => kinds?.[n.type]?.value)
+  for (const [name, { takes }] of Object.entries(kind.params))
+    if (takes && !(name in ports) && (values || wired.includes(name)))
+      ports[name] = takes
   return ports
+}
+
+/** What a port of a node takes, shown or not. */
+export function portTakes(
+  graph: Graph,
+  node: GraphNode,
+  kind: NodeKind,
+  port: string
+): string | undefined {
+  return (
+    inputPorts(graph, node, kind)[port] ?? kind.params[port]?.takes ?? undefined
+  )
 }
 
 /** An id for a new node: its type's last word, numbered if taken. */

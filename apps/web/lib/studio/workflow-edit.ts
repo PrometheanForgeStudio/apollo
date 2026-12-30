@@ -1,7 +1,7 @@
 /** Muting, bypassing, grouping and the types that pass through a reroute. */
 import {
   inputOf,
-  inputPorts,
+  portTakes,
   type Graph,
   type GraphNode,
   type Group,
@@ -39,7 +39,7 @@ export function inputType(
 ): string | undefined {
   const node = graph.nodes.find((n) => n.id === id)
   const kind = node && kinds[node.type]
-  const takes = kind && inputPorts(graph, node, kind)[port]
+  const takes = kind && portTakes(graph, node, kind, port)
   if (takes !== ANY || seen.has(id)) return takes
   seen.add(id)
   const onwards = graph.edges

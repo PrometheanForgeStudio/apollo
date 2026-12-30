@@ -1404,6 +1404,7 @@
       "subgraph": "Subgraf",
       "makeSubgraph": "Creează un subgraf",
       "openSubgraph": "Deschide subgraful",
+      "fromNode": "Conectat de la {{name}}",
       "unpack": "Despachetează",
       "subgraphTitle": "Titlul subgrafului",
       "scope": "Unde te afli",

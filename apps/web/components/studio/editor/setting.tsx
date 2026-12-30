@@ -42,6 +42,9 @@ export function Setting({
 }) {
   const { t } = useTranslation("studio")
   const written = node.params?.[name]
+  const wire = graph.edges.find(
+    (e) => e.target === node.id && e.targetPort === name
+  )
   const from = inputOf(written)
   // Of a setting asked for at a run, what is set here is what the run gets when it says nothing.
   const value = from === null ? written : graph.inputs?.[from]?.default
@@ -71,12 +74,30 @@ export function Setting({
       return v
     }
   }
+  const label = (
+    <Label htmlFor={id} className="font-mono text-xs">
+      {name}
+      {param.required ? " *" : ""}
+    </Label>
+  )
+  const connected = wire && (
+    <Muted>
+      {t("workflows.fromNode", { name: `${wire.source}:${wire.sourcePort}` })}
+    </Muted>
+  )
+  // A connection gives it its value: there is nothing to type. A prompt is the exception: what
+  // is typed goes around what comes in.
+  if (wire && !(name in (kinds[node.type]?.inputs ?? {})))
+    return (
+      <div className="grid gap-1.5">
+        {label}
+        {connected}
+      </div>
+    )
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={id} className="font-mono text-xs">
-        {name}
-        {param.required ? " *" : ""}
-      </Label>
+      {label}
+      {connected}
       {from !== null ? (
         <Muted>{t("workflows.fromInput", { name: from })}</Muted>
       ) : null}

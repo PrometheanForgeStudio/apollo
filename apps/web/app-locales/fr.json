@@ -1401,6 +1401,7 @@
       "subgraph": "Sous-graphe",
       "makeSubgraph": "Créer un sous-graphe",
       "openSubgraph": "Ouvrir le sous-graphe",
+      "fromNode": "Connecté depuis {{name}}",
       "unpack": "Déballer",
       "subgraphTitle": "Titre du sous-graphe",
       "scope": "Où vous êtes",

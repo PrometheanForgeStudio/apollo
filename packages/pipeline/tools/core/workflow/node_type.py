@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from tools.core.pipelines import SCRIPT_LIMIT
+from tools.core.values import TAKES
 
 
 APPROVALS = ("none", "before", "after")
@@ -65,6 +66,8 @@ class NodeType:
     expand: Callable | None = None
     # `offers() -> {setting: choices}`, for choices that depend on what the person has.
     offers: Callable | None = None
+    # `value(settings) -> {port: value}`: it works a value out before the run and is no stage.
+    value: Callable | None = None
 
     @property
     def wirable(self) -> tuple[str, ...]:
@@ -78,8 +81,12 @@ class NodeType:
         """The type an input port takes ("a|b": either), or None when there is no such port."""
         if port in self.inputs:
             return self.inputs[port]
-        if port in self.wirable:
-            return "text"
+        if port in self.wirable:  # text made during the run, or a value worked out before it
+            return "text|string"
+        # A setting takes a value from a connection, except on a node that is several stages. A
+        # script is read by a person before it runs, so no wire writes one.
+        if port in self.params and port != "script" and not self.expand:
+            return TAKES.get(self.params[port])
         return next(
             (
                 kind

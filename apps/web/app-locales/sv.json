@@ -1401,6 +1401,7 @@
       "subgraph": "Delgraf",
       "makeSubgraph": "Skapa en delgraf",
       "openSubgraph": "Öppna delgrafen",
+      "fromNode": "Ansluten från {{name}}",
       "unpack": "Packa upp",
       "subgraphTitle": "Delgrafens rubrik",
       "scope": "Var du är",

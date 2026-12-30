@@ -439,7 +439,17 @@ run by the `2d` provider, needs Pillow only): `image.palette`, `image.apply-pale
 `image.resize`, `image.flip`, `sprite.sheet`, `sprite.rotations` (right only for a sprite seen
 from above), `tile.seamless`, `tile.preview`, `tile.edges` (16 tiles by the four neighbours;
 corners are not treated, and no TileSet is written), `mask.from-alpha`, `mask.adjust`,
-`mask.apply`, `mask.crop` and `mask.stitch`. `comfy.run` runs a ComfyUI workflow in your own
+`mask.apply`, `mask.crop` and `mask.stitch`. The **basic nodes** (`basic.*`) carry ComfyUI's class
+names as titles: `LoadImage`, `LoadImageMask`, `SaveImage`, `PreviewImage`, `ImageScale`,
+`ImageScaleBy`, `ImageInvert`, `ImagePadForOutpaint`, `ImageCrop`, `ImageCompositeMasked`,
+`InvertMask`, `MaskToImage`, `ImageToMask`. They behave as ComfyUI 0.50.0 did side by side, within
+2 of 255 levels, except that bicubic scaling differs more (up to about 20), pictures keep their
+transparency, and the loaders take a file path. A mask of these nodes is white where something is to
+be done. **Value nodes** (`PrimitiveInt`, `PrimitiveFloat`, `PrimitiveString`,
+`PrimitiveStringMultiline`, `PrimitiveBoolean`, `StringConcatenate`, `StringReplace`,
+`ComfyMathExpression` with `a` to `d`) are no steps: what they give is worked out before the run and
+written into any setting it is connected to, except a script. Into a prompt it goes where the typed
+text says `{}`, or after it, as text made during a run does. `comfy.run` runs a ComfyUI workflow in your own
 ComfyUI: export it with **Export (API)**, put the file in `~/apollo/comfy/` or the project's
 `apollo/comfy/`, and approve it on the Workflows page. The node's settings say which input takes the
 prompt (`prompt_to`, as `<node id>.<input>`), the negative prompt, the seed (every `seed` input

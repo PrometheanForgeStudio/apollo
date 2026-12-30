@@ -1401,6 +1401,7 @@
       "subgraph": "उपग्राफ़",
       "makeSubgraph": "उपग्राफ़ बनाएँ",
       "openSubgraph": "उपग्राफ़ खोलें",
+      "fromNode": "{{name}} से जुड़ा",
       "unpack": "खोलकर अलग करें",
       "subgraphTitle": "उपग्राफ़ का शीर्षक",
       "scope": "आप कहाँ हैं",

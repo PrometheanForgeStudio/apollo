@@ -1401,6 +1401,7 @@
       "subgraph": "Đồ thị con",
       "makeSubgraph": "Tạo đồ thị con",
       "openSubgraph": "Mở đồ thị con",
+      "fromNode": "Được nối từ {{name}}",
       "unpack": "Tách ra",
       "subgraphTitle": "Tiêu đề đồ thị con",
       "scope": "Vị trí của bạn",

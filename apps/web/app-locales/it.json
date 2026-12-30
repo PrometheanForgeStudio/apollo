@@ -1401,6 +1401,7 @@
       "subgraph": "Sottografo",
       "makeSubgraph": "Crea un sottografo",
       "openSubgraph": "Apri sottografo",
+      "fromNode": "Collegato da {{name}}",
       "unpack": "Scomponi",
       "subgraphTitle": "Titolo del sottografo",
       "scope": "Dove ti trovi",

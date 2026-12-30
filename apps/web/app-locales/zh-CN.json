@@ -1401,6 +1401,7 @@
       "subgraph": "子图",
       "makeSubgraph": "创建子图",
       "openSubgraph": "打开子图",
+      "fromNode": "来自 {{name}} 的连接",
       "unpack": "解包",
       "subgraphTitle": "子图标题",
       "scope": "当前位置",

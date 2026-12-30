@@ -1401,6 +1401,7 @@
       "subgraph": "Subgraaf",
       "makeSubgraph": "Subgraaf maken",
       "openSubgraph": "Subgraaf openen",
+      "fromNode": "Verbonden vanuit {{name}}",
       "unpack": "Uitpakken",
       "subgraphTitle": "Titel van de subgraaf",
       "scope": "Waar u bent",

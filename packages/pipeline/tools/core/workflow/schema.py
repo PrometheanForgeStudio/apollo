@@ -45,6 +45,7 @@ def _only(data: dict, known: tuple[str, ...], what: str, problems: list[str]) ->
 
 
 def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
+    wired = {(str(e.get("target")), str(e.get("targetPort"))) for e in data.get("edges") or [] if isinstance(e, dict)}
     nodes: dict[str, dict] = {}
     exports = checks = 0
     for node in data.get("nodes") or []:
@@ -94,7 +95,7 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             if name in kind.params and input_of(value) is None and not value_ok(value, kind.params[name]):
                 problems.append(f"node {nid}: {name} must be {kind.params[name].__name__}, not {value!r}")
         for name in kind.required:
-            if not off and name not in kind.wirable and params.get(name) in (None, ""):
+            if not off and name not in kind.wirable and params.get(name) in (None, "") and (nid, name) not in wired:
                 problems.append(f"node {nid}: {name} is required")
     if not nodes:
         problems.append("a workflow needs at least one node")
@@ -172,13 +173,15 @@ def _connected(nodes: dict[str, dict], wires: dict, problems: list[str]) -> None
             problems.append(problem)
     for nid, node in nodes.items():
         kind = NODE_TYPES[node["type"]]
+        for name in kind.required:  # what was to fill it may be muted
+            if (node.get("params") or {}).get(name) in (None, "") and name not in wires[nid]:
+                problems.append(f"node {nid}: {name} is required")
+        for port, (source, _) in wires[nid].items():
+            if NODE_TYPES[nodes[source]["type"]].value and port not in kind.params:
+                problems.append(f"node {nid}: {port} is not a setting, so a value cannot go into it")
         for port in kind.inputs:
             if port not in wires[nid] and port not in kind.optional_inputs:
                 problems.append(f"node {nid}: nothing is connected to {port}")
-        given = nodes[nid].get("params") or {}
-        for name in kind.required:
-            if name in kind.wirable and name not in wires[nid] and given.get(name) in (None, ""):
-                problems.append(f"node {nid}: {name} is required")
         for prefix in () if kind.optional_many else kind.many:
             if not any(p.startswith(prefix) for p in wires[nid]) and kind.fed_by not in wires[nid]:
                 problems.append(f"node {nid}: nothing is connected to {prefix}*")

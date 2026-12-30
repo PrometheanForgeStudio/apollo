@@ -1407,6 +1407,7 @@
       "subgraph": "Підграф",
       "makeSubgraph": "Створити підграф",
       "openSubgraph": "Відкрити підграф",
+      "fromNode": "Під'єднано з {{name}}",
       "unpack": "Розпакувати",
       "subgraphTitle": "Назва підграфа",
       "scope": "Де ви зараз",

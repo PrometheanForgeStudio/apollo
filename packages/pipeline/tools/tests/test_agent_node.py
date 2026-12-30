@@ -41,7 +41,7 @@ class CompileTest(unittest.TestCase):
         with self.assertRaisesRegex(PlanError, "prompt is required"):
             compile_workflow(graph([{"id": "run", "type": "agent.run"}]))
         self.assertNotIn("script", node_types()["mesh.build"]["inputs"])
-        self.assertEqual(node_types()["agent.run"]["inputs"]["prompt"], "text")
+        self.assertEqual(node_types()["agent.run"]["inputs"]["prompt"], "text|string")
 
 
 class ProviderTest(unittest.TestCase):

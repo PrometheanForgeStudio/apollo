@@ -1401,6 +1401,7 @@
       "subgraph": "サブグラフ",
       "makeSubgraph": "サブグラフを作成",
       "openSubgraph": "サブグラフを開く",
+      "fromNode": "{{name}} から接続",
       "unpack": "展開",
       "subgraphTitle": "サブグラフ名",
       "scope": "現在の場所",

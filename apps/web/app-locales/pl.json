@@ -1407,6 +1407,7 @@
       "subgraph": "Podgraf",
       "makeSubgraph": "Utwórz podgraf",
       "openSubgraph": "Otwórz podgraf",
+      "fromNode": "Połączone z {{name}}",
       "unpack": "Rozpakuj",
       "subgraphTitle": "Tytuł podgrafu",
       "scope": "Gdzie jesteś",

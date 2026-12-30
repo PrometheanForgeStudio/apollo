@@ -12,6 +12,7 @@ from tools.core.workflow.node_type import NodeType
 from tools.core.workflow.packs import is_file, groups
 from tools.core.workflow.schema import check_data, input_of, value_ok, input_types
 from tools.core.workflow.subgraphs import flatten
+from tools.core.workflow.valued import around, filled, split, work_out
 
 
 PREFIX = "workflow-"
@@ -125,6 +126,10 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
         nodes = {n: nodes[n] for n in order}
         if str(data.get("main") or "").partition(":")[0] not in nodes:
             data = {**data, "main": None}
+    every, every_order = nodes, order
+    nodes, wires, order, fed = split(nodes, wires, order)
+    if str(data.get("main") or "").partition(":")[0] not in nodes:  # a value is not a file
+        data = {**data, "main": None}
 
     # With no mesh in the graph, a picture brought or cut out is what the version is made of.
     flat = not any(
@@ -158,7 +163,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
             if (low is not None and value < low) or (high is not None and value > high):
                 raise ValueError(f"node {nid}: {name} must be from {low} to {high}")
 
-    def worker_stage(members: list[str], seed: int, params: dict) -> Stage:
+    def worker_stage(members: list[str], seed: int, params: dict, made: dict) -> Stage:
         """Custom nodes that run together, as one stage."""
         graph, inputs, packs, titles = [], {}, {}, []
         for nid in members:
@@ -171,7 +176,9 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 )
             values = {**kind.defaults, **{k: v for k, v in _values(data, node, types, params).items() if v is not None}}
             written = node.get("params") or {}
-            if "seed" in kind.params and "seed" not in written:
+            connected = filled(fed, made, nid)
+            values.update(connected)
+            if "seed" in kind.params and "seed" not in written and "seed" not in connected:
                 values["seed"] = seed
             check_settings(nid, kind, values)
             wired = {}
@@ -219,11 +226,16 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
         if seed is None:
             seed = params["seed"] = random.randrange(2**31)  # recorded, so the run can be repeated
         stages: list[Stage] = []
+
+        def own_settings(node: dict) -> dict:
+            return {k: v for k, v in _values(data, node, types, params).items() if v is not None}
+
+        made = work_out(every, every_order, fed, own_settings)
         for members in units:
             nid = members[0]
             node, kind = nodes[nid], NODE_TYPES[nodes[nid]["type"]]
             if kind.pack:
-                stages.append(worker_stage(members, int(seed), params))
+                stages.append(worker_stage(members, int(seed), params, made))
                 continue
             inputs = {port: _ref(nodes, stage_of, *source) for port, source in wires[nid].items()}
             approval = node.get("approval") or kind.gates[0]
@@ -236,6 +248,8 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 **{k: v for k, v in _values(data, node, types, params).items() if v is not None},
                 **kind.fixed,
             }
+            for name, value in filled(fed, made, nid).items():
+                values[name] = around(values.get(name), value) if name in kind.wirable else value
             if len(str(values.get("script") or "")) > kind.script_limit:
                 raise ValueError(f"node {nid}: a script has at most {kind.script_limit} characters")
             offset = values.pop("seed_offset", 0)
@@ -247,8 +261,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
             # What a wire gives goes where the written text says `{}`, or after it.
             wired = [name for name in kind.wirable if name in inputs]
             for name in wired:
-                text = str(values.get(name) or "")
-                values[name] = text if "{}" in text else f"{text}\n\n{{}}" if text else "{}"
+                values[name] = around(values.get(name), "{}")
             builtin = kind.builtin
             if kind.configure:
                 values, title, chosen = kind.configure(nid, values, inputs, params, title)

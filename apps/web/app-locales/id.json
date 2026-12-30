@@ -1401,6 +1401,7 @@
       "subgraph": "Subgraf",
       "makeSubgraph": "Buat subgraf",
       "openSubgraph": "Buka subgraf",
+      "fromNode": "Tersambung dari {{name}}",
       "unpack": "Bongkar",
       "subgraphTitle": "Judul subgraf",
       "scope": "Posisi Anda",

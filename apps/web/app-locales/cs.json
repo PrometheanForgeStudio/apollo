@@ -1407,6 +1407,7 @@
       "subgraph": "Podgraf",
       "makeSubgraph": "Vytvořit podgraf",
       "openSubgraph": "Otevřít podgraf",
+      "fromNode": "Připojeno z {{name}}",
       "unpack": "Rozbalit",
       "subgraphTitle": "Název podgrafu",
       "scope": "Kde jste",

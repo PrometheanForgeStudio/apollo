@@ -85,6 +85,7 @@ export const colour = (kind: string) => {
 /** By the first word of a node's type. */
 const ICONS: Record<string, typeof BoxIcon> = {
   audio: AudioLinesIcon,
+  basic: WorkflowIcon,
   engine: PackageIcon,
   export: PackageIcon,
   file: FileIcon,
@@ -367,7 +368,7 @@ export function EditorCard({
             <SquarePenIcon />
           </Button>
         ) : null}
-        {onRunTo && !node.mode ? (
+        {onRunTo && !node.mode && !kind?.value ? (
           <Button
             variant="ghost"
             size="icon-xs"

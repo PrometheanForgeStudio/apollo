@@ -73,5 +73,11 @@ class FileImport(Provider):
             dest = ctx.work_dir / ("source" + src.suffix.lower())
             shutil.copy2(src, dest)
         lic = _declared(src.name, ctx.params)
-        return StageOutput({"source": dest}, kinds={"source": kind},
-                           metadata={"original_path": str(src)}, licences=[lic])
+        files, kinds = {"source": dest}, {"source": kind}
+        if ctx.params.get("channel"):   # the loaders of the basic nodes give a mask too
+            from tools.core.imageops.basic import mask_of
+
+            if not kind.startswith("image."):
+                raise ValueError("a mask is read from a picture")
+            files["mask"], kinds["mask"] = mask_of(dest, ctx.params["channel"], ctx.work_dir / "mask"), "image.png"
+        return StageOutput(files, kinds=kinds, metadata={"original_path": str(src)}, licences=[lic])

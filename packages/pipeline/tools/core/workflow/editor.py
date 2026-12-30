@@ -17,7 +17,7 @@ def node_types() -> dict:
         name: {
             "title": kind.title or "Export to the engine",
             "editor": kind.editor or None,
-            "inputs": {**kind.inputs, **{name: "text" for name in kind.wirable}},
+            "inputs": {**kind.inputs, **{name: kind.takes(name) for name in kind.wirable}},
             # What can do this node's work, its usual one first.
             "providers": sorted(
                 (p.id for p in registry.for_capability(kind.capability)), key=lambda p: p != kind.provider
@@ -37,9 +37,12 @@ def node_types() -> dict:
                     "default": kind.defaults.get(p),
                     "required": p in kind.required,
                     "lines": p in kind.lines,
+                    # The port type a connection needs to fill it; none where it cannot.
+                    "takes": kind.takes(p) if p not in kind.inputs else None,
                 }
                 for p, t in kind.params.items()
             },
+            "value": bool(kind.value),
             "approvals": list(kind.gates),
             # Of each of these a workflow has one; so of the nodes whose name is fixed.
             "only": kind.slot or kind.stage_name or None,

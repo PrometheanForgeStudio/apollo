@@ -1401,6 +1401,7 @@
       "subgraph": "Alt grafik",
       "makeSubgraph": "Alt grafik oluştur",
       "openSubgraph": "Alt grafiği aç",
+      "fromNode": "{{name}} kaynağından bağlı",
       "unpack": "Dağıt",
       "subgraphTitle": "Alt grafik başlığı",
       "scope": "Bulunduğunuz yer",

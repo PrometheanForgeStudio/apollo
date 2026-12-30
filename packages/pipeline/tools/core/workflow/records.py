@@ -16,6 +16,7 @@ from tools.core.workflow.node_type import CUSTOM
 from tools.core.workflow.packs import stages_of
 from tools.core.workflow.schema import check_data, input_of
 from tools.core.workflow.subgraphs import every_node, flatten
+from tools.core.workflow.valued import split
 from tools.core.workflow.writing import export
 
 
@@ -167,8 +168,10 @@ def node_stages(data: dict, nid: str) -> list[str]:
     known = NODE_TYPES.get(str(kind))
     if known and known.stage_ids:
         return list(known.stage_ids)
+    if known and known.value:
+        return []
     if str(kind).startswith(CUSTOM):
-        return [stages_of(*check_data(data))[nid]]
+        return [stages_of(*split(*check_data(data))[:3])[nid]]
     return [nid]
 
 

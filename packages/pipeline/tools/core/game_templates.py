@@ -57,6 +57,17 @@ GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
             ],
         },
     ),
+    "canvas-widen": (
+        "sprite", "Widen a picture's canvas",
+        "One number pads both sides of a picture, with a mask of what is new. No model.",
+        _graph(
+            [_picture("picture", "picture"), {"id": "margin", "type": "basic.primitive-int", "params": {"value": 64}},
+             {"id": "pad", "type": "basic.image-pad-for-outpaint"}, {"id": "save", "type": "basic.save-image"}],
+            [_wire("picture", "pad"), _wire("margin", "pad", "left", "int"), _wire("margin", "pad", "right", "int"),
+             _wire("pad", "save", "images")],
+            picture="Picture",
+        ),
+    ),
     "tile-edges": (
         "sprite", "Edge tiles of a terrain", "The 16 tiles of one terrain against another. No model.",
         _graph(

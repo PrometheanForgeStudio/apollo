@@ -1401,6 +1401,7 @@
       "subgraph": "Teilgraph",
       "makeSubgraph": "Teilgraph erstellen",
       "openSubgraph": "Teilgraph öffnen",
+      "fromNode": "Verbunden mit {{name}}",
       "unpack": "Auflösen",
       "subgraphTitle": "Titel des Teilgraphen",
       "scope": "Wo Sie sind",

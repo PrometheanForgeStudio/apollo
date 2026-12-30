@@ -3,7 +3,7 @@ import {
   allNodes,
   freshId,
   inputOf,
-  inputPorts,
+  portTakes,
   unused,
   type Graph,
   type GraphEdge,
@@ -52,7 +52,7 @@ export function withSubgraphs(kinds: NodeKinds, graph: Graph): NodeKinds {
       const targets = input.to.flatMap((to) => {
         const at = found(to.node)
         if (!at) return []
-        const takes = inputPorts(view, at.node, at.kind)[to.port]
+        const takes = portTakes(view, at.node, at.kind, to.port)
         return takes
           ? [{ takes, optional: at.kind.optional_inputs.includes(to.port) }]
           : []
@@ -85,6 +85,7 @@ export function withSubgraphs(kinds: NodeKinds, graph: Graph): NodeKinds {
       title: subgraph.title || name,
       subgraph: name,
       editor: null,
+      value: false,
       inputs,
       optional_inputs: optional,
       many: {},
