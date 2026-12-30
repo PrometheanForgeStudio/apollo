@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import subprocess
 
-from tools.core import diffusion
 from tools.core.components.python_env import ai_python
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, ProviderStatus, Requirements
@@ -22,8 +21,7 @@ class Diffusers(NodeWorker):
     capabilities = [Capability("diffusion.run", "Load a checkpoint and sample pictures from it, node by node")]
     requirements = Requirements(accelerators=("metal", "cuda", "cpu"), min_memory_gb=8,
                                 evidence="run on macOS with Metal only; CUDA and CPU are not tried")
-    install_hint = ("install the AI Python packages and the Stable Diffusion 1.5 settings in "
-                    "Models & tools > Downloads")
+    install_hint = "install the AI Python packages in Models & tools > Downloads"
     licences = [LicenceRecord("diffusers (code)", "not-applicable", code_licence="Apache-2.0")]
 
     def detect(self) -> ProviderStatus:
@@ -36,8 +34,6 @@ class Diffusers(NodeWorker):
                 missing = [m for m in done.stdout.strip().split(",") if m]
             except (OSError, subprocess.SubprocessError):
                 missing = ["a working AI Python environment"]
-        if not diffusion.config_folder():
-            missing.append("Stable Diffusion 1.5 settings")
         return ProviderStatus(not missing, missing=missing, location=exe or "")
 
     def python(self) -> str:

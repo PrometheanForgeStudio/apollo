@@ -6,20 +6,24 @@ import inspect
 
 import torch
 from diffusers import (DDIMScheduler, DPMSolverMultistepScheduler, EulerAncestralDiscreteScheduler,
-                       EulerDiscreteScheduler, HeunDiscreteScheduler, UniPCMultistepScheduler)
+                       EulerDiscreteScheduler, HeunDiscreteScheduler, LCMScheduler, UniPCMultistepScheduler)
 
 import apollo
 
+from .guidance import guided
+from .lora import UNET, applied
+from .mask import latent_mask
+
 SAMPLERS = {"euler": EulerDiscreteScheduler, "euler_ancestral": EulerAncestralDiscreteScheduler,
             "heun": HeunDiscreteScheduler, "dpmpp_2m": DPMSolverMultistepScheduler,
-            "ddim": DDIMScheduler, "uni_pc": UniPCMultistepScheduler}
+            "ddim": DDIMScheduler, "uni_pc": UniPCMultistepScheduler, "lcm": LCMScheduler}
 SPACINGS = {"karras": "use_karras_sigmas", "exponential": "use_exponential_sigmas"}
 
 
 def scheduler_for(config: dict, sampler: str, schedule: str):
     cls = SAMPLERS[sampler]
     wanted = {"timestep_spacing": "linspace"}
-    if sampler == "ddim":
+    if sampler in ("ddim", "lcm"):
         wanted["clip_sample"] = False
     if schedule != "normal":
         if SPACINGS[schedule] not in inspect.signature(cls.__init__).parameters:
@@ -38,6 +42,8 @@ class KSampler(apollo.Node):
         schedule = scheduler_for(model["scheduler"], sampler_name, scheduler)
         # Less than full denoising is the end of a longer schedule, so `steps` steps are still run.
         total = steps if denoise >= 1 else int(steps / denoise)
+        if sampler_name == "lcm" and total > 50:
+            raise ValueError("the lcm sampler takes at most 50 steps, counting those denoise skips")
         schedule.set_timesteps(total, device=device)
         start = (total - steps) * schedule.order
         timesteps = schedule.timesteps[start:]
@@ -47,22 +53,22 @@ class KSampler(apollo.Node):
         # Noise is made on the CPU, so that a seed means the same on every device.
         generator = torch.Generator("cpu").manual_seed(seed)
         noise = torch.randn(latent.shape, generator=generator)
-        sample = schedule.add_noise(latent.to(device), noise.to(device), timesteps[:1])
+        original, noise = latent.to(device), noise.to(device)
+        sample = schedule.add_noise(original, noise, timesteps[:1])
+        # With a noise mask, only what is white is drawn: the rest is put back after every step.
+        mask = latent_mask(latent_image, device)
         extra = {"generator": generator} if "generator" in inspect.signature(schedule.step).parameters else {}
 
-        def predict(value, t, conditioning):
-            embeds = conditioning["embeds"].to(device, dtype)
-            return unet(value.to(dtype), t, encoder_hidden_states=embeds).sample.float()
-
-        with torch.inference_mode():
+        with torch.inference_mode(), applied(unet, UNET, model.get("loras", [])):
             for number, t in enumerate(timesteps, 1):
                 value = schedule.scale_model_input(sample, t)
-                out = predict(value, t, positive)
-                if cfg != 1.0:
-                    other = predict(value, t, negative)
-                    out = other + cfg * (out - other)
+                out = guided(unet, value, t, positive, negative, cfg)
                 sample = schedule.step(out, t, sample, **extra).prev_sample
+                if mask is not None:
+                    kept = original if number == len(timesteps) else schedule.add_noise(
+                        original, noise, timesteps[number:number + 1])
+                    sample = mask * sample + (1 - mask) * kept
                 print(f"{number * 100 // len(timesteps)}%| {number}/{len(timesteps)}", flush=True)
         if not torch.isfinite(sample).all():
             raise RuntimeError("sampling gave numbers that are not finite")
-        return ({"samples": sample.float().cpu()},)
+        return ({**latent_image, "samples": sample.float().cpu()},)

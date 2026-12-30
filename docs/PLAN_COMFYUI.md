@@ -1,8 +1,9 @@
 # Plan: Apollo's own node engine, working like ComfyUI
 
-Status: 2026-12-30. Steps 1 to 5 (§7) are built: step 4 without switch, batch and loop nodes; step 5
-for Stable Diffusion 1.x, without `UNETLoader`, `CLIPLoader`, `DualCLIPLoader`, `VAELoader`,
-`KSamplerAdvanced` and `ConditioningCombine`. The rest is a proposal.
+Status: 2026-12-30. Steps 1 to 6 (§7) are built, in part: step 4 without switch, batch and loop
+nodes; steps 5 and 6 for Stable Diffusion 1.x only, without `UNETLoader`, `CLIPLoader`,
+`DualCLIPLoader`, `VAELoader` and `KSamplerAdvanced`, and with no second architecture. The rest is a
+proposal.
 
 Owner's direction: Apollo gets its own engine, nodes and custom nodes, working as ComfyUI's do; a
 node for each model Apollo already has; and one node that runs a ComfyUI workflow in ComfyUI. This

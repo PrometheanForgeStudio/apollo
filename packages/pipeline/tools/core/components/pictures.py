@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from tools.core import diffusion, optin, segment
+from tools.core import diffusion, diffusion_setup, optin, segment
 from tools.core import realesrgan_setup as esrgan_setup
 from tools.core import sdcpp_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
@@ -46,6 +46,23 @@ def hub_models() -> list[Component]:
                              installable=True,
                              hint="Kept in the Hugging Face cache, which other programs share: remove it there."))
     return out
+
+
+def add_ons() -> list[Component]:
+    """LoRAs and ControlNets for the loading and sampling nodes."""
+    out = []
+    for cid, model in diffusion_setup.MODELS.items():
+        here = model.installed()
+        out.append(Component(cid, model.name, "model", model.purpose, model.licence, model.source,
+                             round(model.size / 1e9, 2), here, str(model.path.parent),
+                             round(model.size / 1e9, 2) if here else None, ["python-packages"],
+                             "" if here else "not downloaded", installable=not here, removable=here))
+    return out
+
+
+def _add_on(cid: str) -> Recipe:
+    return Recipe(setup_module("diffusion_setup", "--model", cid),
+                  lambda c, folder: diffusion_setup.remove(diffusion_setup.MODELS[cid]))
 
 
 def sdcpp() -> list[Component]:
@@ -105,6 +122,7 @@ def _remove_sdcpp(c: Component, folder: Path) -> None:
 
 RECIPES = {
     **{component_id: _download(component_id) for component_id in HUB},
+    **{component_id: _add_on(component_id) for component_id in diffusion_setup.MODELS},
     "flux2-sdcpp": Recipe(setup_module("sdcpp_setup"), _remove_sdcpp),
     "qwen-image": Recipe(setup_module("sdcpp_setup", "--qwen"), lambda c, folder: sdcpp_setup.remove_weights("qwen")),
     # only the file Apollo downloaded, never its folder

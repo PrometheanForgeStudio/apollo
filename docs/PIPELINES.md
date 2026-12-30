@@ -662,6 +662,21 @@ those connected that way run as one stage, in the node worker, with the AI envir
 - **No safety checker:** pictures are not filtered.
 - **Samplers:** `euler`, `euler_ancestral`, `heun`, `dpmpp_2m`, `ddim`, `uni_pc`. `karras` and
   `exponential` work with all but `euler_ancestral` and `ddim`.
+- **Inpaint:** white in the mask is redrawn. `grow_mask_by` widens it by that many pixels on each
+  side. The rest of the latent is kept, but decoding changes pixels slightly: paste with
+  `ImageCompositeMasked` to keep them exactly.
+- **Areas:** each positive prompt is set against the negative over its own area; an area on the
+  negative is refused.
+- **LoRA:** `.safetensors` files in `~/apollo/models/loras` (or `APOLLO_LORAS`), in the kohya format
+  (`lora_unet_…`, `lora_te_…`). One made for another kind of model is refused. The `lcm` sampler
+  goes with the LCM LoRA: 4 steps, `cfg` about 1.5.
+- **ControlNet:** Stable Diffusion 1.x files in diffusers' weight format, in
+  `~/apollo/models/controlnet` (or `APOLLO_CONTROLNETS`). The one on the Downloads tab is scribble:
+  it reads white lines on black. There are no nodes that make pose, depth or edge maps yet.
+- LoRA and ControlNet files take a `<name>.licence.json` as checkpoints do.
+- **Upscale models:** Real-ESRGAN x4plus weights, from the Downloads tab or
+  `~/apollo/models/upscale_models`.
+- On a Mac attention is computed in slices; whole, it fills 16 GB above 512x512.
 - The same seed and settings do not give ComfyUI's picture. Prompt weights such as `(word:1.2)` are
   read as text. There is no batch size: a port is one file.
 - A node that is not one of these cannot sit between two that share values, such as a picture

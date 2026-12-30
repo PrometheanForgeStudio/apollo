@@ -60,7 +60,7 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    listed = [*models_3d.engine_models(), models_3d.hunyuan(), models_3d.sf3d(), *pictures.hub_models(),
+    listed = [*models_3d.engine_models(), models_3d.hunyuan(), models_3d.sf3d(), *pictures.hub_models(), *pictures.add_ons(),
               *pictures.sdcpp(), pictures.qwen(), audio.ace_step(), audio.moss_sfx(), pictures.esrgan(),
               motion.skintokens(), *tools.system_tools(), tools.gltfpack_tool(), tools.validator(),
               tools.usdz_checker(), tools.claude_chat(), motion.unimate(), python_env.python_env(),

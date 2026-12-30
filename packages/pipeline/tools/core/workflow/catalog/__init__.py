@@ -180,6 +180,18 @@ _MODULES = (
     "diffusion.k_sampler",
     "diffusion.vae_encode",
     "diffusion.vae_decode",
+    "diffusion.conditioning_combine",
+    "diffusion.conditioning_set_area",
+    "diffusion.vae_encode_for_inpaint",
+    "diffusion.set_latent_noise_mask",
+    "diffusion.latent_upscale",
+    "diffusion.latent_upscale_by",
+    "diffusion.upscale_model_loader",
+    "diffusion.image_upscale_with_model",
+    "diffusion.lora_loader",
+    "diffusion.lora_loader_model_only",
+    "diffusion.controlnet_loader",
+    "diffusion.controlnet_apply_advanced",
 )
 
 

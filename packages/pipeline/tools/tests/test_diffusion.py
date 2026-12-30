@@ -147,6 +147,64 @@ class Graphs(Fixture):
         self.assertTrue(all((diffusion.RUNTIME / f"{kind.worker.split('.')[0]}.py").is_file()
                             for kind in NODE_TYPES.values() if kind.worker))
 
+    def test_a_mask_goes_into_an_inpaint_as_a_file(self):
+        packs.load_packs(None)
+        picture = self.root / "in.png"
+        picture.write_bytes(b"png")
+        data = self.graph("picture-to-picture", picture=str(picture))
+        data["nodes"] = [n for n in data["nodes"] if n["id"] != "latent"] + [
+            {"id": "mask", "type": "basic.load-image-mask", "params": {"path": str(picture)}},
+            {"id": "latent", "type": "diffusion.vae-encode-for-inpaint"}]
+        data["edges"].append({"source": "mask", "sourcePort": "mask", "target": "latent", "targetPort": "mask"})
+        built = workflow.compile_workflow(data).build({"checkpoint": "a.safetensors", "prompt": "snow", "seed": 1})
+        stage = next(s for s in built if s.id == "model")
+        self.assertEqual(sorted(stage.inputs), ["latent.mask", "latent.pixels"])
+        latent = next(n for n in stage.params["graph"] if n["id"] == "latent")
+        self.assertEqual(latent["params"]["grow_mask_by"], 6)
+
+    def test_upscale_models_are_listed_with_their_licence(self):
+        empty = self.root / "none"
+        with mock.patch.dict(os.environ, {"APOLLO_REALESRGAN_DIR": str(empty)}):
+            self.assertEqual(diffusion.upscalers(), {})
+            with self.assertRaisesRegex(ValueError, "Downloads"):
+                diffusion.upscaler("RealESRGAN_x4plus.pth")
+            own = self.root / "upscale_models"
+            own.mkdir()
+            (own / "mine.pth").write_bytes(b"weights")
+            self.assertEqual(diffusion.upscaler("mine.pth")["licence"]["classification"], "unknown")
+            (own / "mine.licence.json").write_text('{"licence": "non-commercial"}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not run"):
+                diffusion.upscaler("mine.pth")
+
+    def add_ons(self) -> None:
+        for name, file in (("loras", "lcm-lora-sdv1-5.safetensors"),
+                           ("controlnet", "control_v11p_sd15_scribble.fp16.safetensors")):
+            (self.root / name).mkdir()
+            (self.root / name / file).write_bytes(struct.pack("<Q", 2) + b"{}")
+
+    def test_a_lora_goes_between_the_checkpoint_and_what_uses_it(self):
+        self.add_ons()
+        packs.load_packs(None)
+        data = self.graph("text-to-picture-fast")
+        stage = workflow.compile_workflow(data).build(
+            {"checkpoint": "a.safetensors", "prompt": "a chest", "seed": 1})[0]
+        nodes = {n["id"]: n for n in stage.params["graph"]}
+        self.assertEqual(nodes["sampler"]["inputs"]["model"]["node"], "lora")
+        self.assertEqual(nodes["positive"]["inputs"]["clip"]["node"], "lora")
+        self.assertEqual(nodes["sampler"]["params"]["steps"], 4)
+        self.assertEqual(nodes["lora"]["licence"]["classification"], "unknown")
+
+    def test_a_controlnet_steers_both_conditionings(self):
+        self.add_ons()
+        packs.load_packs(None)
+        picture = self.root / "in.png"
+        picture.write_bytes(b"png")
+        built = workflow.compile_workflow(self.graph("sketch-to-picture", drawing=str(picture))).build(
+            {"checkpoint": "a.safetensors", "prompt": "a house", "seed": 1})
+        nodes = {n["id"]: n for n in next(s for s in built if s.id == "model").params["graph"]}
+        self.assertEqual({nodes["sampler"]["inputs"][p]["node"] for p in ("positive", "negative")}, {"steer"})
+        self.assertIn("image", nodes["steer"]["inputs"])
+
 
 if __name__ == "__main__":
     unittest.main()

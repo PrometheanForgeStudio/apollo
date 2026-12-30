@@ -20,16 +20,24 @@ class VAEDecode(apollo.Node):
         return (path,)
 
 
+def picture_of(path) -> "torch.Tensor":
+    """A picture file as [1, 3, height, width] in -1..1, cut to multiples of 8 about its middle."""
+    with Image.open(path) as opened:
+        picture = opened.convert("RGB")
+    width, height = picture.width // 8 * 8, picture.height // 8 * 8
+    if not width or not height:
+        raise ValueError("a picture to encode is at least 8x8")
+    left, top = (picture.width - width) // 2, (picture.height - height) // 2
+    picture = picture.crop((left, top, left + width, top + height))
+    return torch.from_numpy(numpy.array(picture)).permute(2, 0, 1)[None].float() / 127.5 - 1
+
+
+def encode(vae, values) -> "torch.Tensor":
+    with torch.inference_mode():
+        latent = vae.encode(values.to(vae.device, vae.dtype)).latent_dist.mode()
+    return (latent * vae.config.scaling_factor).float().cpu()
+
+
 class VAEEncode(apollo.Node):
     def run(self, pixels, vae):
-        with Image.open(pixels) as opened:
-            picture = opened.convert("RGB")
-        width, height = picture.width // 8 * 8, picture.height // 8 * 8
-        if not width or not height:
-            raise ValueError("a picture to encode is at least 8x8")
-        left, top = (picture.width - width) // 2, (picture.height - height) // 2
-        picture = picture.crop((left, top, left + width, top + height))
-        values = torch.from_numpy(numpy.array(picture)).permute(2, 0, 1)[None].float() / 127.5 - 1
-        with torch.inference_mode():
-            latent = vae.encode(values.to(vae.device, vae.dtype)).latent_dist.mode()
-        return ({"samples": (latent * vae.config.scaling_factor).float().cpu()},)
+        return ({"samples": encode(vae, picture_of(pixels))},)

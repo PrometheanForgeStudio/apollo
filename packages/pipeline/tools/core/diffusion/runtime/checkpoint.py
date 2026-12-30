@@ -19,5 +19,8 @@ class CheckpointLoaderSimple(apollo.Node):
             safety_checker=None, feature_extractor=None, requires_safety_checker=False)
         # The text encoder and the VAE stay in full precision: in half they can give black pictures.
         model = {"unet": pipe.unet.to(device, dtype).eval(), "scheduler": dict(pipe.scheduler.config)}
+        if device == "mps":
+            # Above 512x512 whole attention fills unified memory, and a step takes ten times longer.
+            model["unet"].set_attention_slice("auto")
         clip = {"tokenizer": pipe.tokenizer, "encoder": pipe.text_encoder.to(device).eval(), "skip": 1}
         return model, clip, pipe.vae.to(device).eval()
