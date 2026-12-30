@@ -3,6 +3,8 @@
 A run waiting on one has `agent-<node>.request.json` in its job folder. Each is answered by a chat
 of its own, with the admin's models, agents and tools, so what it does is seen there and what
 changes something waits for approval there, as in any chat.
+
+While it waits, `agent-<node>.waiting.json` names that chat, so that the run can say so.
 """
 
 import asyncio
@@ -24,7 +26,7 @@ from prometheus.auth.deps import AdminUser
 from prometheus.db.models import AiConversation, User
 from prometheus.studio import team
 from prometheus.studio.projects import ProjectStore
-from prometheus.studio.runs import RunStore
+from prometheus.studio.runs import RunStore, tail
 
 log = logging.getLogger(__name__)
 
@@ -83,6 +85,7 @@ class AgentNodes:
     def __init__(self, app: FastAPI) -> None:
         self.app = app
         self.chats: dict[Path, tuple[str, str]] = {}  # request file -> chat, model
+        self.asked: set[Path] = set()  # requests whose chat has waited for the admin
 
     async def run(self) -> None:
         while True:
@@ -111,6 +114,8 @@ class AgentNodes:
         # The run was cancelled or gave up: nobody waits for these any more.
         for request in set(self.chats) - waiting:
             self.app.state.turns.stop(self.chats.pop(request)[0])
+            self.asked.discard(request)
+            _marker(request).unlink(missing_ok=True)
 
     def _advance(self, run: dict, request: Path) -> None:
         if request not in self.chats:
@@ -118,11 +123,14 @@ class AgentNodes:
             return
         chat, model = self.chats[request]
         if self.app.state.turns.running(chat):
+            # An external agent asks in the middle of its reply.
+            self._mark(request, chat if self.app.state.asks.waiting(chat) else None)
             return
         with Session(self.app.state.db.engine) as db:
             row = db.get(AiConversation, chat)
             messages = history.load(row.history if row else None)
         if history.unanswered(messages):
+            self._mark(request, chat)
             return  # the admin has yet to approve a call or answer a question in the chat
         said = [
             p.text
@@ -173,7 +181,22 @@ class AgentNodes:
         start_reply(self.app, server or ("127.0.0.1", None), user, chat, text, attached)
         self.chats[request] = (chat, model)
 
+    def _mark(self, request: Path, chat: str | None) -> None:
+        """Say which chat the step waits in, or that it no longer does."""
+        if chat is None:
+            _marker(request).unlink(missing_ok=True)
+        elif not _marker(request).exists():
+            self.asked.add(request)
+            _marker(request).write_text(json.dumps({"chat": chat}), "utf-8")
+
     def _answer(self, request: Path, reply: dict) -> None:
+        if not reply["ok"] and request in self.asked:
+            stage = request.name.removeprefix("agent-").removesuffix(".request.json")
+            reply["error"] += (
+                f"\nIt had asked for your approval or answer in the chat “Workflow step: {stage}”."
+            )
+        self.asked.discard(request)
+        _marker(request).unlink(missing_ok=True)
         answer = request.with_name(_response(request))
         part = answer.with_suffix(".part")
         part.write_text(json.dumps(reply), "utf-8")
@@ -183,3 +206,26 @@ class AgentNodes:
 
 def _response(request: Path) -> str:
     return request.name.replace(".request.json", ".response.json")
+
+
+def _marker(request: Path) -> Path:
+    return request.with_name(request.name.replace(".request.json", ".waiting.json"))
+
+
+def waiting(runs: RunStore, asset_id: str, version: str) -> dict[str, dict]:
+    """By node id, the chat each of this version's agent steps waits in for the admin."""
+    found = {}
+    for run in runs.all():
+        if run["status"] != "running" or asset_id not in run["args"]:
+            continue
+        folder = runs.dir(run["id"])
+        # A new version's name is written by the run; one that goes on was asked for by name.
+        if version not in run["args"] and tail(folder / "version").strip() != version:
+            continue
+        for marker in folder.glob("agent-*.waiting.json"):
+            stage = marker.name.removeprefix("agent-").removesuffix(".waiting.json")
+            try:
+                found[stage] = json.loads(marker.read_text("utf-8"))
+            except (OSError, ValueError):
+                continue  # answered just now, or half written
+    return found

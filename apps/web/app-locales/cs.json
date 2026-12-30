@@ -446,6 +446,8 @@
       "measurements_other": "{{count} měření",
       "fromCache": "Z {{version}}, beze změny",
       "keptFrom": "Ponecháno z {{version}}",
+      "waitingForYou": "Čeká na vaše schválení nebo odpověď.",
+      "openChat": "Otevřít chat",
       "readFirst": "Nejdřív přečíst v Krocích",
       "nodeActions": "Akce pro {{stage}}",
       "runNode": "Spustit tento uzel znovu",

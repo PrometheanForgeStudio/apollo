@@ -80,8 +80,10 @@ class Agent(Provider):
                 request.unlink(missing_ok=True)
                 raise procs.Cancelled("cancelled")
             if time.monotonic() > ends:
+                asked = request.with_name(f"agent-{ctx.stage_id}.waiting.json").is_file()  # the app's
                 request.unlink(missing_ok=True)  # the app stops an agent whose request is gone
-                raise RuntimeError("the agent did not finish in time")
+                why = ": it was waiting for your approval or answer in its chat" if asked else ""
+                raise RuntimeError(f"the agent did not finish in time{why}")
             time.sleep(0.5)
         reply = json.loads(answer.read_text(encoding="utf-8"))
         if not reply.get("ok"):

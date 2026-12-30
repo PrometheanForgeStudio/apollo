@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} mesures",
       "fromCache": "Repris de {{version}}, inchangé",
       "keptFrom": "Conservé de {{version}}",
+      "waitingForYou": "En attente de votre approbation ou réponse.",
+      "openChat": "Ouvrir la discussion",
       "readFirst": "À lire d’abord dans Étapes",
       "nodeActions": "Actions pour {{stage}}",
       "runNode": "Relancer ce nœud",

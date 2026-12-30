@@ -35,6 +35,8 @@ export type Artifact = {
 }
 
 export type StageState = {
+  /** The chat an agent step waits in for a person, while it does. */
+  waiting?: { chat: string }
   status:
     | "pending"
     | "running"

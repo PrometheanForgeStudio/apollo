@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} metingen",
       "fromCache": "Uit {{version}}, ongewijzigd",
       "keptFrom": "Behouden uit {{version}}",
+      "waitingForYou": "Wacht op je goedkeuring of antwoord.",
+      "openChat": "Chat openen",
       "readFirst": "Eerst lezen bij Fasen",
       "nodeActions": "Acties voor {{stage}}",
       "runNode": "Dit knooppunt opnieuw uitvoeren",

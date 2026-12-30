@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets, preview
+from prometheus.studio import agent_nodes, assets, preview
 from prometheus.studio.api.common import (
     Active,
     Category,
@@ -107,8 +107,12 @@ def show_asset(asset_id: str, project: Active) -> dict:
 
 
 @router.get("/assets/{asset_id}/versions/{version}")
-def show_version(asset_id: str, version: str, project: Active) -> dict:
-    return assets.show(project, asset_id, version)
+def show_version(asset_id: str, version: str, project: Active, runs: Runs) -> dict:
+    record = assets.show(project, asset_id, version)
+    for stage, asked in agent_nodes.waiting(runs, asset_id, version).items():
+        if stage in record.get("stages", {}):
+            record["stages"][stage]["waiting"] = asked
+    return record
 
 
 @router.get("/assets/{asset_id}/versions/{version}/workflow")

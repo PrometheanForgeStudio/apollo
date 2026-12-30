@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} 측정",
       "fromCache": "{{version}}에서 가져옴, 변경 없음",
       "keptFrom": "{{version}}에서 유지",
+      "waitingForYou": "승인 또는 답변을 기다리고 있습니다.",
+      "openChat": "채팅 열기",
       "readFirst": "먼저 단계에서 읽기",
       "nodeActions": "{{stage}} 작업",
       "runNode": "이 노드 다시 실행",

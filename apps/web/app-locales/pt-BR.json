@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} medições",
       "fromCache": "De {{version}}, sem alterações",
       "keptFrom": "Mantido de {{version}}",
+      "waitingForYou": "Aguardando sua aprovação ou resposta.",
+      "openChat": "Abrir o chat",
       "readFirst": "Leia antes em Etapas",
       "nodeActions": "Ações de {{stage}}",
       "runNode": "Executar este nó novamente",

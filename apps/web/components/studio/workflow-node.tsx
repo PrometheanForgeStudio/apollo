@@ -47,6 +47,7 @@ import { DecideButtons } from "./gates"
 import { CopiedFrom } from "@/components/studio/stage-state"
 import { COLOUR, type Kind } from "@/components/studio/pipeline/kinds"
 import { RunProgress, useLog } from "./run-view"
+import { WaitingForYou } from "./waiting-for-you"
 import type { NodeRun } from "./workflow-run"
 
 export type EditorNode = Node<
@@ -262,6 +263,9 @@ function Result({
         <CopiedFrom state={run.state} />
       </span>
       {run.status === "running" && live ? <Live {...live} /> : null}
+      {run.status === "running" && run.state?.waiting ? (
+        <WaitingForYou chat={run.state.waiting.chat} />
+      ) : null}
       {run.state?.error ? (
         <p className="line-clamp-3 text-xs break-words text-destructive">
           {run.state.error}
@@ -375,7 +379,8 @@ export function EditorCard({
       className={cn(
         "w-64 rounded-xl border bg-card text-card-foreground shadow-sm",
         run?.status === "running" && "border-primary",
-        run?.status === "awaiting-approval" && "border-amber-500",
+        (run?.status === "awaiting-approval" || run?.state?.waiting) &&
+          "border-amber-500",
         (run?.status === "failed" || run?.status === "rejected") &&
           "border-destructive",
         selected && "border-primary ring-1 ring-primary",

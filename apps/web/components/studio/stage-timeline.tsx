@@ -7,6 +7,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import type { Approval, PlanRow, StageState } from "@/lib/studio/types"
 import { cn } from "@workspace/ui/lib/utils"
 import { ApprovalChip, CopiedFrom, STAGE_ICON } from "./stage-state"
+import { WaitingForYou } from "./waiting-for-you"
 
 const duration = (seconds: number) =>
   seconds < 90 ? `${seconds}s` : `${Math.round(seconds / 60)} min`
@@ -98,6 +99,9 @@ export function StageTimeline({
                   </Badge>
                 )}
               </div>
+              {st?.status === "running" && st.waiting && (
+                <WaitingForYou chat={st.waiting.chat} />
+              )}
               {(st?.error || st?.reason || row.skip_reason) && (
                 <p
                   className={cn(

@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} mätningar",
       "fromCache": "Från {{version}}, oförändrat",
       "keptFrom": "Behållet från {{version}}",
+      "waitingForYou": "Väntar på ditt godkännande eller svar.",
+      "openChat": "Öppna chatten",
       "readFirst": "Läs först under Steg",
       "nodeActions": "Åtgärder för {{stage}}",
       "runNode": "Kör den här noden igen",

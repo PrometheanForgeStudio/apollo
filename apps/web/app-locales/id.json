@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} pengukuran",
       "fromCache": "Dari {{version}}, tidak berubah",
       "keptFrom": "Dipertahankan dari {{version}}",
+      "waitingForYou": "Menunggu persetujuan atau jawaban Anda.",
+      "openChat": "Buka obrolan",
       "readFirst": "Baca dulu di Tahap",
       "nodeActions": "Tindakan untuk {{stage}}",
       "runNode": "Jalankan node ini lagi",

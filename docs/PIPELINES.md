@@ -636,6 +636,10 @@ called "Workflow step: <node>": what changes something waits for approval there.
 holds the heavy queue. The node sends its prompt and context to the chosen model and does not ask
 for `--allow-remote`: choosing the model is the consent.
 
+While that chat waits for an approval or an answer, the app keeps `agent-<node>.waiting.json` in the
+run's folder. The version's stage then has `waiting.chat`, which the editor and the asset page
+link to.
+
 ### Guided templates and joining texts
 
 `tools/core/guided_templates.py` holds starting points laid out as numbered frames with a "Start

@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} pomiary",
       "fromCache": "Z {{version}}, bez zmian",
       "keptFrom": "Zachowane z {{version}}",
+      "waitingForYou": "Czeka na Twoją zgodę lub odpowiedź.",
+      "openChat": "Otwórz czat",
       "readFirst": "Najpierw przeczytaj w Etapach",
       "nodeActions": "Akcje dla {{stage}}",
       "runNode": "Uruchom ten węzeł ponownie",

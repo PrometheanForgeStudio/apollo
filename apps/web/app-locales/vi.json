@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} phép đo",
       "fromCache": "Từ {{version}}, không đổi",
       "keptFrom": "Giữ từ {{version}}",
+      "waitingForYou": "Đang chờ bạn phê duyệt hoặc trả lời.",
+      "openChat": "Mở cuộc trò chuyện",
       "readFirst": "Đọc trước ở mục Các bước",
       "nodeActions": "Thao tác cho {{stage}}",
       "runNode": "Chạy lại nút này",

@@ -446,6 +446,8 @@
       "measurements_other": "{{count} măsurări",
       "fromCache": "Din {{version}}, neschimbat",
       "keptFrom": "Păstrat din {{version}}",
+      "waitingForYou": "Așteaptă aprobarea sau răspunsul dvs.",
+      "openChat": "Deschide conversația",
       "readFirst": "Citește întâi în Pași",
       "nodeActions": "Acțiuni pentru {{stage}}",
       "runNode": "Rulează din nou acest nod",

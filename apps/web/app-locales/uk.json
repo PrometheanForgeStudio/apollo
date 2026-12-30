@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} вимірювання",
       "fromCache": "З {{version}}, без змін",
       "keptFrom": "Збережено з {{version}}",
+      "waitingForYou": "Очікує на ваше схвалення або відповідь.",
+      "openChat": "Відкрити чат",
       "readFirst": "Спочатку прочитайте в «Етапах»",
       "nodeActions": "Дії для {{stage}}",
       "runNode": "Виконати цей вузол знову",

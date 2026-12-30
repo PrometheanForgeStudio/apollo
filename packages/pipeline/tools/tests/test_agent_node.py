@@ -77,6 +77,16 @@ class ProviderTest(unittest.TestCase):
         self.assertEqual(out.artifacts["image"].name, "a.png")
         self.assertEqual(out.kinds["mesh"], "mesh.glb")
 
+    def test_running_out_of_time_says_when_it_was_waiting_for_a_person(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "agent-run.waiting.json").write_text("{}")
+            os.environ["STUDIO_JOB_DIR"] = tmp
+            self.addCleanup(os.environ.pop, "STUDIO_JOB_DIR", None)
+            ctx = StageContext("run", "agent.run", Path(tmp), {}, {"prompt": "go"}, Path(tmp, "log.txt"),
+                               lambda: False, 1)
+            with self.assertRaisesRegex(RuntimeError, "waiting for your approval"):
+                Agent().run(ctx)
+
     def test_a_failure_is_the_stages(self):
         with self.assertRaisesRegex(RuntimeError, "no model"):
             self.run_stage({"ok": False, "error": "no model"})

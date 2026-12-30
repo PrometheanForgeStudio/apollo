@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} ölçüm",
       "fromCache": "{{version}} sürümünden, değişmedi",
       "keptFrom": "{{version}} sürümünden korundu",
+      "waitingForYou": "Onayınız veya yanıtınız bekleniyor.",
+      "openChat": "Sohbeti aç",
       "readFirst": "Önce Aşamalar'da okuyun",
       "nodeActions": "{{stage}} işlemleri",
       "runNode": "Bu düğümü yeniden çalıştır",

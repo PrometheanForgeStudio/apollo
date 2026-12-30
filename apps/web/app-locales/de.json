@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} Messungen",
       "fromCache": "Aus {{version}} übernommen, unverändert",
       "keptFrom": "Aus {{version}} behalten",
+      "waitingForYou": "Wartet auf Ihre Freigabe oder Antwort.",
+      "openChat": "Chat öffnen",
       "readFirst": "Erst unter Stufen lesen",
       "nodeActions": "Aktionen für {{stage}}",
       "runNode": "Diesen Knoten erneut ausführen",

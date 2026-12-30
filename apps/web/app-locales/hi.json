@@ -446,6 +446,8 @@
       "measurements_other": "{{count}} माप",
       "fromCache": "{{version}} से, बिना बदलाव",
       "keptFrom": "{{version}} से रखा गया",
+      "waitingForYou": "आपकी मंज़ूरी या जवाब का इंतज़ार है।",
+      "openChat": "चैट खोलें",
       "readFirst": "पहले चरणों में पढ़ें",
       "nodeActions": "{{stage}} की क्रियाएँ",
       "runNode": "यह नोड फिर चलाएँ",
