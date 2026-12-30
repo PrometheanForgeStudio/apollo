@@ -3,6 +3,7 @@
     views.py rig <front.png> <back.png> <engine views folder> <paint folder> [<right.png> [<left.png>]]
     views.py grey <cutout.png> <out.png>
     views.py framing <old cutout.png> <new cutout.png>
+    views.py flat <picture> <out.png>
     views.py brush-guide <picture> <stroke.png> <guide.png>
     views.py brush-paste <picture> <stroke.png> <drawn.png> <out.png>
 
@@ -144,6 +145,10 @@ def framing(old: Path, new: Path) -> None:
 def main(argv: list[str]) -> int:
     if argv[0] == "framing":
         framing(Path(argv[1]), Path(argv[2]))
+        return 0
+    if argv[0] == "flat":
+        rgba = Image.open(argv[1]).convert("RGBA")  # any picture, unlike `grey`, which wants a cut-out
+        Image.alpha_composite(Image.new("RGBA", rgba.size, (GREY, GREY, GREY, 255)), rgba).convert("RGB").save(argv[2])
         return 0
     if argv[0] == "brush-guide":
         brush_guide(*(Path(a) for a in argv[1:4]))

@@ -15,7 +15,8 @@ from tools.core.providers import Capability, Provider, ProviderStatus, Requireme
 MODELS = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend")
 """The model formats taken in."""
 KIND_BY_SUFFIX = {**dict.fromkeys(MODELS, "mesh.glb"), ".png": "image.png", ".jpg": "image.jpeg", ".jpeg": "image.jpeg",
-                  ".webp": "image.webp", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac"}
+                  ".webp": "image.webp", ".gif": "image.gif",
+                  ".tga": "image.tga", ".tiff": "image.tiff", ".avif": "image.avif", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac"}
 
 
 # What a person may say that would read as cleared. Nobody has checked it, so it is never recorded as said.

@@ -211,8 +211,9 @@ function Result({
   const { t } = useTranslation("studio")
   const { live } = React.useContext(CanvasContext)
   const url = (path: string) => versionUrl(run.asset, run.version, path)
+  // Browsers draw neither TGA nor TIFF: those stay in the file list.
   const pictures = run.made
-    .filter((a) => a.kind.startsWith("image."))
+    .filter((a) => /^image\.(?!tga|tiff)/.test(a.kind))
     .slice(0, 4)
   const sounds = run.made.filter((a) => a.kind.startsWith("audio.")).slice(0, 2)
   const meshes = run.made.filter((a) => a.kind === "mesh.glb")

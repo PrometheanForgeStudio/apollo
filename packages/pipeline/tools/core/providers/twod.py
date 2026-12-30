@@ -11,6 +11,7 @@ from pathlib import Path
 from tools.core import procs
 from tools.core.imageops import OPERATIONS
 from tools.core.licensing import LicenceRecord
+from tools.core.providers.importer import KIND_BY_SUFFIX
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
 try:  # Pillow is optional; this provider is not-installed without it
@@ -92,7 +93,8 @@ class TwoD(Provider):
             files = operation.run(ctx.inputs, ctx.params, ctx.work_dir / "out")
         except (OSError, ValueError) as e:
             raise RuntimeError(str(e)) from None
-        kinds = {name: "report.json" if path.suffix == ".json" else "image.png" for name, path in files.items()}
+        kinds = {name: "report.json" if path.suffix == ".json" else KIND_BY_SUFFIX[path.suffix]
+                 for name, path in files.items()}
         return StageOutput(files, kinds=kinds)
 
     # --- tiles and materials -------------------------------------------------

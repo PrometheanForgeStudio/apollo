@@ -72,6 +72,8 @@ class BackView(MfluxFlux2):
                                inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),
                     Capability("image.recolour", "Change the colours and materials of a subject, keeping its shape",
                                inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),
+                    Capability("image.edit", "Change a picture as an instruction says",
+                               inputs={"image": "image.png", "seed": "int"}, outputs={"image": "image.png"}),
                     Capability("image.brush", "Redraw only the painted part of a picture",
                                inputs={"image": "image.png", "mask": "image.png", "seed": "int"},
                                outputs={"image": "image.png"}),
@@ -90,6 +92,8 @@ class BackView(MfluxFlux2):
         seed = int(ctx.params.get("seed") or 3)
         if ctx.capability == "image.brush":
             return self._brush(ctx, seed)
+        if ctx.capability == "image.edit":
+            return self._edit(ctx, seed)
         if ctx.capability == "image.recolour":
             return self._recolour(ctx, seed)
         reference = ctx.work_dir / "reference.png"
@@ -116,6 +120,22 @@ class BackView(MfluxFlux2):
         procs.run(argv, ctx.log, env=env, **run)
         if not out.exists():
             raise RuntimeError("the new picture was not drawn; see the log")
+        return StageOutput({"image": out}, kinds={"image": "image.png"}, model=self.model_name, seed=seed,
+                           metadata={"instruction": ctx.params.get("instruction")})
+
+    def _edit(self, ctx: StageContext, seed: int) -> StageOutput:
+        prompt = " ".join(str(ctx.params.get("instruction") or "").split())[:500]
+        if not prompt:
+            raise ValueError("say what to change")
+        reference, out = ctx.work_dir / "reference.png", ctx.work_dir / "edited.png"
+        run = {"cwd": ctx.work_dir, "timeout_s": ctx.timeout_s, "cancelled": ctx.cancelled}
+        procs.run([mlx_venv_python(), SCRIPT, "flat", ctx.inputs["image"], reference], ctx.log, **run)
+        width, height = klein._size(reference)  # the picture keeps its shape
+        argv, env = klein.command(prompt, seed, self.default_steps, out, reference=reference,
+                                  width=width, height=height, model=self.model)
+        procs.run(argv, ctx.log, env=env, **run)
+        if not out.exists():
+            raise RuntimeError("the picture was not changed; see the log")
         return StageOutput({"image": out}, kinds={"image": "image.png"}, model=self.model_name, seed=seed,
                            metadata={"instruction": ctx.params.get("instruction")})
 

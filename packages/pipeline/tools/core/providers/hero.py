@@ -26,6 +26,7 @@ class _Hero(Provider):
     install_hint = ("pip install trimesh rtree into ~/.venv/mlx315, and "
                     "python -m tools.core.realesrgan_setup --yes (67 MB)")
     modules: tuple[str, ...] = ()
+    script = SCRIPT
     requirements = Requirements(min_memory_gb=8, disk_gb=1, evidence="seconds on an M1 Pro 16 GB")
 
     def detect(self) -> ProviderStatus:
@@ -46,7 +47,7 @@ class _Hero(Provider):
         """Run one step; its own message on failure, and what it was unsure of."""
         start = ctx.log.stat().st_size if ctx.log.exists() else 0
         try:
-            procs.run([mlx_venv_python(), SCRIPT, *args], ctx.log, cwd=ctx.work_dir, timeout_s=ctx.timeout_s,
+            procs.run([mlx_venv_python(), self.script, *args], ctx.log, cwd=ctx.work_dir, timeout_s=ctx.timeout_s,
                       cancelled=ctx.cancelled)
         except procs.ProcessFailed as e:
             why = [l for l in ctx.log.read_text(errors="replace")[start:].splitlines() if l.startswith("HERO_ERROR ")]
@@ -82,6 +83,27 @@ class HeadCrop(_Hero):
                            metadata={"unsure": self._unsure(text)}, model="RealESRGAN_x4plus")
 
 
+class Upscale(_Hero):
+    id = "upscale"
+    name = "Upscale 4x"
+    script = SCRIPT.with_name("enlarge.py")
+    modules = ("numpy", "PIL", "torch")
+    install_hint = "python -m tools.core.realesrgan_setup --yes (67 MB)"
+    capabilities = [Capability("image.upscale", "A picture at four times its size",
+                               inputs={"image": "image.png"}, outputs={"image": "image.png"})]
+    licences = HeadCrop.licences[1:]
+
+    def missing_files(self) -> list[str]:
+        return [] if esrgan.installed() else [f"Real-ESRGAN weights ({esrgan.weights()})"]
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        out = ctx.work_dir / "upscaled.png"
+        self._worker(ctx, ctx.inputs["image"], esrgan.weights(), out)
+        if not out.is_file():
+            raise RuntimeError("no picture was written; see the log")
+        return StageOutput({"image": out}, kinds={"image": "image.png"}, model="RealESRGAN_x4plus")
+
+
 class HeadGraft(_Hero):
     id = "head-graft"
     name = "Hero face: graft"
@@ -104,4 +126,4 @@ class HeadGraft(_Hero):
                            metadata={"unsure": self._unsure(text)})
 
 
-__all__ = ["HeadCrop", "HeadGraft"]
+__all__ = ["HeadCrop", "HeadGraft", "Upscale"]

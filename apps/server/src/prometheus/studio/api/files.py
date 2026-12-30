@@ -15,7 +15,7 @@ from prometheus.studio.api.common import Active, StudioRoute, file_response
 router = APIRouter(route_class=StudioRoute)
 
 
-UPLOAD_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".wav", ".ogg", *assets.MODEL_FILES}
+UPLOAD_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".wav", ".ogg", *assets.MODEL_FILES}
 
 UPLOAD_TYPES |= {".bin", ".mtl"}  # what a glTF or OBJ names beside it
 

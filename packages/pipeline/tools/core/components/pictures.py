@@ -73,7 +73,7 @@ def qwen() -> Component:
 
 def esrgan() -> Component:
     here = esrgan_setup.installed()
-    return Component("realesrgan", "Real-ESRGAN x4plus", "model", "upscales the head crop for a hero face",
+    return Component("realesrgan", "Real-ESRGAN x4plus", "model", "Upscale 4x, and the head crop for a hero face",
                      "BSD-3-Clause", "https://github.com/xinntao/Real-ESRGAN", 0.07, here, str(esrgan_setup.folder()),
                      used(esrgan_setup.folder()), [], "" if here else "weights not downloaded",
                      installable=not here, removable=esrgan_setup.weights().is_file())

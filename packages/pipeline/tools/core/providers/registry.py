@@ -37,7 +37,7 @@ def default_registry() -> Registry:
     """Every built-in provider. Third-party providers: see docs/PLUGIN_SDK.md."""
     from tools.core.providers.addon import AddOn
     from tools.core.providers.agent import Agent
-    from tools.core.providers.hero import HeadCrop, HeadGraft
+    from tools.core.providers.hero import HeadCrop, HeadGraft, Upscale
     from tools.core.providers.parts import DrawPart, PlaceParts
     from tools.core.providers.pixelize import Pixelize
     from tools.core.providers.sprite import SpriteProcess
@@ -79,7 +79,7 @@ def default_registry() -> Registry:
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  HfFlux(), HfTrellis(),
-                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript(),
+                 UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), Upscale(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript(),
                  BlenderBuild(), NodeWorker()]
     for p in providers:
         reg.register(p)

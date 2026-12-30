@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from tools.core.imageops.base import (Image, ImageChops, ImageFilter, Operation, open_mask, open_rgba, save,
+from tools.core.imageops.base import (Image, ImageChops, ImageDraw, ImageFilter, Operation, open_mask, open_rgba, save,
                                       save_json, within)
 
 
@@ -30,6 +30,42 @@ def apply(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
     im = open_rgba(inputs["image"])
     im.putalpha(ImageChops.multiply(im.getchannel("A"), open_mask(inputs["mask"], im.size)))
     return {"image": save(im, out, "image")}
+
+
+def _span(size: int, low: float, high: float) -> tuple[int, int]:
+    return round(size * low), round(size * high)
+
+
+def rect(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
+    """A white rectangle on black the size of the picture; its edges as parts of the picture."""
+    size = open_rgba(inputs["image"]).size
+    left, top, right, bottom = (params[k] for k in ("left", "top", "right", "bottom"))
+    if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
+        raise ValueError("left and top are below right and bottom, all from 0 to 1")
+    (x0, x1), (y0, y1) = _span(size[0], left, right), _span(size[1], top, bottom)
+    mask = Image.new("L", size, 0)
+    mask.paste(255, (x0, y0, x1, y1))
+    return {"mask": save(mask, out, "mask")}
+
+
+def ellipse(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
+    size = open_rgba(inputs["image"]).size
+    x, y, rx, ry = (params[k] for k in ("x", "y", "radius_x", "radius_y"))
+    if not (0 <= x <= 1 and 0 <= y <= 1 and 0 < rx <= 2 and 0 < ry <= 2):
+        raise ValueError("the centre is from 0 to 1 and each radius above 0 and at most 2")
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).ellipse((*(round(v) for v in ((x - rx) * size[0], (y - ry) * size[1])),
+                                  *(round(v) for v in ((x + rx) * size[0], (y + ry) * size[1]))), fill=255)
+    return {"mask": save(mask, out, "mask")}
+
+
+def threshold(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
+    """White where the picture is brighter than the threshold."""
+    level = params["threshold"]
+    if not 0 <= level <= 255:
+        raise ValueError("threshold must be from 0 to 255")
+    grey = open_rgba(inputs["image"]).convert("L")
+    return {"mask": save(grey.point(lambda v: 255 if v > level else 0), out, "mask")}
 
 
 def crop(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
@@ -66,6 +102,9 @@ def stitch(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
 
 OPERATIONS = (
     Operation("mask.from-alpha", "Mask from transparency", {"image": "image.png"}, {"mask": "image.png"}, from_alpha),
+    Operation("mask.rect", "Rectangle mask", {"image": "image.png"}, {"mask": "image.png"}, rect),
+    Operation("mask.ellipse", "Ellipse mask", {"image": "image.png"}, {"mask": "image.png"}, ellipse),
+    Operation("mask.threshold", "Mask from brightness", {"image": "image.png"}, {"mask": "image.png"}, threshold),
     Operation("mask.adjust", "Grow, soften or invert a mask", {"mask": "image.png"}, {"mask": "image.png"}, adjust),
     Operation("mask.apply", "Cut a picture out with a mask",
               {"image": "image.png", "mask": "image.png"}, {"image": "image.png"}, apply),

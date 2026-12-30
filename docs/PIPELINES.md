@@ -439,7 +439,21 @@ run by the `2d` provider, needs Pillow only): `image.palette`, `image.apply-pale
 `image.resize`, `image.flip`, `sprite.sheet`, `sprite.rotations` (right only for a sprite seen
 from above), `tile.seamless`, `tile.preview`, `tile.edges` (16 tiles by the four neighbours;
 corners are not treated, and no TileSet is written), `mask.from-alpha`, `mask.adjust`,
-`mask.apply`, `mask.crop` and `mask.stitch`. The **basic nodes** (`basic.*`) carry ComfyUI's class
+`mask.apply`, `mask.crop` and `mask.stitch`.
+
+Also model-free: by numbers, `image.concat`, `image.crop` (its region is what `mask.stitch` reads)
+and `image.paste`; channels, `image.split-channels`, `image.combine-channels` (packed maps: an open
+colour channel is black, an open alpha white), `image.split-alpha` and `image.set-alpha`; masks,
+`mask.rect`, `mask.ellipse` and `mask.threshold`; `image.filter` (19 filters, one `amount`),
+`image.text` (Pillow's own font), `image.normal-convert` (flips green, OpenGL ↔ DirectX),
+`image.normal-from-height` (the edges wrap), `image.gif`, `image.gif-frames` (a sheet, with the speed
+in its layout) and `image.convert` (PNG, JPEG, WebP, TGA, TIFF, AVIF).
+
+With a model already in Apollo: `image.upscale` (Real-ESRGAN, 4x, a picture of at most 2048 a side)
+and `image.edit` (FLUX.2 Klein changes the picture as the instruction says; the result is opaque, at
+most 1024 a side).
+
+The **basic nodes** (`basic.*`) carry ComfyUI's class
 names as titles: `LoadImage`, `LoadImageMask`, `SaveImage`, `PreviewImage`, `ImageScale`,
 `ImageScaleBy`, `ImageInvert`, `ImagePadForOutpaint`, `ImageCrop`, `ImageCompositeMasked`,
 `InvertMask`, `MaskToImage`, `ImageToMask`. They behave as ComfyUI 0.50.0 did side by side, within
@@ -449,7 +463,9 @@ be done. **Value nodes** (`PrimitiveInt`, `PrimitiveFloat`, `PrimitiveString`,
 `PrimitiveStringMultiline`, `PrimitiveBoolean`, `StringConcatenate`, `StringReplace`,
 `ComfyMathExpression` with `a` to `d`) are no steps: what they give is worked out before the run and
 written into any setting it is connected to, except a script. Into a prompt it goes where the typed
-text says `{}`, or after it, as text made during a run does. `comfy.run` runs a ComfyUI workflow in your own
+text says `{}`, or after it, as text made during a run does.
+
+`comfy.run` runs a ComfyUI workflow in your own
 ComfyUI: export it with **Export (API)**, put the file in `~/apollo/comfy/` or the project's
 `apollo/comfy/`, and approve it on the Workflows page. The node's settings say which input takes the
 prompt (`prompt_to`, as `<node id>.<input>`), the negative prompt, the seed (every `seed` input

@@ -40,9 +40,10 @@ def resize(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
             raise ValueError("scale must be above 0 and at most 64")
         width, height = round(im.width * params["scale"]), round(im.height * params["scale"])
     size = (within(width, 1, 8192, "width"), within(height, 1, 8192, "height"))
-    how = {"nearest": Image.NEAREST, "smooth": Image.LANCZOS}.get(params["filter"])
+    how = {"nearest": Image.NEAREST, "smooth": Image.LANCZOS, "bilinear": Image.BILINEAR,
+           "bicubic": Image.BICUBIC}.get(params["filter"])
     if how is None:
-        raise ValueError("filter is nearest or smooth")
+        raise ValueError("filter is nearest, bilinear, bicubic or smooth")
     return {"image": save(im.resize(size, how), out, "image")}
 
 

@@ -17,5 +17,5 @@ NODE = NodeType(
     defaults={"width": None, "height": None, "scale": 2.0, "filter": "nearest"},
     title="Resize",
     marks="processed",
-    choices={"filter": ("nearest", "smooth")},
+    choices={"filter": ("nearest", "bilinear", "bicubic", "smooth")},
 )
