@@ -40,6 +40,23 @@ GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
             picture="Picture", palette="Picture with the colours",
         ),
     ),
+    "sprite-svg": (
+        "sprite", "Sprite drawn as SVG", "A flat vector sprite from SVG text, rendered and checked in Godot. No model.",
+        {
+            "inputs": {"svg": {"title": "SVG drawing"}, "scale": {"title": "Scale of the picture", "default": 3.0}},
+            "nodes": [
+                {"id": "drawing", "type": "image.from-svg",
+                 "params": {"svg": {"input": "svg"}, "scale": {"input": "scale"}}},
+                {"id": "check", "type": "check.drawing"},
+                {"id": "package", "type": "export.drawing"},
+            ],
+            "edges": [
+                _wire("drawing", "check", "report", "report"),
+                _wire("check", "package", "report", "report"),
+                _wire("drawing", "package"),
+            ],
+        },
+    ),
     "tile-edges": (
         "sprite", "Edge tiles of a terrain", "The 16 tiles of one terrain against another. No model.",
         _graph(

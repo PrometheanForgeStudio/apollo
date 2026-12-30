@@ -136,7 +136,7 @@ class OperationTest(unittest.TestCase):
 
     def test_every_game_template_runs_on_pictures(self):
         picture = self.picture((32, 32), WHITE, [((8, 4, 24, 28), RED)])
-        for name in GAME_TEMPLATES:
+        for name in set(GAME_TEMPLATES) - {"sprite-svg"}:  # test_drawing runs that one
             with self.subTest(name):
                 data = workflow_library.build(name)
                 library = Library(self.dir / f"library-{name}")
