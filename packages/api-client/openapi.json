@@ -14883,6 +14883,11 @@
             "type": "boolean",
             "title": "New",
             "default": false
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision",
+            "default": ""
           }
         },
         "type": "object",

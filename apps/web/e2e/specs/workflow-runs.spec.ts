@@ -41,8 +41,10 @@ test("a change saved elsewhere is loaded and can be undone, and the graph export
   const nodes = page.locator(".react-flow__node")
   await expect(nodes).toHaveCount(2)
 
+  const { revision } = await apollo.get("/api/studio/workflows/pair")
   await apollo.put("/api/studio/workflows/pair", {
     workflow: { ...workflow, nodes: [workflow.nodes[0]], edges: [] },
+    revision,
   })
   await expect(nodes).toHaveCount(1)
   await page.getByRole("button", { name: "Undo" }).click()

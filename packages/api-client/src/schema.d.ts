@@ -4650,6 +4650,11 @@ export interface components {
              * @default false
              */
             new: boolean;
+            /**
+             * Revision
+             * @default
+             */
+            revision: string;
         };
         /** WorkflowPlanIn */
         WorkflowPlanIn: {

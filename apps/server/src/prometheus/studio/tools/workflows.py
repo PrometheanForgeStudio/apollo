@@ -28,19 +28,28 @@ def _read(ctx: RunContext[ToolContext], workflow_id: str, asset_id: str) -> dict
 
 
 def _save(
-    ctx: RunContext[ToolContext], graph: dict, workflow_id: str, asset_id: str, new: bool = False
+    ctx: RunContext[ToolContext],
+    graph: dict,
+    workflow_id: str,
+    asset_id: str,
+    revision: str,
+    new: bool = False,
 ) -> dict:
     project = active_project(ctx)
     try:
         if asset_id:
-            saved = workflows.save_of_asset(project, asset_id, graph)
+            saved = workflows.save_of_asset(project, asset_id, graph, revision)
         else:
-            saved = workflows.save(project, workflow_id, graph, new)
+            saved = workflows.save(project, workflow_id, graph, new, revision)
     except (ValueError, PipelineError) as exc:
         raise refused(exc) from None
     audit_call(ctx, "studio.workflow.save", asset_id or workflow_id)
     # Not the graph back: the agent has it. `problem` is why it would not run yet.
-    return {"saved": asset_id or workflow_id, "problem": saved["problem"]}
+    return {
+        "saved": asset_id or workflow_id,
+        "problem": saved["problem"],
+        "revision": saved["revision"],
+    }
 
 
 def list_workflows(ctx: RunContext[ToolContext]) -> list:
@@ -50,7 +59,8 @@ def list_workflows(ctx: RunContext[ToolContext]) -> list:
 
 
 def read_workflow(ctx: RunContext[ToolContext], workflow_id: str = "", asset_id: str = "") -> dict:
-    """A workflow's graph (nodes, edges, inputs) and why it would not run, if it would not.
+    """A workflow's graph (nodes, edges, inputs), why it would not run, if it would not, and the
+    revision of the saved file.
 
     Args:
         workflow_id: A standard workflow, from list_workflows.
@@ -100,7 +110,8 @@ def edit_workflow(
         inputs: The workflow's inputs, all of them.
         label: Its name.
     """
-    graph = _read(ctx, workflow_id, asset_id)["workflow"]
+    read = _read(ctx, workflow_id, asset_id)
+    graph = read["workflow"]
     gone = set(remove_nodes or ())
     had = {node["id"]: node for node in graph.get("nodes", [])}
     if missing := gone - had.keys():
@@ -131,7 +142,7 @@ def edit_workflow(
         graph["inputs"] = inputs
     if label is not None:
         graph["label"] = label
-    return _save(ctx, graph, workflow_id, asset_id)
+    return _save(ctx, graph, workflow_id, asset_id, read["revision"])
 
 
 def save_workflow(
@@ -140,6 +151,7 @@ def save_workflow(
     workflow_id: str = "",
     asset_id: str = "",
     new: bool = False,
+    revision: str = "",
 ) -> dict:
     """Write a whole workflow: a new one, or over a saved one. Use edit_workflow to change part
     of one.
@@ -150,10 +162,11 @@ def save_workflow(
         workflow_id: A standard workflow: lower case letters, digits and hyphens.
         asset_id: Or an asset, to write its own workflow.
         new: Refuse to write over a saved standard workflow.
+        revision: To write over a saved workflow, the revision read_workflow gave for it.
     """
     if bool(workflow_id) == bool(asset_id):
         raise ModelRetry("Give workflow_id or asset_id, one of them")
-    return _save(ctx, graph, workflow_id, asset_id, new)
+    return _save(ctx, graph, workflow_id, asset_id, revision, new)
 
 
 def run_workflow(

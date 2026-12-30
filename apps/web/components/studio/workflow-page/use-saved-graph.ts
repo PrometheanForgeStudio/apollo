@@ -3,17 +3,26 @@ import { useTranslation } from "react-i18next"
 
 import { done, failed } from "@/components/studio/common"
 import type { useHistory } from "@/components/studio/editor/use-history"
-import { studio, useStudio } from "@/lib/studio/api"
+import { studio, StudioError, useStudio } from "@/lib/studio/api"
 import { arrange, type Graph } from "@/lib/studio/workflow"
 
 /** The edited graph against the saved file: what is unsaved, what is wrong, saving and exporting. */
+type SavedFile = {
+  workflow: Graph
+  problem: string | null
+  revision: string
+}
+
 export function useSavedGraph({
   initial,
+  revision: read,
   first,
   own,
   history,
 }: {
   initial: Graph
+  /** Of the saved file, as it was when this was opened. */
+  revision: string
   first: string | null
   own: string
   history: ReturnType<typeof useHistory>
@@ -21,6 +30,10 @@ export function useSavedGraph({
   const { t } = useTranslation("studio")
   const { graph } = history
   const address = own ? `/assets/${own}/workflow` : null
+  const url = address ?? `/workflows/${graph.id}`
+  // The saved file that what is here comes from: a save over any other is refused.
+  const revision = React.useRef(read)
+  const [conflict, setConflict] = React.useState(false)
   const [saved, setSaved] = React.useState(() => JSON.stringify(initial))
   const [checked, setChecked] = React.useState({
     text: saved,
@@ -72,26 +85,32 @@ export function useSavedGraph({
       ? (ownFile?.updated ?? undefined)
       : undefined
   const [outside, setOutside] = React.useState(false)
-  const take = React.useEffectEvent(async () => {
+  /** Take the saved file. Unsaved edits are only given up when `discard` says so. */
+  async function load(discard: boolean) {
     try {
-      const { workflow, problem } = await studio<{
-        workflow: Graph
-        problem: string | null
-      }>(address ?? `/workflows/${graph.id}`)
-      const next = workflow.nodes.every((n) => n.position)
-        ? workflow
-        : arrange(workflow)
+      const file = await studio<SavedFile>(url)
+      const next = file.workflow.nodes.every((n) => n.position)
+        ? file.workflow
+        : arrange(file.workflow)
       const theirs = JSON.stringify(next)
-      if (theirs === saved) return
-      if (dirty) return setOutside(true)
+      if (theirs === saved && !discard) {
+        revision.current = file.revision
+        return
+      }
+      if (dirty && !discard) return setOutside(true)
+      // One step, so undo brings back what was here.
       history.commit(() => next)
+      revision.current = file.revision
       setSaved(theirs)
-      setChecked({ text: theirs, problem })
+      setOutside(false)
+      setConflict(false)
+      setChecked({ text: theirs, problem: file.problem })
       done(t("workflows.reloaded"))
     } catch (e) {
       failed(e)
     }
-  })
+  }
+  const take = React.useEffectEvent(() => load(false))
   React.useEffect(() => {
     if (updated) void take()
   }, [updated])
@@ -111,32 +130,58 @@ export function useSavedGraph({
   // What runs is the saved file, and only a whole graph runs. An asset's own is saved by the run.
   const runnable = (!!own || !dirty) && !problem && text === checked.text
 
-  async function save() {
+  /** Write the graph over the file of revision `over`. A refusal for that opens the choice. */
+  async function put(over = revision.current) {
     try {
-      const { problem } = await studio<{ problem: string | null }>(
-        address ?? `/workflows/${graph.id}`,
-        { method: "PUT", body: { workflow: graph } }
-      )
+      const file = await studio<SavedFile>(url, {
+        method: "PUT",
+        body: { workflow: graph, revision: over },
+      })
+      revision.current = file.revision
       setSaved(text)
       setOutside(false)
-      setChecked({ text, problem })
+      setConflict(false)
+      setChecked({ text, problem: file.problem })
+    } catch (e) {
+      if (e instanceof StudioError && e.status === 409) setConflict(true)
+      throw e
+    }
+  }
+
+  async function save(over?: string) {
+    try {
+      await put(over)
       done(t("workflows.saved"))
       return true
     } catch (e) {
-      failed(e)
+      // A conflict has its own dialog.
+      if (!(e instanceof StudioError && e.status === 409)) failed(e)
       return false
     }
+  }
+
+  async function overwrite() {
+    // A file that is gone has no revision.
+    const now = await studio<SavedFile>(url).then(
+      (file) => file.revision,
+      () => ""
+    )
+    await save(now)
   }
 
   return {
     address,
     text,
-    setSaved,
     checked,
     dirty,
     problem,
     outside,
     download,
     save,
+    put,
+    conflict,
+    closeConflict: () => setConflict(false),
+    reload: () => load(true),
+    overwrite,
   }
 }

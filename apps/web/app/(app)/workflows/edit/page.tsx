@@ -22,6 +22,7 @@ import {
   type NodeKinds,
 } from "@/lib/studio/workflow"
 import { withSubgraphs } from "@/lib/studio/subgraphs"
+import { SaveConflict } from "@/components/studio/workflow-page/save-conflict"
 import { RunConfirm } from "@/components/studio/workflow-page/run-confirm"
 import { SaveStandardConfirm } from "@/components/studio/workflow-page/save-standard-confirm"
 import { ShownAsset } from "@/components/studio/workflow-page/shown-asset"
@@ -33,6 +34,7 @@ function Editing({
   initial,
   kinds,
   problem: first,
+  revision,
   forAsset,
   own,
 }: {
@@ -43,6 +45,7 @@ function Editing({
   initial: Graph
   kinds: NodeKinds
   problem: string | null
+  revision: string
 }) {
   const { t } = useTranslation("studio")
   const history = useHistory(initial)
@@ -50,14 +53,18 @@ function Editing({
   const {
     address,
     text,
-    setSaved,
     checked,
     dirty,
     problem,
     outside,
     download,
     save,
-  } = useSavedGraph({ initial, first, own, history })
+    put,
+    conflict,
+    closeConflict,
+    reload,
+    overwrite,
+  } = useSavedGraph({ initial, revision, first, own, history })
   // The agent beside the editor works on what is drawn here, so that is saved first.
   const target = own ? `asset_id="${own}"` : `workflow_id="${graph.id}"`
   usePageContext(
@@ -115,7 +122,7 @@ function Editing({
         dirty={dirty}
         runnable={runnable}
         download={download}
-        save={save}
+        save={() => save()}
         onSaveStandard={() => setNaming(graph.label ?? "")}
         onBatch={() => setBatch(true)}
       />
@@ -205,8 +212,7 @@ function Editing({
         graph={graph}
         own={own}
         address={address}
-        text={text}
-        setSaved={setSaved}
+        put={put}
         asset={asset}
         setAsset={setAsset}
         assets={assets}
@@ -218,6 +224,12 @@ function Editing({
         setStarted={setStarted}
         show={show}
         onClose={() => setRunning(false)}
+      />
+      <SaveConflict
+        open={conflict}
+        onClose={closeConflict}
+        onReload={reload}
+        onOverwrite={overwrite}
       />
       <SaveStandardConfirm
         graph={graph}
@@ -237,6 +249,7 @@ function FromQuery() {
   const { data: saved, error } = useStudio<{
     workflow: Graph
     problem: string | null
+    revision: string
   }>(
     id
       ? `/workflows/${encodeURIComponent(id)}`
@@ -249,6 +262,7 @@ function FromQuery() {
   const [first, setFirst] = React.useState<{
     workflow: Graph
     problem: string | null
+    revision: string
   }>()
   if (saved && !first) {
     const placed = saved.workflow.nodes.every((n) => n.position)
@@ -264,6 +278,7 @@ function FromQuery() {
       initial={first.workflow}
       kinds={types.types}
       problem={first.problem}
+      revision={first.revision}
       forAsset={query.get("asset") ?? ""}
       own={own}
     />
@@ -274,9 +289,7 @@ function FromQuery() {
 function ByQuery() {
   const query = useSearchParams()
   return (
-    <FromQuery
-      key={["id", "asset", "from"].map((k) => query.get(k)).join()}
-    />
+    <FromQuery key={["id", "asset", "from"].map((k) => query.get(k)).join()} />
   )
 }
 

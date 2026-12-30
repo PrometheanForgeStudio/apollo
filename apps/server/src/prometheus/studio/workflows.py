@@ -7,10 +7,12 @@ from the web imports files only from inside the project (`assets.files_under`).
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import tempfile
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -24,6 +26,13 @@ SCHEMA = "apollo.workflow/1"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 INPUT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 SIZE_LIMIT = 2_000_000    # a model's build scripts are in its graph
+_writing = threading.Lock()
+
+
+class Conflict(ValueError):
+    """The saved file is not the one the writer last read."""
+
+
 def folder(project: Project) -> Path:
     base = project.folder / HOME if project.folder else project.source_assets
     return base / "workflows"
@@ -89,19 +98,45 @@ def read(project: Project, workflow_id: str) -> dict:
     path = _file(project, workflow_id)
     if not path.is_file():
         raise ValueError(f"No workflow {workflow_id}")
-    data = json.loads(path.read_text("utf-8"))
-    return {"workflow": data, "problem": problem(project, data)}
+    raw = path.read_bytes()
+    data = json.loads(raw)
+    return {"workflow": data, "problem": problem(project, data), "revision": _revision(raw)}
 
 
-def save(project: Project, workflow_id: str, data: dict[str, Any], new: bool) -> dict:
+def _revision(raw: bytes | None) -> str:
+    """Which contents a file has. Empty when there is no file."""
+    return "" if raw is None else hashlib.sha256(raw).hexdigest()
+
+
+def _contents(path: Path) -> bytes | None:
+    return path.read_bytes() if path.is_file() else None
+
+
+def _replace(path: Path, data: dict[str, Any], base: str) -> str:
+    """Write the graph over the file of revision `base`, and say what it is now."""
+    text = _text(data)
+    with _writing:
+        if _revision(_contents(path)) != base:
+            raise Conflict(
+                "The saved workflow is not the one you read. "
+                "Read it again and save with its revision."
+            )
+        _write(path, text)
+        return _revision(_contents(path))
+
+
+def save(
+    project: Project, workflow_id: str, data: dict[str, Any], new: bool, base: str = ""
+) -> dict:
+    """`base` is the revision that was read; empty, there is to be no file yet."""
     path = _file(project, workflow_id)
     if data.get("schema") != SCHEMA:
         raise ValueError(f"A workflow's schema is {SCHEMA}")
     if new and path.exists():
         raise ValueError(f"There is already a workflow {workflow_id}")
     data = data | {"id": workflow_id}
-    _write(path, _text(data))
-    return {"workflow": data, "problem": problem(project, data)}
+    revision = _replace(path, data, base)
+    return {"workflow": data, "problem": problem(project, data), "revision": revision}
 
 
 def _write(path: Path, text: str) -> None:
@@ -128,11 +163,13 @@ def of_asset(project: Project, asset_id: str, version: str | None = None) -> dic
     """The asset's own workflow: what was saved on it, unless a later version was made some other
     way, whose graph it then is. With `version`, the graph that version was made from."""
     path = _own_file(project, asset_id)
+    # Of the file, also when a version's graph is shown instead: saving writes over the file.
+    raw = _contents(path)
     asset = assets.show(project, asset_id)
     if not version:
         made = asset["versions_detail"]
         latest = made[-1] if made else None
-        current = path.is_file() and (
+        current = raw is not None and (
             latest is None
             or latest["pipeline"] == f"workflow-{own_id(asset_id)}"
             or path.stat().st_mtime
@@ -145,10 +182,10 @@ def of_asset(project: Project, asset_id: str, version: str | None = None) -> dic
     data = (
         assets.version_workflow(project, asset_id, version)
         if version
-        else json.loads(path.read_text("utf-8"))
+        else json.loads(raw)
     )
     data = data | {"id": own_id(asset_id), "label": asset["name"]}
-    return {"workflow": data, "problem": problem(project, data)}
+    return {"workflow": data, "problem": problem(project, data), "revision": _revision(raw)}
 
 
 def asset_updated(project: Project, asset_id: str) -> float | None:
@@ -157,13 +194,15 @@ def asset_updated(project: Project, asset_id: str) -> float | None:
     return path.stat().st_mtime if path.is_file() else None
 
 
-def save_of_asset(project: Project, asset_id: str, data: dict[str, Any]) -> dict:
+def save_of_asset(
+    project: Project, asset_id: str, data: dict[str, Any], base: str = ""
+) -> dict:
     path = _own_file(project, asset_id)
     if data.get("schema") != SCHEMA:
         raise ValueError(f"A workflow's schema is {SCHEMA}")
     data = data | {"id": own_id(asset_id)}
-    _write(path, _text(data))
-    return {"workflow": data, "problem": problem(project, data)}
+    revision = _replace(path, data, base)
+    return {"workflow": data, "problem": problem(project, data), "revision": revision}
 
 
 def delete(project: Project, workflow_id: str) -> None:

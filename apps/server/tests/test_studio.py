@@ -386,6 +386,8 @@ def test_an_assets_workflow_is_its_own_until_saved_as_standard(
     saved = admin.put(url, json={"workflow": graph})
     assert saved.status_code == 200, saved.text
     assert saved.json()["workflow"]["id"] == asset_id
+    assert admin.get(url).json()["revision"] == saved.json()["revision"]
+    assert admin.put(url, json={"workflow": graph}).status_code == 409
     assert admin.get(url).json()["workflow"]["nodes"] == graph["nodes"]
     assert admin.get("/api/studio/workflows").json() == {"workflows": []}
     assert admin.post(f"{url}/run", json={"inputs": {}}).status_code == 200
@@ -441,8 +443,16 @@ def test_a_projects_workflows_are_kept_checked_and_run(
     assert [w["id"] for w in admin.get("/api/studio/workflows").json()["workflows"]] == ["tidy"]
     graph["nodes"][0]["params"] = {"path": {"input": "model"}}
     graph["inputs"] = {"model": {}}
-    res = admin.put("/api/studio/workflows/tidy", json={"workflow": graph})
+    url = "/api/studio/workflows/tidy"
+    revision = admin.get(url).json()["revision"]
+    assert admin.put(url, json={"workflow": graph}).status_code == 409  # not read first
+    res = admin.put(url, json={"workflow": graph, "revision": revision})
     assert res.json()["problem"] is None
+    # Someone else has saved since `revision` was read: theirs is kept.
+    late = admin.put(url, json={"workflow": graph | {"label": "Late"}, "revision": revision})
+    assert late.status_code == 409
+    assert "label" not in admin.get(url).json()["workflow"]
+    assert admin.get(url).json()["revision"] == res.json()["revision"]
     assert "file.mesh" in admin.get("/api/studio/workflow-types").json()["types"]
     template = admin.get("/api/studio/workflow-templates/prop-3d").json()["workflow"]
     assert template["nodes"]
@@ -489,6 +499,14 @@ def test_agent_tools_change_part_of_a_workflow(
     saved = by_name["read_workflow"].function(ctx, workflow_id="tidy")["workflow"]
     assert saved["nodes"] == [changed | {"position": {"x": 1, "y": 2}}]
     assert saved["edges"] == [] and saved["label"] == "Tidy up"
+    # Writing a whole graph over a saved one takes the revision that was read.
+    for stale in ("", "0" * 64):
+        with pytest.raises(ModelRetry):
+            by_name["save_workflow"].function(ctx, graph, workflow_id="tidy", revision=stale)
+    read = by_name["read_workflow"].function(ctx, workflow_id="tidy")
+    by_name["save_workflow"].function(
+        ctx, read["workflow"], workflow_id="tidy", revision=read["revision"]
+    )
     for wrong in ({}, {"workflow_id": "tidy", "asset_id": "x"}):
         with pytest.raises(ModelRetry):
             by_name["read_workflow"].function(ctx, **wrong)

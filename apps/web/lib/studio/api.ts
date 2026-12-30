@@ -25,6 +25,16 @@ export function apiUrl(path: string) {
   return `/api/studio${path}${project ? `${and}project=${q(project)}` : ""}`
 }
 
+/** The server's refusal: its reason, and the HTTP status. */
+export class StudioError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message)
+  }
+}
+
 /** Calls /api/studio. Throws the server's reason. */
 export async function studio<T>(
   path: string,
@@ -46,7 +56,10 @@ export async function studio<T>(
   if (res.status === 204) return undefined as T
   const data: unknown = await res.json().catch(() => null)
   if (!res.ok)
-    throw new Error(errorMessage(data, `${res.status} ${res.statusText}`))
+    throw new StudioError(
+      errorMessage(data, `${res.status} ${res.statusText}`),
+      res.status
+    )
   return data as T
 }
 

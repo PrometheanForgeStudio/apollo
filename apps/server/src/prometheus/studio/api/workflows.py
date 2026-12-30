@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -18,6 +19,14 @@ router = APIRouter(route_class=StudioRoute)
 class WorkflowIn(BaseModel):
     workflow: dict[str, Any]
     new: bool = False  # refuse to write over a saved one
+    revision: str = ""  # of the saved file being written over, as it was read
+
+
+def _written(write: Callable[[], dict]) -> dict:
+    try:
+        return write()
+    except workflows.Conflict as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 class WorkflowRunIn(BaseModel):
@@ -52,7 +61,9 @@ def asset_workflow_updated(asset_id: str, project: Active) -> dict:
 def save_asset_workflow(
     asset_id: str, body: WorkflowIn, project: Active, me: AdminUser, db: DbSession
 ) -> dict:
-    saved = workflows.save_of_asset(project, asset_id, body.workflow)
+    saved = _written(
+        lambda: workflows.save_of_asset(project, asset_id, body.workflow, body.revision)
+    )
     audit.record(db, me.user.username, "studio.asset.workflow.save", asset_id)
     return saved
 
@@ -171,7 +182,9 @@ def get_workflow(workflow_id: str, project: Active) -> dict:
 def save_workflow(
     workflow_id: str, body: WorkflowIn, project: Active, me: AdminUser, db: DbSession
 ) -> dict:
-    saved = workflows.save(project, workflow_id, body.workflow, body.new)
+    saved = _written(
+        lambda: workflows.save(project, workflow_id, body.workflow, body.new, body.revision)
+    )
     audit.record(db, me.user.username, "studio.workflow.save", workflow_id)
     return saved
 

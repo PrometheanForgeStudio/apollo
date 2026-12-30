@@ -5,7 +5,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Choice, Confirm } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { studio, StudioError } from "@/lib/studio/api"
 import type { AssetDetail, AssetSummary, Run } from "@/lib/studio/types"
 import { type Graph } from "@/lib/studio/workflow"
 
@@ -15,8 +15,7 @@ export function RunConfirm({
   graph,
   own,
   address,
-  text,
-  setSaved,
+  put,
   asset,
   setAsset,
   assets,
@@ -35,8 +34,8 @@ export function RunConfirm({
   graph: Graph
   own: string
   address: string | null
-  text: string
-  setSaved: (text: string) => void
+  /** Saves the graph; throws if it was not saved. */
+  put: () => Promise<void>
   asset: string
   setAsset: (asset: string) => void
   assets: { assets: AssetSummary[] } | undefined
@@ -70,8 +69,13 @@ export function RunConfirm({
       onConfirm={async () => {
         const before = await studio<AssetDetail>(`/assets/${asset}`)
         if (address) {
-          await studio(address, { method: "PUT", body: { workflow: graph } })
-          setSaved(text)
+          try {
+            await put()
+          } catch (e) {
+            // Closed, for the choice between the two graphs; nothing is run.
+            if (e instanceof StudioError && e.status === 409) return
+            throw e
+          }
         }
         const started = await studio<Run>(
           address ? `${address}/run` : `/workflows/${graph.id}/run`,
