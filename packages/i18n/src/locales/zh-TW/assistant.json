@@ -67,5 +67,10 @@
     "other": "或輸入你自己的回答",
     "answer": "回答",
     "skip": "略過"
+  },
+  "context": {
+    "remove": "不再傳送 {{name}}",
+    "add": "加入此頁面",
+    "references": "可引用的內容"
   }
 }

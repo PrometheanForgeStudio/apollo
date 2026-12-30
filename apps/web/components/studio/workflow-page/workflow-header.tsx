@@ -46,8 +46,7 @@ export function WorkflowHeader({
       >
         {own ? t("workflows.openAsset") : t("workflows.all")}
       </Button>
-      {/* The assistant saves standard workflows only. */}
-      {user.is_admin && !own ? (
+      {user.is_admin ? (
         <Button variant="outline" onClick={openAssistant}>
           <SparklesIcon data-icon="inline-start" />{" "}
           {t("workflows.askAssistant")}

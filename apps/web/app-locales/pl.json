@@ -1415,7 +1415,8 @@
         "input": "Wejście {{name}}",
         "output": "Wyjście {{name}}",
         "setting": "Ustawienie {{name}}"
-      }
+      },
+      "context": "Przepływ pracy: {{name}}"
     },
     "nodePacks": {
       "heading": "Pakiety węzłów",
@@ -1444,6 +1445,9 @@
     },
     "actions": {
       "view": "Zobacz {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Strona: {{name}}"
     }
   }
 }

@@ -67,5 +67,10 @@
     "other": "또는 직접 답변 입력",
     "answer": "답변",
     "skip": "건너뛰기"
+  },
+  "context": {
+    "remove": "{{name}} 보내지 않기",
+    "add": "이 페이지 추가",
+    "references": "참조할 항목"
   }
 }

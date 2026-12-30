@@ -2,7 +2,13 @@
 
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import { BotIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react"
+import {
+  BotIcon,
+  LoaderCircleIcon,
+  PlusIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react"
 
 import {
   AlertDialog,
@@ -15,6 +21,7 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
+import { Button } from "@workspace/ui/components/button"
 import {
   Empty,
   EmptyDescription,
@@ -68,7 +75,11 @@ import {
   type Effort,
 } from "@workspace/assistant/use-chat"
 import { useModels } from "@workspace/assistant/use-models"
-import type { AssistantExtension } from "@workspace/assistant/extension"
+import type {
+  AssistantExtension,
+  ChatContext,
+} from "@workspace/assistant/extension"
+import { mentioned } from "@workspace/chat/mentions"
 
 /** Set when the chat is in the side panel, not on its own page. */
 export type Panel = { open: boolean; onClose: () => void }
@@ -81,6 +92,7 @@ type Queued = {
 }
 
 const useNoSuggestions = (): string[] => []
+const useNoContext = (): ChatContext => ({ references: [] })
 
 /** The whole chat. The server lets only admins use it: the app decides who sees it. */
 export function Assistant({
@@ -100,6 +112,17 @@ export function Assistant({
     label: message,
     message,
   }))
+  const useChatContext = extension.useChatContext ?? useNoContext
+  const context = useChatContext()
+  const [withCurrent, setWithCurrent] = React.useState(() =>
+    recall("page-context", true)
+  )
+  function includeCurrent(next: boolean) {
+    remember("page-context", next)
+    setWithCurrent(next)
+  }
+  // The Assistant page has nothing else on screen to talk about.
+  const current = panel ? context.current : undefined
   const [text, setText] = React.useState("")
   // A page can hand over what to ask (`?ask=`); the person still reads it and sends it.
   // And which chat to ask it in (`?chat=`). Read in an effect: after a client-side
@@ -223,10 +246,25 @@ export function Assistant({
 
   async function submit(message = text.trim(), fromBox = true) {
     if (!message) return
-    const sent = fromBox ? pictures : []
+    const typed = fromBox ? pictures : []
     if (fromBox) {
       setText("")
       setPictures([])
+    }
+    // Taken now, so a queued message is about what was on screen when it was written.
+    let sent: Attached[]
+    try {
+      sent = [
+        ...typed,
+        ...(current && withCurrent ? [await current.attach()] : []),
+        ...mentioned(message, context.references),
+      ]
+    } catch {
+      if (fromBox) {
+        setText((now) => now || message)
+        setPictures((now) => (now.length ? now : typed))
+      }
+      return
     }
     const item = { chat: chatId ?? "", text: message, effort, pictures: sent }
     if ((blocked || loading) && chatId) {
@@ -239,7 +277,7 @@ export function Assistant({
     else if (result === "failed" && fromBox) {
       // Unless something new has been written since.
       setText((now) => now || message)
-      setPictures((now) => (now.length ? now : sent))
+      setPictures((now) => (now.length ? now : typed))
     }
   }
 
@@ -371,7 +409,12 @@ export function Assistant({
                           ? () =>
                               drop(turn, () => {
                                 setText(textOf(message))
-                                setPictures(attachedTo(message))
+                                // Context is taken again when it is sent.
+                                setPictures(
+                                  attachedTo(message).filter(
+                                    (a) => !a.name.startsWith("@")
+                                  )
+                                )
                                 input.current?.focus()
                               })
                           : undefined
@@ -452,8 +495,33 @@ export function Assistant({
           />
         )}
 
+        {current &&
+          (withCurrent ? (
+            <Button
+              variant="secondary"
+              size="xs"
+              className="self-start"
+              aria-label={t("context.remove", { name: current.label })}
+              onClick={() => includeCurrent(false)}
+            >
+              <span className="truncate">{current.label}</span>
+              <XIcon data-icon="inline-end" />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="self-start text-muted-foreground"
+              onClick={() => includeCurrent(true)}
+            >
+              <PlusIcon data-icon="inline-start" />
+              {t("context.add")}
+            </Button>
+          ))}
+
         <PromptInput
           ref={input}
+          references={context.references}
           text={text}
           onText={setText}
           pictures={pictures}

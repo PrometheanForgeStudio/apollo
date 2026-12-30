@@ -58,16 +58,26 @@ export function useSavedGraph({
   const { data: listing } = useStudio<{
     workflows: { id: string; updated: number }[]
   }>("/workflows", 3000)
-  const updated = own
-    ? undefined
-    : listing?.workflows.find((w) => w.id === graph.id)?.updated
+  const listed = listing?.workflows.find((w) => w.id === graph.id)?.updated
+  const { data: ownFile } = useStudio<{ updated: number | null }>(
+    own ? `/assets/${own}/workflow-updated` : null,
+    3000
+  )
+  // What was opened may be a version's graph, not the file: only a later save replaces it.
+  const [opened, setOpened] = React.useState<number | null>()
+  if (ownFile && opened === undefined) setOpened(ownFile.updated)
+  const updated = !own
+    ? listed
+    : ownFile?.updated !== opened
+      ? (ownFile?.updated ?? undefined)
+      : undefined
   const [outside, setOutside] = React.useState(false)
   const take = React.useEffectEvent(async () => {
     try {
       const { workflow, problem } = await studio<{
         workflow: Graph
         problem: string | null
-      }>(`/workflows/${graph.id}`)
+      }>(address ?? `/workflows/${graph.id}`)
       const next = workflow.nodes.every((n) => n.position)
         ? workflow
         : arrange(workflow)
@@ -111,8 +121,10 @@ export function useSavedGraph({
       setOutside(false)
       setChecked({ text, problem })
       done(t("workflows.saved"))
+      return true
     } catch (e) {
       failed(e)
+      return false
     }
   }
 

@@ -102,7 +102,8 @@ class MessageIn(BaseModel):
     thinking: Literal["auto", "off", "low", "medium", "high"] | None = None
     """How hard to think about this one; None is the setting."""
     pictures: list[Picture] = Field(default_factory=list, max_length=4)
-    files: list[TextFile] = Field(default_factory=list, max_length=4)
+    files: list[TextFile] = Field(default_factory=list, max_length=16)
+    """Attached files, and what the app says about what the message is about."""
 
 
 class QuestionAnswer(BaseModel):

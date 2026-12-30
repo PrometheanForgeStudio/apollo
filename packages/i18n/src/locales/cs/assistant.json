@@ -67,5 +67,10 @@
     "other": "Nebo napište vlastní odpověď",
     "answer": "Odpovědět",
     "skip": "Přeskočit"
+  },
+  "context": {
+    "remove": "Neposílat {{name}}",
+    "add": "Přidat tuto stránku",
+    "references": "Na co lze odkázat"
   }
 }

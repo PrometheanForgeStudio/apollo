@@ -114,7 +114,10 @@
   "context": {
     "percent": "{{percent}}% context",
     "title": "Context",
-    "cost": "Cost so far: ${{cost}}"
+    "cost": "Cost so far: ${{cost}}",
+    "remove": "Stop sending {{name}}",
+    "add": "Add this page",
+    "references": "Things to refer to"
   },
   "actions": {
     "copy": "Copy",

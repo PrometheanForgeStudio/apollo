@@ -1409,7 +1409,8 @@
         "input": "輸入 {{name}}",
         "output": "輸出 {{name}}",
         "setting": "設定 {{name}}"
-      }
+      },
+      "context": "工作流程：{{name}}"
     },
     "nodePacks": {
       "heading": "節點套件",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "檢視 {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "頁面：{{name}}"
     }
   }
 }

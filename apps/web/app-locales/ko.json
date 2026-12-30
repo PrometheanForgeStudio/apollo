@@ -1409,7 +1409,8 @@
         "input": "입력 {{name}}",
         "output": "출력 {{name}}",
         "setting": "설정 {{name}}"
-      }
+      },
+      "context": "워크플로: {{name}}"
     },
     "nodePacks": {
       "heading": "노드 팩",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "{{asset}} {{version}} 보기"
+    },
+    "context": {
+      "page": "페이지: {{name}}"
     }
   }
 }

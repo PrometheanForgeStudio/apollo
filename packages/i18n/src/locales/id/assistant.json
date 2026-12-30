@@ -67,5 +67,10 @@
     "other": "Atau ketik jawaban Anda sendiri",
     "answer": "Jawab",
     "skip": "Lewati"
+  },
+  "context": {
+    "remove": "Berhenti mengirim {{name}}",
+    "add": "Tambahkan halaman ini",
+    "references": "Item yang bisa dirujuk"
   }
 }

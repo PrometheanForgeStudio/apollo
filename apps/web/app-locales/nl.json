@@ -1409,7 +1409,8 @@
         "input": "Invoer {{name}}",
         "output": "Uitvoer {{name}}",
         "setting": "Instelling {{name}}"
-      }
+      },
+      "context": "Workflow: {{name}}"
     },
     "nodePacks": {
       "heading": "Nodepakketten",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "{{asset}} {{version}} bekijken"
+    },
+    "context": {
+      "page": "Pagina: {{name}}"
     }
   }
 }

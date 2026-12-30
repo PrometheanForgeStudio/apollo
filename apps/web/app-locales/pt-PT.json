@@ -1409,7 +1409,8 @@
         "input": "Entrada {{name}}",
         "output": "Saída {{name}}",
         "setting": "Definição {{name}}"
-      }
+      },
+      "context": "Fluxo de trabalho: {{name}}"
     },
     "nodePacks": {
       "heading": "Pacotes de nós",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "Ver {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Página: {{name}}"
     }
   }
 }

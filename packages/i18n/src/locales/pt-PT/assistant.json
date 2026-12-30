@@ -67,5 +67,10 @@
     "other": "Ou escreva a sua própria resposta",
     "answer": "Responder",
     "skip": "Ignorar"
+  },
+  "context": {
+    "remove": "Deixar de enviar {{name}}",
+    "add": "Adicionar esta página",
+    "references": "Itens a referir"
   }
 }

@@ -17,7 +17,7 @@ from test_mcp_server import names, rpc, token
 from prometheus.assistant import chat
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
-from prometheus.studio import agent_ui, assets, commands
+from prometheus.studio import agent_ui, assets, commands, workflows
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.run_log import parse_progress
 from prometheus.studio.runs import RunStore
@@ -462,6 +462,39 @@ def test_a_projects_workflows_are_kept_checked_and_run(
     assert admin.get("/api/studio/workflows/tidy").status_code == 400
 
 
+def test_agent_tools_change_part_of_a_workflow(
+    app, admin: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    by_name = {t.name: t for t in TOOLS}
+    for name in ("edit_workflow", "save_workflow", "run_workflow"):
+        assert by_name[name].requires_approval
+    ctx = SimpleNamespace(
+        deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
+    )
+    graph = {
+        "schema": "apollo.workflow/1",
+        "inputs": {"model": {}},
+        "nodes": [
+            {"id": "a", "type": "file.mesh", "params": {}, "position": {"x": 1, "y": 2}},
+            {"id": "b", "type": "file.mesh", "params": {}},
+        ],
+        "edges": [{"source": "a", "sourcePort": "mesh", "target": "b", "targetPort": "mesh"}],
+    }
+    monkeypatch.setattr(workflows, "problem", lambda project, data: None)
+    by_name["save_workflow"].function(ctx, graph, workflow_id="tidy", new=True)
+    changed = {"id": "a", "type": "file.mesh", "params": {"path": {"input": "model"}}}
+    by_name["edit_workflow"].function(
+        ctx, workflow_id="tidy", nodes=[changed], remove_nodes=["b"], label="Tidy up"
+    )
+    saved = by_name["read_workflow"].function(ctx, workflow_id="tidy")["workflow"]
+    assert saved["nodes"] == [changed | {"position": {"x": 1, "y": 2}}]
+    assert saved["edges"] == [] and saved["label"] == "Tidy up"
+    for wrong in ({}, {"workflow_id": "tidy", "asset_id": "x"}):
+        with pytest.raises(ModelRetry):
+            by_name["read_workflow"].function(ctx, **wrong)
+    assert admin.delete("/api/studio/workflows/tidy").is_success
+
+
 def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient) -> None:
     by_name = {t.name: t for t in TOOLS}
     changing = {n for n, t in by_name.items() if t.requires_approval}
@@ -487,7 +520,7 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     }
     # Running a pipeline or the game and publishing are never offered outside the chat.
     chat_only = {"run_pipeline", "publish_asset", "start_game", "simulate_game", "export_game"}
-    chat_only |= {"run_command"}
+    chat_only |= {"run_command", "edit_workflow", "save_workflow", "run_workflow"}
     chat_only |= {"install_packages", "run_editor_script", "get_polyhaven"}
     assert changing == proposing | chat_only
     assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing | {

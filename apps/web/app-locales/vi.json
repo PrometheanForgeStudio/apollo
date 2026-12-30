@@ -1409,7 +1409,8 @@
         "input": "Đầu vào {{name}}",
         "output": "Đầu ra {{name}}",
         "setting": "Cài đặt {{name}}"
-      }
+      },
+      "context": "Quy trình: {{name}}"
     },
     "nodePacks": {
       "heading": "Gói nút",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "Xem {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Trang: {{name}}"
     }
   }
 }

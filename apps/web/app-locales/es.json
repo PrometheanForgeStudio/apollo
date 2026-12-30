@@ -1409,7 +1409,8 @@
         "input": "Entrada {{name}}",
         "output": "Salida {{name}}",
         "setting": "Ajuste {{name}}"
-      }
+      },
+      "context": "Flujo de trabajo: {{name}}"
     },
     "nodePacks": {
       "heading": "Paquetes de nodos",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "Ver {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Página: {{name}}"
     }
   }
 }

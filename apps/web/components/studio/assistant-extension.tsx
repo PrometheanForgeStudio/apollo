@@ -1,10 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { usePathname } from "next/navigation"
 import { useTranslation } from "react-i18next"
 import { BoxIcon } from "lucide-react"
 
-import type { AssistantExtension } from "@workspace/assistant/extension"
+import type {
+  AssistantExtension,
+  ChatContext,
+} from "@workspace/assistant/extension"
 import { args, record } from "@workspace/assistant/results"
 import type { ChatPart } from "@workspace/assistant/use-chat"
 import { Button } from "@workspace/ui/components/button"
@@ -18,7 +22,9 @@ import {
 
 import { VersionFile, VersionFiles } from "@/components/studio/asset-files"
 import { FileGrid } from "@/components/studio/file-preview"
-import { versionUrl } from "@/lib/studio/api"
+import { useStudio, versionUrl } from "@/lib/studio/api"
+import { usePublishedContext } from "@/lib/studio/page-context"
+import type { AssetSummary } from "@/lib/studio/types"
 
 type Version = { asset: string; version: string }
 
@@ -86,6 +92,42 @@ function useSuggestions() {
   ]
 }
 
+/** The page on screen, and the workflows and assets `@` can name. */
+function useChatContext(): ChatContext {
+  const { t } = useTranslation("assistant")
+  const pathname = usePathname()
+  const published = usePublishedContext()
+  const { data: workflows } = useStudio<{
+    workflows: { id: string; label: string }[]
+  }>("/workflows", 10000)
+  const { data: assets } = useStudio<{ assets: AssetSummary[] }>(
+    "/assets",
+    10000
+  )
+  return {
+    current: published ?? {
+      label: t("context.page", { name: pathname }),
+      // The address is read when sent: it may have a query the path doesn't.
+      attach: async () => ({
+        name: `@page${pathname}`,
+        text: `The person is on the page ${window.location.pathname}${window.location.search} of Apollo's web app. get_selection says more about what they see.`,
+      }),
+    },
+    references: [
+      ...(workflows?.workflows ?? []).map(({ id, label }) => ({
+        name: `@${id}`,
+        label,
+        text: `@${id} is the project's standard workflow "${id}". Read it with read_workflow(workflow_id="${id}"), change it with edit_workflow.`,
+      })),
+      ...(assets?.assets ?? []).map(({ id, name }) => ({
+        name: `@asset/${id}`,
+        label: name,
+        text: `@asset/${id} is the asset "${id}". show_asset describes it; its own workflow is read_workflow(asset_id="${id}").`,
+      })),
+    ],
+  }
+}
+
 const text = (value: unknown) => (typeof value === "string" ? value : "")
 
 /** A gallery block's files, from the model's text. */
@@ -103,6 +145,7 @@ const galleryOf = (files: unknown) =>
 export const studioAssistant: AssistantExtension = {
   ReplyExtras: Versions,
   useSuggestions,
+  useChatContext,
   renderFile: (block) =>
     block.type === "gallery" ? (
       <FileGrid

@@ -67,5 +67,10 @@
     "other": "Oppure scrivi la tua risposta",
     "answer": "Rispondi",
     "skip": "Salta"
+  },
+  "context": {
+    "remove": "Non inviare più {{name}}",
+    "add": "Aggiungi questa pagina",
+    "references": "Elementi da citare"
   }
 }

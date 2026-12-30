@@ -1409,7 +1409,8 @@
         "input": "Input {{name}}",
         "output": "Output {{name}}",
         "setting": "Impostazione {{name}}"
-      }
+      },
+      "context": "Flusso di lavoro: {{name}}"
     },
     "nodePacks": {
       "heading": "Pacchetti di nodi",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "Vedi {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Pagina: {{name}}"
     }
   }
 }

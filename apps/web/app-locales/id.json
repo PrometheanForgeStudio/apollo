@@ -1409,7 +1409,8 @@
         "input": "Input {{name}}",
         "output": "Output {{name}}",
         "setting": "Pengaturan {{name}}"
-      }
+      },
+      "context": "Alur kerja: {{name}}"
     },
     "nodePacks": {
       "heading": "Paket node",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "Lihat {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Halaman: {{name}}"
     }
   }
 }

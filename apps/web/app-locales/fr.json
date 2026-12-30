@@ -1409,7 +1409,8 @@
         "input": "Entrée {{name}}",
         "output": "Sortie {{name}}",
         "setting": "Réglage {{name}}"
-      }
+      },
+      "context": "Workflow : {{name}}"
     },
     "nodePacks": {
       "heading": "Paquets de nœuds",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "Voir {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Page : {{name}}"
     }
   }
 }

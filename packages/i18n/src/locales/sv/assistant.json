@@ -67,5 +67,10 @@
     "other": "Eller skriv ett eget svar",
     "answer": "Svara",
     "skip": "Hoppa över"
+  },
+  "context": {
+    "remove": "Sluta skicka {{name}}",
+    "add": "Lägg till den här sidan",
+    "references": "Saker att hänvisa till"
   }
 }

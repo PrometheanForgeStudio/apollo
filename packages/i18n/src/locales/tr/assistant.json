@@ -67,5 +67,10 @@
     "other": "Ya da kendi yanıtınızı yazın",
     "answer": "Yanıtla",
     "skip": "Atla"
+  },
+  "context": {
+    "remove": "{{name}} gönderilmesin",
+    "add": "Bu sayfayı ekle",
+    "references": "Başvurulabilecek öğeler"
   }
 }

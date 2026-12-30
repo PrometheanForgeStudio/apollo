@@ -1409,7 +1409,8 @@
         "input": "入力 {{name}}",
         "output": "出力 {{name}}",
         "setting": "設定 {{name}}"
-      }
+      },
+      "context": "ワークフロー: {{name}}"
     },
     "nodePacks": {
       "heading": "ノードパック",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "{{asset}} {{version}} を表示"
+    },
+    "context": {
+      "page": "ページ: {{name}}"
     }
   }
 }

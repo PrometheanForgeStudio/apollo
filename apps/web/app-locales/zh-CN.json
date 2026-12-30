@@ -1409,7 +1409,8 @@
         "input": "输入 {{name}}",
         "output": "输出 {{name}}",
         "setting": "设置 {{name}}"
-      }
+      },
+      "context": "工作流：{{name}}"
     },
     "nodePacks": {
       "heading": "节点包",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "查看 {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "页面：{{name}}"
     }
   }
 }

@@ -1412,7 +1412,8 @@
         "input": "Intrare {{name}}",
         "output": "Ieșire {{name}}",
         "setting": "Setare {{name}}"
-      }
+      },
+      "context": "Flux de lucru: {{name}}"
     },
     "nodePacks": {
       "heading": "Pachete de noduri",
@@ -1441,6 +1442,9 @@
     },
     "actions": {
       "view": "Vezi {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Pagină: {{name}}"
     }
   }
 }

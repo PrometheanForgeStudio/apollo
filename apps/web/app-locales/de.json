@@ -1409,7 +1409,8 @@
         "input": "Eingang {{name}}",
         "output": "Ausgang {{name}}",
         "setting": "Einstellung {{name}}"
-      }
+      },
+      "context": "Workflow: {{name}}"
     },
     "nodePacks": {
       "heading": "Knotenpakete",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "{{asset}} {{version}} ansehen"
+    },
+    "context": {
+      "page": "Seite: {{name}}"
     }
   }
 }

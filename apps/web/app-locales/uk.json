@@ -1415,7 +1415,8 @@
         "input": "Вхід {{name}}",
         "output": "Вихід {{name}}",
         "setting": "Налаштування {{name}}"
-      }
+      },
+      "context": "Робочий процес: {{name}}"
     },
     "nodePacks": {
       "heading": "Пакети вузлів",
@@ -1444,6 +1445,9 @@
     },
     "actions": {
       "view": "Переглянути {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Сторінка: {{name}}"
     }
   }
 }

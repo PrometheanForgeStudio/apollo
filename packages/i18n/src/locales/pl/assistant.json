@@ -67,5 +67,10 @@
     "other": "Lub wpisz własną odpowiedź",
     "answer": "Odpowiedz",
     "skip": "Pomiń"
+  },
+  "context": {
+    "remove": "Nie wysyłaj {{name}}",
+    "add": "Dodaj tę stronę",
+    "references": "Elementy do przywołania"
   }
 }

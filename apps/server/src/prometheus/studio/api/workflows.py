@@ -43,6 +43,11 @@ def asset_workflow(asset_id: str, project: Active, version: str = "") -> dict:
     return workflows.of_asset(project, asset_id, version or None)
 
 
+@router.get("/assets/{asset_id}/workflow-updated")
+def asset_workflow_updated(asset_id: str, project: Active) -> dict:
+    return {"updated": workflows.asset_updated(project, asset_id)}
+
+
 @router.put("/assets/{asset_id}/workflow")
 def save_asset_workflow(
     asset_id: str, body: WorkflowIn, project: Active, me: AdminUser, db: DbSession

@@ -67,5 +67,10 @@
     "other": "Hoặc nhập câu trả lời của bạn",
     "answer": "Trả lời",
     "skip": "Bỏ qua"
+  },
+  "context": {
+    "remove": "Ngừng gửi {{name}}",
+    "add": "Thêm trang này",
+    "references": "Mục có thể nhắc đến"
   }
 }

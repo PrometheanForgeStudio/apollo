@@ -12,6 +12,7 @@ import { WorkflowEditor } from "@/components/studio/workflow-editor"
 import { WorkflowBatch } from "@/components/studio/workflow-batch"
 import { CanvasContext } from "@/components/studio/workflow-node"
 import { studio, useStudio } from "@/lib/studio/api"
+import { usePageContext } from "@/lib/studio/page-context"
 import type { AssetSummary } from "@/lib/studio/types"
 import {
   allNodes,
@@ -57,6 +58,18 @@ function Editing({
     download,
     save,
   } = useSavedGraph({ initial, first, own, history })
+  // The agent beside the editor works on what is drawn here, so that is saved first.
+  const target = own ? `asset_id="${own}"` : `workflow_id="${graph.id}"`
+  usePageContext(
+    t("workflows.context", { name: graph.label ?? graph.id }),
+    async () => {
+      if (dirty && !(await save())) throw new Error("not saved")
+      return {
+        name: `@editing/${own || graph.id}`,
+        text: `The person has ${own ? `the own workflow of the asset "${own}"` : `the standard workflow "${graph.id}"`} open in the workflow editor. "This workflow" means it. Read it with read_workflow(${target}) and change it with edit_workflow; the editor shows your changes. ${forAsset && !own ? `It was opened from the asset "${forAsset}".` : ""}`,
+      }
+    }
+  )
   const [naming, setNaming] = React.useState<string | null>(null)
   const [running, setRunning] = React.useState(false)
   const [asset, setAsset] = React.useState(forAsset)
@@ -257,10 +270,20 @@ function FromQuery() {
   )
 }
 
+/** Another workflow in the address opens afresh. */
+function ByQuery() {
+  const query = useSearchParams()
+  return (
+    <FromQuery
+      key={["id", "asset", "from"].map((k) => query.get(k)).join()}
+    />
+  )
+}
+
 export default function WorkflowPage() {
   return (
     <React.Suspense>
-      <FromQuery />
+      <ByQuery />
     </React.Suspense>
   )
 }

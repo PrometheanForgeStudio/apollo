@@ -1415,7 +1415,8 @@
         "input": "Vstup {{name}}",
         "output": "Výstup {{name}}",
         "setting": "Nastavení {{name}}"
-      }
+      },
+      "context": "Workflow: {{name}}"
     },
     "nodePacks": {
       "heading": "Balíčky uzlů",
@@ -1444,6 +1445,9 @@
     },
     "actions": {
       "view": "Zobrazit {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Stránka: {{name}}"
     }
   }
 }

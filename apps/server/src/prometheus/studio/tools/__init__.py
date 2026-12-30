@@ -60,6 +60,14 @@ from prometheus.studio.tools.sources import (
     search_market,
     search_polyhaven,
 )
+from prometheus.studio.tools.workflows import (
+    edit_workflow,
+    list_workflows,
+    read_workflow,
+    run_workflow,
+    save_workflow,
+    workflow_node_types,
+)
 
 __all__ = ["TOOLS", "skills_root"]
 
@@ -75,6 +83,9 @@ ALWAYS_LOADED = frozenset(
         "list_assets",
         "show_asset",
         "show_ui",
+        "list_workflows",
+        "read_workflow",
+        "edit_workflow",
     }
 )
 """The tools an agent has from the start: what every team role has, the assets and show_ui. It
@@ -88,6 +99,12 @@ _EVERY_TOOL = (
     Tool(read_skill),
     Tool(list_assets),
     Tool(show_asset),
+    Tool(list_workflows),
+    Tool(read_workflow),
+    Tool(workflow_node_types),
+    Tool(edit_workflow, requires_approval=True),
+    Tool(save_workflow, requires_approval=True),
+    Tool(run_workflow, requires_approval=True),
     Tool(list_pipelines),
     Tool(plan_pipeline),
     Tool(list_providers),

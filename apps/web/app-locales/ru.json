@@ -1415,7 +1415,8 @@
         "input": "Вход {{name}}",
         "output": "Выход {{name}}",
         "setting": "Настройка {{name}}"
-      }
+      },
+      "context": "Рабочий процесс: {{name}}"
     },
     "nodePacks": {
       "heading": "Пакеты узлов",
@@ -1444,6 +1445,9 @@
     },
     "actions": {
       "view": "Посмотреть {{asset}} {{version}}"
+    },
+    "context": {
+      "page": "Страница: {{name}}"
     }
   }
 }

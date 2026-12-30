@@ -151,6 +151,12 @@ def of_asset(project: Project, asset_id: str, version: str | None = None) -> dic
     return {"workflow": data, "problem": problem(project, data)}
 
 
+def asset_updated(project: Project, asset_id: str) -> float | None:
+    """When the asset's own workflow was last saved. An open editor watches it."""
+    path = _own_file(project, asset_id)
+    return path.stat().st_mtime if path.is_file() else None
+
+
 def save_of_asset(project: Project, asset_id: str, data: dict[str, Any]) -> dict:
     path = _own_file(project, asset_id)
     if data.get("schema") != SCHEMA:

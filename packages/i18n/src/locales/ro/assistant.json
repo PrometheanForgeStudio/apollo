@@ -67,5 +67,10 @@
     "other": "Sau scrie propriul răspuns",
     "answer": "Răspunde",
     "skip": "Omite"
+  },
+  "context": {
+    "remove": "Nu mai trimite {{name}}",
+    "add": "Adaugă această pagină",
+    "references": "Elemente de menționat"
   }
 }

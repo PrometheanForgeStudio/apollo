@@ -1409,7 +1409,8 @@
         "input": "इनपुट {{name}}",
         "output": "आउटपुट {{name}}",
         "setting": "सेटिंग {{name}}"
-      }
+      },
+      "context": "वर्कफ़्लो: {{name}}"
     },
     "nodePacks": {
       "heading": "नोड पैक",
@@ -1438,6 +1439,9 @@
     },
     "actions": {
       "view": "{{asset}} {{version}} देखें"
+    },
+    "context": {
+      "page": "पेज: {{name}}"
     }
   }
 }
