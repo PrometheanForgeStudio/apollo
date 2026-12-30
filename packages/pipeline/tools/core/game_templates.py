@@ -19,6 +19,32 @@ def _graph(nodes: list[dict], edges: list[dict], **asked: str) -> dict:
 _CUT = [_picture("picture", "picture"), {"id": "key", "type": "image.key"}, {"id": "trim", "type": "image.trim"}]
 _CUT_WIRES = [_wire("picture", "key"), _wire("key", "trim")]
 
+def _sampling(start: list[dict], wires: list[dict], denoise: float, **asked) -> dict:
+    """A checkpoint, two prompts and a sampler; `start` makes the node `latent`."""
+    return {
+        "inputs": {"checkpoint": {"title": "Checkpoint"}, "prompt": {"title": "Prompt"},
+                   "negative": {"title": "What to leave out", "default": ""}, **asked},
+        "nodes": [
+            {"id": "model", "type": "diffusion.checkpoint-loader-simple",
+             "params": {"ckpt_name": {"input": "checkpoint"}}},
+            {"id": "positive", "type": "diffusion.clip-text-encode", "params": {"text": {"input": "prompt"}}},
+            {"id": "negative", "type": "diffusion.clip-text-encode", "params": {"text": {"input": "negative"}}},
+            *start,
+            {"id": "sampler", "type": "diffusion.k-sampler", "params": {"denoise": denoise}},
+            {"id": "decode", "type": "diffusion.vae-decode"},
+        ],
+        "edges": [
+            _wire("model", "positive", "clip", "clip"), _wire("model", "negative", "clip", "clip"),
+            _wire("model", "sampler", "model", "model"),
+            _wire("positive", "sampler", "positive", "conditioning"),
+            _wire("negative", "sampler", "negative", "conditioning"),
+            *wires,
+            _wire("latent", "sampler", "latent_image", "latent"),
+            _wire("sampler", "decode", "samples", "latent"), _wire("model", "decode", "vae", "vae"),
+        ],
+    }
+
+
 # id -> category, title, description, graph
 GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
     "sprite-clean": (
@@ -84,5 +110,17 @@ GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
             [_wire("picture", "seamless"), _wire("seamless", "preview")],
             picture="Picture",
         ),
+    ),
+    "text-to-picture": (
+        "texture", "Text to picture, node by node", "A Stable Diffusion 1.5 checkpoint, sampled on this machine.",
+        _sampling([{"id": "latent", "type": "diffusion.empty-latent-image",
+                    "params": {"width": 512, "height": 512}}], [], 1.0),
+    ),
+    "picture-to-picture": (
+        "texture", "Redraw a picture, node by node",
+        "A Stable Diffusion 1.5 checkpoint draws over your picture, sampled on this machine.",
+        {**_sampling([_picture("picture", "picture"), {"id": "latent", "type": "diffusion.vae-encode"}],
+                     [_wire("picture", "latent", "pixels"), _wire("model", "latent", "vae", "vae")], 0.6,
+                     picture={"title": "Picture"})},
     ),
 }

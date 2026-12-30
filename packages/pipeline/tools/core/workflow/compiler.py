@@ -190,19 +190,26 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                     name = f"{nid}.{port}"
                     inputs[name] = _ref(nodes, stage_of, source, out)
                     wired[port] = {"input": name}
-            pack = nodepacks.PACKS[kind.pack]
-            if not nodepacks.approved(pack):
-                raise ValueError(f"approve the node pack {pack.name} on the Workflows page before it runs")
-            declared = pack.nodes[nodes[nid]["type"].rsplit(".", 1)[1]]
-            packs[pack.name] = {"hash": pack.hash, "licence": pack.licence}
-            titles.append(str(node.get("title") or kind.title))
+            title = str(node.get("title") or kind.title)
+            if kind.worker:  # Apollo's own
+                module, cls = kind.worker.split(".")
+                code = {"pack": kind.pack, "module": module, "class": cls, "function": "run", "builtin": True}
+                if kind.configure:
+                    values = kind.configure(nid, values, {}, params, title)[0]
+                    code["licence"] = values.pop("licence", None)
+            else:
+                pack = nodepacks.PACKS[kind.pack]
+                if not nodepacks.approved(pack):
+                    raise ValueError(f"approve the node pack {pack.name} on the Workflows page before it runs")
+                declared = pack.nodes[nodes[nid]["type"].rsplit(".", 1)[1]]
+                packs[pack.name] = {"hash": pack.hash, "licence": pack.licence}
+                code = {"pack": pack.name, "module": declared.module, "class": declared.name,
+                        "function": declared.function}
+            titles.append(title)
             graph.append(
                 {
                     "id": nid,
-                    "pack": pack.name,
-                    "module": declared.module,
-                    "class": declared.name,
-                    "function": declared.function,
+                    **code,
                     "params": values,
                     "inputs": wired,
                     "outputs": [[port, is_file(made)] for port, (made, _) in kind.outputs.items()],
@@ -210,10 +217,12 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                 }
             )
         approval = nodes[members[0]].get("approval") if len(members) == 1 else None
+        # One Apollo node among them, and the whole group needs the AI environment.
+        builtin = any(NODE_TYPES[nodes[nid]["type"]].worker for nid in members)
         return Stage(
             members[0],
-            capability="nodes.run",
-            provider="node-worker",
+            capability="diffusion.run" if builtin else "nodes.run",
+            provider="diffusers" if builtin else "node-worker",
             inputs=inputs,
             params={"graph": graph, "packs": packs},
             marks="generated",

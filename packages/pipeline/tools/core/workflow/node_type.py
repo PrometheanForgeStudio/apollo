@@ -37,6 +37,8 @@ class NodeType:
     editor: str = ""  # "reroute" or "note": it arranges the graph, and nothing of it runs
     # A custom node's: its pack, and what its class says about its settings.
     pack: str = ""
+    # `module.Class` in `diffusion/runtime/`: a built-in node that runs in the worker.
+    worker: str = ""
     choices: dict[str, tuple] = field(default_factory=dict)
     limits: dict[str, tuple] = field(default_factory=dict)
     lines: tuple[str, ...] = ()  # text settings that can run to several lines

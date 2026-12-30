@@ -171,6 +171,14 @@ _MODULES = (
     "basic.string_concatenate",
     "basic.string_replace",
     "basic.comfy_math_expression",
+    "diffusion.checkpoint_loader_simple",
+    "diffusion.clip_set_last_layer",
+    "diffusion.clip_text_encode",
+    "diffusion.conditioning_zero_out",
+    "diffusion.empty_latent_image",
+    "diffusion.k_sampler",
+    "diffusion.vae_encode",
+    "diffusion.vae_decode",
 )
 
 

@@ -13,7 +13,7 @@ from tools.lib.ai_defaults import ai_env_dir, mlx_venv_python
 
 # import name -> pip name, for the AI environment the picture tools run in.
 PYTHON = {"numpy": "numpy", "PIL": "pillow", "scipy": "scipy", "cv2": "opencv-python-headless",
-          "torch": "torch", "transformers": "transformers", "timm": "timm", "kornia": "kornia",
+          "torch": "torch", "diffusers": "diffusers", "transformers": "transformers", "timm": "timm", "kornia": "kornia",
           "mflux": "mflux", "huggingface_hub": "huggingface_hub", "trimesh": "trimesh", "rtree": "rtree"}
 if sys.platform != "darwin":
     del PYTHON["mflux"]                # runs on Apple's MLX only

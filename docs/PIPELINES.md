@@ -629,6 +629,26 @@ called "Workflow step: <node>": what changes something waits for approval there.
 holds the heavy queue. The node sends its prompt and context to the chosen model and does not ask
 for `--allow-remote`: choosing the model is the consent.
 
+### Loading and sampling nodes
+
+`diffusion.*` nodes hand a loaded model, text encodings and latents to each other in memory, so
+those connected that way run as one stage, in the node worker, with the AI environment's Python
+(provider `diffusers`). The stage takes its id from its first node; `VAEDecode` writes the picture.
+
+- **Checkpoints** are Stable Diffusion 1.x `.safetensors` files in `~/apollo/models/checkpoints` (or
+  `APOLLO_CHECKPOINTS`); a link to a file elsewhere will do. Apollo does not download one.
+- **Licence:** `<name>.licence.json` beside the file, such as
+  `{"licence": "conditional", "weights_licence": "CreativeML OpenRAIL-M", "source_url": "…"}`.
+  Without it the licence is `unknown`. A `non-commercial` or `territory-restricted` checkpoint does
+  not run.
+- **No safety checker:** pictures are not filtered.
+- **Samplers:** `euler`, `euler_ancestral`, `heun`, `dpmpp_2m`, `ddim`, `uni_pc`. `karras` and
+  `exponential` work with all but `euler_ancestral` and `ddim`.
+- The same seed and settings do not give ComfyUI's picture. Prompt weights such as `(word:1.2)` are
+  read as text. There is no batch size: a port is one file.
+- A node that is not one of these cannot sit between two that share values, such as a picture
+  operation between `VAEDecode` and a `VAEEncode` using the same loader. A second loader can.
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |

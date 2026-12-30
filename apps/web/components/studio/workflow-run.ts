@@ -34,10 +34,14 @@ export type NodeRun = {
   gate?: { stage: string; readFirst: boolean }
 }
 
+/** Custom, loading and sampling nodes run in a worker. */
+const inWorker = (node: GraphNode) =>
+  node.type.startsWith("custom.") || node.type.startsWith("diffusion.")
+
 function stagesOf(node: GraphNode, rec: VersionRecord) {
   if (node.type === "engine.export") return EXPORT
-  if (!node.type.startsWith("custom.")) return [node.id]
-  // Custom nodes that share values in memory run as one stage.
+  if (!inWorker(node)) return [node.id]
+  // Worker nodes that share values in memory run as one stage.
   return rec.plan
     .filter((row) =>
       (row.params?.graph as { id: string }[] | undefined)?.some(
@@ -73,9 +77,8 @@ function nodeRuns(graph: Graph, rec: VersionRecord) {
     if (kept && kept.nodes.find((n) => n.id === node.id)?.type !== node.type)
       continue
     // A use of a subgraph shows what all its nodes did.
-    const stages = (members.get(node.id) ?? [node]).flatMap((n) =>
-      stagesOf(n, rec)
-    )
+    const inside = members.get(node.id) ?? [node]
+    const stages = inside.flatMap((n) => stagesOf(n, rec))
     if (!stages.some((id) => rec.plan.some((row) => row.id === id))) continue
     const states = stages.flatMap((id) => rec.stages[id] ?? [])
     const state = states.sort(
@@ -88,7 +91,12 @@ function nodeRuns(graph: Graph, rec: VersionRecord) {
     runs[node.id] = {
       status: rec.interrupted && status === "running" ? "interrupted" : status,
       state,
-      made: shownBy(rec, stages),
+      // A worker's stage holds the files of all its nodes, each named after the one that made it.
+      made: shownBy(rec, stages).filter(
+        (a) =>
+          !inside.every(inWorker) ||
+          inside.some((n) => a.name.startsWith(`${n.id}.`))
+      ),
       gate: waits && {
         stage: waits.stage_id,
         readFirst: READ_FIRST.test(waits.stage_id),

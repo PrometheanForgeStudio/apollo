@@ -136,6 +136,9 @@ The limit of this: a custom node named in an approved workflow does whatever its
 change in ComfyUI after the approval. Start ComfyUI with `--offline` and without ComfyUI-Manager;
 Apollo does not check that you did.
 
+The loading nodes (`diffusion.*`) read `.safetensors` checkpoints only, with the Hugging Face
+libraries set offline. A pickled `.ckpt` is never listed.
+
 ## 6. Licence safety (legal, not security, but enforced the same way)
 
 - `tools/lib/licences.py` deny-list (MusicGen, AudioGen, AudioLDM2, FLUX.1-dev, FLUX.2 klein 9B,

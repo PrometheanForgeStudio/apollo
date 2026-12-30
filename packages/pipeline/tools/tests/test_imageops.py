@@ -203,7 +203,10 @@ class OperationTest(unittest.TestCase):
 
     def test_every_game_template_runs_on_pictures(self):
         picture = self.picture((32, 32), WHITE, [((8, 4, 24, 28), RED)])
-        for name in set(GAME_TEMPLATES) - {"sprite-svg"}:  # test_drawing runs that one
+        # test_drawing runs the SVG one; one with a model is compiled in test_diffusion.
+        needs_a_model = {name for name, (*_, graph) in GAME_TEMPLATES.items()
+                         if any(n["type"].startswith("diffusion.") for n in graph["nodes"])}
+        for name in set(GAME_TEMPLATES) - {"sprite-svg"} - needs_a_model:
             with self.subTest(name):
                 data = workflow_library.build(name)
                 library = Library(self.dir / f"library-{name}")

@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tools.core import nodes as nodepacks, procs
+from tools.core import diffusion, nodes as nodepacks, procs
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -43,11 +43,19 @@ class NodeWorker(Provider):
     def detect(self) -> ProviderStatus:
         return ProviderStatus(True, None, str(WORKER))
 
+    def python(self) -> str:
+        return sys.executable
+
+    def environment(self) -> dict | None:
+        return None
+
     def run(self, ctx: StageContext) -> StageOutput:
         graph, packs = ctx.params["graph"], ctx.params["packs"]
         out = ctx.work_dir.resolve()
         with tempfile.TemporaryDirectory() as tmp:
             code = {name: str(copy_approved(name, p["hash"], Path(tmp))) for name, p in packs.items()}
+            if any(node.get("builtin") for node in graph):  # Apollo's own code: nothing to approve
+                code["diffusion"] = str(diffusion.RUNTIME)
             nodes = [{**node, "inputs": {port: {"file": str(ctx.inputs[source["input"]].resolve())}
                                          if "input" in source else source
                                          for port, source in node["inputs"].items()}}
@@ -56,11 +64,12 @@ class NodeWorker(Provider):
             request.write_text(json.dumps({"packs": code, "nodes": nodes, "out": str(out),
                                            "result": str(result)}), encoding="utf-8")
             # -I: nothing from the environment or the current folder is imported; -B: no bytecode.
-            procs.run([sys.executable, "-I", "-B", WORKER, request], ctx.log, cwd=Path(tmp),
+            procs.run([self.python(), "-I", "-B", WORKER, request], ctx.log, cwd=Path(tmp), env=self.environment(),
                       timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
             made = json.loads(result.read_text(encoding="utf-8"))
         kinds = {f"{node['id']}.{port}": kind for node in graph for port, kind in node["kinds"].items()}
         artifacts = {name: out / path for name, path in made.items()}
+        said = [p["licence"] for p in packs.values()] + [node["licence"] for node in graph if node.get("licence")]
         return StageOutput(artifacts,
                            kinds={name: kinds[name] + Path(made[name]).suffix.lower() for name in artifacts},
-                           licences=[LicenceRecord.from_dict(p["licence"]) for p in packs.values()])
+                           licences=[LicenceRecord.from_dict(record) for record in said])

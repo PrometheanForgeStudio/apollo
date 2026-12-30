@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from tools.core import optin, segment
+from tools.core import diffusion, optin, segment
 from tools.core import realesrgan_setup as esrgan_setup
 from tools.core import sdcpp_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
@@ -18,7 +18,8 @@ FLUX = ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d
 BIREFNET = ("ZhengPeng7/BiRefNet", "ee8863f3d5a45cee9a24359528309b5b8b8ced06", None)
 SAM2 = (segment.REPO, segment.REVISION, segment.FILES)
 XPIXEL = (pixelize.REPO, pixelize.REVISION, [pixelize.LORA, "README.md"])
-HUB = {"flux2-klein": FLUX, "birefnet": BIREFNET, "sam2": SAM2, "xpixel": XPIXEL}   # Hugging Face downloads
+SD15 = (diffusion.CONFIG_REPO, diffusion.CONFIG_REVISION, diffusion.CONFIG_FILES)
+HUB = {"flux2-klein": FLUX, "birefnet": BIREFNET, "sam2": SAM2, "xpixel": XPIXEL, "sd15-settings": SD15}   # Hugging Face downloads
 
 
 def _snapshot(repo: str, revision: str) -> Path:
@@ -34,7 +35,10 @@ def hub_models() -> list[Component]:
             ("sam2", "SAM 2.1 large", "finds where each animation part sits on a 2D picture", SAM2, 0.9, "Apache-2.0",
              "model.safetensors", []),
             ("xpixel", "XPixel (pixel-art LoRA)", "redraws a picture as true pixel art", XPIXEL, 0.1,
-             "CC-BY-SA-4.0 (credit required, share alike)", pixelize.LORA, ["flux2-klein"])):
+             "CC-BY-SA-4.0 (credit required, share alike)", pixelize.LORA, ["flux2-klein"]),
+            ("sd15-settings", "Stable Diffusion 1.5 settings", "what the loading and sampling nodes read a "
+             "checkpoint with (bring your own .safetensors)", SD15, 0.002, "CreativeML OpenRAIL-M",
+             "unet/config.json", [])):
         folder = _snapshot(repo, revision)
         here = (folder / probe).is_file()
         out.append(Component(cid, name, "model", purpose, licence, f"https://huggingface.co/{repo}", size, here,
