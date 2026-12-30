@@ -1335,7 +1335,6 @@
       "redo": "Opnieuw",
       "arrange": "Ordenen",
       "canvas": "Workflowgraaf",
-      "pick": "Kies een knooppunt om de instellingen te wijzigen.",
       "title": "Titel",
       "approval": "Goedkeuring",
       "deleteNode": "Knooppunt verwijderen",
@@ -1350,7 +1349,7 @@
       "library": "Bibliotheek",
       "use": "{{name}} gebruiken",
       "useAction": "Gebruiken",
-      "duplicate": "{{name}} dupliceren",
+      "duplicate": "Knooppunt dupliceren",
       "copyName": "Kopie van {{name}}",
       "select": "Selecteren",
       "pan": "Verschuiven",
@@ -1390,6 +1389,9 @@
       "addGroup": "Groep toevoegen",
       "groupTitle": "Groepstitel",
       "settingsOnNodes": "Instellingen op nodes",
+      "minimap": "Minikaart",
+      "snap": "Op raster uitlijnen",
+      "nodeSettings": "Knooppuntinstellingen",
       "randomSeed": "Willekeurige seed",
       "sharedNone": "Een invoer delen…",
       "sharedInput": "Invoer {{name}} gebruiken",
@@ -1412,7 +1414,21 @@
         "setting": "Instelling {{name}}"
       },
       "context": "Workflow: {{name}}",
-      "defaultModel": "Standaardmodel gebruiken"
+      "defaultModel": "Standaardmodel gebruiken",
+      "families": {
+        "image": "Afbeelding",
+        "game": "2D-game",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Audio",
+        "basic": "Basis",
+        "files": "Bestanden",
+        "output": "Controle en export",
+        "more": "Overige"
+      },
+      "moreNodes": "Meer knooppunten",
+      "nodeOptions": "Knooppuntopties",
+      "turnOn": "Inschakelen"
     },
     "nodePacks": {
       "heading": "Nodepakketten",

@@ -39,10 +39,11 @@ test("nodes are muted, noted, grouped and dropped in", async ({
   await add(page, "mesh.procedural")
   await add(page, "mesh.inspect")
 
-  // Muted from the panel, and back by the key.
-  await node(page, "mesh.inspect").click()
-  await page.getByLabel("This node").click()
-  await page.getByRole("option", { name: "Muted" }).click()
+  // Muted from the node's menu, and back by the key.
+  await node(page, "mesh.inspect")
+    .getByRole("button", { name: "Node options" })
+    .click()
+  await page.getByRole("menuitem", { name: "Muted" }).click()
   await expect(node(page, "mesh.inspect")).toContainText("Muted")
   // Nothing is connected to it, and muted it does not need to be.
   await expect(
@@ -55,11 +56,9 @@ test("nodes are muted, noted, grouped and dropped in", async ({
   await expect(node(page, "mesh.inspect")).toContainText("Bypassed")
 
   // A setting changed on the node itself, and a seed rolled there.
-  await page.getByRole("button", { name: "Settings on nodes" }).click()
   await node(page, "mesh.procedural")
     .getByRole("button", { name: "Random seed" })
     .click()
-  await page.getByRole("button", { name: "Settings on nodes" }).click()
 
   await add(page, "utility.note")
   const note = page.getByLabel("Note text")
@@ -254,7 +253,7 @@ test("nodes are packed into a subgraph, opened, used twice and unpacked", async 
   const first = (await at("background").boundingBox())!
   const last = (await at("pixelize").boundingBox())!
   await page.keyboard.down("Shift")
-  await page.mouse.move(first.x + 10, first.y - 30)
+  await page.mouse.move(first.x + 10, first.y - 12)
   await page.mouse.down()
   await page.mouse.move(last.x + last.width - 10, last.y + last.height + 30, {
     steps: 8,
@@ -308,10 +307,12 @@ test("nodes are packed into a subgraph, opened, used twice and unpacked", async 
   ).toEqual({ canvas: 48 })
 
   // Unpacked, the node is its nodes again, with the settings it was given.
-  await at("subgraph-2").click()
-  await page.getByRole("button", { name: "Delete node" }).click()
-  await at("subgraph").click()
-  await page.getByRole("button", { name: "Unpack" }).click()
+  const menu = async (id: string, item: string) => {
+    await at(id).getByRole("button", { name: "Node options" }).click()
+    await page.getByRole("menuitem", { name: item }).click()
+  }
+  await menu("subgraph-2", "Delete node")
+  await menu("subgraph", "Unpack")
   await expect(at("pixelize")).toBeVisible()
   await expect(page.locator(".react-flow__edge")).toHaveCount(2)
   await save(page)
@@ -377,4 +378,73 @@ test("a subgraph runs, and its node shows what its nodes made", async ({
     "procedural",
     "inspect",
   ])
+})
+
+test("nodes are added from the wheel, copied, and reconnected", async ({
+  page,
+  apollo,
+}) => {
+  await apollo.newGame()
+  await apollo.put("/api/studio/workflows/wheel", {
+    workflow: {
+      schema: "apollo.workflow/1",
+      id: "wheel",
+      nodes: [
+        {
+          id: "procedural",
+          type: "mesh.procedural",
+          position: { x: 0, y: 0 },
+        },
+      ],
+      edges: [],
+    },
+  })
+  await page.goto("/workflows/edit/?id=wheel")
+  const at = (id: string) => page.locator(`.react-flow__node[data-id="${id}"]`)
+  const edges = page.locator(".react-flow__edge")
+  const canvas = page.getByRole("group", { name: "Workflow graph" })
+  const wheel = page.getByRole("menu", { name: "Add node" })
+  await expect(at("procedural")).toBeVisible()
+  const box = (await canvas.boundingBox())!
+  const empty = { x: box.width - 200, y: box.height / 2 }
+
+  // Right-click on nothing, a family, one of its nodes.
+  await canvas
+    .locator(".react-flow__pane")
+    .click({ button: "right", position: empty })
+  await expect(wheel).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(wheel).toHaveCount(0)
+
+  // A wire let go on nothing offers what it can be joined to.
+  await at("procedural").locator('.source[data-handleid="mesh"]').hover()
+  await page.mouse.down()
+  await page.mouse.move(box.x + empty.x, box.y + empty.y, { steps: 8 })
+  await page.mouse.up()
+  await expect(wheel.getByRole("menuitem", { name: "Audio" })).toHaveCount(0)
+  await wheel.getByRole("menuitem", { name: "3D", exact: true }).hover()
+  await expect(
+    wheel.getByRole("menuitem", { name: /\(mesh\.inspect\)/ })
+  ).toBeVisible()
+  await page.screenshot({ path: "test-results/wheel.png" })
+  await wheel.getByRole("menuitem", { name: /\(mesh\.inspect\)/ }).click()
+  await expect(at("inspect")).toBeVisible()
+  await expect(edges).toHaveCount(1)
+  await page.screenshot({ path: "test-results/wheel-added.png" })
+
+  await at("inspect").getByRole("button", { name: "Node options" }).click()
+  await page.getByRole("menuitem", { name: "Duplicate node" }).click()
+  await expect(at("inspect-2")).toBeVisible()
+
+  // The wire's end is dragged off its input and let go on nothing.
+  const end = (await page
+    .locator(".react-flow__edgeupdater-target")
+    .boundingBox())!
+  await page.mouse.move(end.x + 3, end.y + end.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 60, box.y + 60, { steps: 8 })
+  await page.mouse.up()
+  await expect(edges).toHaveCount(0)
+  await expect(wheel).toHaveCount(0)
+  await expect(page.locator(".react-flow__minimap")).toBeVisible()
 })

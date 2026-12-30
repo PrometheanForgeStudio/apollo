@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next"
 import {
   AudioLinesIcon,
   BoxIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
   FileIcon,
   FileTextIcon,
   ImageIcon,
@@ -27,7 +29,11 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { EditorContext } from "@/components/studio/editor/editor-context"
+import { NodeActions } from "@/components/studio/editor/node-actions"
+import { NodeOptions } from "@/components/studio/editor/node-options"
 import { NodeSettings } from "@/components/studio/editor/node-settings"
+import { NodeTitle } from "@/components/studio/editor/node-title"
+import { setMode } from "@/lib/studio/workflow-edit"
 import { NoteCard } from "@/components/studio/editor/note-card"
 import { RerouteCard } from "@/components/studio/editor/reroute-card"
 
@@ -100,6 +106,42 @@ const ICONS: Record<string, typeof BoxIcon> = {
   text: TypeIcon,
 }
 
+/** The colour a node goes by: of what it makes, or of what it takes. */
+export const tintOf = (
+  outputs: Record<string, string>,
+  inputs: Record<string, string>
+) => colour(Object.values(outputs)[0] ?? Object.values(inputs)[0] ?? "other")
+
+function PortHandle({
+  name,
+  kind,
+  side,
+  top,
+}: {
+  name: string
+  kind: string
+  side: "target" | "source"
+  /** Where on its row; in the middle when not said. */
+  top?: number
+}) {
+  const left = side === "target"
+  return (
+    <Handle
+      id={name}
+      type={side}
+      position={left ? Position.Left : Position.Right}
+      style={{
+        [left ? "left" : "right"]: -13,
+        ...(top === undefined ? {} : { top }),
+        width: 11,
+        height: 11,
+        border: `2px solid ${colour(kind)}`,
+        background: colour(kind),
+      }}
+    />
+  )
+}
+
 function Ports({
   ports,
   side,
@@ -115,18 +157,7 @@ function Ports({
           key={name}
           className="relative font-mono text-xs leading-6 text-muted-foreground"
         >
-          <Handle
-            id={name}
-            type={side}
-            position={left ? Position.Left : Position.Right}
-            style={{
-              [left ? "left" : "right"]: -13,
-              width: 11,
-              height: 11,
-              border: `2px solid ${colour(kind)}`,
-              background: colour(kind),
-            }}
-          />
+          <PortHandle name={name} kind={kind} side={side} />
           {name}
         </li>
       ))}
@@ -236,6 +267,15 @@ function Result({
           {run.state.error}
         </p>
       ) : null}
+      {run.gate?.readFirst ? (
+        <Button size="sm" variant="outline" onClick={run.onRead}>
+          {t("panels.readFirst")}
+        </Button>
+      ) : run.gate ? (
+        <DecideButtons
+          onDecide={(approve) => run.onDecide(run.gate!.stage, approve)}
+        />
+      ) : null}
       {pictures.length ? (
         <div className="grid grid-cols-2 gap-1">
           {pictures.map((art) => (
@@ -282,15 +322,6 @@ function Result({
           ))}
         </div>
       ) : null}
-      {run.gate?.readFirst ? (
-        <Button size="sm" variant="outline" onClick={run.onRead}>
-          {t("panels.readFirst")}
-        </Button>
-      ) : run.gate ? (
-        <DecideButtons
-          onDecide={(approve) => run.onDecide(run.gate!.stage, approve)}
-        />
-      ) : null}
     </div>
   )
 }
@@ -311,11 +342,28 @@ export function EditorCard({
   const { onRunTo } = React.useContext(CanvasContext)
   const editor = React.useContext(EditorContext)
   const measure = useUpdateNodeInternals()
+  const [folded, setFolded] = React.useState<boolean>()
+  const params = Object.keys(kind?.params ?? {})
+  const shown = !!editor && params.length > 0 && !(folded ?? !editor.settings)
   const ports = Object.keys(inputs).join()
-  React.useEffect(() => measure(id), [measure, id, ports])
+  React.useEffect(
+    () => measure(id),
+    [measure, id, ports, shown, selected, node.params]
+  )
   const outputs = kind?.outputs ?? {}
-  const tint = colour(
-    Object.values(outputs)[0] ?? Object.values(inputs)[0] ?? "other"
+  const tint = tintOf(outputs, inputs)
+  // A setting's port sits beside its field while that is on screen, with the others when not.
+  const beside = new Set(
+    shown
+      ? params.filter(
+          (name) =>
+            !(name in (kind?.inputs ?? {})) &&
+            !(node.type === "agent.run" && name === "model")
+        )
+      : []
+  )
+  const listed = Object.fromEntries(
+    Object.entries(inputs).filter(([name]) => !beside.has(name))
   )
   const Icon = ICONS[node.type.split(".")[0]!] ?? WorkflowIcon
   if (kind?.editor === "note")
@@ -343,17 +391,30 @@ export function EditorCard({
       >
         <Icon className="size-4 shrink-0" style={{ color: tint }} />
         <span className="grid min-w-0 flex-1">
-          <span className="truncate text-sm font-medium">
-            {node.title ?? kind?.title ?? node.type}
-          </span>
+          <NodeTitle
+            node={node}
+            fallback={kind?.title ?? node.type}
+            selected={!!selected}
+          />
           <span className="truncate font-mono text-xs text-muted-foreground">
             {node.type}
           </span>
         </span>
-        {node.mode ? (
-          <span className="text-xs text-muted-foreground">
-            {t(`workflows.modes.${node.mode}`)}
-          </span>
+        {params.length ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="nodrag nopan"
+            aria-label={t("workflows.nodeSettings")}
+            title={t("workflows.nodeSettings")}
+            aria-expanded={shown}
+            onClick={(e) => {
+              e.stopPropagation()
+              setFolded(shown)
+            }}
+          >
+            {shown ? <ChevronDownIcon /> : <ChevronRightIcon />}
+          </Button>
         ) : null}
         {kind?.subgraph ? (
           <Button
@@ -385,23 +446,57 @@ export function EditorCard({
             <PlayIcon />
           </Button>
         ) : null}
+        <NodeActions node={node} kind={kind} />
       </div>
+      {node.mode && editor ? (
+        <div
+          role="status"
+          className="flex items-center gap-2 border-b bg-amber-500/15 px-3 py-1.5 text-xs font-medium"
+        >
+          <span className="flex-1">{t(`workflows.modes.${node.mode}`)}</span>
+          <Button
+            variant="outline"
+            size="xs"
+            className="nodrag nopan"
+            onClick={(e) => {
+              e.stopPropagation()
+              editor.commit((g) => setMode(g, [id], undefined))
+            }}
+          >
+            {t("workflows.turnOn")}
+          </Button>
+        </div>
+      ) : null}
       <div className="flex justify-between gap-2 p-3">
-        <Ports ports={inputs} side="target" />
+        <Ports ports={listed} side="target" />
         <Ports ports={outputs} side="source" />
       </div>
-      {editor?.settings && Object.keys(kind?.params ?? {}).length ? (
-        <div className="nodrag nowheel grid max-h-80 gap-2 overflow-y-auto border-t p-3">
+      {/* Above the settings: a decision that is waited for stays in view. */}
+      {run ? <Result run={run} selected={!!selected} /> : null}
+      {shown ? (
+        <div className="nodrag grid cursor-default gap-2 border-t p-3">
           <NodeSettings
             graph={editor.graph}
             node={node}
             kinds={editor.kinds}
             commit={editor.commit}
-            where="card"
+            expanded={!!selected}
+            handle={(name) =>
+              beside.has(name) && inputs[name] ? (
+                <PortHandle
+                  name={name}
+                  kind={inputs[name]}
+                  side="target"
+                  top={8}
+                />
+              ) : null
+            }
           />
         </div>
       ) : null}
-      {run ? <Result run={run} selected={!!selected} /> : null}
+      {kind && (shown || selected) ? (
+        <NodeOptions node={node} kind={kind} />
+      ) : null}
     </div>
   )
 }

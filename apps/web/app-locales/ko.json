@@ -1335,7 +1335,6 @@
       "redo": "다시 실행",
       "arrange": "정렬",
       "canvas": "워크플로 그래프",
-      "pick": "설정을 바꿀 노드를 선택하세요.",
       "title": "제목",
       "approval": "승인",
       "deleteNode": "노드 삭제",
@@ -1350,7 +1349,7 @@
       "library": "라이브러리",
       "use": "{{name}} 사용",
       "useAction": "사용",
-      "duplicate": "{{name}} 복제",
+      "duplicate": "노드 복제",
       "copyName": "{{name}} 사본",
       "select": "선택",
       "pan": "이동",
@@ -1390,6 +1389,9 @@
       "addGroup": "그룹 추가",
       "groupTitle": "그룹 제목",
       "settingsOnNodes": "노드에 설정 표시",
+      "minimap": "미니맵",
+      "snap": "격자에 맞추기",
+      "nodeSettings": "노드 설정",
       "randomSeed": "무작위 시드",
       "sharedNone": "입력 공유…",
       "sharedInput": "입력 {{name}} 사용",
@@ -1412,7 +1414,21 @@
         "setting": "설정 {{name}}"
       },
       "context": "워크플로: {{name}}",
-      "defaultModel": "기본 모델 사용"
+      "defaultModel": "기본 모델 사용",
+      "families": {
+        "image": "이미지",
+        "game": "2D 게임",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "오디오",
+        "basic": "기본",
+        "files": "파일",
+        "output": "검사 및 내보내기",
+        "more": "기타"
+      },
+      "moreNodes": "노드 더 보기",
+      "nodeOptions": "노드 옵션",
+      "turnOn": "켜기"
     },
     "nodePacks": {
       "heading": "노드 팩",

@@ -1341,7 +1341,6 @@
       "redo": "Ponów",
       "arrange": "Ułóż",
       "canvas": "Graf przepływu",
-      "pick": "Wybierz węzeł, aby zmienić jego ustawienia.",
       "title": "Tytuł",
       "approval": "Zatwierdzenie",
       "deleteNode": "Usuń węzeł",
@@ -1356,7 +1355,7 @@
       "library": "Biblioteka",
       "use": "Użyj {{name}}",
       "useAction": "Użyj",
-      "duplicate": "Duplikuj {{name}}",
+      "duplicate": "Powiel węzeł",
       "copyName": "{{name}} – kopia",
       "select": "Zaznacz",
       "pan": "Przesuwaj",
@@ -1396,6 +1395,9 @@
       "addGroup": "Dodaj grupę",
       "groupTitle": "Tytuł grupy",
       "settingsOnNodes": "Ustawienia na węzłach",
+      "minimap": "Minimapa",
+      "snap": "Przyciągaj do siatki",
+      "nodeSettings": "Ustawienia węzła",
       "randomSeed": "Losowy seed",
       "sharedNone": "Współdziel wejście…",
       "sharedInput": "Użyj wejścia {{name}}",
@@ -1418,7 +1420,21 @@
         "setting": "Ustawienie {{name}}"
       },
       "context": "Przepływ pracy: {{name}}",
-      "defaultModel": "Użyj modelu domyślnego"
+      "defaultModel": "Użyj modelu domyślnego",
+      "families": {
+        "image": "Obraz",
+        "game": "Gra 2D",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Dźwięk",
+        "basic": "Podstawowe",
+        "files": "Pliki",
+        "output": "Kontrola i eksport",
+        "more": "Inne"
+      },
+      "moreNodes": "Więcej węzłów",
+      "nodeOptions": "Opcje węzła",
+      "turnOn": "Włącz"
     },
     "nodePacks": {
       "heading": "Pakiety węzłów",

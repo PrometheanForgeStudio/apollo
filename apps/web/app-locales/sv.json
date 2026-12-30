@@ -1335,7 +1335,6 @@
       "redo": "Gör om",
       "arrange": "Ordna",
       "canvas": "Arbetsflödesgraf",
-      "pick": "Välj en nod för att ändra dess inställningar.",
       "title": "Titel",
       "approval": "Godkännande",
       "deleteNode": "Ta bort nod",
@@ -1350,7 +1349,7 @@
       "library": "Bibliotek",
       "use": "Använd {{name}}",
       "useAction": "Använd",
-      "duplicate": "Duplicera {{name}}",
+      "duplicate": "Duplicera nod",
       "copyName": "Kopia av {{name}}",
       "select": "Markera",
       "pan": "Panorera",
@@ -1390,6 +1389,9 @@
       "addGroup": "Lägg till grupp",
       "groupTitle": "Gruppens rubrik",
       "settingsOnNodes": "Inställningar på noder",
+      "minimap": "Minikarta",
+      "snap": "Fäst mot rutnät",
+      "nodeSettings": "Nodens inställningar",
       "randomSeed": "Slumpmässigt frö",
       "sharedNone": "Dela en indata…",
       "sharedInput": "Använd indata {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Inställning {{name}}"
       },
       "context": "Arbetsflöde: {{name}}",
-      "defaultModel": "Använd standardmodellen"
+      "defaultModel": "Använd standardmodellen",
+      "families": {
+        "image": "Bild",
+        "game": "2D-spel",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Ljud",
+        "basic": "Grundläggande",
+        "files": "Filer",
+        "output": "Kontroll och export",
+        "more": "Övrigt"
+      },
+      "moreNodes": "Fler noder",
+      "nodeOptions": "Nodalternativ",
+      "turnOn": "Aktivera"
     },
     "nodePacks": {
       "heading": "Nodpaket",

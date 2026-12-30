@@ -40,7 +40,11 @@ export function Typed({
   }
   // Undo changes the value underneath: the key starts the field over from it.
   return type === "lines" ? (
-    <Textarea key={value} {...field} className="max-h-96 font-mono text-xs" />
+    <Textarea
+      key={value}
+      {...field}
+      className="nowheel max-h-48 font-mono text-xs"
+    />
   ) : (
     <Input
       key={value}

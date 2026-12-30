@@ -1335,7 +1335,6 @@
       "redo": "Ulangi",
       "arrange": "Rapikan",
       "canvas": "Graf alur kerja",
-      "pick": "Pilih node untuk mengubah pengaturannya.",
       "title": "Judul",
       "approval": "Persetujuan",
       "deleteNode": "Hapus node",
@@ -1350,7 +1349,7 @@
       "library": "Pustaka",
       "use": "Gunakan {{name}}",
       "useAction": "Gunakan",
-      "duplicate": "Duplikatkan {{name}}",
+      "duplicate": "Gandakan node",
       "copyName": "Salinan {{name}}",
       "select": "Pilih",
       "pan": "Geser",
@@ -1390,6 +1389,9 @@
       "addGroup": "Tambah grup",
       "groupTitle": "Judul grup",
       "settingsOnNodes": "Pengaturan pada node",
+      "minimap": "Peta mini",
+      "snap": "Tempel ke kisi",
+      "nodeSettings": "Pengaturan node",
       "randomSeed": "Seed acak",
       "sharedNone": "Bagikan input…",
       "sharedInput": "Gunakan input {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Pengaturan {{name}}"
       },
       "context": "Alur kerja: {{name}}",
-      "defaultModel": "Gunakan model bawaan"
+      "defaultModel": "Gunakan model bawaan",
+      "families": {
+        "image": "Gambar",
+        "game": "Game 2D",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Audio",
+        "basic": "Dasar",
+        "files": "Berkas",
+        "output": "Periksa & ekspor",
+        "more": "Lainnya"
+      },
+      "moreNodes": "Node lainnya",
+      "nodeOptions": "Opsi node",
+      "turnOn": "Aktifkan"
     },
     "nodePacks": {
       "heading": "Paket node",

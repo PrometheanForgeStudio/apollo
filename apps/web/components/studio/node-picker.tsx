@@ -22,10 +22,13 @@ export function NodePicker({
   graph,
   kinds,
   onPick,
+  onClose,
 }: {
   graph: Graph
   kinds: NodeKinds
   onPick: (type: string) => void
+  /** Given, the picker is open without a button of its own until this is called. */
+  onClose?: () => void
 }) {
   const { t } = useTranslation("studio")
   const [open, setOpen] = React.useState(false)
@@ -48,15 +51,18 @@ export function NodePicker({
 
   return (
     <Dialog
-      open={open}
+      open={onClose ? true : open}
       onOpenChange={(next) => {
+        if (!next) onClose?.()
         setOpen(next)
         setSearch("")
       }}
     >
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        <PlusIcon data-icon="inline-start" /> {t("workflows.addNode")}
-      </DialogTrigger>
+      {onClose ? null : (
+        <DialogTrigger render={<Button size="sm" variant="outline" />}>
+          <PlusIcon data-icon="inline-start" /> {t("workflows.addNode")}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("workflows.addNode")}</DialogTitle>

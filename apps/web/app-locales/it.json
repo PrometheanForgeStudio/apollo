@@ -1335,7 +1335,6 @@
       "redo": "Ripeti",
       "arrange": "Disponi",
       "canvas": "Grafo del flusso",
-      "pick": "Seleziona un nodo per cambiarne le impostazioni.",
       "title": "Titolo",
       "approval": "Approvazione",
       "deleteNode": "Elimina nodo",
@@ -1350,7 +1349,7 @@
       "library": "Libreria",
       "use": "Usa {{name}}",
       "useAction": "Usa",
-      "duplicate": "Duplica {{name}}",
+      "duplicate": "Duplica nodo",
       "copyName": "Copia di {{name}}",
       "select": "Seleziona",
       "pan": "Sposta",
@@ -1390,6 +1389,9 @@
       "addGroup": "Aggiungi gruppo",
       "groupTitle": "Titolo del gruppo",
       "settingsOnNodes": "Impostazioni sui nodi",
+      "minimap": "Minimappa",
+      "snap": "Allinea alla griglia",
+      "nodeSettings": "Impostazioni del nodo",
       "randomSeed": "Seed casuale",
       "sharedNone": "Condividi un input…",
       "sharedInput": "Usa l’input {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Impostazione {{name}}"
       },
       "context": "Flusso di lavoro: {{name}}",
-      "defaultModel": "Usa il modello predefinito"
+      "defaultModel": "Usa il modello predefinito",
+      "families": {
+        "image": "Immagine",
+        "game": "Gioco 2D",
+        "mesh": "3D",
+        "ai": "IA",
+        "audio": "Audio",
+        "basic": "Base",
+        "files": "File",
+        "output": "Verifica ed esporta",
+        "more": "Altro"
+      },
+      "moreNodes": "Altri nodi",
+      "nodeOptions": "Opzioni del nodo",
+      "turnOn": "Attiva"
     },
     "nodePacks": {
       "heading": "Pacchetti di nodi",

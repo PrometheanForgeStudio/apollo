@@ -1335,7 +1335,6 @@
       "redo": "重做",
       "arrange": "整理",
       "canvas": "工作流图",
-      "pick": "选择一个节点以更改设置。",
       "title": "标题",
       "approval": "审批",
       "deleteNode": "删除节点",
@@ -1350,7 +1349,7 @@
       "library": "模板库",
       "use": "使用 {{name}}",
       "useAction": "使用",
-      "duplicate": "复制 {{name}}",
+      "duplicate": "复制节点",
       "copyName": "{{name}} 副本",
       "select": "选择",
       "pan": "平移",
@@ -1390,6 +1389,9 @@
       "addGroup": "添加分组",
       "groupTitle": "分组标题",
       "settingsOnNodes": "在节点上显示设置",
+      "minimap": "小地图",
+      "snap": "对齐到网格",
+      "nodeSettings": "节点设置",
       "randomSeed": "随机种子",
       "sharedNone": "共用输入…",
       "sharedInput": "使用输入 {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "设置 {{name}}"
       },
       "context": "工作流：{{name}}",
-      "defaultModel": "使用默认模型"
+      "defaultModel": "使用默认模型",
+      "families": {
+        "image": "图像",
+        "game": "2D 游戏",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "音频",
+        "basic": "基础",
+        "files": "文件",
+        "output": "检查与导出",
+        "more": "其他"
+      },
+      "moreNodes": "更多节点",
+      "nodeOptions": "节点选项",
+      "turnOn": "启用"
     },
     "nodePacks": {
       "heading": "节点包",

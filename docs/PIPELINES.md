@@ -553,8 +553,15 @@ deletes and arranges nodes; **Undo** and **Redo** (⌘Z and ⇧⌘Z, or Ctrl) ta
 graph, never a run or a file, until the page is left. An unfinished graph can be saved; it says what
 it lacks and cannot run. `workflow types` and `workflow validate` are what the editor reads; unlike
 `check`, `validate` compiles the graph without planning a run. **Add node** finds a node
-type by name. A node with more than one provider has a list of them. **Ask at each run** on a setting
-makes it an input, whose default is what the setting was.
+type by name. A right-click on the empty canvas, or a connection let go there, opens a wheel of node
+families with their nodes around it; after a connection it offers only what can be joined, and joins it.
+
+Everything about a node is on the node: its settings, each with the port that can fill it, its
+provider and its gate. Its `⋯` menu mutes, bypasses, duplicates, unpacks and deletes it, and the arrow
+beside that folds the settings away. A selected node's title can be typed, and **Ask at each run** on a
+setting makes it an input, whose default is what the setting was. An input's end of a connection can
+be dragged to another input, or onto nothing to remove it. The minimap and snap to grid are on the
+toolbar.
 
 **Reuse.** A node a tool runs is taken from an earlier version of the asset when nothing that goes
 into it changed: the tool, its version and licences, Apollo's pipeline code, the settings, and each

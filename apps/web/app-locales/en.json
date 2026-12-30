@@ -1335,7 +1335,6 @@
       "redo": "Redo",
       "arrange": "Arrange",
       "canvas": "Workflow graph",
-      "pick": "Select a node to change its settings.",
       "title": "Title",
       "approval": "Approval",
       "deleteNode": "Delete node",
@@ -1350,7 +1349,7 @@
       "library": "Library",
       "use": "Use {{name}}",
       "useAction": "Use",
-      "duplicate": "Duplicate {{name}}",
+      "duplicate": "Duplicate node",
       "copyName": "{{name}} copy",
       "select": "Select",
       "pan": "Pan",
@@ -1390,6 +1389,9 @@
       "addGroup": "Add group",
       "groupTitle": "Group title",
       "settingsOnNodes": "Settings on nodes",
+      "minimap": "Minimap",
+      "snap": "Snap to grid",
+      "nodeSettings": "Node settings",
       "randomSeed": "Random seed",
       "sharedNone": "Share an input…",
       "sharedInput": "Use the input {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Setting {{name}}"
       },
       "context": "Workflow: {{name}}",
-      "defaultModel": "Use the default model"
+      "defaultModel": "Use the default model",
+      "families": {
+        "image": "Image",
+        "game": "Game 2D",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Audio",
+        "basic": "Basic",
+        "files": "Files",
+        "output": "Check & export",
+        "more": "Other"
+      },
+      "moreNodes": "More nodes",
+      "nodeOptions": "Node options",
+      "turnOn": "Turn on"
     },
     "nodePacks": {
       "heading": "Node packs",

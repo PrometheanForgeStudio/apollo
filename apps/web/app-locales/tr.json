@@ -1335,7 +1335,6 @@
       "redo": "Yinele",
       "arrange": "Düzenle",
       "canvas": "İş akışı grafı",
-      "pick": "Ayarlarını değiştirmek için bir düğüm seçin.",
       "title": "Başlık",
       "approval": "Onay",
       "deleteNode": "Düğümü sil",
@@ -1350,7 +1349,7 @@
       "library": "Kitaplık",
       "use": "{{name}} kullan",
       "useAction": "Kullan",
-      "duplicate": "{{name}} öğesini çoğalt",
+      "duplicate": "Düğümü çoğalt",
       "copyName": "{{name}} kopyası",
       "select": "Seç",
       "pan": "Kaydır",
@@ -1390,6 +1389,9 @@
       "addGroup": "Grup ekle",
       "groupTitle": "Grup başlığı",
       "settingsOnNodes": "Düğümlerde ayarlar",
+      "minimap": "Mini harita",
+      "snap": "Izgaraya yapıştır",
+      "nodeSettings": "Düğüm ayarları",
       "randomSeed": "Rastgele tohum",
       "sharedNone": "Bir girdi paylaş…",
       "sharedInput": "{{name}} girdisini kullan",
@@ -1412,7 +1414,21 @@
         "setting": "Ayar {{name}}"
       },
       "context": "İş akışı: {{name}}",
-      "defaultModel": "Varsayılan modeli kullan"
+      "defaultModel": "Varsayılan modeli kullan",
+      "families": {
+        "image": "Görsel",
+        "game": "2B oyun",
+        "mesh": "3B",
+        "ai": "YZ",
+        "audio": "Ses",
+        "basic": "Temel",
+        "files": "Dosyalar",
+        "output": "Denetle ve dışa aktar",
+        "more": "Diğer"
+      },
+      "moreNodes": "Daha fazla düğüm",
+      "nodeOptions": "Düğüm seçenekleri",
+      "turnOn": "Etkinleştir"
     },
     "nodePacks": {
       "heading": "Düğüm paketleri",

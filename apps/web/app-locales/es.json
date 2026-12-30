@@ -1335,7 +1335,6 @@
       "redo": "Rehacer",
       "arrange": "Ordenar",
       "canvas": "Grafo del flujo",
-      "pick": "Selecciona un nodo para cambiar sus ajustes.",
       "title": "Título",
       "approval": "Aprobación",
       "deleteNode": "Eliminar nodo",
@@ -1350,7 +1349,7 @@
       "library": "Biblioteca",
       "use": "Usar {{name}}",
       "useAction": "Usar",
-      "duplicate": "Duplicar {{name}}",
+      "duplicate": "Duplicar nodo",
       "copyName": "Copia de {{name}}",
       "select": "Seleccionar",
       "pan": "Desplazar",
@@ -1390,6 +1389,9 @@
       "addGroup": "Añadir grupo",
       "groupTitle": "Título del grupo",
       "settingsOnNodes": "Ajustes en los nodos",
+      "minimap": "Minimapa",
+      "snap": "Ajustar a la cuadrícula",
+      "nodeSettings": "Ajustes del nodo",
       "randomSeed": "Semilla aleatoria",
       "sharedNone": "Compartir una entrada…",
       "sharedInput": "Usar la entrada {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Ajuste {{name}}"
       },
       "context": "Flujo de trabajo: {{name}}",
-      "defaultModel": "Usar el modelo predeterminado"
+      "defaultModel": "Usar el modelo predeterminado",
+      "families": {
+        "image": "Imagen",
+        "game": "Juego 2D",
+        "mesh": "3D",
+        "ai": "IA",
+        "audio": "Audio",
+        "basic": "Básicos",
+        "files": "Archivos",
+        "output": "Revisar y exportar",
+        "more": "Otros"
+      },
+      "moreNodes": "Más nodos",
+      "nodeOptions": "Opciones del nodo",
+      "turnOn": "Activar"
     },
     "nodePacks": {
       "heading": "Paquetes de nodos",

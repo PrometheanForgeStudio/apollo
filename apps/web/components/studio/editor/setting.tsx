@@ -27,6 +27,8 @@ export function Setting({
   onChange,
   onAsk,
   onShare,
+  expanded,
+  handle,
 }: {
   id: string
   graph: Graph
@@ -39,6 +41,8 @@ export function Setting({
   onChange: (value: unknown) => void
   /** Take the value of an input another setting already asks for. */
   onShare: (input: string) => void
+  expanded: boolean
+  handle?: React.ReactNode
 }) {
   const { t } = useTranslation("studio")
   const written = node.params?.[name]
@@ -89,13 +93,15 @@ export function Setting({
   // is typed goes around what comes in.
   if (wire && !(name in (kinds[node.type]?.inputs ?? {})))
     return (
-      <div className="grid gap-1.5">
+      <div className="relative grid gap-1.5">
+        {handle}
         {label}
         {connected}
       </div>
     )
   return (
-    <div className="grid gap-1.5">
+    <div className="relative grid min-w-0 gap-1.5">
+      {handle}
       {label}
       {connected}
       {from !== null ? (
@@ -141,7 +147,7 @@ export function Setting({
           {t("workflows.randomSeed")}
         </Button>
       ) : null}
-      {others.length ? (
+      {expanded && others.length ? (
         <Choice
           id={`${id}-shared`}
           value=""
@@ -155,7 +161,7 @@ export function Setting({
           onChange={(input) => input && onShare(input)}
         />
       ) : null}
-      {param.kind !== "list" ? (
+      {param.kind !== "list" && (expanded || from !== null) ? (
         <Label className="text-xs font-normal text-muted-foreground">
           <Switch
             size="sm"

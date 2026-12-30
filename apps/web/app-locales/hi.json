@@ -1335,7 +1335,6 @@
       "redo": "फिर करें",
       "arrange": "व्यवस्थित करें",
       "canvas": "वर्कफ़्लो ग्राफ़",
-      "pick": "सेटिंग बदलने के लिए कोई नोड चुनें।",
       "title": "शीर्षक",
       "approval": "स्वीकृति",
       "deleteNode": "नोड हटाएँ",
@@ -1350,7 +1349,7 @@
       "library": "लाइब्रेरी",
       "use": "{{name}} का उपयोग करें",
       "useAction": "उपयोग करें",
-      "duplicate": "{{name}} की प्रतिलिपि बनाएँ",
+      "duplicate": "नोड की प्रति बनाएँ",
       "copyName": "{{name}} प्रति",
       "select": "चुनें",
       "pan": "खिसकाएँ",
@@ -1390,6 +1389,9 @@
       "addGroup": "समूह जोड़ें",
       "groupTitle": "समूह का शीर्षक",
       "settingsOnNodes": "नोड पर सेटिंग",
+      "minimap": "मिनीमैप",
+      "snap": "ग्रिड से जोड़ें",
+      "nodeSettings": "नोड सेटिंग",
       "randomSeed": "यादृच्छिक सीड",
       "sharedNone": "कोई इनपुट साझा करें…",
       "sharedInput": "इनपुट {{name}} का उपयोग करें",
@@ -1412,7 +1414,21 @@
         "setting": "सेटिंग {{name}}"
       },
       "context": "वर्कफ़्लो: {{name}}",
-      "defaultModel": "डिफ़ॉल्ट मॉडल इस्तेमाल करें"
+      "defaultModel": "डिफ़ॉल्ट मॉडल इस्तेमाल करें",
+      "families": {
+        "image": "छवि",
+        "game": "2D गेम",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "ऑडियो",
+        "basic": "बुनियादी",
+        "files": "फ़ाइलें",
+        "output": "जाँच और निर्यात",
+        "more": "अन्य"
+      },
+      "moreNodes": "और नोड",
+      "nodeOptions": "नोड विकल्प",
+      "turnOn": "चालू करें"
     },
     "nodePacks": {
       "heading": "नोड पैक",

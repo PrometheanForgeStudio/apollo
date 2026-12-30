@@ -1335,7 +1335,6 @@
       "redo": "Làm lại",
       "arrange": "Sắp xếp",
       "canvas": "Đồ thị quy trình",
-      "pick": "Chọn một nút để đổi thiết lập.",
       "title": "Tiêu đề",
       "approval": "Phê duyệt",
       "deleteNode": "Xóa nút",
@@ -1350,7 +1349,7 @@
       "library": "Thư viện",
       "use": "Dùng {{name}}",
       "useAction": "Dùng",
-      "duplicate": "Nhân bản {{name}}",
+      "duplicate": "Nhân đôi nút",
       "copyName": "Bản sao {{name}}",
       "select": "Chọn",
       "pan": "Di chuyển",
@@ -1390,6 +1389,9 @@
       "addGroup": "Thêm nhóm",
       "groupTitle": "Tiêu đề nhóm",
       "settingsOnNodes": "Cài đặt trên nút",
+      "minimap": "Bản đồ thu nhỏ",
+      "snap": "Bám vào lưới",
+      "nodeSettings": "Thiết lập nút",
       "randomSeed": "Seed ngẫu nhiên",
       "sharedNone": "Dùng chung đầu vào…",
       "sharedInput": "Dùng đầu vào {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Cài đặt {{name}}"
       },
       "context": "Quy trình: {{name}}",
-      "defaultModel": "Dùng mô hình mặc định"
+      "defaultModel": "Dùng mô hình mặc định",
+      "families": {
+        "image": "Hình ảnh",
+        "game": "Game 2D",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Âm thanh",
+        "basic": "Cơ bản",
+        "files": "Tệp",
+        "output": "Kiểm tra và xuất",
+        "more": "Khác"
+      },
+      "moreNodes": "Thêm nút",
+      "nodeOptions": "Tùy chọn nút",
+      "turnOn": "Bật"
     },
     "nodePacks": {
       "heading": "Gói nút",

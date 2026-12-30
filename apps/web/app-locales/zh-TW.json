@@ -1335,7 +1335,6 @@
       "redo": "重做",
       "arrange": "整理",
       "canvas": "工作流程圖",
-      "pick": "選取節點以變更設定。",
       "title": "標題",
       "approval": "核准",
       "deleteNode": "刪除節點",
@@ -1350,7 +1349,7 @@
       "library": "範本庫",
       "use": "使用 {{name}}",
       "useAction": "使用",
-      "duplicate": "複製 {{name}}",
+      "duplicate": "複製節點",
       "copyName": "{{name}} 副本",
       "select": "選取",
       "pan": "平移",
@@ -1390,6 +1389,9 @@
       "addGroup": "新增群組",
       "groupTitle": "群組標題",
       "settingsOnNodes": "在節點上顯示設定",
+      "minimap": "小地圖",
+      "snap": "對齊格線",
+      "nodeSettings": "節點設定",
       "randomSeed": "隨機種子",
       "sharedNone": "共用輸入…",
       "sharedInput": "使用輸入 {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "設定 {{name}}"
       },
       "context": "工作流程：{{name}}",
-      "defaultModel": "使用預設模型"
+      "defaultModel": "使用預設模型",
+      "families": {
+        "image": "圖片",
+        "game": "2D 遊戲",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "音訊",
+        "basic": "基本",
+        "files": "檔案",
+        "output": "檢查與匯出",
+        "more": "其他"
+      },
+      "moreNodes": "更多節點",
+      "nodeOptions": "節點選項",
+      "turnOn": "啟用"
     },
     "nodePacks": {
       "heading": "節點套件",

@@ -1335,7 +1335,6 @@
       "redo": "Refazer",
       "arrange": "Organizar",
       "canvas": "Grafo do fluxo",
-      "pick": "Selecione um nó para mudar os ajustes.",
       "title": "Título",
       "approval": "Aprovação",
       "deleteNode": "Excluir nó",
@@ -1350,7 +1349,7 @@
       "library": "Biblioteca",
       "use": "Usar {{name}}",
       "useAction": "Usar",
-      "duplicate": "Duplicar {{name}}",
+      "duplicate": "Duplicar nó",
       "copyName": "Cópia de {{name}}",
       "select": "Selecionar",
       "pan": "Mover",
@@ -1390,6 +1389,9 @@
       "addGroup": "Adicionar grupo",
       "groupTitle": "Título do grupo",
       "settingsOnNodes": "Configurações nos nós",
+      "minimap": "Minimapa",
+      "snap": "Alinhar à grade",
+      "nodeSettings": "Configurações do nó",
       "randomSeed": "Semente aleatória",
       "sharedNone": "Compartilhar uma entrada…",
       "sharedInput": "Usar a entrada {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Configuração {{name}}"
       },
       "context": "Fluxo de trabalho: {{name}}",
-      "defaultModel": "Usar o modelo padrão"
+      "defaultModel": "Usar o modelo padrão",
+      "families": {
+        "image": "Imagem",
+        "game": "Jogo 2D",
+        "mesh": "3D",
+        "ai": "IA",
+        "audio": "Áudio",
+        "basic": "Básicos",
+        "files": "Arquivos",
+        "output": "Verificar e exportar",
+        "more": "Outros"
+      },
+      "moreNodes": "Mais nós",
+      "nodeOptions": "Opções do nó",
+      "turnOn": "Ativar"
     },
     "nodePacks": {
       "heading": "Pacotes de nós",

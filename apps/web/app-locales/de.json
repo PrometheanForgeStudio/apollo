@@ -1335,7 +1335,6 @@
       "redo": "Wiederholen",
       "arrange": "Anordnen",
       "canvas": "Workflow-Graph",
-      "pick": "Wähle einen Knoten, um seine Einstellungen zu ändern.",
       "title": "Titel",
       "approval": "Freigabe",
       "deleteNode": "Knoten löschen",
@@ -1350,7 +1349,7 @@
       "library": "Bibliothek",
       "use": "{{name}} verwenden",
       "useAction": "Verwenden",
-      "duplicate": "{{name}} duplizieren",
+      "duplicate": "Knoten duplizieren",
       "copyName": "{{name}} (Kopie)",
       "select": "Auswählen",
       "pan": "Verschieben",
@@ -1390,6 +1389,9 @@
       "addGroup": "Gruppe hinzufügen",
       "groupTitle": "Gruppentitel",
       "settingsOnNodes": "Einstellungen auf Knoten",
+      "minimap": "Übersichtskarte",
+      "snap": "Am Raster ausrichten",
+      "nodeSettings": "Knoteneinstellungen",
       "randomSeed": "Zufälliger Seed",
       "sharedNone": "Eingabe teilen…",
       "sharedInput": "Eingabe {{name}} verwenden",
@@ -1412,7 +1414,21 @@
         "setting": "Einstellung {{name}}"
       },
       "context": "Workflow: {{name}}",
-      "defaultModel": "Standardmodell verwenden"
+      "defaultModel": "Standardmodell verwenden",
+      "families": {
+        "image": "Bild",
+        "game": "2D-Spiel",
+        "mesh": "3D",
+        "ai": "KI",
+        "audio": "Audio",
+        "basic": "Grundlagen",
+        "files": "Dateien",
+        "output": "Prüfen & Export",
+        "more": "Sonstige"
+      },
+      "moreNodes": "Mehr Knoten",
+      "nodeOptions": "Knotenoptionen",
+      "turnOn": "Einschalten"
     },
     "nodePacks": {
       "heading": "Knotenpakete",

@@ -1335,7 +1335,6 @@
       "redo": "Rétablir",
       "arrange": "Ranger",
       "canvas": "Graphe du flux",
-      "pick": "Sélectionnez un nœud pour modifier ses réglages.",
       "title": "Titre",
       "approval": "Approbation",
       "deleteNode": "Supprimer le nœud",
@@ -1350,7 +1349,7 @@
       "library": "Bibliothèque",
       "use": "Utiliser {{name}}",
       "useAction": "Utiliser",
-      "duplicate": "Dupliquer {{name}}",
+      "duplicate": "Dupliquer le nœud",
       "copyName": "Copie de {{name}}",
       "select": "Sélectionner",
       "pan": "Déplacer",
@@ -1390,6 +1389,9 @@
       "addGroup": "Ajouter un groupe",
       "groupTitle": "Titre du groupe",
       "settingsOnNodes": "Réglages sur les nœuds",
+      "minimap": "Mini-carte",
+      "snap": "Aligner sur la grille",
+      "nodeSettings": "Réglages du nœud",
       "randomSeed": "Graine aléatoire",
       "sharedNone": "Partager une entrée…",
       "sharedInput": "Utiliser l’entrée {{name}}",
@@ -1412,7 +1414,21 @@
         "setting": "Réglage {{name}}"
       },
       "context": "Workflow : {{name}}",
-      "defaultModel": "Utiliser le modèle par défaut"
+      "defaultModel": "Utiliser le modèle par défaut",
+      "families": {
+        "image": "Image",
+        "game": "Jeu 2D",
+        "mesh": "3D",
+        "ai": "IA",
+        "audio": "Audio",
+        "basic": "Base",
+        "files": "Fichiers",
+        "output": "Vérifier et exporter",
+        "more": "Autres"
+      },
+      "moreNodes": "Plus de nœuds",
+      "nodeOptions": "Options du nœud",
+      "turnOn": "Activer"
     },
     "nodePacks": {
       "heading": "Paquets de nœuds",

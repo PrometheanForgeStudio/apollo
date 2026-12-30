@@ -5,6 +5,8 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { change, type GraphNode } from "@/lib/studio/workflow"
 import { EditorContext } from "./editor-context"
+import { NodeActions } from "./node-actions"
+import { NodeTitle } from "./node-title"
 import { Typed } from "./typed"
 
 /** Words about the graph, written on the canvas. */
@@ -24,9 +26,16 @@ export function NoteCard({
         selected && "border-primary ring-1 ring-primary"
       )}
     >
-      <span className="text-sm font-medium">
-        {node.title ?? t("workflows.note")}
-      </span>
+      <div className="flex items-center gap-2">
+        <span className="grid min-w-0 flex-1">
+          <NodeTitle
+            node={node}
+            fallback={t("workflows.note")}
+            selected={selected}
+          />
+        </span>
+        <NodeActions node={node} kind={editor?.kinds[node.type]} />
+      </div>
       <div className="nodrag nowheel">
         <Typed
           id={`note-${node.id}`}

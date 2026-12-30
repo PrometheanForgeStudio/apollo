@@ -1338,7 +1338,6 @@
       "redo": "Refă",
       "arrange": "Aranjează",
       "canvas": "Graful fluxului",
-      "pick": "Alege un nod pentru a-i schimba setările.",
       "title": "Titlu",
       "approval": "Aprobare",
       "deleteNode": "Șterge nodul",
@@ -1353,7 +1352,7 @@
       "library": "Bibliotecă",
       "use": "Folosește {{name}}",
       "useAction": "Folosește",
-      "duplicate": "Duplică {{name}}",
+      "duplicate": "Duplică nodul",
       "copyName": "Copie {{name}}",
       "select": "Selectează",
       "pan": "Mută",
@@ -1393,6 +1392,9 @@
       "addGroup": "Adaugă grup",
       "groupTitle": "Titlul grupului",
       "settingsOnNodes": "Setări pe noduri",
+      "minimap": "Minihartă",
+      "snap": "Aliniază la grilă",
+      "nodeSettings": "Setările nodului",
       "randomSeed": "Seed aleatoriu",
       "sharedNone": "Partajează o intrare…",
       "sharedInput": "Folosește intrarea {{name}}",
@@ -1415,7 +1417,21 @@
         "setting": "Setare {{name}}"
       },
       "context": "Flux de lucru: {{name}}",
-      "defaultModel": "Folosește modelul implicit"
+      "defaultModel": "Folosește modelul implicit",
+      "families": {
+        "image": "Imagine",
+        "game": "Joc 2D",
+        "mesh": "3D",
+        "ai": "IA",
+        "audio": "Audio",
+        "basic": "De bază",
+        "files": "Fișiere",
+        "output": "Verificare și export",
+        "more": "Altele"
+      },
+      "moreNodes": "Mai multe noduri",
+      "nodeOptions": "Opțiuni nod",
+      "turnOn": "Activează"
     },
     "nodePacks": {
       "heading": "Pachete de noduri",

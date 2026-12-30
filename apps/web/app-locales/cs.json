@@ -1341,7 +1341,6 @@
       "redo": "Znovu",
       "arrange": "Uspořádat",
       "canvas": "Graf postupu",
-      "pick": "Vyberte uzel a změňte jeho nastavení.",
       "title": "Název",
       "approval": "Schválení",
       "deleteNode": "Smazat uzel",
@@ -1356,7 +1355,7 @@
       "library": "Knihovna",
       "use": "Použít {{name}}",
       "useAction": "Použít",
-      "duplicate": "Duplikovat {{name}}",
+      "duplicate": "Duplikovat uzel",
       "copyName": "{{name}} – kopie",
       "select": "Vybrat",
       "pan": "Posouvat",
@@ -1396,6 +1395,9 @@
       "addGroup": "Přidat skupinu",
       "groupTitle": "Název skupiny",
       "settingsOnNodes": "Nastavení na uzlech",
+      "minimap": "Minimapa",
+      "snap": "Přichytávat k mřížce",
+      "nodeSettings": "Nastavení uzlu",
       "randomSeed": "Náhodný seed",
       "sharedNone": "Sdílet vstup…",
       "sharedInput": "Použít vstup {{name}}",
@@ -1418,7 +1420,21 @@
         "setting": "Nastavení {{name}}"
       },
       "context": "Workflow: {{name}}",
-      "defaultModel": "Použít výchozí model"
+      "defaultModel": "Použít výchozí model",
+      "families": {
+        "image": "Obraz",
+        "game": "2D hra",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "Zvuk",
+        "basic": "Základní",
+        "files": "Soubory",
+        "output": "Kontrola a export",
+        "more": "Ostatní"
+      },
+      "moreNodes": "Další uzly",
+      "nodeOptions": "Možnosti uzlu",
+      "turnOn": "Zapnout"
     },
     "nodePacks": {
       "heading": "Balíčky uzlů",

@@ -87,11 +87,10 @@ test("a workflow is built, undone, redone, saved and run", async ({
   const title = page.getByLabel("Title")
   await title.fill("Carve the stool")
   await title.press("Enter")
-  await expect(node(page, "mesh.procedural")).toContainText("Carve the stool")
+  // The node is selected, so its name is in its field.
+  await expect(title).toHaveValue("Carve the stool")
   await page.getByRole("button", { name: "Undo" }).click()
-  await expect(node(page, "mesh.procedural")).not.toContainText(
-    "Carve the stool"
-  )
+  await expect(title).toHaveValue("")
   await page.getByRole("button", { name: "Redo" }).click()
 
   await page.getByRole("button", { name: "Save" }).click()
@@ -273,7 +272,9 @@ test("a script node says that it waits, and there is one of it", async ({
   await add(page, "market.download")
   for (const type of ["mesh.change", "market.download"]) {
     await node(page, type).click()
-    await expect(page.getByLabel("Approval")).toContainText("Before it runs")
+    await expect(
+      page.locator(".react-flow__node.selected").getByLabel("Approval")
+    ).toContainText("Before it runs")
   }
 
   await page.getByRole("button", { name: "Add node" }).click()
@@ -399,8 +400,9 @@ test("a version's workflow is opened from the asset, and runs on it", async ({
   await expect
     .poll(
       async () =>
-        (await apollo.get(`/api/studio/assets/${asset.id}`)).versions_detail.at(-1)
-          .version
+        (await apollo.get(`/api/studio/assets/${asset.id}`)).versions_detail.at(
+          -1
+        ).version
     )
     .toBe("v0002")
   await runsFinished(apollo)

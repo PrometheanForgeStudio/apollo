@@ -162,3 +162,26 @@ export function sharable(
     }
   return [...found].sort()
 }
+
+/** The port of a new node of this kind that a wire let go on the canvas would join. */
+export function portFor(
+  kind: NodeKinds[string],
+  /** The end the wire was dragged from. */
+  from: "source" | "target",
+  type: string
+): string | undefined {
+  if (from === "target")
+    return Object.keys(kind.outputs).find((port) =>
+      fits(kind.outputs[port]!, type)
+    )
+  const inputs: [string, string][] = [
+    ...Object.entries(kind.inputs),
+    ...Object.entries(kind.many)
+      .filter(([, many]) => many.numbered)
+      .map(([prefix, many]): [string, string] => [`${prefix}1`, many.type]),
+    ...Object.entries(kind.params).flatMap(
+      ([name, { takes }]): [string, string][] => (takes ? [[name, takes]] : [])
+    ),
+  ]
+  return inputs.find(([, takes]) => fits(type, takes))?.[0]
+}

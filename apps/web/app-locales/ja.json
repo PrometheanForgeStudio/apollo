@@ -1335,7 +1335,6 @@
       "redo": "やり直す",
       "arrange": "整列",
       "canvas": "ワークフローのグラフ",
-      "pick": "ノードを選ぶと設定を変更できます。",
       "title": "タイトル",
       "approval": "承認",
       "deleteNode": "ノードを削除",
@@ -1350,7 +1349,7 @@
       "library": "ライブラリ",
       "use": "{{name}} を使う",
       "useAction": "使う",
-      "duplicate": "{{name}} を複製",
+      "duplicate": "ノードを複製",
       "copyName": "{{name}} のコピー",
       "select": "選択",
       "pan": "移動",
@@ -1390,6 +1389,9 @@
       "addGroup": "グループを追加",
       "groupTitle": "グループ名",
       "settingsOnNodes": "ノードに設定を表示",
+      "minimap": "ミニマップ",
+      "snap": "グリッドに吸着",
+      "nodeSettings": "ノードの設定",
       "randomSeed": "ランダムなシード",
       "sharedNone": "入力を共有…",
       "sharedInput": "入力 {{name}} を使う",
@@ -1412,7 +1414,21 @@
         "setting": "設定 {{name}}"
       },
       "context": "ワークフロー: {{name}}",
-      "defaultModel": "既定のモデルを使う"
+      "defaultModel": "既定のモデルを使う",
+      "families": {
+        "image": "画像",
+        "game": "2Dゲーム",
+        "mesh": "3D",
+        "ai": "AI",
+        "audio": "音声",
+        "basic": "基本",
+        "files": "ファイル",
+        "output": "確認と書き出し",
+        "more": "その他"
+      },
+      "moreNodes": "他のノード",
+      "nodeOptions": "ノードのオプション",
+      "turnOn": "有効にする"
     },
     "nodePacks": {
       "heading": "ノードパック",

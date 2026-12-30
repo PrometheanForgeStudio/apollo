@@ -305,6 +305,23 @@ export function addNode(
   return [{ ...graph, nodes: [...graph.nodes, node] }, id]
 }
 
+/** A second node like this one, a little below it, with no connections. */
+export function duplicate(
+  graph: Graph,
+  id: string,
+  others: string[] = []
+): Graph {
+  const node = graph.nodes.find((n) => n.id === id)
+  if (!node) return graph
+  const { x, y } = node.position ?? { x: 0, y: 0 }
+  const copy = {
+    ...structuredClone(node),
+    id: freshId(graph, node.type, others),
+    position: { x: x + 40, y: y + 40 },
+  }
+  return { ...graph, nodes: [...graph.nodes, copy] }
+}
+
 /** Without these nodes and connections, and without the inputs nothing takes any more. */
 export function remove(
   graph: Graph,
@@ -368,14 +385,19 @@ export function change(
 }
 
 const COLUMNS = 3
-// Room for a card with its ports and the picture a run made.
+// A card's height before the canvas has measured it, and the room between two.
 const ROW = 280
+const GAP = 40
 
 /**
  * A column per step of the longest chain that leads to a node, wrapped into a grid: a long chain in
  * one row is too small to read once it is fitted to the screen.
  */
-export function arrange(graph: Graph): Graph {
+export function arrange(
+  graph: Graph,
+  /** How tall each card is on the canvas. */
+  heights: Map<string, number> = new Map()
+): Graph {
   const depth = new Map<string, number>()
   const depthOf = (id: string, seen: Set<string>): number => {
     if (depth.has(id)) return depth.get(id)!
@@ -390,32 +412,33 @@ export function arrange(graph: Graph): Graph {
     depth.set(id, d)
     return d
   }
+  // How far down each column is filled.
   const filled = new Map<number, number>()
   const places = graph.nodes.map((node) => {
     const step = depthOf(node.id, new Set())
-    const row = filled.get(step) ?? 0
-    filled.set(step, row + 1)
-    return { step, row }
+    const y = filled.get(step) ?? 0
+    filled.set(step, y + (heights.get(node.id) ?? ROW - GAP) + GAP)
+    return { step, y }
   })
   // Each band of columns starts under the tallest column of the bands above it.
   const tops: number[] = [0]
   const bands = Math.ceil((Math.max(-1, ...filled.keys()) + 1) / COLUMNS)
   for (let band = 1; band < bands; band++) {
     const tallest = Math.max(
-      1,
+      ROW,
       ...[...filled]
         .filter(([step]) => Math.floor(step / COLUMNS) === band - 1)
-        .map(([, rows]) => rows)
+        .map(([, height]) => height)
     )
-    tops[band] = tops[band - 1]! + tallest * ROW + 60
+    tops[band] = tops[band - 1]! + tallest + 60
   }
   return {
     ...graph,
     nodes: graph.nodes.map((node, i) => {
-      const { step, row } = places[i]!
+      const { step, y } = places[i]!
       const x = (step % COLUMNS) * 330
-      const y = tops[Math.floor(step / COLUMNS)]! + row * ROW
-      return { ...node, position: { x, y } }
+      const top = tops[Math.floor(step / COLUMNS)]!
+      return { ...node, position: { x, y: top + y } }
     }),
   }
 }

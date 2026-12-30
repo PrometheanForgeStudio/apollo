@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next"
 import {
   HandIcon,
   LayoutGridIcon,
+  MapIcon,
+  Grid3x3Icon,
   MaximizeIcon,
   MousePointer2Icon,
   GroupIcon,
@@ -64,6 +66,10 @@ export function WorkflowToolbar({
   onSubgraph,
   settings,
   onSettings,
+  map,
+  onMap,
+  snap,
+  onSnap,
   onRun,
 }: {
   graph: Graph
@@ -81,6 +87,12 @@ export function WorkflowToolbar({
   /** Whether nodes show their settings. */
   settings: boolean
   onSettings: () => void
+  /** Whether the minimap is shown. */
+  map: boolean
+  onMap: () => void
+  /** Whether nodes are placed on a grid. */
+  snap: boolean
+  onSnap: () => void
   /** Absent while the workflow cannot run. */
   onRun?: () => void
 }) {
@@ -137,6 +149,22 @@ export function WorkflowToolbar({
         onClick={onSettings}
       >
         <SlidersHorizontalIcon />
+      </Icon>
+      <Icon
+        label={t("workflows.snap")}
+        variant={snap ? "secondary" : "ghost"}
+        aria-pressed={snap}
+        onClick={onSnap}
+      >
+        <Grid3x3Icon />
+      </Icon>
+      <Icon
+        label={t("workflows.minimap")}
+        variant={map ? "secondary" : "ghost"}
+        aria-pressed={map}
+        onClick={onMap}
+      >
+        <MapIcon />
       </Icon>
       <Separator orientation="vertical" className="h-6" />
       <Icon label={t("workflows.zoomOut")} onClick={() => flow.zoomOut()}>
