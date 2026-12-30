@@ -780,7 +780,7 @@ class LibraryTest(unittest.TestCase):
                 self.assertNotIn("default", data["inputs"][name], entry["id"])
 
     def test_every_built_in_pipeline_has_a_template(self):
-        self.assertEqual({t.pipeline for t in workflow_library.TEMPLATES.values()}, set(PIPELINES))
+        self.assertEqual({t.pipeline for t in workflow_library.TEMPLATES.values() if not t.graph}, set(PIPELINES))
 
     def test_there_is_no_such_template(self):
         with self.assertRaises(ValueError):

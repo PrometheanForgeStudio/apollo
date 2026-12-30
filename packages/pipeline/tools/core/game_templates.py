@@ -1,0 +1,60 @@
+"""Template workflows for game pictures, written as graphs: no built-in pipeline builds them."""
+
+from __future__ import annotations
+
+
+def _picture(nid: str, asked: str) -> dict:
+    return {"id": nid, "type": "file.picture", "params": {"path": {"input": asked}}}
+
+
+def _wire(source: str, target: str, port: str = "image", out: str = "image") -> dict:
+    return {"source": source, "sourcePort": out, "target": target, "targetPort": port}
+
+
+def _graph(nodes: list[dict], edges: list[dict], **asked: str) -> dict:
+    """A graph that asks for these pictures at every run."""
+    return {"inputs": {name: {"title": title} for name, title in asked.items()}, "nodes": nodes, "edges": edges}
+
+
+_CUT = [_picture("picture", "picture"), {"id": "key", "type": "image.key"}, {"id": "trim", "type": "image.trim"}]
+_CUT_WIRES = [_wire("picture", "key"), _wire("key", "trim")]
+
+# id -> category, title, description, graph
+GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
+    "sprite-clean": (
+        "sprite", "Clean up a sprite", "Key out a flat background, trim and outline. No model.",
+        _graph([*_CUT, {"id": "outline", "type": "image.outline"}], [*_CUT_WIRES, _wire("trim", "outline")],
+               picture="Picture"),
+    ),
+    "sprite-turns": (
+        "sprite", "Turn a top-down sprite", "One sprite seen from above, turned eight ways as a sheet. No model.",
+        _graph([*_CUT, {"id": "rotations", "type": "sprite.rotations"}], [*_CUT_WIRES, _wire("trim", "rotations")],
+               picture="Picture"),
+    ),
+    "sprite-palette": (
+        "sprite", "Redraw with a palette", "Draw a picture with the colours of another. No model.",
+        _graph(
+            [_picture("picture", "picture"), _picture("colours", "palette"),
+             {"id": "take", "type": "image.palette"}, {"id": "apply", "type": "image.apply-palette"}],
+            [_wire("colours", "take"), _wire("picture", "apply"), _wire("take", "apply", "palette", "palette")],
+            picture="Picture", palette="Picture with the colours",
+        ),
+    ),
+    "tile-edges": (
+        "sprite", "Edge tiles of a terrain", "The 16 tiles of one terrain against another. No model.",
+        _graph(
+            [_picture("terrain", "terrain"), _picture("other", "other"), {"id": "edges", "type": "tile.edges"}],
+            [_wire("terrain", "edges"), _wire("other", "edges", "outer")],
+            terrain="Terrain", other="Terrain around it",
+        ),
+    ),
+    "texture-repeat": (
+        "texture", "Make a picture repeat", "Join a picture's edges and see it repeated. No model.",
+        _graph(
+            [_picture("picture", "picture"), {"id": "seamless", "type": "tile.seamless"},
+             {"id": "preview", "type": "tile.preview"}],
+            [_wire("picture", "seamless"), _wire("seamless", "preview")],
+            picture="Picture",
+        ),
+    ),
+}

@@ -90,8 +90,11 @@ const ICONS: Record<string, typeof BoxIcon> = {
   file: FileIcon,
   image: ImageIcon,
   market: StoreIcon,
+  mask: ImageIcon,
   mesh: BoxIcon,
   rig: BoxIcon,
+  sprite: ImageIcon,
+  tile: ImageIcon,
   text: TypeIcon,
 }
 

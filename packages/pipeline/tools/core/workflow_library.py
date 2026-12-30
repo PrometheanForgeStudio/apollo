@@ -1,16 +1,18 @@
 """The library of template workflows: ready graphs to copy into a project and change.
 
-Each one is written by `workflow.export` from a built-in pipeline and a set of its parameters, so it
-builds what that pipeline builds. A parameter named in `asked` needs a value before the pipeline can
+Most are written by `workflow.export` from a built-in pipeline and a set of its parameters, so each
+builds what that pipeline builds; those in `game_templates` are graphs written as they are. A parameter named in `asked` needs a value before the pipeline can
 be written at all: it is exported with a stand-in, and the input it lands in is asked for at every
 run.
 """
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 
 from tools.core import quality, workflow
+from tools.core.game_templates import GAME_TEMPLATES
 from tools.core.pipelines import REDUCES, get
 
 
@@ -23,6 +25,7 @@ class Template:
     description: str
     params: dict = field(default_factory=dict)     # what is written into the graph
     asked: dict = field(default_factory=dict)      # parameter -> (stand-in, the input it becomes)
+    graph: dict | None = None                      # written as it is, instead of from a pipeline
 
 
 def _asked(**params: str) -> dict:
@@ -102,6 +105,8 @@ TEMPLATES = {t.id: t for t in (
     Template("sfx-file", "sfx", "audio", "Prepare a sound file",
              "Trim your sound, level it and export it.", {"source": "import"},
              {"audio": ("sound.wav", "path")}),
+    *(Template(name, "", category, title, description, graph=graph)
+      for name, (category, title, description, graph) in GAME_TEMPLATES.items()),
 )}
 
 
@@ -118,6 +123,11 @@ def build(template_id: str, asset: dict | None = None) -> dict:
     template = TEMPLATES.get(template_id)
     if template is None:
         raise ValueError(f"no template {template_id[:64]!r}; known: {', '.join(TEMPLATES)}")
+    if template.graph:
+        data = {"schema": workflow.SCHEMA, "id": template.id, "label": template.title,
+                **copy.deepcopy(template.graph)}
+        workflow.compile_workflow(data)
+        return data
     params = template.params | {name: stand_in for name, (stand_in, _) in template.asked.items()}
     budget = quality.tier_budget(asset or {})
     if budget and template.pipeline in REDUCES:

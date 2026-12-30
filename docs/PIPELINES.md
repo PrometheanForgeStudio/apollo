@@ -433,7 +433,13 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `rig.repaint`. For marketplaces: `market.listing`, `market.download`. Compiled from text sources:
 `image.pagan` and `audio.segan`. `image.pad-atlas` pads one picture into an atlas, and
 `image.report` reports on a picture without stopping a run. For arranging a graph:
-`utility.reroute` and `utility.note`. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
+`utility.reroute` and `utility.note`. Model-free work on game pictures (`tools/core/imageops/`,
+run by the `2d` provider, needs Pillow only): `image.palette`, `image.apply-palette`,
+`image.swap-colours`, `image.key`, `image.snap-pixels`, `image.outline`, `image.trim`,
+`image.resize`, `image.flip`, `sprite.sheet`, `sprite.rotations` (right only for a sprite seen
+from above), `tile.seamless`, `tile.preview`, `tile.edges` (16 tiles by the four neighbours;
+corners are not treated, and no TileSet is written), `mask.from-alpha`, `mask.adjust`,
+`mask.apply`, `mask.crop` and `mask.stitch`. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
 and parameters.
 
 - Levels of detail and web copies are packaged when they are connected to `engine.export`.

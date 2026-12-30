@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.core import procs
+from tools.core.imageops import OPERATIONS
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -41,6 +42,7 @@ class TwoD(Provider):
             "image.material", "Make a repeating material: colour, and normal, height and roughness estimated from it",
             inputs={"image": "image.png"}, outputs={"albedo": "image.png", "resource": "text.plain",
                                                     "layout": "report.json"}),
+        *(Capability(op.capability, op.title, inputs=op.inputs, outputs=op.outputs) for op in OPERATIONS.values()),
     ]
     requirements = Requirements(
         os=("macos", "linux", "windows"), accelerators=("cpu",),
@@ -72,6 +74,8 @@ class TwoD(Provider):
         if not status.installed:
             raise RuntimeError("; ".join(status.missing))
         cap = ctx.capability
+        if cap in OPERATIONS:
+            return self._operation(ctx)
         if cap == "image.pack.atlas":
             return self._pack_atlas(ctx)
         if cap == "image.check.2d":
@@ -79,6 +83,17 @@ class TwoD(Provider):
         if cap in ("image.tiles", "image.material"):
             return self._surface(ctx)
         raise ValueError(f"2D provider cannot do capability {cap!r}")
+
+    # --- model-free operations (tools.core.imageops) ---------------------------
+
+    def _operation(self, ctx: StageContext) -> StageOutput:
+        operation = OPERATIONS[ctx.capability]
+        try:
+            files = operation.run(ctx.inputs, ctx.params, ctx.work_dir / "out")
+        except (OSError, ValueError) as e:
+            raise RuntimeError(str(e)) from None
+        kinds = {name: "report.json" if path.suffix == ".json" else "image.png" for name, path in files.items()}
+        return StageOutput(files, kinds=kinds)
 
     # --- tiles and materials -------------------------------------------------
 
