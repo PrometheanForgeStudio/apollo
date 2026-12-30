@@ -1410,7 +1410,8 @@
         "output": "Đầu ra {{name}}",
         "setting": "Cài đặt {{name}}"
       },
-      "context": "Quy trình: {{name}}"
+      "context": "Quy trình: {{name}}",
+      "defaultModel": "Dùng mô hình mặc định"
     },
     "nodePacks": {
       "heading": "Gói nút",

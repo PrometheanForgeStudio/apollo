@@ -1410,7 +1410,8 @@
         "output": "Output {{name}}",
         "setting": "Impostazione {{name}}"
       },
-      "context": "Flusso di lavoro: {{name}}"
+      "context": "Flusso di lavoro: {{name}}",
+      "defaultModel": "Usa il modello predefinito"
     },
     "nodePacks": {
       "heading": "Pacchetti di nodi",

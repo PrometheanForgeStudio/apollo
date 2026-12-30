@@ -1410,7 +1410,8 @@
         "output": "Saída {{name}}",
         "setting": "Definição {{name}}"
       },
-      "context": "Fluxo de trabalho: {{name}}"
+      "context": "Fluxo de trabalho: {{name}}",
+      "defaultModel": "Usar o modelo predefinido"
     },
     "nodePacks": {
       "heading": "Pacotes de nós",

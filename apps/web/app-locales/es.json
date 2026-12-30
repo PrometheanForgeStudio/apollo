@@ -1410,7 +1410,8 @@
         "output": "Salida {{name}}",
         "setting": "Ajuste {{name}}"
       },
-      "context": "Flujo de trabajo: {{name}}"
+      "context": "Flujo de trabajo: {{name}}",
+      "defaultModel": "Usar el modelo predeterminado"
     },
     "nodePacks": {
       "heading": "Paquetes de nodos",

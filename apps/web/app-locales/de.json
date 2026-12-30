@@ -1410,7 +1410,8 @@
         "output": "Ausgang {{name}}",
         "setting": "Einstellung {{name}}"
       },
-      "context": "Workflow: {{name}}"
+      "context": "Workflow: {{name}}",
+      "defaultModel": "Standardmodell verwenden"
     },
     "nodePacks": {
       "heading": "Knotenpakete",

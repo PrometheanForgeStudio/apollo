@@ -1410,7 +1410,8 @@
         "output": "Çıktı {{name}}",
         "setting": "Ayar {{name}}"
       },
-      "context": "İş akışı: {{name}}"
+      "context": "İş akışı: {{name}}",
+      "defaultModel": "Varsayılan modeli kullan"
     },
     "nodePacks": {
       "heading": "Düğüm paketleri",

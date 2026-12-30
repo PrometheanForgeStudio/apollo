@@ -36,6 +36,7 @@ class Registry:
 def default_registry() -> Registry:
     """Every built-in provider. Third-party providers: see docs/PLUGIN_SDK.md."""
     from tools.core.providers.addon import AddOn
+    from tools.core.providers.agent import Agent
     from tools.core.providers.hero import HeadCrop, HeadGraft
     from tools.core.providers.parts import DrawPart, PlaceParts
     from tools.core.providers.pixelize import Pixelize
@@ -74,7 +75,7 @@ def default_registry() -> Registry:
     from tools.core.plugins import load_plugins
 
     reg = Registry()
-    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), StableFast3D(), QwenImage(), QwenViews(), AddOn(), BlenderThumbnail(), BlenderProcessor(),
+    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), StableFast3D(), QwenImage(), QwenViews(), AddOn(), Agent(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  HfFlux(), HfTrellis(),

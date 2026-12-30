@@ -1410,7 +1410,8 @@
         "output": "Uitvoer {{name}}",
         "setting": "Instelling {{name}}"
       },
-      "context": "Workflow: {{name}}"
+      "context": "Workflow: {{name}}",
+      "defaultModel": "Standaardmodel gebruiken"
     },
     "nodePacks": {
       "heading": "Nodepakketten",

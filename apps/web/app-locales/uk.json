@@ -1416,7 +1416,8 @@
         "output": "Вихід {{name}}",
         "setting": "Налаштування {{name}}"
       },
-      "context": "Робочий процес: {{name}}"
+      "context": "Робочий процес: {{name}}",
+      "defaultModel": "Використовувати типову модель"
     },
     "nodePacks": {
       "heading": "Пакети вузлів",

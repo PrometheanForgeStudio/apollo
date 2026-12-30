@@ -15,7 +15,7 @@ from fastapi import FastAPI
 
 from prometheus import workspace
 from prometheus.features import Feature
-from prometheus.studio import api, autopilot, builds, play, task_list, team
+from prometheus.studio import agent_nodes, api, autopilot, builds, play, task_list, team
 from prometheus.studio.projects import ProjectStore
 from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, skills_root
@@ -59,9 +59,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     workspace.set_chat_root(data_dir, lambda chat: builds.chat_root(data_dir, chat))
     ticking = asyncio.create_task(_schedule(RunStore(data_dir)))
     working = asyncio.create_task(autopilot.run(app))
+    answering = asyncio.create_task(agent_nodes.AgentNodes(app).run())
     yield
     play.stop(data_dir)
-    for task in (ticking, working):
+    for task in (ticking, working, answering):
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await task

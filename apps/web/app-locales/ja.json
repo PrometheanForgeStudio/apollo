@@ -1410,7 +1410,8 @@
         "output": "出力 {{name}}",
         "setting": "設定 {{name}}"
       },
-      "context": "ワークフロー: {{name}}"
+      "context": "ワークフロー: {{name}}",
+      "defaultModel": "既定のモデルを使う"
     },
     "nodePacks": {
       "heading": "ノードパック",

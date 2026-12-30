@@ -1410,7 +1410,8 @@
         "output": "Sortie {{name}}",
         "setting": "Réglage {{name}}"
       },
-      "context": "Workflow : {{name}}"
+      "context": "Workflow : {{name}}",
+      "defaultModel": "Utiliser le modèle par défaut"
     },
     "nodePacks": {
       "heading": "Paquets de nœuds",

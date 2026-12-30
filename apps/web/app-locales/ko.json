@@ -1410,7 +1410,8 @@
         "output": "출력 {{name}}",
         "setting": "설정 {{name}}"
       },
-      "context": "워크플로: {{name}}"
+      "context": "워크플로: {{name}}",
+      "defaultModel": "기본 모델 사용"
     },
     "nodePacks": {
       "heading": "노드 팩",

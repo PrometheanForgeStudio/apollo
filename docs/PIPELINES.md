@@ -576,6 +576,25 @@ class Picture(apollo.Node):
 - Not built: packages of the pack's own, images as arrays, lazy inputs, lists, node expansion,
   skipping nodes that no output needs, previews.
 
+### The agent node
+
+`agent.run` gives an agent a task and passes on what it makes. `prompt` and `instructions` are
+written on the node or wired from a text output (`text.value`, another agent); a wire goes where the
+written text says `{}`, or after it. The same wiring works for the prose settings of other nodes
+(`prompt`, `instruction`, `lyrics`, `prompts`), never for scripts. `context_1`, `context_2`, … take
+any output: pictures are attached, short text files are included, and every file's path is given.
+`model` is a model or agent from Settings, AI (the default one when unset); `role` is a team role.
+
+Outputs: `text` is the reply; `image`, `mesh`, `audio`, `script` and `json` are the first file of
+that kind, by name, that the agent wrote into the step's folder. A wired output the agent did not
+make fails the step that needs it. Only an agent can write files; a plain model replies with text.
+
+The pipeline writes a request into the run's job folder and the app answers it
+(`studio/agent_nodes.py`), so agent nodes run from the app, not the command line. Each step is a chat
+called "Workflow step: <node>": what changes something waits for approval there. A run that waits
+holds the heavy queue. The node sends its prompt and context to the chosen model and does not ask
+for `--allow-remote`: choosing the model is the consent.
+
 ## 3. Planned pipelines
 
 | Pipeline | Stages (summary) | Status |

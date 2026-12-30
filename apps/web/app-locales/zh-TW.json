@@ -1410,7 +1410,8 @@
         "output": "輸出 {{name}}",
         "setting": "設定 {{name}}"
       },
-      "context": "工作流程：{{name}}"
+      "context": "工作流程：{{name}}",
+      "defaultModel": "使用預設模型"
     },
     "nodePacks": {
       "heading": "節點套件",

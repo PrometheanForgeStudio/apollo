@@ -302,7 +302,11 @@ class _Run:
             st["attempts"] = attempt
             try:
                 inputs = {name: state.artifact_path(ref) for name, ref in stage.inputs.items()}
-                ctx = StageContext(stage.id, stage.capability or "builtin", work, inputs, stage.params,
+                params = dict(stage.params)
+                for name, around in stage.wired.items():
+                    given = inputs.pop(name).read_text(encoding="utf-8").strip()
+                    params[name] = around.replace("{}", given)
+                ctx = StageContext(stage.id, stage.capability or "builtin", work, inputs, params,
                                    stage_log, self.cancelled, stage.timeout_s)
                 if stage.builtin:
                     out = stage.builtin(state, ctx)

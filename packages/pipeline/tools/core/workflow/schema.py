@@ -94,7 +94,7 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             if name in kind.params and input_of(value) is None and not value_ok(value, kind.params[name]):
                 problems.append(f"node {nid}: {name} must be {kind.params[name].__name__}, not {value!r}")
         for name in kind.required:
-            if not off and params.get(name) in (None, ""):
+            if not off and name not in kind.wirable and params.get(name) in (None, ""):
                 problems.append(f"node {nid}: {name} is required")
     if not nodes:
         problems.append("a workflow needs at least one node")
@@ -175,7 +175,11 @@ def _connected(nodes: dict[str, dict], wires: dict, problems: list[str]) -> None
         for port in kind.inputs:
             if port not in wires[nid] and port not in kind.optional_inputs:
                 problems.append(f"node {nid}: nothing is connected to {port}")
-        for prefix in kind.many:
+        given = nodes[nid].get("params") or {}
+        for name in kind.required:
+            if name in kind.wirable and name not in wires[nid] and given.get(name) in (None, ""):
+                problems.append(f"node {nid}: {name} is required")
+        for prefix in () if kind.optional_many else kind.many:
             if not any(p.startswith(prefix) for p in wires[nid]) and kind.fed_by not in wires[nid]:
                 problems.append(f"node {nid}: nothing is connected to {prefix}*")
 

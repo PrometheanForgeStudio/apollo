@@ -6,7 +6,7 @@ One module for each area, each with its own router.
 from fastapi import APIRouter
 
 from prometheus.auth.deps import require_admin
-from prometheus.studio import page_api
+from prometheus.studio import agent_nodes, page_api
 from prometheus.studio.api import (
     asset_checks,
     asset_details,
@@ -29,7 +29,10 @@ from prometheus.studio.api import (
 from prometheus.studio.api.common import StudioRoute
 
 router = APIRouter(
-    prefix="/studio", tags=["studio"], dependencies=[require_admin], route_class=StudioRoute
+    prefix="/studio",
+    tags=["studio"],
+    dependencies=[require_admin, agent_nodes.remember],
+    route_class=StudioRoute,
 )
 
 # The order routes are matched and listed in.

@@ -127,7 +127,12 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
             data = {**data, "main": None}
 
     # With no mesh in the graph, a picture brought or cut out is what the version is made of.
-    flat = not any(kind == "mesh" for n in nodes.values() for kind, _ in NODE_TYPES[n["type"]].outputs.values())
+    flat = not any(
+        kind == "mesh"
+        for n in nodes.values()
+        if not NODE_TYPES[n["type"]].preview
+        for kind, _ in NODE_TYPES[n["type"]].outputs.values()
+    )
 
     grafted = {
         n for graft in order if NODE_TYPES[nodes[graft]["type"]].grafts_head for n in _feeding(wires, graft) - {graft}
@@ -239,6 +244,11 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
             if "seed" in kind.params and not ("seed" in written and written["seed"] is None):
                 values.setdefault("seed", int(seed) + offset)
             title = str(node.get("title") or kind.title)
+            # What a wire gives goes where the written text says `{}`, or after it.
+            wired = [name for name in kind.wirable if name in inputs]
+            for name in wired:
+                text = str(values.get(name) or "")
+                values[name] = text if "{}" in text else f"{text}\n\n{{}}" if text else "{}"
             builtin = kind.builtin
             if kind.configure:
                 values, title, chosen = kind.configure(nid, values, inputs, params, title)
@@ -251,6 +261,7 @@ def compile_workflow(data: dict, until: str | None = None) -> Pipeline:
                     builtin=builtin,
                     inputs=inputs,
                     params=values,
+                    wired={name: values[name] for name in wired},
                     timeout_s=kind.timeout_s,
                     marks=marks(nid, kind),
                     optional=kind.optional,

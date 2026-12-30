@@ -1410,7 +1410,8 @@
         "output": "Output {{name}}",
         "setting": "Setting {{name}}"
       },
-      "context": "Workflow: {{name}}"
+      "context": "Workflow: {{name}}",
+      "defaultModel": "Use the default model"
     },
     "nodePacks": {
       "heading": "Node packs",

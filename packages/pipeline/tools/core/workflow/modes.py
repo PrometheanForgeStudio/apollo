@@ -75,7 +75,7 @@ def running(nodes: dict[str, dict], wires: dict, problems: list[str]) -> tuple[d
                 any(p.startswith(prefix) for p in gone)
                 and not any(p.startswith(prefix) for p in found[nid])
                 and kind.fed_by not in found[nid]
-                for prefix in kind.many
+                for prefix in (() if kind.optional_many else kind.many)
             )
             if required or emptied:
                 lost.append(nid)

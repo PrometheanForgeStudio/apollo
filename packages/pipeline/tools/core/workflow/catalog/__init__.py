@@ -79,6 +79,8 @@ _MODULES = (
     "check.character",
     "version.edit",
     "text.script",
+    "text.value",
+    "agent.run",
     "mesh.change",
     "mesh.build",
     "rig.still_there",

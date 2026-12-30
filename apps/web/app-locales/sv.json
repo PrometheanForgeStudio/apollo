@@ -1410,7 +1410,8 @@
         "output": "Utgång {{name}}",
         "setting": "Inställning {{name}}"
       },
-      "context": "Arbetsflöde: {{name}}"
+      "context": "Arbetsflöde: {{name}}",
+      "defaultModel": "Använd standardmodellen"
     },
     "nodePacks": {
       "heading": "Nodpaket",

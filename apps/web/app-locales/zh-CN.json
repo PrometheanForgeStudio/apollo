@@ -1410,7 +1410,8 @@
         "output": "输出 {{name}}",
         "setting": "设置 {{name}}"
       },
-      "context": "工作流：{{name}}"
+      "context": "工作流：{{name}}",
+      "defaultModel": "使用默认模型"
     },
     "nodePacks": {
       "heading": "节点包",

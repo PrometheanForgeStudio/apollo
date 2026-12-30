@@ -7,6 +7,7 @@ import base64
 import binascii
 import functools
 import json
+from collections.abc import Sequence
 from dataclasses import replace
 from typing import Literal
 
@@ -363,7 +364,12 @@ def _start(request: Request, me: CurrentUser, turn: chat.Request, said: dict) ->
 
 
 def start_reply(
-    app: FastAPI, server: tuple[str, int | None], user: User, conversation_id: str, text: str
+    app: FastAPI,
+    server: tuple[str, int | None],
+    user: User,
+    conversation_id: str,
+    text: str,
+    attachments: Sequence[str | BinaryContent] = (),
 ) -> None:
     """Start a reply for `user` with nobody at a browser, as sending `text` would. `server` is
     where this server listens, for agents that call back. Call on the event loop."""
@@ -372,6 +378,7 @@ def start_reply(
     with Session(app.state.db.engine) as db:
         turn = _request(request, db, me, _conversation(db, conversation_id, me))
     turn.prompt = text
+    turn.attachments = list(attachments)
     _start(request, me, turn, {"text": text, "pictures": [], "files": []})
 
 

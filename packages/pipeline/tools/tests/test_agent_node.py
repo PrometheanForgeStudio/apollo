@@ -1,0 +1,86 @@
+"""The agent node: what it asks the app for, what it takes back, and the text wired between nodes."""
+
+import json
+import os
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+from tools.core.pipeline import PlanError
+from tools.core.providers.agent import Agent
+from tools.core.providers.contract import StageContext
+from tools.core.workflow.compiler import compile_workflow
+from tools.core.workflow.editor import node_types
+
+
+def graph(nodes, edges=()):
+    return {"schema": "apollo.workflow/1", "id": "t", "nodes": nodes,
+            "edges": [{"source": s, "sourcePort": o, "target": t, "targetPort": p} for s, o, t, p in edges]}
+
+
+WRITE = {"id": "value", "type": "text.value", "params": {"text": "a red crate"}}
+
+
+class CompileTest(unittest.TestCase):
+    def test_a_wire_gives_a_prompt_and_context_is_optional(self):
+        alone = compile_workflow(graph([{"id": "run", "type": "agent.run", "params": {"prompt": "hi"}}]))
+        self.assertEqual(alone.build({})[0].inputs, {})
+        stages = compile_workflow(graph(
+            [WRITE, {"id": "run", "type": "agent.run", "params": {"instructions": "Be brief."}},
+             {"id": "generate", "type": "image.generate", "params": {"prompt": "A sprite of {}."}}],
+            [("value", "text", "run", "prompt"), ("value", "text", "run", "context_1"),
+             ("run", "text", "generate", "prompt")])).build({})
+        _, run, draw = stages
+        self.assertEqual(run.inputs, {"prompt": "value:text", "context_1": "value:text"})
+        self.assertEqual(run.wired, {"prompt": "{}"})
+        self.assertEqual(draw.wired, {"prompt": "A sprite of {}."})
+
+    def test_a_prompt_is_needed_and_a_script_is_not_wirable(self):
+        with self.assertRaisesRegex(PlanError, "prompt is required"):
+            compile_workflow(graph([{"id": "run", "type": "agent.run"}]))
+        self.assertNotIn("script", node_types()["mesh.build"]["inputs"])
+        self.assertEqual(node_types()["agent.run"]["inputs"]["prompt"], "text")
+
+
+class ProviderTest(unittest.TestCase):
+    def run_stage(self, reply, make=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            job, work = root / "job", root / "work"
+            job.mkdir(), work.mkdir()
+            context = root / "brief.txt"
+            context.write_text("brief")
+            seen = {}
+
+            def app():
+                request = job / "agent-run.request.json"
+                while not request.is_file():
+                    time.sleep(0.05)
+                seen.update(json.loads(request.read_text()))
+                for name in make:
+                    Path(seen["out"], name).write_bytes(b"x")
+                (job / "agent-run.response.json").write_text(json.dumps(reply))
+
+            os.environ["STUDIO_JOB_DIR"] = str(job)
+            self.addCleanup(os.environ.pop, "STUDIO_JOB_DIR", None)
+            threading.Thread(target=app, daemon=True).start()
+            out = Agent().run(StageContext("run", "agent.run", work, {"context_1": context},
+                                           {"prompt": "go", "model": "m"}, work / "log.txt", lambda: False, 20))
+            return seen, out, (work / "reply.md").read_text()
+
+    def test_the_reply_and_the_files_it_made(self):
+        seen, out, text = self.run_stage({"ok": True, "text": "done", "model": "m"}, ("b.png", "a.png", "c.glb"))
+        self.assertEqual((seen["prompt"], seen["model"], len(seen["files"])), ("go", "m", 1))
+        self.assertEqual(text, "done")
+        self.assertEqual(out.artifacts["image"].name, "a.png")
+        self.assertEqual(out.kinds["mesh"], "mesh.glb")
+
+    def test_a_failure_is_the_stages(self):
+        with self.assertRaisesRegex(RuntimeError, "no model"):
+            self.run_stage({"ok": False, "error": "no model"})
+
+
+if __name__ == "__main__":
+    unittest.main()

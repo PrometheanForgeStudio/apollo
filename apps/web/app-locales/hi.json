@@ -1410,7 +1410,8 @@
         "output": "आउटपुट {{name}}",
         "setting": "सेटिंग {{name}}"
       },
-      "context": "वर्कफ़्लो: {{name}}"
+      "context": "वर्कफ़्लो: {{name}}",
+      "defaultModel": "डिफ़ॉल्ट मॉडल इस्तेमाल करें"
     },
     "nodePacks": {
       "heading": "नोड पैक",

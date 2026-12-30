@@ -17,14 +17,14 @@ def node_types() -> dict:
         name: {
             "title": kind.title or "Export to the engine",
             "editor": kind.editor or None,
-            "inputs": kind.inputs,
+            "inputs": {**kind.inputs, **{name: "text" for name in kind.wirable}},
             # What can do this node's work, its usual one first.
             "providers": sorted(
                 (p.id for p in registry.for_capability(kind.capability)), key=lambda p: p != kind.provider
             )
             if kind.capability
             else [],
-            "optional_inputs": list(kind.optional_inputs),
+            "optional_inputs": [*kind.optional_inputs, *kind.wirable],
             # Ports there can be any number of: `image_1`, or `part_` with a name of `parts`.
             "many": {
                 prefix: {"type": made, "numbered": suffix == NUMBERED} for prefix, (made, suffix) in kind.many.items()

@@ -1416,7 +1416,8 @@
         "output": "Výstup {{name}}",
         "setting": "Nastavení {{name}}"
       },
-      "context": "Workflow: {{name}}"
+      "context": "Workflow: {{name}}",
+      "defaultModel": "Použít výchozí model"
     },
     "nodePacks": {
       "heading": "Balíčky uzlů",

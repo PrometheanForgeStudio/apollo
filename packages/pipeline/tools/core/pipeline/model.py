@@ -34,6 +34,9 @@ class Stage:
     optional: bool = False                 # failure / unavailability recorded, run continues
     approval: str | None = None            # None | "before" | "after": human approval gate
     title: str = ""
+    # Settings a wire gives: name -> the text around it, `{}` where it goes. The input of the
+    # same name is the text's file.
+    wired: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass

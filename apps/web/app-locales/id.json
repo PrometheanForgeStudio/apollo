@@ -1410,7 +1410,8 @@
         "output": "Output {{name}}",
         "setting": "Pengaturan {{name}}"
       },
-      "context": "Alur kerja: {{name}}"
+      "context": "Alur kerja: {{name}}",
+      "defaultModel": "Gunakan model bawaan"
     },
     "nodePacks": {
       "heading": "Paket node",

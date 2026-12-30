@@ -1416,7 +1416,8 @@
         "output": "Wyjście {{name}}",
         "setting": "Ustawienie {{name}}"
       },
-      "context": "Przepływ pracy: {{name}}"
+      "context": "Przepływ pracy: {{name}}",
+      "defaultModel": "Użyj modelu domyślnego"
     },
     "nodePacks": {
       "heading": "Pakiety węzłów",

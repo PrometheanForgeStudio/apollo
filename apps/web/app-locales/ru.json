@@ -1416,7 +1416,8 @@
         "output": "Выход {{name}}",
         "setting": "Настройка {{name}}"
       },
-      "context": "Рабочий процесс: {{name}}"
+      "context": "Рабочий процесс: {{name}}",
+      "defaultModel": "Использовать модель по умолчанию"
     },
     "nodePacks": {
       "heading": "Пакеты узлов",

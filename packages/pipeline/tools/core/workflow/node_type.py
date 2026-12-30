@@ -12,6 +12,7 @@ from tools.core.pipelines import SCRIPT_LIMIT
 APPROVALS = ("none", "before", "after")
 ENGINE_EXPORT = "engine.export"
 CUSTOM = "custom."
+PROSE = ("prompt", "instructions", "instruction", "lyrics", "text", "prompts")
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,7 @@ class NodeType:
     grafts_head: bool = False  # what only feeds it is generated, not processed
     crops_head: bool = False  # what it gives a graft is generated too
     fed_by: str = ""  # a port that does instead of the numbered ones
+    optional_many: bool = False  # none of the numbered ones need be connected
     own_file: bool = False  # its file belongs to one run: never asked for
     script_limit: int = SCRIPT_LIMIT
     # Hooks. `configure(nid, values, inputs, params, title) -> (values, title, builtin)` finishes a
@@ -64,10 +66,20 @@ class NodeType:
     # `offers() -> {setting: choices}`, for choices that depend on what the person has.
     offers: Callable | None = None
 
+    @property
+    def wirable(self) -> tuple[str, ...]:
+        """The settings a wire can give instead: prose only. A script is read by a person before
+        it runs, and other settings can name files."""
+        if self.pack or self.editor:
+            return ()
+        return tuple(name for name in self.lines if name in PROSE)
+
     def takes(self, port: str) -> str | None:
         """The type an input port takes ("a|b": either), or None when there is no such port."""
         if port in self.inputs:
             return self.inputs[port]
+        if port in self.wirable:
+            return "text"
         return next(
             (
                 kind
