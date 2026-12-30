@@ -1,9 +1,11 @@
-"""Custom node packs as node types, and the grouping of nodes that share memory."""
+"""What the person added as node types: custom node packs and ComfyUI workflows, and the grouping of nodes that share memory."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
+from tools.core import comfy
 from tools.core import nodes as nodepacks
 from tools.core.nodes import grouping
 from tools.core.pipeline import PlanError
@@ -42,6 +44,10 @@ def load_packs(project: Path | None) -> None:
     """Find the project's node packs and register their node types."""
     nodepacks.load(project)
     register_packs(nodepacks.PACKS.values())
+    comfy.load(project)
+    for name, kind in list(NODE_TYPES.items()):
+        if kind.offers:
+            NODE_TYPES[name] = replace(kind, choices=kind.offers())
 
 
 def groups(nodes: dict[str, dict], wires: dict, order: list[str]) -> list[list[str]]:

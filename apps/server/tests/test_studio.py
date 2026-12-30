@@ -1025,3 +1025,25 @@ def test_a_node_pack_is_approved_by_a_person_for_the_files_they_saw(
     body = {"command": ["nodes", "approve"], "values": {"name": "words", "hash": listed["hash"]}}
     assert admin.post("/api/studio/commands", json=body).status_code >= 400
     assert not admin.post("/api/studio/node-packs/words/revoke").json()["approved"]
+
+
+def test_a_comfyui_workflow_is_approved_by_a_person_for_the_file_they_saw(
+    admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "comfy").mkdir()
+    (tmp_path / "comfy" / "castle.json").write_text(
+        '{"9": {"class_type": "SaveImage", "inputs": {}}}', "utf-8"
+    )
+    monkeypatch.setenv("APOLLO_COMFY", str(tmp_path / "comfy"))
+    monkeypatch.setenv("APOLLO_NODE_APPROVALS", str(tmp_path / "approvals.json"))
+    [listed] = admin.get("/api/studio/comfy-workflows").json()["workflows"]
+    assert listed["name"] == "castle" and not listed["approved"]
+    url = "/api/studio/comfy-workflows/castle/approve"
+    assert admin.post(url, json={"hash": "0" * 64}).status_code >= 400
+    assert admin.post(url, json={"hash": listed["hash"]}).json()["approved"]
+    types = admin.get("/api/studio/workflow-types").json()["types"]
+    assert types["comfy.run"]["params"]["workflow"]["choices"] == ["castle"]
+    # The command runner is also an agent's tool.
+    body = {"command": ["comfy", "approve"], "values": {"name": "castle", "hash": listed["hash"]}}
+    assert admin.post("/api/studio/commands", json=body).status_code >= 400
+    assert not admin.post("/api/studio/comfy-workflows/castle/revoke").json()["approved"]

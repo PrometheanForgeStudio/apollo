@@ -4,9 +4,8 @@ How Apollo talks to a tool, model or service. Code: `packages/pipeline/tools/cor
 Status: contract **[in progress]**: types written, exercised by contract tests
 (`tools.tests.test_provider_contract`, 15 tests) and pipeline engine tests
 (`tools.tests.test_pipeline`, 21 tests). Not yet exercised end to end with real tools.
-The `comfyui` provider implements the SECURITY.md §5 hardening (pinned workflow templates,
-pinned custom nodes only, safetensors/GGUF models only) and is unit-tested
-(`tools.tests.test_comfyui`, 17 tests).
+The `comfyui` provider follows SECURITY.md §5 and is tested against a stand-in server
+(`tools.tests.test_comfy`); run once against ComfyUI 0.50.0 on macOS with Stable Diffusion 1.5.
 
 ## 1. Concepts
 
@@ -60,7 +59,7 @@ New ids are added in this table first. Names are `domain.verb[.qualifier]`.
 | `ace-step` | `audio.generate.music` | python-worker | not-installed (weights) |
 | `ffmpeg-audio` | `audio.process` | local-process | not-installed (ffmpeg) |
 | `unreal-import` | `engine.import-check.unreal` | engine | not-installed (Unreal) |
-| `comfyui` | `image.generate` | http | not-installed (server, localhost-only) |
+| `comfyui` | `comfy.run` | http | not-installed (server, localhost-only) |
 | `meshy` | `mesh.generate.from-image` | remote | not-configured (opt-in, MESHY_API_KEY) |
 
 ## 3. The provider interface
@@ -130,7 +129,7 @@ an `install_hint` in its `ProviderStatus.message`.
 | Blender | `blender -b --factory-startup --python <script> -- '<json args>'` | `blender-process` |
 | Python worker in its own venv | `procs.run([venv_python, script, ...])` | BiRefNet, ACE-Step |
 | HTTP API | stdlib `urllib`, localhost by default | trellis.cpp server, ComfyUI |
-| ComfyUI | POST `/prompt` with a pinned API-format workflow, poll `/history/<id>`, fetch `/view` | *(designed)* |
+| ComfyUI | upload pictures, POST `/prompt` with an approved API-format workflow, poll `/history/<id>`, fetch `/view` | run on macOS |
 | MCP | for **agents** (Claude Code etc. load MCP servers themselves); not the pipeline engine's transport | Blender MCP, Meshy remote MCP |
 | Remote API | adapter with `remote = True`, credentials from the OS keychain/env, per-run opt-in | Meshy *(designed)* |
 

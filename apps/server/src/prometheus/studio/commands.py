@@ -14,7 +14,12 @@ from prometheus.studio.projects import Project
 HEAVY = (("asset", "run"), ("asset", "resume"), ("benchmark", "run"), ("validate",))
 # A licence approval, or installing someone else's code, is a person's decision with its own dialog.
 # The command runner is also an agent's tool, so it does not run these.
-PERSON_ONLY = (["component", "accept"], ["addon", "add"], ["nodes", "approve"])
+PERSON_ONLY = (
+    ["component", "accept"],
+    ["addon", "add"],
+    ["nodes", "approve"],
+    ["comfy", "approve"],
+)
 # What the chat's run_command tool leaves out: a person's decisions, and commands that another
 # tool runs with more checks.
 _TOOLS_PAGE = "A person does this on the Models & tools page."
@@ -28,6 +33,8 @@ NOT_FOR_AGENTS = {
     "addon add": _TOOLS_PAGE,
     "nodes approve": "A person approves a node pack on the Workflows page.",
     "nodes revoke": "A person does this on the Workflows page.",
+    "comfy approve": "A person approves a ComfyUI workflow on the Workflows page.",
+    "comfy revoke": "A person does this on the Workflows page.",
     "addon remove": _TOOLS_PAGE,
     "asset approve": "A person decides this on the asset's page.",
     "asset delete": "A person deletes assets.",

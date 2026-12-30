@@ -1427,6 +1427,11 @@
       "approveTitle": "Schválit {{name}}?",
       "approveDescription": "Tento kód běží na tomto počítači s vašimi oprávněními. Nejdřív si soubory přečtěte. Pokud se změní, budete dotázáni znovu.",
       "licence": "Licence: {{licence}}"
+    },
+    "comfy": {
+      "heading": "Workflow ComfyUI",
+      "none": "Žádná workflow ComfyUI. V ComfyUI zvolte Export (API) a soubor vložte do složky apollo/comfy tohoto projektu.",
+      "approveDescription": "Toto workflow běží ve vašem ComfyUI s jeho vlastními uzly, mimo kontrolu Apolla. Schvalte ho, jen pokud důvěřujete tomu, co uvádí."
     }
   },
   "assistant": {

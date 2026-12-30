@@ -1421,6 +1421,11 @@
       "approveTitle": "{{name}}을(를) 승인할까요?",
       "approveDescription": "이 코드는 이 컴퓨터에서 사용자 권한으로 실행됩니다. 먼저 파일을 읽어 보세요. 파일이 바뀌면 다시 묻습니다.",
       "licence": "라이선스: {{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI 워크플로",
+      "none": "ComfyUI 워크플로가 없습니다. ComfyUI에서 Export (API)를 선택하고 파일을 이 프로젝트의 apollo/comfy 폴더에 넣으세요.",
+      "approveDescription": "이 워크플로는 Apollo의 통제 밖에서 사용자의 ComfyUI와 그 커스텀 노드로 실행됩니다. 여기에 명시된 항목을 신뢰할 때만 승인하세요."
     }
   },
   "assistant": {

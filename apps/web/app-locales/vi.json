@@ -1421,6 +1421,11 @@
       "approveTitle": "Duyệt {{name}}?",
       "approveDescription": "Mã này chạy trên máy tính này với quyền của bạn. Hãy đọc các tệp trước. Nếu chúng thay đổi, bạn sẽ được hỏi lại.",
       "licence": "Giấy phép: {{licence}}"
+    },
+    "comfy": {
+      "heading": "Quy trình ComfyUI",
+      "none": "Chưa có quy trình ComfyUI. Trong ComfyUI chọn Export (API) và đặt tệp vào thư mục apollo/comfy của dự án này.",
+      "approveDescription": "Quy trình này chạy trong ComfyUI của bạn, cùng các nút tùy chỉnh của nó, ngoài tầm kiểm soát của Apollo. Chỉ phê duyệt nếu bạn tin những gì nó nêu."
     }
   },
   "assistant": {

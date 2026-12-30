@@ -439,7 +439,13 @@ run by the `2d` provider, needs Pillow only): `image.palette`, `image.apply-pale
 `image.resize`, `image.flip`, `sprite.sheet`, `sprite.rotations` (right only for a sprite seen
 from above), `tile.seamless`, `tile.preview`, `tile.edges` (16 tiles by the four neighbours;
 corners are not treated, and no TileSet is written), `mask.from-alpha`, `mask.adjust`,
-`mask.apply`, `mask.crop` and `mask.stitch`. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
+`mask.apply`, `mask.crop` and `mask.stitch`. `comfy.run` runs a ComfyUI workflow in your own
+ComfyUI: export it with **Export (API)**, put the file in `~/apollo/comfy/` or the project's
+`apollo/comfy/`, and approve it on the Workflows page. The node's settings say which input takes the
+prompt (`prompt_to`, as `<node id>.<input>`), the negative prompt, the seed (every `seed` input
+unless `seed_to` names some), the connected pictures (`images_to`, in order), and further values
+(`settings`, one `<node id>.<input> = value` a line). It gives one picture: of the node named by
+`output`, else the first saved one. `APOLLO_COMFY_URL` names another port on this computer. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
 and parameters.
 
 - Levels of detail and web copies are packaged when they are connected to `engine.export`.

@@ -116,6 +116,7 @@ _MODULES = (
     "mask.apply",
     "mask.crop",
     "mask.stitch",
+    "comfy.run",
 )
 
 

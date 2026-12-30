@@ -26,6 +26,7 @@ import {
   PageTitle,
   Problem,
 } from "@/components/studio/common"
+import { ComfyWorkflows } from "@/components/studio/comfy-workflows"
 import { NodePacks } from "@/components/studio/node-packs"
 import { studio, useStudio } from "@/lib/studio/api"
 import { arrange, type Graph, SCHEMA, WORKFLOW_ID } from "@/lib/studio/workflow"
@@ -178,6 +179,7 @@ export default function WorkflowsPage() {
         ))}
       </div>
       <NodePacks />
+      <ComfyWorkflows />
       <Confirm
         open={!!making}
         title={t("workflows.new")}

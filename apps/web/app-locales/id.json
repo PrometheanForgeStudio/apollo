@@ -1421,6 +1421,11 @@
       "approveTitle": "Setujui {{name}}?",
       "approveDescription": "Kode ini berjalan di komputer ini dengan izin Anda. Baca dulu berkasnya. Jika berubah, Anda akan ditanya lagi.",
       "licence": "Lisensi: {{licence}}"
+    },
+    "comfy": {
+      "heading": "Alur kerja ComfyUI",
+      "none": "Belum ada alur kerja ComfyUI. Di ComfyUI pilih Export (API) dan taruh berkasnya di folder apollo/comfy proyek ini.",
+      "approveDescription": "Alur kerja ini berjalan di ComfyUI Anda, dengan node kustomnya, di luar kendali Apollo. Setujui hanya jika Anda memercayai yang disebutkannya."
     }
   },
   "assistant": {

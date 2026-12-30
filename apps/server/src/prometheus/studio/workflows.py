@@ -237,6 +237,7 @@ def _start(
 
 PACK = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
 HASH = re.compile(r"^[0-9a-f]{64}$")
+COMFY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,60}$")
 
 
 def node_packs(project: Project) -> list[dict]:
@@ -253,3 +254,19 @@ def approve_pack(project: Project, name: str, seen: str) -> dict:
 def revoke_pack(project: Project, name: str) -> dict:
     assets.check(PACK, name, "node pack")
     return run_json(project, "nodes", "revoke", name)["pack"]
+
+
+def comfy_workflows(project: Project) -> list[dict]:
+    return run_json(project, "comfy", "list")["workflows"]
+
+
+def approve_comfy(project: Project, name: str, seen: str) -> dict:
+    """Record that a person approved the file of the hash they were shown."""
+    assets.check(COMFY, name, "ComfyUI workflow")
+    assets.check(HASH, seen, "hash")
+    return run_json(project, "comfy", "approve", name, f"--hash={seen}")["workflow"]
+
+
+def revoke_comfy(project: Project, name: str) -> dict:
+    assets.check(COMFY, name, "ComfyUI workflow")
+    return run_json(project, "comfy", "revoke", name)["workflow"]

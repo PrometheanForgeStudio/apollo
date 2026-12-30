@@ -1421,6 +1421,11 @@
       "approveTitle": "{{name}} onaylansın mı?",
       "approveDescription": "Bu kod bu bilgisayarda sizin izinlerinizle çalışır. Önce dosyaları okuyun. Değişirlerse yeniden sorulur.",
       "licence": "Lisans: {{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI iş akışları",
+      "none": "ComfyUI iş akışı yok. ComfyUI'de Export (API) seçin ve dosyayı bu projenin apollo/comfy klasörüne koyun.",
+      "approveDescription": "Bu iş akışı, Apollo'nun denetimi dışında, sizin ComfyUI'nizde özel düğümleriyle çalışır. Yalnızca adı geçenlere güveniyorsanız onaylayın."
     }
   },
   "assistant": {

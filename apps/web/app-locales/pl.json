@@ -1427,6 +1427,11 @@
       "approveTitle": "Zatwierdzić {{name}}?",
       "approveDescription": "Ten kod działa na tym komputerze z Twoimi uprawnieniami. Najpierw przeczytaj pliki. Jeśli się zmienią, pytanie pojawi się ponownie.",
       "licence": "Licencja: {{licence}}"
+    },
+    "comfy": {
+      "heading": "Przepływy ComfyUI",
+      "none": "Brak przepływów ComfyUI. W ComfyUI wybierz Export (API) i umieść plik w folderze apollo/comfy tego projektu.",
+      "approveDescription": "Ten przepływ działa w Twoim ComfyUI, z jego własnymi węzłami, poza kontrolą Apollo. Zatwierdź go tylko, jeśli ufasz temu, co wymienia."
     }
   },
   "assistant": {

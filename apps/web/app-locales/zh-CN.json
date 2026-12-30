@@ -1421,6 +1421,11 @@
       "approveTitle": "批准 {{name}}？",
       "approveDescription": "此代码将以你的权限在这台电脑上运行。请先阅读文件。文件一旦更改，会再次询问你。",
       "licence": "许可证：{{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI 工作流",
+      "none": "没有 ComfyUI 工作流。在 ComfyUI 中选择 Export (API)，并将文件放入此项目的 apollo/comfy 文件夹。",
+      "approveDescription": "此工作流在您的 ComfyUI 中连同其自定义节点运行，不受 Apollo 控制。只有在信任其中列出的内容时才批准。"
     }
   },
   "assistant": {

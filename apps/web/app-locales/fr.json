@@ -1421,6 +1421,11 @@
       "approveTitle": "Approuver {{name}} ?",
       "approveDescription": "Ce code s'exécute sur cet ordinateur avec vos droits. Lisez d'abord les fichiers. S'ils changent, la question vous sera reposée.",
       "licence": "Licence : {{licence}}"
+    },
+    "comfy": {
+      "heading": "Workflows ComfyUI",
+      "none": "Aucun workflow ComfyUI. Dans ComfyUI, choisissez Export (API) et placez le fichier dans le dossier apollo/comfy de ce projet.",
+      "approveDescription": "Ce workflow s'exécute dans votre ComfyUI, avec ses nœuds personnalisés, hors du contrôle d'Apollo. Ne l'approuvez que si vous faites confiance à ce qu'il cite."
     }
   },
   "assistant": {

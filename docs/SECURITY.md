@@ -120,16 +120,21 @@ serves one version's page and AR files read-only under a random token, over plai
 when the window does or after 15 minutes. Anyone on the network who has the address can fetch the
 model meanwhile.
 
-## 5. ComfyUI hardening (when the ComfyUI provider lands)
+## 5. ComfyUI (`comfy.run`)
 
-From the 2D research (`docs/RESEARCH/candidates-2d.md`): ComfyUI-Manager was abused in 2026 to
-install malicious custom nodes (CVE-2025-67303). Apollo will:
-- bind ComfyUI to `127.0.0.1`, run with `--offline` where supported;
-- not ship or enable ComfyUI-Manager;
-- keep an allow-list of custom nodes (pinned commits) per workflow template, and refuse workflows
-  that need others;
-- load only safetensors/GGUF models;
-- keep API/paid nodes disabled unless a remote opt-in exists for that run.
+ComfyUI is the person's own installation. A workflow runs there with its custom nodes, which Apollo
+neither installs, sandboxes nor pins (ComfyUI-Manager was abused in 2026 to install malicious custom
+nodes, CVE-2025-67303). Apollo:
+
+- talks to it on this computer only, through no proxy;
+- runs a workflow only after a person approved that exact file, seeing its node classes and models;
+  agents cannot approve one;
+- refuses pickled model files (safetensors and GGUF only) and nodes ComfyUI marks as paid API nodes;
+- records its models' licences as `unknown`.
+
+The limit of this: a custom node named in an approved workflow does whatever its code does, and can
+change in ComfyUI after the approval. Start ComfyUI with `--offline` and without ComfyUI-Manager;
+Apollo does not check that you did.
 
 ## 6. Licence safety (legal, not security, but enforced the same way)
 

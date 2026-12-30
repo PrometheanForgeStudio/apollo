@@ -1421,6 +1421,11 @@
       "approveTitle": "Godkänn {{name}}?",
       "approveDescription": "Den här koden körs på datorn med dina rättigheter. Läs filerna först. Om de ändras får du frågan igen.",
       "licence": "Licens: {{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI-arbetsflöden",
+      "none": "Inga ComfyUI-arbetsflöden. Välj Export (API) i ComfyUI och lägg filen i projektets mapp apollo/comfy.",
+      "approveDescription": "Det här arbetsflödet körs i din ComfyUI, med dess egna noder, utanför Apollos kontroll. Godkänn det bara om du litar på det som det anger."
     }
   },
   "assistant": {

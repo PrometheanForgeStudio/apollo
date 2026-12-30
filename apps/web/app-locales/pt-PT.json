@@ -1421,6 +1421,11 @@
       "approveTitle": "Aprovar {{name}}?",
       "approveDescription": "Este código é executado neste computador com as suas permissões. Leia primeiro os ficheiros. Se mudarem, voltará a ser questionado.",
       "licence": "Licença: {{licence}}"
+    },
+    "comfy": {
+      "heading": "Fluxos do ComfyUI",
+      "none": "Não há fluxos do ComfyUI. No ComfyUI escolha Export (API) e coloque o ficheiro na pasta apollo/comfy deste projeto.",
+      "approveDescription": "Este fluxo corre no seu ComfyUI, com os nós personalizados dele, fora do controlo do Apollo. Aprove apenas se confiar no que ele indica."
     }
   },
   "assistant": {

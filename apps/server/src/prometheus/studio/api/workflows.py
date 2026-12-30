@@ -104,6 +104,30 @@ def revoke_node_pack(name: str, project: Active, me: AdminUser, db: DbSession) -
     return pack
 
 
+@router.get("/comfy-workflows")
+def list_comfy_workflows(project: Active) -> dict:
+    return {"workflows": workflows.comfy_workflows(project)}
+
+
+# It runs in the person's ComfyUI with its custom nodes: only a person approves it.
+@router.post("/comfy-workflows/{name}/approve", openapi_extra={"x-mcp": False})
+def approve_comfy_workflow(
+    name: str, body: PackApprovalIn, project: Active, me: AdminUser, db: DbSession
+) -> dict:
+    if not me.session.token_hash:
+        raise HTTPException(403, "A person approves a ComfyUI workflow, in the web app")
+    workflow = workflows.approve_comfy(project, name, body.hash)
+    audit.record(db, me.user.username, "studio.comfy.approve", f"{name} {body.hash[:12]}")
+    return workflow
+
+
+@router.post("/comfy-workflows/{name}/revoke")
+def revoke_comfy_workflow(name: str, project: Active, me: AdminUser, db: DbSession) -> dict:
+    workflow = workflows.revoke_comfy(project, name)
+    audit.record(db, me.user.username, "studio.comfy.revoke", name)
+    return workflow
+
+
 @router.get("/workflow-templates")
 def workflow_templates(project: Active) -> dict:
     return {"templates": workflows.templates(project)}

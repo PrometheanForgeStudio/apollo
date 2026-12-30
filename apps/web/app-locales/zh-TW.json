@@ -1421,6 +1421,11 @@
       "approveTitle": "核准 {{name}}？",
       "approveDescription": "此程式碼會以你的權限在這台電腦上執行。請先閱讀檔案。檔案一旦變更，會再次詢問你。",
       "licence": "授權：{{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI 工作流程",
+      "none": "沒有 ComfyUI 工作流程。在 ComfyUI 中選擇 Export (API)，並將檔案放入此專案的 apollo/comfy 資料夾。",
+      "approveDescription": "此工作流程在您的 ComfyUI 中連同其自訂節點執行，不受 Apollo 控制。僅在信任其中列出的內容時才核准。"
     }
   },
   "assistant": {

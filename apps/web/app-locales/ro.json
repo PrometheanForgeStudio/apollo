@@ -1424,6 +1424,11 @@
       "approveTitle": "Aprobați {{name}}?",
       "approveDescription": "Acest cod rulează pe acest computer cu permisiunile dvs. Citiți mai întâi fișierele. Dacă se schimbă, sunteți întrebat din nou.",
       "licence": "Licență: {{licence}}"
+    },
+    "comfy": {
+      "heading": "Fluxuri ComfyUI",
+      "none": "Niciun flux ComfyUI. În ComfyUI alegeți Export (API) și puneți fișierul în folderul apollo/comfy al acestui proiect.",
+      "approveDescription": "Acest flux rulează în ComfyUI-ul dvs., cu nodurile lui personalizate, în afara controlului Apollo. Aprobați-l doar dacă aveți încredere în ce numește."
     }
   },
   "assistant": {

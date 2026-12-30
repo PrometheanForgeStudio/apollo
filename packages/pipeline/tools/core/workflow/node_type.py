@@ -61,6 +61,8 @@ class NodeType:
     written: Callable | None = None
     check_output: Callable | None = None
     expand: Callable | None = None
+    # `offers() -> {setting: choices}`, for choices that depend on what the person has.
+    offers: Callable | None = None
 
     def takes(self, port: str) -> str | None:
         """The type an input port takes ("a|b": either), or None when there is no such port."""

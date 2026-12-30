@@ -164,7 +164,7 @@ class EngineStaysApartTest(unittest.TestCase):
     """Another app is to be built on the node engine, so it imports nothing of the game studio."""
 
     def test_imports(self):
-        allowed = {"tools.core.licensing", "tools.core.nodes"}
+        allowed = {"tools.core.licensing", "tools.core.trust", "tools.core.nodes"}
         for path in Path(nodes.__file__).parent.glob("*.py"):
             for statement in ast.walk(ast.parse(path.read_text("utf-8"))):
                 if isinstance(statement, ast.ImportFrom) and (statement.module or "").startswith("tools"):

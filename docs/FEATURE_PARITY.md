@@ -18,7 +18,7 @@ reading the code, not from new runs.
 
 | Feature | AssetFurnace | Apollo today | To do |
 |---|---|---|---|
-| Text to picture | FLUX.2 klein, Qwen-Image; Mac, NVIDIA, AMD | FLUX.2 klein via mflux (macOS); ComfyUI provider | Windows/Linux generator |
+| Text to picture | FLUX.2 klein, Qwen-Image; Mac, NVIDIA, AMD | FLUX.2 klein via mflux (macOS); your own ComfyUI workflows (`comfy.run`) | Windows/Linux generator |
 | Background removal | BiRefNet-lite, all routes | BiRefNet, from-brief only | Also on image input |
 | Brush to fix the picture | yes | no | new |
 | Image to 3D: Pixal3D | yes | through AssetFurnace | own provider |

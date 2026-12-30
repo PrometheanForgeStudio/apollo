@@ -16,6 +16,7 @@ from tools.core.cli import (
     benchmark,
     blender,
     blender_helpers,
+    comfy,
     component,
     hardware,
     market,
@@ -41,6 +42,7 @@ COMMANDS = (
     pipeline,
     workflow,
     nodes,
+    comfy,
     blender,
     upgrade,
     benchmark,
@@ -64,7 +66,7 @@ def _load_packs() -> None:
 
 
 def handle(args: argparse.Namespace) -> int:
-    if args.domain in ("asset", "workflow", "nodes"):
+    if args.domain in ("asset", "workflow", "nodes", "comfy"):
         _load_packs()
     try:
         return DOMAINS[args.domain].run(args)

@@ -17,9 +17,9 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from pathlib import Path
 
+from tools.core.trust import approved as approved_hash, forget, record
 from tools.core.licensing import LicenceRecord
 
 _PACK = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
@@ -225,30 +225,8 @@ def scan(project: Path | None) -> list[Pack]:
 
 # --- approval --------------------------------------------------------------------------------
 
-def approvals_path() -> Path:
-    override = os.environ.get("APOLLO_NODE_APPROVALS")
-    return Path(override).expanduser() if override else Path.home() / "apollo" / "node-approvals.json"
-
-
-def _approvals() -> dict:
-    try:
-        data = json.loads(approvals_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}          # unreadable means nobody has approved
-    return data if isinstance(data, dict) else {}
-
-
-def _save(data: dict) -> None:
-    path = approvals_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(".tmp")
-    part.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    part.replace(path)
-
-
 def approved(pack: Pack) -> bool:
-    record = _approvals().get(str(pack.path.resolve()))
-    return isinstance(record, dict) and bool(pack.hash) and record.get("hash") == pack.hash
+    return approved_hash(pack.path, pack.hash)
 
 
 def approve(pack: Pack, seen: str) -> None:
@@ -257,14 +235,11 @@ def approve(pack: Pack, seen: str) -> None:
         raise ValueError(f"{pack.name} cannot run: {pack.problem}")
     if seen != pack.hash:
         raise ValueError(f"{pack.name} changed since you looked at it; look again")
-    record = {"hash": pack.hash, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    _save({**_approvals(), str(pack.path.resolve()): record})
+    record(pack.path, pack.hash)
 
 
 def revoke(pack: Pack) -> None:
-    data = _approvals()
-    if data.pop(str(pack.path.resolve()), None) is not None:
-        _save(data)
+    forget(pack.path)
 
 
 def describe(pack: Pack) -> dict:

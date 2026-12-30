@@ -1421,6 +1421,11 @@
       "approveTitle": "{{name}} goedkeuren?",
       "approveDescription": "Deze code draait op deze computer met jouw rechten. Lees eerst de bestanden. Veranderen ze, dan wordt het opnieuw gevraagd.",
       "licence": "Licentie: {{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI-workflows",
+      "none": "Geen ComfyUI-workflows. Kies in ComfyUI Export (API) en zet het bestand in de map apollo/comfy van dit project.",
+      "approveDescription": "Deze workflow draait in je eigen ComfyUI, met de eigen nodes daarvan, buiten de controle van Apollo. Keur hem alleen goed als je vertrouwt wat hij noemt."
     }
   },
   "assistant": {

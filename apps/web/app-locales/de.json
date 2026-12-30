@@ -1421,6 +1421,11 @@
       "approveTitle": "{{name}} freigeben?",
       "approveDescription": "Dieser Code läuft auf diesem Computer mit Ihren Rechten. Lesen Sie zuerst die Dateien. Wenn sie sich ändern, werden Sie erneut gefragt.",
       "licence": "Lizenz: {{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI-Workflows",
+      "none": "Keine ComfyUI-Workflows. Wählen Sie in ComfyUI „Export (API)“ und legen Sie die Datei in den Ordner apollo/comfy dieses Projekts.",
+      "approveDescription": "Dieser Workflow läuft in Ihrem ComfyUI mit dessen eigenen Knoten, außerhalb der Kontrolle von Apollo. Geben Sie ihn nur frei, wenn Sie dem vertrauen, was er nennt."
     }
   },
   "assistant": {

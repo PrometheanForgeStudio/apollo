@@ -1421,6 +1421,11 @@
       "approveTitle": "{{name}} を承認しますか？",
       "approveDescription": "このコードはこのコンピューター上であなたの権限で実行されます。先にファイルを読んでください。変更されると再度確認します。",
       "licence": "ライセンス: {{licence}}"
+    },
+    "comfy": {
+      "heading": "ComfyUI ワークフロー",
+      "none": "ComfyUI ワークフローはありません。ComfyUI で Export (API) を選び、ファイルをこのプロジェクトの apollo/comfy フォルダーに置いてください。",
+      "approveDescription": "このワークフローは、お使いの ComfyUI でそのカスタムノードとともに実行され、Apollo の管理外です。記載されている内容を信頼できる場合のみ承認してください。"
     }
   },
   "assistant": {
