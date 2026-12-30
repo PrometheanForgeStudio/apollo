@@ -35,6 +35,10 @@ def _size(reference: Path, step: int = 16) -> tuple[int, int]:
     return tuple(max(256, round(v * scale / step) * step) for v in (width, height))
 
 
+def _references(reference: Path | list[Path]) -> list[Path]:
+    return reference if isinstance(reference, list) else [reference]
+
+
 def command(prompt: str, seed: int, steps: int, out: Path, reference: Path | None = None,
             width: int | None = None, height: int | None = None, model: str = "flux") -> tuple[list, dict]:
     """(argv, environment) that draws `out` from words, or from `reference` changed as the words say."""
@@ -48,7 +52,7 @@ def command(prompt: str, seed: int, steps: int, out: Path, reference: Path | Non
     if chosen == "mflux":
         argv = [mflux_bin(_MFLUX[reference is not None])]
         if reference is not None:
-            argv += ["--image-paths", reference]
+            argv += ["--image-paths", *_references(reference)]
             env["HF_HUB_OFFLINE"] = "1"        # never a download from here
         argv += ["--prompt", prompt, "--seed", str(seed), "--steps", str(steps)]
         if width and height:
@@ -57,7 +61,7 @@ def command(prompt: str, seed: int, steps: int, out: Path, reference: Path | Non
     files = sdcpp_setup.weights(model)
     step = 32 if model == "qwen" else 16
     if reference is not None and not (width and height):
-        width, height = _size(reference, step)
+        width, height = _size(_references(reference)[0], step)
     width, height = (max(256, round((v or 1024) / step) * step) for v in (width, height))
     binary = sdcpp_setup.binary()
     # A prebuilt HIP build looks for ROCm's libraries, which are not on the loader path by themselves.
@@ -68,7 +72,8 @@ def command(prompt: str, seed: int, steps: int, out: Path, reference: Path | Non
             "-W", str(width), "-H", str(height), "--seed", str(seed), "--diffusion-fa",
             "-o", out]
     if reference is not None:
-        argv += ["-r", reference]
+        for one in _references(reference):
+            argv += ["-r", one]
         if "llm_vision" in files:
             argv += ["--llm_vision", files["llm_vision"]]
     return argv, env

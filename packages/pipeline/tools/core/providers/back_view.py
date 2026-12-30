@@ -131,7 +131,11 @@ class BackView(MfluxFlux2):
         run = {"cwd": ctx.work_dir, "timeout_s": ctx.timeout_s, "cancelled": ctx.cancelled}
         procs.run([mlx_venv_python(), SCRIPT, "flat", ctx.inputs["image"], reference], ctx.log, **run)
         width, height = klein._size(reference)  # the picture keeps its shape
-        argv, env = klein.command(prompt, seed, self.default_steps, out, reference=reference,
+        references = [reference]
+        for name in sorted(n for n in ctx.inputs if n.startswith("image_")):
+            references.append(ctx.work_dir / f"{name}.png")
+            procs.run([mlx_venv_python(), SCRIPT, "flat", ctx.inputs[name], references[-1]], ctx.log, **run)
+        argv, env = klein.command(prompt, seed, self.default_steps, out, reference=references,
                                   width=width, height=height, model=self.model)
         procs.run(argv, ctx.log, env=env, **run)
         if not out.exists():

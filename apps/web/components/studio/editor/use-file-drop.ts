@@ -13,8 +13,10 @@ import {
 } from "@/lib/studio/workflow"
 import type { Commit } from "./node-settings"
 
-const PICTURE = /\.(png|jpe?g|webp)$/i
+const PICTURE = /\.(png|jpe?g|webp|exr)$/i
+const MOTION = /\.bvh$/i
 const SOUND = /\.(wav|ogg|mp3|flac)$/i
+const DOCUMENT = /\.(pdf|md|txt)$/i
 
 /** The node that reads a dropped file, by its name. */
 const reader = (name: string) =>
@@ -22,11 +24,15 @@ const reader = (name: string) =>
     ? "file.picture"
     : SOUND.test(name)
       ? "file.audio"
-      : MODEL_FILE.test(name)
-        ? "file.mesh"
-        : null
+      : MOTION.test(name)
+        ? "file.motion"
+        : DOCUMENT.test(name)
+          ? "file.document"
+          : MODEL_FILE.test(name)
+            ? "file.mesh"
+            : null
 
-/** Drag a workflow in to open it here, or a picture, sound or model to read it. */
+/** Drag a workflow in to open it here, or a picture, sound, document or model to read it. */
 export function useFileDrop(
   graph: Graph,
   commit: Commit,

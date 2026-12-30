@@ -33,6 +33,8 @@ class FfmpegAudio(Provider):
             "Trim, loop, set loudness, measure and export game audio as WAV and OGG (ffmpeg)",
             inputs={"audio": "audio.wav"},
             outputs={"audio": "audio.wav", "ogg": "audio.ogg", "report": "report.json"}),
+        Capability("audio.edit", "Cut, fade and join sounds",
+                   inputs={"audio": "audio.wav"}, outputs={"audio": "audio.wav"}),
     ]
     requirements = Requirements(
         os=("macos", "linux", "windows"), accelerators=("cpu",),
@@ -61,6 +63,8 @@ class FfmpegAudio(Provider):
         status = self.detect()
         if not status.installed:
             raise RuntimeError("; ".join(status.missing))
+        if ctx.capability == "audio.edit":
+            return self._edit(ctx)
         p = ctx.params
         one_shot = bool(p.get("one_shot"))
         decoded = ctx.work_dir / "decoded.wav"
@@ -109,6 +113,35 @@ class FfmpegAudio(Provider):
         return StageOutput({"audio": out, "ogg": ogg, "report": rep},
                            kinds={"audio": "audio.wav", "ogg": "audio.ogg", "report": "report.json"},
                            metadata=report)
+
+    def _edit(self, ctx: StageContext) -> StageOutput:
+        """Cut the first sound, put the others after it, then fade the two ends."""
+        p = ctx.params
+        names = ["audio", *sorted(n for n in ctx.inputs if n.startswith("audio_"))]
+        pieces = []
+        for name in names:
+            decoded = ctx.work_dir / f"{name}.wav"
+            cut = []
+            if name == "audio":
+                start, end = float(p.get("start_s") or 0), float(p.get("end_s") or 0)
+                if end and end <= start:
+                    raise RuntimeError("the cut ends before it starts")
+                cut = ["-ss", str(start), *(["-to", str(end)] if end else [])]
+            self._ffmpeg(ctx, ["-i", str(ctx.inputs[name]), *cut, "-vn", "-ar", str(RATE), "-ac", "2",
+                               "-c:a", "pcm_s16le", str(decoded)])
+            pieces.append(sound.read(decoded))
+            decoded.unlink()
+        samples = sum((piece.samples for piece in pieces[1:]), pieces[0].samples)
+        joined = sound.Sound(samples, pieces[0].channels, pieces[0].rate)
+        if not joined.frames:
+            raise RuntimeError("the cut left nothing")
+        half = joined.seconds / 2
+        joined = sound.fade(joined, min(float(p.get("fade_in_s") or 0), half),
+                            min(float(p.get("fade_out_s") or 0), half))
+        out = ctx.work_dir / "audio.wav"
+        sound.write(out, joined)
+        return StageOutput({"audio": out}, kinds={"audio": "audio.wav"},
+                           metadata={"duration_s": round(joined.seconds, 3)})
 
     def _loop(self, audio: sound.Sound, wanted, bpm) -> tuple[sound.Sound, dict]:
         bpm = float(bpm) if bpm else None

@@ -130,8 +130,19 @@ def fit(objs, skinned, a):
     return [f"scaled from {now} to {size(objs)} (width, height, depth in metres)"]
 
 
+def _bake_onto(source, target, size):
+    """The colour, roughness, metalness and relief of `source` painted onto `target`'s UVs."""
+    import rebuild
+
+    if not rebuild._bakeable(source):
+        raise SystemExit("only opaque, non-glowing materials can be baked")
+    rebuild._bake(source, target, size, source.dimensions.length)
+    bpy.data.objects.remove(source, do_unlink=True)
+
+
 def watertight(objs, skinned, a):
-    """One closed skin around everything (voxel remesh). UVs and textures do not survive it."""
+    """One closed skin around everything (voxel remesh). UVs and textures do not survive it,
+    unless they are baked back on from a copy made before."""
     if skinned:
         raise SystemExit("a rigged model is not remeshed: close it before rigging")
     obj = common.join(objs)
@@ -143,6 +154,11 @@ def watertight(objs, skinned, a):
         for v in obj.data.vertices:
             v.co.z = max(v.co.z, floor)
         actions.append(f"cut the lowest {a['base_depth']}% flat")
+    source = None
+    if a.get("keep_textures"):
+        source = obj.copy()
+        source.data = obj.data.copy()
+        bpy.context.scene.collection.objects.link(source)
     mod = obj.modifiers.new("close", "REMESH")
     mod.mode, mod.voxel_size = "VOXEL", diagonal * a["voxel_percent"] / 100
     common.select_only([obj])
@@ -150,7 +166,150 @@ def watertight(objs, skinned, a):
     if not obj.data.polygons:
         raise SystemExit("the remesh left nothing: use a smaller voxel size")
     obj.data.materials.clear()
-    return actions + [f"remeshed with voxels of {a['voxel_percent']}% of its diagonal; textures were dropped"]
+    made = f"remeshed with voxels of {a['voxel_percent']}% of its diagonal"
+    if source is None:
+        return actions + [made + "; textures were dropped"]
+    while obj.data.uv_layers:
+        obj.data.uv_layers.remove(obj.data.uv_layers[0])
+    common.ensure_uvs(obj)
+    _bake_onto(source, obj, a["texture_px"])
+    return actions + [made + "; baked the textures back on"]
+
+
+def _bring(path):
+    """A second model, joined into one object."""
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    common.drop_bone_shapes()
+    new = [o for o in bpy.context.scene.objects if o not in before]
+    meshes = [o for o in new if o.type == "MESH"]
+    if not meshes or any(o.type == "ARMATURE" for o in new):
+        raise SystemExit("the second model has to be an unrigged mesh")
+    common.apply_transforms(meshes)
+    return common.join(meshes)
+
+
+def bake(objs, skinned, a):
+    """The detail of this model baked into textures of a lighter copy of it."""
+    if skinned:
+        raise SystemExit("bake before rigging")
+    high = common.join(objs)
+    low = _bring(a["other"])
+    common.ensure_uvs(low)
+    count = common.triangles([low])
+    _bake_onto(high, low, a["texture_px"])
+    return [f"baked onto the {count}-triangle mesh, at {a['texture_px']} pixels"]
+
+
+# The side of the base a part is put on: (Blender axis, its direction)
+SIDES = {"top": (2, 1), "bottom": (2, -1), "front": (1, -1), "back": (1, 1), "right": (0, 1), "left": (0, -1)}
+
+
+def attach(objs, skinned, a):
+    """Put the second model on a side of this one: found by a ray, so it rests on the surface."""
+    lo, hi = common.bounds(objs)
+    part = _bring(a["other"])
+    if a["scale"] != 1:
+        part.data.transform(Matrix.Scale(a["scale"], 4))
+    bpy.context.view_layer.update()
+    axis, sign = SIDES[a["side"]]
+    others = [i for i in range(3) if i != axis]
+    # Where on that side, from 0 to 1 across and along (or up) it.
+    at = (lo + hi) / 2
+    at[others[0]] = lo[others[0]] + (hi[others[0]] - lo[others[0]]) * a["across"]
+    at[others[1]] = lo[others[1]] + (hi[others[1]] - lo[others[1]]) * a["along"]
+    at[axis] = (hi if sign > 0 else lo)[axis] + sign * (hi - lo).length
+    towards = Vector((0, 0, 0))
+    towards[axis] = -sign
+    hit, point, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), at, towards)
+    if not hit:
+        raise SystemExit("there is no surface there: move it across or along")
+    plo, phi = common.bounds([part])
+    move_by = point - (plo + phi) / 2
+    move_by[axis] = point[axis] - (plo if sign > 0 else phi)[axis] - sign * a["sink"]
+    part.data.transform(Matrix.Translation(move_by))
+    return [f"attached on the {a['side']}, {a['sink']} m into the surface"]
+
+
+def pose(objs, skinned, a):
+    """A rig wants the arms away from the body and the legs apart: measured, not judged."""
+    at = points(objs)
+    lo, hi = at.min(axis=0), at.max(axis=0)
+    height = hi[2] - lo[2]
+
+    def band(low, high):
+        part = at[(at[:, 2] >= lo[2] + height * low) & (at[:, 2] < lo[2] + height * high)]
+        return part[:, 0] if len(part) else np.zeros(1)
+
+    span = float(np.ptp(band(0.55, 0.9))) / height
+    hips = float(np.ptp(band(0.42, 0.52))) / height
+    legs = band(0.02, 0.25)
+    middle = (lo[0] + hi[0]) / 2
+    apart = bool(len(legs)) and not np.any(np.abs(legs - middle) < height * 0.015)
+    found = [f"the arms reach {span:.2f} of the height across"]
+    if span < max(0.55, hips * 1.4):
+        found.append("WARNING: the arms are close to the body; redraw it in a T-pose or an A-pose")
+    if not apart:
+        found.append("WARNING: the legs touch; a rig may bend them together")
+    return found
+
+
+def relief(a):
+    """A slab whose height follows the brightness of a picture, which is also its colour."""
+    common.empty_scene()
+    picture = bpy.data.images.load(a["image"])
+    w, h = picture.size
+    across = min(a["detail"], w - 1, h * 4) if w >= h else max(2, round(min(a["detail"], h - 1) * w / h))
+    along = max(2, round(across * h / w))
+    pixels = np.empty(w * h * 4, dtype=np.float32)
+    picture.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(h, w, 4)
+    xs = np.linspace(0, w - 1, across + 1).astype(int)
+    ys = np.linspace(0, h - 1, along + 1).astype(int)
+    heights = pixels[np.ix_(ys, xs)][..., :3] @ np.array([0.2126, 0.7152, 0.0722])
+    if a["invert"]:
+        heights = 1 - heights
+    width = a["width"]
+    depth = width * h / w
+    mesh = bmesh.new()
+    uv = mesh.loops.layers.uv.new()
+    top = [[mesh.verts.new(((i / across - 0.5) * width, (j / along - 0.5) * depth,
+                            a["base"] + float(heights[j, i]) * a["height"]))
+            for i in range(across + 1)] for j in range(along + 1)]
+    floor = [[mesh.verts.new((v.co.x, v.co.y, 0.0)) for v in row] for row in top]
+
+    def face(corners, coords):
+        made = mesh.faces.new(corners)
+        for loop, coord in zip(made.loops, coords):
+            loop[uv].uv = coord
+
+    for j in range(along):
+        for i in range(across):
+            cells = [(j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)]
+            coords = [(x / across, y / along) for y, x in cells]
+            face([top[y][x] for y, x in cells], coords)
+            face([floor[y][x] for y, x in reversed(cells)], list(reversed(coords)))
+    rim = ([(0, i) for i in range(across)] + [(j, across) for j in range(along)]
+           + [(along, i) for i in range(across, 0, -1)] + [(j, 0) for j in range(along, 0, -1)])
+    for (j, i), (k, l) in zip(rim, rim[1:] + rim[:1]):
+        face([floor[j][i], floor[k][l], top[k][l], top[j][i]],
+             [(i / across, j / along), (l / across, k / along), (l / across, k / along), (i / across, j / along)])
+    data = bpy.data.meshes.new("relief")
+    mesh.to_mesh(data)
+    mesh.free()
+    obj = bpy.data.objects.new("relief", data)
+    bpy.context.scene.collection.objects.link(obj)
+    material = bpy.data.materials.new("relief")
+    material.use_nodes = True
+    tree = material.node_tree
+    texture = tree.nodes.new("ShaderNodeTexImage")
+    picture.pack()
+    texture.image = picture
+    bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Metallic"].default_value = 0.0
+    tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
+    data.materials.append(material)
+    return [f"made a relief of {across} by {along} squares, {a['height']} m high"]
 
 
 def unwrap(objs, skinned, a):
@@ -300,12 +459,142 @@ def apply(objs, skinned, a):
     return notes + (["the model had no UVs: made them"] if made else [])
 
 
+def project(objs, skinned, a):
+    """Pictures of the four sides, laid back onto the surface as its colour. They are framed as
+    `render_views.py` frames them: orthographic, level, the model centred. Where no picture faces
+    the surface (top, underside) it keeps its old colour. Nothing checks what hides what."""
+    lo, hi = common.bounds(objs)
+    centre = (lo + hi) / 2
+    scale = max((hi - lo).length / 2, 0.025) * 2.04
+    turns = {"front": 0, "right": 90, "back": 180, "left": 270}
+    pictures = {name: bpy.data.images.load(path) for name, path in a["views"].items()}
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 4
+    for obj in objs:
+        mesh = obj.data
+        kept = [layer.name for layer in mesh.uv_layers]
+        new = mesh.uv_layers.new(name="projected")
+        if new is None:
+            raise SystemExit("the model already has eight UV layers")
+        mesh.uv_layers.active = mesh.uv_layers["projected"]
+        common.select_only([obj])
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        target = bpy.data.images.new("painted", a["texture_px"], a["texture_px"], alpha=False)
+        if not mesh.materials:
+            mesh.materials.append(bpy.data.materials.new("painted"))
+        for slot, old in enumerate(mesh.materials):
+            mat = old.copy() if old else bpy.data.materials.new("painted")
+            mesh.materials[slot] = mat
+            _projector(mat, pictures, turns, centre, scale, float(a["sharpness"]), target)
+        if kept:  # the old textures are read through the old layer while the new one is baked
+            mesh.uv_layers[kept[0]].active_render = True
+        mesh.uv_layers.active = mesh.uv_layers["projected"]
+        bpy.ops.object.bake(type="EMIT", margin=8, use_clear=True)
+        target.pack()
+        for name in kept:
+            mesh.uv_layers.remove(mesh.uv_layers[name])
+        mesh.uv_layers["projected"].active_render = True
+        painted = bpy.data.materials.new("painted")
+        painted.use_nodes = True
+        nodes = painted.node_tree.nodes
+        shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.image = target
+        painted.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+        shader.inputs["Roughness"].default_value = 0.8
+        shader.inputs["Metallic"].default_value = 0.0
+        mesh.materials.clear()
+        mesh.materials.append(painted)
+        for polygon in mesh.polygons:
+            polygon.material_index = 0
+    return [f"painted the colour from {', '.join(a['views'])}; other texture maps were dropped"]
+
+
+def _projector(mat, pictures, turns, centre, scale, sharpness, target):
+    """Rewire a material to glow with what the pictures say its surface looks like."""
+    mat.use_nodes = True
+    tree = mat.node_tree
+    nodes, link = tree.nodes, tree.links.new
+    principled = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
+    base = principled.inputs["Base Color"] if principled else None
+    fallback = base.links[0].from_socket if base is not None and base.is_linked else None
+    plain = tuple(base.default_value)[:3] if base is not None else (0.5, 0.5, 0.5)
+
+    def math_node(operation, x, y=None, vector=False):
+        node = nodes.new("ShaderNodeVectorMath" if vector else "ShaderNodeMath")
+        node.operation = operation
+        for socket, value in zip(node.inputs, (x, y)):
+            if value is None:
+                continue
+            if hasattr(value, "is_output"):
+                link(value, socket)
+            else:
+                socket.default_value = value
+        return node.outputs["Value" if operation == "DOT_PRODUCT" or not vector else "Vector"]
+
+    geometry = nodes.new("ShaderNodeNewGeometry")
+    offset = math_node("SUBTRACT", geometry.outputs["Position"], tuple(centre), vector=True)
+    colour, total = None, None
+    for name, image in pictures.items():
+        turn = math.radians(turns[name])
+        way = (math.sin(turn), -math.cos(turn), 0.0)
+        right = (math.cos(turn), math.sin(turn), 0.0)
+        u = math_node("ADD", math_node("DIVIDE", math_node("DOT_PRODUCT", offset, right, vector=True), scale), 0.5)
+        v = math_node("ADD", math_node("DIVIDE", math_node("DOT_PRODUCT", offset, (0, 0, 1), vector=True), scale),
+                      0.5)
+        uv = nodes.new("ShaderNodeCombineXYZ")
+        link(u, uv.inputs["X"])
+        link(v, uv.inputs["Y"])
+        sample = nodes.new("ShaderNodeTexImage")
+        sample.image, sample.extension = image, "EXTEND"
+        link(uv.outputs["Vector"], sample.inputs["Vector"])
+        facing = math_node("MAXIMUM", math_node("DOT_PRODUCT", geometry.outputs["Normal"], way, vector=True), 0.0)
+        weight = math_node("MULTIPLY", math_node("POWER", facing, sharpness), sample.outputs["Alpha"])
+        part = nodes.new("ShaderNodeVectorMath")
+        part.operation = "SCALE"
+        link(sample.outputs["Color"], part.inputs["Vector"])
+        link(weight, part.inputs["Scale"])
+        colour = part.outputs["Vector"] if colour is None else math_node("ADD", colour, part.outputs["Vector"],
+                                                                        vector=True)
+        total = weight if total is None else math_node("ADD", total, weight)
+    # A little of the old colour, so that a surface no picture faces has something.
+    old = nodes.new("ShaderNodeVectorMath")
+    old.operation = "SCALE"
+    if fallback:
+        link(fallback, old.inputs["Vector"])
+    else:
+        old.inputs["Vector"].default_value = plain
+    old.inputs["Scale"].default_value = 0.002
+    colour = math_node("ADD", colour, old.outputs["Vector"], vector=True)
+    total = math_node("ADD", total, 0.002)
+    mixed = nodes.new("ShaderNodeVectorMath")
+    mixed.operation = "SCALE"
+    link(colour, mixed.inputs["Vector"])
+    link(math_node("DIVIDE", 1.0, total), mixed.inputs["Scale"])
+    glow = nodes.new("ShaderNodeEmission")
+    link(mixed.outputs["Vector"], glow.inputs["Color"])
+    output = next((n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None) \
+        or nodes.new("ShaderNodeOutputMaterial")
+    link(glow.outputs["Emission"], output.inputs["Surface"])
+    into = nodes.new("ShaderNodeTexImage")
+    into.image = target
+    nodes.active = into
+
+
 OPS = {"origin": origin, "face": face, "level": level, "fit": fit, "watertight": watertight, "unwrap": unwrap,
-       "extract": extract, "apply": apply}
+       "extract": extract, "apply": apply, "bake": bake, "attach": attach, "pose": pose,
+       "project": project}
 
 a = common.args()
-objs, skinned = load(a["input"])
-actions = OPS[a["op"]](objs, skinned, a)
+if a["op"] == "relief":   # made from a picture: there is no model to load
+    skinned, actions = False, relief(a)
+else:
+    objs, skinned = load(a["input"])
+    actions = OPS[a["op"]](objs, skinned, a)
 objs = common.mesh_objects()
 if a["op"] != "extract":
     common.export_glb(a["output"])

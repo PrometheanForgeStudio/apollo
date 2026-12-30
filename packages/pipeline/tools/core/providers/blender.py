@@ -116,6 +116,44 @@ class BlenderThumbnail(_Blender):
                            metadata=report)
 
 
+VIEWS = ("front", "right", "back", "left")
+
+
+class BlenderViews(_Blender):
+    id = "blender-views"
+    name = "Blender views render"
+    capabilities = [Capability("render.views", "Picture a model from its four sides",
+                               inputs={"mesh": "mesh.glb", "size": "int"},
+                               outputs={name: "image.png" for name in VIEWS})]
+    requirements = Requirements(min_memory_gb=2, disk_gb=1,
+                                evidence="Blender's own minimums; four off-screen renders")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        outputs = {name: ctx.work_dir / f"{name}.png" for name in VIEWS}
+        report = self._blend(ctx, "render_views.py", {
+            "input": str(ctx.inputs["mesh"]), "outputs": {n: str(p) for n, p in outputs.items()},
+            "size": int(ctx.params.get("size") or 512), "elevation": float(ctx.params.get("elevation") or 0),
+            "lens": ctx.params.get("lens") or "perspective"})
+        return StageOutput(outputs, kinds={name: "image.png" for name in VIEWS}, metadata=report)
+
+
+class BlenderSpriteFrames(_Blender):
+    id = "blender-sprite-frames"
+    name = "Blender sprite frames"
+    capabilities = [Capability("mesh.sprite-frames", "Picture a model's animation as sprite frames",
+                               inputs={"mesh": "mesh.glb"}, outputs={"sheet": "image.png"})]
+    requirements = Requirements(min_memory_gb=2, disk_gb=1, evidence="Blender's own minimums")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        report = self._blend(ctx, "sprite_frames.py", {
+            "input": str(ctx.inputs["mesh"]), "out": str(ctx.work_dir), "clip": str(ctx.params.get("clip") or ""),
+            "frames": int(ctx.params.get("frames") or 8), "view": ctx.params.get("view") or "right",
+            "size": int(ctx.params.get("size") or 256), "elevation": float(ctx.params.get("elevation") or 0)})
+        files = {"sheet": ctx.work_dir / "sheet.png",
+                 **{f"frame_{n}": ctx.work_dir / f"frame_{n}.png" for n in range(1, report["frames"] + 1)}}
+        return StageOutput(files, kinds={name: "image.png" for name in files}, metadata=report)
+
+
 class BlenderLods(_Blender):
     id = "blender-lod"
     name = "Blender levels of detail"

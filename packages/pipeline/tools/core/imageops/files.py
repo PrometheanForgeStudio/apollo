@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tools.core.imageops.base import Image, Operation, colour, open_rgba, save_json, within
 from tools.core.imageops.sprite import _sheet
+from tools.core.imageops.trace import to_svg
 
 FRAMES = 256
 FORMATS = {"png": "png", "jpeg": "jpg", "webp": "webp", "tga": "tga", "tiff": "tiff", "avif": "avif"}
@@ -81,7 +82,20 @@ def convert(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]
     return {"image": path}
 
 
+def metadata(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
+    """What a picture file says about itself: its size and form, and the text written into it, such
+    as the settings a generator saved in a PNG."""
+    with Image.open(inputs["image"]) as im:
+        text = {str(k): v[:20_000] for k, v in im.info.items() if isinstance(v, str)}
+        said = {"format": im.format, "width": im.width, "height": im.height, "mode": im.mode,
+                "frames": getattr(im, "n_frames", 1), "text": text}
+    return {"metadata": save_json(said, out, "metadata")}
+
+
 OPERATIONS = (
+    Operation("image.metadata", "Read a picture's metadata", {"image": "image.png"}, {"metadata": "report.json"},
+              metadata),
+    Operation("image.to-svg", "Trace into SVG", {"image": "image.png"}, {"svg": "image.svg"}, to_svg),
     Operation("image.gif", "Make a GIF", {"image_1": "image.png"}, {"image": "image.gif"}, gif),
     Operation("image.gif-frames", "Take a GIF apart", {"image": "image.gif"},
               {"sheet": "image.png", "layout": "report.json"}, gif_frames),

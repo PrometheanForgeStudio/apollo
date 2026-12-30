@@ -25,6 +25,8 @@ elif kind == ".stl":
     # The importer keeps the scale on the object: put it into the mesh.
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+elif kind == ".usdz":
+    bpy.ops.wm.usd_import(filepath=model)
 else:
     bpy.ops.import_scene.gltf(filepath=model)
 if not any(o.type == "MESH" for o in bpy.context.scene.objects):

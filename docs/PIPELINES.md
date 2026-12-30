@@ -655,13 +655,39 @@ fails.
 ### Guided templates and joining texts
 
 `tools/core/guided_templates.py` holds starting points laid out as numbered frames with a "Start
-here" note: `guided-game-asset`, `guided-sketch-asset`, `guided-art-directions` and
-`guided-animated-character`. An `agent.run` step turns what was typed, or a picture, into text that
+here" note: `guided-game-asset`, `guided-sketch-asset`, `guided-art-directions`,
+`guided-animated-character`, `guided-art-guide`, `guided-icon`, `guided-material`,
+`guided-extend`, `guided-roblox-accessory`, `guided-blender-scene`,
+`guided-retexture` and `guided-modular-kit`. An `agent.run` step turns what was typed, or a picture, into text that
 is wired into the drawing nodes; the nodes after the picture come from `prop-3d` and `character-3d`,
 so a change there reaches them. Approvals wait after the drawing (and the T-pose).
 
 `text.join` joins `text_1`, `text_2`, … made during a run, in number order, with `delimiter`
 (a blank line unless set). Value nodes (`StringConcatenate`) still join typed text before a run.
+
+### Documents, sheets, marks and files
+
+- `file.document` takes `.pdf`, `.md` or `.txt`. `document.read` gives `text`, `image` (page `page`)
+  and `sheet` (up to `max_pages` pages), and `figure_1` to `figure_8`, the pictures embedded in them. PDFs need the `pdf-reader` component
+  (`~/apollo/engines/pdf`, or `APOLLO_PDF_DIR`). Text comes from the PDF's text layer: there is no OCR.
+- `image.split-sheet` cuts a sheet on a plain or clear background into `part_1` to `part_8`, in
+  reading order. `image.keep-subject` resizes around the subject.
+- `mask.draw` takes `boxes` (`left top right bottom` per line) and `points` (`x y`), as fractions
+  0 to 1.
+- `image.edit` takes `image_2` to `image_4` as further references.
+- `mesh.render` gives `front`, `right`, `back` and `left`. `mesh.bake` paints `low` from the model's
+  textures; `mesh.attach` sets `part` on the model; `mesh.relief` raises a plate from brightness.
+- `rig.apply-motion` copies a motion (`file.motion`: BVH, GLB, FBX) onto a rig by bone names, with
+  the hips' travel scaled. Differing rest poses are not corrected.
+- `audio.edit` cuts `start_s` to `end_s`, joins `audio_2` onwards and fades.
+- `export.file` saves a file under `name`; a picture can change format.
+- `image.to-svg` traces a picture into one path for each of `colours`, along pixel edges, simplified
+  by `tolerance` pixels. Made for flat art; a photograph gives a very large file. At most 2048 px.
+- `rig.sprite-frames` pictures `clip` from one side as up to 16 frames and a sheet, with a still
+  orthographic camera and a clear background.
+- `mesh.project-views` lays pictures framed like `mesh.render` (orthographic, elevation 0) back onto
+  the model as its colour, in new UVs. Surfaces no picture faces (tops, undersides) keep much of
+  their old colour, nothing checks what hides what, and other texture maps are dropped.
 
 ### Loading and sampling nodes
 

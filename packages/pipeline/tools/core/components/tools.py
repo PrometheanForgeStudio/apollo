@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tools.core import claude_acp_setup, gltf_validator_setup, gltfpack_setup, locate, system_packages, usd_check_setup
+from tools.core import claude_acp_setup, gltf_validator_setup, gltfpack_setup, locate, pdf_setup, system_packages, usd_check_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
 
 
@@ -88,6 +88,15 @@ def usdz_checker() -> Component:
                      installable=not here, removable=here)
 
 
+def pdf_reader() -> Component:
+    here = pdf_setup.installed()
+    return Component("pdf-reader", "PDF reader (pypdfium2)", "tool", "reads a PDF's text and pictures its pages",
+                     "BSD-3-Clause or Apache-2.0, with PDFium's bundled licences",
+                     "https://pypi.org/project/pypdfium2/", pdf_setup.SIZE_GB, here, str(pdf_setup.folder()),
+                     used(pdf_setup.folder()) if here else None, ["uv"], "" if here else "not downloaded",
+                     installable=not here, removable=here)
+
+
 def _package_manager(c: Component) -> list[str]:
     if c.id in system_packages.PACKAGES:
         argv = system_packages.command(c.id)
@@ -111,4 +120,5 @@ RECIPES = {
     "gltf-validator": Recipe(setup_module("gltf_validator_setup"), _remove_validator),
     "usd-check": Recipe(setup_module("usd_check_setup"), lambda c, folder: usd_check_setup.remove()),
     "claude-agent-acp": Recipe(setup_module("claude_acp_setup"), lambda c, folder: claude_acp_setup.remove()),
+    "pdf-reader": Recipe(setup_module("pdf_setup"), lambda c, folder: pdf_setup.remove()),
 }

@@ -12,11 +12,14 @@ from tools.core import outputs
 from tools.core.licensing import CLASSIFICATIONS, LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
-MODELS = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend")
+MODELS = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend", ".usdz")
 """The model formats taken in."""
+MOTIONS = (".bvh", ".glb", ".fbx")
 KIND_BY_SUFFIX = {**dict.fromkeys(MODELS, "mesh.glb"), ".png": "image.png", ".jpg": "image.jpeg", ".jpeg": "image.jpeg",
                   ".webp": "image.webp", ".gif": "image.gif",
-                  ".tga": "image.tga", ".tiff": "image.tiff", ".avif": "image.avif", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac"}
+                  ".tga": "image.tga", ".tiff": "image.tiff", ".avif": "image.avif", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac",
+                  ".pdf": "document.pdf", ".md": "text.markdown", ".txt": "text.plain",
+                  ".bvh": "motion.bvh", ".exr": "image.png"}
 
 
 # What a person may say that would read as cleared. Nobody has checked it, so it is never recorded as said.
@@ -65,9 +68,16 @@ class FileImport(Provider):
         if not src.is_file():
             raise FileNotFoundError(f"no such file: {src}")
         kind = KIND_BY_SUFFIX.get(src.suffix.lower())
+        if ctx.params.get("as") == "motion":  # read for its skeleton: not turned into a model
+            if src.suffix.lower() not in MOTIONS:
+                raise ValueError(f"give a motion file: {', '.join(MOTIONS)}")
+            kind = "motion" + src.suffix.lower()
         if not kind:
             raise ValueError(f"cannot import {src.suffix} files yet; supported: {', '.join(KIND_BY_SUFFIX)}")
-        if kind == "mesh.glb":
+        if src.suffix.lower() == ".exr":
+            dest = ctx.work_dir / "source.png"
+            outputs.to_png(src.resolve(), dest, ctx.work_dir)
+        elif kind == "mesh.glb" and ctx.params.get("as") != "motion":
             dest = ctx.work_dir / "source.glb"
             take_model(src, dest, ctx.work_dir)
         else:

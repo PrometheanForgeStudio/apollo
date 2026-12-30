@@ -46,6 +46,12 @@ class GuidedTest(unittest.TestCase):
         self.assertEqual(found["validate"].inputs["mesh"], "animate:mesh")
         self.assertIn(1.8, [s.params.get("target_height_m") for s in found.values()])
 
+    def test_the_picture_is_drawn_from_the_guide_and_checked_against_it(self):
+        _, found = stages("guided-art-guide")
+        self.assertEqual(found["sheet"].inputs, {"context_1": "read:text", "context_2": "read:sheet"})
+        self.assertEqual(found["writer"].inputs, {"context_1": "sheet:json"})
+        self.assertEqual(found["check"].inputs, {"context_1": "sheet:json", "context_2": "concept:image"})
+
     def test_every_node_is_in_one_numbered_frame_and_none_overlap(self):
         for name in GUIDED_TEMPLATES:
             data = workflow_library.build(name)

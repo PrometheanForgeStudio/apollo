@@ -37,6 +37,7 @@ def default_registry() -> Registry:
     """Every built-in provider. Third-party providers: see docs/PLUGIN_SDK.md."""
     from tools.core.providers.addon import AddOn
     from tools.core.providers.agent import Agent
+    from tools.core.providers.document import DocumentReader
     from tools.core.providers.hero import HeadCrop, HeadGraft, Upscale
     from tools.core.providers.mesh_tools import BlenderMeshTools
     from tools.core.providers.parts import DrawPart, PlaceParts
@@ -48,7 +49,8 @@ def default_registry() -> Registry:
     from tools.core.providers.pixal3d import Pixal3D
     from tools.core.providers.blender import (BlenderLods, BlenderProcessor, BlenderProps, BlenderProcedural,
                                               BlenderBuild, BlenderRepaint, BlenderScript,
-                                              BlenderThumbnail)
+                                              BlenderThumbnail, BlenderViews,
+                                              BlenderSpriteFrames)
     from tools.core.providers.comfyui import ComfyUI
     from tools.core.providers.gltfpack import Gltfpack
     from tools.core.providers.godot import GodotImport
@@ -82,7 +84,8 @@ def default_registry() -> Registry:
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  HfFlux(), HfTrellis(),
                  UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), Upscale(), BlenderMeshTools(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript(),
-                 BlenderBuild(), NodeWorker(), Diffusers()]
+                 BlenderBuild(), NodeWorker(), Diffusers(),
+                 DocumentReader(), BlenderViews(), BlenderSpriteFrames()]
     for p in providers:
         reg.register(p)
     load_plugins(reg)

@@ -12,6 +12,9 @@ NODE = NodeType(
     "image.edit",
     "flux2-back-view",
     inputs={"image": "image"},
+    # Further pictures the instruction can speak of: "the second picture".
+    many={"image_": ("image", "[2-4]")},
+    optional_many=True,
     outputs={"image": ("image", "image")},
     params={"instruction": str, "seed": int, "seed_offset": int},
     required=("instruction",),

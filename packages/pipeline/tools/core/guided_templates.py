@@ -9,6 +9,7 @@ made when it is asked for.
 
 from __future__ import annotations
 
+import json
 from typing import Callable
 
 from tools.core import workflow
@@ -20,7 +21,8 @@ from tools.core.workflow.schema import input_of
 # in the editor before a run.
 _X, _WIDTH = 300, 256
 _HEIGHT = 460
-_TALL = {"agent.run": 1060, "image.generate": 920, "image.edit": 700, "mesh.process": 720,
+_TALL = {"image.brush": 700, "image.material": 700, "basic.image-pad-for-outpaint": 620,
+         "mesh.render": 700, "agent.run": 1240, "image.generate": 920, "image.edit": 700, "mesh.process": 720,
          "mesh.rig": 660, "rig.animate": 720, "utility.note": 320}
 # Where a second row starts: below the first one's cards, with room for what a run shows on them.
 _SIDES, _LOOKS = 720, 960
@@ -43,6 +45,48 @@ def _wire(source: str, target: str, port: str = "image", out: str = "image") -> 
 
 def _agent(nid: str, title: str, instructions: str, asked: str) -> dict:
     return _node(nid, "agent.run", title, prompt={"input": asked}, instructions=instructions)
+
+
+_STYLE_SHEET = json.dumps({
+    "type": "object", "required": ["style", "shapes", "colours", "avoid"], "additionalProperties": False,
+    "properties": {"style": {"type": "string"}, "shapes": {"type": "string"},
+                   "colours": {"type": "array", "items": {"type": "string"}},
+                   "avoid": {"type": "array", "items": {"type": "string"}}}})
+_VERDICT = json.dumps({
+    "type": "object", "required": ["follows", "problems"], "additionalProperties": False,
+    "properties": {"follows": {"type": "boolean"}, "problems": {"type": "array", "items": {"type": "string"}}}})
+
+
+def _art_guide() -> dict:
+    nodes = [
+        _at(_node("guide", "file.document", "Your art guide", path={"input": "guide"}), 0),
+        _at(_node("read", "document.read"), 1),
+        _at(_node("sheet", "agent.run", "Make the style sheet", prompt=(
+            "Write the style sheet of this art guide: its style, its shapes, its colours with their codes, "
+            "and what to avoid. Use only what the guide says."), answer="json", schema=_STYLE_SHEET), 2),
+        _at(_agent("writer", "Describe the picture",
+                   "Describe one game prop for a picture model, from the idea below, following the style "
+                   f"sheet you were given: style, shapes and colours. {_ASK}", "idea"), 3),
+        _at({**_node("concept", "image.generate", "Draw it", prompt=_OBJECT, width=768, height=768,
+                     steps=4), "approval": "after"}, 4),
+        _at(_node("check", "agent.run", "Check it against the style", prompt=(
+            "Compare the picture with the style sheet. Say whether it follows it, and name each way it "
+            "does not."), answer="json", schema=_VERDICT), 5),
+    ]
+    edges = [
+        _wire("guide", "read", "document", "document"), _wire("read", "sheet", "context_1", "text"),
+        _wire("read", "sheet", "context_2", "sheet"), _wire("sheet", "writer", "context_1", "json"),
+        _wire("writer", "concept", "prompt", "text"), _wire("sheet", "check", "context_1", "json"),
+        _wire("concept", "check", "context_2"),
+    ]
+    return _guided(
+        {"guide": {"title": "Art guide (PDF)"}, "idea": {"title": "What to make"}}, nodes, edges,
+        [("Read the guide", ["guide", "read"]), ("Style sheet", ["sheet"]),
+         ("Draw it", ["writer", "concept"]), ("Check it", ["check"])],
+        "Choose an art guide as a PDF (install the PDF reader on Models & tools) and type what to make. "
+        "The agent needs a model that can see pictures (Settings, AI). The last step says whether the "
+        "picture follows the style sheet.",
+    )
 
 
 def _frames(nodes: list[dict], steps: list[tuple[str, list[str]]]) -> list[dict]:
@@ -134,6 +178,178 @@ def _sketch_asset() -> dict:
          ("Check and package", [n["id"] for n in rest[-3:]])],
         "Choose a sketch of one object. The agent needs a model that can see pictures (Settings, AI). "
         "Approve the rendered picture before the model is made.",
+    )
+
+
+def _picture_of(idea: str, told: str, **size) -> tuple[list[dict], list[dict]]:
+    """An agent's description of `idea`, drawn and waiting for approval: nodes in columns 0 and 1."""
+    nodes = [
+        _at(_agent("writer", "Describe it", f"{told} {_ASK}", idea), 0),
+        _at({**_node("concept", "image.generate", "Draw it", prompt="{}", steps=4,
+                     **{"width": 768, "height": 768, **size}), "approval": "after"}, 1),
+    ]
+    return nodes, [_wire("writer", "concept", "prompt", "text")]
+
+
+def _icon() -> dict:
+    nodes, edges = _picture_of(
+        "idea", "Describe one game icon for a picture model, from the idea below: a single bold object, "
+        "centred, thick outline, few flat colours, plain white background, no text.")
+    nodes += [
+        _at(_node("cut", "image.key", "Remove the background", colour="#ffffff", tolerance=24), 2),
+        _at(_node("small", "image.resize", "Icon size", width=256, height=256), 3),
+    ]
+    return _guided(
+        {"idea": {"title": "What the icon shows"}}, nodes,
+        [*edges, _wire("concept", "cut"), _wire("cut", "small")],
+        [("Describe it", ["writer"]), ("Draw it", ["concept"]), ("Make the icon", ["cut", "small"])],
+        "Type what the icon shows, such as “a health potion”. It is drawn, cut off its white background "
+        "and made 256 pixels wide and high.",
+    )
+
+
+def _material() -> dict:
+    nodes, edges = _picture_of(
+        "surface", "Describe one surface material for a picture model, from the idea below: seen straight "
+        "from above, evenly lit, filling the whole frame, no objects, no border.")
+    nodes += [
+        _at(_node("material", "image.material", "Make the maps", seamless=True), 2),
+        _at(_node("row", "image.concat", "Two across"), 3),
+        _at(_node("tiled", "image.concat", "Four tiles", direction="vertical"), 4),
+    ]
+    edges += [_wire("concept", "material"), _wire("material", "row", "image_1", "albedo"),
+              _wire("material", "row", "image_2", "albedo"), _wire("row", "tiled", "image_1"),
+              _wire("row", "tiled", "image_2")]
+    return _guided(
+        {"surface": {"title": "Surface"}}, nodes, edges,
+        [("Describe it", ["writer"]), ("Draw it", ["concept"]), ("Maps", ["material"]),
+         ("See it tiled", ["row", "tiled"])],
+        "Type a surface, such as “mossy cobblestones”. It is made to repeat without a seam, with colour, "
+        "normal, height and roughness maps estimated from it, and shown as four tiles.",
+    )
+
+
+def _extend() -> dict:
+    nodes = [
+        _at(_node("picture", "file.picture", "Your picture", path={"input": "picture"}), 0),
+        _at(_node("pad", "basic.image-pad-for-outpaint", "Make it wider", left=256, right=256), 1),
+        _at(_node("fill", "image.brush", "Draw the new parts",
+                  instruction={"input": "surroundings"}), 2),
+    ]
+    return _guided(
+        {"picture": {"title": "Picture"},
+         "surroundings": {"title": "What is around it", "default": "more of the same scene"}},
+        nodes, [_wire("picture", "pad"), _wire("pad", "fill"), _wire("pad", "fill", "mask", "mask")],
+        [("Your picture", ["picture"]), ("Widen it", ["pad"]), ("Fill it", ["fill"])],
+        "Choose a picture to get it wider, with the new sides drawn. Change the numbers of the second "
+        "step to grow it another way.",
+    )
+
+
+def _roblox() -> dict:
+    rest, wires, taker = _from_picture("prop-3d", max_triangles=4000, target_height_m=1.0)
+    rest = _row(rest, 2)
+    nodes = [
+        _at(_node("picture", "file.picture", "Your picture", path={"input": "picture"}), 0),
+        _at({**_node("accessory", "image.edit", "Make it one accessory", instruction=(
+            "Draw only the wearable accessory in this picture, as a single object, nobody wearing it. "
+            + _OBJECT.replace("{}\n\n", ""))), "approval": "after"}, 1),
+        *rest,
+    ]
+    return _guided(
+        {"picture": {"title": "Picture of the accessory"}}, nodes,
+        [_wire("picture", "accessory"), _wire("accessory", taker), *wires],
+        [("Your picture", ["picture"]), ("One accessory", ["accessory"]),
+         ("Make the model", [n["id"] for n in rest[:-3]]),
+         ("Check and package", [n["id"] for n in rest[-3:]])],
+        "Choose a picture of a hat, bag or other accessory. The model is held to 4,000 triangles, the "
+        "most Roblox takes for one. Copy it to your Roblox project from the asset's page.",
+    )
+
+
+def _scene() -> dict:
+    nodes = [
+        _at(_agent("builder", "Build the scene",
+                   "Build the scene described below as one low-poly model, with Apollo's tool that runs a "
+                   "Blender script, and copy the finished .glb into the folder you are told to write files "
+                   "into. Then say in one sentence what you made.", "scene"), 0),
+        _at(_node("sides", "mesh.render", "Look around it", elevation=25.0), 1),
+    ]
+    return _guided(
+        {"scene": {"title": "Scene"}}, nodes, [_wire("builder", "sides", "mesh", "mesh")],
+        [("Build it", ["builder"]), ("Look at it", ["sides"])],
+        "Type a small scene, such as “a camp with a tent and a fire ring”. The agent writes a Blender "
+        "script and asks in its chat before it runs: read it there and approve it.",
+    )
+
+
+def _retexture() -> dict:
+    nodes = [
+        _at(_node("model", "file.mesh", "Your model", path={"input": "model"}), 0),
+        _at(_node("sides", "mesh.render", "Picture the sides", lens="orthographic", size=1024), 1),
+    ]
+    edges = [_wire("model", "sides", "mesh", "mesh")]
+    for row, side in enumerate(("front", "right", "back", "left")):
+        repaint = f"paint-{side}"
+        alike = "" if side == "front" else " Match the colours and materials of the second picture."
+        nodes.append(_at({**_node(repaint, "image.edit", f"Repaint the {side}", instruction={"input": "look"}),
+                          **({"approval": "after"} if side == "front" else {})},
+                         2 if side == "front" else 3, 0 if side == "front" else (row - 1) * _ROW))
+        edges.append(_wire("sides", repaint, "image", side))
+        if alike:
+            edges.append(_wire("paint-front", repaint, "image_2"))
+    nodes.append(_at(_node("painted", "mesh.project-views", "Put the paint on"), 4))
+    edges.append(_wire("model", "painted", "mesh", "mesh"))
+    edges += [_wire(f"paint-{side}", "painted", side) for side in ("front", "right", "back", "left")]
+    return _guided(
+        {"model": {"title": "Model (GLB)"},
+         "look": {"title": "New look", "default": "Repaint this object as worn, painted wood. Keep its "
+                                                  "shape, outline, size and the plain background."}},
+        nodes, edges,
+        [("Your model", ["model", "sides"]), ("The front", ["paint-front"]),
+         ("The other sides", [f"paint-{s}" for s in ("right", "back", "left")]), ("Put it on", ["painted"])],
+        "Choose a model and describe its new look. Check the front before the other sides are painted. "
+        "Only the colour changes; tops and undersides keep much of their old one.",
+    )
+
+
+_PIECES = ("straight wall", "corner wall", "floor tile", "doorway", "pillar")
+_ROW = 760  # a piece's row: the mesh cleanup card is 720 tall
+
+
+def _modular_kit() -> dict:
+    chain, wires, taker = _from_picture("prop-3d")
+    kept = [n for n in chain if n["type"] in ("image.remove-background", "mesh.from-image", "mesh.process")]
+    names = {n["id"] for n in kept}
+    inner = [w for w in wires if w["source"] in names and w["target"] in names]
+    mesh, cleanup = (next(n["id"] for n in kept if n["type"] == kind) for kind in ("mesh.from-image", "mesh.process"))
+    if not any(w["target"] == cleanup for w in inner):  # a step left out stood between them
+        inner.append(_wire(mesh, cleanup, "mesh", "mesh"))
+    nodes = [
+        _at(_node("photo", "file.picture", "Your photo", path={"input": "photo"}), 0),
+        _at(_agent("writer", "Say what the place is made of",
+                   "Say which materials, colours and style this place is built in, so that separate "
+                   f"building pieces drawn from it match. {_ASK}", "wishes"), 1),
+    ]
+    edges = [_wire("photo", "writer", "context_1")]
+    for row, piece in enumerate(_PIECES):
+        draw = f"piece-{row + 1}"
+        nodes.append(_at(_node(draw, "image.edit", piece.capitalize(), instruction=(
+            f"Draw only one modular {piece} of a building, as a single object, in this style: {{}} "
+            + _OBJECT.replace("{}\n\n", ""))), 2, row * _ROW))
+        edges += [_wire("photo", draw), _wire("writer", draw, "instruction", "text"),
+                  _wire(draw, f"{taker}-{row + 1}")]
+        nodes += [_at({**n, "id": f"{n['id']}-{row + 1}"}, 3 + i, row * _ROW) for i, n in enumerate(kept)]
+        edges += [{**w, "source": f"{w['source']}-{row + 1}", "target": f"{w['target']}-{row + 1}"}
+                  for w in inner]
+    return _guided(
+        {"photo": {"title": "Photo of a place"},
+         "wishes": {"title": "Anything to keep or change", "default": "Keep the style of the photo."}},
+        nodes, edges,
+        [("Your photo", ["photo", "writer"]), ("Five pieces", [f"piece-{i + 1}" for i in range(5)]),
+         ("Make the models", [n["id"] for n in nodes if n["position"]["x"] >= 3 * _X])],
+        "Choose a photo of a building or a room to get a wall, a corner, a floor tile, a doorway and a "
+        "pillar in its style, each as a model. Five models take a while on one machine.",
     )
 
 
@@ -245,6 +461,21 @@ GUIDED_TEMPLATES: dict[str, tuple[str, str, str, Callable[[], dict]]] = {
                             "Your sketch of one object, rendered and made into a model.", _sketch_asset),
     "guided-art-directions": ("texture", "Test art directions",
                               "Your picture redrawn in ten looks, on one sheet.", _art_directions),
+    "guided-art-guide": ("prop", "Picture from an art guide",
+                         "An agent makes a style sheet from your art guide, then draws and checks against it.",
+                         _art_guide),
+    "guided-icon": ("sprite", "Game icon", "Type what it shows: drawn, cut out and made icon size.", _icon),
+    "guided-material": ("texture", "Tiling material, guided",
+                        "A repeating material with its maps, shown tiled.", _material),
+    "guided-extend": ("texture", "Widen a picture", "Your picture with its sides drawn on.", _extend),
+    "guided-roblox-accessory": ("prop", "Roblox accessory",
+                                "Your picture of an accessory, made into a light model.", _roblox),
+    "guided-blender-scene": ("prop", "Blender scene",
+                             "An agent builds a small scene in Blender, pictured from four sides.", _scene),
+    "guided-retexture": ("prop", "Retexture a model",
+                         "A model you have, painted anew from four repainted pictures of it.", _retexture),
+    "guided-modular-kit": ("prop", "Photo to modular kit",
+                           "A photo of a place, turned into five matching building pieces.", _modular_kit),
     "guided-animated-character": ("character", "Prompt to animated character",
                                   "Type who: drawn, posed, made into a model, rigged, walking and idle.",
                                   _animated_character),

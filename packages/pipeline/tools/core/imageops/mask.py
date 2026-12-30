@@ -100,7 +100,43 @@ def stitch(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
     return {"image": save(im, out, "image")}
 
 
+def _rows(text: str, count: int, what: str) -> list[list[float]]:
+    """One row of numbers to a line, separated by spaces or commas."""
+    found = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            numbers = [float(v) for v in line.replace(",", " ").split()]
+        except ValueError:
+            numbers = []
+        if len(numbers) != count or not all(0 <= v <= 1 for v in numbers):
+            raise ValueError(f"{what}: each line is {count} numbers from 0 to 1, not {line.strip()!r}")
+        found.append(numbers)
+    return found
+
+
+def draw(inputs: dict[str, Path], params: dict, out: Path) -> dict[str, Path]:
+    """White where the boxes and points are, on black, the size of the picture."""
+    width, height = open_rgba(inputs["image"]).size
+    boxes, points = _rows(params["boxes"], 4, "boxes"), _rows(params["points"], 2, "points")
+    if not boxes and not points:
+        raise ValueError("give at least one box or point")
+    radius = within(params["radius"], 0.0, 1.0, "radius") * max(width, height)
+    mask = Image.new("L", (width, height), 0)
+    pen = ImageDraw.Draw(mask)
+    for left, top, right, bottom in boxes:
+        if not (left < right and top < bottom):
+            raise ValueError("a box's left and top are below its right and bottom")
+        pen.rectangle((round(left * width), round(top * height), round(right * width) - 1,
+                       round(bottom * height) - 1), fill=255)
+    for x, y in points:
+        pen.ellipse((x * width - radius, y * height - radius, x * width + radius, y * height + radius), fill=255)
+    return {"mask": save(mask, out, "mask")}
+
+
 OPERATIONS = (
+    Operation("mask.draw", "Mask from boxes and points", {"image": "image.png"}, {"mask": "image.png"}, draw),
     Operation("mask.from-alpha", "Mask from transparency", {"image": "image.png"}, {"mask": "image.png"}, from_alpha),
     Operation("mask.rect", "Rectangle mask", {"image": "image.png"}, {"mask": "image.png"}, rect),
     Operation("mask.ellipse", "Ellipse mask", {"image": "image.png"}, {"mask": "image.png"}, ellipse),
