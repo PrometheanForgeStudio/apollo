@@ -1,9 +1,9 @@
 import { BotIcon, BrainIcon, CpuIcon } from "lucide-react"
 
 import { AssistantPanel, AssistantToggle } from "@/components/assistant/panel"
-import { AssistantCard } from "@/components/dashboard/assistant-card"
+import { AssistantCard } from "@workspace/app-shell/dashboard/assistant-card"
 
-import type { Feature } from "./types"
+import type { Feature } from "@workspace/app-shell/features"
 
 export const assistant: Feature = {
   id: "assistant",

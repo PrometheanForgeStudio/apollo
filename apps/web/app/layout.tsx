@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 
 import "@workspace/ui/globals.css"
+import { Shell } from "@/components/shell"
 import { I18nProvider } from "@/components/i18n-provider"
-import { ThemeProvider } from "@/components/theme-provider"
+import { ThemeProvider } from "@workspace/app-shell/theme-provider"
 import { APP } from "@/lib/app"
-import { APPEARANCE_SCRIPT, DEFAULT_ATTRIBUTES } from "@/lib/appearance"
+import { APPEARANCE_SCRIPT, DEFAULT_ATTRIBUTES } from "@workspace/app-shell/lib/appearance"
 import { fontVariables } from "@/lib/fonts"
 import { Toaster } from "@workspace/ui/components/toast"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
@@ -34,7 +35,7 @@ export default function RootLayout({
       <body>
         <I18nProvider>
           <ThemeProvider>
-            <TooltipProvider>{children}</TooltipProvider>
+            <TooltipProvider><Shell>{children}</Shell></TooltipProvider>
             <Toaster />
           </ThemeProvider>
         </I18nProvider>

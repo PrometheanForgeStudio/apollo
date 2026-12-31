@@ -21,7 +21,7 @@ import { RunProgress, elapsed } from "@/components/studio/run-view"
 import { currentLocale } from "@/lib/i18n"
 import { runHref, useStudio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
-import { parseServerTime } from "@/lib/time"
+import { parseServerTime } from "@workspace/app-shell/lib/time"
 
 export default function RunsPage() {
   const { t } = useTranslation("studio")

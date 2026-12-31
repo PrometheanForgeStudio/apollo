@@ -1,4 +1,4 @@
-import { AuditLog } from "@/components/settings/audit-log"
+import { AuditLog } from "@workspace/app-shell/settings/audit-log"
 
 export default function AuditSettingsPage() {
   return <AuditLog />

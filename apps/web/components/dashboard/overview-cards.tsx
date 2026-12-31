@@ -21,7 +21,7 @@ import {
 } from "@workspace/ui/components/native-select"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { StatCard } from "@/components/dashboard/stat-card"
+import { StatCard } from "@workspace/app-shell/dashboard/stat-card"
 import { AutoState, AutoSwitch } from "@/components/studio/autopilot"
 import { BuildButton } from "@/components/studio/build-button"
 import { Muted, Problem, done, failed } from "@/components/studio/common"

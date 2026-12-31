@@ -25,7 +25,7 @@ import { toast } from "@workspace/ui/components/toast"
 
 import { isWatching, openChat } from "@workspace/assistant/chat-store"
 
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 import { currentProject, pinProject, useStudio } from "@/lib/studio/api"
 import { NOTIFY_KEY, onReply } from "@/lib/studio/live"
 import type { Gate, Projects, Run } from "@/lib/studio/types"

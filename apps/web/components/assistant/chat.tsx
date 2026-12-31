@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { Assistant, type Panel } from "@workspace/assistant/assistant"
 
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 import { studioAssistant } from "@/components/studio/assistant-extension"
 
 export function Chat({ panel }: { panel?: Panel }) {

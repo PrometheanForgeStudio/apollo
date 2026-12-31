@@ -1,6 +1,6 @@
 import { CompassIcon } from "lucide-react"
 
-import type { Feature } from "./types"
+import type { Feature } from "@workspace/app-shell/features"
 
 export const onboarding: Feature = {
   id: "onboarding",

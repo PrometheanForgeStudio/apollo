@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { useRouter } from "next/navigation"
 
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 import { assetHref, studio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
 import { MODEL_FILE, uploadModel } from "@/lib/studio/upload"

@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBytes } from "@/lib/format"
+import { formatBytes } from "@workspace/app-shell/lib/format"
 import { versionUrl } from "@/lib/studio/api"
 import type { VersionRecord } from "@/lib/studio/types"
 

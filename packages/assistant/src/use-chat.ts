@@ -3,7 +3,9 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 
-import { api, errorMessage, type Schemas } from "@workspace/api-client"
+import { errorMessage } from "@workspace/api-client"
+
+import { api, type Schemas } from "@workspace/assistant/api"
 import { onOpenChat, recall, remember } from "@workspace/assistant/chat-store"
 import { saveLastModel, useLastModel } from "@workspace/assistant/last-model"
 import { args } from "@workspace/assistant/results"

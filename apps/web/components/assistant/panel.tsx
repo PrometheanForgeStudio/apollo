@@ -8,7 +8,7 @@ import { BotIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { Chat } from "@/components/assistant/chat"
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 
 // The side panel: the header button and the panel share whether it is open, which is
 // remembered in this browser.

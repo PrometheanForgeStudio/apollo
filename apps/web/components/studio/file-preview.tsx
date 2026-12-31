@@ -25,7 +25,7 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { formatBytes } from "@/lib/format"
+import { formatBytes } from "@workspace/app-shell/lib/format"
 import { fileUrl } from "@/lib/studio/api"
 import "./studio.css"
 

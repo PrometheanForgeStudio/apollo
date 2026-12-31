@@ -1,6 +1,6 @@
 import { currentLocale } from "@/lib/i18n"
 import type { Note, VersionRecord } from "@/lib/studio/types"
-import { parseServerTime } from "@/lib/time"
+import { parseServerTime } from "@workspace/app-shell/lib/time"
 
 export const when = (time: string) =>
   parseServerTime(time).toLocaleString(currentLocale())
