@@ -186,9 +186,21 @@ A plugin is one folder with a manifest. The design below is proposed, not yet tr
 - **Web code, as Hermes does it.** A plugin ships a JavaScript file built in advance. The app loads
   it while running and hands it an SDK with the app's own React, `ui` components, API client and
   the registration calls. No rebuild, no second copy of React.
-- **Plugin addresses.** The web app is a static Next.js build, which is expected not to create new
-  routes while running: plugin pages would share one built-in route that loads the plugin the
-  address names. Neither this nor loading the built file is tried; try both before phase 5.
+- **Plugin addresses.** The web app is a static Next.js build, so plugin pages share one built-in
+  route, `/p/?plugin=<name>&page=<id>`.
+- **Loading tried, 2026-12-31**, with a throwaway loader in a copy of the template, on macOS in
+  Chromium. A plugin compiled on its own (4.8 KB, the app's React) added a page and a menu entry,
+  filled a dashboard slot, replaced a page, called the API as the signed-in user, and was added and
+  removed while the server ran. A page that throws is contained. What the SDK must therefore do:
+  - **Scope a plugin's CSS to the plugin.** Unscoped, one plugin's `.hidden` hid the app's sidebar.
+  - **Carry the plugin's name into pop-ups**, which are drawn outside its wrapper and came out
+    unstyled. Tried for the dialog's content only; the dialog's own classes and other pop-ups are not.
+  - **Ship a theme-only stylesheet** for plugin builds: building against the app's stylesheet gave
+    200 KB of the app's classes instead of 1.2 KB.
+  - **Name replaced pages in the manifest**, so the built-in page does not flash, and stop waiting
+    once the script has loaded or failed: a script that throws still counts as loaded.
+  - Not tried: approval by file hash, a plugin's own translations and third-party libraries,
+    settings and toolbar slots, two plugins replacing one page, the node editor, other browsers.
 - **The SDK and hooks are a public interface.** They carry a version, a plugin states the one it
   needs, and a breaking change raises it.
 - **Its own dependencies.** A plugin's Python packages go into its own environment where possible,
@@ -283,7 +295,7 @@ server, browser) hold this.
 ## 9. Open
 
 To decide before phase 5a: how a plugin is shared and installed (a folder, a Git address, a list to
-pick from). Before phase 5: try loading a built plugin file into the static web app, and its shared route (§3.6).
+pick from).
 Phase 5 builds the slots and replaceable pages into the packages as it makes them.
 
 Required status checks are set in each new repository once it has CI jobs.
