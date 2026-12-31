@@ -125,7 +125,27 @@ def _sketch() -> dict:
 
 
 # id -> category, title, description, graph
+def _direct3d() -> dict:
+    """Direct3D-V3 as upstream runs it: its own coarse mesh, and a normal map to read the detail from."""
+    return _graph(
+        [_picture("picture", "picture"),
+         {"id": "cut", "type": "image.remove-background"},
+         {"id": "coarse", "type": "mesh.coarse"},
+         {"id": "normals", "type": "image.draw-normal-map"},
+         {"id": "normals-cut", "type": "image.remove-background"},
+         {"id": "detail", "type": "mesh.refine", "params": {"target_faces": 2000000}}],
+        [_wire("picture", "cut"), _wire("cut", "coarse"), _wire("cut", "normals"), _wire("normals", "normals-cut"),
+         _wire("normals-cut", "detail"), _wire("coarse", "detail", "mesh", "mesh"),
+         _wire("cut", "detail", "original")],
+        picture="Picture",
+    )
+
+
 GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
+    "direct3d-model": (
+        "prop", "Model from a picture (Direct3D-V3)",
+        "Upstream's full pipeline. NVIDIA Linux; VecShape and Qwen need their licence approvals.", _direct3d(),
+    ),
     "sprite-clean": (
         "sprite", "Clean up a sprite", "Key out a flat background, trim and outline. No model.",
         _graph([*_CUT, {"id": "outline", "type": "image.outline"}], [*_CUT_WIRES, _wire("trim", "outline")],

@@ -44,6 +44,8 @@ def default_registry() -> Registry:
     from tools.core.providers.camera_views import CameraViews
     from tools.core.providers.pixelize import Pixelize
     from tools.core.providers.sprite import SpriteProcess
+    from tools.core.providers.direct3d import Direct3DV3
+    from tools.core.providers.direct3d_inputs import Direct3DNormals, VecShape
     from tools.core.providers.hunyuan import Hunyuan3D
     from tools.core.providers.qwen_image import QwenImage, QwenViews
     from tools.core.providers.sf3d import StableFast3D
@@ -91,7 +93,7 @@ def default_registry() -> Registry:
     from tools.core.plugins import load_plugins
 
     reg = Registry()
-    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Hunyuan3D(), StableFast3D(), QwenImage(), QwenViews(), AddOn(), Agent(), BlenderThumbnail(), BlenderProcessor(),
+    providers = [FileImport(), BlenderProcedural(), Pixal3D(), Direct3DV3(), VecShape(), Direct3DNormals(), Hunyuan3D(), StableFast3D(), QwenImage(), QwenViews(), AddOn(), Agent(), BlenderThumbnail(), BlenderProcessor(),
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  KokoroSpeech(), ChatterboxClone(), WhisperTranscribe(), DemucsStems(),

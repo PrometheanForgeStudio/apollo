@@ -20,7 +20,7 @@ from pathlib import Path
 
 from tools.core import optin
 from tools.core import pixal3d_setup as pixal
-from tools.core.components import audio, models_3d, motion, pictures, python_env, tools
+from tools.core.components import audio, models_3d, models_direct3d, motion, pictures, python_env, tools
 from tools.core.components.model import Component, Recipe
 from tools.core.components.python_env import PYTHON, missing_python
 from tools.core.storage import FileLock
@@ -29,7 +29,7 @@ __all__ = ["HEADROOM_GB", "PYTHON", "Component", "Recipe", "catalog", "command",
            "remove", "warnings"]
 
 HEADROOM_GB = 2      # free space kept beyond a download
-RECIPES = {cid: recipe for family in (models_3d, pictures, audio, motion, tools, python_env)
+RECIPES = {cid: recipe for family in (models_3d, models_direct3d, pictures, audio, motion, tools, python_env)
            for cid, recipe in family.RECIPES.items()}
 
 
@@ -60,7 +60,7 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 
 def catalog() -> list[Component]:
-    listed = [*models_3d.engine_models(), models_3d.hunyuan(), models_3d.sf3d(), *pictures.hub_models(), *pictures.add_ons(),
+    listed = [*models_3d.engine_models(), models_3d.hunyuan(), models_3d.sf3d(), *models_direct3d.rows(), *pictures.hub_models(), *pictures.add_ons(),
               *pictures.sdcpp(), pictures.qwen(), audio.ace_step(), audio.moss_sfx(), audio.speech(), audio.voice_changer(), pictures.esrgan(), pictures.marigold(), pictures.layers(), pictures.video(), pictures.faces(), pictures.lipsync(),
               motion.skintokens(), *tools.system_tools(), tools.gltfpack_tool(), tools.validator(),
               tools.usdz_checker(), tools.pdf_reader(), tools.vision(), tools.kimodo(), tools.claude_chat(), motion.unimate(), python_env.python_env(),

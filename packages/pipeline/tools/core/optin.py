@@ -55,7 +55,32 @@ UNIMATE = OptIn(
     "means you take that on yourself.",
     "https://huggingface.co/Linzhan/UniMate")
 
-OPT_INS = {o.id: o for o in (HUNYUAN3D, SF3D, QWEN_IMAGE, UNIMATE)}
+DIRECT3D_TEXTURE = OptIn(
+    "direct3d-texture", "Direct3D-V3 painting", (),
+    "WARNING: Direct3D-V3 paints its colour with NVIDIA's nvdiffrast, which is licensed for non-commercial use "
+    "only (research or evaluation). Colour painted this way should not ship in a game or anything else you "
+    "sell. The geometry does not use it. Read the licence; approving means you take that on yourself.",
+    "https://github.com/NVlabs/nvdiffrast/blob/main/LICENSE.txt")
+
+VECSHAPE = OptIn(
+    "direct3d-vecshape", "VecShape", (*EU, "GB", "KR"),
+    "Parts of VecShape come from Tencent's FlashVDM, whose licence does not apply in the European Union, the "
+    "United Kingdom or South Korea. It, and everything made with it, may not be used or distributed there, so "
+    "nothing made with it may ship in a game sold there. You also agree to Tencent's acceptable use policy, may "
+    "not use its outputs to improve another AI model, and need Tencent's permission if your products had over "
+    "1 million monthly users when it was released. WARNING: if you are in one of those places, or sell there, "
+    "the licence does not cover you, and approving means you take that on yourself.",
+    "https://github.com/DreamTechAI/VecShape/blob/main/NOTICE")
+
+DIRECT3D_QWEN = OptIn(
+    "direct3d-qwen", "Qwen-Image 2.1 Turbo", (),
+    "WARNING: Qwen-Image 2.1 Turbo is under the Qwen Research License, which allows non-commercial research "
+    "and evaluation only; commercial use needs a licence from Qwen. Do not ship what is made from its normal "
+    "maps in a game you sell without one. Say \"Built with Qwen\" where you use it. Read the licence; "
+    "approving means you take that on yourself.",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo/blob/main/LICENSE")
+
+OPT_INS = {o.id: o for o in (HUNYUAN3D, SF3D, QWEN_IMAGE, UNIMATE, DIRECT3D_TEXTURE, VECSHAPE, DIRECT3D_QWEN)}
 
 
 def path() -> Path:

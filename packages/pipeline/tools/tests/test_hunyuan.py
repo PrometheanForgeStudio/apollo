@@ -62,7 +62,7 @@ class HunyuanTests(unittest.TestCase):
         self.assertIn("territory-restricted", classes)
         optin.accept("hunyuan3d", "US")
         others = [p for p in default_registry().all() if getattr(p, "opt_in", None)]
-        self.assertEqual([p.id for p in others], ["hunyuan3d", "sf3d", "qwen-image", "qwen-views", "unimate"])
+        self.assertEqual([p.id for p in others], ["vecshape", "direct3d-normals", "hunyuan3d", "sf3d", "qwen-image", "qwen-views", "unimate"])
         self.assertIsNone(optin.accepted("sf3d"))          # agreeing to one model turns on no other
 
     def test_it_runs_the_shape_then_the_paint(self):

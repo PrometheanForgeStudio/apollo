@@ -136,6 +136,8 @@ class ProviderContractTest(unittest.TestCase):
                 self.assertEqual(a.level, "external", f"{p.id}: remote provider not external: {a.reasons}")
             elif getattr(p, "opt_in", None) and not optin.accepted(p.opt_in):
                 self.assertEqual(a.level, "unsupported", f"{p.id}: off but assessed {a.level}")
+            elif hw.os not in p.requirements.os or not set(p.requirements.accelerators) & hw.accelerator_kinds:
+                self.assertEqual(a.level, "other-machine", f"{p.id}: cannot run here but assessed {a.level}")
             elif not status.installed:
                 self.assertEqual(a.level, NOT_INSTALLED,
                                  f"{p.id}: not installed but assessed {a.level}: {a.reasons}")

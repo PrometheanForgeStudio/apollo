@@ -241,6 +241,26 @@ ship where the licence does not apply. A cut-out stage (BiRefNet) comes first; n
 views or skins. Never run by Apollo, so speed, memory, quality and which way the model faces are
 unknown.
 
+## 2j2. Direct3D-V3: add detail to a mesh (Linux, NVIDIA)
+
+The `mesh.refine` node takes a cut-out picture and a mesh of the same object (from `mesh.from-image`
+or a file) and makes a finer mesh at 512, 1024 (default) or 1536, kept at the coarse mesh's size and
+place. Install "Direct3D-V3" under Models & tools: CUDA 13 toolkit, a C++20 compiler, an RTX 30 card
+or newer, about 22 GB of weights, and access to the gated DINOv3 encoder (`hf auth login`).
+
+- `original` (optional) is the colour picture when `image` is a normal map or clay render of it,
+  which upstream says gives sharper relief. Both need a transparent background.
+- `texture` paints colour. It needs the "Direct3D-V3 painting" component, which asks for approval:
+  upstream renders with nvdiffrast, licensed for non-commercial use. Painted output is marked
+  `non-commercial`. Without it the result is geometry only.
+- Upstream's full pipeline is the `direct3d-model` template: `mesh.coarse` (VecShape) and
+  `image.draw-normal-map` (Qwen-Image 2.1 Turbo, upstream's prompt and 1280 px) feed `mesh.refine`,
+  keeping 2,000,000 triangles. Each is its own component with its own approval. VecShape has Tencent
+  code that excludes the EU, UK and South Korea (output `territory-restricted`); Qwen is under its
+  research licence (`non-commercial`). About 19 GB and 33 GB of weights.
+
+Never run by Apollo, so speed, memory, quality and whether the two meshes line up are unknown.
+
 ## 2k. Four-legged characters
 
 `character-3d` with `body=quadruped` (rig: SkinTokens) and `motions=idle,walk`: blender-kiln's
@@ -416,7 +436,7 @@ another file given in its place: that one is `unknown` unless the run says other
 a file or prompt into an input that defaults to the one it was exported with.
 
 Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-background`,
-`mesh.from-image`, `mesh.paint-from-photo`, `mesh.procedural`, `mesh.inspect`, `mesh.process`,
+`mesh.from-image`, `mesh.refine`, `mesh.coarse`, `image.draw-normal-map`, `mesh.paint-from-photo`, `mesh.procedural`, `mesh.inspect`, `mesh.process`,
 `mesh.preview`, `check.prop`, `engine.export`. For 2D: `image.pixelize`, `image.part`,
 `image.place-parts`, `image.sprites`, `image.tiles`, `image.material`, `version.picture`,
 `version.part`, `preview.picture`, `check.sprites`, `check.tileset`, `check.material`,
