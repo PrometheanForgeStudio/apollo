@@ -5,8 +5,8 @@ from pathlib import Path
 
 from hephaestus_server.asset_runs import show
 from hephaestus_server.process import run_json
+from muse_studio.projects import Project
 from prometheus.studio.assets.ids import ASSET_ID, VERSION, check, json_arg
-from prometheus.studio.projects import Project
 
 
 def list_assets(project: Project) -> dict:

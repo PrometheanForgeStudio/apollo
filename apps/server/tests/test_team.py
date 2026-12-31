@@ -8,8 +8,10 @@ from fastapi.testclient import TestClient
 from test_assistant import Script, decide, new_chat, read, script, send, set_ai  # noqa: F401
 from test_builds import game, identity, task_build, tasks  # noqa: F401 - fixtures
 
-from prometheus.studio import builds, team
-from prometheus.studio.projects import Project
+from muse_studio import team
+from muse_studio.host import host
+from muse_studio.projects import Project
+from prometheus.studio import builds
 
 
 def add(admin: TestClient, title: str, **more) -> str:
@@ -24,7 +26,7 @@ def change(admin: TestClient, task: str, **body):
 
 def test_every_built_in_role_is_read() -> None:
     found = team.roles()
-    assert len(found) == len(list(team.BUILT_IN.glob("*.md")))
+    assert len(found) == len(list(host().roles.glob("*.md")))
     for role in found.values():
         assert role.description and role.instructions and role.groups, role.name
     assert [r.name for r in found.values() if r.lead] == ["producer"]

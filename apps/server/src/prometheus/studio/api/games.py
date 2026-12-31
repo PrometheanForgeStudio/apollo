@@ -8,10 +8,11 @@ from typing import Literal
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
 
+from muse_studio import task_list
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.db.models import AiConversation
-from prometheus.studio import builds, overview, play, task_list
+from prometheus.studio import builds, overview, play
 from prometheus.studio.api.common import Active, Projects, StudioRoute, data_dir_of
 from prometheus.studio.api.projects import project_out
 from prometheus.studio.new_game import new_project

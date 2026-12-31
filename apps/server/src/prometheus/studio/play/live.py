@@ -7,9 +7,9 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+from muse_studio.projects import Project
 from prometheus.studio.play.model import PlayError, shots_folder
 from prometheus.studio.play.session import game
-from prometheus.studio.projects import Project
 
 SHOT_TIMEOUT = 15
 MAX_EVENTS = 50

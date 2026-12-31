@@ -8,7 +8,7 @@ from test_assistant import Script, read, script, set_ai  # noqa: F401 - fixtures
 from test_builds import copy_of, game, identity, merge, tasks  # noqa: F401 - fixtures
 from test_builds import read as read_build
 
-from prometheus.studio import autopilot
+from muse_studio import autopilot
 
 
 def add(admin: TestClient, title: str, **more) -> str:

@@ -5,6 +5,7 @@ files, named by id, and its guidance is about the library. The tool itself is th
 
 from pydantic_ai import ModelRetry
 
+from muse_studio.projects import ProjectStore
 from prometheus.assistant.interface import (
     Block,
     File,
@@ -15,7 +16,6 @@ from prometheus.assistant.interface import (
     ui_tools,
 )
 from prometheus.studio import assets
-from prometheus.studio.projects import ProjectStore
 from prometheus.tooling import ToolContext
 
 __all__ = ["GUIDE", "UI_TOOLS", "Block", "File", "Input", "applied", "current", "listed", "ready",

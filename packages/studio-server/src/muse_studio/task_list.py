@@ -1,4 +1,4 @@
-"""The open project's task list, `<folder>/apollo/tasks.json`."""
+"""The open project's task list, `tasks.json` in the app's folder."""
 
 import hashlib
 import json
@@ -6,11 +6,11 @@ import threading
 import uuid
 from datetime import UTC, datetime
 
-from prometheus.studio import team
-from prometheus.studio.project_files import home, write
-from prometheus.studio.projects import Project, ProjectError
+from muse_studio import team
+from muse_studio.host import host
+from muse_studio.project_files import home, write
+from muse_studio.projects import Project, ProjectError
 
-SCHEMA = "apollo.tasks/1"
 STATUSES = ("todo", "doing", "done")
 MAX_CRITERIA = 20
 PRIORITIES = ("low", "medium", "high")
@@ -29,13 +29,13 @@ def tasks(project: Project) -> list[dict]:
         # Never treated as empty: the next change would write over the person's list.
         raise ProjectError(f"Can't read {path}: fix or move it") from exc
     found = data.get("tasks") if isinstance(data, dict) else None
-    if not isinstance(found, list) or data.get("schema") != SCHEMA:
-        raise ProjectError(f"{path} isn't an Apollo task list: fix or move it")
+    if not isinstance(found, list) or data.get("schema") != host().tasks_schema:
+        raise ProjectError(f"{path} isn't an {host().name} task list: fix or move it")
     return found
 
 
 def _save(project: Project, items: list[dict]) -> None:
-    text = json.dumps({"schema": SCHEMA, "tasks": items}, indent=2, ensure_ascii=False)
+    text = json.dumps({"schema": host().tasks_schema, "tasks": items}, indent=2, ensure_ascii=False)
     write(home(project) / "tasks.json", text + "\n")
 
 

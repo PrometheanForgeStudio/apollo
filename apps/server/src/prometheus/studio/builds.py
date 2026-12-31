@@ -17,9 +17,10 @@ import threading
 import uuid
 from pathlib import Path
 
-from prometheus.studio import task_list
+from muse_studio import task_list
+from muse_studio.projects import Project
 from prometheus.studio.git import BuildError, git_line, run_git
-from prometheus.studio.projects import HOME, Project
+from prometheus.studio.names import HOME
 
 MAX_FAILED_TESTS = 3
 """Test runs that may fail in a row before the branch is blocked for agents."""

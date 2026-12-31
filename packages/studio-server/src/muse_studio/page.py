@@ -12,6 +12,8 @@ import time
 from collections import deque
 from typing import Any
 
+from muse_studio.host import host
+
 STALE = 30.0
 """Seconds without a word after which a tab is taken to be closed."""
 WAIT = 12.0
@@ -70,7 +72,8 @@ class PageHub:
         ]
         if not open_tabs:
             raise NoPage(
-                "No page is open on this project. Ask the person to open Apollo in their browser."
+                "No page is open on this project. "
+                f"Ask the person to open {host().name} in their browser."
             )
         return max(open_tabs, key=lambda item: item[1]["used"])
 

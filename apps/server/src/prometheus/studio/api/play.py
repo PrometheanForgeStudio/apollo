@@ -8,9 +8,10 @@ from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from muse_studio import task_list
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import builds, play, task_list
+from prometheus.studio import builds, play
 from prometheus.studio.api.common import Active, StudioRoute, data_dir_of, file_response
 
 router = APIRouter(route_class=StudioRoute)

@@ -1,11 +1,11 @@
-"""Projects. A project is a folder; what Apollo keeps about it lives in `<folder>/apollo/`.
+"""Projects. A project is a folder; what the app keeps about it lives in its own folder inside,
+named by the host (`home`):
 
-    <folder>/apollo/project.json   the project's name
-    <folder>/apollo/.gdignore      keeps Godot from importing every asset version
-    <folder>/apollo/assets/        the asset library (ADR 0003, ADR 0008)
-    <folder>/apollo/uploads/       files given to a pipeline from the browser
+    <folder>/<home>/project.json   the project's name
+    <folder>/<home>/assets/        the asset library (ADR 0003, ADR 0008)
+    <folder>/<home>/uploads/       files given to a pipeline from the browser
 
-Entries saved before folders (a game repository and a library folder) keep working.
+Entries saved before folders (a repository and a library folder) keep working.
 """
 
 import hashlib
@@ -18,12 +18,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from hephaestus_server.host import WorkspaceError
-from prometheus.studio.env import pipeline_settings
+from hephaestus_server.host import host as engine
+from muse_studio.host import host
 
 DEFAULT = "default"
-HOME = "apollo"
-"""The folder inside a project that holds what Apollo keeps about it."""
-SCHEMA = "apollo.project/1"
 _lock = threading.Lock()
 
 
@@ -32,7 +30,7 @@ class ProjectError(WorkspaceError):
 
 
 def _pipeline_paths() -> dict[str, str]:
-    config = pipeline_settings().pipeline_dir / "tools" / "config" / "project.json"
+    config = engine().settings().pipeline_dir / "tools" / "config" / "project.json"
     try:
         return json.loads(config.read_text("utf-8")).get("paths") or {}
     except (OSError, ValueError):
@@ -43,7 +41,7 @@ def _pipeline_paths() -> dict[str, str]:
 class Project:
     name: str
     repo_root: Path | None
-    """Where agents work: the project folder, or an older entry's game repository."""
+    """Where agents work: the project folder, or an older entry's repository."""
     library_override: Path | None = None
     folder: Path | None = None
     """The open folder. None for the shared library and for entries saved before folders."""
@@ -56,7 +54,7 @@ class Project:
 
     @property
     def source_assets(self) -> Path:
-        value = Path(_pipeline_paths().get("source_assets") or "~/apollo/source-assets")
+        value = Path(_pipeline_paths().get("source_assets") or host().source_assets)
         value = value.expanduser()
         if not value.is_absolute():
             value = (self.repo_root or Path.home()) / value
@@ -65,16 +63,18 @@ class Project:
     @property
     def library(self) -> Path:
         if self.folder:
-            return self.folder / HOME / "assets"
+            return self.folder / host().home / "assets"
         return self.library_override or self.source_assets / "library"
 
     @property
     def uploads(self) -> Path:
-        return self.folder / HOME / "uploads" if self.folder else self.source_assets / "uploads"
+        if self.folder:
+            return self.folder / host().home / "uploads"
+        return self.source_assets / "uploads"
 
     def env(self) -> dict[str, str]:
         """The environment for `python -m tools` working on this project."""
-        settings = pipeline_settings()
+        settings = engine().settings()
         return {
             **os.environ,
             "PYTHONPATH": str(settings.pipeline_dir),
@@ -82,17 +82,17 @@ class Project:
             "FORCE_COLOR": "0",
             "PYTHON_COLORS": "0",
             "STUDIO_REPO_ROOT": str(self.repo_root or self.source_assets),
-            "APOLLO_LIBRARY": str(self.library),
+            f"{host().env_prefix}LIBRARY": str(self.library),
         }
 
 
 def marker(folder: Path) -> dict:
-    """The folder's project.json if it is Apollo's, else {}."""
+    """The folder's project.json if it is the app's, else {}."""
     try:
-        data = json.loads((folder / HOME / "project.json").read_text("utf-8"))
+        data = json.loads((folder / host().home / "project.json").read_text("utf-8"))
     except (OSError, ValueError):
         return {}
-    return data if isinstance(data, dict) and data.get("schema") == SCHEMA else {}
+    return data if isinstance(data, dict) and data.get("schema") == host().project_schema else {}
 
 
 def is_project(folder: Path) -> bool:
@@ -107,18 +107,19 @@ def existing_folder(path: str) -> Path:
 
 
 def _prepare(folder: Path) -> None:
-    """Make `<folder>/apollo/`. Refuses an `apollo` folder that holds something else."""
-    home = folder / HOME
+    """Make the app's folder inside. Refuses one that holds something else."""
+    home = folder / host().home
     if not is_project(folder):
         if home.exists() and (not home.is_dir() or any(home.iterdir())):
-            raise ProjectError(f"{home} already exists and isn't an Apollo project")
+            raise ProjectError(f"{home} already exists and isn't an {host().name} project")
         marker = {
-            "schema": SCHEMA,
+            "schema": host().project_schema,
             "name": folder.name,
             "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         }
         home.mkdir(exist_ok=True)
-        (home / ".gdignore").touch()
+        for name in host().ignore_files:
+            (home / name).touch()
         (home / "project.json").write_text(json.dumps(marker, indent=2) + "\n", "utf-8")
     (home / "assets").mkdir(exist_ok=True)
 
@@ -176,9 +177,9 @@ class ProjectStore:
             folder = Path(entry["folder"])
             return Project(name, folder, folder=folder)
         repo, library = entry.get("repo_root"), entry.get("library")
-        # APOLLO_LIBRARY wins for the default project, as it does on the command line.
+        # The library variable wins for the default project, as it does on the command line.
         if name == DEFAULT and not library:
-            library = os.environ.get("APOLLO_LIBRARY")
+            library = os.environ.get(f"{host().env_prefix}LIBRARY")
         return Project(
             name,
             Path(repo).expanduser() if repo else None,
@@ -204,10 +205,10 @@ class ProjectStore:
         return self.get(self._read()["active"])
 
     def open(self, path: str) -> Project:
-        """Open a folder as a project, making `<folder>/apollo/` the first time."""
+        """Open a folder as a project, making the app's folder the first time."""
         folder = existing_folder(path)
-        # Picking a project's own apollo folder means the project.
-        if folder.name == HOME and is_project(folder.parent):
+        # Picking a project's own app folder means the project.
+        if folder.name == host().home and is_project(folder.parent):
             folder = folder.parent
         try:
             _prepare(folder)

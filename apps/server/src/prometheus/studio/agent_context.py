@@ -4,8 +4,8 @@ may be offered as."""
 from pydantic_ai import RunContext
 from sqlmodel import Session
 
+from muse_studio.projects import Project, ProjectStore
 from prometheus import audit
-from prometheus.studio.projects import Project, ProjectStore
 from prometheus.tooling import ToolContext
 
 PROPOSES = {"proposes": True}

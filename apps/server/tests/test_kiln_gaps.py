@@ -4,8 +4,8 @@ from pathlib import Path
 
 from sqlmodel import Session, SQLModel, create_engine
 
+from muse_studio import conversations
 from prometheus.db.models import AiConversation
-from prometheus.studio import conversations
 
 
 def test_a_chat_per_asset_and_what_they_cost(tmp_path: Path) -> None:

@@ -7,12 +7,12 @@ from pathlib import Path
 from hephaestus_server.asset_runs import start_run
 from hephaestus_server.process import run_json
 from hephaestus_server.runs import RunStore
+from muse_studio.projects import Project
 from prometheus.studio import market_keys
 from prometheus.studio.assets.ids import ASSET_ID, MARKET_ID, NOTE, VERSION, check
 from prometheus.studio.assets.library import create, show
 from prometheus.studio.assets.models import project_models
 from prometheus.studio.assets.processing import check_version
-from prometheus.studio.projects import Project
 
 
 def project_photo(

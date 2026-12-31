@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from hephaestus_server.process import run_json
+from muse_studio.projects import Project
 from prometheus.studio.assets.ids import (
     ASSET_ID,
     BUILD,
@@ -15,7 +16,6 @@ from prometheus.studio.assets.ids import (
     VERSION,
     check,
 )
-from prometheus.studio.projects import Project
 
 
 def check_version(

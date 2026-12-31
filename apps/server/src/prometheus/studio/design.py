@@ -7,7 +7,8 @@ they are committed with the game and any agent can read them.
 import re
 from pathlib import Path
 
-from prometheus.studio.projects import HOME, Project, ProjectError
+from muse_studio.projects import Project, ProjectError
+from prometheus.studio.names import HOME
 
 PAGE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 MAX_CHARS = 100_000

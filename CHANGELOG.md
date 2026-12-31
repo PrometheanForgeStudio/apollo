@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: the production studio is its own package
+
+- Projects, the task board, the team, the autopilot and agent-drawn pages are in
+  `packages/studio-server`. Nothing changes in the app or its files.
+
 ## Unreleased: the engine's server side is its own package
 
 - Runs, workflows and providers are served by `packages/engine-server`. Routes, the API schema and

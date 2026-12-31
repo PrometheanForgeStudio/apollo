@@ -4,6 +4,7 @@ must load tests/run_tests.lua or tests/simulate.lua from main.lua, and quit when
 import sys
 from pathlib import Path
 
+from prometheus.studio.names import HOME
 from prometheus.studio.play.engines.base import (
     EXPORT_TIMEOUT,
     SIMULATION_TIMEOUT,
@@ -11,7 +12,6 @@ from prometheus.studio.play.engines.base import (
 )
 from prometheus.studio.play.engines.command_line import CommandLine
 from prometheus.studio.play.model import Run, Step
-from prometheus.studio.projects import HOME
 
 TESTS = "tests/run_tests.lua"
 SIMULATION = "tests/simulate.lua"

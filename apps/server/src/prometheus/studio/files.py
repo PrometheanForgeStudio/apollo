@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from prometheus.studio.projects import Project
+from muse_studio.projects import Project
 
 SOURCE = "source-assets"
 REPO_FOLDERS = ("docs", "tools/manifests", "unreal/game/Saved/Screenshots")

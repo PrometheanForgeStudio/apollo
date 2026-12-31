@@ -21,7 +21,7 @@ Checked 2026-12-27. Much of this arrived after the plan was first written.
 |---|---|
 | External agents in the chat get Apollo's tools that change things, behind the Approve card, and the admin's MCP servers and skills | Phase 2 does not need a new tool bridge. godot-mcp can be an admin MCP server |
 | Agents model with `run_build_script` in a background Blender, without a card; Blender MCP is removed (ADR 0011) | Do not bring back Blender MCP or a viewport picture |
-| Chat page, side panel, chats on an asset, questions from agents, live preview, change events (`studio/changes.py`) | Phases 2 and 3 show agent work and run results with these, not new views or polling |
+| Chat page, side panel, chats on an asset, questions from agents, live preview, change events (`muse_studio/changes.py`) | Phases 2 and 3 show agent work and run results with these, not new views or polling |
 | Pinned notes with pictures on models, and the change they start (`change-3d`) | Phase 3's notes on screenshots extend these |
 | Concept and views approved before a model is made; front view drawn; New asset starts in the assistant | Asset flow stays as it is |
 | Music and sound effects (`music`, `sfx` pipelines) | Phase 4's sound is already there |
@@ -131,7 +131,7 @@ a reply that was being written shows as ready for review.
 
 ## The team
 
-`studio/team.py`; one Markdown file per role in `studio/roles/`, or `<game>/apollo/team/<name>.md`:
+`muse_studio/team.py`; one Markdown file per role in `studio/roles/`, or `<game>/apollo/team/<name>.md`:
 
 ```markdown
 ---
@@ -159,7 +159,7 @@ also read the game. A role narrows the tools, it never skips an Approve card.
 
 ## Tasks that start themselves
 
-`studio/autopilot.py`; a switch on the task list, per game, off by default. State is in
+`muse_studio/autopilot.py`; a switch on the task list, per game, off by default. State is in
 `<data dir>/studio/autopilot.json`.
 
 - The first `todo` task whose dependencies are done and merged gets its branch and a chat with the

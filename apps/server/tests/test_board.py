@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from muse_studio import activity, task_list
+from muse_studio.projects import Project, ProjectError
 from prometheus.assistant.turns import Turn
 from prometheus.db.models import AiConversation
-from prometheus.studio import activity, task_list
-from prometheus.studio.projects import Project, ProjectError
 
 
 def _project(folder):

@@ -5,7 +5,8 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from prometheus.studio.projects import HOME, Project
+from muse_studio.projects import Project
+from prometheus.studio.names import HOME
 
 Step = tuple[list[str], float | None]
 """A program to run, and the longest it may take."""

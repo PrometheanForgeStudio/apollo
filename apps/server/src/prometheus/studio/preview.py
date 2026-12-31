@@ -4,7 +4,7 @@ newest files in the library. Both are read-only, and work whichever agent is doi
 import time
 
 from hephaestus_server.library_format import asset_record
-from prometheus.studio.projects import Project
+from muse_studio.projects import Project
 
 SHOWN = {
     ".glb",

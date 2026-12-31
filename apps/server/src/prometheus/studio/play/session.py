@@ -4,6 +4,7 @@ import shutil
 import threading
 from pathlib import Path
 
+from muse_studio.projects import Project
 from prometheus.studio import builds
 from prometheus.studio.play import engines, exports, sandbox
 from prometheus.studio.play.consent import unattended
@@ -11,7 +12,6 @@ from prometheus.studio.play.drive import drive, kill
 from prometheus.studio.play.engines.godot import SIMULATION
 from prometheus.studio.play.logs import ERROR, shown
 from prometheus.studio.play.model import PlayError, Run, lock, shots_folder
-from prometheus.studio.projects import Project
 
 MAX_SCRIPT = 100_000
 

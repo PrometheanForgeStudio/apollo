@@ -15,7 +15,7 @@ from hephaestus_server.api.common import (
     data_dir_of,
     require_person,
 )
-from prometheus.studio.projects import Project, ProjectStore
+from muse_studio.projects import Project, ProjectStore
 
 StudioRoute = EngineRoute
 

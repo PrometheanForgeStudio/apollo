@@ -21,13 +21,13 @@ from sqlmodel import Session, col, select
 
 from hephaestus_server.run_log import tail
 from hephaestus_server.runs import RunStore
+from muse_studio import team
+from muse_studio.projects import ProjectStore
 from prometheus.api.ai_settings import load_ai_settings
 from prometheus.api.chat import start_reply
 from prometheus.assistant import history
 from prometheus.auth.deps import AdminUser
 from prometheus.db.models import AiConversation, User
-from prometheus.studio import team
-from prometheus.studio.projects import ProjectStore
 
 log = logging.getLogger(__name__)
 

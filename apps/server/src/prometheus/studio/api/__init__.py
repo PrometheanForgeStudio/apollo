@@ -6,15 +6,15 @@ One module for each area, each with its own router.
 from fastapi import APIRouter
 
 from hephaestus_server.api import providers, runs, workflows
+from muse_studio.api import conversations, page
 from prometheus.auth.deps import require_admin
-from prometheus.studio import agent_nodes, page_api
+from prometheus.studio import agent_nodes
 from prometheus.studio.api import (
     asset_checks,
     asset_details,
     asset_outputs,
     assets,
     connected,
-    conversations,
     files,
     games,
     market,
@@ -54,7 +54,7 @@ _AREAS = (
     providers,
     runs,
     files,
-    page_api,
+    page,
 )
 for area in _AREAS:
     router.include_router(area.router)

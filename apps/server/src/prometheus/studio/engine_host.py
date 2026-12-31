@@ -1,9 +1,10 @@
 """What Apollo gives the engine's server package: its projects, keys and file names."""
 
 from hephaestus_server.host import Host, configure
+from muse_studio.projects import ProjectStore
 from prometheus.studio import market_keys
 from prometheus.studio.env import pipeline_settings
-from prometheus.studio.projects import HOME, ProjectStore
+from prometheus.studio.names import HOME
 
 configure(
     Host(
