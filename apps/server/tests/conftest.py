@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic_ai import Tool
 
 from prometheus import features
 from prometheus.config import Settings
@@ -64,3 +65,13 @@ def add_user(admin: TestClient, name: str = "alice", is_admin: bool = False) -> 
 
 def user_id(admin: TestClient, name: str) -> int:
     return next(u["id"] for u in admin.get("/api/users").json() if u["username"] == name)
+
+
+def deferred_tool() -> Tool:
+    """Stands in for a tool an agent loads only when it looks for it."""
+
+    def check_model() -> str:
+        """Check a model for problems."""
+        return "Fine."
+
+    return Tool(check_model, defer_loading=True)

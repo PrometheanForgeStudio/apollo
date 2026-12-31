@@ -177,5 +177,40 @@
     "codingHelp": "Pozwala asystentowi czytać i zmieniać pliki w jego folderze roboczym w folderze danych aplikacji {{app}}. Każdą zmianę zatwierdzasz.",
     "sandbox": "Piaskownica",
     "sandboxHelp": "Pozwala asystentowi uruchamiać polecenia w jednorazowym kontenerze bez sieci, z podłączonym folderem roboczym. Wymaga Dockera lub Podmana. Każde polecenie zatwierdzasz."
+  },
+  "agent": {
+    "adminOnly": "Tylko administratorzy mogą skonfigurować agenta.",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "delete": "Usuń",
+    "instructions": {
+      "title": "Instrukcje",
+      "description": "Dodawane do tego, co mówi się każdemu agentowi. Agenci zewnętrzne czytają je na początku rozmowy."
+    },
+    "skills": {
+      "title": "Umiejętności",
+      "description": "Przewodniki, które agent czyta przed zadaniem. Wyłączone są ukryte przed agentami.",
+      "add": "Dodaj umiejętność",
+      "builtIn": "Wbudowana",
+      "view": "Zobacz {{name}}",
+      "edit": "Edytuj {{name}}",
+      "remove": "Usuń {{name}}",
+      "enabled": "Użyj {{name}}",
+      "name": "Nazwa",
+      "nameHelp": "Małe litery, cyfry i łączniki.",
+      "when": "Kiedy używać",
+      "instructions": "Instrukcje",
+      "editHelp": "Napisz to w Markdown.",
+      "builtInHelp": "Ta umiejętność jest dostarczona z aplikacją, więc można ją tylko odczytać.",
+      "taken": "Umiejętność o tej nazwie już istnieje.",
+      "removeTitle": "Usunąć {{name}}?",
+      "removeDescription": "Jego folder, wraz z plikami referencyjnymi, jest usuwany."
+    },
+    "notes": {
+      "title": "Pamięć",
+      "description": "To, czego asystent pamięta między Twoimi rozmowami.",
+      "empty": "Nic jeszcze nie zapisano.",
+      "forget": "Zapomnij notatkę {{number}}"
+    }
   }
 }

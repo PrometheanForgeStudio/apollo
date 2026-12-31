@@ -177,5 +177,40 @@
     "codingHelp": "Cho phép trợ lý đọc và sửa tệp trong thư mục làm việc của nó, bên trong thư mục dữ liệu của {{app}}. Bạn duyệt mọi thay đổi.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Cho phép trợ lý chạy lệnh trong container dùng một lần, không có mạng, được gắn thư mục làm việc. Cần Docker hoặc Podman. Bạn duyệt mọi lệnh."
+  },
+  "agent": {
+    "adminOnly": "Chỉ quản trị viên mới có thể cấu hình đại lý.",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "instructions": {
+      "title": "Hướng dẫn",
+      "description": "Được thêm vào nội dung của mỗi đại lý. Đại lý bên ngoài đọc điều này khi bắt đầu cuộc trò chuyện."
+    },
+    "skills": {
+      "title": "Kỹ năng",
+      "description": "Hướng dẫn mà đại lý đọc trước khi thực hiện nhiệm vụ. Kỹ năng bị vô hiệu hóa sẽ không hiển thị với đại lý.",
+      "add": "Thêm kỹ năng",
+      "builtIn": "Có sẵn",
+      "view": "Xem {{name}}",
+      "edit": "Chỉnh sửa {{name}}",
+      "remove": "Xóa {{name}}",
+      "enabled": "Sử dụng {{name}}",
+      "name": "Tên",
+      "nameHelp": "Sử dụng chữ thường, số và dấu gạch ngang.",
+      "when": "Khi nào sử dụng",
+      "instructions": "Hướng dẫn",
+      "editHelp": "Viết bằng Markdown.",
+      "builtInHelp": "Kỹ năng này đi kèm với ứng dụng và chỉ đọc được.",
+      "taken": "Kỹ năng với tên này đã tồn tại.",
+      "removeTitle": "Xóa {{name}}?",
+      "removeDescription": "Thư mục đó, cùng với tất cả tệp tham chiếu, sẽ bị xóa."
+    },
+    "notes": {
+      "title": "Bộ nhớ",
+      "description": "Điều mà trợ lý nhớ giữa các cuộc trò chuyện.",
+      "empty": "Chưa có gì được lưu.",
+      "forget": "Quên ghi chú {{number}}"
+    }
   }
 }

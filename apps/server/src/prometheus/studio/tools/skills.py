@@ -6,7 +6,7 @@ from pathlib import Path
 from pydantic_ai import ModelRetry, RunContext
 from sqlmodel import Session
 
-from prometheus.api.settings import load_ai_settings
+from prometheus.api.ai_settings import load_ai_settings
 from prometheus.assistant import knowledge
 from prometheus.studio.agent_context import active_project
 from prometheus.studio.env import pipeline_settings

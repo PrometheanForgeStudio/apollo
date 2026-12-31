@@ -7,5 +7,11 @@
   "help": "ヘルプ",
   "roleAdmin": "管理者",
   "roleUser": "ユーザー",
-  "logOut": "ログアウト"
+  "logOut": "ログアウト",
+  "areas": {
+    "build": "ビルド",
+    "assets": "アセット",
+    "activity": "アクティビティ",
+    "tools": "ツール"
+  }
 }

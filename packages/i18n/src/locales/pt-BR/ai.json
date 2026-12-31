@@ -177,5 +177,40 @@
     "codingHelp": "Permite que o assistente leia e altere arquivos na pasta de trabalho dele, dentro da pasta de dados do {{app}}. Você aprova cada alteração.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Permite que o assistente execute comandos em um contêiner descartável sem rede, com a pasta de trabalho montada. Requer Docker ou Podman. Você aprova cada comando."
+  },
+  "agent": {
+    "adminOnly": "Somente administradores podem configurar o agente.",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "instructions": {
+      "title": "Instruções",
+      "description": "Acrescenta ao que é dito a cada agente. Agentes externos as leem ao iniciar uma conversa."
+    },
+    "skills": {
+      "title": "Habilidades",
+      "description": "Guias que um agente lê antes de uma tarefa. As desativadas ficam ocultas aos agentes.",
+      "add": "Adicionar habilidade",
+      "builtIn": "Interna",
+      "view": "Ver {{name}}",
+      "edit": "Editar {{name}}",
+      "remove": "Excluir {{name}}",
+      "enabled": "Usar {{name}}",
+      "name": "Nome",
+      "nameHelp": "Letras minúsculas, dígitos e hífens.",
+      "when": "Quando usá-la",
+      "instructions": "Instruções",
+      "editHelp": "Escreva-a em Markdown.",
+      "builtInHelp": "Esta habilidade vem com o aplicativo, portanto só pode ser lida.",
+      "taken": "Já existe uma habilidade com esse nome.",
+      "removeTitle": "Excluir {{name}}?",
+      "removeDescription": "Exclui sua pasta, incluindo os arquivos de referência."
+    },
+    "notes": {
+      "title": "Memória",
+      "description": "O que o assistente lembra entre suas conversas.",
+      "empty": "Ainda nada salvo.",
+      "forget": "Esquecer a nota {{number}}"
+    }
   }
 }

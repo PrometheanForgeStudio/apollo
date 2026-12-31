@@ -6,27 +6,23 @@ readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.162",
-    "uvicorn[standard]>=0.54",
-    "pydantic-settings>=2.16",
-    "platformdirs>=4.14",
-    "sqlmodel>=0.0.50",
-    "alembic>=1.20",
-    "argon2-cffi>=25.1",
-    "pyyaml>=6.0",
-    "cryptography>=50.0.2",
-    "pydantic-ai-slim[anthropic,mcp,openai]>=2.84",
-    "httpx2>=2.16.0",
-    "packaging>=24",
-    "croniter>=6",
-    "pydantic-ai-harness[prompt-injection-defender,repair-tool-arguments,skills]>=1.0,<2",
-    "agent-client-protocol>=1.1,<2",
+    "prometheus-platform",
+    "prometheus-assistant",
+    "prometheus-automation",
     "watchfiles>=1.3",
     "pillow>=12.3",
 ]
 
 [project.scripts]
 apollo = "prometheus.cli:main"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+prometheus-platform = { workspace = true }
+prometheus-assistant = { workspace = true }
+prometheus-automation = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -44,6 +40,7 @@ packages = ["src/prometheus"]
 
 [tool.ruff]
 line-length = 100
+src = ["src", "packages/*/src"]
 target-version = "py312"
 
 [tool.ruff.lint]

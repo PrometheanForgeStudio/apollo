@@ -7,5 +7,11 @@
   "help": "Trợ giúp",
   "roleAdmin": "Quản trị viên",
   "roleUser": "Người dùng",
-  "logOut": "Đăng xuất"
+  "logOut": "Đăng xuất",
+  "areas": {
+    "build": "Xây dựng",
+    "assets": "Tài sản",
+    "activity": "Hoạt động",
+    "tools": "Công cụ"
+  }
 }

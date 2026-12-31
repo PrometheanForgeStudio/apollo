@@ -127,7 +127,8 @@
     "audit": "Audit log",
     "mcp": "MCP",
     "automation": "Automation",
-    "onboarding": "Setup guide"
+    "onboarding": "Setup guide",
+    "agent": "Agent"
   },
   "audit": {
     "title": "Audit log",

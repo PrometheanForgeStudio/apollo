@@ -7,5 +7,11 @@
   "help": "Yardım",
   "roleAdmin": "Yönetici",
   "roleUser": "Kullanıcı",
-  "logOut": "Çıkış yap"
+  "logOut": "Çıkış yap",
+  "areas": {
+    "build": "Build",
+    "assets": "Varlıklar",
+    "activity": "Etkinlik",
+    "tools": "Araçlar"
+  }
 }

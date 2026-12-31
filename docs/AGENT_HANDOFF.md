@@ -12,14 +12,12 @@
   profile (`core/profile.py`, `core/apollo_profile.py`) gives the name, asset choices and file
   rules. `workflow/records.py` is split, with `versions.py`. The server's knowledge of library files
   is in `studio/library_format.py`, checked against the engine by a test.
-- Phase 3, in `prometheus-shadcn` (branch `refactor/platform-packages`): Apollo's assistant work is
-  back in the template (with `show_ui` and the skill tools, which the plan had in `muse`), and the
-  server is the packages `platform`, `assistant` and `automation` in `apps/server/packages`, all
-  adding to the one `prometheus` import name. Left: merge it, then `update-app` Apollo. A trial had
-  conflicts where both sides carry the same changes; updating first to the commit that brought the
-  work back (`2953ef5`), then to the split, should keep git's renames. Apollo's own imports of
-  `load_ai_settings` move to `prometheus.api.ai_settings`, and its `show_ui` should come from
-  `prometheus.assistant.interface.ui_tools`.
+- Phase 3 done (branch `feat/template-packages`): Apollo is on the template's server packages
+  `platform`, `assistant` and `automation` (`apps/server/packages`, template `efbecf4`), taken with
+  `update-app` in two steps. The studio's `show_ui` now builds on the template's
+  `prometheus.assistant.interface.ui_tools`. Server: 297 passed, 1 skipped; web checks pass; the API
+  schema is unchanged. Browser tests, container build and Windows run in CI. The template packages
+  are changed in the template, not here.
 - Phase 2: the code is in `packages/{hephaestus,muse,apollo}` (import names `hephaestus`, `muse`,
   `apollo_games`); `packages/pipeline` keeps `python -m tools`, old module names (`tools/_alias.py`,
   `_moved.py`), `config/`, `qa/` and the app's tests. What spans packages comes from the app profile

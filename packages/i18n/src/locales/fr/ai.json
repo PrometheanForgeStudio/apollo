@@ -177,5 +177,40 @@
     "codingHelp": "Permet à l’assistant de lire et modifier des fichiers dans son dossier de travail, dans le dossier de données de {{app}}. Vous approuvez chaque modification.",
     "sandbox": "Bac à sable",
     "sandboxHelp": "Permet à l’assistant d’exécuter des commandes dans un conteneur jetable sans réseau, avec le dossier de travail monté. Nécessite Docker ou Podman. Vous approuvez chaque commande."
+  },
+  "agent": {
+    "adminOnly": "Seuls les administrateurs peuvent configurer l'agent.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "instructions": {
+      "title": "Instructions",
+      "description": "Ajouté à ce que chaque agent reçoit comme consignes. Les agents externes les lisent au démarrage d'une discussion."
+    },
+    "skills": {
+      "title": "Skills",
+      "description": "Guides pratiques qu'un agent lit avant une tâche. Les skills désactivées sont masquées aux agents.",
+      "add": "Ajouter une skill",
+      "builtIn": "Inclus",
+      "view": "Voir {{name}}",
+      "edit": "Modifier {{name}}",
+      "remove": "Supprimer {{name}}",
+      "enabled": "Utiliser {{name}}",
+      "name": "Nom",
+      "nameHelp": "Lettres minuscules, chiffres et tirets.",
+      "when": "Quand l'utiliser",
+      "instructions": "Instructions",
+      "editHelp": "Écrivez-le en Markdown.",
+      "builtInHelp": "Cette skill est fournie avec l'application, elle est donc en lecture seule.",
+      "taken": "Une skill portant ce nom existe déjà.",
+      "removeTitle": "Supprimer {{name}} ?",
+      "removeDescription": "Son dossier, fichiers de référence compris, est supprimé."
+    },
+    "notes": {
+      "title": "Mémoire",
+      "description": "Ce dont l'assistant se souvient entre vos discussions.",
+      "empty": "Rien n'a été enregistré pour le moment.",
+      "forget": "Oublier la note {{number}}"
+    }
   }
 }

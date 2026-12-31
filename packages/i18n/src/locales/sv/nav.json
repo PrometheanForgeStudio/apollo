@@ -7,5 +7,11 @@
   "help": "Hjälp",
   "roleAdmin": "Administratör",
   "roleUser": "Användare",
-  "logOut": "Logga ut"
+  "logOut": "Logga ut",
+  "areas": {
+    "build": "Bygg",
+    "assets": "Tillgångar",
+    "activity": "Aktivitet",
+    "tools": "Verktyg"
+  }
 }

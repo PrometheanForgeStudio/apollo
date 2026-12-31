@@ -3,7 +3,8 @@ import { args, record } from "@workspace/assistant/results"
 
 // What each `show_ui` call shows. A call may change the interface already there instead of
 // sending a new one: a block with a known id takes that one's place, any other goes at the end,
-// and `remove` names ids to take away. The server does the same (studio/agent_ui.py).
+// and `remove` names ids to take away. A tool that checks changes on the server must merge
+// them the same way.
 
 type Block = Record<string, unknown> & { id: string }
 
@@ -11,7 +12,7 @@ type Block = Record<string, unknown> & { id: string }
 export type Surface = { id: string; root: string; call: string }
 
 /** A call's list, also when the model sent it as JSON text, at times with a closing bracket
- * too many. The server does the same (studio/agent_ui.py). */
+ * too many. */
 export function listed(value: unknown): unknown[] {
   if (Array.isArray(value)) return value
   if (typeof value !== "string") return []

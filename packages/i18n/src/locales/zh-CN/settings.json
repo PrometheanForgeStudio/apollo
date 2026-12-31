@@ -123,7 +123,8 @@
     "audit": "审计日志",
     "mcp": "MCP",
     "automation": "自动化",
-    "onboarding": "设置向导"
+    "onboarding": "设置向导",
+    "agent": "代理"
   },
   "audit": {
     "title": "审计日志",

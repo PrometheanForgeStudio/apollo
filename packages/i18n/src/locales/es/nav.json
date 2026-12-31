@@ -7,5 +7,11 @@
   "help": "Ayuda",
   "roleAdmin": "Administrador",
   "roleUser": "Usuario",
-  "logOut": "Cerrar sesión"
+  "logOut": "Cerrar sesión",
+  "areas": {
+    "build": "Build",
+    "assets": "Assets",
+    "activity": "Actividad",
+    "tools": "Herramientas"
+  }
 }

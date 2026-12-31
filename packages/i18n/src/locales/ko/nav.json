@@ -7,5 +7,11 @@
   "help": "도움말",
   "roleAdmin": "관리자",
   "roleUser": "사용자",
-  "logOut": "로그아웃"
+  "logOut": "로그아웃",
+  "areas": {
+    "build": "빌드",
+    "assets": "에셋",
+    "activity": "활동",
+    "tools": "도구"
+  }
 }

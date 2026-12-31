@@ -7,5 +7,11 @@
   "help": "Nápověda",
   "roleAdmin": "Správce",
   "roleUser": "Uživatel",
-  "logOut": "Odhlásit se"
+  "logOut": "Odhlásit se",
+  "areas": {
+    "build": "Sestavení",
+    "assets": "Aktiva",
+    "activity": "Aktivita",
+    "tools": "Nástroje"
+  }
 }

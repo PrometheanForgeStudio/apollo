@@ -123,7 +123,8 @@
     "audit": "Nhật ký",
     "mcp": "MCP",
     "automation": "Tự động hóa",
-    "onboarding": "Hướng dẫn thiết lập"
+    "onboarding": "Hướng dẫn thiết lập",
+    "agent": "Đại lý"
   },
   "audit": {
     "title": "Nhật ký kiểm tra",

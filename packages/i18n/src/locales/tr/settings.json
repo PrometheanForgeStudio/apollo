@@ -123,7 +123,8 @@
     "audit": "Denetim",
     "mcp": "MCP",
     "automation": "Otomasyon",
-    "onboarding": "Kurulum rehberi"
+    "onboarding": "Kurulum rehberi",
+    "agent": "Aracı"
   },
   "audit": {
     "title": "Denetim günlüğü",

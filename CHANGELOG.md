@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: the server on the template's packages
+
+- The server's shared code is the template's three packages, `platform`, `assistant` and
+  `automation`, in `apps/server/packages`. Routes, settings and data are unchanged.
+
 ## Unreleased: restructure, phases 0 to 2
 
 - Tests hold the node types and commands, and list the imports that cross the planned project

@@ -8,7 +8,7 @@ import { Button } from "@workspace/ui/components/button"
 import { CodeViewer } from "@workspace/chat/code-viewer"
 
 // Runs a page the agent wrote, shut off from the app, and from the network as far as a browser
-// allows: WebRTC still gets out (ADR 0012).
+// allows: WebRTC still gets out, so code written to do so can send what is in the page.
 //
 // Two frames. Both are sandboxed without `allow-same-origin`, so neither can read the app, its
 // cookies or its storage. The outer one holds only the policy: the inner page inherits it, and
@@ -31,7 +31,7 @@ const attribute = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll('"', "&quot;")
 
 // Run before the agent's page. Chromium has no policy against WebRTC, so its constructors are
-// taken away; a page set on it can get them back from a frame of its own (see the ADR).
+// taken away; a page set on it can get them back from a frame of its own.
 // A link to `#part` would count as leaving for the app's address, and blank the page.
 const PRELUDE = `for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "RTCDataChannel", "WebTransport"]) delete window[name]
 addEventListener("click", (e) => {

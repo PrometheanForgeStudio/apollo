@@ -125,7 +125,8 @@
     "audit": "Audit",
     "mcp": "MCP",
     "automation": "Automatizare",
-    "onboarding": "Ghid de configurare"
+    "onboarding": "Ghid de configurare",
+    "agent": "Agent"
   },
   "audit": {
     "title": "Jurnal de audit",

@@ -127,7 +127,8 @@
     "audit": "Dziennik",
     "mcp": "MCP",
     "automation": "Automatyzacja",
-    "onboarding": "Przewodnik konfiguracji"
+    "onboarding": "Przewodnik konfiguracji",
+    "agent": "Agent"
   },
   "audit": {
     "title": "Dziennik audytu",

@@ -177,5 +177,40 @@
     "codingHelp": "Laat de assistent bestanden lezen en wijzigen in zijn werkmap, binnen de datamap van {{app}}. Je keurt elke wijziging goed.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Laat de assistent opdrachten uitvoeren in een wegwerpcontainer zonder netwerk, met de werkmap gekoppeld. Vereist Docker of Podman. Je keurt elke opdracht goed."
+  },
+  "agent": {
+    "adminOnly": "Alleen beheerders kunnen de agent instellen.",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "instructions": {
+      "title": "Instructies",
+      "description": "Wordt toegevoegd aan wat elke agent te horen krijgt. Externe agents lezen ze bij het starten van een chat."
+    },
+    "skills": {
+      "title": "Vaardigheden",
+      "description": "Handleidingen die een agent leest voordat hij een taak uitvoert. Uitgeschakelde vaardigheden zijn verborgen voor agents.",
+      "add": "Vaardigheid toevoegen",
+      "builtIn": "Ingebouwd",
+      "view": "{{name}} bekijken",
+      "edit": "{{name}} bewerken",
+      "remove": "{{name}} verwijderen",
+      "enabled": "{{name}} gebruiken",
+      "name": "Naam",
+      "nameHelp": "Kleine letters, cijfers en koppeltekens.",
+      "when": "Wanneer gebruiken",
+      "instructions": "Instructies",
+      "editHelp": "Schrijf het in Markdown.",
+      "builtInHelp": "Deze vaardigheid zit in de app en kan alleen gelezen worden.",
+      "taken": "Er bestaat al een vaardigheid met deze naam.",
+      "removeTitle": "{{name}} verwijderen?",
+      "removeDescription": "De map, inclusief referentiebestanden, wordt verwijderd."
+    },
+    "notes": {
+      "title": "Geheugen",
+      "description": "Wat de assistent onthoudt tussen je chats.",
+      "empty": "Nog niets opgeslagen.",
+      "forget": "Notitie {{number}} vergeten"
+    }
   }
 }

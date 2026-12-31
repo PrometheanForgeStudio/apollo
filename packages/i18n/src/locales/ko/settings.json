@@ -123,7 +123,8 @@
     "audit": "감사 로그",
     "mcp": "MCP",
     "automation": "자동화",
-    "onboarding": "설정 안내"
+    "onboarding": "설정 안내",
+    "agent": "에이전트"
   },
   "audit": {
     "title": "감사 로그",

@@ -1,0 +1,42 @@
+"""What the assistant's package sets up whether or not the chat is on: other features, such as
+the app as an MCP server, use the same tools."""
+
+import contextlib
+from collections.abc import AsyncIterator, Sequence
+
+from fastapi import FastAPI
+from sqlmodel import Session
+
+from prometheus.ai_secrets import encrypt_plaintext_secrets
+from prometheus.assistant.external import Asks
+from prometheus.assistant.interface import ui_tools
+from prometheus.assistant.skills import skill_tools
+from prometheus.assistant.turns import Turns
+from prometheus.core_tools import TOOLS as CORE_TOOLS
+from prometheus.core_tools import search_tool
+from prometheus.features import Feature
+
+
+def setup(app: FastAPI, ids: Sequence[str]) -> None:
+    with Session(app.state.db.engine) as session:
+        encrypt_plaintext_secrets(session, app.state.secret_box)
+    loaded = app.state.features
+    defaults = []
+    if "assistant" in ids:
+        roots = [f.skills() for f in loaded if f.skills]
+        defaults = [*skill_tools(roots), *ui_tools()]
+    offered = [*CORE_TOOLS, *defaults, *(tool for feature in loaded for tool in feature.tools)]
+    # A later tool takes the place of an earlier one of its name, so an app can replace one.
+    app.state.tools = list({tool.name: tool for tool in offered}.values())
+    app.state.tools.append(search_tool(tuple(app.state.tools)))
+    app.state.asks = Asks()
+
+
+@contextlib.asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.turns = Turns()
+    yield
+    await app.state.turns.shutdown()
+
+
+part = Feature(setup=setup, lifespan=lifespan)

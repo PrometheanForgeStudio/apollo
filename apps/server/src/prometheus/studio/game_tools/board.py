@@ -165,6 +165,8 @@ def plan_task(
 ) -> dict:
     """Add a task to the game's list. Make each one small enough to build and check on its own.
 
+    Work that has to outlast your reply goes here, with a role, and not only to a helper.
+
     Args:
         title: What to do, in one line.
         detail: The design page it comes from and what to build.
