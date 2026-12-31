@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from hephaestus_server.process import run_json
+from muse_studio.projects import Project
 from prometheus.studio.play.engines.base import Engine
 from prometheus.studio.play.engines.bevy import Bevy
 from prometheus.studio.play.engines.defold import Defold
@@ -15,7 +16,6 @@ from prometheus.studio.play.engines.unity import Unity
 from prometheus.studio.play.engines.unreal import Unreal
 from prometheus.studio.play.engines.web import Web
 from prometheus.studio.play.model import PlayError
-from prometheus.studio.projects import Project
 
 # The first that claims a folder is its engine. Web claims any package.json, so those with a
 # project file of their own come before it.

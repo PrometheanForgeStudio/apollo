@@ -85,7 +85,7 @@
       "label": "lint: server",
       "detail": "ruff check and format check",
       "type": "shell",
-      "command": "uv run ruff check . ../../packages/engine-server && uv run ruff format --check .",
+      "command": "uv run ruff check . ../../packages/engine-server ../../packages/studio-server && uv run ruff format --check .",
       "options": { "cwd": "${workspaceFolder}/apps/server" },
       "problemMatcher": []
     },

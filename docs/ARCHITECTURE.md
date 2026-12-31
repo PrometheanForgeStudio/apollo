@@ -18,6 +18,9 @@ FastAPI server                                            apps/server
    │    tools/        assistant tools; the read-only ones are also offered over MCP
    │                  (a full-control MCP token also gets every REST route: prometheus/mcp_api.py)
    │
+   │  muse_studio (packages/studio-server), set up by studio/studio_host.py:
+   │    projects.py  task_list.py  team.py  autopilot.py  page.py
+   │
    │  hephaestus_server (packages/engine-server), set up by studio/engine_host.py:
    │    runs.py       durable runs, the heavy queue, logs
    │    commands.py / asset_runs.py   argument building and checks

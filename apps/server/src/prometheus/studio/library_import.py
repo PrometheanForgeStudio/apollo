@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 from hephaestus_server.library_format import is_asset
-from prometheus.studio.projects import Project, ProjectError, existing_folder
+from muse_studio.projects import Project, ProjectError, existing_folder
 
 
 def _find_assets(origin: Path, library: Path) -> list[Path]:

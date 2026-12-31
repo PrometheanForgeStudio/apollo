@@ -3,7 +3,7 @@
 import asyncio
 from pathlib import Path
 
-from prometheus.studio.changes import topics, watch
+from muse_studio.changes import topics, watch
 
 RUNS = Path("/data/studio/runs")
 LIBRARY = Path("/game/apollo/assets")

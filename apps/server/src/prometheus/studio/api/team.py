@@ -8,11 +8,12 @@ from typing import Literal
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
 
+from muse_studio import activity, autopilot, task_list, team
+from muse_studio.projects import Project
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import activity, autopilot, builds, design, overview, play, task_list, team
+from prometheus.studio import builds, design, overview, play
 from prometheus.studio.api.common import Active, StudioRoute, data_dir_of
-from prometheus.studio.projects import Project
 
 router = APIRouter(route_class=StudioRoute)
 

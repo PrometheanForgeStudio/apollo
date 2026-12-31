@@ -1,7 +1,7 @@
 """Where a project's published assets go."""
 
 from hephaestus_server.process import run_json
-from prometheus.studio.projects import Project, ProjectError, is_project, marker
+from muse_studio.projects import Project, ProjectError, is_project, marker
 
 
 def assets_dir(project: Project) -> str | None:

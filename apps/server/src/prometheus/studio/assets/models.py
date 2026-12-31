@@ -5,8 +5,8 @@ from pathlib import Path
 
 from hephaestus_server.library_format import MODEL_FILES
 from hephaestus_server.process import run_json
+from muse_studio.projects import Project
 from prometheus.studio.assets.ids import SLOW
-from prometheus.studio.projects import Project
 
 
 def project_models(project: Project) -> list[dict]:

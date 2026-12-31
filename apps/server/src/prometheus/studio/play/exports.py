@@ -4,10 +4,10 @@ import json
 import re
 from pathlib import Path
 
+from muse_studio.projects import Project
 from prometheus.studio.play import engines
 from prometheus.studio.play.engines.base import Engine
 from prometheus.studio.play.model import PlayError
-from prometheus.studio.projects import Project
 
 
 def output(data_dir: Path, project: Project, folder: Path, name: str, build: str | None) -> Path:

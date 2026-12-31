@@ -1,5 +1,16 @@
 # Agent handoff
 
+## 2026-12-31: restructure, phase 4, studio server, first part (branch `feat/studio-server`)
+
+- `packages/studio-server` (`muse_studio`): projects, task board, agent team, autopilot, activity,
+  asset conversations, agent-drawn pages and change watching. It never imports Apollo.
+- Two protocols in `muse_studio/work.py`: `Work` (where an agent works; Apollo: a Git branch,
+  `studio/branches.py`) and `Checks` (how a result is checked; Apollo: recorded test runs). Apollo's
+  names, roles and tool groups are in `studio/studio_host.py`.
+- Server: 299 passed, 1 skipped; ruff clean; `pnpm gen:api` changes nothing; the server image
+  builds and starts. Not checked: browser tests, Windows, a real agent run.
+- Left for the second part: asset library, reviews, notes, preview and files.
+
 ## 2026-12-31: restructure, phase 4, engine server (branch `feat/engine-server`)
 
 - `packages/engine-server` (`hephaestus_server`): the run store, engine process calls, command forms,

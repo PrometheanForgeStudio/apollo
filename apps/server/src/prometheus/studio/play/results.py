@@ -5,9 +5,10 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
-from prometheus.studio import builds, task_list
+from muse_studio import task_list
+from muse_studio.projects import Project
+from prometheus.studio import builds
 from prometheus.studio.play.model import Run
-from prometheus.studio.projects import Project
 
 log = logging.getLogger(__name__)
 

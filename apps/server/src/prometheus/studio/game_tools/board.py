@@ -7,9 +7,11 @@ from typing import Literal
 from pydantic_ai import ModelRetry, RunContext
 
 from hephaestus_server.process import PipelineError
-from prometheus.studio import builds, design, overview, play, task_list
+from muse_studio import task_list
+from muse_studio.projects import Project
+from prometheus.studio import builds, design, overview, play
 from prometheus.studio.agent_context import active_project, audit_call
-from prometheus.studio.projects import HOME, Project
+from prometheus.studio.names import HOME
 from prometheus.tooling import ToolContext
 
 REFUSALS = (ValueError, PipelineError)

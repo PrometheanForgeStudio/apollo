@@ -1,9 +1,9 @@
-"""The game team: specialists with a job of their own.
+"""The team: specialists with a job of their own.
 
 A role is a Markdown file: a header naming it and the kinds of tools it uses, then how it works.
-Apollo's are in `roles/`; a game adds or replaces them in `<folder>/apollo/team/<name>.md`, so
-they are committed with it. A role only narrows what an agent may use: whatever needs the Approve
-card still does.
+The app has its own, and a project adds or replaces them in its `team/` folder, so they are
+committed with it. A role only narrows what an agent may use: whatever needs the Approve card
+still does.
 """
 
 import logging
@@ -13,53 +13,14 @@ from pathlib import Path
 
 import yaml
 
-from prometheus.studio.projects import HOME, Project
+from muse_studio.host import host
+from muse_studio.projects import Project
 
 log = logging.getLogger(__name__)
 
-BUILT_IN = Path(__file__).with_name("roles")
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 MAX_CHARS = 20_000
 MAX_ROLES = 40
-
-EVERYONE = (
-    "studio_project",
-    "list_skills",
-    "read_skill",
-    "game_overview",
-    "read_design",
-    "game_log",
-    "game_picture",
-)
-TOOL_GROUPS = {
-    "design": ("write_design", "edit_design"),
-    "plan": ("plan_task", "update_task"),
-    "code": ("run_editor_script", "install_packages"),
-    "play": ("start_game", "game_input", "game_watch", "stop_game"),
-    "balance": ("simulate_game",),
-    "export": ("export_game",),
-    "assets": (
-        "list_assets",
-        "show_asset",
-        "view_model",
-        "view_reference",
-        "check_model",
-        "list_pipelines",
-        "plan_pipeline",
-        "list_providers",
-        "list_commands",
-        "run_command",
-        "list_runs",
-        "read_run_log",
-        "read_script_log",
-        "create_asset",
-        "propose_run",
-        "run_build_script",
-        "search_polyhaven",
-        "get_polyhaven",
-    ),
-}
-
 
 @dataclass(frozen=True)
 class Role:
@@ -71,11 +32,11 @@ class Role:
     lead: bool = False
     """Runs the team, so is never delegated to."""
     own: bool = False
-    """From the game's folder."""
+    """From the project's folder."""
 
     @property
     def tools(self) -> frozenset[str]:
-        return frozenset(EVERYONE).union(*(TOOL_GROUPS[g] for g in self.groups))
+        return frozenset(host().everyone_tools).union(*(host().tool_groups[g] for g in self.groups))
 
 
 def _read(path: Path, own: bool) -> Role | None:
@@ -98,17 +59,17 @@ def _read(path: Path, own: bool) -> Role | None:
         title=str(about.get("title") or path.stem.replace("-", " ").capitalize())[:80],
         description=str(about.get("description") or "")[:300],
         instructions=header[2].strip(),
-        groups=tuple(g for g in groups if g in TOOL_GROUPS),
+        groups=tuple(g for g in groups if g in host().tool_groups),
         lead=bool(about.get("lead")),
         own=own,
     )
 
 
 def roles(project: Project | None = None) -> dict[str, Role]:
-    """Every role by name, the game's own replacing Apollo's of the same name."""
-    folders = [(BUILT_IN, False)]
+    """Every role by name, the project's own replacing the app's of the same name."""
+    folders = [(host().roles, False)]
     if project and project.folder:
-        theirs = project.folder / HOME / "team"
+        theirs = project.folder / host().home / "team"
         # The project comes from elsewhere: a link in it must not lead reads outside.
         if not theirs.is_symlink() and not theirs.parent.is_symlink():
             folders.append((theirs, True))
@@ -122,4 +83,4 @@ def roles(project: Project | None = None) -> dict[str, Role]:
 
 def briefing(role: Role) -> str:
     """What an agent working as this role is told."""
-    return f"You work as the game's {role.title}.\n\n{role.instructions}"
+    return f"You work as the {host().noun}'s {role.title}.\n\n{role.instructions}"

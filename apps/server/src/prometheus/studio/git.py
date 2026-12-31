@@ -5,10 +5,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from muse_studio.work import WorkError
+
 TIMEOUT = 120
 
 
-class BuildError(ValueError):
+class BuildError(WorkError):
     pass
 
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
 
+from hephaestus_server.api.common import Active, EngineRoute, data_dir_of
+from muse_studio import conversations
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import conversations
-from prometheus.studio.api.common import Active, StudioRoute, data_dir_of
 
-router = APIRouter(route_class=StudioRoute)
+router = APIRouter(route_class=EngineRoute)
 
 
 class ConversationIn(BaseModel):

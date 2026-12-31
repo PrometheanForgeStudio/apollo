@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from test_mcp_server import names, token
 from test_studio import scratch  # noqa: F401  (its own project, never the person's)
 
-from prometheus.studio.page import NoPage, PageHub, png
+from muse_studio.page import NoPage, PageHub, png
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import ToolContext
 
