@@ -143,10 +143,12 @@ class AgentNodes:
         errors = turn.errors if turn else []
         if row is None:
             reply = {"ok": False, "error": "The agent's chat was deleted"}
+        elif errors:  # an agent may say what failed as if it were its reply
+            reply = {"ok": False, "error": str(errors[0])}
         elif said:
             reply = {"ok": True, "text": said[-1], "chat": chat, "model": model}
         else:
-            reply = {"ok": False, "error": str(errors[0]) if errors else "The agent said nothing"}
+            reply = {"ok": False, "error": "The agent said nothing"}
         self._answer(request, reply)
 
     def _start(self, run: dict, request: Path) -> None:

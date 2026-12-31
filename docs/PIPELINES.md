@@ -424,7 +424,8 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `file.audio`, `audio.music`, `audio.sfx-preset`, `audio.sfx`, `audio.process`, `check.audio`,
 `export.audio`. For props: `file.mask`, `image.brush`, `image.draw-front`, `image.draw-back`,
 `image.draw-side`, `mesh.from-views`, `mesh.kiln`, `mesh.addon`, `mesh.lod`, `mesh.compress`,
-`mesh.split-props`, `check.sheet`, `export.sheet`. For characters: `version.model`, `version.rig`,
+`mesh.split-props`, `mesh.split-parts`, `mesh.run-script`, `mesh.name-parts`, `export.interactive`, `video.generate`,
+`video.restyle`, `video.cut`, `video.crop`, `video.join`, `video.frames`, `video.from-frames`, `check.sheet`, `export.sheet`. For characters: `version.model`, `version.rig`,
 `version.graft-parts`, `image.head-crop`, `mesh.graft-head`, `mesh.turn`, `mesh.rig`,
 `mesh.bind-parts`, `rig.move-joints`, `rig.animate`, `rig.animate-quadruped`, `rig.animate-text`,
 `rig.unity-names`, `check.character`. For changes to a model: `version.edit`, `text.script`,
@@ -658,7 +659,7 @@ fails.
 here" note: `guided-game-asset`, `guided-sketch-asset`, `guided-art-directions`,
 `guided-animated-character`, `guided-art-guide`, `guided-icon`, `guided-material`,
 `guided-extend`, `guided-roblox-accessory`, `guided-blender-scene`,
-`guided-retexture` and `guided-modular-kit`. An `agent.run` step turns what was typed, or a picture, into text that
+`guided-retexture`, `guided-modular-kit`, `guided-song`, `guided-drawn-walk`, `guided-origin` and `guided-named-parts`. An `agent.run` step turns what was typed, or a picture, into text that
 is wired into the drawing nodes; the nodes after the picture come from `prop-3d` and `character-3d`,
 so a change there reaches them. Approvals wait after the drawing (and the T-pose).
 

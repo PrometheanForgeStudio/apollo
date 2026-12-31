@@ -4,8 +4,9 @@ Args (JSON): input (the rigged GLB), motion (GLB, FBX or BVH), clip (its name in
 first), output, name, report.
 
 Bones are matched by name, without the prefixes rigs add. Each matched bone turns as its partner
-turns away from its own rest pose, so the two skeletons need the same pose at rest (both a T-pose,
-say) but not the same proportions. The hips also move, scaled by the height they stand at.
+turns away from its own rest pose. Arms and legs that rest at another angle (an A-pose against a
+T-pose) are first turned to the motion's rest; the proportions may differ. The hips also move,
+scaled by the height they stand at.
 """
 
 import os
@@ -27,6 +28,11 @@ SAME = {"pelvis": "hips", "hip": "hips", "spine1": "spine01", "spine2": "spine02
         "leftthigh": "leftupleg", "rightthigh": "rightupleg", "leftlowerleg": "leftleg",
         "rightlowerleg": "rightleg", "leftshin": "leftleg", "rightshin": "rightleg", "leftclavicle": "leftshoulder",
         "rightclavicle": "rightshoulder"}
+
+
+# The limb bones whose rest angle is taken into account, to the bone that shows which way each points.
+LIMBS = {f"{side}{bone}": f"{side}{child}" for side in ("left", "right")
+         for bone, child in (("arm", "forearm"), ("forearm", "hand"), ("upleg", "leg"), ("leg", "foot"))}
 
 
 def key(name: str) -> str:
@@ -116,6 +122,23 @@ if hips:
     height_s = head(source, hips[1]).z - floor_s
     scale = (head(target, hips[0]).z - floor_t) / height_s if height_s > 1e-6 else 1.0
 
+def swings() -> dict:
+    """For each limb bone, the turn from the model's rest direction to the motion's."""
+    named = {key(t): (t, s) for t, s in pairs}
+    turns = {}
+    for bone, child in LIMBS.items():
+        if bone in named and child in named:
+            ours = head(target, named[child][0]) - head(target, named[bone][0])
+            theirs_way = head(source, named[child][1]) - head(source, named[bone][1])
+            if ours.length > 1e-6 and theirs_way.length > 1e-6:
+                turns[named[bone][0]] = ours.rotation_difference(theirs_way)
+    for side in ("left", "right"):  # a hand goes on as its forearm does
+        if f"{side}hand" in named and f"{side}forearm" in named and named[f"{side}forearm"][0] in turns:
+            turns[named[f"{side}hand"][0]] = turns[named[f"{side}forearm"][0]]
+    return turns
+
+
+swing = swings()
 action = bpy.data.actions.new(a["name"])
 action.use_fake_user = True
 target.animation_data_create().action = action
@@ -133,7 +156,8 @@ for frame in range(start, end + 1):
         carried = world[parent] @ rest(target, parent).inverted() @ rest(target, name) if parent else rest(target, name)
         if name in matched:
             posed = (source.matrix_world @ source.pose.bones[matched[name]].matrix).to_quaternion()
-            wanted = posed @ rest(source, matched[name]).inverted() @ rest(target, name)
+            turned = posed @ rest(source, matched[name]).inverted()
+            wanted = turned @ swing[name] @ rest(target, name) if name in swing else turned @ rest(target, name)
         else:
             wanted = carried
         world[name] = wanted

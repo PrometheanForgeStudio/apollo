@@ -93,6 +93,22 @@ def test_a_step_waiting_for_approval_says_so_and_goes_on_once_approved(
     assert "waiting" not in admin.get(version).json()["stages"]["run"]
 
 
+def test_a_reply_that_broke_off_fails_the_step(
+    admin: TestClient,
+    game: Path,  # noqa: F811
+    script: Script,  # noqa: F811
+    monkeypatch,
+) -> None:
+    local = {"kind": "ollama", "name": "Local", "values": {"base_url": "http://127.0.0.1:1"}}
+    provider = admin.post("/api/ai/providers", json=local).json()["id"]
+    set_ai(admin, default_model={"provider_id": provider, "model": "m"})
+    script.steps = ["cut off"]
+
+    done = run(admin, monkeypatch, {"prompt": "Describe it."})
+
+    assert done["status"] == "failed", done
+
+
 def test_no_model_to_use_fails_the_step_and_says_why(
     admin: TestClient,
     game: Path,  # noqa: F811

@@ -1,4 +1,4 @@
-"""Run by ACE-Step's own Python: one piece of music to one WAV file.
+"""Run by ACE-Step's own Python: one piece of music to one WAV file, new or a part of one repainted.
 
     <ace-step>/.venv/bin/python generate.py <ace-step dir> <request.json> <out.wav>
 
@@ -21,6 +21,8 @@ def main() -> None:
     from acestep import model_downloader
 
     model_downloader.download_main_model = model_downloader.download_submodel = _refuse
+    if not request["planning"]:  # without a plan the song planner is never loaded, so it need not be there
+        model_downloader.MAIN_MODEL_COMPONENTS.remove(model_downloader.DEFAULT_LM_MODEL)
 
     from acestep.handler import AceStepHandler
     from acestep.inference import GenerationConfig, GenerationParams, generate_music
@@ -39,8 +41,11 @@ def main() -> None:
             raise SystemExit(f"ACE-Step could not load its planner: {message}")
 
     lyrics = request.get("lyrics") or ""
+    # With a source, only the span from "start" to "end" (seconds) is made again.
+    again = {"task_type": "repaint", "src_audio": request["source"], "repainting_start": request["start"],
+             "repainting_end": request["end"]} if request.get("source") else {"task_type": "text2music"}
     params = GenerationParams(
-        task_type="text2music", caption=request["prompt"], lyrics=lyrics or "[Instrumental]",
+        **again, caption=request["prompt"], lyrics=lyrics or "[Instrumental]",
         instrumental=not lyrics, bpm=request.get("bpm"), keyscale=request.get("key") or "",
         duration=request["duration"], seed=request["seed"], inference_steps=8, guidance_scale=1.0,
         thinking=request["planning"], use_cot_metas=request["planning"], use_cot_caption=request["planning"],

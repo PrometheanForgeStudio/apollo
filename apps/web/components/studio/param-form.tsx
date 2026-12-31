@@ -68,7 +68,7 @@ export function FileField({
           type="file"
           className="sr-only"
           multiple
-          accept=".png,.jpg,.jpeg,.webp,.gif,.glb,.gltf,.bin,.fbx,.obj,.mtl,.stl,.blend,.wav,.ogg,.pdf,.md,.txt,.bvh,.exr"
+          accept=".png,.jpg,.jpeg,.webp,.gif,.glb,.gltf,.bin,.fbx,.obj,.mtl,.stl,.blend,.wav,.ogg,.pdf,.md,.txt,.bvh,.exr,.mp4,.mov,.webm"
           onChange={(e) =>
             e.target.files?.length && void upload([...e.target.files])
           }

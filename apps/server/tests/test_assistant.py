@@ -53,6 +53,9 @@ class Script:
         if step == "hang":
             yield "started "
             await asyncio.Event().wait()
+        elif step == "cut off":  # words first, then the failure, as an external agent does
+            yield "404 Provider returned error"
+            raise RuntimeError("the model is down")
         elif step == "boom":
             raise RuntimeError("the model is down")
         elif isinstance(step, Exception):

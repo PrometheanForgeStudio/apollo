@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 from tools.core import acestep_setup
-from tools.core import moss_setup
+from tools.core import moss_setup, speech_setup, voice_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
 from tools.lib.ai_defaults import acestep_dir
 
@@ -34,6 +34,30 @@ def moss_sfx() -> Component:
                           "there." if moss_setup.supported() else "Apple Silicon only.")
 
 
+def speech() -> Component:
+    left = speech_setup.missing()
+    here = not left
+    return Component("speech", "Speech (Kokoro, Chatterbox, Whisper, Demucs)", "model",
+                     "says text, copies a voice (with sounds such as [laugh], [sigh] or [cough]), writes down "
+                     "speech and takes songs apart (Apple Silicon)",
+                     "Apache-2.0 and MIT; Demucs' training data not verified; espeak-ng is GPL-3.0",
+                     "https://huggingface.co/hexgrad/Kokoro-82M", speech_setup.DOWNLOAD_GB, here,
+                     str(speech_setup.folder()), used(speech_setup.folder()) if here else None, ["uv"], ", ".join(left),
+                     installable=speech_setup.supported() and not here,
+                     hint="Some models are in the Hugging Face cache, which other programs share: remove them there."
+                     if speech_setup.supported() else "Apple Silicon only.")
+
+
+def voice_changer() -> Component:
+    here = not voice_setup.missing()
+    return Component("voice-changer", "Voice changer (Seed-VC)", "model",
+                     "says a recording again in another voice (Apple Silicon)", "GPL-3.0",
+                     "https://huggingface.co/moonbox-dev/Seed-VC-v2-MLX", voice_setup.DOWNLOAD_GB, here,
+                     str(voice_setup.folder()), used(voice_setup.folder()) if here else None, ["uv"],
+                     "" if here else "not downloaded", installable=voice_setup.supported() and not here,
+                     removable=here, hint="" if voice_setup.supported() else "Apple Silicon only.")
+
+
 def _remove_ace_step(c: Component, folder: Path) -> None:
     shutil.rmtree(folder)         # only a checkout Apollo made (it left its marker there)
 
@@ -41,4 +65,6 @@ def _remove_ace_step(c: Component, folder: Path) -> None:
 RECIPES = {
     "ace-step": Recipe(setup_module("acestep_setup"), _remove_ace_step),
     "moss-sfx": Recipe(setup_module("moss_setup")),
+    "speech": Recipe(setup_module("speech_setup")),
+    "voice-changer": Recipe(setup_module("voice_setup"), lambda c, folder: voice_setup.remove()),
 }

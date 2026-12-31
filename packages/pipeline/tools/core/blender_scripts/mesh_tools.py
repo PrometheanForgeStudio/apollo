@@ -7,6 +7,7 @@ operation's own. Axes are the ones glTF and game engines show: Y up, the front t
 Blender's are Z up with the front toward -Y; only this file has to know.
 """
 
+import json
 import math
 import os
 import sys
@@ -68,8 +69,20 @@ def points(objs):
     return np.array([o.matrix_world @ v.co for o in objs for v in o.data.vertices])
 
 
+def box_fractions(said):
+    """{"x": …, "y": …, "z": …}, each from 0 to 1 across the model's box, out of a reply that holds it."""
+    try:
+        given = json.loads(said[said.index("{"):said.rindex("}") + 1])
+        found = [float(given[axis]) for axis in ("x", "y", "z")]
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit(f'the point is not {{"x": 0.5, "y": 0, "z": 0.5}}: {said[:200]}') from None
+    if not all(0 <= value <= 1 for value in found):
+        raise SystemExit(f"the point is outside the model's box (0 to 1 on each axis): {said[:200]}")
+    return found
+
+
 def origin(objs, skinned, a):
-    """Move the model so the chosen point of it is at the origin, axis by axis."""
+    """Move the model so the chosen point of it is at the origin: a point of its box, or axis by axis."""
     at = points(objs)
     lo, hi = at.min(axis=0), at.max(axis=0)
     centre = (lo + hi) / 2
@@ -83,6 +96,12 @@ def origin(objs, skinned, a):
             area += p.area
     mass = mass / area if area else Vector(centre)
     offset = [0.0, 0.0, 0.0]
+    if said := (a.get("point") or "").strip():
+        x, y, z = box_fractions(said)
+        # As an engine shows it: x to the right, y up, z to the front (Blender's -Y).
+        offset = [lo[0] + x * (hi[0] - lo[0]), hi[1] - z * (hi[1] - lo[1]), lo[2] + y * (hi[2] - lo[2])]
+        move(objs, skinned, Matrix.Translation(-Vector(offset)))
+        return [f"origin set to x={x}, y={y}, z={z} of the model's box"]
     # (setting, Blender axis, whether glTF's lower end is Blender's upper one)
     for name, axis, flipped in (("x", 0, False), ("y", 2, False), ("z", 1, True)):
         where = a[name]

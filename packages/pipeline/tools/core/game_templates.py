@@ -87,6 +87,20 @@ def _fast() -> dict:
     return graph
 
 
+def _panorama() -> dict:
+    """Text to an all-round picture (equirectangular, twice as wide as high), with the 360 LoRA."""
+    graph = _sampling([{"id": "latent", "type": "diffusion.empty-latent-image",
+                        "params": {"width": 1024, "height": 512}}], [], 1.0,
+                      lora={"title": "Panorama LoRA", "default": "360-diffusion-v1-sd15.safetensors"})
+    graph["inputs"]["prompt"]["default"] = "qxj, 360 degree equirectangular panorama of a mountain valley at dusk"
+    graph["nodes"].insert(1, {"id": "lora", "type": "diffusion.lora-loader", "params": {"lora_name": {"input": "lora"}}})
+    for edge in graph["edges"]:  # what the checkpoint gave the others now comes through the LoRA
+        if edge["source"] == "model" and edge["sourcePort"] in ("model", "clip"):
+            edge["source"] = "lora"
+    graph["edges"] += [_wire("model", "lora", "model", "model"), _wire("model", "lora", "clip", "clip")]
+    return graph
+
+
 def _sketch() -> dict:
     """A black-on-white drawing steers the picture."""
     graph = _sampling([{"id": "latent", "type": "diffusion.empty-latent-image",
@@ -121,6 +135,13 @@ GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
         "sprite", "Turn a top-down sprite", "One sprite seen from above, turned eight ways as a sheet. No model.",
         _graph([*_CUT, {"id": "rotations", "type": "sprite.rotations"}], [*_CUT_WIRES, _wire("trim", "rotations")],
                picture="Picture"),
+    ),
+    "sprite-angles": (
+        "sprite", "Four camera angles of an object",
+        "Three-quarter, side and top views from one picture, then taken apart. FLUX.2 klein and a LoRA.",
+        _graph([_picture("picture", "picture"), {"id": "angles", "type": "image.camera-views"},
+                {"id": "apart", "type": "image.split-sheet"}],
+               [_wire("picture", "angles"), _wire("angles", "apart")], picture="Picture of one object"),
     ),
     "sprite-palette": (
         "sprite", "Redraw with a palette", "Draw a picture with the colours of another. No model.",
@@ -199,6 +220,10 @@ GAME_TEMPLATES: dict[str, tuple[str, str, str, dict]] = {
     "text-to-picture-fast": (
         "texture", "Text to picture in four steps",
         "A Stable Diffusion 1.5 checkpoint and the LCM speed LoRA, on this machine.", _fast(),
+    ),
+    "text-to-panorama": (
+        "texture", "Text to panorama",
+        "An all-round sky or room, twice as wide as high: Stable Diffusion 1.5 and the 360 LoRA.", _panorama(),
     ),
     "sketch-to-picture": (
         "texture", "Sketch to picture, node by node",

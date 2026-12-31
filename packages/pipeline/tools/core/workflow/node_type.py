@@ -13,7 +13,7 @@ from tools.core.values import TAKES
 APPROVALS = ("none", "before", "after")
 ENGINE_EXPORT = "engine.export"
 CUSTOM = "custom."
-PROSE = ("prompt", "instructions", "instruction", "lyrics", "text", "prompts")
+PROSE = ("prompt", "instructions", "instruction", "lyrics", "text", "prompts", "point", "names")
 
 
 @dataclass(frozen=True)

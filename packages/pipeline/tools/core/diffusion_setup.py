@@ -52,6 +52,11 @@ MODELS = {
         "lllyasviel/control_v11p_sd15_scribble", "3564ec7b87dd706d5fc760d21c9e90bb160d1e9f",
         "diffusion_pytorch_model.fp16.safetensors", "control_v11p_sd15_scribble.fp16.safetensors", "controlnet",
         722_598_642, "46be9cc44d61ed0a0bed0b34746541c1b274e7194f2262dca7671048562bdfa1", "CreativeML OpenRAIL-M"),
+    "panorama-lora-sd15": Model(
+        "360 panorama LoRA (SD 1.5)", "draws an all-round sky or room from a prompt starting with qxj",
+        "ProGamerGov/360-Diffusion-LoRA-sd-v1-5", "7e572bfa4b8590327ce6afca2dd41fa054ee7025",
+        "360Diffusion_v1.safetensors", "360-diffusion-v1-sd15.safetensors", "lora", 151_110_750,
+        "9b92dc96337b21aff22e7d7a516f4c8ad7b637d9c5d0715c1655fc61398e00c9", "CreativeML OpenRAIL-M"),
 }
 
 

@@ -17,7 +17,7 @@ router = APIRouter(route_class=StudioRoute)
 
 UPLOAD_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".wav", ".ogg", *assets.MODEL_FILES}
 UPLOAD_TYPES |= {".pdf", ".md", ".txt"}  # documents a workflow reads
-UPLOAD_TYPES |= {".bvh", ".exr"}  # motion and linear-light pictures
+UPLOAD_TYPES |= {".bvh", ".mp4", ".mov", ".webm", ".exr"}  # motion and linear-light pictures
 
 UPLOAD_TYPES |= {".bin", ".mtl"}  # what a glTF or OBJ names beside it
 

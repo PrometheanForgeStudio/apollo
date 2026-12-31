@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-from tools.core import claude_acp_setup, gltf_validator_setup, gltfpack_setup, locate, pdf_setup, system_packages, usd_check_setup
+from tools.core import claude_acp_setup, gltf_validator_setup, gltfpack_setup, kimodo_setup, locate, pdf_setup, system_packages, usd_check_setup, vision_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
 
 
@@ -97,6 +98,26 @@ def pdf_reader() -> Component:
                      installable=not here, removable=here)
 
 
+def vision() -> Component:
+    here = not vision_setup.missing()
+    return Component("vision", "Vision (Metric3D, MediaPipe pose)", "model",
+                     "estimates depth and normals, and reads body pose from pictures and videos",
+                     "BSD-2-Clause and Apache-2.0; the model files' own terms not fully verified",
+                     "https://github.com/YvanYin/Metric3D", vision_setup.DOWNLOAD_GB, here, str(vision_setup.folder()),
+                     used(vision_setup.folder()) if here else None, ["uv"], "" if here else "not downloaded",
+                     installable=not here, removable=here)
+
+
+def kimodo() -> Component:
+    here = not kimodo_setup.missing()
+    return Component("kimodo", "Text to motion (Kimodo)", "model", "makes a person's movement from a description",
+                     "NVIDIA Open Model License (motion), Apache-2.0 (text encoder)",
+                     "https://github.com/ch1ppyone/kimodo-mlx", kimodo_setup.DOWNLOAD_GB, here,
+                     str(kimodo_setup.folder()), used(kimodo_setup.folder()) if here else None, ["uv"],
+                     "" if here else "not downloaded", installable=not here and sys.platform == "darwin",
+                     removable=here)
+
+
 def _package_manager(c: Component) -> list[str]:
     if c.id in system_packages.PACKAGES:
         argv = system_packages.command(c.id)
@@ -120,5 +141,7 @@ RECIPES = {
     "gltf-validator": Recipe(setup_module("gltf_validator_setup"), _remove_validator),
     "usd-check": Recipe(setup_module("usd_check_setup"), lambda c, folder: usd_check_setup.remove()),
     "claude-agent-acp": Recipe(setup_module("claude_acp_setup"), lambda c, folder: claude_acp_setup.remove()),
+    "vision": Recipe(setup_module("vision_setup"), lambda c, folder: vision_setup.remove()),
+    "kimodo": Recipe(setup_module("kimodo_setup"), lambda c, folder: kimodo_setup.remove()),
     "pdf-reader": Recipe(setup_module("pdf_setup"), lambda c, folder: pdf_setup.remove()),
 }

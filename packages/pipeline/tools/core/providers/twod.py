@@ -93,7 +93,7 @@ class TwoD(Provider):
             files = operation.run(ctx.inputs, ctx.params, ctx.work_dir / "out")
         except (OSError, ValueError) as e:
             raise RuntimeError(str(e)) from None
-        kinds = {name: "report.json" if path.suffix == ".json" else "image.svg" if path.suffix == ".svg" else KIND_BY_SUFFIX[path.suffix]
+        kinds = {name: "report.json" if path.suffix == ".json" else "image.svg" if path.suffix == ".svg" else "image.list" if path.suffix == ".zip" else KIND_BY_SUFFIX[path.suffix]
                  for name, path in files.items()}
         return StageOutput(files, kinds=kinds)
 

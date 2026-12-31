@@ -385,3 +385,50 @@ class BlenderBuild(_Blender):
         return StageOutput(made, kinds={"scene": "blend", "mesh": "mesh.glb", "report": "report.json"},
                            # A script can read any file of the project: nothing says whose they are.
                            licences=[LicenceRecord("Built by a script", "unknown")])
+
+
+def script_in(reply: str) -> str:
+    """The script of a reply: its first fenced block, or the whole of it."""
+    found = re.search(r"```(?:python|py)?[ \t]*\n(.*?)```", reply, re.S)
+    return (found.group(1) if found else reply).strip()
+
+
+class BlenderWired(_Blender):
+    """A script that comes down a wire, so that nobody has read it. It runs only where Apollo can
+    sandbox it (ADR 0011): no network, and it writes only into its own stage folder."""
+
+    id = "blender-wired"
+    name = "Blender wired script"
+    generative_ai = True
+    capabilities = [Capability("mesh.run-script", "Run a script given by a wire, sandboxed (macOS)",
+                               inputs={"code": "text", "mesh": "mesh.glb to start from"},
+                               outputs={"scene": "blend", "mesh": "mesh.glb", "report": "report.json"})]
+    requirements = Requirements(os=("macos",), min_memory_gb=2, disk_gb=1,
+                                evidence="Blender's own minimums; what the script does decides the rest")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        from tools.core import build_scripts      # it imports this module
+
+        code = script_in(ctx.inputs["code"].read_text(encoding="utf-8"))
+        if not code or len(code) > build_scripts.LIMIT:
+            raise RuntimeError(f"give a script, under {build_scripts.LIMIT} characters")
+        script, report = ctx.work_dir / "build.py", ctx.work_dir / "report.json"
+        scene, out = ctx.work_dir / "scene.blend", ctx.work_dir / "mesh.glb"
+        script.write_text(code, encoding="utf-8")
+        args = {"script": str(script), "blend": str(scene), "glb": str(out), "report": str(report),
+                "source": None, "model": str(ctx.inputs["mesh"]) if "mesh" in ctx.inputs else None}
+        command, env = build_scripts.blender(blender_exe(), args, ctx.work_dir.parents[3], ctx.work_dir)
+        if env is None:
+            raise RuntimeError("a wired script runs only in Apollo's sandbox, which is macOS only and must "
+                               "not be turned off. Use the Build script node, which asks you first")
+        try:
+            procs.run(command, ctx.log, cwd=ctx.work_dir, env=env, timeout_s=ctx.timeout_s,
+                      cancelled=ctx.cancelled)
+        except procs.ProcessFailed as e:
+            why = script_error(e.tail)
+            raise RuntimeError(f"the script failed: {why}" if why else str(e)) from None
+        if not out.is_file():
+            raise RuntimeError("the script left no model")
+        return StageOutput({"scene": scene, "mesh": out, "report": report},
+                           kinds={"scene": "blend", "mesh": "mesh.glb", "report": "report.json"},
+                           licences=[LicenceRecord("Built by a script", "unknown")])

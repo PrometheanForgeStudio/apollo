@@ -5,11 +5,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from tools.core import diffusion, diffusion_setup, optin, segment
+from tools.core import diffusion, diffusion_setup, layers_setup, optin, pbr_setup, segment, video_setup
 from tools.core import realesrgan_setup as esrgan_setup
 from tools.core import sdcpp_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
-from tools.core.providers import pixelize
+from tools.core.providers import camera_views, pixelize
 from tools.lib.ai_defaults import hf_hub_cache, mlx_venv_python
 
 
@@ -19,7 +19,8 @@ BIREFNET = ("ZhengPeng7/BiRefNet", "ee8863f3d5a45cee9a24359528309b5b8b8ced06", N
 SAM2 = (segment.REPO, segment.REVISION, segment.FILES)
 XPIXEL = (pixelize.REPO, pixelize.REVISION, [pixelize.LORA, "README.md"])
 SD15 = (diffusion.CONFIG_REPO, diffusion.CONFIG_REVISION, diffusion.CONFIG_FILES)
-HUB = {"flux2-klein": FLUX, "birefnet": BIREFNET, "sam2": SAM2, "xpixel": XPIXEL, "sd15-settings": SD15}   # Hugging Face downloads
+VIEWS = (camera_views.REPO, camera_views.REVISION, [camera_views.LORA, "README.md"])
+HUB = {"camera-views": VIEWS, "flux2-klein": FLUX, "birefnet": BIREFNET, "sam2": SAM2, "xpixel": XPIXEL, "sd15-settings": SD15}   # Hugging Face downloads
 
 
 def _snapshot(repo: str, revision: str) -> Path:
@@ -36,6 +37,8 @@ def hub_models() -> list[Component]:
              "model.safetensors", []),
             ("xpixel", "XPixel (pixel-art LoRA)", "redraws a picture as true pixel art", XPIXEL, 0.1,
              "CC-BY-SA-4.0 (credit required, share alike)", pixelize.LORA, ["flux2-klein"]),
+            ("camera-views", "Camera angles (sprite-sheet LoRA)", "draws an object from four angles", VIEWS, 0.08,
+             "Apache-2.0", camera_views.LORA, ["flux2-klein"]),
             ("sd15-settings", "Stable Diffusion 1.5 settings", "what the loading and sampling nodes read a "
              "checkpoint with (bring your own .safetensors)", SD15, 0.002, "CreativeML OpenRAIL-M",
              "unet/config.json", [])):
@@ -120,7 +123,40 @@ def _remove_sdcpp(c: Component, folder: Path) -> None:
     sdcpp_setup.remove_weights()             # the weights; the small engine stays
 
 
+def marigold() -> Component:
+    left = pbr_setup.missing()
+    here = not left
+    return Component("marigold", "Material maps (Marigold)", "model",
+                     "estimates a picture's albedo, roughness and metalness", "CreativeML OpenRAIL++-M",
+                     f"https://huggingface.co/{pbr_setup.REPO}", pbr_setup.DOWNLOAD_GB, here, str(pbr_setup.snapshot()),
+                     used(pbr_setup.snapshot()) if here else None, ["python-env"], ", ".join(left),
+                     installable=not here,
+                     hint="The weights are in the Hugging Face cache, which other programs share: remove them there.")
+
+
+def video() -> Component:
+    left = video_setup.missing()
+    here = not left
+    return Component("wan-video", "Video (Wan 2.1 1.3B)", "model", "draws a short video from a description",
+                     "Apache-2.0", f"https://huggingface.co/{video_setup.REPO}", video_setup.DOWNLOAD_GB, here,
+                     str(video_setup.snapshot()), used(video_setup.snapshot()) if here else None, ["python-env"],
+                     ", ".join(left), installable=not here,
+                     hint="The weights are in the Hugging Face cache, which other programs share: remove them there.")
+
+
+def layers() -> Component:
+    left = layers_setup.missing()
+    here = not left
+    return Component("layers", "Layers (LayerD, LaMa)", "model", "takes a graphic design apart into layers",
+                     "Apache-2.0", "https://github.com/CyberAgentAILab/LayerD", layers_setup.DOWNLOAD_GB, here,
+                     str(layers_setup.snapshot()), used(layers_setup.snapshot()) if here else None,
+                     ["python-env", "vision"], ", ".join(left), installable=not here, removable=here)
+
+
 RECIPES = {
+    "layers": Recipe(setup_module("layers_setup"), lambda c, folder: layers_setup.remove()),
+    "marigold": Recipe(setup_module("pbr_setup")),
+    "wan-video": Recipe(setup_module("video_setup")),
     **{component_id: _download(component_id) for component_id in HUB},
     **{component_id: _add_on(component_id) for component_id in diffusion_setup.MODELS},
     "flux2-sdcpp": Recipe(setup_module("sdcpp_setup"), _remove_sdcpp),

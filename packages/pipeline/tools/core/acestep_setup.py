@@ -25,9 +25,10 @@ WEIGHTS_REVISION = "19671f406d603126926c1b7e2adc169acbcade22"
 WEIGHTS_GB = 10.1
 DOWNLOAD_GB = 11.5          # weights plus the Python packages
 MARKER = ".apollo-installed"
+PLANNER = "acestep-5Hz-lm-1.7B"
 # Folder under checkpoints/ -> a file that shows it is complete.
 WEIGHTS = {"acestep-v15-turbo": "model.safetensors", "vae": "diffusion_pytorch_model.safetensors",
-           "Qwen3-Embedding-0.6B": "model.safetensors", "acestep-5Hz-lm-1.7B": "model.safetensors"}
+           "Qwen3-Embedding-0.6B": "model.safetensors", PLANNER: "model.safetensors"}
 
 
 def python() -> Path:
@@ -35,12 +36,14 @@ def python() -> Path:
     return venv / "Scripts" / "python.exe" if os.name == "nt" else venv / "bin" / "python"
 
 
-def missing() -> list[str]:
+def missing(planner: bool = True) -> list[str]:
+    """What is not there. Repainting a track needs no song planner (`planner=False`)."""
     root = acestep_dir()
     if not (root / "acestep" / "inference.py").is_file():
         return ["ACE-Step is not installed"]
     out = [] if python().is_file() else ["its Python environment is not set up"]
-    gone = [name for name, probe in WEIGHTS.items() if not (root / "checkpoints" / name / probe).is_file()]
+    gone = [name for name, probe in WEIGHTS.items() if (planner or name != PLANNER)
+            and not (root / "checkpoints" / name / probe).is_file()]
     return out + ([f"weights not downloaded: {', '.join(gone)}"] if gone else [])
 
 

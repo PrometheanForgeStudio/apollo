@@ -205,7 +205,7 @@ class OperationTest(unittest.TestCase):
         picture = self.picture((32, 32), WHITE, [((8, 4, 24, 28), RED)])
         # test_drawing runs the SVG one; one with a model is compiled in test_diffusion.
         needs_a_model = {name for name, (*_, graph) in GAME_TEMPLATES.items()
-                         if any(n["type"].startswith("diffusion.") for n in graph["nodes"])}
+                         if any(n["type"].startswith("diffusion.") or n["type"] == "image.camera-views" for n in graph["nodes"])}
         for name in set(GAME_TEMPLATES) - {"sprite-svg"} - needs_a_model:
             with self.subTest(name):
                 data = workflow_library.build(name)

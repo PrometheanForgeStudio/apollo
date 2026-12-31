@@ -19,7 +19,7 @@ KIND_BY_SUFFIX = {**dict.fromkeys(MODELS, "mesh.glb"), ".png": "image.png", ".jp
                   ".webp": "image.webp", ".gif": "image.gif",
                   ".tga": "image.tga", ".tiff": "image.tiff", ".avif": "image.avif", ".wav": "audio.wav", ".ogg": "audio.ogg", ".mp3": "audio.mp3", ".flac": "audio.flac",
                   ".pdf": "document.pdf", ".md": "text.markdown", ".txt": "text.plain",
-                  ".bvh": "motion.bvh", ".exr": "image.png"}
+                  ".bvh": "motion.bvh", ".mp4": "video.mp4", ".mov": "video.mp4", ".webm": "video.mp4", ".exr": "image.png"}
 
 
 # What a person may say that would read as cleared. Nobody has checked it, so it is never recorded as said.

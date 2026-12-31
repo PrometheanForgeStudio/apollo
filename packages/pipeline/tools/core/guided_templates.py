@@ -269,17 +269,20 @@ def _roblox() -> dict:
 
 def _scene() -> dict:
     nodes = [
-        _at(_agent("builder", "Build the scene",
-                   "Build the scene described below as one low-poly model, with Apollo's tool that runs a "
-                   "Blender script, and copy the finished .glb into the folder you are told to write files "
-                   "into. Then say in one sentence what you made.", "scene"), 0),
-        _at(_node("sides", "mesh.render", "Look around it", elevation=25.0), 1),
+        _at(_agent("writer", "Write the script",
+                   "Write a Blender 5 Python script that builds the scene described below as low-poly shapes "
+                   "with plain materials, starting from an empty scene. Use bpy and bmesh only, read and write "
+                   "no files, and do not export: Apollo saves the model. Reply with the script only, in one "
+                   "code block. Do not use tools.", "scene"), 0),
+        _at(_node("builder", "mesh.run-script", "Build it"), 1),
+        _at(_node("sides", "mesh.render", "Look around it", elevation=25.0), 2),
     ]
+    edges = [_wire("writer", "builder", "code", "text"), _wire("builder", "sides", "mesh", "mesh")]
     return _guided(
-        {"scene": {"title": "Scene"}}, nodes, [_wire("builder", "sides", "mesh", "mesh")],
-        [("Build it", ["builder"]), ("Look at it", ["sides"])],
-        "Type a small scene, such as “a camp with a tent and a fire ring”. The agent writes a Blender "
-        "script and asks in its chat before it runs: read it there and approve it.",
+        {"scene": {"title": "Scene"}}, nodes, edges,
+        [("Write it", ["writer"]), ("Build it", ["builder"]), ("Look at it", ["sides"])],
+        "Type a small scene, such as “a camp with a tent and a fire ring”. The agent writes a Blender script "
+        "that runs in Apollo's sandbox (macOS) without being read first.",
     )
 
 
@@ -289,22 +292,22 @@ def _retexture() -> dict:
         _at(_node("sides", "mesh.render", "Picture the sides", lens="orthographic", size=1024), 1),
     ]
     edges = [_wire("model", "sides", "mesh", "mesh")]
+    # Each side is repainted from its own picture alone: given the front as a second picture, the
+    # model drew the front again for every side.
     for row, side in enumerate(("front", "right", "back", "left")):
         repaint = f"paint-{side}"
-        alike = "" if side == "front" else " Match the colours and materials of the second picture."
         nodes.append(_at({**_node(repaint, "image.edit", f"Repaint the {side}", instruction={"input": "look"}),
                           **({"approval": "after"} if side == "front" else {})},
                          2 if side == "front" else 3, 0 if side == "front" else (row - 1) * _ROW))
         edges.append(_wire("sides", repaint, "image", side))
-        if alike:
-            edges.append(_wire("paint-front", repaint, "image_2"))
     nodes.append(_at(_node("painted", "mesh.project-views", "Put the paint on"), 4))
     edges.append(_wire("model", "painted", "mesh", "mesh"))
     edges += [_wire(f"paint-{side}", "painted", side) for side in ("front", "right", "back", "left")]
     return _guided(
         {"model": {"title": "Model (GLB)"},
-         "look": {"title": "New look", "default": "Repaint this object as worn, painted wood. Keep its "
-                                                  "shape, outline, size and the plain background."}},
+         "look": {"title": "New look", "default": "Change only the surface into worn, painted wood. Keep "
+                                                  "exactly the same camera view, outline, size, position, doors, "
+                                                  "windows and the plain background."}},
         nodes, edges,
         [("Your model", ["model", "sides"]), ("The front", ["paint-front"]),
          ("The other sides", [f"paint-{s}" for s in ("right", "back", "left")]), ("Put it on", ["painted"])],
@@ -313,8 +316,15 @@ def _retexture() -> dict:
     )
 
 
-_PIECES = ("straight wall", "corner wall", "floor tile", "doorway", "pillar")
-_ROW = 760  # a piece's row: the mesh cleanup card is 720 tall
+# Each piece, and what a picture model is to draw for it.
+_PIECES = {
+    "straight wall": "one flat straight section of wall, a rectangle of wall and nothing else",
+    "corner wall": "one corner section of wall, two short walls meeting at a right angle and nothing else",
+    "floor tile": "one flat square slab of floor and nothing else",
+    "doorway": "one section of wall with a single doorway in it and nothing else",
+    "pillar": "one freestanding pillar and nothing else",
+}
+_ROW = 960  # a piece's row: the drawing card is 920 tall
 
 
 def _modular_kit() -> dict:
@@ -334,11 +344,10 @@ def _modular_kit() -> dict:
     edges = [_wire("photo", "writer", "context_1")]
     for row, piece in enumerate(_PIECES):
         draw = f"piece-{row + 1}"
-        nodes.append(_at(_node(draw, "image.edit", piece.capitalize(), instruction=(
-            f"Draw only one modular {piece} of a building, as a single object, in this style: {{}} "
-            + _OBJECT.replace("{}\n\n", ""))), 2, row * _ROW))
-        edges += [_wire("photo", draw), _wire("writer", draw, "instruction", "text"),
-                  _wire(draw, f"{taker}-{row + 1}")]
+        nodes.append(_at(_node(draw, "image.generate", piece.capitalize(), width=768, height=768, steps=4, frame=(
+            f"A modular game building kit piece: {_PIECES[piece]}. No whole building, no roof. "
+            + _OBJECT.replace("{}\n\n", "") + " Made of: {}")), 2, row * _ROW))
+        edges += [_wire("writer", draw, "prompt", "text"), _wire(draw, f"{taker}-{row + 1}")]
         nodes += [_at({**n, "id": f"{n['id']}-{row + 1}"}, 3 + i, row * _ROW) for i, n in enumerate(kept)]
         edges += [{**w, "source": f"{w['source']}-{row + 1}", "target": f"{w['target']}-{row + 1}"}
                   for w in inner]
@@ -349,7 +358,8 @@ def _modular_kit() -> dict:
         [("Your photo", ["photo", "writer"]), ("Five pieces", [f"piece-{i + 1}" for i in range(5)]),
          ("Make the models", [n["id"] for n in nodes if n["position"]["x"] >= 3 * _X])],
         "Choose a photo of a building or a room to get a wall, a corner, a floor tile, a doorway and a "
-        "pillar in its style, each as a model. Five models take a while on one machine.",
+        "pillar in its style, each as a model. The agent needs a model that can see pictures (Settings, "
+        "AI). Five models take a while on one machine.",
     )
 
 
@@ -452,6 +462,122 @@ def _animated_character() -> dict:
     )
 
 
+def _song() -> dict:
+    nodes = [
+        _at(_agent("style", "Plan the sound",
+                   "Plan the sound of a song about the idea below, for a music model: genre, mood, "
+                   f"instruments, voice and tempo, in one line of comma-separated words. {_ASK}", "idea"), 0),
+        _at(_agent("lyrics", "Plan the parts and words",
+                   "Write the lyrics of a one-minute song about the idea below, in the sound you were given. "
+                   "Put each part's tag on its own line before its words: [intro], [verse], [chorus], "
+                   "[bridge], [outro]. Reply with the tags and lyrics only.", "idea"), 1),
+        _at({**_node("song", "audio.music", "Make the song", duration=60), "approval": "before"}, 2),
+    ]
+    edges = [_wire("style", "lyrics", "context_1", "text"), _wire("style", "song", "prompt", "text"),
+             _wire("lyrics", "song", "lyrics", "text")]
+    return _guided(
+        {"idea": {"title": "What the song is about"}}, nodes, edges,
+        [("Plan the song", ["style", "lyrics"]), ("Make it", ["song"])],
+        "Type what the song is about. One agent plans its sound and another its parts and words. Read both "
+        "before approving the last step, which needs ACE-Step (Models & tools).",
+    )
+
+
+# The poses a picture editor was seen to tell apart. It ignored "left" and "right" and drew every
+# "walking" step as the same stride, so each pose says what the legs look like.
+_STEPS = {
+    "stride": ("Draw the stride", "Draw this same character walking, seen from the side, legs wide apart "
+               "in a stride."),
+    "lift": ("Draw the foot lifting", "Change only the legs: one leg is straight and vertical under the "
+             "body, the other knee is bent with its boot or foot lifted off the ground behind."),
+    "together": ("Draw the legs together", "Change only the legs: both legs straight, close together and "
+                 "upright, the boots or feet side by side on the ground."),
+}
+
+
+def _drawn_walk() -> dict:
+    nodes = [_at(_node("picture", "file.picture", "Your character", path={"input": "picture"}), 0)]
+    edges = []
+    for row, (frame, (title, pose)) in enumerate(_STEPS.items()):
+        nodes.append(_at({**_node(
+            frame, "image.edit", title,
+            instruction=f"{pose} Keep the same face, clothes, colours, drawing style, size and plain white "
+                        "background."), **({"approval": "after"} if row == 0 else {})},
+            1 if row == 0 else 2, 0 if row == 0 else (row - 1) * _ROW))
+        edges.append(_wire("picture", frame))
+    nodes += [_at(_node("sheet", "sprite.sheet", "Make the sheet", columns=len(_STEPS)), 3),
+              _at(_node("gif", "image.gif", "Make it move", fps=6), 4)]
+    edges += [_wire(frame, target, f"image_{n}") for n, frame in enumerate(_STEPS, 1)
+              for target in ("sheet", "gif")]
+    return _guided(
+        {"picture": {"title": "Character picture"}}, nodes, edges,
+        [("Your character", ["picture"]), ("The stride", ["stride"]),
+         ("The other poses", ["lift", "together"]), ("Put them together", ["sheet", "gif"])],
+        "Choose a picture of one character seen from the side on a plain white background. Check the stride "
+        "before the others are drawn. It is a rough three-pose cycle: for a smooth walk, rig a model and "
+        "use its animation as sprite frames.",
+    )
+
+
+_POINT = json.dumps({
+    "type": "object", "required": ["x", "y", "z"], "additionalProperties": False,
+    "properties": {axis: {"type": "number"} for axis in ("x", "y", "z")}})
+
+
+def _origin() -> dict:
+    nodes = [
+        _at(_node("model", "file.mesh", "Your model", path={"input": "model"}), 0),
+        _at(_node("sides", "mesh.render", "Picture the sides", lens="orthographic", size=768), 1),
+        _at(_node("point", "agent.run", "Find the point", prompt={"input": "place"}, instructions=(
+            "You are given a model pictured from the front, its right, the back and its left, in that "
+            "order, and a description of one place on it. Answer with that place as fractions of the box "
+            "around the model: x from 0 at the left edge of the front picture to 1 at its right edge, y "
+            "from 0 at the bottom to 1 at the top, z from 0 at the back to 1 at the front. Measure from "
+            "the edges of what is drawn, not of the picture."), answer="json", schema=_POINT), 2),
+        _at({**_node("moved", "mesh.origin", "Set the origin"), "approval": "after"}, 3),
+    ]
+    edges = [_wire("model", "sides", "mesh", "mesh"), _wire("model", "moved", "mesh", "mesh"),
+             _wire("point", "moved", "point", "text")]
+    edges += [_wire("sides", "point", f"context_{n}", side)
+              for n, side in enumerate(("front", "right", "back", "left"), 1)]
+    return _guided(
+        {"model": {"title": "Model (GLB)"}, "place": {"title": "Where the origin goes"}}, nodes, edges,
+        [("Your model", ["model", "sides"]), ("Find the place", ["point"]), ("Move the origin", ["moved"])],
+        "Choose a model and describe where its origin goes, such as “the bottom of the handle”. The agent "
+        "needs a model that can see pictures (Settings, AI). Its point is an estimate: check the result.",
+    )
+
+
+_NAMES = json.dumps({"type": "array", "items": {"type": "string"}})
+
+
+def _named_parts() -> dict:
+    nodes = [
+        _at(_node("model", "file.mesh", "Your model", path={"input": "model"}), 0),
+        _at(_node("split", "mesh.split-parts", "Split it"), 1),
+        _at(_node("sides", "mesh.render", "Picture the sides", lens="orthographic", size=768), 2),
+        _at(_node("namer", "agent.run", "Name the parts", prompt={"input": "thing"}, instructions=(
+            "You are given a model pictured from the front, its right, the back and its left, a report of "
+            "the parts it was cut into, and what the model is. Each part's `at` is its middle as fractions "
+            "of the box around the model: left to right in the front picture, bottom to top, back to "
+            "front. Answer with one short name for each part, in the report's order."),
+            answer="json", schema=_NAMES), 3),
+        _at({**_node("named", "mesh.name-parts", "Give them the names"), "approval": "after"}, 4),
+    ]
+    edges = [_wire("model", "split", "mesh", "mesh"), _wire("model", "sides", "mesh", "mesh"),
+             _wire("split", "named", "mesh", "mesh"), _wire("namer", "named", "names", "text"),
+             _wire("split", "namer", "context_5", "report")]
+    edges += [_wire("sides", "namer", f"context_{n}", side)
+              for n, side in enumerate(("front", "right", "back", "left"), 1)]
+    return _guided(
+        {"model": {"title": "Model (GLB)"}, "thing": {"title": "What the model is"}}, nodes, edges,
+        [("Your model", ["model"]), ("Cut it up and look", ["split", "sides"]), ("Name the parts", ["namer"]),
+         ("Rename", ["named"])],
+        "Choose a model and say what it is. It is cut into parts (install SAM 2 on Models & tools) and an "
+        "agent names them from pictures (a model that can see, Settings, AI). The names are guesses: check them.",
+    )
+
+
 # id -> category, title, description, what makes the graph
 GUIDED_TEMPLATES: dict[str, tuple[str, str, str, Callable[[], dict]]] = {
     "guided-game-asset": ("prop", "Prompt to game asset",
@@ -471,9 +597,17 @@ GUIDED_TEMPLATES: dict[str, tuple[str, str, str, Callable[[], dict]]] = {
     "guided-roblox-accessory": ("prop", "Roblox accessory",
                                 "Your picture of an accessory, made into a light model.", _roblox),
     "guided-blender-scene": ("prop", "Blender scene",
-                             "An agent builds a small scene in Blender, pictured from four sides.", _scene),
+                             "An agent writes a script that builds a small scene, pictured from four sides.", _scene),
     "guided-retexture": ("prop", "Retexture a model",
                          "A model you have, painted anew from four repainted pictures of it.", _retexture),
+    "guided-named-parts": ("prop", "Name a model's parts",
+                           "A model cut into parts, each named by an agent from pictures of it.", _named_parts),
+    "guided-origin": ("prop", "Set the origin by description",
+                      "Say where a model's origin goes; an agent finds the place from pictures of it.", _origin),
+    "guided-drawn-walk": ("sprite", "Drawn walk cycle",
+                          "Your character drawn in three walking poses, as a sheet and a GIF.", _drawn_walk),
+    "guided-song": ("music", "Plan and make a song",
+                    "An agent plans the sound, the parts and the words; you read them, then it is made.", _song),
     "guided-modular-kit": ("prop", "Photo to modular kit",
                            "A photo of a place, turned into five matching building pieces.", _modular_kit),
     "guided-animated-character": ("character", "Prompt to animated character",

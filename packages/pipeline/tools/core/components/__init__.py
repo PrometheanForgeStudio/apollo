@@ -61,9 +61,9 @@ def _warned(listed: list[Component]) -> list[Component]:
 
 def catalog() -> list[Component]:
     listed = [*models_3d.engine_models(), models_3d.hunyuan(), models_3d.sf3d(), *pictures.hub_models(), *pictures.add_ons(),
-              *pictures.sdcpp(), pictures.qwen(), audio.ace_step(), audio.moss_sfx(), pictures.esrgan(),
+              *pictures.sdcpp(), pictures.qwen(), audio.ace_step(), audio.moss_sfx(), audio.speech(), audio.voice_changer(), pictures.esrgan(), pictures.marigold(), pictures.layers(), pictures.video(),
               motion.skintokens(), *tools.system_tools(), tools.gltfpack_tool(), tools.validator(),
-              tools.usdz_checker(), tools.pdf_reader(), tools.claude_chat(), motion.unimate(), python_env.python_env(),
+              tools.usdz_checker(), tools.pdf_reader(), tools.vision(), tools.kimodo(), tools.claude_chat(), motion.unimate(), python_env.python_env(),
               python_env.python_packages()]
     return [*listed, *_warned(listed)]
 

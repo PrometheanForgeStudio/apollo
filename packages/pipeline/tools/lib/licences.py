@@ -33,7 +33,7 @@ BLOCKED_MODELS = (
     (r"momask", "MoMask is trained on AMASS, which forbids commercial model training"),
     (r"motiongpt", "MotionGPT is trained on AMASS, which forbids commercial model training"),
     (r"t2m-?gpt|humanml3d|amass", "T2M-GPT / HumanML3D are trained on AMASS, which forbids commercial model training"),
-    (r"kimodo", "Kimodo-SMPLX-RP is under NVIDIA's research licence"),
+    (r"kimodo(?!.*soma)", "Kimodo-SMPLX-RP is under NVIDIA's research licence"),
     (r"gaea", "Gaea Community edition is non-commercial"),
     (r"tripo|meshy", "Tripo / Meshy free-tier outputs are non-commercial or CC BY"),
 )

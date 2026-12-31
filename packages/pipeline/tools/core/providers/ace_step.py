@@ -52,13 +52,15 @@ class AceStep(Provider):
         return self.detect()
 
     def run(self, ctx: StageContext) -> StageOutput:
+        p = ctx.params
+        return self._make(ctx, {"prompt": p["prompt"], "lyrics": p.get("lyrics") or "", "duration": float(p["duration"]),
+                   "seed": int(p["seed"]), "bpm": p.get("bpm"), "key": p.get("key") or "",
+                                "planning": bool(p.get("planning"))})
+
+    def _make(self, ctx: StageContext, request: dict) -> StageOutput:
         status = self.detect()
         if not status.installed:
             raise RuntimeError("; ".join(status.missing))
-        p = ctx.params
-        request = {"prompt": p["prompt"], "lyrics": p.get("lyrics") or "", "duration": float(p["duration"]),
-                   "seed": int(p["seed"]), "bpm": p.get("bpm"), "key": p.get("key") or "",
-                   "planning": bool(p.get("planning"))}
         asked = ctx.work_dir / "request.json"
         asked.write_text(json.dumps(request, indent=2), encoding="utf-8")
         out = ctx.work_dir / "music.wav"
@@ -70,7 +72,30 @@ class AceStep(Provider):
         if not out.exists() or out.stat().st_size == 0:
             raise RuntimeError("ACE-Step finished but wrote no audio; see the log")
         return StageOutput({"audio": out}, kinds={"audio": "audio.wav"}, model="ACE-Step 1.5 turbo",
-                           seed=request["seed"], metadata={"duration_s": request["duration"]})
+                           seed=request["seed"], metadata={"duration_s": request["duration"]} if request["duration"] > 0 else {})
 
 
-__all__ = ["AceStep"]
+class AceStepRepaint(AceStep):
+    """A span of a track made again from a description; the rest stays."""
+
+    id = "ace-step-repaint"
+    name = "ACE-Step 1.5 repaint"
+    capabilities = [Capability("audio.repaint", "Make part of a piece of music again (ACE-Step 1.5)",
+                               inputs={"audio": "audio.wav"}, outputs={"audio": "audio.wav"})]
+
+    def detect(self) -> ProviderStatus:
+        missing = acestep_setup.missing(planner=False)
+        return ProviderStatus(not missing, missing=missing, location=str(acestep_dir()),
+                              message="ACE-Step ready" if not missing else "ACE-Step not installed")
+
+    def run(self, ctx: StageContext) -> StageOutput:
+        p = ctx.params
+        start, end = float(p["start"]), float(p["end"])
+        if end != -1 and end <= start:
+            raise ValueError("the end of the part must come after its start (-1: the end of the track)")
+        return self._make(ctx, {"prompt": p["prompt"], "lyrics": p.get("lyrics") or "", "duration": -1.0,
+                                "seed": int(p["seed"]), "planning": False,
+                                "source": str(ctx.inputs["audio"].resolve()), "start": start, "end": end})
+
+
+__all__ = ["AceStep", "AceStepRepaint"]
