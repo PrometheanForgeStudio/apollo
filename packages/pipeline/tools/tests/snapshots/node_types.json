@@ -1,0 +1,3795 @@
+{
+ "agent.run": {
+  "inputs": [],
+  "many": [
+   "context_"
+  ],
+  "outputs": [
+   "audio",
+   "image",
+   "json",
+   "mesh",
+   "script",
+   "text"
+  ],
+  "params": [
+   "agent",
+   "answer",
+   "choices",
+   "instructions",
+   "model",
+   "prompt",
+   "role",
+   "schema",
+   "seed"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "audio.change-voice": {
+  "inputs": [
+   "audio",
+   "voice"
+  ],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "seed"
+  ],
+  "required": []
+ },
+ "audio.clone": {
+  "inputs": [
+   "audio"
+  ],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "text"
+  ],
+  "required": [
+   "text"
+  ]
+ },
+ "audio.edit": {
+  "inputs": [
+   "audio"
+  ],
+  "many": [
+   "audio_"
+  ],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "end_s",
+   "fade_in_s",
+   "fade_out_s",
+   "start_s"
+  ],
+  "required": []
+ },
+ "audio.music": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "bpm",
+   "duration",
+   "key",
+   "lyrics",
+   "planning",
+   "prompt",
+   "seed",
+   "seed_offset"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "audio.process": {
+  "inputs": [
+   "audio"
+  ],
+  "many": [],
+  "outputs": [
+   "audio",
+   "ogg",
+   "report"
+  ],
+  "params": [
+   "bpm",
+   "composed",
+   "loop",
+   "loop_seconds",
+   "one_shot",
+   "target_lufs",
+   "trim"
+  ],
+  "required": []
+ },
+ "audio.repaint": {
+  "inputs": [
+   "audio"
+  ],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "end",
+   "lyrics",
+   "prompt",
+   "seed",
+   "start"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "audio.segan": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "name",
+   "source",
+   "style",
+   "type"
+  ],
+  "required": [
+   "source"
+  ]
+ },
+ "audio.separate": {
+  "inputs": [
+   "audio"
+  ],
+  "many": [],
+  "outputs": [
+   "bass",
+   "drums",
+   "instrumental",
+   "other",
+   "vocals"
+  ],
+  "params": [],
+  "required": []
+ },
+ "audio.sfx": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "prompt",
+   "seconds",
+   "seed",
+   "seed_offset",
+   "steps"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "audio.sfx-preset": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "preset",
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "audio.speak": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "speed",
+   "text",
+   "voice"
+  ],
+  "required": [
+   "text"
+  ]
+ },
+ "audio.transcribe": {
+  "inputs": [
+   "audio"
+  ],
+  "many": [],
+  "outputs": [
+   "text"
+  ],
+  "params": [],
+  "required": []
+ },
+ "basic.comfy-math-expression": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "boolean",
+   "float",
+   "int"
+  ],
+  "params": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "expression"
+  ],
+  "required": []
+ },
+ "basic.image-composite-masked": {
+  "inputs": [
+   "destination",
+   "mask",
+   "source"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "resize_source",
+   "x",
+   "y"
+  ],
+  "required": []
+ },
+ "basic.image-crop": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "height",
+   "width",
+   "x",
+   "y"
+  ],
+  "required": []
+ },
+ "basic.image-invert": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "basic.image-pad-for-outpaint": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "mask"
+  ],
+  "params": [
+   "bottom",
+   "feathering",
+   "left",
+   "right",
+   "top"
+  ],
+  "required": []
+ },
+ "basic.image-scale": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "crop",
+   "height",
+   "upscale_method",
+   "width"
+  ],
+  "required": []
+ },
+ "basic.image-scale-by": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "scale_by",
+   "upscale_method"
+  ],
+  "required": []
+ },
+ "basic.image-to-mask": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "channel"
+  ],
+  "required": []
+ },
+ "basic.invert-mask": {
+  "inputs": [
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [],
+  "required": []
+ },
+ "basic.load-image": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image",
+   "mask"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "basic.load-image-mask": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "channel",
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "basic.mask-to-image": {
+  "inputs": [
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "basic.preview-image": {
+  "inputs": [
+   "images"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "basic.primitive-boolean": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "boolean"
+  ],
+  "params": [
+   "value"
+  ],
+  "required": []
+ },
+ "basic.primitive-float": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "float"
+  ],
+  "params": [
+   "value"
+  ],
+  "required": []
+ },
+ "basic.primitive-int": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "int"
+  ],
+  "params": [
+   "value"
+  ],
+  "required": []
+ },
+ "basic.primitive-string": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "string"
+  ],
+  "params": [
+   "value"
+  ],
+  "required": []
+ },
+ "basic.primitive-string-multiline": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "string"
+  ],
+  "params": [
+   "value"
+  ],
+  "required": []
+ },
+ "basic.save-image": {
+  "inputs": [
+   "images"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "filename_prefix"
+  ],
+  "required": []
+ },
+ "basic.string-concatenate": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "string"
+  ],
+  "params": [
+   "delimiter",
+   "string_a",
+   "string_b"
+  ],
+  "required": []
+ },
+ "basic.string-replace": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "string"
+  ],
+  "params": [
+   "find",
+   "replace",
+   "string"
+  ],
+  "required": []
+ },
+ "check.audio": {
+  "inputs": [],
+  "many": [
+   "audio_"
+  ],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "one_shot",
+   "target_lufs"
+  ],
+  "required": []
+ },
+ "check.character": {
+  "inputs": [
+   "mesh",
+   "processing"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "max_texture_px",
+   "max_triangles",
+   "target_height_m"
+  ],
+  "required": []
+ },
+ "check.drawing": {
+  "inputs": [
+   "report"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "height",
+   "width"
+  ],
+  "required": []
+ },
+ "check.godot-resource": {
+  "inputs": [
+   "engine",
+   "layout"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "check.material": {
+  "inputs": [
+   "layout"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "check.model": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "max_texture_px",
+   "max_triangles"
+  ],
+  "required": []
+ },
+ "check.prop": {
+  "inputs": [
+   "mesh",
+   "processing"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "max_texture_px",
+   "max_triangles",
+   "target_height_m"
+  ],
+  "required": []
+ },
+ "check.sheet": {
+  "inputs": [
+   "report"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "max_texture_px",
+   "max_triangles"
+  ],
+  "required": []
+ },
+ "check.sprites": {
+  "inputs": [
+   "report"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [
+   "colours",
+   "transparent"
+  ],
+  "required": []
+ },
+ "check.tileset": {
+  "inputs": [
+   "layout"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "comfy.run": {
+  "inputs": [
+   "image_1",
+   "image_2",
+   "image_3",
+   "image_4"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "images_to",
+   "negative",
+   "negative_to",
+   "output",
+   "prompt",
+   "prompt_to",
+   "seed",
+   "seed_to",
+   "settings",
+   "workflow"
+  ],
+  "required": [
+   "workflow"
+  ]
+ },
+ "diffusion.checkpoint-loader-simple": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "clip",
+   "model",
+   "vae"
+  ],
+  "params": [
+   "ckpt_name"
+  ],
+  "required": [
+   "ckpt_name"
+  ]
+ },
+ "diffusion.clip-set-last-layer": {
+  "inputs": [
+   "clip"
+  ],
+  "many": [],
+  "outputs": [
+   "clip"
+  ],
+  "params": [
+   "stop_at_clip_layer"
+  ],
+  "required": []
+ },
+ "diffusion.clip-text-encode": {
+  "inputs": [
+   "clip"
+  ],
+  "many": [],
+  "outputs": [
+   "conditioning"
+  ],
+  "params": [
+   "text"
+  ],
+  "required": []
+ },
+ "diffusion.conditioning-combine": {
+  "inputs": [
+   "conditioning_1",
+   "conditioning_2"
+  ],
+  "many": [],
+  "outputs": [
+   "conditioning"
+  ],
+  "params": [],
+  "required": []
+ },
+ "diffusion.conditioning-set-area": {
+  "inputs": [
+   "conditioning"
+  ],
+  "many": [],
+  "outputs": [
+   "conditioning"
+  ],
+  "params": [
+   "height",
+   "strength",
+   "width",
+   "x",
+   "y"
+  ],
+  "required": []
+ },
+ "diffusion.conditioning-zero-out": {
+  "inputs": [
+   "conditioning"
+  ],
+  "many": [],
+  "outputs": [
+   "conditioning"
+  ],
+  "params": [],
+  "required": []
+ },
+ "diffusion.controlnet-apply-advanced": {
+  "inputs": [
+   "control_net",
+   "image",
+   "negative",
+   "positive"
+  ],
+  "many": [],
+  "outputs": [
+   "negative",
+   "positive"
+  ],
+  "params": [
+   "end_percent",
+   "start_percent",
+   "strength"
+  ],
+  "required": []
+ },
+ "diffusion.controlnet-loader": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "control_net"
+  ],
+  "params": [
+   "control_net_name"
+  ],
+  "required": [
+   "control_net_name"
+  ]
+ },
+ "diffusion.empty-latent-image": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [
+   "height",
+   "width"
+  ],
+  "required": []
+ },
+ "diffusion.image-upscale-with-model": {
+  "inputs": [
+   "image",
+   "upscale_model"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "diffusion.k-sampler": {
+  "inputs": [
+   "latent_image",
+   "model",
+   "negative",
+   "positive"
+  ],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [
+   "cfg",
+   "denoise",
+   "sampler_name",
+   "scheduler",
+   "seed",
+   "steps"
+  ],
+  "required": []
+ },
+ "diffusion.latent-upscale": {
+  "inputs": [
+   "samples"
+  ],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [
+   "crop",
+   "height",
+   "upscale_method",
+   "width"
+  ],
+  "required": []
+ },
+ "diffusion.latent-upscale-by": {
+  "inputs": [
+   "samples"
+  ],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [
+   "scale_by",
+   "upscale_method"
+  ],
+  "required": []
+ },
+ "diffusion.lora-loader": {
+  "inputs": [
+   "clip",
+   "model"
+  ],
+  "many": [],
+  "outputs": [
+   "clip",
+   "model"
+  ],
+  "params": [
+   "lora_name",
+   "strength_clip",
+   "strength_model"
+  ],
+  "required": [
+   "lora_name"
+  ]
+ },
+ "diffusion.lora-loader-model-only": {
+  "inputs": [
+   "model"
+  ],
+  "many": [],
+  "outputs": [
+   "model"
+  ],
+  "params": [
+   "lora_name",
+   "strength_model"
+  ],
+  "required": [
+   "lora_name"
+  ]
+ },
+ "diffusion.set-latent-noise-mask": {
+  "inputs": [
+   "mask",
+   "samples"
+  ],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [],
+  "required": []
+ },
+ "diffusion.upscale-model-loader": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "upscale_model"
+  ],
+  "params": [
+   "model_name"
+  ],
+  "required": [
+   "model_name"
+  ]
+ },
+ "diffusion.vae-decode": {
+  "inputs": [
+   "samples",
+   "vae"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "diffusion.vae-encode": {
+  "inputs": [
+   "pixels",
+   "vae"
+  ],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [],
+  "required": []
+ },
+ "diffusion.vae-encode-for-inpaint": {
+  "inputs": [
+   "mask",
+   "pixels",
+   "vae"
+  ],
+  "many": [],
+  "outputs": [
+   "latent"
+  ],
+  "params": [
+   "grow_mask_by"
+  ],
+  "required": []
+ },
+ "document.read": {
+  "inputs": [
+   "document"
+  ],
+  "many": [],
+  "outputs": [
+   "figure_1",
+   "figure_2",
+   "figure_3",
+   "figure_4",
+   "figure_5",
+   "figure_6",
+   "figure_7",
+   "figure_8",
+   "image",
+   "sheet",
+   "text"
+  ],
+  "params": [
+   "max_pages",
+   "page"
+  ],
+  "required": []
+ },
+ "engine.export": {
+  "inputs": [
+   "lod1",
+   "lod2",
+   "lod3",
+   "mesh",
+   "web",
+   "web_lod1",
+   "web_lod2",
+   "web_lod3"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "export.audio": {
+  "inputs": [
+   "report"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "export.drawing": {
+  "inputs": [
+   "image",
+   "report"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "export.file": {
+  "inputs": [
+   "file"
+  ],
+  "many": [],
+  "outputs": [
+   "file"
+  ],
+  "params": [
+   "format",
+   "name"
+  ],
+  "required": []
+ },
+ "export.interactive": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "file"
+  ],
+  "params": [
+   "name"
+  ],
+  "required": []
+ },
+ "export.sheet": {
+  "inputs": [
+   "report"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "export.sprites": {
+  "inputs": [
+   "atlas",
+   "report"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "export.surface": {
+  "inputs": [
+   "layout",
+   "report"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "file.audio": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "audio"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "file.document": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "document"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "file.mask": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "file.mesh": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "file.motion": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "motion"
+  ],
+  "params": [
+   "as",
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "file.picture": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "file.video": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ "godot.load-resource": {
+  "inputs": [
+   "albedo",
+   "atlas",
+   "height",
+   "normal",
+   "resource",
+   "roughness"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.apply-palette": {
+  "inputs": [
+   "image",
+   "palette"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "colours",
+   "dither"
+  ],
+  "required": []
+ },
+ "image.brush": {
+  "inputs": [
+   "image",
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "instruction",
+   "seed",
+   "seed_offset"
+  ],
+  "required": [
+   "instruction"
+  ]
+ },
+ "image.camera-views": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "seed"
+  ],
+  "required": []
+ },
+ "image.combine-channels": {
+  "inputs": [
+   "alpha",
+   "blue",
+   "green",
+   "red"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.concat": {
+  "inputs": [],
+  "many": [
+   "image_"
+  ],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "direction",
+   "gap"
+  ],
+  "required": []
+ },
+ "image.convert": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "background",
+   "compress",
+   "format",
+   "lossless",
+   "quality"
+  ],
+  "required": []
+ },
+ "image.crop": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "region"
+  ],
+  "params": [
+   "height",
+   "width",
+   "x",
+   "y"
+  ],
+  "required": []
+ },
+ "image.depth": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "depth",
+   "normal"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.draw-back": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "image.draw-front": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "image.draw-normal-map": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "image.draw-side": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "image.edit": {
+  "inputs": [
+   "image"
+  ],
+  "many": [
+   "image_"
+  ],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "instruction",
+   "seed",
+   "seed_offset"
+  ],
+  "required": [
+   "instruction"
+  ]
+ },
+ "image.estimate-material": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "albedo",
+   "metallic",
+   "roughness"
+  ],
+  "params": [
+   "seed",
+   "size",
+   "steps"
+  ],
+  "required": []
+ },
+ "image.filter": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "amount",
+   "filter",
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "image.flip": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "horizontal",
+   "quarter_turns",
+   "vertical"
+  ],
+  "required": []
+ },
+ "image.from-svg": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image",
+   "report",
+   "svg"
+  ],
+  "params": [
+   "licence",
+   "licence_note",
+   "scale",
+   "svg"
+  ],
+  "required": [
+   "svg"
+  ]
+ },
+ "image.generate": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "frame",
+   "height",
+   "prompt",
+   "seed",
+   "seed_offset",
+   "steps",
+   "width"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "image.gif": {
+  "inputs": [],
+  "many": [
+   "image_"
+  ],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "fps",
+   "loop"
+  ],
+  "required": []
+ },
+ "image.gif-frames": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "layout",
+   "sheet"
+  ],
+  "params": [
+   "columns"
+  ],
+  "required": []
+ },
+ "image.head-crop": {
+  "inputs": [
+   "body",
+   "cutout",
+   "rig"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.join-ends": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "band"
+  ],
+  "required": []
+ },
+ "image.keep-subject": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "height",
+   "margin",
+   "width"
+  ],
+  "required": []
+ },
+ "image.key": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "mask"
+  ],
+  "params": [
+   "colour",
+   "edges_only",
+   "tolerance"
+  ],
+  "required": []
+ },
+ "image.layers": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "background",
+   "layer_1",
+   "layer_2",
+   "layer_3",
+   "layer_4",
+   "layer_5",
+   "layer_6"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.lighting-sphere": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "ambient",
+   "azimuth",
+   "colour",
+   "elevation",
+   "intensity",
+   "size"
+  ],
+  "required": []
+ },
+ "image.material": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "albedo",
+   "height",
+   "layout",
+   "normal",
+   "resource",
+   "roughness"
+  ],
+  "params": [
+   "metallic",
+   "normal_strength",
+   "roughness",
+   "seamless",
+   "size"
+  ],
+  "required": []
+ },
+ "image.metadata": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "metadata"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.normal-convert": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.normal-from-height": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "convention",
+   "strength"
+  ],
+  "required": []
+ },
+ "image.outline": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "colour",
+   "thickness"
+  ],
+  "required": []
+ },
+ "image.pad-atlas": {
+  "inputs": [
+   "frames"
+  ],
+  "many": [],
+  "outputs": [
+   "atlas",
+   "manifest"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.pagan": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "name",
+   "perspective",
+   "source",
+   "type"
+  ],
+  "required": [
+   "source"
+  ]
+ },
+ "image.page": {
+  "inputs": [
+   "list"
+  ],
+  "many": [],
+  "outputs": [
+   "art",
+   "image",
+   "lettering",
+   "pdf"
+  ],
+  "params": [
+   "captions",
+   "columns",
+   "gutter",
+   "height",
+   "order",
+   "speed_lines",
+   "width"
+  ],
+  "required": []
+ },
+ "image.palette": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "palette"
+  ],
+  "params": [
+   "colours"
+  ],
+  "required": []
+ },
+ "image.part": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "seed",
+   "seed_offset",
+   "what"
+  ],
+  "required": [
+   "what"
+  ]
+ },
+ "image.paste": {
+  "inputs": [
+   "image",
+   "patch"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "feather",
+   "x",
+   "y"
+  ],
+  "required": []
+ },
+ "image.pixelize": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "canvas",
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "image.place-parts": {
+  "inputs": [
+   "reference"
+  ],
+  "many": [
+   "part_"
+  ],
+  "outputs": [
+   "placement"
+  ],
+  "params": [
+   "parts"
+  ],
+  "required": [
+   "parts"
+  ]
+ },
+ "image.pose": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "points",
+   "pose"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.recolour": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "instruction",
+   "seed",
+   "seed_offset",
+   "side"
+  ],
+  "required": [
+   "instruction"
+  ]
+ },
+ "image.refine-face": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "amount"
+  ],
+  "required": []
+ },
+ "image.remove-background": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.report": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.resize": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "filter",
+   "height",
+   "scale",
+   "width"
+  ],
+  "required": []
+ },
+ "image.set-alpha": {
+  "inputs": [
+   "image",
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.snap-pixels": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "block"
+  ],
+  "required": []
+ },
+ "image.split-alpha": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "mask"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.split-channels": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "alpha",
+   "blue",
+   "green",
+   "red"
+  ],
+  "params": [],
+  "required": []
+ },
+ "image.split-sheet": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "part_1",
+   "part_2",
+   "part_3",
+   "part_4",
+   "part_5",
+   "part_6",
+   "part_7",
+   "part_8"
+  ],
+  "params": [
+   "join",
+   "smallest",
+   "tolerance"
+  ],
+  "required": []
+ },
+ "image.sprites": {
+  "inputs": [
+   "placement"
+  ],
+  "many": [
+   "image_"
+  ],
+  "outputs": [
+   "atlas",
+   "atlas_map",
+   "report"
+  ],
+  "params": [
+   "block",
+   "colours",
+   "lattice",
+   "padding",
+   "pixel",
+   "size",
+   "split",
+   "square",
+   "svg",
+   "transparent"
+  ],
+  "required": []
+ },
+ "image.swap-colours": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "swaps",
+   "tolerance"
+  ],
+  "required": [
+   "swaps"
+  ]
+ },
+ "image.text": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "background",
+   "colour",
+   "line_spacing",
+   "padding",
+   "size",
+   "text",
+   "width"
+  ],
+  "required": [
+   "text"
+  ]
+ },
+ "image.tiles": {
+  "inputs": [],
+  "many": [
+   "image_"
+  ],
+  "outputs": [
+   "atlas",
+   "layout",
+   "resource"
+  ],
+  "params": [
+   "cell_size",
+   "pixel",
+   "seamless",
+   "tile_size"
+  ],
+  "required": []
+ },
+ "image.to-svg": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "svg"
+  ],
+  "params": [
+   "colours",
+   "smallest_px",
+   "tolerance"
+  ],
+  "required": []
+ },
+ "image.trim": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "padding"
+  ],
+  "required": []
+ },
+ "image.upscale": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "list.join": {
+  "inputs": [],
+  "many": [
+   "list_"
+  ],
+  "outputs": [
+   "list"
+  ],
+  "params": [],
+  "required": []
+ },
+ "list.make": {
+  "inputs": [],
+  "many": [
+   "item_"
+  ],
+  "outputs": [
+   "list"
+  ],
+  "params": [],
+  "required": []
+ },
+ "list.numbered": {
+  "inputs": [
+   "list"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "list.pick": {
+  "inputs": [
+   "list"
+  ],
+  "many": [],
+  "outputs": [
+   "list"
+  ],
+  "params": [
+   "numbers"
+  ],
+  "required": []
+ },
+ "list.split": {
+  "inputs": [
+   "list"
+  ],
+  "many": [],
+  "outputs": [
+   "item_1",
+   "item_2",
+   "item_3",
+   "item_4",
+   "item_5",
+   "item_6",
+   "item_7",
+   "item_8"
+  ],
+  "params": [
+   "start"
+  ],
+  "required": []
+ },
+ "market.download": {
+  "inputs": [
+   "listing"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [],
+  "required": []
+ },
+ "market.listing": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "listing"
+  ],
+  "params": [
+   "model_id",
+   "source"
+  ],
+  "required": [
+   "model_id",
+   "source"
+  ]
+ },
+ "mask.adjust": {
+  "inputs": [
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "blur",
+   "grow",
+   "invert"
+  ],
+  "required": []
+ },
+ "mask.apply": {
+  "inputs": [
+   "image",
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mask.crop": {
+  "inputs": [
+   "image",
+   "mask"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "mask",
+   "region"
+  ],
+  "params": [
+   "padding"
+  ],
+  "required": []
+ },
+ "mask.draw": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "boxes",
+   "points",
+   "radius"
+  ],
+  "required": []
+ },
+ "mask.ellipse": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "radius_x",
+   "radius_y",
+   "x",
+   "y"
+  ],
+  "required": []
+ },
+ "mask.from-alpha": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mask.rect": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "bottom",
+   "left",
+   "right",
+   "top"
+  ],
+  "required": []
+ },
+ "mask.stitch": {
+  "inputs": [
+   "image",
+   "mask",
+   "patch",
+   "region"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mask.threshold": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mask"
+  ],
+  "params": [
+   "threshold"
+  ],
+  "required": []
+ },
+ "mesh.addon": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "addon",
+   "inputs",
+   "seed",
+   "seed_offset",
+   "tool"
+  ],
+  "required": [
+   "addon",
+   "tool"
+  ]
+ },
+ "mesh.apply-textures": {
+  "inputs": [
+   "ao",
+   "base_color",
+   "mesh",
+   "metallic",
+   "normal",
+   "roughness"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "normal_convention"
+  ],
+  "required": []
+ },
+ "mesh.attach": {
+  "inputs": [
+   "mesh",
+   "part"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "across",
+   "along",
+   "scale",
+   "side",
+   "sink"
+  ],
+  "required": []
+ },
+ "mesh.bake": {
+  "inputs": [
+   "low",
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "texture_px"
+  ],
+  "required": []
+ },
+ "mesh.bake-paint": {
+  "inputs": [
+   "mesh",
+   "paint",
+   "report"
+  ],
+  "many": [],
+  "outputs": [
+   "colour",
+   "mesh",
+   "orm",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.bind-parts": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.build": {
+  "inputs": [
+   "mesh",
+   "scene"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report",
+   "scene"
+  ],
+  "params": [
+   "script"
+  ],
+  "required": [
+   "script"
+  ]
+ },
+ "mesh.change": {
+  "inputs": [
+   "mesh",
+   "script"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "textures"
+  ],
+  "required": []
+ },
+ "mesh.coarse": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "mesh.compress": {
+  "inputs": [
+   "lod1",
+   "lod2",
+   "lod3",
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "lod1",
+   "lod2",
+   "lod3",
+   "mesh"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.convert": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "file",
+   "report"
+  ],
+  "params": [
+   "format"
+  ],
+  "required": []
+ },
+ "mesh.copy": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "before",
+   "mesh"
+  ],
+  "params": [
+   "base_version",
+   "from_asset",
+   "from_version",
+   "path"
+  ],
+  "required": []
+ },
+ "mesh.extract-textures": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "ao",
+   "base_color",
+   "metallic",
+   "normal",
+   "report",
+   "roughness"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.face": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "axis"
+  ],
+  "required": []
+ },
+ "mesh.finishes": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "finishes"
+  ],
+  "required": [
+   "finishes"
+  ]
+ },
+ "mesh.fit": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "depth",
+   "height",
+   "keep_proportions",
+   "width"
+  ],
+  "required": []
+ },
+ "mesh.fix-spot": {
+  "inputs": [
+   "mesh",
+   "report",
+   "views"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "spots"
+  ],
+  "required": [
+   "spots"
+  ]
+ },
+ "mesh.from-image": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "cameras",
+   "mesh",
+   "picture",
+   "raw"
+  ],
+  "params": [
+   "seed"
+  ],
+  "required": []
+ },
+ "mesh.from-views": {
+  "inputs": [
+   "back",
+   "image",
+   "left",
+   "right"
+  ],
+  "many": [],
+  "outputs": [
+   "cameras",
+   "mesh",
+   "picture",
+   "picture_back",
+   "raw"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "mesh.graft-head": {
+  "inputs": [
+   "body",
+   "crop",
+   "cutout",
+   "head",
+   "head_cutout",
+   "rig"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "neck_cut"
+  ],
+  "required": []
+ },
+ "mesh.inspect": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.kiln": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "name",
+   "seed",
+   "seed_offset",
+   "source",
+   "style",
+   "template"
+  ],
+  "required": []
+ },
+ "mesh.level": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.lod": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "lod1",
+   "lod2",
+   "lod3"
+  ],
+  "params": [
+   "bake",
+   "levels",
+   "max_texture_px"
+  ],
+  "required": []
+ },
+ "mesh.name-parts": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "names"
+  ],
+  "required": []
+ },
+ "mesh.orbit": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "list"
+  ],
+  "params": [
+   "elevation",
+   "frames",
+   "size",
+   "transparent"
+  ],
+  "required": []
+ },
+ "mesh.origin": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "point",
+   "x",
+   "y",
+   "z"
+  ],
+  "required": []
+ },
+ "mesh.paint-from-photo": {
+  "inputs": [
+   "cameras",
+   "mesh",
+   "picture",
+   "picture_back"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.preview": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "png"
+  ],
+  "params": [
+   "size"
+  ],
+  "required": []
+ },
+ "mesh.procedural": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "height_m",
+   "name",
+   "recipe",
+   "seed"
+  ],
+  "required": []
+ },
+ "mesh.process": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "cleanup",
+   "join",
+   "make_uvs",
+   "max_texture_px",
+   "max_triangles",
+   "target_height_m",
+   "texture_format",
+   "upright"
+  ],
+  "required": []
+ },
+ "mesh.project-views": {
+  "inputs": [
+   "back",
+   "front",
+   "left",
+   "mesh",
+   "right"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "map",
+   "occlusion",
+   "sharpness",
+   "texture_px"
+  ],
+  "required": []
+ },
+ "mesh.refine": {
+  "inputs": [
+   "image",
+   "mesh",
+   "original"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "resolution",
+   "seed",
+   "seed_offset",
+   "target_faces",
+   "texture"
+  ],
+  "required": []
+ },
+ "mesh.relief": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "base",
+   "detail",
+   "height",
+   "invert",
+   "width"
+  ],
+  "required": []
+ },
+ "mesh.render": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "back",
+   "front",
+   "left",
+   "right"
+  ],
+  "params": [
+   "elevation",
+   "lens",
+   "size"
+  ],
+  "required": []
+ },
+ "mesh.repaint": {
+  "inputs": [
+   "back",
+   "image",
+   "original",
+   "original_back",
+   "shape",
+   "shape_info"
+  ],
+  "many": [],
+  "outputs": [
+   "cameras",
+   "mesh",
+   "picture",
+   "picture_back",
+   "raw"
+  ],
+  "params": [
+   "seed",
+   "seed_offset"
+  ],
+  "required": []
+ },
+ "mesh.rig": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "allow_missing",
+   "body",
+   "ears",
+   "lids",
+   "skin",
+   "target_height_m"
+  ],
+  "required": []
+ },
+ "mesh.run-script": {
+  "inputs": [
+   "code",
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report",
+   "scene"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.split-parts": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "parts"
+  ],
+  "required": []
+ },
+ "mesh.split-props": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "prop_01",
+   "report"
+  ],
+  "params": [
+   "cleanup",
+   "lod_bake",
+   "lods",
+   "max_texture_px",
+   "max_triangles",
+   "target_height_m",
+   "texture_format",
+   "upright",
+   "web_copy"
+  ],
+  "required": []
+ },
+ "mesh.turn": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "degrees",
+   "square"
+  ],
+  "required": []
+ },
+ "mesh.unwrap": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "mesh.watertight": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "base_depth",
+   "flat_base",
+   "keep_textures",
+   "texture_px",
+   "voxel_percent"
+  ],
+  "required": []
+ },
+ "preview.picture": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "png"
+  ],
+  "params": [],
+  "required": []
+ },
+ "rig.animate": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "blink",
+   "calm",
+   "loop",
+   "motions",
+   "no_fix",
+   "speed",
+   "stiff_fingers",
+   "take"
+  ],
+  "required": [
+   "motions"
+  ]
+ },
+ "rig.animate-quadruped": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "crouch",
+   "lid_blink",
+   "motions",
+   "period",
+   "stride"
+  ],
+  "required": []
+ },
+ "rig.animate-text": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "annotation",
+   "cfg",
+   "force",
+   "loop",
+   "prompts",
+   "reps",
+   "seed",
+   "take"
+  ],
+  "required": [
+   "prompts"
+  ]
+ },
+ "rig.apply-motion": {
+  "inputs": [
+   "mesh",
+   "motion"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "clip",
+   "name"
+  ],
+  "required": []
+ },
+ "rig.check-pose": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "rig.motion-from-text": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "motion"
+  ],
+  "params": [
+   "prompt",
+   "seconds",
+   "seed"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "rig.motion-from-video": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "motion"
+  ],
+  "params": [],
+  "required": []
+ },
+ "rig.move-joints": {
+  "inputs": [
+   "mesh",
+   "report"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "joints"
+  ],
+  "required": [
+   "joints"
+  ]
+ },
+ "rig.repaint": {
+  "inputs": [
+   "colour",
+   "final",
+   "orm",
+   "report"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "rig.sprite-frames": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "frame_1",
+   "frame_10",
+   "frame_11",
+   "frame_12",
+   "frame_13",
+   "frame_14",
+   "frame_15",
+   "frame_16",
+   "frame_2",
+   "frame_3",
+   "frame_4",
+   "frame_5",
+   "frame_6",
+   "frame_7",
+   "frame_8",
+   "frame_9",
+   "sheet"
+  ],
+  "params": [
+   "clip",
+   "elevation",
+   "frames",
+   "size",
+   "view"
+  ],
+  "required": []
+ },
+ "rig.still-there": {
+  "inputs": [
+   "after",
+   "before"
+  ],
+  "many": [],
+  "outputs": [],
+  "params": [],
+  "required": []
+ },
+ "rig.unity-names": {
+  "inputs": [
+   "mesh"
+  ],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [],
+  "required": []
+ },
+ "sprite.rotations": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "layout",
+   "sheet"
+  ],
+  "params": [
+   "directions",
+   "padding"
+  ],
+  "required": []
+ },
+ "sprite.sheet": {
+  "inputs": [],
+  "many": [
+   "image_"
+  ],
+  "outputs": [
+   "layout",
+   "sheet"
+  ],
+  "params": [
+   "columns",
+   "padding"
+  ],
+  "required": []
+ },
+ "text.join": {
+  "inputs": [],
+  "many": [
+   "text_"
+  ],
+  "outputs": [
+   "text"
+  ],
+  "params": [
+   "delimiter"
+  ],
+  "required": []
+ },
+ "text.profile": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "text"
+  ],
+  "params": [
+   "description",
+   "kind",
+   "name",
+   "scene"
+  ],
+  "required": []
+ },
+ "text.script": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "script"
+  ],
+  "params": [
+   "script"
+  ],
+  "required": [
+   "script"
+  ]
+ },
+ "text.shots": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "shot_1",
+   "shot_2",
+   "shot_3",
+   "shot_4"
+  ],
+  "params": [
+   "preset",
+   "subject"
+  ],
+  "required": []
+ },
+ "text.value": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "text"
+  ],
+  "params": [
+   "text"
+  ],
+  "required": [
+   "text"
+  ]
+ },
+ "tile.edges": {
+  "inputs": [
+   "image",
+   "outer"
+  ],
+  "many": [],
+  "outputs": [
+   "layout",
+   "sheet"
+  ],
+  "params": [
+   "border",
+   "pixel",
+   "tile_size"
+  ],
+  "required": []
+ },
+ "tile.preview": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "times"
+  ],
+  "required": []
+ },
+ "tile.seamless": {
+  "inputs": [
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image",
+   "report"
+  ],
+  "params": [],
+  "required": []
+ },
+ "utility.comment": {
+  "inputs": [],
+  "many": [],
+  "outputs": [],
+  "params": [
+   "replies",
+   "resolved",
+   "text"
+  ],
+  "required": []
+ },
+ "utility.note": {
+  "inputs": [],
+  "many": [],
+  "outputs": [],
+  "params": [
+   "text"
+  ],
+  "required": []
+ },
+ "utility.reroute": {
+  "inputs": [
+   "in"
+  ],
+  "many": [],
+  "outputs": [
+   "out"
+  ],
+  "params": [],
+  "required": []
+ },
+ "version.edit": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "version.graft-parts": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "body",
+   "crop",
+   "cutout",
+   "head",
+   "head_cutout",
+   "rig"
+  ],
+  "params": [
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "version.model": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh"
+  ],
+  "params": [
+   "rigged",
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "version.part": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "part",
+   "version"
+  ],
+  "required": [
+   "part",
+   "version"
+  ]
+ },
+ "version.picture": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "version.rig": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report"
+  ],
+  "params": [
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "version.skin-base": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "final",
+   "final_report",
+   "input",
+   "input_back",
+   "mesh",
+   "report",
+   "shape",
+   "shape_info"
+  ],
+  "params": [
+   "back",
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "version.spot-base": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "mesh",
+   "report",
+   "views"
+  ],
+  "params": [
+   "version"
+  ],
+  "required": [
+   "version"
+  ]
+ },
+ "video.between": {
+  "inputs": [
+   "list"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "frames",
+   "height",
+   "prompt",
+   "seed",
+   "steps",
+   "width"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "video.crop": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "box"
+  ],
+  "required": []
+ },
+ "video.cut": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "end",
+   "reverse",
+   "speed",
+   "start"
+  ],
+  "required": []
+ },
+ "video.extend": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "frames",
+   "height",
+   "prompt",
+   "seed",
+   "steps",
+   "width"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "video.frames": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "list"
+  ],
+  "params": [
+   "end",
+   "fps",
+   "start",
+   "width"
+  ],
+  "required": []
+ },
+ "video.from-frames": {
+  "inputs": [
+   "list"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "fps"
+  ],
+  "required": []
+ },
+ "video.generate": {
+  "inputs": [],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "frames",
+   "height",
+   "prompt",
+   "seed",
+   "steps",
+   "width"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "video.join": {
+  "inputs": [
+   "video_1",
+   "video_2",
+   "video_3",
+   "video_4"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "cuts",
+   "fps",
+   "height",
+   "width"
+  ],
+  "required": []
+ },
+ "video.lipsync": {
+  "inputs": [
+   "audio",
+   "image",
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [],
+  "required": []
+ },
+ "video.match-colour": {
+  "inputs": [
+   "image",
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "fps"
+  ],
+  "required": []
+ },
+ "video.pick-frame": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "time"
+  ],
+  "required": []
+ },
+ "video.refine-faces": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "amount",
+   "fps"
+  ],
+  "required": []
+ },
+ "video.remove-background": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "background",
+   "colour",
+   "end",
+   "fps",
+   "start",
+   "tolerance"
+  ],
+  "required": []
+ },
+ "video.resize": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "scale"
+  ],
+  "required": []
+ },
+ "video.restyle": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "frames",
+   "height",
+   "prompt",
+   "seed",
+   "steps",
+   "strength",
+   "width"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "video.sprites": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "list",
+   "sheet"
+  ],
+  "params": [
+   "background",
+   "columns",
+   "end",
+   "fps",
+   "size",
+   "start",
+   "tolerance"
+  ],
+  "required": []
+ },
+ "video.swap": {
+  "inputs": [
+   "image",
+   "mask",
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "video"
+  ],
+  "params": [
+   "frames",
+   "height",
+   "prompt",
+   "seed",
+   "steps",
+   "width"
+  ],
+  "required": [
+   "prompt"
+  ]
+ },
+ "video.track": {
+  "inputs": [
+   "video"
+  ],
+  "many": [],
+  "outputs": [
+   "cut",
+   "mask",
+   "report"
+  ],
+  "params": [
+   "fps",
+   "point",
+   "time"
+  ],
+  "required": []
+ }
+}

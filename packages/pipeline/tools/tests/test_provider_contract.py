@@ -18,14 +18,11 @@ import re
 import time
 import unittest
 
-from tools.core import optin
-from tools.core.hardware import Accelerator, Hardware
-from tools.core.licensing import CLASSIFICATIONS, LicenceRecord
-from tools.core.providers import (
-    KINDS, NOT_INSTALLED,
-    Capability, Provider, ProviderStatus, Registry, Requirements, assess,
-    default_registry,
-)
+from hephaestus import optin
+from hephaestus.hardware import Accelerator, Hardware
+from hephaestus.licensing import CLASSIFICATIONS, LicenceRecord
+from hephaestus.providers import (
+    KINDS, NOT_INSTALLED, Capability, Provider, ProviderStatus, Registry, Requirements, assess, default_registry)
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 

@@ -1,5 +1,46 @@
 # Agent handoff
 
+## 2026-12-31: restructure, phase 0 (branch `docs/restructure-plan`)
+
+- Plans: `PLAN_RESTRUCTURE.md`, `PLAN_VIDEO_APP.md`; decision: ADR 0013.
+- Added `test_project_boundaries.py` (22 upward imports listed) and `test_contracts.py`.
+- `apps/server/tests/test_boundaries.py`: the template part does not import the studio. The web code
+  has no boundary check yet.
+- Repositories `hephaestus`, `muse`, `dionysus` created (empty), cloned next to `apollo`.
+- Phase 1 done: no engine module imports a higher project (12 entries into games remain, for phase
+  2). Providers register through `PROVIDERS` in their module; `order` keeps the old order. The app
+  profile (`core/profile.py`, `core/apollo_profile.py`) gives the name, asset choices and file
+  rules. `workflow/records.py` is split, with `versions.py`. The server's knowledge of library files
+  is in `studio/library_format.py`, checked against the engine by a test.
+- Phase 3, in `prometheus-shadcn` (branch `refactor/platform-packages`): Apollo's assistant work is
+  back in the template (with `show_ui` and the skill tools, which the plan had in `muse`), and the
+  server is the packages `platform`, `assistant` and `automation` in `apps/server/packages`, all
+  adding to the one `prometheus` import name. Left: merge it, then `update-app` Apollo. A trial had
+  conflicts where both sides carry the same changes; updating first to the commit that brought the
+  work back (`2953ef5`), then to the split, should keep git's renames. Apollo's own imports of
+  `load_ai_settings` move to `prometheus.api.ai_settings`, and its `show_ui` should come from
+  `prometheus.assistant.interface.ui_tools`.
+- Phase 2: the code is in `packages/{hephaestus,muse,apollo}` (import names `hephaestus`, `muse`,
+  `apollo_games`); `packages/pipeline` keeps `python -m tools`, old module names (`tools/_alias.py`,
+  `_moved.py`), `config/`, `qa/` and the app's tests. What spans packages comes from the app profile
+  (`apollo_games/profile.py`). Phase 2 is done: the engine's and `muse`'s tests are in their own
+  packages and run without games; each model has its folder in `muse/models/<name>/` (provider,
+  install, `component.py` with its Downloads rows); commands and downloads are found by themselves.
+  Not moved: the licence opt-in warnings of some models stay in the engine (they gate approval), and
+  built-in pipelines are one `muse` registry, so an app cannot add its own yet (phase 5a).
+- Known, older than the split: `apollo_games/test/unreal.py` imports `tools.unreal.runner`, which
+  does not exist.
+- Not verified: the container image build, Windows, Linux, any real model run after the move.
+- Plugins are now in the plan (§3.6, phase 5a).
+- Fixed on the way: `.usdz` files in a project are now offered for import.
+- Moved to phase 2, so files move once: renaming `tools` into packages, and one folder per model
+  (components are still listed by hand).
+- Tests on macOS: server 294 passed, 1 skipped, ruff clean. Engine 32 and `muse` 273 (1 skipped)
+  passed; app 293 run, 2 errors because the system Python has no `numpy`. Windows, Linux and the web
+  checks not run.
+- Trial: one Wan 2.1 VACE image-to-video clip (576x320, 33 frames, 20 steps) took 29 min and was not
+  usable.
+
 ## 2026-12-31: Direct3D-V3 as `mesh.refine` (branch `feat/direct3d-v3`)
 
 - See `PIPELINES.md` §2j2. `direct3d_setup.py` pins upstream, weights, encoder, FlashAttention and

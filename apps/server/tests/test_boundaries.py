@@ -1,0 +1,29 @@
+"""The template's part of the server never imports Apollo's studio, so it can move back to the
+template as packages (ADR 0013). The studio plugs in through `features/studio.py`."""
+
+import ast
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "prometheus"
+
+
+def _imports(path: Path) -> set[str]:
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text("utf-8"))):
+        if isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            found |= {f"{node.module}.{alias.name}" for alias in node.names}
+        elif isinstance(node, ast.Import):
+            found |= {alias.name for alias in node.names}
+    return found
+
+
+def test_only_the_feature_imports_the_studio():
+    plug = SOURCE / "features" / "studio.py"
+    wrong = [
+        str(path.relative_to(SOURCE))
+        for path in SOURCE.rglob("*.py")
+        if path != plug
+        and "studio" not in path.relative_to(SOURCE).parts[:1]
+        and any(f"{name}.".startswith("prometheus.studio.") for name in _imports(path))
+    ]
+    assert wrong == []

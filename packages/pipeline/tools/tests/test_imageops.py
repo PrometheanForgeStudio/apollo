@@ -7,12 +7,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import imageops, workflow, workflow_library
-from tools.core.assets import Library
-from tools.core.game_templates import GAME_TEMPLATES
-from tools.core.imageops.base import Image
-from tools.core.pipeline import run
-from tools.core.providers import default_registry
+from muse import imageops, workflow_library
+from hephaestus import workflow
+from hephaestus.assets import Library
+from apollo_games.game_templates import GAME_TEMPLATES
+from muse.imageops.base import Image
+from hephaestus.pipeline import run
+from hephaestus.providers import default_registry
 
 RED, GREEN, BLUE, WHITE, CLEAR = (255, 0, 0, 255), (0, 255, 0, 255), (0, 0, 255, 255), (255, 255, 255, 255), (0, 0, 0, 0)
 

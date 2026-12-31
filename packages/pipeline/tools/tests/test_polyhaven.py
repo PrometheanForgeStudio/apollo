@@ -9,9 +9,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import polyhaven
-from tools.core.assets import Library
-from tools.core.cli import add_parsers, handle
+from muse import polyhaven
+from hephaestus.assets import Library
+from hephaestus.cli import add_parsers, handle
 
 
 def cli(argv):

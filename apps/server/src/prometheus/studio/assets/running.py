@@ -1,6 +1,5 @@
 """Planning, starting and carrying on pipeline and command runs."""
 
-import json
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -16,6 +15,7 @@ from prometheus.studio.assets.ids import (
     check,
 )
 from prometheus.studio.assets.library import show
+from prometheus.studio.library_format import version_records
 from prometheus.studio.pipeline import PipelineError, run_json, run_text
 from prometheus.studio.projects import Project
 from prometheus.studio.runs import RunStore
@@ -39,11 +39,7 @@ def past_minutes(project: Project, pipeline: str) -> dict | None:
     Only the stages' own time counts, not the wait for a person at an approval. None until three
     versions have finished; nothing is guessed."""
     took = []
-    for file in project.library.glob("*/*/version.json"):
-        try:
-            record = json.loads(file.read_text("utf-8"))
-        except (OSError, ValueError):
-            continue
+    for record in version_records(project.library):
         if record.get("pipeline") != pipeline or record.get("status") != "completed":
             continue
         if any(s.get("from") for s in record["stages"].values()):

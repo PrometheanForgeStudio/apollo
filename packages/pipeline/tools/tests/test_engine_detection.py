@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import engines
+from apollo_games import engines
 
 MARKERS = {
     "bevy": ("Cargo.toml", '[dependencies]\nbevy = "0.16"\n'),

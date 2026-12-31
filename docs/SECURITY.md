@@ -21,7 +21,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 
 ### What an agent writes and Apollo runs
 
-On macOS these run under `sandbox-exec` (`tools/core/sandbox.py`): agents' Blender build scripts, and the same scripts as `mesh.build` steps of a workflow (which also wait for a person);
+On macOS these run under `sandbox-exec` (`packages/hephaestus/src/hephaestus/sandbox.py`): agents' Blender build scripts, and the same scripts as `mesh.build` steps of a workflow (which also wait for a person);
 a Godot game's tests, simulation, editor script, window, export and played build; and a web game's tests,
 simulation and build. Game runs are sandboxed in the main folder and on task branches alike.
 
@@ -141,7 +141,7 @@ libraries set offline. A pickled `.ckpt` is never listed.
 
 ## 6. Licence safety (legal, not security, but enforced the same way)
 
-- `tools/lib/licences.py` deny-list (MusicGen, AudioGen, AudioLDM2, FLUX.1-dev, FLUX.2 klein 9B,
+- `packages/hephaestus/src/hephaestus/lib/licences.py` deny-list (MusicGen, AudioGen, AudioLDM2, FLUX.1-dev, FLUX.2 klein 9B,
   Qwen-Image-2.1, Hunyuan*, SDXL Turbo…) gives the warning text for a model name.
 - **rembg's default model is BRIA RMBG (non-commercial)**: any background-removal provider must pass
   an explicit model (BiRefNet) and the deny-list gains `rmbg`/`bria`.

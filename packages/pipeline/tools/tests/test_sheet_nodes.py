@@ -4,11 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.imageops import OPERATIONS
-from tools.core.pipeline import RunState
-from tools.core.providers.contract import StageContext
-from tools.core.workflow.catalog.export import file as export_file
-from tools.core.workflow.compiler import compile_workflow
+from muse.imageops import OPERATIONS
+from hephaestus.pipeline import RunState
+from hephaestus.providers.contract import StageContext
+from muse.workflow.catalog.export import file as export_file
+from hephaestus.workflow.compiler import compile_workflow
 from tools.tests.test_basic_nodes import graph, node
 
 try:

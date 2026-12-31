@@ -110,7 +110,7 @@ pieces), its assessment for this machine (`suitable`, `reduced`, `not-installed`
 
 ## 6. Engines
 
-An engine is a first-class export target declared in `packages/pipeline/tools/core/engines.py` (`Engine` dataclass,
+An engine is a first-class export target declared in `packages/apollo/src/apollo_games/engines.py` (`Engine` dataclass,
 lazy registry `get()`). Each engine declares its import-check capability, a verdict function that turns the
 provider's import report into a validation report, and whether a missing import-check provider is optional.
 
@@ -128,7 +128,7 @@ the package stage carries `marks="exported"`.
 
 ### Approval gates (human-in-the-loop)
 
-A stage can declare `approval="before"` or `approval="after"` (defined in `packages/pipeline/tools/core/approvals.py`,
+A stage can declare `approval="before"` or `approval="after"` (defined in `packages/hephaestus/src/hephaestus/approvals.py`,
 states `pending / approved / rejected`, recorded under `approvals` in `version.json`):
 
 - `before`: the run pauses with status `awaiting-approval` (exit 0, not a failure) before the stage starts;

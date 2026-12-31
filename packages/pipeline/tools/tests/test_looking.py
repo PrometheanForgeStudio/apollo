@@ -9,9 +9,9 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tools.core import finishes, outputs, threemf
-from tools.core.assets import Library
-from tools.core.providers.blender import blender_exe
+from muse import finishes, outputs, threemf
+from hephaestus.assets import Library
+from muse.providers.blender import blender_exe
 from tools.tests.test_core import BOX, BOX_IDX, make_glb
 
 ROOT = Path(__file__).resolve().parents[2]

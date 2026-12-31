@@ -8,11 +8,15 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, direct3d_setup as setup, gpu, optin, workflow_library
-from tools.core.providers import NOT_INSTALLED, ProviderStatus, assess
-from tools.core.providers.direct3d import Direct3DV3
-from tools.core.providers.direct3d_inputs import Direct3DNormals, VecShape
-from tools.core.workflow.catalog import NODE_TYPES
+from muse.models.direct3d import install as setup
+from muse import workflow_library
+from hephaestus import gpu, optin
+
+from hephaestus.components import installer as components
+from hephaestus.providers import NOT_INSTALLED, ProviderStatus, assess
+from muse.models.direct3d.provider import Direct3DV3
+from muse.models.direct3d.inputs_provider import Direct3DNormals, VecShape
+from muse.workflow.catalog import NODE_TYPES
 
 
 class Direct3DTests(unittest.TestCase):
@@ -42,7 +46,7 @@ class Direct3DTests(unittest.TestCase):
             (self.root / "direct3d.glb").write_bytes(b"glTF")
 
         with mock.patch.object(setup, "missing", return_value=[]), \
-                mock.patch("tools.core.procs.run", side_effect=fake):
+                mock.patch("hephaestus.procs.run", side_effect=fake):
             return Direct3DV3().run(self.context(**params)), calls[0]
 
     def test_geometry_needs_no_approval_and_loads_no_painter(self):
@@ -67,7 +71,7 @@ class Direct3DTests(unittest.TestCase):
         self.assertFalse(components.get("direct3d-texture").installable)
 
     def test_the_provider_is_not_off_for_the_painters_licence(self):
-        with mock.patch("tools.core.hardware.Hardware") as hardware:
+        with mock.patch("hephaestus.hardware.Hardware") as hardware:
             hardware.os, hardware.accelerator_kinds, hardware.memory_gb = "linux", {"cuda"}, 64.0
             self.assertEqual(assess(Direct3DV3(), hardware, ProviderStatus(False)).level, NOT_INSTALLED)
 
@@ -108,8 +112,8 @@ class Direct3DTests(unittest.TestCase):
             with self.subTest(script), mock.patch.object(setup, "missing", return_value=[]), \
                     mock.patch.object(Path, "is_file", return_value=True), \
                     mock.patch.object(optin, "accepted", return_value={"country": "US"}), \
-                    mock.patch("tools.core.providers.direct3d_inputs.has_alpha", return_value=True), \
-                    mock.patch("tools.core.procs.run", side_effect=fake):
+                    mock.patch("muse.models.direct3d.inputs_provider.has_alpha", return_value=True), \
+                    mock.patch("hephaestus.procs.run", side_effect=fake):
                 provider.run(self.context(seed=5))
             self.assertTrue(calls[0][1].endswith(script))
             self.assertIn(str(setup.engine_dir() / "models" / ("vecshape" if out == "coarse.glb" else "qwen")),

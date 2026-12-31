@@ -1,9 +1,9 @@
 """What an agent is making, to look at while it works: the last build picture, and the
 newest files in the library. Both are read-only, and work whichever agent is doing the making."""
 
-import json
 import time
 
+from prometheus.studio.library_format import asset_record
 from prometheus.studio.projects import Project
 
 SHOWN = {
@@ -52,10 +52,7 @@ def files(project: Project, asset: str, version: str) -> dict:
             continue
     if not found:
         return {}
-    try:
-        name = json.loads((project.library / asset / "asset.json").read_text("utf-8"))["name"]
-    except (OSError, ValueError, KeyError):
-        name = asset
+    name = (asset_record(project.library / asset) or {}).get("name") or asset
     listed = [{"path": path, "updated": written} for written, path in sorted(found, reverse=True)]
     return {"asset": asset, "version": version, "name": name, "files": listed[:MOST]}
 

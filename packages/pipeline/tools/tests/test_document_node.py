@@ -5,11 +5,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import pdf_setup
-from tools.core.providers.contract import StageContext
-from tools.core.providers.document import DocumentReader
-from tools.core.providers.importer import FileImport
-from tools.core.workflow.compiler import compile_workflow
+from muse.models.pdf import install as pdf_setup
+from hephaestus.providers.contract import StageContext
+from muse.models.pdf.provider import DocumentReader
+from muse.providers.importer import FileImport
+from hephaestus.workflow.compiler import compile_workflow
 from tools.tests.test_basic_nodes import graph, node
 
 

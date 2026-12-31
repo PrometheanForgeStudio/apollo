@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import roblox
-from tools.lib.ai_defaults import mlx_venv_python
+from apollo_games import roblox
+from muse.lib.ai_defaults import mlx_venv_python
 
 
 def _has_worker_packages() -> bool:

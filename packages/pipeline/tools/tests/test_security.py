@@ -11,8 +11,8 @@ import os
 import unittest
 from unittest import mock
 
-from tools.core.providers import Registry
-from tools.core.plugins import load_plugins
+from hephaestus.providers import Registry
+from hephaestus.plugins import load_plugins
 
 
 class PluginSecurityTest(unittest.TestCase):
@@ -81,7 +81,7 @@ class GoodPlugin:
     licences = []
 
     def detect(self):
-        from tools.core.providers import ProviderStatus
+        from hephaestus.providers import ProviderStatus
         return ProviderStatus(True, "1.0.0", None, message="ok")
 
     def run(self, ctx):

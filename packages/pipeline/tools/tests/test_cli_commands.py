@@ -7,17 +7,22 @@ import pkgutil
 import sys
 import tempfile
 import unittest
+from importlib import import_module
 from unittest import mock
 
-from tools.core import cli, outputs
-from tools.core.cli import asset
-from tools.lib import cli as entry
+from hephaestus import cli
+from muse import outputs
+from muse.cli import asset
+from apollo_games.lib import cli as entry
 
 
 class CommandModulesTest(unittest.TestCase):
-    def test_every_command_module_is_listed(self):
-        modules = {m.name for m in pkgutil.iter_modules(cli.__path__)} - {"output"}
-        self.assertEqual(modules, {command.__name__.rsplit(".", 1)[1] for command in cli.COMMANDS})
+    def test_every_command_module_is_found_once(self):
+        packages = (cli.__name__, "muse.cli")
+        modules = {f"{p}.{m.name}" for p in packages for m in pkgutil.iter_modules(import_module(p).__path__)}
+        self.assertEqual(modules - {"hephaestus.cli.output"}, {command.__name__ for command in cli.commands()})
+        orders = [command.ORDER for command in cli.commands()]
+        self.assertEqual(sorted(set(orders)), orders)
 
     def test_every_asset_command_has_a_handler(self):
         parser = entry.build_parser()

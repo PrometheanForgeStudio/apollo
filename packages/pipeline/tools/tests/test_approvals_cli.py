@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.approvals import PENDING, set_approval
-from tools.core.assets import Library
+from hephaestus.approvals import PENDING, set_approval
+from hephaestus.assets import Library
 
 
 class PendingApprovalsCliTest(unittest.TestCase):

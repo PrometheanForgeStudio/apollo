@@ -1,25 +1,17 @@
 """Copying another library's assets into a project."""
 
-import json
 import os
 import shutil
 from pathlib import Path
 
+from prometheus.studio.library_format import is_asset
 from prometheus.studio.projects import Project, ProjectError, existing_folder
-
-
-def _is_asset(folder: Path) -> bool:
-    try:
-        record = json.loads((folder / "asset.json").read_text("utf-8"))
-        return str(record["schema"]).startswith("apollo.asset/")
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
 
 
 def _find_assets(origin: Path, library: Path) -> list[Path]:
     """Every asset folder in `origin`. Hidden folders and the project's own library are left out,
     a linked folder is taken only if it is an asset itself, and an asset is not searched inside."""
-    if _is_asset(origin):
+    if is_asset(origin):
         return [origin]
     found = []
     for root, folders, _ in os.walk(origin):
@@ -28,7 +20,7 @@ def _find_assets(origin: Path, library: Path) -> list[Path]:
             folder = Path(root) / name
             if name.startswith(".") or folder == library:
                 continue
-            if _is_asset(folder):
+            if is_asset(folder):
                 found.append(folder)
             else:
                 deeper.append(name)

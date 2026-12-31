@@ -29,7 +29,8 @@ def wrap(
     tmp.mkdir(exist_ok=True)
     access.write += [access.home, tmp]  # the last is what sandbox.py makes the temporary folder
     settings = pipeline_settings()
-    wrap = [settings.python, "-I", str(settings.pipeline_dir / "tools" / "core" / "sandbox.py")]
+    script = settings.pipeline_dir.parent / "hephaestus" / "src" / "hephaestus" / "sandbox.py"
+    wrap = [settings.python, "-I", str(script)]
     if access.window:
         wrap.append("--window")
     # A copy's `.git` says where its repository is: Apollo runs git there, unsandboxed.

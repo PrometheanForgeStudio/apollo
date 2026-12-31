@@ -11,11 +11,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import diffusion, workflow
-from tools.core.game_templates import GAME_TEMPLATES
-from tools.core.providers import default_registry
-from tools.core.workflow import packs
-from tools.core.workflow.catalog import NODE_TYPES
+from muse import diffusion
+from hephaestus import workflow
+from apollo_games.game_templates import GAME_TEMPLATES
+from hephaestus.providers import default_registry
+from hephaestus.workflow import packs
+from hephaestus.workflow.registry import NODE_TYPES
 
 TEXT_KEY = "model.diffusion_model.input_blocks.1.1.transformer_blocks.0.attn2.to_k.weight"
 UNET_KEY = "model.diffusion_model.input_blocks.0.0.weight"
@@ -139,7 +140,7 @@ class Graphs(Fixture):
 
     def test_the_provider_runs_apollos_code_in_the_ai_python(self):
         provider = default_registry().get("diffusers")
-        with mock.patch("tools.core.providers.diffusion.ai_python", lambda: None):
+        with mock.patch("muse.models.diffusion.provider.ai_python", lambda: None):
             status = provider.detect()
         self.assertFalse(status.installed)
         self.assertIn("the AI Python environment", status.missing)
