@@ -4,10 +4,10 @@ from typing import Any, Literal
 
 from pydantic_ai import BinaryContent, ModelRetry, RunContext, Tool
 
+from hephaestus_server.process import PipelineError
 from prometheus.studio import assets
 from prometheus.studio.agent_context import active_project
 from prometheus.studio.page import HUB, NoPage, png
-from prometheus.studio.pipeline import PipelineError
 from prometheus.tooling import ToolContext
 
 View = Literal["angle", "front", "back", "left", "right", "top", "bottom"]

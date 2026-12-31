@@ -1,5 +1,16 @@
 # Agent handoff
 
+## 2026-12-31: restructure, phase 4, engine server (branch `feat/engine-server`)
+
+- `packages/engine-server` (`hephaestus_server`): the run store, engine process calls, command forms,
+  workflow files, asset runs, and their routes (runs, workflows, providers). It never imports the
+  studio; Apollo gives it projects, keys and file names in `prometheus/studio/engine_host.py`.
+- Stayed in Apollo: `/connected`, `/blender-helpers`, the list of commands agents may not run
+  (`studio/agent_commands.py`).
+- Server: 298 passed, 1 skipped; ruff clean; the OpenAPI is identical to `main`. The server image builds and starts (web stage skipped: Docker
+  ran out of memory here). Not checked: the full image, Windows, browser tests, a real run.
+- Next: `studio-server` with the two protocols (PLAN_RESTRUCTURE §3.3), its own pull request.
+
 ## 2026-12-31: restructure, phase 0 (branch `docs/restructure-plan`)
 
 - Plans: `PLAN_RESTRUCTURE.md`, `PLAN_VIDEO_APP.md`; decision: ADR 0013.
@@ -11,7 +22,7 @@
   2). Providers register through `PROVIDERS` in their module; `order` keeps the old order. The app
   profile (`core/profile.py`, `core/apollo_profile.py`) gives the name, asset choices and file
   rules. `workflow/records.py` is split, with `versions.py`. The server's knowledge of library files
-  is in `studio/library_format.py`, checked against the engine by a test.
+  is in `hephaestus_server/library_format.py`, checked against the engine by a test.
 - Phase 3 done (branch `feat/template-packages`): Apollo is on the template's server packages
   `platform`, `assistant` and `automation` (`apps/server/packages`, template `efbecf4`), taken with
   `update-app` in two steps. The studio's `show_ui` now builds on the template's

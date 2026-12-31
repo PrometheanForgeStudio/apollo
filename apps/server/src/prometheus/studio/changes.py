@@ -15,7 +15,7 @@ from pathlib import Path
 
 from watchfiles import Change, DefaultFilter, awatch
 
-from prometheus.studio.library_format import ASSET_FILE, VERSION_FILE
+from hephaestus_server.library_format import ASSET_FILE, VERSION_FILE
 
 RECHECK_MS = 1000
 """How often a folder that did not exist yet is looked for."""

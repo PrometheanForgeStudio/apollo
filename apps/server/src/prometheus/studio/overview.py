@@ -9,7 +9,7 @@ All are files in the project, so they can be committed with the game.
 
 import logging
 
-from prometheus.studio.pipeline import PipelineError, run_json
+from hephaestus_server.process import PipelineError, run_json
 from prometheus.studio.project_files import home, write
 from prometheus.studio.projects import Project, ProjectError
 

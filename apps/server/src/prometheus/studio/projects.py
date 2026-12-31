@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from hephaestus_server.host import WorkspaceError
 from prometheus.studio.env import pipeline_settings
 
 DEFAULT = "default"
@@ -26,7 +27,7 @@ SCHEMA = "apollo.project/1"
 _lock = threading.Lock()
 
 
-class ProjectError(ValueError):
+class ProjectError(WorkspaceError):
     pass
 
 

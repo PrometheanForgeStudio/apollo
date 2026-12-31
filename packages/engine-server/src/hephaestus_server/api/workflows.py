@@ -8,12 +8,12 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from hephaestus_server import workflows
+from hephaestus_server.api.common import Active, EngineRoute, Runs, require_person
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import workflows
-from prometheus.studio.api.common import Active, Runs, StudioRoute, require_person
 
-router = APIRouter(route_class=StudioRoute)
+router = APIRouter(route_class=EngineRoute)
 
 
 class WorkflowIn(BaseModel):

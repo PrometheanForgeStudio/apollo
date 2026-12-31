@@ -3,3 +3,5 @@
 The pipeline itself lives in packages/pipeline and runs as a separate process (`python -m
 tools`), so what the web does is exactly what the command line does.
 """
+
+from prometheus.studio import engine_host as engine_host

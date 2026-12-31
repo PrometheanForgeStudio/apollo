@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from hephaestus_server.process import run_json
 from prometheus.studio.assets.ids import (
     ASSET_ID,
     BUILD,
@@ -14,7 +15,6 @@ from prometheus.studio.assets.ids import (
     VERSION,
     check,
 )
-from prometheus.studio.pipeline import run_json
 from prometheus.studio.projects import Project
 
 

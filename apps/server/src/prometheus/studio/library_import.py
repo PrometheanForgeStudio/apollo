@@ -4,7 +4,7 @@ import os
 import shutil
 from pathlib import Path
 
-from prometheus.studio.library_format import is_asset
+from hephaestus_server.library_format import is_asset
 from prometheus.studio.projects import Project, ProjectError, existing_folder
 
 

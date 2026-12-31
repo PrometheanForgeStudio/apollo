@@ -10,6 +10,7 @@ FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS server
 WORKDIR /app/apps/server
 ENV UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=0
 COPY apps/server .
+COPY packages/engine-server /app/packages/engine-server
 RUN uv sync --locked --no-dev
 
 FROM python:3.13-slim-bookworm
@@ -17,6 +18,7 @@ RUN useradd --uid 10001 --create-home app && install -d -o app -g app -m 700 /da
 COPY --from=server /app/apps/server /app/apps/server
 # The asset pipeline the studio runs (standard library only).
 COPY packages/pipeline /app/packages/pipeline
+COPY packages/engine-server /app/packages/engine-server
 COPY packages/hephaestus /app/packages/hephaestus
 COPY packages/muse /app/packages/muse
 COPY packages/apollo /app/packages/apollo

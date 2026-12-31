@@ -19,6 +19,8 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic_ai import BinaryContent
 from sqlmodel import Session, col, select
 
+from hephaestus_server.run_log import tail
+from hephaestus_server.runs import RunStore
 from prometheus.api.ai_settings import load_ai_settings
 from prometheus.api.chat import start_reply
 from prometheus.assistant import history
@@ -26,7 +28,6 @@ from prometheus.auth.deps import AdminUser
 from prometheus.db.models import AiConversation, User
 from prometheus.studio import team
 from prometheus.studio.projects import ProjectStore
-from prometheus.studio.runs import RunStore, tail
 
 log = logging.getLogger(__name__)
 

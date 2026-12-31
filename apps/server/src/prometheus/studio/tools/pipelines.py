@@ -4,11 +4,12 @@ from typing import Any
 
 from pydantic_ai import ModelRetry, RunContext
 
-from prometheus.studio import assets, commands
+from hephaestus_server import commands
+from hephaestus_server.process import PipelineError, run_json
+from hephaestus_server.run_log import tail
+from hephaestus_server.runs import RunStore
+from prometheus.studio import agent_commands, assets
 from prometheus.studio.agent_context import active_project, audit_call
-from prometheus.studio.pipeline import PipelineError, run_json
-from prometheus.studio.run_log import tail
-from prometheus.studio.runs import RunStore
 from prometheus.studio.tools.common import refused
 from prometheus.tooling import ToolContext
 
@@ -135,7 +136,7 @@ def list_commands(ctx: RunContext[ToolContext], name: str = "") -> Any:
     Args:
         name: A command from this list, like "polyhaven search".
     """
-    found = commands.for_agents(commands.tree(active_project(ctx)))
+    found = agent_commands.for_agents(commands.tree(active_project(ctx)))
     if not name:
         return [{"name": n, "help": c.get("help") or ""} for n, c in found.items()]
     command = _command(found, name)
@@ -148,8 +149,8 @@ def list_commands(ctx: RunContext[ToolContext], name: str = "") -> Any:
 
 
 def _command(found: dict[str, dict], name: str) -> dict:
-    if name in commands.NOT_FOR_AGENTS:
-        raise ModelRetry(commands.NOT_FOR_AGENTS[name])
+    if name in agent_commands.NOT_FOR_AGENTS:
+        raise ModelRetry(agent_commands.NOT_FOR_AGENTS[name])
     if name not in found:
         raise ModelRetry("No such command. See list_commands.")
     return found[name]
@@ -166,7 +167,7 @@ def run_command(
         values: Values by `dest`, from list_commands with this command's name.
     """
     project = active_project(ctx)
-    found = _command(commands.for_agents(commands.tree(project)), command)
+    found = _command(agent_commands.for_agents(commands.tree(project)), command)
     values = values or {}
     unknown = set(values) - {o["dest"] for o in found["options"]}
     if unknown:

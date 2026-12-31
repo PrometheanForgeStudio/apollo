@@ -80,7 +80,7 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 
 ```bash
 pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
-cd apps/server && uv run ruff check . && uv run pytest -q
+cd apps/server && uv run ruff check . ../../packages/engine-server && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
 cd packages/hephaestus && python3 -m unittest discover -s tests -t .
 cd packages/muse && python3 -m unittest discover -s tests -t .

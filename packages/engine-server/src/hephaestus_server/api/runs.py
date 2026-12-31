@@ -1,4 +1,4 @@
-"""Connected agents, commands, and runs with their log."""
+"""Commands, and runs with their log."""
 
 from __future__ import annotations
 
@@ -10,18 +10,13 @@ from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from hephaestus_server import asset_runs, commands
+from hephaestus_server.api.common import Active, EngineRoute, Runs, require_person
+from hephaestus_server.runs import ACTIVE, RunStore
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets, commands, connected
-from prometheus.studio.api.common import Active, Runs, StudioRoute, require_person
-from prometheus.studio.runs import ACTIVE, RunStore
 
-router = APIRouter(route_class=StudioRoute)
-
-
-@router.get("/connected")
-def get_connected(project: Active) -> list:
-    return connected.integrations()
+router = APIRouter(route_class=EngineRoute)
 
 
 class CommandIn(BaseModel):
@@ -40,7 +35,7 @@ def start_command(
 ) -> dict:
     if body.values.get("allow_remote"):
         require_person(me)
-    run = assets.start_command(runs, project, body.command, body.values)
+    run = asset_runs.start_command(runs, project, body.command, body.values)
     audit.record(db, me.user.username, "studio.command.run", run["title"][:200])
     return run
 

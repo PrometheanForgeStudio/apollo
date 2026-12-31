@@ -9,6 +9,7 @@ dependencies = [
     "prometheus-platform",
     "prometheus-assistant",
     "prometheus-automation",
+    "promethean-hephaestus-server",
     "watchfiles>=1.3",
     "pillow>=12.3",
 ]
@@ -23,6 +24,7 @@ members = ["packages/*"]
 prometheus-platform = { workspace = true }
 prometheus-assistant = { workspace = true }
 prometheus-automation = { workspace = true }
+promethean-hephaestus-server = { path = "../../packages/engine-server", editable = true }
 
 [dependency-groups]
 dev = [
@@ -40,7 +42,7 @@ packages = ["src/prometheus"]
 
 [tool.ruff]
 line-length = 100
-src = ["src", "packages/*/src"]
+src = ["src", "packages/*/src", "../../packages/engine-server/src"]
 target-version = "py312"
 
 [tool.ruff.lint]

@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
+from hephaestus_server.process import run_json
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.studio import assets
 from prometheus.studio.api.asset_checks import CopyIn, FinishesIn
 from prometheus.studio.api.assets import DisclosureIn, FolderIn, RobloxIn, VersionIn
 from prometheus.studio.api.common import Active, Runs, StudioRoute, absolute_folder
-from prometheus.studio.pipeline import run_json
 
 router = APIRouter(route_class=StudioRoute)
 

@@ -14,13 +14,14 @@ from pydantic_ai.messages import ModelRequest, ModelResponse, ToolCallPart, Tool
 from pydantic_ai.models.test import TestModel
 from test_mcp_server import names, rpc, token
 
+from hephaestus_server import asset_runs, commands, workflows
+from hephaestus_server.run_log import parse_progress
+from hephaestus_server.runs import RunStore
 from prometheus.assistant import chat
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
-from prometheus.studio import agent_ui, assets, commands, workflows
+from prometheus.studio import agent_commands, agent_ui, assets
 from prometheus.studio.projects import ProjectStore
-from prometheus.studio.run_log import parse_progress
-from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, library
 from prometheus.studio.tools import skills as skill_tools
 from prometheus.tooling import ToolContext
@@ -291,10 +292,10 @@ def test_an_agent_runs_commands_but_not_a_persons_decisions(app, admin: TestClie
     run_command = by_name["run_command"].function
 
     listed = {c["name"] for c in list_commands(ctx)}
-    assert "manifest list" in listed and not listed & set(commands.NOT_FOR_AGENTS)
+    assert "manifest list" in listed and not listed & set(agent_commands.NOT_FOR_AGENTS)
     # Every name in the list of exceptions is still a command.
     project = ProjectStore(app.state.settings.data_dir).active()
-    for name in commands.NOT_FOR_AGENTS:
+    for name in agent_commands.NOT_FOR_AGENTS:
         commands.find(commands.tree(project), name.split())
         with pytest.raises(ModelRetry):
             run_command(ctx, name, {})
@@ -402,18 +403,16 @@ def test_an_assets_workflow_is_its_own_until_saved_as_standard(
 
 
 def test_only_a_person_approves_a_build_step():
-    from prometheus.studio import commands
+    from hephaestus_server import commands
 
     assert all(commands.person_only(s) for s in ("change", "download", "build", "build-12"))
     assert not any(commands.person_only(s) for s in ("rebuild", "build-a", "validate"))
 
 
 def test_a_versions_workflow_is_asked_of_the_pipeline(admin, monkeypatch):
-    from prometheus.studio import assets
-
     asked: list = []
     monkeypatch.setattr(
-        assets.running,
+        asset_runs,
         "run_json",
         lambda project, *args: asked.append(args) or {"workflow": {"nodes": []}},
     )
@@ -565,9 +564,9 @@ def test_approving_the_last_gate_carries_the_run_on(
         return {"ok": True}
 
     monkeypatch.setattr(assets, "decide", decide)
-    monkeypatch.setattr(assets.running, "show", lambda *_: record)
+    monkeypatch.setattr(asset_runs, "show", lambda *_: record)
     monkeypatch.setattr(
-        assets.running, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"}
+        asset_runs, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"}
     )
     body = {"version": "v0001", "stage": "validate", "approve": True}
     assert admin.post("/api/studio/assets/a/decide", json=body).json()["run"] == {"id": "r"}
@@ -635,7 +634,7 @@ def test_a_reused_pid_is_not_a_live_job(tmp_path: Path, monkeypatch: pytest.Monk
     assert runs.get(run_id)["status"] == "running"
     os.utime(beat, (0, 0))
     assert runs.get(run_id)["status"] == "running"  # watched first
-    monkeypatch.setattr("prometheus.studio.liveness.QUIET", 0)
+    monkeypatch.setattr("hephaestus_server.liveness.QUIET", 0)
     run = runs.get(run_id)
     assert run["status"] == "lost"
 

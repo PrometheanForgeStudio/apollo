@@ -1,6 +1,6 @@
 """Where a project's published assets go."""
 
-from prometheus.studio.pipeline import run_json
+from hephaestus_server.process import run_json
 from prometheus.studio.projects import Project, ProjectError, is_project, marker
 
 

@@ -8,6 +8,8 @@ from fastapi import APIRouter, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from hephaestus_server.process import run_json
+from hephaestus_server.runs import ACTIVE
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.studio import agent_nodes, assets, preview
@@ -20,8 +22,6 @@ from prometheus.studio.api.common import (
     file_response,
     require_person,
 )
-from prometheus.studio.pipeline import run_json
-from prometheus.studio.runs import ACTIVE
 
 router = APIRouter(route_class=StudioRoute)
 

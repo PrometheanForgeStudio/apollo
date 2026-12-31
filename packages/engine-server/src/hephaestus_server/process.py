@@ -4,8 +4,7 @@ import json
 import subprocess
 from typing import Any
 
-from prometheus.studio.env import pipeline_settings
-from prometheus.studio.projects import Project
+from hephaestus_server.host import Workspace, host
 
 TIMEOUT = 120
 
@@ -15,9 +14,9 @@ class PipelineError(RuntimeError):
 
 
 def _run(
-    project: Project, argv: list[str], timeout: float, env: dict[str, str] | None = None
+    project: Workspace, argv: list[str], timeout: float, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
-    settings = pipeline_settings()
+    settings = host().settings()
     try:
         return subprocess.run(
             [settings.python, *argv],
@@ -38,7 +37,7 @@ def _last_lines(text: str) -> str:
 
 
 def run_json(
-    project: Project, *args: str, timeout: float = TIMEOUT, env: dict[str, str] | None = None
+    project: Workspace, *args: str, timeout: float = TIMEOUT, env: dict[str, str] | None = None
 ) -> Any:
     """`python -m tools <args> --json`. A refusal (`{"ok": false}`) raises too."""
     done = _run(project, ["-m", "tools", *args, "--json"], timeout, env)
@@ -51,7 +50,7 @@ def run_json(
     return out
 
 
-def run_text(project: Project, *args: str, timeout: float = TIMEOUT) -> str:
+def run_text(project: Workspace, *args: str, timeout: float = TIMEOUT) -> str:
     """For commands without --json output: what they printed, or an error."""
     done = _run(project, ["-m", "tools", *args], timeout)
     if done.returncode:
@@ -59,7 +58,7 @@ def run_text(project: Project, *args: str, timeout: float = TIMEOUT) -> str:
     return done.stdout
 
 
-def read_schema(project: Project) -> dict:
+def read_schema(project: Workspace) -> dict:
     done = _run(project, ["-m", "tools.lib.schema"], TIMEOUT)
     if done.returncode:
         raise PipelineError(_last_lines(done.stderr))

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from prometheus.studio.pipeline import run_json
+from hephaestus_server.process import run_json
 from prometheus.studio.play.engines.base import Engine
 from prometheus.studio.play.engines.bevy import Bevy
 from prometheus.studio.play.engines.defold import Defold

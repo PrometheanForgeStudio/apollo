@@ -3,20 +3,14 @@
 import json
 from pathlib import Path
 
+from hephaestus_server.asset_runs import show
+from hephaestus_server.process import run_json
 from prometheus.studio.assets.ids import ASSET_ID, VERSION, check, json_arg
-from prometheus.studio.pipeline import run_json
 from prometheus.studio.projects import Project
 
 
 def list_assets(project: Project) -> dict:
     return run_json(project, "asset", "list")
-
-
-def show(project: Project, asset_id: str, version: str | None = None) -> dict:
-    args = ["asset", "show", check(ASSET_ID, asset_id, "asset id")]
-    if version:
-        args.append(f"--version={check(VERSION, version, 'version')}")
-    return run_json(project, *args)
 
 
 def create(project: Project, name: str, category: str, engine: str, brief: str) -> dict:
