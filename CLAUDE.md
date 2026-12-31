@@ -7,7 +7,7 @@ Apollo is a local-first game studio (ADR 0009): the asset pipeline and the studi
 - `apps/server/` — FastAPI server; Apollo's part is `src/prometheus/studio`.
 - `packages/engine-server/` — `hephaestus_server`: runs, workflow files and their routes; the app
   plugs in through `hephaestus_server.host` (`prometheus/studio/engine_host.py`).
-- `packages/studio-server/` — `muse_studio`: projects, task board, agent team, autopilot and
+- `packages/studio-server/` — `muse_studio`: projects, asset library, task board, agent team, autopilot and
   agent-drawn pages; the app plugs in through `muse_studio.host` (`prometheus/studio/studio_host.py`).
 - `packages/hephaestus/` — the engine: workflows, runs, provider contract, downloads.
 - `packages/muse/` — what creative apps share: media and 3D providers, nodes and pipelines.

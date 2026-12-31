@@ -5,11 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, status
 from fastapi.responses import FileResponse
 
+from muse_studio import assets
+from muse_studio.api.asset_checks import BatchIn, DefaultsIn, DetailsIn, VariationsIn
+from muse_studio.api.common import Active, Runs, StudioRoute, file_response
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets
-from prometheus.studio.api.asset_checks import BatchIn, DefaultsIn, DetailsIn, VariationsIn
-from prometheus.studio.api.common import Active, Runs, StudioRoute, file_response
 
 router = APIRouter(route_class=StudioRoute)
 

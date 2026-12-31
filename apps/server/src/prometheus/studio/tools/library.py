@@ -6,8 +6,8 @@ from pydantic_ai import RunContext
 
 from hephaestus_server.process import PipelineError, run_json
 from hephaestus_server.runs import RunStore
-from prometheus.studio import assets
-from prometheus.studio.agent_context import active_project, audit_call
+from muse_studio import assets
+from muse_studio.agent_context import active_project, audit_call
 from prometheus.studio.tools.common import refused
 from prometheus.tooling import ToolContext
 

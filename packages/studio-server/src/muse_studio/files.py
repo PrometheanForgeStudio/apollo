@@ -1,11 +1,11 @@
-"""The folders the browser may read: source assets, and the game repository's docs and manifests."""
+"""The folders the browser may read: source assets, and those of the repository the app names."""
 
 from pathlib import Path
 
+from muse_studio.host import host
 from muse_studio.projects import Project
 
 SOURCE = "source-assets"
-REPO_FOLDERS = ("docs", "tools/manifests", "unreal/game/Saved/Screenshots")
 KINDS = {
     "image": "png jpg jpeg webp gif svg",
     "model": "glb gltf",
@@ -25,7 +25,7 @@ def kind(name: str) -> str:
 def roots(project: Project) -> dict[str, Path]:
     found = {SOURCE: project.source_assets}
     if project.repo_root:
-        found |= {name: project.repo_root / name for name in REPO_FOLDERS}
+        found |= {name: project.repo_root / name for name in host().repo_folders}
     return found
 
 

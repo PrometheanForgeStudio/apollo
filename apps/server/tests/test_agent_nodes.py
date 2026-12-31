@@ -8,7 +8,7 @@ from test_assistant import Script, decide, events, script, set_ai  # noqa: F401 
 from test_builds import game, identity  # noqa: F401 - fixtures
 from test_studio import finished, new_asset, scratch  # noqa: F401 - fixtures
 
-from prometheus.studio import agent_nodes
+from muse_studio import agent_nodes
 
 
 def run(admin: TestClient, monkeypatch, params: dict) -> dict:

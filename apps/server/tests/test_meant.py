@@ -6,8 +6,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from test_studio import scratch  # noqa: F401  (a library of its own)
 
+from muse_studio import phone
 from muse_studio.projects import Project
-from prometheus.studio import phone
 
 
 def test_details_and_batches(admin: TestClient) -> None:

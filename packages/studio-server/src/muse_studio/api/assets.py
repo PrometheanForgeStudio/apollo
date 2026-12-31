@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response, status
 from fastapi.responses import FileResponse
@@ -10,10 +10,8 @@ from pydantic import BaseModel, Field
 
 from hephaestus_server.process import run_json
 from hephaestus_server.runs import ACTIVE
-from prometheus import audit
-from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import agent_nodes, assets, preview
-from prometheus.studio.api.common import (
+from muse_studio import agent_nodes, assets, preview
+from muse_studio.api.common import (
     Active,
     Category,
     Engine,
@@ -22,14 +20,17 @@ from prometheus.studio.api.common import (
     file_response,
     require_person,
 )
+from muse_studio.host import host
+from prometheus import audit
+from prometheus.auth.deps import AdminUser, DbSession
 
 router = APIRouter(route_class=StudioRoute)
 
 
 class AssetIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
-    category: Category = "prop"
-    engine: Engine = "godot"
+    category: Category = host().categories[0]
+    engine: Engine = host().targets[0]
     brief: str = Field(default="", max_length=4000)
 
 
@@ -52,20 +53,6 @@ class DecisionIn(BaseModel):
     stage: str
     approve: bool
     note: str = Field(default="", max_length=2000)
-
-
-class FolderIn(BaseModel):
-    to: str = Field(max_length=4000)
-    version: str | None = None
-
-
-class RobloxIn(FolderIn):
-    kind: Literal["prop", "character", "accessory"] | None = None
-    height_studs: float | None = Field(default=None, ge=0.05, le=2048)
-
-
-class DisclosureIn(FolderIn):
-    format: Literal["both", "json", "md"] = "both"
 
 
 @router.get("/assets")

@@ -1,6 +1,6 @@
 """A model in AR on a phone: a QR code to a page this computer serves on the local network.
 
-Apollo's own server is not opened up. This is a second, separate server, started when a person
+The app's own server is not opened up. This is a second, separate server, started when a person
 asks for a link: it binds the local network, serves only one version's page and its AR files,
 read only, under a random token, and closes after 15 minutes or when stopped.
 
@@ -16,6 +16,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
+
+from muse_studio.host import host
 
 MINUTES = 15
 TYPES = {"usdz": "model/vnd.usdz+zip", "glb": "model/gltf-binary"}
@@ -142,7 +144,7 @@ background:none;color:inherit;font:inherit}}
 .f button[aria-pressed=true]{{border-color:#e6ebf2;background:#232936}}
 </style></head><body>
 <h1>{name}</h1><p>Open it in your room, on this phone.</p>{picker}{ios}{android}
-<p>Shared from Apollo on your computer, on this network only. <span id="left"></span></p>
+<p>Shared from {host().name} on your computer, on this network only. <span id="left"></span></p>
 <script>
 var ua = navigator.userAgent;
 var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);

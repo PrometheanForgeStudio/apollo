@@ -5,20 +5,22 @@ from pathlib import Path
 
 from hephaestus_server.library_format import MODEL_FILES
 from hephaestus_server.process import run_json
+from muse_studio.assets.ids import SLOW
+from muse_studio.host import host
 from muse_studio.projects import Project
-from prometheus.studio.assets.ids import SLOW
 
 
 def project_models(project: Project) -> list[dict]:
-    """Model files already in the project folder, outside Apollo's own, and the ones saved to
-    apollo/incoming (work from an open Blender on its way in)."""
+    """Model files already in the project folder, outside the app's own, and the ones saved to
+    `incoming` in the app's folder (work from an open Blender on its way in)."""
     if not project.folder:
         return []
     root, found = project.folder.resolve(), []
-    for base in (root / "apollo" / "incoming", root):
+    home = host().home
+    for base in (root / home / "incoming", root):
         for folder, names, files in os.walk(base):
             names[:] = [
-                n for n in names if n not in ("apollo", "node_modules") and not n.startswith(".")
+                n for n in names if n not in (home, "node_modules") and not n.startswith(".")
             ]
             for name in files:
                 path = Path(folder) / name

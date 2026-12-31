@@ -16,7 +16,7 @@ from hephaestus_server.asset_runs import (
     start_run,
     version_workflow,
 )
-from prometheus.studio.assets.annotations import (
+from muse_studio.assets.annotations import (
     add_note,
     note_shot,
     notes,
@@ -24,21 +24,18 @@ from prometheus.studio.assets.annotations import (
     set_note,
     set_note_shot,
 )
-from prometheus.studio.assets.ar import PHONE_FINISHES, phone_link
-from prometheus.studio.assets.deriving import (
+from muse_studio.assets.ar import PHONE_FINISHES, phone_link
+from muse_studio.assets.deriving import (
     VARIATION_LIMIT,
     duplicate,
     finishes,
-    from_market,
     import_model,
     make_variations,
     project_photo,
-    search_market,
 )
-from prometheus.studio.assets.ids import (
+from muse_studio.assets.ids import (
     ASSET_ID,
     BUILD,
-    MARKET_ID,
     NOTE,
     PARAM,
     PARAM_LIMIT,
@@ -48,7 +45,7 @@ from prometheus.studio.assets.ids import (
     VERSION,
     check,
 )
-from prometheus.studio.assets.library import (
+from muse_studio.assets.library import (
     LOG_LIMIT,
     add_to_log,
     batch,
@@ -66,15 +63,14 @@ from prometheus.studio.assets.library import (
     show,
     version_file,
 )
-from prometheus.studio.assets.models import MODEL_FILES, inspect_project_model, project_models
-from prometheus.studio.assets.processing import build, check_version, convert, look_at_reference
+from muse_studio.assets.models import MODEL_FILES, inspect_project_model, project_models
+from muse_studio.assets.processing import build, check_version, convert, look_at_reference
 
 __all__ = [
     "AGENT_REFUSED",
     "ASSET_ID",
     "BUILD",
     "LOG_LIMIT",
-    "MARKET_ID",
     "MODEL_FILES",
     "NOTE",
     "PARAM",
@@ -102,7 +98,6 @@ __all__ = [
     "files_under",
     "finishes",
     "forget",
-    "from_market",
     "import_model",
     "inspect_project_model",
     "list_assets",
@@ -124,7 +119,6 @@ __all__ = [
     "reference",
     "reply_note",
     "resume",
-    "search_market",
     "set_details",
     "set_note",
     "set_note_shot",

@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 
 from hephaestus_server.process import PipelineError
+from muse_studio import phone, qr
+from muse_studio.assets.library import show
+from muse_studio.assets.processing import convert
 from muse_studio.projects import Project
-from prometheus.studio import phone, qr
-from prometheus.studio.assets.library import show
-from prometheus.studio.assets.processing import convert
 
 PHONE_FINISHES = 8
 """Each finish is a Blender run for its iPhone file; a phone's screen holds no more anyway."""

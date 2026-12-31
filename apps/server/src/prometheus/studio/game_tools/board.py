@@ -8,9 +8,9 @@ from pydantic_ai import ModelRetry, RunContext
 
 from hephaestus_server.process import PipelineError
 from muse_studio import task_list
+from muse_studio.agent_context import active_project, audit_call
 from muse_studio.projects import Project
 from prometheus.studio import builds, design, overview, play
-from prometheus.studio.agent_context import active_project, audit_call
 from prometheus.studio.names import HOME
 from prometheus.tooling import ToolContext
 

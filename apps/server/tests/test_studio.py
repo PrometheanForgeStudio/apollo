@@ -17,11 +17,12 @@ from test_mcp_server import names, rpc, token
 from hephaestus_server import asset_runs, commands, workflows
 from hephaestus_server.run_log import parse_progress
 from hephaestus_server.runs import RunStore
+from muse_studio import agent_ui, assets
 from muse_studio.projects import ProjectStore
 from prometheus.assistant import chat
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
-from prometheus.studio import agent_commands, agent_ui, assets
+from prometheus.studio import agent_commands
 from prometheus.studio.tools import TOOLS, library
 from prometheus.studio.tools import skills as skill_tools
 from prometheus.tooling import ToolContext

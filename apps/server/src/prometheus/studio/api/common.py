@@ -1,23 +1,24 @@
-"""What every studio route shares: the engine's route class and dependencies, and projects."""
+"""What Apollo's own routes share, on top of the studio's."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request, status
-from fastapi.responses import FileResponse
+from fastapi import Depends, Request
 
-from hephaestus_server.api.common import (
-    EngineRoute,
+from muse_studio.api.common import (
+    FILE_HEADERS,
+    Active,
+    Category,
+    Engine,
     Runs,
-    active_workspace,
+    StudioRoute,
     data_dir_of,
+    file_response,
     require_person,
 )
-from muse_studio.projects import Project, ProjectStore
-
-StudioRoute = EngineRoute
+from muse_studio.projects import ProjectStore
 
 __all__ = [
     "FILE_HEADERS",
@@ -33,33 +34,12 @@ __all__ = [
     "require_person",
 ]
 
-FILE_HEADERS = {
-    "Cache-Control": "no-cache",
-    # Files in the game folder are data: an SVG or HTML one must not run in the app's origin.
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-}
-
-Category = Literal[
-    "prop", "environment", "character", "sprite", "texture", "ui", "audio", "music", "vfx", "other"
-]
-
-Engine = Literal["godot", "unreal", "unity", "generic"]
-
 
 def _projects(request: Request) -> ProjectStore:
     return ProjectStore(data_dir_of(request))
 
 
-Active = Annotated[Project, Depends(active_workspace)]
-
 Projects = Annotated[ProjectStore, Depends(_projects)]
-
-
-def file_response(path: Path | None) -> FileResponse:
-    if path is None or not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
-    types = {".glb": "model/gltf-binary", ".md": "text/plain", ".log": "text/plain"}
-    return FileResponse(path, headers=FILE_HEADERS, media_type=types.get(path.suffix.lower()))
 
 
 def absolute_folder(value: str) -> str:

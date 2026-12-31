@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets, market_keys
+from prometheus.studio import market, market_keys
 from prometheus.studio.api.common import Active, Runs, StudioRoute
 
 router = APIRouter(route_class=StudioRoute)
@@ -44,7 +44,7 @@ def put_market_key(
 
 @router.get("/market/{source}/search")
 def search_market(source: str, query: str, project: Active, runs: Runs) -> list:
-    return assets.search_market(runs.data_dir, project, source, query)
+    return market.search_market(runs.data_dir, project, source, query)
 
 
 @router.post("/market/{source}/models")
@@ -53,6 +53,6 @@ def add_market_model(
 ) -> dict:
     """Make an asset from a marketplace model. A person approves the download on its page."""
     name = body.name.strip()
-    out = assets.from_market(runs, project, source, body.model_id, name, body.category)
+    out = market.from_market(runs, project, source, body.model_id, name, body.category)
     audit.record(db, me.user.username, "studio.asset.create", out["asset_id"])
     return out

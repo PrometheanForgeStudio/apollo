@@ -1,10 +1,11 @@
-"""What Apollo adds to the interface an agent draws in the chat: its files are this project's asset
-files, named by id, and its guidance is about the library. The tool itself is the template's
+"""What the studio adds to the interface an agent draws in the chat: its files are this project's
+asset files, named by id, and its guidance is about the library. The tool itself is the template's
 (prometheus.assistant.interface); the web app draws the files (components/studio/agent-ui.tsx).
 """
 
 from pydantic_ai import ModelRetry
 
+from muse_studio import assets
 from muse_studio.projects import ProjectStore
 from prometheus.assistant.interface import (
     Block,
@@ -15,7 +16,6 @@ from prometheus.assistant.interface import (
     listed,
     ui_tools,
 )
-from prometheus.studio import assets
 from prometheus.tooling import ToolContext
 
 __all__ = ["GUIDE", "UI_TOOLS", "Block", "File", "Input", "applied", "current", "listed", "ready",

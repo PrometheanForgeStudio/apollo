@@ -8,8 +8,9 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from prometheus.studio import assets
-from prometheus.studio.api.common import Active, Category, Runs, StudioRoute
+from muse_studio import assets
+from muse_studio.api.common import Active, Category, Runs, StudioRoute
+from muse_studio.host import host
 
 router = APIRouter(route_class=StudioRoute)
 
@@ -58,7 +59,7 @@ class VariationsIn(BaseModel):
 
 class BatchItemIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
-    category: Category = "prop"
+    category: Category = host().categories[0]
     brief: str = Field(default="", max_length=4000)
     method: Literal["scripted", "marketplace", "ai", "geometry-nodes"] = "scripted"
 
@@ -70,7 +71,7 @@ class BatchIn(BaseModel):
     tier: str | None = None
     style: str | None = Field(default=None, max_length=400)
     palette: str | None = Field(default=None, max_length=2000)
-    engine: str = "godot"
+    engine: str = host().targets[0]
 
 
 class CouponIn(BaseModel):
@@ -117,7 +118,7 @@ class ReferenceIn(BaseModel):
 class ModelImportIn(BaseModel):
     path: str = Field(min_length=1, max_length=1000)
     name: str = Field(min_length=1, max_length=200)
-    category: Category = "prop"
+    category: Category = host().categories[0]
 
 
 class CopyIn(BaseModel):

@@ -1,7 +1,7 @@
 [project]
 name = "promethean-muse-studio-server"
 version = "0.1.0"
-description = "A production studio's server side: projects, task board, agent team and autopilot."
+description = "A production studio's server side: projects, asset library, task board and agent team."
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [

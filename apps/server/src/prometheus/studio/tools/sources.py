@@ -4,8 +4,9 @@ from pydantic_ai import RunContext
 
 from hephaestus_server.process import PipelineError, run_json
 from hephaestus_server.runs import RunStore
-from prometheus.studio import assets
-from prometheus.studio.agent_context import active_project, audit_call
+from muse_studio import assets
+from muse_studio.agent_context import active_project, audit_call
+from prometheus.studio import market
 from prometheus.studio.tools.common import refused
 from prometheus.tooling import ToolContext
 
@@ -59,7 +60,7 @@ def search_market(ctx: RunContext[ToolContext], query: str, source: str = "sketc
         source: sketchfab, polypizza or fab.
     """
     try:
-        return assets.search_market(ctx.deps.data_dir, active_project(ctx), source, query)
+        return market.search_market(ctx.deps.data_dir, active_project(ctx), source, query)
     except (ValueError, PipelineError) as exc:
         raise refused(exc) from None
 
@@ -78,7 +79,7 @@ def get_market_model(
         category: The asset's category.
     """
     try:
-        out = assets.from_market(
+        out = market.from_market(
             RunStore(ctx.deps.data_dir), active_project(ctx), source, model_id, name, category
         )
     except (ValueError, PipelineError) as exc:

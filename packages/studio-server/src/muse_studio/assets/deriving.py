@@ -2,17 +2,16 @@
 a marketplace model or the reference picture."""
 
 import json
-from pathlib import Path
 
 from hephaestus_server.asset_runs import start_run
 from hephaestus_server.process import run_json
 from hephaestus_server.runs import RunStore
+from muse_studio.assets.ids import ASSET_ID, NOTE, VERSION, check
+from muse_studio.assets.library import create, show
+from muse_studio.assets.models import project_models
+from muse_studio.assets.processing import check_version
+from muse_studio.host import host
 from muse_studio.projects import Project
-from prometheus.studio import market_keys
-from prometheus.studio.assets.ids import ASSET_ID, MARKET_ID, NOTE, VERSION, check
-from prometheus.studio.assets.library import create, show
-from prometheus.studio.assets.models import project_models
-from prometheus.studio.assets.processing import check_version
 
 
 def project_photo(
@@ -59,7 +58,7 @@ def import_model(
     if asset_id:
         record = {**show(project, check(ASSET_ID, asset_id, "asset id")), "id": asset_id}
     else:
-        record = create(project, name, category, "godot", "")
+        record = create(project, name, category, host().targets[0], "")
     params = {"path": str(project.folder / path), "engine": record["engine"]}
     if version:
         if not asset_id:
@@ -72,26 +71,6 @@ def import_model(
         params["max_triangles"] = int(max_triangles)
     run = start_run(runs, project, record["id"], "copy-3d", params)
     return {"asset_id": record["id"], "run_id": run["id"]}
-
-
-def from_market(
-    runs: RunStore, project: Project, source: str, model_id: str, name: str, category: str
-) -> dict:
-    """An asset from a marketplace model. The run stops before the download, for a person."""
-    if source not in market_keys.MARKETS:
-        raise ValueError(f"source is one of {', '.join(market_keys.MARKETS)}")
-    params = {"source": source, "model_id": check(MARKET_ID, model_id, "model id")}
-    record = create(project, name, category, "godot", "")
-    params["engine"] = record["engine"]
-    run = start_run(runs, project, record["id"], "market-3d", params)
-    return {"asset_id": record["id"], "run_id": run["id"]}
-
-
-def search_market(data_dir: Path, project: Project, source: str, query: str) -> list:
-    if source not in market_keys.MARKETS:
-        raise ValueError(f"source is one of {', '.join(market_keys.MARKETS)}")
-    args = ["market", "search", f"--source={source}", f"--query={query[:100]}"]
-    return run_json(project, *args, env=market_keys.env(data_dir))["results"]
 
 
 def duplicate(runs: RunStore, project: Project, asset_id: str, version: str, name: str) -> dict:
