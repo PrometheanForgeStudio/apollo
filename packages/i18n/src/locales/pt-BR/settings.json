@@ -123,7 +123,8 @@
     "audit": "Auditoria",
     "mcp": "MCP",
     "automation": "Automação",
-    "onboarding": "Guia de configuração"
+    "onboarding": "Guia de configuração",
+    "agent": "Agente"
   },
   "audit": {
     "title": "Registro de auditoria",

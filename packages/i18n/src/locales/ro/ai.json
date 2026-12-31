@@ -177,5 +177,40 @@
     "codingHelp": "Permite asistentului să citească și să modifice fișiere din folderul său de lucru, din folderul de date al {{app}}. Aprobați fiecare modificare.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Permite asistentului să ruleze comenzi într-un container de unică folosință fără rețea, cu folderul de lucru montat. Necesită Docker sau Podman. Aprobați fiecare comandă."
+  },
+  "agent": {
+    "adminOnly": "Doar administratorii pot configura agenții.",
+    "save": "Salvează",
+    "cancel": "Anulează",
+    "delete": "Șterge",
+    "instructions": {
+      "title": "Instrucțiuni",
+      "description": "Se adaugă conținutului dat fiecărui agent. Agenții externi citesc acest lucru când începe conversația."
+    },
+    "skills": {
+      "title": "Abilități",
+      "description": "Ghiduri pe care agentul le citează înainte de a efectua o sarcină. Abilitățile dezactivate nu sunt vizibile agenților.",
+      "add": "Adaugă Abilitate",
+      "builtIn": "Integrate",
+      "view": "Vezi {{name}}",
+      "edit": "Editează {{name}}",
+      "remove": "Șterge {{name}}",
+      "enabled": "Folosește {{name}}",
+      "name": "Nume",
+      "nameHelp": "Folosește litere mici, cifre și crăți.",
+      "when": "Când se folosește",
+      "instructions": "Instrucțiuni",
+      "editHelp": "Scrie în Markdown.",
+      "builtInHelp": "Această abilitate este inclusă în aplicație și este doar citire.",
+      "taken": "O abilitate cu acest nume există deja.",
+      "removeTitle": "Șterge {{name}}?",
+      "removeDescription": "Acest dosar, împreună cu toate fișierele de referință, va fi șters."
+    },
+    "notes": {
+      "title": "Memorie",
+      "description": "Ce ține asistentul minte între conversații.",
+      "empty": "Înca nimic salvat.",
+      "forget": "Uite nota {{number}}"
+    }
   }
 }

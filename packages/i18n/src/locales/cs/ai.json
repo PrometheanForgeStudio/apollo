@@ -177,5 +177,40 @@
     "codingHelp": "Umožní asistentovi číst a měnit soubory v jeho pracovní složce uvnitř datové složky aplikace {{app}}. Každou změnu schvalujete.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Umožní asistentovi spouštět příkazy v jednorázovém kontejneru bez sítě s připojenou pracovní složkou. Vyžaduje Docker nebo Podman. Každý příkaz schvalujete."
+  },
+  "agent": {
+    "adminOnly": "Pouze správci mohou konfigurovat agenty.",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "delete": "Smazat",
+    "instructions": {
+      "title": "Pokyny",
+      "description": "Přidáno do obsahu, který je dán každému agentovi. Externí agenti si to přečtou při spuštění chatu."
+    },
+    "skills": {
+      "title": "Dovednosti",
+      "description": "Průvodci, které agent přečte před úkolem. Zakázané dovednosti nejsou pro agenta viditelné.",
+      "add": "Přidat dovednost",
+      "builtIn": "Vestavěné",
+      "view": "Zobrazit {{name}}",
+      "edit": "Upravit {{name}}",
+      "remove": "Odstranit {{name}}",
+      "enabled": "Použít {{name}}",
+      "name": "Název",
+      "nameHelp": "Používejte malá písmena, čísla a pomlčky.",
+      "when": "Kdy použít",
+      "instructions": "Pokyny",
+      "editHelp": "Napište v Markdownu.",
+      "builtInHelp": "Tato dovednost je součástí aplikace a je jen pro čtení.",
+      "taken": "Dovednost s tímto názvem již existuje.",
+      "removeTitle": "Odstranit {{name}}?",
+      "removeDescription": "Tato složka, včetně všech odkazovaných souborů, bude smazána."
+    },
+    "notes": {
+      "title": "Paměť",
+      "description": "Co si asistent pamatuje mezi chaty.",
+      "empty": "Ještě nic není uloženo.",
+      "forget": "Zapomenout poznámku {{number}}"
+    }
   }
 }

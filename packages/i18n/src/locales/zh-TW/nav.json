@@ -7,5 +7,11 @@
   "help": "說明",
   "roleAdmin": "管理員",
   "roleUser": "使用者",
-  "logOut": "登出"
+  "logOut": "登出",
+  "areas": {
+    "build": "建構",
+    "assets": "資產",
+    "activity": "活動",
+    "tools": "工具"
+  }
 }

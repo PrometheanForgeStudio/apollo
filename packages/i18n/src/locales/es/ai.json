@@ -177,5 +177,40 @@
     "codingHelp": "Permite al asistente leer y cambiar archivos en su carpeta de trabajo, dentro de la carpeta de datos de {{app}}. Usted aprueba cada cambio.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Permite al asistente ejecutar comandos en un contenedor desechable sin red, con la carpeta de trabajo montada. Requiere Docker o Podman. Usted aprueba cada comando."
+  },
+  "agent": {
+    "adminOnly": "Solo los administradores pueden configurar el agente.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "instructions": {
+      "title": "Instrucciones",
+      "description": "Se añade a lo que se le dice a cada agente. Los agentes externos las leen al empezar un chat."
+    },
+    "skills": {
+      "title": "Habilidades",
+      "description": "Guías que un agente lee antes de una tarea. Las desactivadas se ocultan a los agentes.",
+      "add": "Añadir habilidad",
+      "builtIn": "Incluida",
+      "view": "Ver {{name}}",
+      "edit": "Editar {{name}}",
+      "remove": "Eliminar {{name}}",
+      "enabled": "Usar {{name}}",
+      "name": "Nombre",
+      "nameHelp": "Letras minúsculas, dígitos y guiones.",
+      "when": "Cuándo usarla",
+      "instructions": "Instrucciones",
+      "editHelp": "Escríbela en Markdown.",
+      "builtInHelp": "Esta habilidad viene con la app, así que solo se puede leer.",
+      "taken": "Ya existe una habilidad con ese nombre.",
+      "removeTitle": "¿Eliminar {{name}}?",
+      "removeDescription": "Se borra su carpeta, incluidos los ficheros de referencia."
+    },
+    "notes": {
+      "title": "Memoria",
+      "description": "Lo que el asistente recuerda entre tus chats.",
+      "empty": "Aún no hay nada guardado.",
+      "forget": "Olvidar la nota {{number}}"
+    }
   }
 }

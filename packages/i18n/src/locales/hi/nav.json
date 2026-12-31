@@ -7,5 +7,11 @@
   "help": "सहायता",
   "roleAdmin": "एडमिनिस्ट्रेटर",
   "roleUser": "उपयोगकर्ता",
-  "logOut": "लॉग आउट"
+  "logOut": "लॉग आउट",
+  "areas": {
+    "build": "बिल्ड",
+    "assets": "एसेट",
+    "activity": "गतिविधि",
+    "tools": "टूल"
+  }
 }

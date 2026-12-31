@@ -123,7 +123,8 @@
     "audit": "Granskning",
     "mcp": "MCP",
     "automation": "Automatisering",
-    "onboarding": "Installationsguide"
+    "onboarding": "Installationsguide",
+    "agent": "Agent"
   },
   "audit": {
     "title": "Granskningslogg",

@@ -177,5 +177,40 @@
     "codingHelp": "Låter assistenten läsa och ändra filer i sin arbetsmapp i datamappen för {{app}}. Du godkänner varje ändring.",
     "sandbox": "Sandlåda",
     "sandboxHelp": "Låter assistenten köra kommandon i en engångscontainer utan nätverk, med arbetsmappen monterad. Kräver Docker eller Podman. Du godkänner varje kommando."
+  },
+  "agent": {
+    "adminOnly": "Endast administratörer kan konfigurera agenter.",
+    "save": "Spara",
+    "cancel": "Avbryt",
+    "delete": "Radera",
+    "instructions": {
+      "title": "Instruktioner",
+      "description": "Läggs till i innehållet som ges till varje agent. Externa agenter läser detta när chatten startas."
+    },
+    "skills": {
+      "title": "Färdigheter",
+      "description": "Guider som agenten läser innan en uppgift. Inaktiverade färdigheter är inte synliga för agenten.",
+      "add": "Lägg till färdighet",
+      "builtIn": "Inbyggd",
+      "view": "Visa {{name}}",
+      "edit": "Redigera {{name}}",
+      "remove": "Ta bort {{name}}",
+      "enabled": "Använd {{name}}",
+      "name": "Namn",
+      "nameHelp": "Använd gemener, siffror och bindestreck.",
+      "when": "När den ska användas",
+      "instructions": "Instruktioner",
+      "editHelp": "Skriv i Markdown.",
+      "builtInHelp": "Denna färdighet medföljer appen och är skrivskyddad.",
+      "taken": "En färdighet med detta namn finns redan.",
+      "removeTitle": "Ta bort {{name}}?",
+      "removeDescription": "Den här mappen, inklusive referensfiler, kommer att raderas."
+    },
+    "notes": {
+      "title": "Minnesanteckningar",
+      "description": "Vad assistenten kommer ihåg mellan chattar.",
+      "empty": "Inget har sparats ännu.",
+      "forget": "Glöm anteckning {{number}}"
+    }
   }
 }

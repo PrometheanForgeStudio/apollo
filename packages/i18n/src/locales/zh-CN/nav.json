@@ -7,5 +7,11 @@
   "help": "帮助",
   "roleAdmin": "管理员",
   "roleUser": "用户",
-  "logOut": "退出登录"
+  "logOut": "退出登录",
+  "areas": {
+    "build": "构建",
+    "assets": "资产",
+    "activity": "活动",
+    "tools": "工具"
+  }
 }

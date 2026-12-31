@@ -19,8 +19,8 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic_ai import BinaryContent
 from sqlmodel import Session, col, select
 
+from prometheus.api.ai_settings import load_ai_settings
 from prometheus.api.chat import start_reply
-from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import history
 from prometheus.auth.deps import AdminUser
 from prometheus.db.models import AiConversation, User

@@ -21,8 +21,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic_ai.messages import ModelResponse, TextPart
 from sqlmodel import Session
 
+from prometheus.api.ai_settings import load_ai_settings
 from prometheus.api.chat import start_reply
-from prometheus.api.settings import load_ai_settings
 from prometheus.assistant import history
 from prometheus.db.models import AiConversation, User
 from prometheus.studio import builds, overview, play, task_list

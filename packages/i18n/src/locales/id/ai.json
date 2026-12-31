@@ -177,5 +177,40 @@
     "codingHelp": "Asisten dapat membaca dan mengubah berkas di folder kerjanya, di dalam folder data {{app}}. Anda menyetujui setiap perubahan.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Asisten dapat menjalankan perintah di kontainer sekali pakai tanpa jaringan, dengan folder kerja terpasang. Memerlukan Docker atau Podman. Anda menyetujui setiap perintah."
+  },
+  "agent": {
+    "adminOnly": "Hanya admin yang dapat mengonfigurasi agen.",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "instructions": {
+      "title": "Instruksi",
+      "description": "Ditambahkan ke konten yang diberikan pada setiap agen. Agen eksternal membaca ini saat memulai obrolan."
+    },
+    "skills": {
+      "title": "Keterampilan",
+      "description": "Panduan yang dibaca agen sebelum menjalankan tugas. Keterampilan yang dinonaktifkan tidak terlihat oleh agen.",
+      "add": "Tambah Keterampilan",
+      "builtIn": "Bawaan",
+      "view": "Lihat {{name}}",
+      "edit": "Edit {{name}}",
+      "remove": "Hapus {{name}}",
+      "enabled": "Gunakan {{name}}",
+      "name": "Nama",
+      "nameHelp": "Gunakan huruf kecil, angka, dan tanda hubung.",
+      "when": "Kapan Digunakan",
+      "instructions": "Instruksi",
+      "editHelp": "Tulis dalam Markdown.",
+      "builtInHelp": "Keterampilan ini disertakan dengan aplikasi dan bersifat hanya-baca.",
+      "taken": "Keterampilan dengan nama ini sudah ada.",
+      "removeTitle": "Hapus {{name}}?",
+      "removeDescription": "Folder tersebut, beserta berkas referensinya, akan dihapus semua."
+    },
+    "notes": {
+      "title": "Ingatan",
+      "description": "Hal yang diingat asisten di antara obrolan.",
+      "empty": "Belum ada yang disimpan.",
+      "forget": "Lupa catatan {{number}}"
+    }
   }
 }

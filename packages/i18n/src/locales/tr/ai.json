@@ -177,5 +177,40 @@
     "codingHelp": "Asistanın {{app}} veri klasöründeki çalışma klasöründe bulunan dosyaları okuyup değiştirmesine izin verir. Her değişikliği siz onaylarsınız.",
     "sandbox": "Korumalı alan",
     "sandboxHelp": "Asistanın, çalışma klasörünün bağlandığı ağsız, tek kullanımlık bir kapsayıcıda komut çalıştırmasına izin verir. Docker veya Podman gerekir. Her komutu siz onaylarsınız."
+  },
+  "agent": {
+    "adminOnly": "Yalnızca yöneticiler aracıyı yapılandırabilir.",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "delete": "Sil",
+    "instructions": {
+      "title": "Talimatlar",
+      "description": "Her araca söylenenlere eklenir. Harici aracılar sohbeti başlattıklarında bunları okur."
+    },
+    "skills": {
+      "title": "Beceriler",
+      "description": "Bir aracının görevi öncesinde okuduğu kılavuzlar. Devre dışı bırakılanlar aracılardan gizlenir.",
+      "add": "Beceri Ekle",
+      "builtIn": "Yerleşik",
+      "view": "{{name}}'yi Görüntüle",
+      "edit": "{{name}}'yi Düzenle",
+      "remove": "{{name}}'yi Kaldır",
+      "enabled": "{{name}}'yi Kullan",
+      "name": "İsim",
+      "nameHelp": "Küçük harfler, rakamlar ve tireler.",
+      "when": "Ne Zaman Kullanılacak",
+      "instructions": "Talimatlar",
+      "editHelp": "Bunu Markdown olarak yazın.",
+      "builtInHelp": "Bu beceri uygulama ile birlikte gelir, yalnızca okunabilir.",
+      "taken": "Bu isimde zaten bir beceri var.",
+      "removeTitle": "{{name}}'yi Kaldırmak İstediğinize Emin Misiniz?",
+      "removeDescription": "Klasörü,参照 dosyaları dahil olmak üzere silinir."
+    },
+    "notes": {
+      "title": "Bellek",
+      "description": "Asistanın sohbetleriniz arasında hatırladığı şeyler.",
+      "empty": "Henüz kaydedilmiş bir şey yok.",
+      "forget": "Not {{number}}'u Unut"
+    }
   }
 }

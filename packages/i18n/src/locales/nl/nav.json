@@ -7,5 +7,11 @@
   "help": "Help",
   "roleAdmin": "Beheerder",
   "roleUser": "Gebruiker",
-  "logOut": "Uitloggen"
+  "logOut": "Uitloggen",
+  "areas": {
+    "build": "Build",
+    "assets": "Assets",
+    "activity": "Activiteit",
+    "tools": "Gereedschappen"
+  }
 }

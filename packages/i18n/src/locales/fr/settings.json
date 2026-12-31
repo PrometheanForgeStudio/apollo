@@ -123,7 +123,8 @@
     "audit": "Audit",
     "mcp": "MCP",
     "automation": "Automatisation",
-    "onboarding": "Guide de configuration"
+    "onboarding": "Guide de configuration",
+    "agent": "Agent"
   },
   "audit": {
     "title": "Journal d'audit",

@@ -1,0 +1,26 @@
+[project]
+name = "prometheus-assistant"
+version = "0.1.0"
+description = "The assistant, external agents and MCP"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "prometheus-platform",
+    "pyyaml>=6.0",
+    "pydantic-ai-slim[anthropic,mcp,openai]>=2.84",
+    "pydantic-ai-harness[prompt-injection-defender,repair-tool-arguments,skills]>=1.0,<2",
+    "agent-client-protocol>=1.1,<2",
+]
+
+[project.entry-points."prometheus.parts"]
+assistant = "prometheus.assistant.part:part"
+
+[tool.uv.sources]
+prometheus-platform = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prometheus"]

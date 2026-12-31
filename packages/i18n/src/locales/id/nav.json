@@ -7,5 +7,11 @@
   "help": "Bantuan",
   "roleAdmin": "Administrator",
   "roleUser": "Pengguna",
-  "logOut": "Keluar"
+  "logOut": "Keluar",
+  "areas": {
+    "build": "Bangun",
+    "assets": "Aset",
+    "activity": "Aktivitas",
+    "tools": "Alat"
+  }
 }

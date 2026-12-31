@@ -127,7 +127,8 @@
     "audit": "Audit",
     "mcp": "MCP",
     "automation": "Automatizace",
-    "onboarding": "Průvodce nastavením"
+    "onboarding": "Průvodce nastavením",
+    "agent": "Agent"
   },
   "audit": {
     "title": "Protokol auditu",

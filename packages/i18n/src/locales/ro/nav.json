@@ -7,5 +7,11 @@
   "help": "Ajutor",
   "roleAdmin": "Administrator",
   "roleUser": "Utilizator",
-  "logOut": "Deconectare"
+  "logOut": "Deconectare",
+  "areas": {
+    "build": "Construcție",
+    "assets": "Active",
+    "activity": "Activitate",
+    "tools": "Unelte"
+  }
 }

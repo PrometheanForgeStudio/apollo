@@ -123,7 +123,8 @@
     "audit": "監査ログ",
     "mcp": "MCP",
     "automation": "自動化",
-    "onboarding": "セットアップガイド"
+    "onboarding": "セットアップガイド",
+    "agent": "エージェント"
   },
   "audit": {
     "title": "監査ログ",

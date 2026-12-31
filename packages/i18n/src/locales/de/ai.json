@@ -177,5 +177,40 @@
     "codingHelp": "Der Assistent kann Dateien in seinem Arbeitsordner im Datenordner von {{app}} lesen und ändern. Jede Änderung bestätigen Sie.",
     "sandbox": "Sandbox",
     "sandboxHelp": "Der Assistent kann Befehle in einem Wegwerf-Container ohne Netzwerk ausführen, in den der Arbeitsordner eingebunden ist. Benötigt Docker oder Podman. Jeden Befehl bestätigen Sie."
+  },
+  "agent": {
+    "adminOnly": "Nur Administratoren können den Agenten einrichten.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "instructions": {
+      "title": "Anweisungen",
+      "description": "Wird dem jedes Agenten mitgeteilt. Externe Agenten lesen sie beim Chatstart."
+    },
+    "skills": {
+      "title": "Fähigkeiten",
+      "description": "Anleitungen, die ein Agent vor einer Aufgabe liest. Ausgeblendete Fähigkeiten sind für Agenten unsichtbar.",
+      "add": "Fähigkeit hinzufügen",
+      "builtIn": "Integriert",
+      "view": "{{name}} anzeigen",
+      "edit": "{{name}} bearbeiten",
+      "remove": "{{name}} löschen",
+      "enabled": "{{name}} verwenden",
+      "name": "Name",
+      "nameHelp": "Kleinbuchstaben, Ziffern und Bindestriche.",
+      "when": "Wann verwenden",
+      "instructions": "Anweisungen",
+      "editHelp": "Als Markdown schreiben.",
+      "builtInHelp": "Diese Fähigkeit ist Teil der App und kann nur gelesen werden.",
+      "taken": "Eine Fähigkeit mit diesem Namen existiert bereits.",
+      "removeTitle": "{{name}} löschen?",
+      "removeDescription": "Der Ordner inklusive Referenzdateien wird gelöscht."
+    },
+    "notes": {
+      "title": "Gedächtnis",
+      "description": "Was der Assistant über Chats hinweg sich merkt.",
+      "empty": "Noch nichts gespeichert.",
+      "forget": "Notiz {{number}} vergessen"
+    }
   }
 }

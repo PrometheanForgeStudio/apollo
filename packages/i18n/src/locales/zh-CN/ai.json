@@ -177,5 +177,40 @@
     "codingHelp": "允许助手读取和修改其工作文件夹（位于 {{app}} 数据文件夹内）中的文件。每项更改都需要您批准。",
     "sandbox": "沙盒",
     "sandboxHelp": "允许助手在无网络的一次性容器中运行命令，并挂载工作文件夹。需要 Docker 或 Podman。每条命令都需要您批准。"
+  },
+  "agent": {
+    "adminOnly": "仅管理员可配置代理。",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "instructions": {
+      "title": "指令",
+      "description": "将添加到每个代理的内容中。外部代理在开始聊天时会读取它。"
+    },
+    "skills": {
+      "title": "技能",
+      "description": "代理在执行任务前阅读的指南。已禁用的技能对代理不可见。",
+      "add": "添加技能",
+      "builtIn": "内置",
+      "view": "查看 {{name}}",
+      "edit": "编辑 {{name}}",
+      "remove": "删除 {{name}}",
+      "enabled": "使用 {{name}}",
+      "name": "名称",
+      "nameHelp": "请使用小写字母、数字和连字符。",
+      "when": "使用时机",
+      "instructions": "指令",
+      "editHelp": "请使用 Markdown 编写。",
+      "builtInHelp": "此技能随应用提供，为只读。",
+      "taken": "该名称的技能已存在。",
+      "removeTitle": "删除 {{name}} 吗？",
+      "removeDescription": "该文件夹及其引用文件将全部删除。"
+    },
+    "notes": {
+      "title": "记忆",
+      "description": "助手在对话期间记得的内容。",
+      "empty": "尚未保存任何内容。",
+      "forget": "忘记笔记 {{number}}"
+    }
   }
 }

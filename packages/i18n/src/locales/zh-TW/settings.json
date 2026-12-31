@@ -123,7 +123,8 @@
     "audit": "稽核記錄",
     "mcp": "MCP",
     "automation": "自動化",
-    "onboarding": "設定精靈"
+    "onboarding": "設定精靈",
+    "agent": "代理"
   },
   "audit": {
     "title": "稽核記錄",
