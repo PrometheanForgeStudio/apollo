@@ -140,7 +140,7 @@ class Graphs(Fixture):
 
     def test_the_provider_runs_apollos_code_in_the_ai_python(self):
         provider = default_registry().get("diffusers")
-        with mock.patch("muse.providers.diffusion.ai_python", lambda: None):
+        with mock.patch("muse.models.diffusion.provider.ai_python", lambda: None):
             status = provider.detect()
         self.assertFalse(status.installed)
         self.assertIn("the AI Python environment", status.missing)

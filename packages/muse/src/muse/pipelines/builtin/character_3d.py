@@ -20,7 +20,7 @@ from muse.pipelines.steps.rigged_version import rigged_version
 from muse.pipelines.steps.unity_bone_names import unity_bone_names
 from muse.pipelines.steps.validate_character import validate_character
 from muse.pipelines.web import web_copy, web_stage
-from muse.providers import kiln_rig
+from muse.models.kiln_rig import provider as kiln_rig
 
 
 def _joint_stages(p: dict) -> list[Stage]:

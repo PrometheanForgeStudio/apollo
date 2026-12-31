@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from hephaestus.pipeline import Stage
-from muse.providers.pixel_match import PixelMatch
+from muse.models.pixel_match.provider import PixelMatch
 
 
 def brush_strokes(p: dict) -> list[dict]:

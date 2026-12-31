@@ -8,9 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 NAME = "qa"
+ORDER = 150  # place in `--help`
 
 
 def add(subparsers) -> None:

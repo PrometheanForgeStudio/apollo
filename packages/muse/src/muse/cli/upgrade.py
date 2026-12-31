@@ -6,9 +6,10 @@ import argparse
 import re
 import subprocess
 
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 NAME = "upgrade"
+ORDER = 130  # place in `--help`
 
 
 def add(subparsers) -> None:

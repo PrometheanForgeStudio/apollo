@@ -4,14 +4,9 @@ import inspect
 import unittest
 from importlib import import_module
 from pathlib import Path
-from pkgutil import iter_modules
 
-from hephaestus import profile
 from hephaestus.providers import Provider
-from hephaestus.providers.registry import builtin_providers
-
-PACKAGES = ("hephaestus.providers", *profile.current().provider_packages)
-
+from hephaestus.providers.registry import builtin_providers, provider_modules
 
 def folder(package: str) -> Path:
     return Path(next(iter(import_module(package).__path__)))
@@ -21,13 +16,13 @@ class Registration(unittest.TestCase):
     def test_no_provider_is_left_out(self):
         registered = {type(p) for p in builtin_providers()}
         forgotten = []
-        for package, module in ((p, m) for p in PACKAGES for m in iter_modules([str(folder(p))])):
-            found = import_module(f"{package}.{module.name}")
+        for name_of_module in provider_modules():
+            found = import_module(name_of_module)
             for name, value in vars(found).items():
                 if (inspect.isclass(value) and issubclass(value, Provider) and value.__module__ == found.__name__
                         and not inspect.isabstract(value) and value not in registered
                         and not any(c is not value and issubclass(c, value) for c in registered)):
-                    forgotten.append(f"{module.name}.{name}")
+                    forgotten.append(f"{name_of_module}.{name}")
         self.assertEqual([], forgotten)
 
     def test_a_new_module_is_enough(self):

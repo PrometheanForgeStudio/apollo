@@ -17,6 +17,7 @@ Apollo is a local-first game studio (ADR 0009): the asset pipeline and the studi
 - Web: `pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build`
 - Server: `cd apps/server && uv run ruff check . && uv run pytest -q`
 - Pipeline: `cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .`
+- Engine, muse: `cd packages/hephaestus` (or `muse`) `&& python3 -m unittest discover -s tests -t .`
 
 ## Agent rules
 See `AGENTS.md` (this repo's agent instructions). Start each session by reading

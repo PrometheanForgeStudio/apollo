@@ -55,16 +55,19 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 
 - The engine (`hephaestus`) imports neither `muse` nor games, and `muse` no games. What the engine
   needs from the app, it asks the profile (`apollo_games/profile.py`); tests enforce this.
-- New capability → provider in `packages/muse/src/muse/providers/` following `docs/PLUGIN_SDK.md`.
+- New capability → provider following `docs/PLUGIN_SDK.md`: a model or anything with an install gets
+  its own folder in `packages/muse/src/muse/models/`; a plain tool a module in `muse/providers/`.
 - New workflow node → one module in `packages/muse/src/muse/workflow/catalog/<family>/` and its line in the catalog's
   `__init__.py` (a game node: in `workflow/game_catalog.py`). What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
 - New engine-internal step → a module in `packages/muse/src/muse/pipelines/steps/`; new built-in pipeline → one in
   `pipelines/builtin/`, listed in `pipelines/registry.py`.
-- New `apollo` command → a module in `packages/muse/src/muse/cli/` with `NAME`, `add` and `run`, listed in `COMMANDS`.
+- New `apollo` command → a module with `NAME`, `ORDER`, `add` and `run`, found by itself: the engine's
+  in `hephaestus/cli/`, media and asset ones in `muse/cli/`.
 - New studio route → the area's module in `apps/server/src/prometheus/studio/api/`; a new area has its
   own router, listed in that package's `_AREAS`.
-- A new Downloads tab component → its row and `Recipe` in its family in `packages/muse/src/muse/components/`, and
-  its line in `catalog`. A new check or output format → a function in `packages/muse/src/muse/outputs/`.
+- A new Downloads tab row → `ROWS` and `RECIPES` in the model folder's `component.py` (a program on the
+  machine: `TOOLS` in that project's `components/tools.py`). A new check or output format → a function
+  in `packages/muse/src/muse/outputs/`.
 - One concern per module. Split a module that has grown a second one.
 - New CLI command → it appears in the UI automatically (schema); add a page only when needed.
 - Apollo's server code is `apps/server/src/prometheus/studio`, its web code `apps/web/**/studio*` and the
@@ -79,6 +82,8 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
 cd apps/server && uv run ruff check . && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
+cd packages/hephaestus && python3 -m unittest discover -s tests -t .
+cd packages/muse && python3 -m unittest discover -s tests -t .
 ```
 
 ## Definition of done

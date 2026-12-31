@@ -1,6 +1,6 @@
 # Integration contract
 
-How Apollo talks to a tool, model or service. Code: `packages/muse/src/muse/providers/` (`contract.py`, `assessment.py`, `registry.py`).
+How Apollo talks to a tool, model or service. Code: `packages/hephaestus/src/hephaestus/providers/` (`contract.py`, `assessment.py`, `registry.py`).
 Status: contract **[in progress]**: types written, exercised by contract tests
 (`tools.tests.test_provider_contract`, 15 tests) and pipeline engine tests
 (`tools.tests.test_pipeline`, 21 tests). Not yet exercised end to end with real tools.

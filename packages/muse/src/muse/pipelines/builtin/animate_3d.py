@@ -10,7 +10,7 @@ from muse.pipelines.steps.bind_parts import bind_parts
 from muse.pipelines.steps.rigged_version import rigged_version
 from muse.pipelines.steps.validate_character import validate_character
 from muse.pipelines.web import web_copy, web_stage
-from muse.providers import kiln_rig
+from muse.models.kiln_rig import provider as kiln_rig
 
 
 def _animate_3d_stages(p: dict) -> list[Stage]:

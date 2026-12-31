@@ -7,7 +7,7 @@ from pathlib import Path
 
 from muse import notes
 from hephaestus.assets import AssetNotFound, Library
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 COMMANDS = ("note",)
 

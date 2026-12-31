@@ -6,7 +6,7 @@ import argparse
 
 from hephaestus.approvals import APPROVED, PENDING, REJECTED, pending_approvals, set_approval
 from hephaestus.assets import AssetNotFound, Library
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 COMMANDS = ("approve", "approvals")
 

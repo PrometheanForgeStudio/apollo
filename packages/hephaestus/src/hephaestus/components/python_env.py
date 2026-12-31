@@ -77,3 +77,11 @@ RECIPES = {
     "python-env": Recipe(lambda c: venv_command()),
     "python-packages": Recipe(_install_packages),
 }
+
+
+# (place on the Downloads tab, what makes the row)
+ROWS = ((1500, python_env), (1510, python_packages))
+
+
+# (place on the Downloads tab, what makes the row)
+ROWS = ((1500, python_env), (1510, python_packages))

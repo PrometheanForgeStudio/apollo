@@ -77,7 +77,7 @@ Apollo's edits to template files are small: `features/{index,types}.ts`, `site-h
 
 ### Parallel agents
 Use git worktrees (`git worktree add ../apollo-<task> -b feat/<task>`) only when tasks touch
-disjoint areas (e.g. a new provider vs. a UI page). Ownership by directory: `packages/muse/src/muse/providers/<x>.py`
+disjoint areas (e.g. a new provider vs. a UI page). Ownership by directory: `packages/muse/src/muse/models/<x>/` (or `providers/<x>.py`)
 for provider work, `apps/web/app/(app)/assets` + `components/studio` for library UI, `packages/hephaestus/src/hephaestus/pipeline/`
 for the engine (single owner at a time).
 

@@ -14,9 +14,12 @@
   is in `studio/library_format.py`, checked against the engine by a test.
 - Phase 2: the code is in `packages/{hephaestus,muse,apollo}` (import names `hephaestus`, `muse`,
   `apollo_games`); `packages/pipeline` keeps `python -m tools`, old module names (`tools/_alias.py`,
-  `_moved.py`), `config/`, `qa/` and all tests. What spans packages comes from the app profile
-  (`apollo_games/profile.py`). Left: split the tests per package, one folder per model, and lists of
-  their own per project (pipelines, downloads, commands are still listed in `muse`).
+  `_moved.py`), `config/`, `qa/` and the app's tests. What spans packages comes from the app profile
+  (`apollo_games/profile.py`). Phase 2 is done: the engine's and `muse`'s tests are in their own
+  packages and run without games; each model has its folder in `muse/models/<name>/` (provider,
+  install, `component.py` with its Downloads rows); commands and downloads are found by themselves.
+  Not moved: the licence opt-in warnings of some models stay in the engine (they gate approval), and
+  built-in pipelines are one `muse` registry, so an app cannot add its own yet (phase 5a).
 - Known, older than the split: `apollo_games/test/unreal.py` imports `tools.unreal.runner`, which
   does not exist.
 - Not verified: the container image build, Windows, Linux, any real model run after the move.
@@ -24,8 +27,9 @@
 - Fixed on the way: `.usdz` files in a project are now offered for import.
 - Moved to phase 2, so files move once: renaming `tools` into packages, and one folder per model
   (components are still listed by hand).
-- Tests on macOS: server 294 passed, 1 skipped, ruff clean. Pipeline 597 run, 2 errors because the
-  system Python has no `numpy`. Windows, Linux and the web checks not run.
+- Tests on macOS: server 294 passed, 1 skipped, ruff clean. Engine 32 and `muse` 273 (1 skipped)
+  passed; app 293 run, 2 errors because the system Python has no `numpy`. Windows, Linux and the web
+  checks not run.
 - Trial: one Wan 2.1 VACE image-to-video clip (576x320, 33 frames, 20 steps) took 29 min and was not
   usable.
 

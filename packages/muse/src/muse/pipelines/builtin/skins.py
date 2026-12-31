@@ -9,8 +9,8 @@ from hephaestus.pipeline import Stage
 from muse.pipelines.builtin.views import picture_provider, pixel_match, wants_back
 from muse.pipelines.steps.reuse_version import reuse_version
 from muse.pipelines.steps.skin import skin_base, skin_rig
-from muse.providers.birefnet import BirefNet
-from muse.providers.spot_fix import parse_spots
+from muse.models.birefnet.provider import BirefNet
+from muse.models.spot_fix.provider import parse_spots
 
 
 def skin_stages(p: dict, stages: list[Stage], character: bool) -> list[Stage]:

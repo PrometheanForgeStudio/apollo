@@ -13,7 +13,7 @@ from muse.pipelines.params import (
     SOURCES, cleanup, lod_count, lod_params, positive_number, required, texture_format, upright, is_yes)
 from muse.pipelines.steps.validate_prop import validate_prop
 from muse.pipelines.web import web_stage
-from muse.providers.birefnet import BirefNet
+from muse.models.birefnet.provider import BirefNet
 from muse.providers.blender import RECIPES
 from hephaestus.storage import slug
 

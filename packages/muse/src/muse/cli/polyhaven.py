@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 
 from muse import polyhaven
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 NAME = "polyhaven"
+ORDER = 50  # place in `--help`
 
 
 def add(subparsers) -> None:

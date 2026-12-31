@@ -11,6 +11,7 @@ from muse.cli.asset import approvals, files, notes, records
 from muse.cli.asset import run as versions
 
 NAME = "asset"
+ORDER = 160  # place in `--help`
 _APP = tuple(import_module(module) for module in profile.current().asset_commands)
 _HANDLERS = {
     command: module for module in (records, versions, *_APP, notes, files, approvals) for command in module.COMMANDS

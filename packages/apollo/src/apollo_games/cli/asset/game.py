@@ -12,7 +12,7 @@ from muse import publish
 from hephaestus.assets import Library
 from muse.cli.asset.disclosure import write_report
 from muse.cli.asset.exports import exported
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 from hephaestus.storage import read_json, write_json
 
 COMMANDS = ("export", "assets-dir", "engine", "unreal-engines", "publish", "roblox", "disclosure")

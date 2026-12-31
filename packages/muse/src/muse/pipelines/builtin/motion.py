@@ -6,7 +6,7 @@ import re
 
 from hephaestus.pipeline import ParamSpec, Stage
 from muse.pipelines.params import positive_number, is_yes
-from muse.providers import kiln_rig
+from muse.models.kiln_rig import provider as kiln_rig
 
 
 def chosen_motions(p: dict, animal: bool) -> str:

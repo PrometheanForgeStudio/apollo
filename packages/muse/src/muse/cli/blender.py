@@ -7,9 +7,10 @@ import json
 from pathlib import Path
 
 from muse import build_scripts
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 NAME = "blender"
+ORDER = 120  # place in `--help`
 
 
 def add(subparsers) -> None:

@@ -1,6 +1,6 @@
 # Plan: split Apollo into reusable projects
 
-State on 2026-12-31, at `d8a4f3c`. **Accepted by the owner; phases 0 and 1 done; phase 2 in progress: the code is in three packages.** `hephaestus`, `muse` and `dionysus` were created on
+State on 2026-12-31, at `d8a4f3c`. **Accepted by the owner; phases 0, 1 and 2 done.** `hephaestus`, `muse` and `dionysus` were created on
 2026-12-31, public and empty, set up like `apollo`.
 
 ## 1. Goal

@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased: restructure, phases 0 and 1
+## Unreleased: restructure, phases 0 to 2
 
 - Tests hold the node types and commands, and list the imports that cross the planned project
   boundaries (ADR 0013). The engine no longer depends on the rest of the pipeline.
 - The pipeline code is now in three packages: `hephaestus` (engine), `muse` (shared) and
   `apollo_games`. `python -m tools` commands and old module names still work. Cached stage results
   are not reused once after updating, as after any change to the pipeline's code.
+- Each model has its own folder in `muse/models/`; the engine, `muse` and the app each have their own
+  tests, and CI runs all three.
 - `.usdz` files already in a project are now offered for import.
 
 ## Unreleased: clearer names and licence notices

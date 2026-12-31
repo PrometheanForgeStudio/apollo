@@ -8,8 +8,8 @@ from hephaestus.pipeline import ParamSpec, Pipeline, Stage
 from muse.pipelines.builtin.prop_3d import prop3d_tail_stages
 from muse.pipelines.builtin.views import back_stages, picture_provider, pixel_match, side_stages
 from muse.pipelines.params import positive_number
-from muse.pixal3d_setup import MANIFEST, mv_models_dir
-from muse.providers.pixal3d import Pixal3D
+from muse.models.pixal3d.install import MANIFEST, mv_models_dir
+from muse.models.pixal3d.provider import Pixal3D
 from hephaestus.storage import slug
 
 

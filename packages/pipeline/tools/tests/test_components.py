@@ -9,11 +9,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from muse import claude_acp_setup as claude_acp
-from muse.components import installer as components
-from muse.components import motion
+from muse.models.claude_acp import install as claude_acp
+from hephaestus.components import installer as components
+from muse.models.kiln_rig import component as motion
 from hephaestus.components import python_env
-from muse import pixal3d_setup as pixal
+from muse.models.pixal3d import install as pixal
+from muse.lib import ai_defaults
 
 
 class ComponentsTest(unittest.TestCase):
@@ -27,7 +28,7 @@ class ComponentsTest(unittest.TestCase):
         self.addCleanup(patched.stop)
         # Nothing here may probe this machine's Python or caches.
         for module, name, value in ((python_env, "missing_python", []),
-                                    (motion, "skintokens", components.Component("skintokens", "S", "model", ""))):
+                                    (motion, "autorig_py", self.engine / "no-autorig.py")):
             fake = mock.patch.object(module, name, return_value=value)
             fake.start()
             self.addCleanup(fake.stop)
@@ -115,7 +116,8 @@ class ComponentsTest(unittest.TestCase):
 
     def test_skintokens_is_set_up_by_apollos_own_copy_of_the_rigger(self):
         row = components.Component("skintokens", "SkinTokens auto-rig", "model", "")
-        self.assertEqual(Path(components.command(row)[2]).parent.name, "kiln")
+        with mock.patch.object(motion, "autorig_py", ai_defaults.autorig_py):
+            self.assertEqual(Path(components.command(row)[2]).parent.name, "kiln")
 
     def test_the_claude_adapter_installs_only_into_its_own_folder(self):
         folder = self.engine.parent / "acp"

@@ -48,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     validate_sub.add_parser("godot", help="Validate GLB imports (Godot project)")
 
     # Studio core: hardware, providers, pipelines, asset library
-    from muse.cli import add_parsers as add_core_parsers
+    from hephaestus.cli import add_parsers as add_core_parsers
     add_core_parsers(subparsers)
 
     return parser
@@ -67,8 +67,8 @@ def main():
             args.id = f"{args.domain}_{getattr(args, 'test_cmd', None) or getattr(args, 'validate_cmd', None) or getattr(args, 'manifest_cmd', None) or args.domain}"
 
     # Dispatch to domain handlers
-    from muse.cli import DOMAINS, handle as handle_core
-    if args.domain in DOMAINS:
+    from hephaestus.cli import commands, handle as handle_core
+    if args.domain in {command.NAME for command in commands()}:
         return handle_core(args)
     if args.domain == "validate":
         from apollo_games.validate import handle_validate

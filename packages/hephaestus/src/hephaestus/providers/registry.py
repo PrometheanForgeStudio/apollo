@@ -37,15 +37,28 @@ class Registry:
         return [p for p in self._providers.values() if p.capability(cap_id)]
 
 
+def provider_modules() -> list[str]:
+    """This package's modules and those of the app's provider packages; of a folder in one (a model),
+    its `provider` and `*_provider` modules."""
+    found = []
+    for package in (__package__, *profile.current().provider_packages):
+        for info in iter_modules(import_module(package).__path__):
+            name = f"{package}.{info.name}"
+            if info.ispkg:
+                folder = import_module(name).__path__
+                found += [f"{name}.{m.name}" for m in iter_modules(folder)
+                          if m.name == "provider" or m.name.endswith("_provider")]
+            elif not package.endswith(".models"):  # a script the folders share
+                found.append(name)
+    return found
+
+
 def builtin_providers() -> list[Provider]:
     """What every module of the app's provider packages, and of this one, names in its `PROVIDERS`,
     by each provider's `order`: the first of those that can do a capability is the one a stage gets
     when it names none."""
-    modules = []
-    for name in (__package__, *profile.current().provider_packages):
-        modules += [(m.name, f"{name}.{m.name}") for m in iter_modules(import_module(name).__path__)]
     found = []
-    for _, module in sorted(modules):
+    for module in provider_modules():
         found += [cls() for cls in getattr(import_module(module), "PROVIDERS", ())]
     return sorted(found, key=lambda p: p.order)
 

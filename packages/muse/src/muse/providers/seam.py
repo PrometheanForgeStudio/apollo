@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 
-from muse import layers_setup, vision_setup
+from muse.models.layers import install as layers_setup
+from muse.models.vision import install as vision_setup
 from hephaestus import procs
 from hephaestus.licensing import LicenceRecord
 from hephaestus.providers.contract import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
-from muse.providers.vision import SCRIPT
+from muse.models.vision.provider import SCRIPT
 
 
 class LamaSeam(Provider):

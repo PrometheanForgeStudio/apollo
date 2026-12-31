@@ -8,13 +8,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from muse import direct3d_setup as setup, workflow_library
+from muse.models.direct3d import install as setup
+from muse import workflow_library
 from hephaestus import gpu, optin
 
-from muse.components import installer as components
+from hephaestus.components import installer as components
 from hephaestus.providers import NOT_INSTALLED, ProviderStatus, assess
-from muse.providers.direct3d import Direct3DV3
-from muse.providers.direct3d_inputs import Direct3DNormals, VecShape
+from muse.models.direct3d.provider import Direct3DV3
+from muse.models.direct3d.inputs_provider import Direct3DNormals, VecShape
 from muse.workflow.catalog import NODE_TYPES
 
 
@@ -111,7 +112,7 @@ class Direct3DTests(unittest.TestCase):
             with self.subTest(script), mock.patch.object(setup, "missing", return_value=[]), \
                     mock.patch.object(Path, "is_file", return_value=True), \
                     mock.patch.object(optin, "accepted", return_value={"country": "US"}), \
-                    mock.patch("muse.providers.direct3d_inputs.has_alpha", return_value=True), \
+                    mock.patch("muse.models.direct3d.inputs_provider.has_alpha", return_value=True), \
                     mock.patch("hephaestus.procs.run", side_effect=fake):
                 provider.run(self.context(seed=5))
             self.assertTrue(calls[0][1].endswith(script))

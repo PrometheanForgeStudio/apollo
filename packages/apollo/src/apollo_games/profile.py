@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from apollo_games import engines
 from muse import quality
 from hephaestus.pipeline import PlanError, Stage
+from muse import publish
 from muse.pipelines.steps.copy_model import copy_model
 from hephaestus.profile import Profile
 from muse.providers.importer import MODELS
@@ -82,7 +83,11 @@ PROFILE = Profile(
     node_catalogs=("muse.workflow.catalog", "apollo_games.workflow.game_catalog"),
     asset_commands=("apollo_games.cli.asset.game",),
     delivery=delivery,
-    provider_packages=("muse.providers", "apollo_games.providers"),
+    provider_packages=("muse.providers", "muse.models", "apollo_games.providers"),
+    command_packages=("muse.cli",),
+    project_folder=publish.project_folder,
+    component_packages=("muse.components", "muse.models", "apollo_games.components"),
+    launch_folder=Path(__file__).resolve().parents[3] / "pipeline",
     code_packages=("hephaestus", "muse", "apollo_games"),
     project_config=Path(__file__).resolve().parents[3] / "pipeline" / "tools" / "config" / "project.json",
     templates=templates,

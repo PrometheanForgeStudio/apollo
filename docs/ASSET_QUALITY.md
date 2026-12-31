@@ -1,6 +1,6 @@
 # Asset quality: validation profiles and completion levels
 
-Code: `backend/packages/muse/src/muse/validation.py` **[designed]**, GLB measurement in `packages/muse/src/muse/glb/` **[in progress]**.
+Code: `packages/muse/src/muse/validation.py` **[designed]**, GLB measurement in `packages/muse/src/muse/glb/` **[in progress]**.
 
 ## 1. Report format
 

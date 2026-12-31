@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 
-from muse.cli.output import emit, parse_params
+from hephaestus.cli.output import emit, parse_params
 from hephaestus.providers import default_registry
 
 NAME = "pipeline"
+ORDER = 80  # place in `--help`
 
 
 def add(subparsers) -> None:

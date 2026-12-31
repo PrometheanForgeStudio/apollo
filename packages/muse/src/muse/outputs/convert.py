@@ -8,7 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from muse import finishes, gltfpack_setup, threemf, usd_check_setup
+from muse import finishes, threemf
+from muse.models.gltfpack import install as gltfpack_setup
+from muse.models.usd_check import install as usd_check_setup
 from hephaestus.assets import Library
 from muse.outputs.blender import SCRIPTS, run_script
 from muse.outputs.source import model_of

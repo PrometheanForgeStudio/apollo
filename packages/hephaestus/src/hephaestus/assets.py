@@ -47,12 +47,15 @@ class Library:
 
     # --- assets -----------------------------------------------------------------------------------
 
-    def create(self, name: str, category: str = "prop", engine: str = "godot", brief: str = "",
+    def create(self, name: str, category: str | None = None, engine: str | None = None, brief: str = "",
                tags: list[str] | None = None) -> dict:
+        """`category` and `engine` default to the app's first; an app with no game engines has none."""
         app = profile.current()
+        category = category or next(iter(app.categories), "")
+        engine = engine or next(iter(app.engines), "")
         if category not in app.categories:
             raise ValueError(f"category must be one of {', '.join(app.categories)}")
-        if engine not in app.engines:
+        if engine not in (app.engines or ("",)):
             raise ValueError(f"engine must be one of {', '.join(app.engines)}")
         if not name.strip():
             raise ValueError("give the asset a name")

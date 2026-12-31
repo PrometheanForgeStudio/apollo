@@ -9,7 +9,7 @@ from pathlib import Path
 
 from muse import outputs
 from hephaestus.assets import AssetNotFound, Library
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 COMMANDS = ("check", "convert", "reference", "look", "inspect")
 

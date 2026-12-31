@@ -8,7 +8,7 @@ from muse import glb
 from hephaestus import procs
 from hephaestus.pipeline import RunState, StageFailed
 from hephaestus.providers import StageContext, StageOutput
-from muse.providers import kiln_rig
+from muse.models.kiln_rig import provider as kiln_rig
 from muse.providers.blender import blender_exe
 
 

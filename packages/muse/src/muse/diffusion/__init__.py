@@ -14,7 +14,7 @@ import os
 import struct
 from pathlib import Path
 
-from muse import realesrgan_setup
+from muse.models.realesrgan import install as realesrgan_setup
 from hephaestus.licensing import LicenceRecord
 from muse.lib.ai_defaults import hf_hub_cache
 

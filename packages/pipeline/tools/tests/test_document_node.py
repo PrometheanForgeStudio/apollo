@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from muse import pdf_setup
+from muse.models.pdf import install as pdf_setup
 from hephaestus.providers.contract import StageContext
-from muse.providers.document import DocumentReader
+from muse.models.pdf.provider import DocumentReader
 from muse.providers.importer import FileImport
 from hephaestus.workflow.compiler import compile_workflow
 from tools.tests.test_basic_nodes import graph, node

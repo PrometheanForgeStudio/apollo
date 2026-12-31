@@ -242,7 +242,7 @@ class BlenderProps(_Blender):
             props.append({"name": name, "height_m": height, "triangles": processed["after"]["triangles"],
                           "processing": processed})
         if ctx.params.get("web_copy"):
-            from muse.providers.gltfpack import Gltfpack, compress
+            from muse.models.gltfpack.provider import Gltfpack, compress
             packer = Gltfpack().detect()
             if not packer.installed:
                 raise RuntimeError("; ".join(packer.missing))

@@ -24,6 +24,11 @@ class Profile:
     delivery: Callable[..., list] = lambda params, mesh, **options: []
     templates: Callable[[], dict] = dict  # workflow templates written as graphs, by id
     asset_commands: tuple[str, ...] = ()  # modules with more `asset` subcommands
+    command_packages: tuple[str, ...] = ()  # packages of more commands
+    # The project a library folder belongs to, if any, for its custom nodes.
+    project_folder: Callable[[Path], Path | None] = lambda library: None
+    component_packages: tuple[str, ...] = ()  # packages of model folders and rows of the Downloads tab
+    launch_folder: Path | None = None  # where `python -m tools` runs, for the installs
     provider_packages: tuple[str, ...] = ()  # packages whose modules name `PROVIDERS`
     code_packages: tuple[str, ...] = ()  # changing their code ends the reuse of stage results
     project_config: Path | None = None  # the game or project settings read when a folder has none

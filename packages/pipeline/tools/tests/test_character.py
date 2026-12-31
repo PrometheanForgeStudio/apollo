@@ -11,8 +11,8 @@ from unittest import mock
 
 from muse import glb, pipelines
 from hephaestus.providers import ProviderStatus
-from muse.providers.birefnet import BirefNet
-from muse.providers.pixel_match import PixelMatch
+from muse.models.birefnet.provider import BirefNet
+from muse.models.pixel_match.provider import PixelMatch
 from muse.pipelines.steps.unity_bone_names import _UNITY_NAMES
 
 

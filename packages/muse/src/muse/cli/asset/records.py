@@ -9,7 +9,7 @@ import sys
 from muse import batch, notes, outputs
 from hephaestus.assets import AssetNotFound, Library
 from muse.cli.asset.exports import publish_to, publishing
-from muse.cli.output import emit, json_object
+from hephaestus.cli.output import emit, json_object
 
 COMMANDS = ("new", "list", "show", "set", "defaults", "derive", "batch", "delete")
 

@@ -20,7 +20,7 @@ def _mlx_ok() -> bool:
 @unittest.skipUnless(_mlx_ok(), "mlx venv python not found at ~/.venv/mlx315/bin/python")
 class MfluxFlux2Test(unittest.TestCase):
     def test_detect_reports_installed(self):
-        from muse.providers.mflux import MfluxFlux2
+        from muse.models.flux.provider import MfluxFlux2
         prov = MfluxFlux2()
         st = prov.detect()
         self.assertTrue(st.installed, st.missing)
@@ -30,7 +30,7 @@ class MfluxFlux2Test(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow not installed")
     def test_generate_flux2_klein(self):
         from hephaestus.providers import StageContext
-        from muse.providers.mflux import MfluxFlux2
+        from muse.models.flux.provider import MfluxFlux2
         import tempfile
         tmp = Path(tempfile.mkdtemp())
         work = tmp / "work"; work.mkdir()
@@ -62,13 +62,13 @@ class BirefNetTest(unittest.TestCase):
                                 {}, self.log, lambda: False, timeout_s=600)
 
     def test_detect_reports_installed(self):
-        from muse.providers.birefnet import BirefNet
+        from muse.models.birefnet.provider import BirefNet
         st = BirefNet().detect()
         self.assertTrue(st.installed, st.missing)
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow not installed")
     def test_remove_background(self):
-        from muse.providers.birefnet import BirefNet
+        from muse.models.birefnet.provider import BirefNet
         from PIL import Image
         import numpy as np
         # a solid foreground square on a contrasting background (big enough to survive 1024 resize)

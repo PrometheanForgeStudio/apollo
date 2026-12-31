@@ -4,7 +4,8 @@ Read `docs/INTEGRATION_CONTRACT.md` first. Status: **[in progress]**.
 
 ## 1. Built-in or plugin?
 
-- **Built-in** (`packages/muse/src/muse/providers/`): general-purpose tools most users will
+- **Built-in** (a model or anything installed: its own folder in `packages/muse/src/muse/models/`, with
+  `provider.py`, `install.py` and `component.py`; a plain tool: a module in `muse/providers/`): general-purpose tools most users will
   want (Blender, Godot, ComfyUI, pixal3d.cpp). Reviewed with the rest of the code. A module there
   lists its classes in `PROVIDERS` and is found by itself; when several providers can do a stage, the
   lowest `order` gets it.

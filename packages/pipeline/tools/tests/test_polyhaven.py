@@ -11,7 +11,7 @@ from unittest import mock
 
 from muse import polyhaven
 from hephaestus.assets import Library
-from muse.cli import add_parsers, handle
+from hephaestus.cli import add_parsers, handle
 
 
 def cli(argv):

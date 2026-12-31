@@ -18,18 +18,26 @@ from pathlib import Path
 level, tests = sys.argv[1], Path(sys.argv[2])
 wanted = {"engine": ("hephaestus",), "muse": ("hephaestus", "muse")}[level]
 sources = [tests.parents[2] / name / "src" for name in wanted]
-sys.path[:0] = [str(source) for source in sources] + [str(tests)]
+# each level's test profile is beside that package's tests
+sys.path[:0] = [str(source) for source in sources] + [str(source.parent / "tests") for source in sources]
 
 from hephaestus import profile
 profile.use(f"{level}_profile", name="bare")
 
 # Scripts for Blender or a model's own Python, run by path and never imported by the app.
-SCRIPTS = {"ai_scripts", "blender_scripts", "blender_helpers", "kiln", "runtime"}
+SCRIPTS = {"blender_scripts", "blender_helpers", "kiln", "runtime"}
+# A model's folder holds its scripts too; the app imports only these.
+OWN = {"__init__", "provider", "component", "install", "install_linux", "shape_patch", "klein", "segment"}
+
+
+def script(parts):
+    return SCRIPTS & set(parts[:-1]) or ("models" in parts[:-2] and parts[-1] not in OWN
+                                         and not parts[-1].endswith("_provider")) or parts[-2:] == ["models", "views"]
 failed = {}
 for source in sources:
     for path in sorted(source.rglob("*.py")):
         parts = list(path.relative_to(source).with_suffix("").parts)
-        if "__main__" in parts or SCRIPTS & set(parts[:-1]):
+        if "__main__" in parts or script(parts):
             continue
         module = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
         try:

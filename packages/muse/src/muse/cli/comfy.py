@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import argparse
 
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 NAME = "comfy"
+ORDER = 110  # place in `--help`
 
 
 def add(subparsers) -> None:

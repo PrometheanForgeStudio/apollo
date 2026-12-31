@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from muse.cli.output import emit
+from hephaestus.cli.output import emit
 
 
 def write_report(args, lib) -> int:

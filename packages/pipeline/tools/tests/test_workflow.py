@@ -17,9 +17,9 @@ from muse.pipelines import PIPELINES
 from hephaestus.approvals import set_approval
 from hephaestus.assets import Library
 from hephaestus.pipeline import PlanError, Stage, StageFailed, run
-from muse.providers.birefnet import BirefNet
-from muse.providers.pixal3d import Pixal3D
-from muse.providers.pixel_match import PixelMatch
+from muse.models.birefnet.provider import BirefNet
+from muse.models.pixal3d.provider import Pixal3D
+from muse.models.pixel_match.provider import PixelMatch
 from hephaestus.providers import (
     Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput, default_registry)
 from hephaestus.pipeline import Pipeline

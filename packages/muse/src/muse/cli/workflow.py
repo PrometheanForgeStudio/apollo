@@ -8,11 +8,12 @@ import sys
 from pathlib import Path
 
 from muse.workflow import writing
-from muse.cli.output import emit, parse_params
+from hephaestus.cli.output import emit, parse_params
 from hephaestus.providers import default_registry
 from hephaestus.storage import read_json, write_json
 
 NAME = "workflow"
+ORDER = 90  # place in `--help`
 
 
 def add(subparsers) -> None:

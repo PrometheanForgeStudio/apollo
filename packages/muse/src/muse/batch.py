@@ -43,7 +43,7 @@ def create(library: Library, spec: dict) -> dict:
         library.check_meta({"category": item["category"], **shared})
     made = []
     for item in wanted:
-        asset = library.create(item["name"], item["category"], spec.get("engine") or "godot", item["brief"])
+        asset = library.create(item["name"], item["category"], spec.get("engine"), item["brief"])
         library.update(asset["id"], shared)
         made.append({**item, "asset_id": asset["id"]})
     tokens = sum(METHODS[i["method"]] for i in made)

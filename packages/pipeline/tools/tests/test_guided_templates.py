@@ -11,8 +11,8 @@ from muse import workflow_library
 from hephaestus.assets import Library
 from hephaestus.pipeline import run
 from hephaestus.providers import ProviderStatus, default_registry
-from muse.providers.birefnet import BirefNet
-from muse.providers.pixel_match import PixelMatch
+from muse.models.birefnet.provider import BirefNet
+from muse.models.pixel_match.provider import PixelMatch
 from apollo_games.guided_templates import _HEIGHT, _TALL, GUIDED_TEMPLATES
 from hephaestus.workflow.compiler import compile_workflow
 

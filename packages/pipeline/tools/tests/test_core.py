@@ -45,7 +45,7 @@ def run_to_completion(lib, asset_id, version, pipe, reg, log=lambda m: None):
 from hephaestus.providers import (
     EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Capability, Provider, ProviderStatus,
     Registry, Requirements, StageContext, StageOutput, assess, default_registry)
-from muse.providers.pixal3d import Pixal3D
+from muse.models.pixal3d.provider import Pixal3D
 
 
 # --- a tiny GLB writer for fixtures ---------------------------------------------------------------

@@ -9,9 +9,10 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from muse.cli.output import emit, parse_params
+from hephaestus.cli.output import emit, parse_params
 
 NAME = "benchmark"
+ORDER = 140  # place in `--help`
 
 
 def add(subparsers) -> None:
@@ -75,7 +76,7 @@ def run(args: argparse.Namespace) -> int:
 
     def _run_one(_idx: int) -> dict:
         lib = Library(Path(tempfile.mkdtemp(prefix=f"apollo-bench-{args.pipeline}-{_idx}-")))
-        asset = lib.create(f"bench-{args.pipeline}", category="prop", engine="godot")
+        asset = lib.create(f"bench-{args.pipeline}", category="prop")
         asset_params = dict(params)
         asset_params["name"] = asset["name"]
         version = lib.new_version(asset["id"], pipe.id, asset_params)["version"]

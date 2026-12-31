@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from muse import gltf_validator_setup
+from muse.models.gltf_validator import install as gltf_validator_setup
 from hephaestus.assets import Library
 from muse.outputs.blender import SCRIPTS, inspect_file, run_script, studio_light
 from muse.outputs.source import model_of, reference_of

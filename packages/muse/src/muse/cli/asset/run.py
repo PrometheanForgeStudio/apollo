@@ -12,7 +12,7 @@ from muse.workflow import versions
 from muse import pipelines
 from hephaestus import rerun, stage_cache, workflow
 from hephaestus.assets import AssetNotFound, Library
-from muse.cli.output import emit, parse_params
+from hephaestus.cli.output import emit, parse_params
 from hephaestus.pipeline import PlanError
 from hephaestus.pipeline import run as run_pipeline
 from hephaestus.procs import CancelFlag

@@ -13,7 +13,7 @@ import apollo
 
 def _network():
     """Apollo's Real-ESRGAN code, which the hero route uses too, loaded from its file."""
-    path = Path(__file__).resolve().parents[2] / "ai_scripts" / "hero" / "upscale.py"
+    path = Path(__file__).resolve().parents[2] / "models" / "realesrgan" / "upscale.py"
     spec = importlib.util.spec_from_file_location("apollo_realesrgan", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
