@@ -27,6 +27,7 @@ CONDITION = ("Not licensed in the European Union, the United Kingdom or South Ko
 
 
 class Hunyuan3D(Provider):
+    order = 70
     id = "hunyuan3d"
     name = "Hunyuan3D"
     kind = "local-process"
@@ -105,3 +106,6 @@ class Hunyuan3D(Provider):
 
 
 __all__ = ["Hunyuan3D"]
+
+
+PROVIDERS = (Hunyuan3D,)

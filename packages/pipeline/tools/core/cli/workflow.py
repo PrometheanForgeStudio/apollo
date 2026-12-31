@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from tools.core.workflow import writing
 from tools.core.cli.output import emit, parse_params
 from tools.core.providers import default_registry
 from tools.core.storage import read_json, write_json
@@ -70,7 +71,7 @@ def run(args: argparse.Namespace) -> int:
         return 0
     try:
         if args.workflow_cmd == "export":
-            data = workflow.export(pipelines.get(args.pipeline), parse_params(args.param))
+            data = writing.export(pipelines.get(args.pipeline), parse_params(args.param))
             if args.out:
                 write_json(Path(args.out), data)
                 print(f"Wrote {args.out}")

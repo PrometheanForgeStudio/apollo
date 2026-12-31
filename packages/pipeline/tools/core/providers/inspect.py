@@ -9,6 +9,7 @@ from tools.core.providers import Capability, Provider, ProviderStatus, Requireme
 
 
 class GltfInspector(Provider):
+    order = 150
     id = "gltf-inspect"
     name = "GLB inspector (built in)"
     kind = "local-process"
@@ -27,3 +28,6 @@ class GltfInspector(Provider):
         out.write_text(json.dumps(report.to_dict(), indent=2))
         return StageOutput({"report": out}, kinds={"report": "report.json"},
                            metadata={"triangles": report.triangles, "size": report.size, "errors": len(report.errors)})
+
+
+PROVIDERS = (GltfInspector,)

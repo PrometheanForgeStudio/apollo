@@ -55,7 +55,7 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 
 - New capability → provider in `packages/pipeline/tools/core/providers/` following `docs/PLUGIN_SDK.md`.
 - New workflow node → one module in `tools/core/workflow/catalog/<family>/` and its line in the catalog's
-  `__init__.py`. What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
+  `__init__.py` (a game node: in `workflow/game_catalog.py`). What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
 - New engine-internal step → a module in `tools/core/pipelines/steps/`; new built-in pipeline → one in
   `pipelines/builtin/`, listed in `pipelines/registry.py`.
 - New `apollo` command → a module in `tools/core/cli/` with `NAME`, `add` and `run`, listed in `COMMANDS`.

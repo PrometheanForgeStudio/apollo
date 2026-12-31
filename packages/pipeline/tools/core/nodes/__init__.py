@@ -14,11 +14,11 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
-import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tools.core.profile import env as app_env, home as app_home, name as app_name
 from tools.core.trust import approved as approved_hash, forget, record
 from tools.core.licensing import LicenceRecord
 
@@ -64,10 +64,10 @@ PACKS: dict[str, Pack] = {}
 
 
 def folders(project: Path | None) -> list[Path]:
-    override = os.environ.get("APOLLO_NODES")
-    found = [Path(override).expanduser() if override else Path.home() / "apollo" / "nodes"]
+    override = app_env("NODES")
+    found = [Path(override).expanduser() if override else app_home() / "nodes"]
     if project:
-        found.append(project / "apollo" / "nodes")
+        found.append(project / app_name() / "nodes")
     return found
 
 

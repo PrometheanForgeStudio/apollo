@@ -60,6 +60,7 @@ class _Hero(Provider):
 
 
 class HeadCrop(_Hero):
+    order = 600
     id = "head-crop"
     name = "Hero face: head crop"
     modules = ("numpy", "PIL", "scipy", "torch", "trimesh")
@@ -84,6 +85,7 @@ class HeadCrop(_Hero):
 
 
 class Upscale(_Hero):
+    order = 620
     id = "upscale"
     name = "Upscale 4x"
     script = SCRIPT.with_name("enlarge.py")
@@ -105,6 +107,7 @@ class Upscale(_Hero):
 
 
 class HeadGraft(_Hero):
+    order = 610
     id = "head-graft"
     name = "Hero face: graft"
     modules = ("numpy", "PIL", "scipy", "trimesh", "rtree")
@@ -127,3 +130,6 @@ class HeadGraft(_Hero):
 
 
 __all__ = ["HeadCrop", "HeadGraft", "Upscale"]
+
+
+PROVIDERS = (HeadCrop, HeadGraft, Upscale)

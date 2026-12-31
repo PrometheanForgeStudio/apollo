@@ -23,6 +23,7 @@ MODULES = ("numpy", "PIL", "scipy", "cv2")
 
 
 class PixelMatch(Provider):
+    order = 680
     id = "pixel-match"
     name = "Pixel Match"
     kind = "python-worker"
@@ -70,3 +71,6 @@ class PixelMatch(Provider):
         outline = next((float(l[4]) for l in reversed(lines) if l[1] == "align"), None)
         return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"},
                            metadata={"painted_share": share, "outline_match": outline})
+
+
+PROVIDERS = (PixelMatch,)

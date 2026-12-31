@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from tools.core.providers import default_registry
-from tools.core.workflow.catalog import NODE_TYPES
-from tools.core.workflow.catalog.shared import NUMBERED
+from tools.core.values import NUMBERED
+from tools.core.workflow.registry import NODE_TYPES
 
 
 _KINDS = {str: "text", int: "number", float: "number", bool: "bool", list: "list"}

@@ -14,6 +14,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "parts" / "run.py"
 
 
 class SamParts(_Blender):
+    order = 410
     id = "sam-parts"
     name = "Parts by SAM 2"
     generative_ai = False
@@ -45,3 +46,6 @@ class SamParts(_Blender):
         said.write_text(json.dumps(report, indent=2), encoding="utf-8")
         return StageOutput({"mesh": out, "report": said}, kinds={"mesh": "mesh.glb", "report": "report.json"},
                            model="SAM 2.1 large", metadata={"parts": len(report["parts"])})
+
+
+PROVIDERS = (SamParts,)

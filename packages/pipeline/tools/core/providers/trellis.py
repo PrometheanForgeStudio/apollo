@@ -22,6 +22,7 @@ SETUP_HINT = "python -m tools.core.pixal3d_setup --trellis (in packages/pipeline
 
 
 class Trellis(Provider):
+    order = 230
     id = "trellis-cpp"
     progress = staticmethod(engine_step)
     name = "TRELLIS.2"
@@ -84,3 +85,6 @@ class Trellis(Provider):
 
 
 __all__ = ["Trellis"]
+
+
+PROVIDERS = (Trellis,)

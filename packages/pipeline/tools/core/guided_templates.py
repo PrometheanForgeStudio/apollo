@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from typing import Callable
 
+from tools.core.workflow import writing
 from tools.core import workflow
 from tools.core.pipelines import get
 from tools.core.workflow.schema import input_of
@@ -115,7 +116,7 @@ def _guided(inputs: dict, nodes: list[dict], edges: list[dict], steps: list, not
 def _from_picture(pipeline: str, **params) -> tuple[list[dict], list[dict], str]:
     """A built-in pipeline's nodes from its picture on, without the node that reads the picture; its
     wires; and the node that took the picture."""
-    data = workflow.export(get(pipeline), {"source": "image", "image": "picture.png", **params})
+    data = writing.export(get(pipeline), {"source": "image", "image": "picture.png", **params})
     taker = next(e["target"] for e in data["edges"] if e["source"] == "reference")
     nodes = [n for n in data["nodes"] if n["id"] != "reference"]
     for node in nodes:

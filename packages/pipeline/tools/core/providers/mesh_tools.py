@@ -27,6 +27,7 @@ SIDES = ("front", "right", "back", "left")
 
 
 class BlenderMeshTools(_Blender):
+    order = 630
     id = "blender-mesh-tools"
     name = "Blender mesh tools"
     capabilities = [
@@ -120,3 +121,6 @@ class BlenderMeshTools(_Blender):
         report = ctx.work_dir / "convert.json"
         report.write_text(__import__("json").dumps({"format": to, "bytes": out.stat().st_size}), encoding="utf-8")
         return StageOutput({"file": out, "report": report}, kinds={"file": f"mesh.{to}", "report": "report.json"})
+
+
+PROVIDERS = (BlenderMeshTools,)

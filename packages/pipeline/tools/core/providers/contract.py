@@ -84,6 +84,7 @@ class Provider(abc.ABC):
     generative_ai: bool = False  # True: the provider's model-generated output counts as AI-generated for Steam disclosure
     installable: bool = False  # True: install() really installs it; otherwise the user follows install_hint
     install_hint: str = ""   # how the user (or Apollo) installs it, e.g. "pipx install pagan-gen"
+    order: int = 1000        # lower comes first among the providers of one capability
 
     @abc.abstractmethod
     def detect(self) -> ProviderStatus:

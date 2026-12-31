@@ -20,6 +20,7 @@ _JOINED = ("video_1", "video_2", "video_3", "video_4")
 
 
 class FfmpegVideo(Provider):
+    order = 420
     id = "ffmpeg-video"
     name = "FFmpeg video"
     homepage = "https://ffmpeg.org/"
@@ -272,6 +273,7 @@ def _shaped(source: tuple[int, int], width: int, height: int) -> tuple[int, int]
 
 
 class WanVideo(Provider):
+    order = 430
     id = "wan-video"
     name = "Wan 2.1 VACE video"
     homepage = f"https://huggingface.co/{video_setup.REPO}"
@@ -415,3 +417,6 @@ class WanVideo(Provider):
             if reference := ctx.inputs.get("image"):
                 asked["reference"] = str(reference.resolve())
         return None
+
+
+PROVIDERS = (FfmpegVideo, WanVideo)

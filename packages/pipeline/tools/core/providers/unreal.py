@@ -55,6 +55,7 @@ CHECK = Path(__file__).parents[1] / "unreal_check.py"
 
 
 class UnrealImport(Provider):
+    order = 510
     id = "unreal-import"
     name = "Unreal Engine import check"
     homepage = "https://www.unrealengine.com/"
@@ -110,3 +111,6 @@ class UnrealImport(Provider):
 
 
 __all__ = ["UnrealImport", "editor", "engines"]
+
+
+PROVIDERS = (UnrealImport,)

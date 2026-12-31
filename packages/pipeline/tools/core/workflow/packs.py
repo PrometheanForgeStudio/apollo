@@ -9,7 +9,7 @@ from tools.core import comfy
 from tools.core import nodes as nodepacks
 from tools.core.nodes import grouping
 from tools.core.pipeline import PlanError
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 from tools.core.workflow.node_type import CUSTOM, NodeType
 
 

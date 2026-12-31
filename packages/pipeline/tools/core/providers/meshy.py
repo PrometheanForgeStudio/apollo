@@ -29,6 +29,7 @@ def os_getenv(name: str) -> str | None:
 
 
 class Meshy(Provider):
+    order = 730
     id = "meshy"
     name = "Meshy"
     homepage = "https://meshy.ai/"
@@ -130,3 +131,6 @@ def _fetch(url: str, api_key: str) -> bytes:
 
 
 __all__ = ["Meshy"]
+
+
+PROVIDERS = (Meshy,)

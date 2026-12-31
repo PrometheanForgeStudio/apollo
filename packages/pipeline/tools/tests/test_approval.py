@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, optin
+from tools.core import optin
+
+from tools.core.components import installer as components
 from tools.core.components import models_3d
 from tools.core.hardware import probe
 from tools.core.licensing import LicenceRecord

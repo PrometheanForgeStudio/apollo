@@ -5,12 +5,13 @@ from __future__ import annotations
 import io
 import math
 import re
-import zipfile
 from pathlib import Path
 
 from tools.core.imageops.base import Image, ImageDraw, Operation, open_rgba, within
+from tools.core.listfiles import MOST
+from tools.core.listfiles import items as _items
+from tools.core.listfiles import write as _write
 
-MOST = 256
 PARTS = 8
 
 
@@ -21,36 +22,12 @@ def _numbered(inputs: dict[str, Path]) -> list[Path]:
     return [inputs[k] for k in sorted(inputs, key=lambda k: int(k.rsplit("_", 1)[1]))]
 
 
-def _items(path: Path) -> list[tuple[str, bytes]]:
-    """What a list holds, in order, with each file's suffix. Read by name into memory: nothing is
-    unpacked to disk."""
-    with zipfile.ZipFile(path) as z:
-        names = sorted(n for n in z.namelist() if re.fullmatch(r"\d{4}\.[a-z0-9]{1,8}", n))
-        if len(names) > MOST:
-            raise ValueError(f"a list holds at most {MOST} files")
-        return [(Path(n).suffix, z.read(n)) for n in names]
-
-
 def _entries(path: Path) -> list[bytes]:
     """The pictures of a list, for what can only take pictures."""
     found = _items(path)
     if other := next((suffix for suffix, _ in found if suffix != ".png"), None):
         raise ValueError(f"this takes a list of pictures, and the list holds a {other} file")
     return [data for _, data in found]
-
-
-def _write(items: list, out: Path) -> dict[str, Path]:
-    """`items`: (suffix, bytes), or bytes alone for a PNG."""
-    if not 1 <= len(items) <= MOST:
-        raise ValueError(f"a list holds 1 to {MOST} files")
-    out.mkdir(parents=True, exist_ok=True)
-    path = out / "list.zip"
-    with zipfile.ZipFile(path, "w") as z:
-        for n, item in enumerate(items, 1):
-            suffix, data = item if isinstance(item, tuple) else (".png", item)
-            # A fixed date, so that the same files give the same list.
-            z.writestr(zipfile.ZipInfo(f"{n:04d}{suffix}", (1980, 1, 1, 0, 0, 0)), data)
-    return {"list": path}
 
 
 def _item(path: Path) -> tuple[str, bytes]:

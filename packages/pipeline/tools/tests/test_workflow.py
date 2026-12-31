@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tools.core.workflow import versions, writing
 from tools.core import audio_pipelines, build_scripts, pipelines, surface_pipelines, workflow, workflow_library  # noqa: F401
 from tools.core.pipelines import PIPELINES
 from tools.core.approvals import set_approval
@@ -121,7 +122,7 @@ class Export(unittest.TestCase):
 
         for source in ({"source": "procedural"}, {"source": "import", "path": "a.glb"}):
             params = {**source, "name": "crate", "seed": 7, "engine": "godot"}
-            data = workflow.export(pipelines.get("prop-3d"), params)
+            data = writing.export(pipelines.get("prop-3d"), params)
             built = pipelines.get("prop-3d").build(dict(params))
             again = workflow.compile_workflow(data).build(dict(params))
             self.assertEqual(shape(again), shape(built))
@@ -131,7 +132,7 @@ class Export(unittest.TestCase):
             Stage("first", capability="mesh.knit", provider="knitter"),
             Stage("second", capability="mesh.knit", provider="knitter")], "first:mesh")
         with self.assertRaisesRegex(PlanError, "no node type for first, second"):
-            workflow.export(made, {})
+            writing.export(made, {})
 
     def test_the_2d_and_audio_pipelines_are_workflows(self):
         def shape(stages, seeded):
@@ -156,7 +157,7 @@ class Export(unittest.TestCase):
             for case in given:
                 with self.subTest(name, **{"case": str(case)}):
                     params = {"name": "thing", "engine": "godot", **case}
-                    data = workflow.export(pipelines.get(name), params)
+                    data = writing.export(pipelines.get(name), params)
                     seeded = "parts_version" not in case    # those steps do not take the run's seed
                     built = pipelines.get(name).build({**params, "seed": 41})
                     again = workflow.compile_workflow(data)
@@ -165,7 +166,7 @@ class Export(unittest.TestCase):
                     self.assertEqual(again.main_artifact, pipelines.get(name).main_artifact)
 
     def test_a_framed_prompt_is_asked_for_without_its_frame(self):
-        data = workflow.export(pipelines.get("texture-pbr"), {"prompt": "oak planks"})
+        data = writing.export(pipelines.get("texture-pbr"), {"prompt": "oak planks"})
         self.assertEqual(data["inputs"]["prompt"]["default"], "oak planks")
         drawn = workflow.compile_workflow(data).build({"prompt": "slate"})[0]
         self.assertIn("slate, flat surface material", drawn.params["prompt"])
@@ -213,7 +214,7 @@ class Inputs(unittest.TestCase):
         self.assertEqual(workflow.run_params(asked, carried, {}, {"name": "x"})["licence"], "cc0")
 
     def test_an_exported_file_is_asked_for_at_run_time(self):
-        data = workflow.export(pipelines.get("prop-3d"), {"source": "import", "path": "a.glb"})
+        data = writing.export(pipelines.get("prop-3d"), {"source": "import", "path": "a.glb"})
         self.assertEqual(data["inputs"]["path"]["default"], "a.glb")
         self.assertEqual(self.params(data, path="b.glb")["path"], "b.glb")
 
@@ -248,7 +249,7 @@ class Props(unittest.TestCase):
                     for case in given:
                         with self.subTest(name, installed=installed, case=str(case)):
                             params = {"name": "thing", "engine": "godot", **case}
-                            data = workflow.export(pipelines.get(name), dict(params))
+                            data = writing.export(pipelines.get(name), dict(params))
                             built = pipelines.get(name).build({**params, "seed": 41})
                             pipe = workflow.compile_workflow(data)
                             again = pipe.build({"name": "thing", "engine": params["engine"], "seed": 41})
@@ -256,7 +257,7 @@ class Props(unittest.TestCase):
                             self.assertEqual(pipe.main_artifact, pipelines.get(name).main_artifact)
 
     def test_each_file_has_its_own_licence_input(self):
-        data = workflow.export(pipelines.get("prop-3d"), {"source": "image", "image": "a.png",
+        data = writing.export(pipelines.get("prop-3d"), {"source": "image", "image": "a.png",
                                                           "back_image": "b.png", "image_licence": "cc0"})
         stages = {s.id: s for s in workflow.compile_workflow(data).build({"back-path": "other.png"})}
         self.assertEqual(stages["reference"].params["licence"], "cc0")
@@ -311,7 +312,7 @@ class Characters(unittest.TestCase):
                     for case in given:
                         with self.subTest(name, installed=installed, case=str(case)):
                             params = {"name": "thing", "engine": "godot", "seed": 41, **case}
-                            data = workflow.export(pipelines.get(name), dict(params))
+                            data = writing.export(pipelines.get(name), dict(params))
                             built = pipelines.get(name).build(dict(params))
                             pipe = workflow.compile_workflow(data)
                             again = pipe.build({"name": "thing", "engine": "godot", "seed": 41})
@@ -320,7 +321,7 @@ class Characters(unittest.TestCase):
                             self.assertEqual(pipe.main_artifact, checked)
 
     def test_a_text_motion_keeps_the_tools_own_seed(self):
-        data = workflow.export(pipelines.get("animate-3d"),
+        data = writing.export(pipelines.get("animate-3d"),
                                {"from_version": "v0001", "text_motions": "An object waves."})
         stages = {s.id: s for s in workflow.compile_workflow(data).build({"seed": 41})}
         self.assertIsNone(stages["animate"].params.get("seed"))
@@ -392,7 +393,7 @@ class Changes(unittest.TestCase):
                     for case in given:
                         with self.subTest(name, installed=installed, case=str(case)):
                             params = {"name": "thing", "engine": "godot", "seed": 41, **case}
-                            data = workflow.export(pipelines.get(name), dict(params))
+                            data = writing.export(pipelines.get(name), dict(params))
                             built = pipelines.get(name).build(dict(params))
                             pipe = workflow.compile_workflow(data)
                             again = pipe.build({"name": "thing", "engine": params["engine"], "seed": 41})
@@ -439,7 +440,7 @@ class Market(unittest.TestCase):
                      {k: v for k, v in s.params.items() if v is not None}) for s in stages]
 
         params = {"name": "thing", "engine": "godot", "seed": 41, "source": "sketchfab", "model_id": "abc123"}
-        data = workflow.export(pipelines.get("market-3d"), dict(params))
+        data = writing.export(pipelines.get("market-3d"), dict(params))
         pipe = workflow.compile_workflow(data)
         self.assertEqual(shape(pipe.build({"seed": 41, "engine": "godot"})),
                          shape(pipelines.get("market-3d").build(dict(params))))
@@ -477,11 +478,11 @@ class StartingPoints(unittest.TestCase):
                 ("create-3d", {"script": "print(1)"}, {"script"}),
                 ("finishes-3d", {"change_version": "v0001", "finishes": finishes}, {"version", "finishes"})):
             with self.subTest(name):
-                data = workflow.export(pipelines.get(name), params)
+                data = writing.export(pipelines.get(name), params)
                 self.assertEqual(set(data["inputs"]), asked)
 
     def test_a_run_gives_the_version_and_the_script(self):
-        data = workflow.export(pipelines.get("change-3d"), {"change_version": "v0001", "script": "print(1)"})
+        data = writing.export(pipelines.get("change-3d"), {"change_version": "v0001", "script": "print(1)"})
         stages = {s.id: s for s in workflow.compile_workflow(data).build(
             {"version": "v0007", "script": "print(2)\nprint(3)"})}
         self.assertEqual(stages["base"].params["version"], "v0007")
@@ -525,10 +526,10 @@ class Run(unittest.TestCase):
             record = lib.new_version(asset, pipe.id, {})
             record["workflow"] = data
             lib.save_version(record)
-            done = run(lib, asset, record["version"], workflow.pipeline_of(record), default_registry(),
+            done = run(lib, asset, record["version"], versions.pipeline_of(record), default_registry(),
                        log=lambda m: None)
             self.assertEqual(done["status"], "awaiting-approval")
-            self.assertEqual(workflow.pipeline_of(done).id, "workflow-toy")
+            self.assertEqual(versions.pipeline_of(done).id, "workflow-toy")
             self.assertEqual(done["main_artifact"], "file:source")
 
 
@@ -619,7 +620,7 @@ class Cache(unittest.TestCase):
         record = self.go(self.data(), until="a")
         self.assertEqual((Toy.ran, sorted(record["stages"])), (1, ["a", "file"]))
         self.assertEqual(record["main_artifact"], "a:mesh")
-        self.assertEqual([s.id for s in workflow.pipeline_of(record).build({})], ["file", "a"])
+        self.assertEqual([s.id for s in versions.pipeline_of(record).build({})], ["file", "a"])
         with self.assertRaisesRegex(PlanError, "no node"):
             workflow.compile_workflow(self.data(), "nope")
 
@@ -703,7 +704,7 @@ class VersionGraphTest(unittest.TestCase):
     def test_a_built_in_version_reads_its_own_copy_of_an_imported_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = self.version(Path(tmp), {"path": "/gone/chair.glb", "engine": "godot"})
-            data = workflow.editable(record, Path(tmp))
+            data = versions.editable(record, Path(tmp))
             self.assertEqual(data["inputs"]["path"]["default"],
                              str((Path(tmp) / "stages/source/mesh.glb").resolve()))
             workflow.compile_workflow(data)
@@ -714,7 +715,7 @@ class VersionGraphTest(unittest.TestCase):
                  "edges": []}
         record = {"pipeline": "workflow-w", "params": {"what": "a stool", "seed": 7},
                   "artifacts": {}, "workflow": graph}
-        data = workflow.editable(record, Path("."))
+        data = versions.editable(record, Path("."))
         self.assertEqual(data["inputs"]["what"]["default"], "a stool")
         self.assertEqual(data["nodes"][0]["params"]["seed"], 7)
         self.assertNotIn("seed", graph["nodes"][0]["params"])   # the version's own is not touched
@@ -739,7 +740,7 @@ class BuildStepsTest(unittest.TestCase):
             root = Path(tmp)
             self.scripts(root, ("001-old", "an empty scene"), ("002-top", "an empty scene"),
                          ("003-leg", "the previous script"))
-            data = workflow.graph_of(self.record(root, "/game/apollo/incoming/table.glb"), root)
+            data = versions.graph_of(self.record(root, "/game/apollo/incoming/table.glb"), root)
             steps = [n for n in data["nodes"] if n["type"] == "mesh.build"]
             self.assertEqual([(n["id"], n["title"], n["approval"]) for n in steps],
                              [("build", "top", "before"), ("build-2", "leg", "before")])
@@ -751,7 +752,7 @@ class BuildStepsTest(unittest.TestCase):
             self.scripts(root, ("001-taller", "v0001"), ("002-later", "an empty scene"))
             (root / "scripts" / "handed.json").write_text(
                 json.dumps({"abc": {"start": "v0001", "scripts": ["001-taller.py"]}}), encoding="utf-8")
-            data = workflow.graph_of(self.record(root, "/elsewhere/table.glb", base_version="v0001"), root)
+            data = versions.graph_of(self.record(root, "/elsewhere/table.glb", base_version="v0001"), root)
             self.assertEqual([n["type"] for n in data["nodes"]][:2], ["version.edit", "mesh.build"])
             self.assertIn("rig.still-there", [n["type"] for n in data["nodes"]])
             self.assertNotIn("mesh.copy", [n["type"] for n in data["nodes"]])
@@ -760,7 +761,7 @@ class BuildStepsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.scripts(root, ("001-top", "an empty scene"))
-            data = workflow.graph_of(self.record(root, "/downloads/chair.glb"), root)
+            data = versions.graph_of(self.record(root, "/downloads/chair.glb"), root)
             self.assertIn("mesh.copy", [n["type"] for n in data["nodes"]])
 
     def test_a_build_step_cannot_hide_under_another_name(self):

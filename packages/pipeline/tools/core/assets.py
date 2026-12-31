@@ -8,31 +8,28 @@
 
 from __future__ import annotations
 
-import os
 import shutil
 from pathlib import Path
 
-from tools.core import quality
+from tools.core import profile
 from tools.core.storage import lock_held, new_id, now, read_json, write_json
 
-ASSET_SCHEMA = "apollo.asset/1"
-VERSION_SCHEMA = "apollo.version/1"
-CATEGORIES = ("prop", "environment", "character", "sprite", "texture", "ui", "audio", "music", "vfx", "other")
-ENGINES = ("godot", "unreal", "unity", "generic")
+ASSET_SCHEMA = profile.schema("asset")
+VERSION_SCHEMA = profile.schema("version")
 LEVELS = ("draft", "generated", "processed", "validated", "engine-verified", "exported")
 
 
 def library_dir() -> Path:
     """APOLLO_LIBRARY, else <source_assets>/library from the project config, else ~/apollo/source-assets/library."""
-    override = os.environ.get("APOLLO_LIBRARY")
+    override = profile.env("LIBRARY")
     if override:
         return Path(override).expanduser()
     try:
         from tools.lib.config import get_config
         cfg = get_config()
-        return Path(str(cfg.get("source_assets") or "~/apollo/source-assets")).expanduser() / "library"
+        return Path(str(cfg.get("source_assets") or profile.home() / "source-assets")).expanduser() / "library"
     except Exception:
-        return Path.home() / "apollo" / "source-assets" / "library"
+        return profile.home() / "source-assets" / "library"
 
 
 class AssetNotFound(KeyError):
@@ -52,10 +49,11 @@ class Library:
 
     def create(self, name: str, category: str = "prop", engine: str = "godot", brief: str = "",
                tags: list[str] | None = None) -> dict:
-        if category not in CATEGORIES:
-            raise ValueError(f"category must be one of {', '.join(CATEGORIES)}")
-        if engine not in ENGINES:
-            raise ValueError(f"engine must be one of {', '.join(ENGINES)}")
+        app = profile.current()
+        if category not in app.categories:
+            raise ValueError(f"category must be one of {', '.join(app.categories)}")
+        if engine not in app.engines:
+            raise ValueError(f"engine must be one of {', '.join(app.engines)}")
         if not name.strip():
             raise ValueError("give the asset a name")
         asset_id = new_id(name)
@@ -92,14 +90,15 @@ class Library:
     # --- what an asset is for -----------------------------------------------------------------------
 
     META = ("name", "category", "brief", "tags", "kind", "target", "tier", "style", "derived_from")
-    CHOICES = {"category": CATEGORIES, "kind": quality.KINDS, "target": quality.TARGETS, "tier": quality.TIERS}
 
     def check_meta(self, changes: dict) -> None:
         for key, value in changes.items():
             if key not in self.META:
                 raise ValueError(f"cannot set {key}; only {', '.join(self.META)}")
-            if key in self.CHOICES and value not in (*self.CHOICES[key], "", None):
-                raise ValueError(f"{key} must be one of {', '.join(self.CHOICES[key])}")
+            app = profile.current()
+            choices = {"category": app.categories, **app.choices}
+            if key in choices and value not in (*choices[key], "", None):
+                raise ValueError(f"{key} must be one of {', '.join(choices[key])}")
             if key == "name" and not str(value or "").strip():
                 raise ValueError("give the asset a name")
             if key == "tags" and not (isinstance(value, list) and len(value) <= 30

@@ -9,9 +9,10 @@ never stops an approval (owner, 2026-12-26).
 from __future__ import annotations
 
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
+
+from tools.core import profile
 
 EU = ("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE").split()
 
@@ -84,8 +85,8 @@ OPT_INS = {o.id: o for o in (HUNYUAN3D, SF3D, QWEN_IMAGE, UNIMATE, DIRECT3D_TEXT
 
 
 def path() -> Path:
-    override = os.environ.get("APOLLO_OPTINS")
-    return Path(override).expanduser() if override else Path.home() / "apollo" / "opt-ins.json"
+    override = profile.env("OPTINS")
+    return Path(override).expanduser() if override else profile.home() / "opt-ins.json"
 
 
 def _read() -> dict:

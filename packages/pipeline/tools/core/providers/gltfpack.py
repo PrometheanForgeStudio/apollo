@@ -29,6 +29,7 @@ def compress(exe: str, sources: dict, ctx: StageContext) -> tuple[dict, dict, bo
 
 
 class Gltfpack(Provider):
+    order = 720
     id = "gltfpack"
     name = "gltfpack compression"
     kind = "local-process"
@@ -58,3 +59,6 @@ class Gltfpack(Provider):
         return StageOutput({**artifacts, "report": report},
                            kinds={**{k: "mesh.glb" for k in artifacts}, "report": "report.json"},
                            metadata={"webp_textures": webp})
+
+
+PROVIDERS = (Gltfpack,)

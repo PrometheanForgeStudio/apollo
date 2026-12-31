@@ -50,6 +50,7 @@ def take_model(src: Path, dest: Path, work: Path) -> None:
 
 
 class FileImport(Provider):
+    order = 10
     id = "file-import"
     name = "Import a file"
     kind = "local-process"
@@ -92,3 +93,6 @@ class FileImport(Provider):
                 raise ValueError("a mask is read from a picture")
             files["mask"], kinds["mask"] = mask_of(dest, ctx.params["channel"], ctx.work_dir / "mask"), "image.png"
         return StageOutput(files, kinds=kinds, metadata={"original_path": str(src)}, licences=[lic])
+
+
+PROVIDERS = (FileImport,)

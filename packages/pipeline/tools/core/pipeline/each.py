@@ -7,13 +7,13 @@ from pathlib import Path
 from typing import Callable
 
 from tools.core import procs
-from tools.core.imageops import lists
+from tools.core import listfiles
 from tools.core.providers import StageContext, StageOutput
 
 
 def one(ctx: StageContext, port: str, number: int) -> Path:
     """Item `number` of the list on `port`, as a file of its own."""
-    items = lists._items(ctx.inputs[port])
+    items = listfiles.items(ctx.inputs[port])
     if not 1 <= number <= len(items):
         raise ValueError(f"{port}: the list holds {len(items)}, there is no number {number}")
     suffix, data = items[number - 1]
@@ -24,7 +24,7 @@ def one(ctx: StageContext, port: str, number: int) -> Path:
 
 def run(ctx: StageContext, port: str, once: Callable[[StageContext], StageOutput]) -> StageOutput:
     """`ctx.inputs[port]` is the list; `once` does the stage for one item of it."""
-    items = lists._items(ctx.inputs[port])
+    items = listfiles.items(ctx.inputs[port])
     if not items:
         raise ValueError(f"{port}: the list is empty")
     gathered: dict[str, list[tuple[str, bytes]]] = {}
@@ -42,6 +42,6 @@ def run(ctx: StageContext, port: str, once: Callable[[StageContext], StageOutput
             gathered.setdefault(name, []).append((path.suffix.lower(), path.read_bytes()))
         licences += [lic for lic in out.licences if lic not in licences]
         model, seed = out.model, out.seed
-    made = {name: lists._write(found, ctx.work_dir / name)["list"] for name, found in gathered.items()}
+    made = {name: listfiles.write(found, ctx.work_dir / name)["list"] for name, found in gathered.items()}
     return StageOutput(made, kinds={name: "image.list" for name in made}, model=model, seed=seed,
                        licences=licences, metadata={"items": len(items)})

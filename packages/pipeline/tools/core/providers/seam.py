@@ -11,6 +11,7 @@ from tools.core.providers.vision import SCRIPT
 
 
 class LamaSeam(Provider):
+    order = 440
     id = "lama-seam"
     name = "LaMa seam repaint"
     kind = "python-worker"
@@ -64,3 +65,6 @@ class LamaSeam(Provider):
         made = work / "joined.png"
         ImageChops.offset(turned, -(w // 2), 0).save(made)
         return StageOutput({"image": made}, kinds={"image": "image.png"}, model="LaMa")
+
+
+PROVIDERS = (LamaSeam,)

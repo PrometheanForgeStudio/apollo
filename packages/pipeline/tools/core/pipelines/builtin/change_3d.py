@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tools.core import engines
+from tools.core import profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.params import positive_number, required
 from tools.core.pipelines.steps.change import SCRIPT_LIMIT, change_base, change_script, keep_rig
@@ -16,7 +16,6 @@ def _change_stages(p: dict, create: bool = False) -> list[Stage]:
         raise ValueError(f"give a Blender script of at most {SCRIPT_LIMIT} characters (script)")
     budget = positive_number(p, "max_triangles", 20000, whole=True)
     texture = positive_number(p, "max_texture_px", 2048, whole=True)
-    engine = engines.get(p.get("engine") or "godot")
     taken = (
         []
         if create
@@ -83,11 +82,10 @@ def _change_stages(p: dict, create: bool = False) -> list[Stage]:
             timeout_s=600,
             optional=True,
         ),
-        *engines.engine_tail_stages(
-            engine,
+        *profile.current().delivery(
             p,
             "change:mesh",
-            timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+            slow_check=True,
             engine_marks="engine-verified",
             approval_before_package=True,
         ),

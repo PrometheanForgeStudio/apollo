@@ -19,6 +19,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "sf3d" / "generate
 
 
 class StableFast3D(Provider):
+    order = 80
     id = "sf3d"
     name = "Stable Fast 3D"
     kind = "local-process"
@@ -70,3 +71,6 @@ class StableFast3D(Provider):
 
 
 __all__ = ["StableFast3D"]
+
+
+PROVIDERS = (StableFast3D,)

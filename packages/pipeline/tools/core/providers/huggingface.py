@@ -76,6 +76,7 @@ class _Space(Provider):
 
 
 class HfFlux(_Space):
+    order = 490
     id = "hf-flux"
     name = "FLUX.1-schnell on Hugging Face"
     homepage = "https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell"
@@ -104,6 +105,7 @@ class HfTrellis(_Space):
     """The first TRELLIS, not TRELLIS.2: TRELLIS.2's Space reserves more GPU time per call (240 s)
     than someone without an account is given in a day (120 s)."""
 
+    order = 500
     id = "hf-trellis"
     name = "TRELLIS on Hugging Face"
     homepage = "https://huggingface.co/spaces/trellis-community/TRELLIS"
@@ -137,3 +139,6 @@ class HfTrellis(_Space):
             raise RuntimeError("the Space did not return a GLB")
         return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, model="TRELLIS-image-large", seed=seed,
                            metadata={"endpoint": space.base, "sent": {"picture": image.name}})
+
+
+PROVIDERS = (HfFlux, HfTrellis)

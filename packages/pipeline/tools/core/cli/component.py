@@ -37,7 +37,7 @@ def add(subparsers) -> None:
 def run(args: argparse.Namespace) -> int:
     from dataclasses import asdict
 
-    from tools.core import components
+    from tools.core.components import installer as components
 
     if args.component_cmd == "list":
         rows = [asdict(c) for c in components.catalog()]

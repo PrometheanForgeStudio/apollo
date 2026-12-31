@@ -25,6 +25,7 @@ def lora_path() -> Path:
 
 
 class CameraViews(Provider):
+    order = 360
     id = "mflux-camera-views"
     progress = staticmethod(diffusion_step)
     name = "Camera angles (FLUX.2 klein + sprite-sheet LoRA)"
@@ -67,3 +68,6 @@ class CameraViews(Provider):
 
 
 __all__ = ["CameraViews", "REPO", "REVISION", "LORA"]
+
+
+PROVIDERS = (CameraViews,)

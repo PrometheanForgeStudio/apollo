@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tools.core.workflow import versions
 from tools.core import workflow
 from tools.core.assets import Library
 from tools.core.imageops import lists
@@ -42,7 +43,7 @@ class EachTest(unittest.TestCase):
         record = library.new_version(asset, "workflow-each", {})
         record["workflow"] = data
         library.save_version(record)
-        done = run(library, asset, record["version"], workflow.pipeline_of(record), default_registry(),
+        done = run(library, asset, record["version"], versions.pipeline_of(record), default_registry(),
                    log=lambda m: None)
         self.assertEqual(done["status"], "completed", done["stages"])
         made = library.version_dir(asset, record["version"]) / done["artifacts"]["again:image"]["path"]
@@ -65,7 +66,7 @@ class EachTest(unittest.TestCase):
         record = library.new_version(asset, "workflow-each", {})
         record["workflow"] = data
         library.save_version(record)
-        done = run(library, asset, record["version"], workflow.pipeline_of(record), default_registry(),
+        done = run(library, asset, record["version"], versions.pipeline_of(record), default_registry(),
                    log=lambda m: None)
         self.assertEqual(done["status"], "completed", done["stages"])
         made = library.version_dir(asset, record["version"]) / done["artifacts"]["flip:image"]["path"]

@@ -20,6 +20,7 @@ def mixamo_names(bvh: str) -> str:
 
 
 class KimodoMotion(Provider):
+    order = 380
     id = "kimodo"
     name = "Kimodo text to motion"
     kind = "python-worker"
@@ -61,3 +62,6 @@ class KimodoMotion(Provider):
         motion.write_text(mixamo_names(motion.read_text(encoding="utf-8")), encoding="utf-8")
         return StageOutput({"motion": motion}, kinds={"motion": "motion.bvh"}, model="Kimodo-SOMA-RP v1.2",
                            seed=seed)
+
+
+PROVIDERS = (KimodoMotion,)

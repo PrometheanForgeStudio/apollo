@@ -67,6 +67,7 @@ def face_front(glb: Path) -> None:
 
 
 class Pixal3D(Provider):
+    order = 30
     id = "pixal3d"
     progress = staticmethod(engine_step)
     name = "Pixal3D"
@@ -209,3 +210,6 @@ class Pixal3D(Provider):
                       "steps": steps, "guidance": float(GUIDANCE), "resolution": 1024,
                       "input_sha256": setup.sha256(image), "engine_matting": matte},
             licences=[MATTE_LICENCE] if matte else [])
+
+
+PROVIDERS = (Pixal3D,)

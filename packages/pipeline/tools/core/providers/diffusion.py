@@ -14,6 +14,7 @@ PACKAGES = ("torch", "diffusers", "transformers", "safetensors", "PIL")
 
 
 class Diffusers(NodeWorker):
+    order = 770
     id = "diffusers"
     name = "Diffusers (Stable Diffusion 1.x)"
     homepage = "https://github.com/huggingface/diffusers"
@@ -47,3 +48,6 @@ class Diffusers(NodeWorker):
                               "PYTORCH_ENABLE_MPS_FALLBACK": "1"})
         env.pop("VIRTUAL_ENV", None)
         return env
+
+
+PROVIDERS = (Diffusers,)

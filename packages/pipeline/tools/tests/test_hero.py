@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, pipelines
+from tools.core import pipelines
+
+from tools.core.components import installer as components
 from tools.core import realesrgan_setup as esrgan
 
 

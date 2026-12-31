@@ -12,6 +12,8 @@ import operator
 # What a setting of each Python type takes from a connection, as port types.
 TAKES = {str: "string", int: "int", float: "float|int", bool: "boolean"}
 LIMIT = 1e18
+SCRIPT_LIMIT = 20_000  # characters of a script a node may hold
+NUMBERED = r"\d+"  # the suffix of a port that can be repeated
 
 
 def _power(base: float, exponent: float) -> float:

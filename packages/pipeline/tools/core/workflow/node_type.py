@@ -6,8 +6,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from tools.core.pipelines import SCRIPT_LIMIT
-from tools.core.values import TAKES
+from tools.core.values import SCRIPT_LIMIT, TAKES
 
 
 APPROVALS = ("none", "before", "after")

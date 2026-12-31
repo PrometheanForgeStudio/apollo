@@ -74,6 +74,7 @@ class _Blender(Provider):
 
 
 class BlenderProcedural(_Blender):
+    order = 20
     id = "blender-procedural"
     name = "Blender procedural props"
     capabilities = [Capability("mesh.generate.procedural",
@@ -98,6 +99,7 @@ class BlenderProcedural(_Blender):
 
 
 class BlenderThumbnail(_Blender):
+    order = 130
     id = "blender-thumbnail"
     name = "Blender thumbnail render"
     capabilities = [Capability("render.preview.png",
@@ -120,6 +122,7 @@ VIEWS = ("front", "right", "back", "left")
 
 
 class BlenderViews(_Blender):
+    order = 790
     id = "blender-views"
     name = "Blender views render"
     capabilities = [Capability("render.views", "Picture a model from its four sides",
@@ -154,6 +157,7 @@ class BlenderViews(_Blender):
 
 
 class BlenderSpriteFrames(_Blender):
+    order = 800
     id = "blender-sprite-frames"
     name = "Blender sprite frames"
     capabilities = [Capability("mesh.sprite-frames", "Picture a model's animation as sprite frames",
@@ -171,6 +175,7 @@ class BlenderSpriteFrames(_Blender):
 
 
 class BlenderLods(_Blender):
+    order = 540
     id = "blender-lod"
     name = "Blender levels of detail"
     capabilities = [Capability("mesh.lod", "Make up to three lighter copies of a mesh for distance rendering",
@@ -194,6 +199,7 @@ class BlenderLods(_Blender):
 class BlenderProps(_Blender):
     """A prop sheet: split the mesh, then give each prop the single-prop cleanup."""
 
+    order = 550
     id = "blender-props"
     name = "Blender prop sheet split"
     capabilities = [Capability("mesh.split-props",
@@ -251,6 +257,7 @@ class BlenderProps(_Blender):
 class BlenderRepaint(_Blender):
     """A skin: bake a repainted copy of the same shape onto a model's own UVs."""
 
+    order = 710
     id = "blender-repaint"
     name = "Blender skin bake"
     capabilities = [Capability("mesh.bake-paint", "Give a finished model the paint of a repainted copy of its shape",
@@ -286,6 +293,7 @@ class BlenderRepaint(_Blender):
 
 
 class BlenderProcessor(_Blender):
+    order = 140
     id = "blender-process"
     name = "Blender mesh processing"
     capabilities = [Capability("mesh.process",
@@ -325,6 +333,7 @@ def script_error(log: str) -> str:
 class BlenderScript(_Blender):
     """An agent's change script (ADR 0008). The stage that uses it waits for a person first."""
 
+    order = 740
     id = "blender-script"
     name = "Blender change script"
     # Usually written by an agent: counted as AI for the disclosure, which errs towards saying so.
@@ -370,6 +379,7 @@ class BlenderBuild(_Blender):
     """One build script as a workflow step (ADR 0011). The stage that uses it waits for a person:
     the script may have been edited since it last ran."""
 
+    order = 750
     id = "blender-build"
     name = "Blender build script"
     generative_ai = True
@@ -413,6 +423,7 @@ class BlenderWired(_Blender):
     """A script that comes down a wire, so that nobody has read it. It runs only where Apollo can
     sandbox it (ADR 0011): no network, and it writes only into its own stage folder."""
 
+    order = 480
     id = "blender-wired"
     name = "Blender wired script"
     generative_ai = True
@@ -448,3 +459,6 @@ class BlenderWired(_Blender):
         return StageOutput({"scene": scene, "mesh": out, "report": report},
                            kinds={"scene": "blend", "mesh": "mesh.glb", "report": "report.json"},
                            licences=[LicenceRecord("Built by a script", "unknown")])
+
+
+PROVIDERS = (BlenderProcedural, BlenderThumbnail, BlenderProcessor, BlenderWired, BlenderLods, BlenderProps, BlenderRepaint, BlenderScript, BlenderBuild, BlenderViews, BlenderSpriteFrames)

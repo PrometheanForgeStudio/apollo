@@ -1,0 +1,385 @@
+{
+ "addon": [],
+ "addon add": [
+  "--json",
+  "--yes",
+  "source"
+ ],
+ "addon list": [
+  "--json"
+ ],
+ "addon remove": [
+  "--json",
+  "id"
+ ],
+ "asset": [],
+ "asset approvals": [
+  "--all",
+  "--asset",
+  "--json",
+  "--version"
+ ],
+ "asset approve": [
+  "--approve",
+  "--json",
+  "--note",
+  "--reject",
+  "id",
+  "stage",
+  "version"
+ ],
+ "asset assets-dir": [
+  "--json",
+  "--set"
+ ],
+ "asset batch": [],
+ "asset batch list": [
+  "--json"
+ ],
+ "asset batch new": [
+  "--json",
+  "--spec"
+ ],
+ "asset batch show": [
+  "--json",
+  "batch_id"
+ ],
+ "asset check": [
+  "--azimuth",
+  "--elevation",
+  "--height-mm",
+  "--json",
+  "--kind",
+  "--options",
+  "--process",
+  "id",
+  "version"
+ ],
+ "asset convert": [
+  "--finish",
+  "--formats",
+  "--json",
+  "--options",
+  "--to",
+  "id",
+  "version"
+ ],
+ "asset defaults": [
+  "--changes",
+  "--json"
+ ],
+ "asset delete": [
+  "--json",
+  "--yes",
+  "id"
+ ],
+ "asset derive": [
+  "--change",
+  "--copy-notes",
+  "--from-asset",
+  "--from-version",
+  "--json",
+  "id"
+ ],
+ "asset disclosure": [
+  "--format",
+  "--json",
+  "--to",
+  "--version",
+  "id"
+ ],
+ "asset engine": [
+  "--json"
+ ],
+ "asset export": [
+  "--json",
+  "--to",
+  "--version",
+  "id"
+ ],
+ "asset forget": [
+  "id",
+  "stage"
+ ],
+ "asset inspect": [
+  "--json",
+  "file"
+ ],
+ "asset list": [
+  "--json"
+ ],
+ "asset look": [
+  "--box",
+  "--json",
+  "id"
+ ],
+ "asset new": [
+  "--brief",
+  "--category",
+  "--engine",
+  "--json",
+  "name"
+ ],
+ "asset note": [],
+ "asset note add": [
+  "--by",
+  "--detail",
+  "--json",
+  "--point",
+  "--text",
+  "--version",
+  "id"
+ ],
+ "asset note list": [
+  "--json",
+  "id"
+ ],
+ "asset note reply": [
+  "--by",
+  "--json",
+  "--text",
+  "id",
+  "note"
+ ],
+ "asset note set": [
+  "--json",
+  "id",
+  "note",
+  "status"
+ ],
+ "asset note shot": [
+  "--closeup",
+  "--json",
+  "file",
+  "id",
+  "note"
+ ],
+ "asset publish": [
+  "--json",
+  "--version",
+  "id"
+ ],
+ "asset reference": [
+  "--json",
+  "file",
+  "id"
+ ],
+ "asset resume": [
+  "--allow-remote",
+  "--files-under",
+  "id",
+  "version"
+ ],
+ "asset roblox": [
+  "--height-studs",
+  "--json",
+  "--kind",
+  "--longest-studs",
+  "--to",
+  "--version",
+  "id"
+ ],
+ "asset run": [
+  "--allow-remote",
+  "--asked-by",
+  "--files-under",
+  "--from-stage",
+  "--from-version",
+  "--no-cache",
+  "--node",
+  "--param",
+  "--pipeline",
+  "--until",
+  "--workflow",
+  "id"
+ ],
+ "asset set": [
+  "--changes",
+  "--json",
+  "id"
+ ],
+ "asset show": [
+  "--json",
+  "--version",
+  "id"
+ ],
+ "asset unreal-engines": [
+  "--json"
+ ],
+ "asset workflow": [
+  "--json",
+  "id",
+  "version"
+ ],
+ "benchmark": [],
+ "benchmark run": [
+  "--baseline",
+  "--concurrency",
+  "--json",
+  "--param",
+  "pipeline"
+ ],
+ "blender": [
+  "--json",
+  "--name",
+  "--no-look",
+  "--start",
+  "asset_id",
+  "code_file"
+ ],
+ "blender-helpers": [
+  "--json"
+ ],
+ "comfy": [],
+ "comfy approve": [
+  "--hash",
+  "--json",
+  "name"
+ ],
+ "comfy list": [
+  "--json"
+ ],
+ "comfy revoke": [
+  "--json",
+  "name"
+ ],
+ "component": [],
+ "component accept": [
+  "--country",
+  "--json",
+  "--yes",
+  "id"
+ ],
+ "component install": [
+  "--json",
+  "--yes",
+  "id"
+ ],
+ "component list": [
+  "--json"
+ ],
+ "component remove": [
+  "--json",
+  "--yes",
+  "id"
+ ],
+ "component revoke": [
+  "--json",
+  "id"
+ ],
+ "hardware": [
+  "--json"
+ ],
+ "manifest": [],
+ "manifest create": [
+  "--output",
+  "--pipeline-domain"
+ ],
+ "manifest list": [],
+ "manifest validate": [
+  "manifest"
+ ],
+ "market": [],
+ "market search": [
+  "--json",
+  "--query",
+  "--source"
+ ],
+ "nodes": [],
+ "nodes approve": [
+  "--hash",
+  "--json",
+  "name"
+ ],
+ "nodes list": [
+  "--json"
+ ],
+ "nodes revoke": [
+  "--json",
+  "name"
+ ],
+ "pipeline": [],
+ "pipeline list": [
+  "--json"
+ ],
+ "pipeline plan": [
+  "--json",
+  "--param",
+  "pipeline"
+ ],
+ "polyhaven": [],
+ "polyhaven fetch": [
+  "--asset",
+  "--json",
+  "--resolution",
+  "id"
+ ],
+ "polyhaven search": [
+  "--json",
+  "--query",
+  "--type"
+ ],
+ "provider": [],
+ "provider check": [
+  "--json",
+  "id"
+ ],
+ "provider install": [
+  "--json",
+  "id"
+ ],
+ "provider list": [
+  "--capability",
+  "--json"
+ ],
+ "qa": [],
+ "qa run": [
+  "--json",
+  "--quick",
+  "label",
+  "url"
+ ],
+ "test": [],
+ "test discover": [
+  "--id"
+ ],
+ "test report": [],
+ "test unit": [
+  "--id",
+  "--tags"
+ ],
+ "upgrade": [],
+ "upgrade check": [
+  "--json"
+ ],
+ "validate": [],
+ "validate godot": [],
+ "workflow": [],
+ "workflow check": [
+  "--allow-remote",
+  "--json",
+  "file"
+ ],
+ "workflow export": [
+  "--out",
+  "--param",
+  "pipeline"
+ ],
+ "workflow template": [
+  "--category",
+  "--kind",
+  "--target",
+  "--tier",
+  "template"
+ ],
+ "workflow templates": [
+  "--json"
+ ],
+ "workflow types": [
+  "--json"
+ ],
+ "workflow validate": [
+  "--json",
+  "file"
+ ]
+}

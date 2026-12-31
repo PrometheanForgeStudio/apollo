@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, optin, pipelines
+from tools.core import optin, pipelines
+
+from tools.core.components import installer as components
 from tools.core.hardware import probe
 from tools.core.providers import (SUITABLE, REDUCED, UNSUPPORTED, OTHER_MACHINE, ProviderStatus, assess,
                                   default_registry)

@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from tools.core.pipeline import PlanError
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 
 
 PREFIX = "subgraph."

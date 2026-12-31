@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tools.core.pipeline import Pipeline, PlanError, Stage
 from tools.core.providers.importer import MODELS
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 from tools.core.workflow.compiler import DECLARED, main_file, compile_workflow
 from tools.core.workflow.node_type import ENGINE_EXPORT
 from tools.core.workflow.schema import RESERVED, SCHEMA, check_data

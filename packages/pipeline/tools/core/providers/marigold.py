@@ -14,6 +14,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "marigold" / "run.
 
 
 class MarigoldMaterial(Provider):
+    order = 350
     id = "marigold"
     name = "Marigold material estimate"
     kind = "python-worker"
@@ -48,3 +49,6 @@ class MarigoldMaterial(Provider):
                             "metallic": out / "metallicity.png"},
                            kinds={n: "image.png" for n in ("albedo", "roughness", "metallic")},
                            model="Marigold IID Appearance v1.1", seed=seed)
+
+
+PROVIDERS = (MarigoldMaterial,)

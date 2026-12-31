@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tools.core.workflow import versions
 from tools.core import workflow, workflow_library
 from tools.core.assets import Library
 from tools.core.pipeline import run
@@ -87,7 +88,7 @@ class JoinTest(unittest.TestCase):
             record = lib.new_version(asset, "workflow-join", {})
             record["workflow"] = data
             lib.save_version(record)
-            done = run(lib, asset, record["version"], workflow.pipeline_of(record), default_registry(),
+            done = run(lib, asset, record["version"], versions.pipeline_of(record), default_registry(),
                        log=lambda m: None)
             self.assertEqual(done["status"], "completed", done)
             found = list(Path(tmp).rglob("both/**/text.txt"))

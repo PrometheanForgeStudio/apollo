@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, klein, optin, pipelines, sdcpp_setup
+from tools.core import klein, optin, pipelines, sdcpp_setup
+
+from tools.core.components import installer as components
 from tools.core.hardware import probe
 from tools.core.providers import UNSUPPORTED, ProviderStatus, assess, default_registry
 from tools.core.pipelines.builtin.views import back_stages

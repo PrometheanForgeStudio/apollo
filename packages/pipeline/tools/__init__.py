@@ -22,7 +22,10 @@ for _stream in (sys.stdout, sys.stderr):
 TOOLS_ROOT = Path(__file__).parent
 sys.path.insert(0, str(TOOLS_ROOT))
 
+from tools.core import profile
 from tools.lib.cli import main
+
+profile.use("tools.core.apollo_profile", name="apollo")
 
 if __name__ == "__main__":
     main()

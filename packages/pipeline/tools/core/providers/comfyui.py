@@ -40,6 +40,7 @@ def picture_of(entry: dict, output: str) -> dict:
 
 
 class ComfyUI(Provider):
+    order = 530
     id = "comfyui"
     name = "ComfyUI"
     homepage = "https://github.com/Comfy-Org/ComfyUI"
@@ -90,3 +91,6 @@ class ComfyUI(Provider):
 
 
 __all__ = ["ComfyUI"]
+
+
+PROVIDERS = (ComfyUI,)

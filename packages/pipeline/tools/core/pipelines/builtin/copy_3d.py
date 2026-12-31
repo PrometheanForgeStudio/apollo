@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tools.core import engines
+from tools.core import profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.params import ENGINE, positive_number
 from tools.core.pipelines.steps.change import keep_rig
@@ -43,7 +43,6 @@ def _copy_stages(p: dict) -> list[Stage]:
     params = {k: p[k] for k in ("path", "from_asset", "from_version", "base_version") if p.get(k)}
     if not params.get("path") and not (params.get("from_asset") and params.get("from_version")):
         raise ValueError("give a model file (path), or an asset and version to copy")
-    engine = engines.get(p.get("engine") or "godot")
     kept = (
         [
             Stage(
@@ -60,7 +59,7 @@ def _copy_stages(p: dict) -> list[Stage]:
         Stage("source", builtin=copy_model, title="Copy the model", params=params, marks="generated"),
         *kept,
         *report_stages(p, "source:mesh"),
-        *engines.engine_tail_stages(engine, p, "source:mesh", engine_marks="engine-verified"),
+        *profile.current().delivery( p, "source:mesh", engine_marks="engine-verified"),
     ]
 
 

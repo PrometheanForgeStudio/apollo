@@ -13,6 +13,7 @@ from tools.lib import addon_manifest as manifests
 
 
 class AddOn(Provider):
+    order = 110
     id = "addon"
     name = "Add-on"
     kind = "local-process"
@@ -53,3 +54,6 @@ class AddOn(Provider):
         return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, licences=[licence],
                            metadata={"addon": addon_id, "tool": tool.id, "commit": record["commit"],
                                      "inputs": inputs})
+
+
+PROVIDERS = (AddOn,)

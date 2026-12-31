@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import re
 
+from tools.core import profile
 from tools.core.pipeline import PlanError
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 from tools.core.workflow.modes import MODES, fits, made_type, mode_of, running, taken_type
 from tools.core.workflow.subgraphs import flatten
 
 
-SCHEMA = "apollo.workflow/1"
+SCHEMA = profile.schema("workflow")
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 _WORKFLOW_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")

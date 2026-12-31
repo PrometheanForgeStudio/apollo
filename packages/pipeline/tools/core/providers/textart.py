@@ -222,6 +222,7 @@ def _tool_record(component: str, url: str, owner_quote: str, verified: str) -> L
 
 
 class Kiln3D(TextArtCompiler):
+    order = 170
     id = "kiln3d"
     name = "KILN (kiln3d.dev)"
     homepage = "https://kiln3d.dev/"
@@ -252,6 +253,7 @@ class Kiln3D(TextArtCompiler):
 
 
 class Pagan(TextArtCompiler):
+    order = 180
     def _after_init(self, ctx: StageContext, exe: str, project: Path) -> None:
         """PAGAN needs a default palette before `build`; create one and wire it into pagan.toml."""
         self._run(ctx, exe, ["new", "palette", "default"], project)
@@ -282,6 +284,7 @@ class Pagan(TextArtCompiler):
 
 
 class Segan(TextArtCompiler):
+    order = 190
     id = "segan"
     name = "SEGAN (segan.top)"
     homepage = "https://segan.top/"
@@ -320,3 +323,6 @@ class Segan(TextArtCompiler):
 
 
 __all__ = ["Kiln3D", "Pagan", "Segan", "TextArtCompiler", "parse_json_output"]
+
+
+PROVIDERS = (Kiln3D, Pagan, Segan)

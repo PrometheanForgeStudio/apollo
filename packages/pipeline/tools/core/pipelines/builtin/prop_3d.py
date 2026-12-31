@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from tools.core import engines
+from tools.core import profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.builtin.skins import skin_stages, spot_fix_stages
 from tools.core.pipelines.builtin.views import (
@@ -47,7 +47,6 @@ def prop3d_tail_stages(
     """
     height = positive_number(p, "target_height_m", None)
     budget = positive_number(p, "max_triangles", 20000, whole=True)
-    engine = engines.get(p.get("engine") or "godot")
     stages: list[Stage] = [
         Stage(
             "inspect-raw",
@@ -118,11 +117,10 @@ def prop3d_tail_stages(
         )
     if is_yes(p, "web_copy", "no"):
         stages.append(web_stage({"mesh": "process:mesh", **{f"lod{n}": f"lods:lod{n}" for n in range(1, lods + 1)}}))
-    stages += engines.engine_tail_stages(
-        engine,
+    stages += profile.current().delivery(
         p,
         "process:mesh",
-        timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+        slow_check=True,
         engine_marks="engine-verified",
         approval_before_package=True,
         extras=packed,

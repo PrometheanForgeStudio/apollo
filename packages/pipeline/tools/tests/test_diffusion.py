@@ -15,7 +15,7 @@ from tools.core import diffusion, workflow
 from tools.core.game_templates import GAME_TEMPLATES
 from tools.core.providers import default_registry
 from tools.core.workflow import packs
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 
 TEXT_KEY = "model.diffusion_model.input_blocks.1.1.transformer_blocks.0.attn2.to_k.weight"
 UNET_KEY = "model.diffusion_model.input_blocks.0.0.weight"

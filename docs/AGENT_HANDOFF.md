@@ -1,5 +1,32 @@
 # Agent handoff
 
+## 2026-12-31: restructure, phase 0 (branch `docs/restructure-plan`)
+
+- Plans: `PLAN_RESTRUCTURE.md`, `PLAN_VIDEO_APP.md`; decision: ADR 0013.
+- Added `test_project_boundaries.py` (22 upward imports listed) and `test_contracts.py`.
+- `apps/server/tests/test_boundaries.py`: the template part does not import the studio. The web code
+  has no boundary check yet.
+- Repositories `hephaestus`, `muse`, `dionysus` created (empty), cloned next to `apollo`.
+- Phase 1 done: no engine module imports a higher project (12 entries into games remain, for phase
+  2). Providers register through `PROVIDERS` in their module; `order` keeps the old order. The app
+  profile (`core/profile.py`, `core/apollo_profile.py`) gives the name, asset choices and file
+  rules. `workflow/records.py` is split, with `versions.py`. The server's knowledge of library files
+  is in `studio/library_format.py`, checked against the engine by a test.
+- Phase 2 started (nothing moved yet): the node catalogs, delivery steps, templates and extra
+  `asset` commands come from the app profile, so the engine imports with no `muse` or game modules
+  and `muse` with no game modules (`tests/test_engine_alone.py`); the boundary list is empty. The
+  phase 1 claim above was incomplete: the engine still imported the node catalog through modules the
+  check exempted. Left: move the files into packages with a `python -m tools` shim, a folder per
+  model, and lists of their own for each project (pipelines, components, CLI commands).
+- Plugins are now in the plan (§3.6, phase 5a).
+- Fixed on the way: `.usdz` files in a project are now offered for import.
+- Moved to phase 2, so files move once: renaming `tools` into packages, and one folder per model
+  (components are still listed by hand).
+- Tests on macOS: server 294 passed, 1 skipped, ruff clean. Pipeline 597 run, 2 errors because the
+  system Python has no `numpy`. Windows, Linux and the web checks not run.
+- Trial: one Wan 2.1 VACE image-to-video clip (576x320, 33 frames, 20 steps) took 29 min and was not
+  usable.
+
 ## 2026-12-31: Direct3D-V3 as `mesh.refine` (branch `feat/direct3d-v3`)
 
 - See `PIPELINES.md` §2j2. `direct3d_setup.py` pins upstream, weights, encoder, FlashAttention and

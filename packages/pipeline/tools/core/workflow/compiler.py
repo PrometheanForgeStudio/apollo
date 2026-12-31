@@ -7,7 +7,7 @@ import random
 
 from tools.core import nodes as nodepacks
 from tools.core.pipeline import Pipeline, PlanError, Stage
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 from tools.core.workflow.node_type import NodeType
 from tools.core.workflow.packs import is_file, groups
 from tools.core.workflow.schema import check_data, input_of, value_ok, input_types

@@ -39,6 +39,7 @@ def _version(exe: str) -> str | None:
 
 
 class BlenderRigify(Provider):
+    order = 220
     id = "blender-rigify"
     name = "Blender Rigify character rig"
     kind = "blender"
@@ -92,3 +93,6 @@ class BlenderRigify(Provider):
 
 
 __all__ = ["BlenderRigify"]
+
+
+PROVIDERS = (BlenderRigify,)

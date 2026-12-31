@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import components, direct3d_setup as setup, gpu, optin, workflow_library
+from tools.core import direct3d_setup as setup, gpu, optin, workflow_library
+
+from tools.core.components import installer as components
 from tools.core.providers import NOT_INSTALLED, ProviderStatus, assess
 from tools.core.providers.direct3d import Direct3DV3
 from tools.core.providers.direct3d_inputs import Direct3DNormals, VecShape

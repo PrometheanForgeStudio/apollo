@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: restructure, phases 0 and 1
+
+- Tests hold the node types and commands, and list the imports that cross the planned project
+  boundaries (ADR 0013). The engine no longer depends on the rest of the pipeline.
+- `.usdz` files already in a project are now offered for import.
+
 ## Unreleased: clearer names and licence notices
 
 - The Labs page is now Quick tasks, at `/quick-tasks/`, and several guided templates have new titles.

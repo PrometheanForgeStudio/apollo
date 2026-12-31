@@ -17,6 +17,7 @@ WORKER = Path(__file__).resolve().parents[1] / "ai_scripts" / "moss" / "generate
 
 
 class MossSoundEffect(Provider):
+    order = 280
     id = "moss-sfx"
     name = "MOSS-SoundEffect v2.0"
     homepage = "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
@@ -69,3 +70,6 @@ class MossSoundEffect(Provider):
 
 
 __all__ = ["MossSoundEffect"]
+
+
+PROVIDERS = (MossSoundEffect,)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from tools.core import engines, joints
+from tools.core import joints, profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.builtin.from_picture import made_from_picture
 from tools.core.pipelines.builtin.graft_stage import graft_stage
@@ -254,12 +254,10 @@ def _character_3d_stages(p: dict) -> list[Stage]:
             optional=True,
         ),
     ]
-    engine = engines.get(p.get("engine") or "godot")
-    stages += engines.engine_tail_stages(
-        engine,
+    stages += profile.current().delivery(
         p,
         rigged,
-        timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+        slow_check=True,
         engine_marks="engine-verified",
         approval_before_package=True,
         extras=web_copy(stages),

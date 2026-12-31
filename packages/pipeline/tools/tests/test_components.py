@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from tools.core import claude_acp_setup as claude_acp
-from tools.core import components
+from tools.core.components import installer as components
 from tools.core.components import motion, python_env
 from tools.core import pixal3d_setup as pixal
 

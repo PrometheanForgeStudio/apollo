@@ -18,6 +18,7 @@ WORKER = Path(__file__).resolve().parents[1] / "ai_scripts" / "acestep" / "gener
 
 
 class AceStep(Provider):
+    order = 250
     id = "ace-step"
     name = "ACE-Step 1.5"
     homepage = acestep_setup.REPO
@@ -78,6 +79,7 @@ class AceStep(Provider):
 class AceStepRepaint(AceStep):
     """A span of a track made again from a description; the rest stays."""
 
+    order = 400
     id = "ace-step-repaint"
     name = "ACE-Step 1.5 repaint"
     capabilities = [Capability("audio.repaint", "Make part of a piece of music again (ACE-Step 1.5)",
@@ -99,3 +101,6 @@ class AceStepRepaint(AceStep):
 
 
 __all__ = ["AceStep", "AceStepRepaint"]
+
+
+PROVIDERS = (AceStep, AceStepRepaint)

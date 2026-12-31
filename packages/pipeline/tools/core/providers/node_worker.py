@@ -32,6 +32,7 @@ def copy_approved(name: str, wanted: str, into: Path) -> Path:
 
 
 class NodeWorker(Provider):
+    order = 760
     id = "node-worker"
     name = "Apollo node worker"
     kind = "python-worker"
@@ -73,3 +74,6 @@ class NodeWorker(Provider):
         return StageOutput(artifacts,
                            kinds={name: kinds[name] + Path(made[name]).suffix.lower() for name in artifacts},
                            licences=[LicenceRecord.from_dict(record) for record in said])
+
+
+PROVIDERS = (NodeWorker,)

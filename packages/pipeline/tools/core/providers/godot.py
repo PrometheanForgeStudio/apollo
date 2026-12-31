@@ -14,6 +14,7 @@ import subprocess
 from functools import lru_cache
 
 from tools.core import locate, procs
+from tools.core.godot_program import GODOT_LICENCE, godot_exe
 from tools.core.licensing import LicenceRecord
 from tools.core.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -80,16 +81,6 @@ func _init() -> void:
 	quit()
 """
 
-GODOT_LICENCE = LicenceRecord(
-    "Godot Engine", "not-applicable", code_licence="MIT",
-    output_terms="Godot claims no rights over your content", source_url="https://godotengine.org/license/",
-    verified_on="2026-12-18")
-
-
-def godot_exe() -> str | None:
-    return locate.find("godot", env_var="APOLLO_GODOT", aliases=("godot4",))
-
-
 @lru_cache(maxsize=4)
 def _version(exe: str) -> str | None:
     try:
@@ -100,6 +91,7 @@ def _version(exe: str) -> str | None:
 
 
 class GodotImport(Provider):
+    order = 160
     id = "godot-import"
     name = "Godot import check"
     kind = "engine"
@@ -160,3 +152,6 @@ class GodotImport(Provider):
         with open(ctx.log, "a", encoding="utf-8") as f:
             f.write(import_text + load_text)
         return StageOutput({"report": out}, kinds={"report": "report.json"}, metadata=report)
+
+
+PROVIDERS = (GodotImport,)

@@ -44,6 +44,7 @@ def parse_spots(text: str) -> list[dict]:
 
 
 class SpotFix(PixelMatch):
+    order = 700
     id = "spot-fix"
     name = "Spot fix"
     capabilities = [Capability("mesh.patch-spot", "Repair marked places on a processed model",
@@ -91,3 +92,6 @@ class SpotFix(PixelMatch):
         fixed_report.write_text(json.dumps(report, indent=2), encoding="utf-8")
         return StageOutput({"mesh": out, "report": fixed_report},
                            kinds={"mesh": "mesh.glb", "report": "report.json"}, metadata={"spots": done})
+
+
+PROVIDERS = (SpotFix,)

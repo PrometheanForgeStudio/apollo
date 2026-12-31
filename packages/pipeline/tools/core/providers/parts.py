@@ -18,6 +18,7 @@ PROMPT = ("Show only the {what} of the subject in this image, on its own, drawn 
 
 
 class DrawPart(Provider):
+    order = 660
     id = "mflux-part"
     progress = staticmethod(diffusion_step)
     name = "Part drawing (FLUX.2 klein)"
@@ -53,6 +54,7 @@ class DrawPart(Provider):
 
 
 class PlaceParts(Provider):
+    order = 670
     id = "place-parts"
     name = "Part placement (SAM 2.1)"
     kind = "python-worker"
@@ -90,3 +92,6 @@ class PlaceParts(Provider):
 
 
 __all__ = ["DrawPart", "PlaceParts"]
+
+
+PROVIDERS = (DrawPart, PlaceParts)

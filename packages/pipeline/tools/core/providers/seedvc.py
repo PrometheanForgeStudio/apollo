@@ -13,6 +13,7 @@ from tools.core.providers.contract import Capability, Provider, ProviderStatus, 
 
 
 class SeedVcVoice(Provider):
+    order = 390
     id = "seed-vc"
     name = "Seed-VC voice changer"
     kind = "python-worker"
@@ -44,3 +45,6 @@ class SeedVcVoice(Provider):
         if not out.exists():
             raise RuntimeError("Seed-VC finished but wrote no sound; see the log")
         return StageOutput({"audio": out}, kinds={"audio": "audio.wav"}, model="Seed-VC v2 fp16")
+
+
+PROVIDERS = (SeedVcVoice,)

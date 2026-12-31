@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 
 
 def split(nodes: dict, wires: dict, order: list[str]) -> tuple[dict, dict, list[str], dict]:

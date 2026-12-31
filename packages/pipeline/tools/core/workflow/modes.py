@@ -7,7 +7,7 @@ reroute is a node that is always bypassed, and a note one that is always muted.
 
 from __future__ import annotations
 
-from tools.core.workflow.catalog import NODE_TYPES
+from tools.core.workflow.registry import NODE_TYPES
 
 
 MODES = ("mute", "bypass")

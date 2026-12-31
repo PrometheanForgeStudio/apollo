@@ -63,6 +63,7 @@ def skin_prompt(instruction: str, side: str) -> str:
 
 
 class BackView(MfluxFlux2):
+    order = 690
     id = "flux2-back-view"
     progress = staticmethod(diffusion_step)
     name = "FLUX.2 Klein views"
@@ -156,3 +157,6 @@ class BackView(MfluxFlux2):
             raise RuntimeError("the brush drew nothing; see the log")
         return StageOutput({"image": out}, kinds={"image": "image.png"}, model=self.model_name, seed=seed,
                            metadata={"instruction": ctx.params.get("instruction")})
+
+
+PROVIDERS = (BackView,)

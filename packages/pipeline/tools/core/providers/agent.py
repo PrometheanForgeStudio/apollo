@@ -39,6 +39,7 @@ def _made(folder: Path) -> dict[str, tuple[Path, str]]:
 
 
 class Agent(Provider):
+    order = 120
     id = "apollo-agent"
     name = "Apollo agent"
     kind = "python-worker"
@@ -125,3 +126,6 @@ class Agent(Provider):
             metadata={"chat": reply.get("chat"), "model": reply.get("model")},
             model=reply.get("model"),
         )
+
+
+PROVIDERS = (Agent,)

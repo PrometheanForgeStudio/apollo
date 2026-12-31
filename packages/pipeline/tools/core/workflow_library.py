@@ -1,7 +1,7 @@
 """The library of template workflows: ready graphs to copy into a project and change.
 
 Most are written by `workflow.export` from a built-in pipeline and a set of its parameters, so each
-builds what that pipeline builds; those in `game_templates` are graphs written as they are, and `guided_templates` lead through a job in steps. A parameter named in `asked` needs a value before the pipeline can
+builds what that pipeline builds; the app's profile adds graphs written as they are. A parameter named in `asked` needs a value before the pipeline can
 be written at all: it is exported with a stand-in, and the input it lands in is asked for at every
 run.
 """
@@ -12,9 +12,8 @@ import copy
 from dataclasses import dataclass, field
 from typing import Callable
 
-from tools.core import quality, workflow
-from tools.core.game_templates import GAME_TEMPLATES
-from tools.core.guided_templates import GUIDED_TEMPLATES
+from tools.core.workflow import writing
+from tools.core import profile, quality, workflow
 from tools.core.pipelines import REDUCES, get
 
 
@@ -109,7 +108,7 @@ TEMPLATES = {t.id: t for t in (
              "Trim your sound, level it and export it.", {"source": "import"},
              {"audio": ("sound.wav", "path")}),
     *(Template(name, "", category, title, description, graph=graph)
-      for name, (category, title, description, graph) in {**GUIDED_TEMPLATES, **GAME_TEMPLATES}.items()),
+      for name, (category, title, description, graph) in profile.current().templates().items()),
 )}
 
 
@@ -135,7 +134,7 @@ def build(template_id: str, asset: dict | None = None) -> dict:
     budget = quality.tier_budget(asset or {})
     if budget and template.pipeline in REDUCES:
         params["max_triangles"] = str(budget)
-    data = workflow.export(get(template.pipeline), params)
+    data = writing.export(get(template.pipeline), params)
     for _, name in template.asked.values():
         data["inputs"][name].pop("default")
     data.update(id=template.id, label=template.title)

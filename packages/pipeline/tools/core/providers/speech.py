@@ -49,6 +49,7 @@ def _needs(accelerator: str, memory: float) -> Requirements:
 
 
 class KokoroSpeech(_Speech):
+    order = 290
     id = "kokoro"
     name = "Kokoro speech"
     homepage = "https://github.com/thewh1teagle/kokoro-onnx"
@@ -70,6 +71,7 @@ class KokoroSpeech(_Speech):
 
 
 class ChatterboxClone(_Speech):
+    order = 300
     id = "chatterbox"
     name = "Chatterbox voice copy"
     homepage = "https://github.com/resemble-ai/chatterbox"
@@ -89,6 +91,7 @@ class ChatterboxClone(_Speech):
 
 
 class WhisperTranscribe(_Speech):
+    order = 310
     id = "whisper"
     name = "Whisper transcription"
     homepage = "https://github.com/openai/whisper"
@@ -108,6 +111,7 @@ class WhisperTranscribe(_Speech):
 
 
 class DemucsStems(_Speech):
+    order = 320
     id = "demucs"
     name = "Demucs stem separation"
     homepage = "https://github.com/ssmall256/demucs-mlx"
@@ -122,3 +126,6 @@ class DemucsStems(_Speech):
 
     def run(self, ctx: StageContext) -> StageOutput:
         return self._run(ctx, STEMS, audio=str(ctx.inputs["audio"].resolve()))
+
+
+PROVIDERS = (KokoroSpeech, ChatterboxClone, WhisperTranscribe, DemucsStems)

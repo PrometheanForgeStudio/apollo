@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from tools.core import engines
+from tools.core import profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.builtin.copy_3d import report_stages
 from tools.core.pipelines.params import ENGINE, required
@@ -19,7 +19,6 @@ def _finish_stages(p: dict) -> list[Stage]:
         raise ValueError("choose the finishes (finishes)")
     if not isinstance(wanted, str):  # the command line reads JSON values itself
         wanted = json.dumps(wanted)
-    engine = engines.get(p.get("engine") or "godot")
     return [
         Stage(
             "base",
@@ -37,7 +36,7 @@ def _finish_stages(p: dict) -> list[Stage]:
             marks="processed",
         ),
         *report_stages(p, "finishes:mesh"),
-        *engines.engine_tail_stages(engine, p, "finishes:mesh", engine_marks="engine-verified"),
+        *profile.current().delivery( p, "finishes:mesh", engine_marks="engine-verified"),
     ]
 
 

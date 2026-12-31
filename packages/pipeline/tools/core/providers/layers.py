@@ -16,6 +16,7 @@ OUTPUTS = [f"layer_{n}" for n in range(1, MOST + 1)] + ["background"]
 
 
 class LayerDLayers(Provider):
+    order = 370
     id = "layerd"
     name = "LayerD layers"
     kind = "python-worker"
@@ -54,3 +55,6 @@ class LayerDLayers(Provider):
         made = {name: out / f"{name}.png" for name in OUTPUTS if (out / f"{name}.png").is_file()}
         return StageOutput(made, kinds={name: "image.png" for name in made}, model="LayerD + LaMa",
                            metadata={"layers": len(made) - 1})
+
+
+PROVIDERS = (LayerDLayers,)

@@ -12,6 +12,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "read_pdf.py"
 
 
 class DocumentReader(Provider):
+    order = 780
     id = "document-reader"
     name = "Document reader"
     kind = "local-process"
@@ -45,3 +46,6 @@ class DocumentReader(Provider):
         return StageOutput({"text": out / "text.md", "image": out / "page.png", "sheet": out / "sheet.png", **figures},
                            kinds={"text": "text.markdown", "image": "image.png", "sheet": "image.png",
                                   **{name: "image.png" for name in figures}})
+
+
+PROVIDERS = (DocumentReader,)

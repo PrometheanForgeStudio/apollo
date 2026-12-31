@@ -16,6 +16,7 @@ MOST_FRAMES = 240
 
 
 class SamTrack(Provider):
+    order = 450
     id = "sam-track"
     name = "Tracking by SAM 2"
     homepage = f"https://huggingface.co/{segment.REPO}"
@@ -73,3 +74,6 @@ class SamTrack(Provider):
         return StageOutput({"mask": work / "mask.mp4", "cut": work / "cut.webm", "report": report},
                            kinds={"mask": "video.mp4", "cut": "video.mp4", "report": "report.json"},
                            model="SAM 2.1 large")
+
+
+PROVIDERS = (SamTrack,)

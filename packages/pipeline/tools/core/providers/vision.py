@@ -38,6 +38,7 @@ class _Vision(Provider):
 
 
 class Metric3dDepth(_Vision):
+    order = 330
     id = "metric3d"
     name = "Metric3D depth and normals"
     homepage = "https://github.com/YvanYin/Metric3D"
@@ -56,6 +57,7 @@ class Metric3dDepth(_Vision):
 
 
 class MediaPipePose(_Vision):
+    order = 340
     id = "mediapipe-pose"
     name = "MediaPipe body pose"
     capabilities = [
@@ -79,3 +81,6 @@ class MediaPipePose(_Vision):
         frames = [{name: tuple(p) for name, p in frame.items()} for frame in seen["frames"]]
         motion.write_text(motion_bvh.bvh(frames, seen["fps"]), encoding="utf-8")
         return StageOutput({"motion": motion}, kinds={"motion": "motion.bvh"}, model="MediaPipe pose heavy")
+
+
+PROVIDERS = (Metric3dDepth, MediaPipePose)

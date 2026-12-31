@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tools.core import engines
+from tools.core import profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.builtin.motion import MOTION_PARAMS, animate_stage, chosen_motions, text_stage
 from tools.core.pipelines.params import positive_number, required, is_yes
@@ -73,12 +73,10 @@ def _animate_3d_stages(p: dict) -> list[Stage]:
             optional=True,
         ),
     ]
-    engine = engines.get(p.get("engine") or "godot")
-    return stages + engines.engine_tail_stages(
-        engine,
+    return stages + profile.current().delivery(
         p,
         final,
-        timeout_s=900 if engine.id in ("godot", "unreal", "unity") else None,
+        slow_check=True,
         engine_marks="engine-verified",
         approval_before_package=True,
         extras=web_copy(stages),

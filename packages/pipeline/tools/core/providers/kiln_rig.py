@@ -95,6 +95,7 @@ class _KilnProvider(Provider):
 
 
 class SkinTokensRig(_KilnProvider):
+    order = 560
     id = "skintokens"
     name = "SkinTokens auto-rig"
     script = "autorig.py"
@@ -157,6 +158,7 @@ class SkinTokensRig(_KilnProvider):
 
 
 class KilnMotions(_KilnProvider):
+    order = 570
     id = "kiln-motions"
     name = "Preset motions (walk, run, jump, dance, ...)"
     script = "presets.py"
@@ -215,6 +217,7 @@ class KilnMotions(_KilnProvider):
 
 
 class KilnGaits(_KilnProvider):
+    order = 580
     id = "kiln-quadruped"
     name = "Four-legged walk and idle"
     script = "quadruped.py"
@@ -279,6 +282,7 @@ def clip_name(prompt: str, taken: set[str]) -> str:
 
 
 class UniMate(_KilnProvider):
+    order = 590
     id = "unimate"
     name = "UniMate text-to-motion"
     script = "unimate.py"
@@ -361,3 +365,6 @@ class UniMate(_KilnProvider):
 
 
 __all__ = ["SkinTokensRig", "KilnMotions", "KilnGaits", "UniMate", "catalogue"]
+
+
+PROVIDERS = (SkinTokensRig, KilnMotions, KilnGaits, UniMate)

@@ -29,6 +29,7 @@ PAINTER = LicenceRecord("nvdiffrast (renders the albedo)", "non-commercial",
 
 
 class Direct3DV3(Provider):
+    order = 40
     id = "direct3d"
     name = "Direct3D-V3"
     kind = "local-process"
@@ -97,3 +98,6 @@ class Direct3DV3(Provider):
 
 
 __all__ = ["Direct3DV3"]
+
+
+PROVIDERS = (Direct3DV3,)

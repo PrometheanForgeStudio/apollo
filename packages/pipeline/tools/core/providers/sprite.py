@@ -15,6 +15,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "ai_scripts" / "sprite" / "run.py
 
 
 class SpriteProcess(Provider):
+    order = 640
     id = "sprite-process"
     name = "Sprite processing"
     kind = "python-worker"
@@ -78,3 +79,6 @@ class SpriteProcess(Provider):
 
 
 __all__ = ["SpriteProcess"]
+
+
+PROVIDERS = (SpriteProcess,)

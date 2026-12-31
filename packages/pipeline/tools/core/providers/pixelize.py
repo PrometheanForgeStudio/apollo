@@ -30,6 +30,7 @@ def lora_path() -> Path:
 
 
 class Pixelize(Provider):
+    order = 650
     id = "mflux-pixelize"
     progress = staticmethod(diffusion_step)
     name = "Pixel-art redraw (FLUX.2 klein + XPixel)"
@@ -77,3 +78,6 @@ class Pixelize(Provider):
 
 
 __all__ = ["Pixelize", "REPO", "REVISION", "LORA"]
+
+
+PROVIDERS = (Pixelize,)

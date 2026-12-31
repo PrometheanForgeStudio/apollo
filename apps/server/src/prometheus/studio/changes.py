@@ -15,6 +15,8 @@ from pathlib import Path
 
 from watchfiles import Change, DefaultFilter, awatch
 
+from prometheus.studio.library_format import ASSET_FILE, VERSION_FILE
+
 RECHECK_MS = 1000
 """How often a folder that did not exist yet is looked for."""
 
@@ -37,7 +39,7 @@ def topics(path: Path, runs: Path, library: Path, added: bool = False) -> set[st
         if parts[0] == "batches":
             return {"batches"}
         found = {"assets", f"asset:{parts[0]}"}
-        if parts[-1] in ("asset.json", "version.json"):
+        if parts[-1] in (ASSET_FILE, VERSION_FILE):
             found.add("versions")
         return found
     return set()

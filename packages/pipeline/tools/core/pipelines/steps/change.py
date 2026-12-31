@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from tools.core.values import SCRIPT_LIMIT
 from tools.core import glb
 from tools.core.pipeline import RunState, StageFailed
 from tools.core.pipelines.steps.versions import take
 from tools.core.providers import StageContext, StageOutput
 
-SCRIPT_LIMIT = 20_000
 
 
 def change_base(state: RunState, ctx: StageContext) -> StageOutput:

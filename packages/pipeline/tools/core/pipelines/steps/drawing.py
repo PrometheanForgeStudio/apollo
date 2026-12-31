@@ -8,7 +8,7 @@ from tools.core import drawing, validation
 from tools.core.licensing import LicenceRecord
 from tools.core.pipeline import RunState, StageFailed
 from tools.core.providers import StageContext, StageOutput
-from tools.core.providers.godot import GODOT_LICENCE, godot_exe
+from tools.core.godot_program import GODOT_LICENCE, godot_exe
 from tools.core.storage import read_json
 
 LICENCES = ("unknown", "not-applicable", "conditional", "non-commercial")

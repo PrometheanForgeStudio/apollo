@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from prometheus.studio import assets
+from prometheus.studio.library_format import has_asset
 from prometheus.studio.pipeline import PipelineError, run_json, run_text
 from prometheus.studio.projects import HOME, Project
 from prometheus.studio.runs import RunStore
@@ -154,7 +155,7 @@ def own_id(asset_id: str) -> str:
 
 def _own_file(project: Project, asset_id: str) -> Path:
     folder = project.library / assets.check(assets.ASSET_ID, asset_id, "asset id")
-    if not (folder / "asset.json").is_file():
+    if not has_asset(folder):
         raise ValueError(f"No asset {asset_id}")
     return folder / "workflow.json"
 

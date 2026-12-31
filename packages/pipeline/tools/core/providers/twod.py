@@ -21,6 +21,7 @@ except Exception:  # pragma: no cover - PIL absent on some machines
 
 
 class TwoD(Provider):
+    order = 240
     id = "2d"
     name = "2D sprites and textures"
     homepage = "https://pillow.readthedocs.io/"
@@ -216,3 +217,6 @@ def _tile_seam_ok(im) -> bool:
 
 
 __all__ = ["TwoD"]
+
+
+PROVIDERS = (TwoD,)

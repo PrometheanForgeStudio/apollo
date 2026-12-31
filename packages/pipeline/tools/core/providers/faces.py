@@ -49,6 +49,7 @@ class _Frames(Provider):
 
 
 class FaceRestore(_Frames):
+    order = 460
     id = "gfpgan"
     name = "Face restoration (GFPGAN)"
     homepage = "https://github.com/TencentARC/GFPGAN"
@@ -94,6 +95,7 @@ class FaceRestore(_Frames):
 
 
 class MuseTalk(_Frames):
+    order = 470
     id = "musetalk"
     name = "Lipsync (MuseTalk)"
     homepage = "https://github.com/TMElyralab/MuseTalk"
@@ -137,3 +139,6 @@ class MuseTalk(_Frames):
         self._ffmpeg(ctx, "-framerate", str(fps), "-i", str(made / "%05d.png"), "-i", str(speech), "-c:v",
                      "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(out))
         return StageOutput({"video": out}, kinds={"video": "video.mp4"}, model="MuseTalk 1.5")
+
+
+PROVIDERS = (FaceRestore, MuseTalk)

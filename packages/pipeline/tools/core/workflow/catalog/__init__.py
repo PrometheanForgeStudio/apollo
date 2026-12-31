@@ -1,5 +1,5 @@
-"""Every built-in node type, one module each. A new node is a new module and its line here; the
-order is the order an editor lists them in.
+"""Every built-in node type, one module each. A new node is a new module and its line here (a game
+node: in `game_catalog`); the order is the order an editor lists them in.
 """
 
 from __future__ import annotations
@@ -29,7 +29,6 @@ _MODULES = (
     "mesh.process",
     "mesh.preview",
     "check.prop",
-    "engine.export",
     "image.pixelize",
     "image.part",
     "image.place_parts",
@@ -39,7 +38,6 @@ _MODULES = (
     "version.picture",
     "version.part",
     "preview.picture",
-    "godot.load_resource",
     "check.godot_resource",
     "check.tileset",
     "check.material",

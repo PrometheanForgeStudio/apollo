@@ -55,6 +55,7 @@ class _Input(Provider):
 
 
 class VecShape(_Input):
+    order = 50
     id = "vecshape"
     name = "VecShape"
     homepage = "https://github.com/DreamTechAI/VecShape"
@@ -86,6 +87,7 @@ class VecShape(_Input):
 
 
 class Direct3DNormals(_Input):
+    order = 60
     id = "direct3d-normals"
     name = "Qwen-Image 2.1 Turbo"
     homepage = ROOT + setup.QWEN_REPO
@@ -109,3 +111,6 @@ class Direct3DNormals(_Input):
 
 
 __all__ = ["Direct3DNormals", "VecShape"]
+
+
+PROVIDERS = (VecShape, Direct3DNormals)

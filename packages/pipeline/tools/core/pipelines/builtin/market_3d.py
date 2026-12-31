@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tools.core import engines, market
+from tools.core import market, profile
 from tools.core.pipeline import ParamSpec, Pipeline, Stage
 from tools.core.pipelines.builtin.copy_3d import report_stages
 from tools.core.pipelines.params import ENGINE, required
@@ -14,7 +14,6 @@ def _market_stages(p: dict) -> list[Stage]:
         "source": required(p, "source", "sketchfab or polypizza"),
         "model_id": required(p, "model_id", "a model's id, from a search"),
     }
-    engine = engines.get(p.get("engine") or "godot")
     return [
         Stage("listing", builtin=market_listing, title="Read the listing", params=params),
         # "before": the person sees the name, author, licence and size, then decides.
@@ -27,7 +26,7 @@ def _market_stages(p: dict) -> list[Stage]:
             marks="generated",
         ),
         *report_stages(p, "download:mesh"),
-        *engines.engine_tail_stages(engine, p, "download:mesh", engine_marks="engine-verified"),
+        *profile.current().delivery( p, "download:mesh", engine_marks="engine-verified"),
     ]
 
 

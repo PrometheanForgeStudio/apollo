@@ -34,6 +34,7 @@ def _detect() -> ProviderStatus:
 
 
 class QwenImage(MfluxFlux2):
+    order = 90
     id = "qwen-image"
     name = "Qwen-Image 2.1"
     homepage = "https://huggingface.co/Qwen/Qwen-Image-2.1"
@@ -48,6 +49,7 @@ class QwenImage(MfluxFlux2):
 
 
 class QwenViews(BackView):
+    order = 100
     id = "qwen-views"
     name = "Qwen-Image views"
     opt_in = optin.QWEN_IMAGE.id
@@ -58,3 +60,6 @@ class QwenViews(BackView):
 
     def detect(self) -> ProviderStatus:
         return _detect()
+
+
+PROVIDERS = (QwenImage, QwenViews)

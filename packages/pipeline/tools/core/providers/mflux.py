@@ -16,6 +16,7 @@ from tools.lib.ai_defaults import mflux_bin
 
 
 class MfluxFlux2(Provider):
+    order = 200
     id = "mflux-flux2"
     progress = staticmethod(diffusion_step)
     name = "FLUX.2 Klein 4B"
@@ -78,3 +79,6 @@ class MfluxFlux2(Provider):
         return StageOutput({"image": out}, kinds={"image": "image.png"},
                            model=self.model_name, seed=seed,
                            metadata={"size": [width, height], "steps": steps})
+
+
+PROVIDERS = (MfluxFlux2,)

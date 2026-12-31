@@ -4,11 +4,9 @@ import os
 from pathlib import Path
 
 from prometheus.studio.assets.ids import SLOW
+from prometheus.studio.library_format import MODEL_FILES
 from prometheus.studio.pipeline import run_json
 from prometheus.studio.projects import Project
-
-MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend")
-"""The same as `tools.core.providers.importer.MODELS`."""
 
 
 def project_models(project: Project) -> list[dict]:

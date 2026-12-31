@@ -90,6 +90,7 @@ def render(preset: str, seed: int) -> array:
 
 
 class ProceduralSfx(Provider):
+    order = 270
     id = "sfx-synth"
     name = "Built-in sound synthesiser"
     homepage = "docs/PIPELINES.md"
@@ -113,3 +114,6 @@ class ProceduralSfx(Provider):
 
 
 __all__ = ["PRESETS", "ProceduralSfx", "render"]
+
+
+PROVIDERS = (ProceduralSfx,)

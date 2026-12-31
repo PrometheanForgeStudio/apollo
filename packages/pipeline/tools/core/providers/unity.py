@@ -39,6 +39,7 @@ def editor(version: str | None = None) -> str | None:
 
 
 class UnityImport(Provider):
+    order = 520
     id = "unity-import"
     name = "Unity import check"
     homepage = "https://unity.com/"
@@ -92,3 +93,6 @@ class UnityImport(Provider):
 
 
 __all__ = ["UnityImport"]
+
+
+PROVIDERS = (UnityImport,)

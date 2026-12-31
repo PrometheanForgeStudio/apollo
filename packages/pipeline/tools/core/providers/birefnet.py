@@ -19,6 +19,7 @@ def _mlx_python() -> str:
 
 
 class BirefNet(Provider):
+    order = 210
     id = "birefnet"
     name = "BiRefNet background removal"
     kind = "python-worker"
@@ -81,3 +82,6 @@ class BirefNet(Provider):
             raise RuntimeError("BiRefNet finished but wrote no cutout; see the log")
         return StageOutput({"image": out}, kinds={"image": "image.png"},
                            metadata={"size_in": [None, None]})
+
+
+PROVIDERS = (BirefNet,)

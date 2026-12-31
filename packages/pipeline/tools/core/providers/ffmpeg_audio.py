@@ -22,6 +22,7 @@ def _ffmpeg() -> str | None:
 
 
 class FfmpegAudio(Provider):
+    order = 260
     id = "ffmpeg-audio"
     name = "FFmpeg audio processing"
     homepage = "https://ffmpeg.org/"
@@ -194,3 +195,6 @@ def _passes(loudness: dict) -> bool:
 
 
 __all__ = ["FfmpegAudio", "parse_ebur128"]
+
+
+PROVIDERS = (FfmpegAudio,)

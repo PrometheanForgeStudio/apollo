@@ -8,6 +8,7 @@ import os
 import sys
 from pathlib import Path
 
+from tools.core.workflow import versions
 from tools.core import pipelines, rerun, stage_cache, workflow
 from tools.core.assets import AssetNotFound, Library
 from tools.core.cli.output import emit, parse_params
@@ -69,7 +70,7 @@ def run(args: argparse.Namespace, lib: Library) -> int:
     if cmd == "workflow":
         try:
             record = lib.get_version(args.id, args.version)
-            graph = workflow.editable(record, lib.version_dir(args.id, args.version))
+            graph = versions.editable(record, lib.version_dir(args.id, args.version))
         except (AssetNotFound, PlanError, KeyError, ValueError, OSError) as e:
             print(f"✗ {e}", file=sys.stderr)
             return 1
@@ -173,7 +174,7 @@ def run(args: argparse.Namespace, lib: Library) -> int:
         else:
             version = args.version
             record = lib.get_version(args.id, version)
-            pipe = workflow.pipeline_of(record)
+            pipe = versions.pipeline_of(record)
             if record.get("workflow") and args.files_under:
                 left = [
                     s
@@ -197,7 +198,7 @@ def run(args: argparse.Namespace, lib: Library) -> int:
         )
         if not result.get("workflow"):
             try:
-                result["graph"] = workflow.graph_of(result, lib.asset_dir(result["asset_id"]))
+                result["graph"] = versions.graph_of(result, lib.asset_dir(result["asset_id"]))
                 lib.save_version(result)
             except (PlanError, KeyError, ValueError, OSError) as e:
                 print(f"No workflow kept with {version}: {e}", file=sys.stderr)
