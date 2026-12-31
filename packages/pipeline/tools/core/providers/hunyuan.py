@@ -51,7 +51,7 @@ class Hunyuan3D(Provider):
                       conditions=[CONDITION, "Follow Tencent's acceptable use policy, which includes saying "
                                              "that public content is machine generated"],
                       notes="The 2.0 licence text was read; the 2.1 paint weights' licence has the same "
-                            "territory per docs/RESEARCH/candidates-3d.md"),
+                            "territory"),
     ]
 
     def detect(self) -> ProviderStatus:

@@ -16,7 +16,7 @@
     "design": "Design",
     "board": "Board",
     "workflows": "Workflows",
-    "labs": "Labs"
+    "labs": "Schnellaufgaben"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Dieser Workflow läuft in Ihrem ComfyUI mit dessen eigenen Knoten, außerhalb der Kontrolle von Apollo. Geben Sie ihn nur frei, wenn Sie dem vertrauen, was er nennt."
     },
     "labs": {
-      "heading": "Labs",
+      "heading": "Schnellaufgaben",
       "description": "Eine Aufgabe pro Bildschirm. Antworten, auf Erstellen drücken, den Rest macht Apollo.",
-      "back": "Alle Labs",
+      "back": "Alle Schnellaufgaben",
       "none": "Noch gibt es nichts auszuprobieren.",
       "graphs": "Eigenen Graphen bauen",
       "name": "Name des Assets",

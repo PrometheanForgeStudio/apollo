@@ -16,7 +16,7 @@
     "design": "Projekt",
     "board": "Tablica",
     "workflows": "Przepływy",
-    "labs": "Laboratoria"
+    "labs": "Szybkie zadania"
   },
   "settings": {
     "sections": {
@@ -1473,9 +1473,9 @@
       "approveDescription": "Ten przepływ działa w Twoim ComfyUI, z jego własnymi węzłami, poza kontrolą Apollo. Zatwierdź go tylko, jeśli ufasz temu, co wymienia."
     },
     "labs": {
-      "heading": "Laboratoria",
+      "heading": "Szybkie zadania",
       "description": "Jedno zadanie na ekran. Odpowiedz, naciśnij utwórz, a resztę zrobi Apollo.",
-      "back": "Wszystkie laboratoria",
+      "back": "Wszystkie szybkie zadania",
       "none": "Nie ma jeszcze czego wypróbować.",
       "graphs": "Zbuduj własny graf",
       "name": "Nazwa zasobu",

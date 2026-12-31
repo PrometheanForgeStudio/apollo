@@ -16,7 +16,7 @@
     "design": "設計",
     "board": "看板",
     "workflows": "工作流程",
-    "labs": "實驗室"
+    "labs": "快速任務"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "此工作流程在您的 ComfyUI 中連同其自訂節點執行，不受 Apollo 控制。僅在信任其中列出的內容時才核准。"
     },
     "labs": {
-      "heading": "實驗室",
+      "heading": "快速任務",
       "description": "一個畫面一個任務。回答問題，按下產生，其餘交給 Apollo。",
-      "back": "全部實驗室",
+      "back": "所有快速任務",
       "none": "目前還沒有可以嘗試的內容。",
       "graphs": "建立自己的節點圖",
       "name": "素材名稱",

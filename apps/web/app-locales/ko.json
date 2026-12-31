@@ -16,7 +16,7 @@
     "design": "디자인",
     "board": "보드",
     "workflows": "워크플로",
-    "labs": "랩"
+    "labs": "빠른 작업"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "이 워크플로는 Apollo의 통제 밖에서 사용자의 ComfyUI와 그 커스텀 노드로 실행됩니다. 여기에 명시된 항목을 신뢰할 때만 승인하세요."
     },
     "labs": {
-      "heading": "랩",
+      "heading": "빠른 작업",
       "description": "화면마다 작업 하나. 답하고 만들기를 누르면 나머지는 Apollo가 합니다.",
-      "back": "모든 랩",
+      "back": "모든 빠른 작업",
       "none": "아직 해 볼 것이 없습니다.",
       "graphs": "직접 그래프 만들기",
       "name": "에셋 이름",

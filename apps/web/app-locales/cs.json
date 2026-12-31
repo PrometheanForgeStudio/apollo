@@ -16,7 +16,7 @@
     "design": "Návrh",
     "board": "Nástěnka",
     "workflows": "Postupy",
-    "labs": "Laboratoře"
+    "labs": "Rychlé úlohy"
   },
   "settings": {
     "sections": {
@@ -1473,9 +1473,9 @@
       "approveDescription": "Toto workflow běží ve vašem ComfyUI s jeho vlastními uzly, mimo kontrolu Apolla. Schvalte ho, jen pokud důvěřujete tomu, co uvádí."
     },
     "labs": {
-      "heading": "Laboratoře",
+      "heading": "Rychlé úlohy",
       "description": "Jeden úkol na obrazovku. Odpovězte, stiskněte vytvořit a zbytek udělá Apollo.",
-      "back": "Všechny laboratoře",
+      "back": "Všechny rychlé úlohy",
       "none": "Zatím tu není co zkusit.",
       "graphs": "Sestavit vlastní graf",
       "name": "Název assetu",

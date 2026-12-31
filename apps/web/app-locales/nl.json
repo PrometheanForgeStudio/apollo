@@ -16,7 +16,7 @@
     "design": "Ontwerp",
     "board": "Bord",
     "workflows": "Workflows",
-    "labs": "Labs"
+    "labs": "Snelle taken"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Deze workflow draait in je eigen ComfyUI, met de eigen nodes daarvan, buiten de controle van Apollo. Keur hem alleen goed als je vertrouwt wat hij noemt."
     },
     "labs": {
-      "heading": "Labs",
+      "heading": "Snelle taken",
       "description": "Eén taak per scherm. Antwoord, druk op maken en Apollo doet de rest.",
-      "back": "Alle labs",
+      "back": "Alle snelle taken",
       "none": "Er is nog niets om te proberen.",
       "graphs": "Zelf een graaf bouwen",
       "name": "Naam van de asset",

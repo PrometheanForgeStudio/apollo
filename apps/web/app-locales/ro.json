@@ -16,7 +16,7 @@
     "design": "Design",
     "board": "Panou",
     "workflows": "Fluxuri",
-    "labs": "Laboratoare"
+    "labs": "Sarcini rapide"
   },
   "settings": {
     "sections": {
@@ -1470,9 +1470,9 @@
       "approveDescription": "Acest flux rulează în ComfyUI-ul dvs., cu nodurile lui personalizate, în afara controlului Apollo. Aprobați-l doar dacă aveți încredere în ce numește."
     },
     "labs": {
-      "heading": "Laboratoare",
+      "heading": "Sarcini rapide",
       "description": "O sarcină pe ecran. Răspunde, apasă creează, iar Apollo face restul.",
-      "back": "Toate laboratoarele",
+      "back": "Toate sarcinile rapide",
       "none": "Încă nu este nimic de încercat.",
       "graphs": "Construiește propriul graf",
       "name": "Numele resursei",

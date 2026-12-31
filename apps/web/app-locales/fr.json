@@ -16,7 +16,7 @@
     "design": "Design",
     "board": "Tableau",
     "workflows": "Flux",
-    "labs": "Labs"
+    "labs": "Tâches rapides"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Ce workflow s'exécute dans votre ComfyUI, avec ses nœuds personnalisés, hors du contrôle d'Apollo. Ne l'approuvez que si vous faites confiance à ce qu'il cite."
     },
     "labs": {
-      "heading": "Labs",
+      "heading": "Tâches rapides",
       "description": "Une tâche par écran. Répondez, lancez la création, Apollo fait le reste.",
-      "back": "Tous les labs",
+      "back": "Toutes les tâches rapides",
       "none": "Il n’y a encore rien à essayer.",
       "graphs": "Construire votre propre graphe",
       "name": "Nom de l’asset",

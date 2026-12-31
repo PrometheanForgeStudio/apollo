@@ -16,7 +16,7 @@
     "design": "Thiết kế",
     "board": "Bảng",
     "workflows": "Quy trình",
-    "labs": "Phòng thử"
+    "labs": "Tác vụ nhanh"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Quy trình này chạy trong ComfyUI của bạn, cùng các nút tùy chỉnh của nó, ngoài tầm kiểm soát của Apollo. Chỉ phê duyệt nếu bạn tin những gì nó nêu."
     },
     "labs": {
-      "heading": "Phòng thử",
+      "heading": "Tác vụ nhanh",
       "description": "Mỗi màn hình một việc. Trả lời, bấm tạo, phần còn lại Apollo lo.",
-      "back": "Tất cả phòng thử",
+      "back": "Tất cả tác vụ nhanh",
       "none": "Chưa có gì để thử.",
       "graphs": "Tự dựng đồ thị",
       "name": "Tên tài sản",

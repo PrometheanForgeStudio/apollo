@@ -16,7 +16,7 @@
     "design": "Tasarım",
     "board": "Pano",
     "workflows": "İş akışları",
-    "labs": "Laboratuvar"
+    "labs": "Hızlı görevler"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Bu iş akışı, Apollo'nun denetimi dışında, sizin ComfyUI'nizde özel düğümleriyle çalışır. Yalnızca adı geçenlere güveniyorsanız onaylayın."
     },
     "labs": {
-      "heading": "Laboratuvar",
+      "heading": "Hızlı görevler",
       "description": "Her ekranda bir iş. Yanıtlayın, oluştur’a basın, gerisini Apollo yapsın.",
-      "back": "Tüm laboratuvarlar",
+      "back": "Tüm hızlı görevler",
       "none": "Henüz denenecek bir şey yok.",
       "graphs": "Kendi grafiğinizi kurun",
       "name": "Varlığın adı",

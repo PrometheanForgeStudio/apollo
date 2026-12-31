@@ -16,7 +16,7 @@
     "board": "Board",
     "design": "Design",
     "workflows": "Workflows",
-    "labs": "Labs"
+    "labs": "Quick tasks"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "This workflow runs in your ComfyUI, with its custom nodes, outside Apollo's control. Approve it only if you trust what it names."
     },
     "labs": {
-      "heading": "Labs",
+      "heading": "Quick tasks",
       "description": "One task to a screen. Answer, press make, and Apollo does the rest.",
-      "back": "All labs",
+      "back": "All quick tasks",
       "none": "There is nothing to try yet.",
       "graphs": "Build your own graph",
       "name": "Name of the asset",

@@ -765,7 +765,7 @@ those connected that way run as one stage, in the node worker, with the AI envir
 |---|---|---|
 | `prop-3d` | above | **[in progress]** |
 | `prop-3d-from-brief` | brief → concept image (`image.generate`, approved) → background removal → back and right side drawn (approved) → `prop-3d` with `from-views`; `views=none` or hf-trellis: `from-image`, no views | **[in progress]** |
-| `character-3d` | concept → mesh → process (skin-safe) → auto-rig → skin-weight checks → animation → engine check | [designed]; rigging/motion providers chosen in `docs/RESEARCH/TOOLS_AND_MODELS.md` |
+| `character-3d` | concept → mesh → process (skin-safe) → auto-rig → skin-weight checks → animation → engine check | [designed]; rigging/motion providers chosen |
 | `sprite-2d` | above (§2m) | **[in progress]** |
 | `texture-pbr` | above (§2q) | **[built]** |
 | `tileset-2d` | above (§2q) | **[built]** |

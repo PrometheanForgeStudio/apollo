@@ -16,7 +16,7 @@
     "design": "Desain",
     "board": "Papan",
     "workflows": "Alur kerja",
-    "labs": "Lab"
+    "labs": "Tugas cepat"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Alur kerja ini berjalan di ComfyUI Anda, dengan node kustomnya, di luar kendali Apollo. Setujui hanya jika Anda memercayai yang disebutkannya."
     },
     "labs": {
-      "heading": "Lab",
+      "heading": "Tugas cepat",
       "description": "Satu tugas per layar. Jawab, tekan buat, sisanya dikerjakan Apollo.",
-      "back": "Semua lab",
+      "back": "Semua tugas cepat",
       "none": "Belum ada yang bisa dicoba.",
       "graphs": "Susun grafik sendiri",
       "name": "Nama aset",

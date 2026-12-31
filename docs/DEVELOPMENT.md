@@ -91,7 +91,7 @@ for the engine (single owner at a time).
 
 ## 7. Evaluating new tools, skills and MCP servers
 
-Before adding one: record it in `docs/RESEARCH/TOOLS_AND_MODELS.md` with source, licence (code,
-weights, outputs), OS/hardware support, maintenance evidence and the weighted score. Prefer
+Before adding one: note its source, licence (code,
+weights, outputs), OS/hardware support and maintenance evidence in the pull request that adds it. Prefer
 existing project conventions over new frameworks. MCP servers are for agents; the pipeline engine
 uses provider adapters.

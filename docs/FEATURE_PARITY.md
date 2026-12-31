@@ -96,7 +96,7 @@ Blender, and everything on Windows, Linux, NVIDIA and AMD.
   South Korea. Off by default. The licence also covers the output, so such models must not ship
   into those territories. Since 2026-12-26 this is a warning the user approves, not a block.
 - **Motion clips:** AssetFurnace's were made with `Kimodo-SOMA-RP-v1.1` (NVIDIA Open Model License).
-  `docs/RESEARCH/LICENSING.md` still lists reading that licence as a gap, and the deny list blocks
+  That licence has not been read yet, and the deny list blocks
   any `kimodo` name although its reason names only the SMPLX variant. Read the licence before
   copying the clips. The fallback is CC0 clips (Quaternius, roadmap D5).
 - **Not copied:** anonymous usage counts, the news feed and the bug-report upload.

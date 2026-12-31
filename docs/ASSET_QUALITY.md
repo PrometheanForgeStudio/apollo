@@ -50,7 +50,7 @@ Engine check (`engine.import-check.godot`), separate report:
 
 | Check | Severity | Rule |
 |---|---|---|
-| `godot.import` | error | headless import produced the imported scene under `.godot/imported/`. The exit code is **not** trusted: Godot 4.7.2 exits 0 on failed imports (research, `docs/RESEARCH/candidates-characters-vfx-worlds.md`), so the check reads the log and the files |
+| `godot.import` | error | headless import produced the imported scene under `.godot/imported/`. The exit code is **not** trusted: Godot 4.7.2 exits 0 on failed imports, so the check reads the log and the files |
 | `godot.load` | error | the scene loads as `PackedScene` and instantiates |
 | `godot.meshes` | error | ≥ 1 `MeshInstance3D` |
 | `godot.aabb` | warning | engine AABB height matches the GLB height within 1 % |

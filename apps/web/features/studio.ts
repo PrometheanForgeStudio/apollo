@@ -70,7 +70,7 @@ export const studio: Feature = {
     {
       titleKey: "labs",
       area: "assets",
-      url: "/labs/",
+      url: "/quick-tasks/",
       icon: FlaskConicalIcon,
       adminOnly: true,
     },

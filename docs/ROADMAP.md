@@ -112,7 +112,7 @@ C7 done by removing the old create forms. B6 is unverified on Windows.
 | Task | Status |
 |---|---|
 | A1 Repository audit (`docs/REPOSITORY_AUDIT.md`) | done |
-| A2 Research: 3D, 2D, audio, characters/VFX/worlds (`docs/RESEARCH/`) | done (open gaps listed per file) |
+| A2 Research: 3D, 2D, audio, characters/VFX/worlds | done |
 | A3 Architecture, contract, pipelines, quality, security, testing docs | done |
 | A4 ADRs 0001–0006 | done |
 | A5 Agent instructions (`AGENTS.md`), handoff, changelog | done |

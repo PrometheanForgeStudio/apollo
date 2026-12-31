@@ -70,5 +70,5 @@ The module must be importable by the backend's Python (installed, or on `PYTHONP
 
 - Contract test: `python -m unittest tools.tests.test_provider_contract` checks every registered
   provider (ids, kinds, licence fields, `detect()` returns quickly). *(designed)*
-- A mock run is fine in CI; a real run is required before the provider is called "verified" in
-  `docs/RESEARCH/HARDWARE.md`, with machine, version, time and output recorded.
+- A mock run is fine in CI; a real run is required before the provider is called "verified",
+  recorded with machine, version, time and output recorded.

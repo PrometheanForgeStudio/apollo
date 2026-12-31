@@ -38,7 +38,7 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
    or whose licence excludes a territory, is offered with a warning that the person using Apollo has to
    approve (owner, 2026-12-26; `tools/core/optin.py`). Never approve one for them, never make such a
    model a default, never install or run it without that approval, and keep its output marked. The
-   known ones are in `tools/lib/licences.py` and `docs/RESEARCH/LICENSING.md`.
+   known ones are in `tools/lib/licences.py`.
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.

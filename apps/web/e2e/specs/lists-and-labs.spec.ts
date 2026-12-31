@@ -130,7 +130,7 @@ test("a comment is answered and resolved, and a node is kept as a favourite", as
 test("a lab asks its questions on a phone", async ({ page, apollo }) => {
   await apollo.newGame()
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/labs/")
+  await page.goto("/quick-tasks/")
   await page.getByRole("button", { name: "Four-panel comic page" }).click()
   const make = page.getByRole("button", { name: "Make it" })
   await expect(make).toBeDisabled()

@@ -88,7 +88,7 @@ class Pixal3D(Provider):
         os=("macos", "linux", "windows"), accelerators=("metal", "cuda", "rocm"),
         min_memory_gb=16, recommended_memory_gb=32, disk_gb=10,
         evidence="AssetFurnace README (32 GB Macs recommended). Run here through AssetFurnace's script: 511 s on "
-                 "M1 Pro 16 GB (docs/RESEARCH/HARDWARE.md). Windows and Linux builds are not verified")
+                 "M1 Pro 16 GB. Windows and Linux builds are not verified")
     licences = [
         LicenceRecord("pixal3d.cpp code", "not-applicable", code_licence="MIT",
                       source_url="https://github.com/raven38/pixal3d.cpp", verified_on="2026-12-25"),

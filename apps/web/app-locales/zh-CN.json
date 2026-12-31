@@ -16,7 +16,7 @@
     "design": "设计",
     "board": "看板",
     "workflows": "工作流",
-    "labs": "实验室"
+    "labs": "快捷任务"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "此工作流在您的 ComfyUI 中连同其自定义节点运行，不受 Apollo 控制。只有在信任其中列出的内容时才批准。"
     },
     "labs": {
-      "heading": "实验室",
+      "heading": "快捷任务",
       "description": "一屏一个任务。回答问题，点击生成，其余交给 Apollo。",
-      "back": "全部实验室",
+      "back": "所有快捷任务",
       "none": "还没有可以尝试的内容。",
       "graphs": "搭建自己的节点图",
       "name": "素材名称",

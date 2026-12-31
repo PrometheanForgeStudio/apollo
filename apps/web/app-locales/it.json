@@ -16,7 +16,7 @@
     "design": "Progettazione",
     "board": "Bacheca",
     "workflows": "Flussi",
-    "labs": "Labs"
+    "labs": "Attività rapide"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Questo workflow viene eseguito nel tuo ComfyUI, con i suoi nodi personalizzati, fuori dal controllo di Apollo. Approvalo solo se ti fidi di ciò che nomina."
     },
     "labs": {
-      "heading": "Labs",
+      "heading": "Attività rapide",
       "description": "Un compito per schermata. Rispondi, premi crea e Apollo fa il resto.",
-      "back": "Tutti i lab",
+      "back": "Tutte le attività rapide",
       "none": "Non c’è ancora nulla da provare.",
       "graphs": "Crea il tuo grafo",
       "name": "Nome dell’asset",

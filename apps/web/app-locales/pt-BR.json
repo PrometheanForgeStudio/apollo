@@ -16,7 +16,7 @@
     "design": "Design",
     "board": "Quadro",
     "workflows": "Fluxos",
-    "labs": "Labs"
+    "labs": "Tarefas rápidas"
   },
   "settings": {
     "sections": {
@@ -1467,9 +1467,9 @@
       "approveDescription": "Este fluxo roda no seu ComfyUI, com os nós personalizados dele, fora do controle do Apollo. Aprove somente se confiar no que ele cita."
     },
     "labs": {
-      "heading": "Labs",
+      "heading": "Tarefas rápidas",
       "description": "Uma tarefa por tela. Responda, toque em criar e o Apollo faz o resto.",
-      "back": "Todos os labs",
+      "back": "Todas as tarefas rápidas",
       "none": "Ainda não há nada para experimentar.",
       "graphs": "Montar seu próprio grafo",
       "name": "Nome do asset",
