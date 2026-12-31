@@ -293,3 +293,65 @@ Code to audit first: `studio/builds.py`, `play.py`, `game_tools/`, `runs.py`,
 - One large new orchestration subsystem in a single change.
 - Changing what `apollo.tasks/1` means without a migration.
 - Assembling large worlds before single assets and scene assembly are reliable.
+
+## 18. Repos and ideas from a community article
+
+Added 2026-12-31. Source: "How to Build Almost Anything with AI: 228 GitHub Repos, Skills & Prompts"
+by @everyonebpup, <https://x.com/everyonebpup/status/2137120456121409974>. None of these repos was
+installed or run. Licences are what GitHub reported for the **code** on 2026-12-31; model weights and
+training data can have other terms.
+
+**Rule for this list:** local first, on macOS, Linux and Windows. A hosted provider is the opt-in
+fallback where a machine can't run the model. Platform notes come from READMEs, install files and
+release builds; nothing was run.
+
+**Local on all three** (release builds, packages or install steps exist for each)
+- [ ] [Material Maker](https://github.com/RodZill4/material-maker) (MIT): procedural materials, possibly as a node.
+- [ ] [build123d](https://github.com/gumyr/build123d) (Apache-2.0): scripted CAD (see the new repositories below).
+- [ ] [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0): video from HTML, for the video app.
+
+**Local, but one or more systems not confirmed**
+- [ ] [TripoSR](https://github.com/VAST-AI-Research/TripoSR) (MIT): image-to-3D; CUDA is optional, about 6 GB of GPU memory by default; macOS not stated.
+- [ ] [Practical-RIFE](https://github.com/hzwer/Practical-RIFE) (MIT): in-between frames, possibly for sprites; the README mentions CPU runs.
+- [ ] [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (MIT): sprites with consistent size and animation cells.
+- [ ] [godot-mcp-runtime](https://github.com/Erodenn/godot-mcp-runtime) (MIT), [unity-mcp](https://github.com/CoplayDev/unity-mcp) (MIT), [Unreal_mcp](https://github.com/ChiR24/Unreal_mcp) (licence not checked): engine bridges for playtests.
+- [ ] [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) (MIT): character hair, in a browser with WebGPU.
+- [ ] [infinigen](https://github.com/princeton-vl/infinigen) (BSD-3-Clause): procedural environments (see section 8).
+
+**A similar studio to learn from** (not from the article)
+- [ ] [tripoSGGUI](https://github.com/cassieopeanuts/tripoSGGUI) (MIT): a local web app over TripoSG and Blender. Its README says it runs on CUDA, Intel Arc, AMD ROCm and Apple Silicon (MPS), with setup scripts for Windows, macOS and Linux. It had no GitHub stars on 2026-12-31 and nothing was run, so treat those claims as unproven.
+  - [ ] TripoSG through MPS: check whether Apollo can offer it on a Mac.
+  - [ ] Compare its rigging: skeleton presets, joints dragged into place before auto-rig, procedural clips, retargeting from CC0 packs.
+  - [ ] Compare its export profiles for Godot, Unity and Unreal.
+
+**NVIDIA GPU in the project's own instructions** (Linux or Windows; macOS needs another way)
+- [ ] [UniRig](https://github.com/VAST-AI-Research/UniRig) (MIT): 8 GB. On macOS, an open pull request elsewhere reports running it on the CPU: <https://github.com/yoslo59/TRELLIS-Studio/pull/87>. **Try this first:** if it works, one rigger covers all three.
+- [ ] [PartCrafter](https://github.com/wgsxm/PartCrafter) (MIT): separate parts, so a handle or door can move. 8 GB; Windows through a community fork; no macOS support found.
+- [ ] [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (MIT): image-to-3D, 8 GB. A community project reports macOS through MPS: <https://github.com/cassieopeanuts/tripoSGGUI>.
+- [ ] [Puppeteer](https://github.com/Seed3D/Puppeteer), [MagicArticulate](https://github.com/Seed3D/MagicArticulate) (Apache-2.0): rigging; set up with CUDA 11.8.
+- [ ] [WHAM](https://github.com/yohanshin/WHAM) (MIT): motion from video, tested on Ubuntu. Check the terms of the body model it depends on.
+
+**Read the terms first:** [freemocap](https://github.com/freemocap/freemocap) is AGPL-3.0; GitHub could not classify the licences of [sam-3d-objects](https://github.com/facebookresearch/sam-3d-objects), [mpfb2](https://github.com/makehumancommunity/mpfb2) and [Remotion](https://github.com/remotion-dev/remotion).
+
+**Hosted providers (opt-in per run)**
+
+These come from a web search on 2026-12-31, not from the article. Prices and features were read on
+comparison sites, not checked on the vendors' own pages; output terms were not checked. Apollo's
+registry has Meshy (image-to-3D) and Hugging Face Spaces as remote providers.
+- [ ] Meshy rigging and animation API, through the provider Apollo already has. Reported as humanoid only.
+- [ ] Tripo API: auto-rig for more creature types, animation retargeting and part segmentation.
+- [ ] PartCrafter, UniRig or Puppeteer on a hosted GPU (a Hugging Face Space or a rented worker). No hosted endpoint was confirmed.
+
+**Skill collections to compare with Apollo's own** (licences not checked)
+- [ ] [blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills), [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
+
+**Ways of working**
+- [?] A role for each reference image (silhouette, surface finish, camera and light), so one photo is not copied whole.
+- [?] A/B revisions: change only the suspected cause, render both with the same camera and pose, keep both editable.
+- [?] An independent reviewer looks at the result before it reads the builder's notes.
+- [?] Test the reviewer with a deliberately broken asset, such as a foot off the floor.
+
+**Possible new repositories**
+- [ ] Parametric CAD on the node engine: [build123d](https://github.com/gumyr/build123d) (Apache-2.0) or CadQuery scripts in, STEP and GLB out, dimensions checked between revisions. It would also show the engine is game-free.
+- [ ] For the video app: look at [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) before Remotion, because of the licence.
+- [ ] A 3D viewer package: part picking, exploded view, A/B compare.
