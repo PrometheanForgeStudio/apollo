@@ -1,6 +1,21 @@
 """Asset library operations, shared by the API and the assistant's tools."""
 
-from prometheus.studio import commands
+from hephaestus_server import commands
+from hephaestus_server.asset_runs import (
+    AGENT_REFUSED,
+    ask_run,
+    continue_after_gates,
+    decide,
+    files_under,
+    forget,
+    param_args,
+    past_minutes,
+    plan,
+    resume,
+    start_command,
+    start_run,
+    version_workflow,
+)
 from prometheus.studio.assets.annotations import (
     add_note,
     note_shot,
@@ -53,21 +68,6 @@ from prometheus.studio.assets.library import (
 )
 from prometheus.studio.assets.models import MODEL_FILES, inspect_project_model, project_models
 from prometheus.studio.assets.processing import build, check_version, convert, look_at_reference
-from prometheus.studio.assets.running import (
-    AGENT_REFUSED,
-    ask_run,
-    continue_after_gates,
-    decide,
-    files_under,
-    forget,
-    param_args,
-    past_minutes,
-    plan,
-    resume,
-    start_command,
-    start_run,
-    version_workflow,
-)
 
 __all__ = [
     "AGENT_REFUSED",

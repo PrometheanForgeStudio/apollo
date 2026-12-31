@@ -5,6 +5,8 @@ Apollo is a local-first game studio (ADR 0009): the asset pipeline and the studi
 ## Project layout
 - `apps/web/` — Next.js 16 static app (from the prometheus-shadcn template) with Apollo's pages.
 - `apps/server/` — FastAPI server; Apollo's part is `src/prometheus/studio`.
+- `packages/engine-server/` — `hephaestus_server`: runs, workflow files and their routes; the app
+  plugs in through `hephaestus_server.host` (`prometheus/studio/engine_host.py`).
 - `packages/hephaestus/` — the engine: workflows, runs, provider contract, downloads.
 - `packages/muse/` — what creative apps share: media and 3D providers, nodes and pipelines.
 - `packages/apollo/` — games only (`apollo_games`): game engines, templates, game tooling.
@@ -15,7 +17,7 @@ Apollo is a local-first game studio (ADR 0009): the asset pipeline and the studi
 
 ## Commands
 - Web: `pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build`
-- Server: `cd apps/server && uv run ruff check . && uv run pytest -q`
+- Server: `cd apps/server && uv run ruff check . ../../packages/engine-server && uv run pytest -q`
 - Pipeline: `cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .`
 - Engine, muse: `cd packages/hephaestus` (or `muse`) `&& python3 -m unittest discover -s tests -t .`
 

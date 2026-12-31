@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: the engine's server side is its own package
+
+- Runs, workflows and providers are served by `packages/engine-server`. Routes, the API schema and
+  data are unchanged.
+
 ## Unreleased: the server on the template's packages
 
 - The server's shared code is the template's three packages, `platform`, `assistant` and

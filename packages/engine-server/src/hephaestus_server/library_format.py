@@ -6,9 +6,10 @@ The server does not import the engine: it runs it as a separate process."""
 import json
 from pathlib import Path
 
+from hephaestus_server.host import host
+
 ASSET_FILE = "asset.json"
 VERSION_FILE = "version.json"
-ASSET_SCHEMA_PREFIX = "apollo.asset/"
 MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".blend", ".usdz")
 
 
@@ -27,7 +28,7 @@ def asset_record(folder: Path) -> dict | None:
 
 def is_asset(folder: Path) -> bool:
     record = asset_record(folder)
-    return bool(record) and str(record.get("schema") or "").startswith(ASSET_SCHEMA_PREFIX)
+    return bool(record) and str(record.get("schema") or "").startswith(host().asset_schema_prefix)
 
 
 def has_asset(folder: Path) -> bool:

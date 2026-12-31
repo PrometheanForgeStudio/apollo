@@ -4,8 +4,9 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from prometheus.studio import commands
-from prometheus.studio.assets.ids import (
+from hephaestus_server import commands
+from hephaestus_server.host import Workspace
+from hephaestus_server.ids import (
     ASSET_ID,
     PARAM,
     PARAM_LIMIT,
@@ -14,11 +15,16 @@ from prometheus.studio.assets.ids import (
     VERSION,
     check,
 )
-from prometheus.studio.assets.library import show
-from prometheus.studio.library_format import version_records
-from prometheus.studio.pipeline import PipelineError, run_json, run_text
-from prometheus.studio.projects import Project
-from prometheus.studio.runs import RunStore
+from hephaestus_server.library_format import version_records
+from hephaestus_server.process import PipelineError, run_json, run_text
+from hephaestus_server.runs import RunStore
+
+
+def show(project: Workspace, asset_id: str, version: str | None = None) -> dict:
+    args = ["asset", "show", check(ASSET_ID, asset_id, "asset id")]
+    if version:
+        args.append(f"--version={check(VERSION, version, 'version')}")
+    return run_json(project, *args)
 
 
 def param_args(params: dict[str, Any]) -> list[str]:
@@ -34,7 +40,7 @@ def param_args(params: dict[str, Any]) -> list[str]:
     return args
 
 
-def past_minutes(project: Project, pipeline: str) -> dict | None:
+def past_minutes(project: Workspace, pipeline: str) -> dict | None:
     """How long this pipeline took in this library: the middle run, the shortest and the longest.
     Only the stages' own time counts, not the wait for a person at an approval. None until three
     versions have finished; nothing is guessed."""
@@ -60,7 +66,7 @@ def past_minutes(project: Project, pipeline: str) -> dict | None:
     }
 
 
-def plan(project: Project, pipeline: str, params: dict[str, Any]) -> dict:
+def plan(project: Workspace, pipeline: str, params: dict[str, Any]) -> dict:
     """A plan that can't run comes back as {ok: false, error}, not as an exception."""
     check(PIPELINE, pipeline, "pipeline")
     try:
@@ -71,7 +77,7 @@ def plan(project: Project, pipeline: str, params: dict[str, Any]) -> dict:
 
 def start_run(
     runs: RunStore,
-    project: Project,
+    project: Workspace,
     asset_id: str,
     pipeline: str,
     params: dict[str, Any],
@@ -111,7 +117,12 @@ AGENT_REFUSED = ("brushes", "parts", "addon_inputs")
 
 
 def ask_run(
-    runs: RunStore, project: Project, asset_id: str, pipeline: str, params: dict[str, Any], by: str
+    runs: RunStore,
+    project: Workspace,
+    asset_id: str,
+    pipeline: str,
+    params: dict[str, Any],
+    by: str,
 ) -> dict:
     """Queue a run for an agent. Nothing happens until a person approves it, and the files it
     may name are the project's own."""
@@ -138,7 +149,7 @@ def ask_run(
     return start_run(runs, project, asset_id, pipeline, params, asked_by=by)
 
 
-def resume(runs: RunStore, project: Project, asset_id: str, version: str) -> dict:
+def resume(runs: RunStore, project: Workspace, asset_id: str, version: str) -> dict:
     args = [
         "asset",
         "resume",
@@ -149,25 +160,25 @@ def resume(runs: RunStore, project: Project, asset_id: str, version: str) -> dic
     return runs.start(project, args, ["asset", "resume"])
 
 
-def files_under(project: Project) -> list[str]:
+def files_under(project: Workspace) -> list[str]:
     """Where a workflow run from the web may import files from: the project, nowhere else."""
     roots = [project.folder] if project.folder else [project.library, project.source_assets]
     return [f"--files-under={root}" for root in roots]
 
 
-def version_workflow(project: Project, asset_id: str, version: str) -> dict:
+def version_workflow(project: Workspace, asset_id: str, version: str) -> dict:
     """The graph a version was made from, ready to change and run again."""
     asset_id, version = check(ASSET_ID, asset_id, "asset id"), check(VERSION, version, "version")
     return run_json(project, "asset", "workflow", asset_id, version)["workflow"]
 
 
-def forget(project: Project, asset_id: str, stage: str) -> None:
+def forget(project: Workspace, asset_id: str, stage: str) -> None:
     asset_id, stage = check(ASSET_ID, asset_id, "asset id"), check(STAGE, stage, "stage")
     run_text(project, "asset", "forget", asset_id, stage)
 
 
 def decide(
-    project: Project, asset_id: str, version: str, stage: str, approve: bool, note: str
+    project: Workspace, asset_id: str, version: str, stage: str, approve: bool, note: str
 ) -> dict:
     return run_json(
         project,
@@ -182,7 +193,7 @@ def decide(
 
 
 def continue_after_gates(
-    runs: RunStore, project: Project, asset_id: str, version: str
+    runs: RunStore, project: Workspace, asset_id: str, version: str
 ) -> dict | None:
     """Resume a paused version once nothing on it waits for a person."""
     record = show(project, asset_id, version)
@@ -193,7 +204,7 @@ def continue_after_gates(
 
 
 def start_command(
-    runs: RunStore, project: Project, path: list[str], values: dict[str, str | bool]
+    runs: RunStore, project: Workspace, path: list[str], values: dict[str, str | bool]
 ) -> dict:
     command = commands.find(commands.tree(project), path)
     return runs.start(project, commands.build_args(command, values), command["path"])

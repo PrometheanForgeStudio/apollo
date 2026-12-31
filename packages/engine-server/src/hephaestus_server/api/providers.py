@@ -8,13 +8,14 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
+from hephaestus_server import asset_runs
+from hephaestus_server.api.common import Active, EngineRoute, Runs
+from hephaestus_server.ids import PIPELINE, check
+from hephaestus_server.process import run_json
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets
-from prometheus.studio.api.common import Active, Runs, StudioRoute
-from prometheus.studio.pipeline import run_json
 
-router = APIRouter(route_class=StudioRoute)
+router = APIRouter(route_class=EngineRoute)
 
 
 @router.get("/pipelines")
@@ -30,8 +31,8 @@ class PlanIn(BaseModel):
 @router.post("/plan")
 def plan(body: PlanIn, project: Active) -> dict:
     """Which provider does each stage, and does it fit this machine. Runs nothing."""
-    past = assets.past_minutes(project, body.pipeline)
-    return assets.plan(project, body.pipeline, body.params) | {"past_minutes": past}
+    past = asset_runs.past_minutes(project, body.pipeline)
+    return asset_runs.plan(project, body.pipeline, body.params) | {"past_minutes": past}
 
 
 _providers: dict[str, tuple[float, dict]] = {}
@@ -50,7 +51,7 @@ def providers(project: Active, refresh: bool = False) -> dict:
 def install_provider(
     provider_id: str, project: Active, runs: Runs, me: AdminUser, db: DbSession
 ) -> dict:
-    assets.check(assets.PIPELINE, provider_id, "provider id")
+    check(PIPELINE, provider_id, "provider id")
     run = runs.start(project, ["provider", "install", provider_id], ["provider", "install"])
     _providers.clear()
     audit.record(db, me.user.username, "studio.provider.install", provider_id)
@@ -93,17 +94,11 @@ def add_addon(body: AddOnIn, project: Active, me: AdminUser, db: DbSession) -> d
 
 @router.post("/addons/{addon_id}/remove")
 def remove_addon(addon_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
-    assets.check(assets.PIPELINE, addon_id, "add-on id")
+    check(PIPELINE, addon_id, "add-on id")
     done = run_json(project, "addon", "remove", addon_id)
     _providers.clear()
     audit.record(db, me.user.username, "studio.addon.remove", addon_id)
     return done
-
-
-@router.get("/blender-helpers")
-def blender_helpers(project: Active) -> dict:
-    """The Blender helper scripts: what each does, its mode and how to run it."""
-    return run_json(project, "blender-helpers")
 
 
 @router.get("/components")
@@ -115,7 +110,7 @@ def components(project: Active) -> list:
 def install_component(
     component_id: str, project: Active, runs: Runs, me: AdminUser, db: DbSession
 ) -> dict:
-    assets.check(assets.PIPELINE, component_id, "component id")
+    check(PIPELINE, component_id, "component id")
     # The studio's dialog showed the size, source and licence: that is the consent --yes records.
     args = ["component", "install", component_id, "--yes"]
     run = runs.start(project, args, ["component", "install"])
@@ -134,7 +129,7 @@ def accept_component(
     component_id: str, body: AgreeIn, project: Active, me: AdminUser, db: DbSession
 ) -> dict:
     """Record that this user agreed to a model's licence from the country they declare."""
-    assets.check(assets.PIPELINE, component_id, "component id")
+    check(PIPELINE, component_id, "component id")
     done = run_json(
         project, "component", "accept", component_id, f"--country={body.country}", "--yes"
     )
@@ -146,7 +141,7 @@ def accept_component(
 
 @router.post("/components/{component_id}/revoke")
 def revoke_component(component_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
-    assets.check(assets.PIPELINE, component_id, "component id")
+    check(PIPELINE, component_id, "component id")
     done = run_json(project, "component", "revoke", component_id)
     _providers.clear()
     audit.record(db, me.user.username, "studio.component.revoke", component_id)
@@ -155,7 +150,7 @@ def revoke_component(component_id: str, project: Active, me: AdminUser, db: DbSe
 
 @router.post("/components/{component_id}/remove")
 def remove_component(component_id: str, project: Active, me: AdminUser, db: DbSession) -> dict:
-    assets.check(assets.PIPELINE, component_id, "component id")
+    check(PIPELINE, component_id, "component id")
     done = run_json(project, "component", "remove", component_id, "--yes")
     _providers.clear()
     audit.record(db, me.user.username, "studio.component.remove", component_id)

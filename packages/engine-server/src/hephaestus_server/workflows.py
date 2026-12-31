@@ -17,13 +17,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from prometheus.studio import assets
-from prometheus.studio.library_format import has_asset
-from prometheus.studio.pipeline import PipelineError, run_json, run_text
-from prometheus.studio.projects import HOME, Project
-from prometheus.studio.runs import RunStore
+from hephaestus_server import asset_runs
+from hephaestus_server.host import Workspace, host
+from hephaestus_server.ids import ASSET_ID, PARAM_LIMIT, check
+from hephaestus_server.library_format import has_asset
+from hephaestus_server.process import PipelineError, run_json, run_text
+from hephaestus_server.runs import RunStore
 
-SCHEMA = "apollo.workflow/1"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,54}$")
 INPUT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 SIZE_LIMIT = 2_000_000    # a model's build scripts are in its graph
@@ -34,16 +34,16 @@ class Conflict(ValueError):
     """The saved file is not the one the writer last read."""
 
 
-def folder(project: Project) -> Path:
-    base = project.folder / HOME if project.folder else project.source_assets
+def folder(project: Workspace) -> Path:
+    base = project.folder / host().home if project.folder else project.source_assets
     return base / "workflows"
 
 
-def _file(project: Project, workflow_id: str) -> Path:
-    return folder(project) / f"{assets.check(ID, workflow_id, 'workflow id')}.workflow.json"
+def _file(project: Workspace, workflow_id: str) -> Path:
+    return folder(project) / f"{check(ID, workflow_id, 'workflow id')}.workflow.json"
 
 
-def listing(project: Project) -> list[dict]:
+def listing(project: Workspace) -> list[dict]:
     found = []
     for path in sorted(folder(project).glob("*.workflow.json")):
         try:
@@ -64,11 +64,11 @@ def listing(project: Project) -> list[dict]:
     return found
 
 
-def types(project: Project) -> dict:
+def types(project: Workspace) -> dict:
     return run_json(project, "workflow", "types")["types"]
 
 
-def problem(project: Project, data: dict[str, Any]) -> str | None:
+def problem(project: Workspace, data: dict[str, Any]) -> str | None:
     """Why the graph would not run, or None."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "draft.json"
@@ -76,7 +76,7 @@ def problem(project: Project, data: dict[str, Any]) -> str | None:
         return run_json(project, "workflow", "validate", str(path))["problem"]
 
 
-def plan(project: Project, data: dict[str, Any], allow_remote: bool) -> dict:
+def plan(project: Workspace, data: dict[str, Any], allow_remote: bool) -> dict:
     """Which tool does each node, as `assets.plan` says it for a built-in pipeline."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "draft.json"
@@ -95,7 +95,7 @@ def _text(data: dict[str, Any]) -> str:
     return text
 
 
-def read(project: Project, workflow_id: str) -> dict:
+def read(project: Workspace, workflow_id: str) -> dict:
     path = _file(project, workflow_id)
     if not path.is_file():
         raise ValueError(f"No workflow {workflow_id}")
@@ -127,12 +127,12 @@ def _replace(path: Path, data: dict[str, Any], base: str) -> str:
 
 
 def save(
-    project: Project, workflow_id: str, data: dict[str, Any], new: bool, base: str = ""
+    project: Workspace, workflow_id: str, data: dict[str, Any], new: bool, base: str = ""
 ) -> dict:
     """`base` is the revision that was read; empty, there is to be no file yet."""
     path = _file(project, workflow_id)
-    if data.get("schema") != SCHEMA:
-        raise ValueError(f"A workflow's schema is {SCHEMA}")
+    if data.get("schema") != host().workflow_schema:
+        raise ValueError(f"A workflow's schema is {host().workflow_schema}")
     if new and path.exists():
         raise ValueError(f"There is already a workflow {workflow_id}")
     data = data | {"id": workflow_id}
@@ -153,20 +153,20 @@ def own_id(asset_id: str) -> str:
     return re.sub(r"[^a-z0-9-]+", "-", asset_id.lower()).strip("-")[:55] or "asset"
 
 
-def _own_file(project: Project, asset_id: str) -> Path:
-    folder = project.library / assets.check(assets.ASSET_ID, asset_id, "asset id")
+def _own_file(project: Workspace, asset_id: str) -> Path:
+    folder = project.library / check(ASSET_ID, asset_id, "asset id")
     if not has_asset(folder):
         raise ValueError(f"No asset {asset_id}")
     return folder / "workflow.json"
 
 
-def of_asset(project: Project, asset_id: str, version: str | None = None) -> dict:
+def of_asset(project: Workspace, asset_id: str, version: str | None = None) -> dict:
     """The asset's own workflow: what was saved on it, unless a later version was made some other
     way, whose graph it then is. With `version`, the graph that version was made from."""
     path = _own_file(project, asset_id)
     # Of the file, also when a version's graph is shown instead: saving writes over the file.
     raw = _contents(path)
-    asset = assets.show(project, asset_id)
+    asset = asset_runs.show(project, asset_id)
     if not version:
         made = asset["versions_detail"]
         latest = made[-1] if made else None
@@ -181,7 +181,7 @@ def of_asset(project: Project, asset_id: str, version: str | None = None) -> dic
                 raise ValueError(f"{asset['name']} has no workflow yet")
             version = latest["version"]
     data = (
-        assets.version_workflow(project, asset_id, version)
+        asset_runs.version_workflow(project, asset_id, version)
         if version
         else json.loads(raw)
     )
@@ -189,43 +189,43 @@ def of_asset(project: Project, asset_id: str, version: str | None = None) -> dic
     return {"workflow": data, "problem": problem(project, data), "revision": _revision(raw)}
 
 
-def asset_updated(project: Project, asset_id: str) -> float | None:
+def asset_updated(project: Workspace, asset_id: str) -> float | None:
     """When the asset's own workflow was last saved. An open editor watches it."""
     path = _own_file(project, asset_id)
     return path.stat().st_mtime if path.is_file() else None
 
 
 def save_of_asset(
-    project: Project, asset_id: str, data: dict[str, Any], base: str = ""
+    project: Workspace, asset_id: str, data: dict[str, Any], base: str = ""
 ) -> dict:
     path = _own_file(project, asset_id)
-    if data.get("schema") != SCHEMA:
-        raise ValueError(f"A workflow's schema is {SCHEMA}")
+    if data.get("schema") != host().workflow_schema:
+        raise ValueError(f"A workflow's schema is {host().workflow_schema}")
     data = data | {"id": own_id(asset_id)}
     revision = _replace(path, data, base)
     return {"workflow": data, "problem": problem(project, data), "revision": revision}
 
 
-def delete(project: Project, workflow_id: str) -> None:
+def delete(project: Workspace, workflow_id: str) -> None:
     """The file only: versions it made keep their own copy of the graph."""
     _file(project, workflow_id).unlink(missing_ok=True)
 
 
-def templates(project: Project) -> list[dict]:
+def templates(project: Workspace) -> list[dict]:
     """The library: what the pipeline package can write as a starting graph."""
     return run_json(project, "workflow", "templates")["templates"]
 
 
-def template(project: Project, template_id: str, asset: dict[str, str]) -> dict:
+def template(project: Workspace, template_id: str, asset: dict[str, str]) -> dict:
     """`asset` is what the graph is for: its category, target and detail tier."""
-    assets.check(ID, template_id, "template id")
-    about = [f"--{k}={assets.check(ID, v, k)}" for k, v in asset.items() if v]
+    check(ID, template_id, "template id")
+    about = [f"--{k}={check(ID, v, k)}" for k, v in asset.items() if v]
     return json.loads(run_text(project, "workflow", "template", template_id, *about))
 
 
 def run(
     runs: RunStore,
-    project: Project,
+    project: Workspace,
     workflow_id: str,
     asset_id: str,
     inputs: dict[str, str],
@@ -240,7 +240,7 @@ def run(
 
 def run_of_asset(
     runs: RunStore,
-    project: Project,
+    project: Workspace,
     asset_id: str,
     inputs: dict[str, str],
     until: str | None = None,
@@ -254,7 +254,7 @@ def run_of_asset(
 
 def _start(
     runs: RunStore,
-    project: Project,
+    project: Workspace,
     path: Path,
     asset_id: str,
     inputs: dict[str, str],
@@ -264,18 +264,18 @@ def _start(
     args = [
         "asset",
         "run",
-        assets.check(assets.ASSET_ID, asset_id, "asset id"),
+        check(ASSET_ID, asset_id, "asset id"),
         f"--workflow={path}",
     ]
     for name, value in inputs.items():
-        assets.check(INPUT, name, "input name")
-        if len(value) > assets.PARAM_LIMIT:
+        check(INPUT, name, "input name")
+        if len(value) > PARAM_LIMIT:
             raise ValueError(f"{name} is too long")
         if value:
             args.append(f"--param={name}={value}")
     if until:
-        args.append(f"--until={assets.check(INPUT, until, 'node id')}")
-    args += assets.files_under(project)
+        args.append(f"--until={check(INPUT, until, 'node id')}")
+    args += asset_runs.files_under(project)
     if allow_remote:
         args.append("--allow-remote")
     return runs.start(project, args, ["asset", "run"])
@@ -286,33 +286,33 @@ HASH = re.compile(r"^[0-9a-f]{64}$")
 COMFY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,60}$")
 
 
-def node_packs(project: Project) -> list[dict]:
+def node_packs(project: Workspace) -> list[dict]:
     return run_json(project, "nodes", "list")["packs"]
 
 
-def approve_pack(project: Project, name: str, seen: str) -> dict:
+def approve_pack(project: Workspace, name: str, seen: str) -> dict:
     """Record that a person approved the files of the hash they were shown."""
-    assets.check(PACK, name, "node pack")
-    assets.check(HASH, seen, "hash")
+    check(PACK, name, "node pack")
+    check(HASH, seen, "hash")
     return run_json(project, "nodes", "approve", name, f"--hash={seen}")["pack"]
 
 
-def revoke_pack(project: Project, name: str) -> dict:
-    assets.check(PACK, name, "node pack")
+def revoke_pack(project: Workspace, name: str) -> dict:
+    check(PACK, name, "node pack")
     return run_json(project, "nodes", "revoke", name)["pack"]
 
 
-def comfy_workflows(project: Project) -> list[dict]:
+def comfy_workflows(project: Workspace) -> list[dict]:
     return run_json(project, "comfy", "list")["workflows"]
 
 
-def approve_comfy(project: Project, name: str, seen: str) -> dict:
+def approve_comfy(project: Workspace, name: str, seen: str) -> dict:
     """Record that a person approved the file of the hash they were shown."""
-    assets.check(COMFY, name, "ComfyUI workflow")
-    assets.check(HASH, seen, "hash")
+    check(COMFY, name, "ComfyUI workflow")
+    check(HASH, seen, "hash")
     return run_json(project, "comfy", "approve", name, f"--hash={seen}")["workflow"]
 
 
-def revoke_comfy(project: Project, name: str) -> dict:
-    assets.check(COMFY, name, "ComfyUI workflow")
+def revoke_comfy(project: Workspace, name: str) -> dict:
+    check(COMFY, name, "ComfyUI workflow")
     return run_json(project, "comfy", "revoke", name)["workflow"]

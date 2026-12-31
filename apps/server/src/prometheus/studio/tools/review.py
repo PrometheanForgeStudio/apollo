@@ -2,9 +2,9 @@
 
 from pydantic_ai import RunContext
 
+from hephaestus_server.process import PipelineError
 from prometheus.studio import assets
 from prometheus.studio.agent_context import active_project, audit_call
-from prometheus.studio.pipeline import PipelineError
 from prometheus.studio.tools.common import picture, refused
 from prometheus.tooling import ToolContext
 

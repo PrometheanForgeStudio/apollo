@@ -5368,6 +5368,59 @@
         }
       }
     },
+    "/api/studio/connected": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Get Connected",
+        "operationId": "get_connected_api_studio_connected_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {},
+                  "title": "Response Get Connected Api Studio Connected Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/studio/assets/{asset_id}/conversation": {
       "get": {
         "tags": [
@@ -6882,6 +6935,60 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Import Model File Api Studio Project Models Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/blender-helpers": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Blender Helpers",
+        "description": "The Blender helper scripts: what each does, its mode and how to run it.",
+        "operationId": "blender_helpers_api_studio_blender_helpers_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project's name. Without it, the one opened last.",
+              "title": "Project"
+            },
+            "description": "The project's name. Without it, the one opened last."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Blender Helpers Api Studio Blender Helpers Get"
                 }
               }
             }
@@ -9348,60 +9455,6 @@
         }
       }
     },
-    "/api/studio/blender-helpers": {
-      "get": {
-        "tags": [
-          "studio"
-        ],
-        "summary": "Blender Helpers",
-        "description": "The Blender helper scripts: what each does, its mode and how to run it.",
-        "operationId": "blender_helpers_api_studio_blender_helpers_get",
-        "parameters": [
-          {
-            "name": "project",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "The project's name. Without it, the one opened last.",
-              "title": "Project"
-            },
-            "description": "The project's name. Without it, the one opened last."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Blender Helpers Api Studio Blender Helpers Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/studio/components": {
       "get": {
         "tags": [
@@ -9698,59 +9751,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Remove Component Api Studio Components  Component Id  Remove Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/studio/connected": {
-      "get": {
-        "tags": [
-          "studio"
-        ],
-        "summary": "Get Connected",
-        "operationId": "get_connected_api_studio_connected_get",
-        "parameters": [
-          {
-            "name": "project",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "The project's name. Without it, the one opened last.",
-              "title": "Project"
-            },
-            "description": "The project's name. Without it, the one opened last."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {},
-                  "title": "Response Get Connected Api Studio Connected Get"
                 }
               }
             }

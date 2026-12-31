@@ -6,9 +6,9 @@ from typing import Literal
 
 from pydantic_ai import ModelRetry, RunContext
 
+from hephaestus_server.process import PipelineError
 from prometheus.studio import builds, design, overview, play, task_list
 from prometheus.studio.agent_context import active_project, audit_call
-from prometheus.studio.pipeline import PipelineError
 from prometheus.studio.projects import HOME, Project
 from prometheus.tooling import ToolContext
 

@@ -18,11 +18,10 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from prometheus.studio import commands, market_keys
-from prometheus.studio.env import pipeline_settings
-from prometheus.studio.liveness import job_alive
-from prometheus.studio.projects import Project, ProjectError, ProjectStore
-from prometheus.studio.run_log import parse_progress, pipeline_progress, tail
+from hephaestus_server import commands
+from hephaestus_server.host import Workspace, WorkspaceError, host
+from hephaestus_server.liveness import job_alive
+from hephaestus_server.run_log import parse_progress, pipeline_progress, tail
 
 ID = re.compile(r"^[0-9a-f]{32}$")
 ACTIVE = ("queued", "running")
@@ -43,7 +42,7 @@ class RunStore:
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir.resolve()
         self.root = self.data_dir / "studio" / "runs"
-        self.projects = ProjectStore(data_dir)
+        self.workspaces = host().workspaces(data_dir)
 
     def dir(self, run_id: str) -> Path:
         if not ID.match(run_id):
@@ -137,7 +136,7 @@ class RunStore:
             progress = parse_progress(tail(self.log_path(run["id"])))
         return {**run, "progress": progress}
 
-    def start(self, project: Project, args: list[str], path: list[str]) -> dict:
+    def start(self, project: Workspace, args: list[str], path: list[str]) -> dict:
         """`python -m tools <args>`: light runs start now, heavy ones join the queue."""
         with _lock:
             run = self._record(project.name, args, path)
@@ -174,12 +173,12 @@ class RunStore:
     def _launch(self, run: dict) -> None:
         folder = self.dir(run["id"])
         (folder / "log").touch()
-        settings = pipeline_settings()
+        settings = host().settings()
         try:
-            project = self.projects.get(run["project"])
+            project = self.workspaces.get(run["project"])
             env = {
                 **project.env(),
-                **market_keys.env(self.data_dir),
+                **host().run_env(self.data_dir),
                 "STUDIO_JOB_DIR": str(folder),
             }
             flags: dict = (
@@ -197,7 +196,7 @@ class RunStore:
                 stderr=subprocess.DEVNULL,
                 **flags,
             )
-        except (OSError, ProjectError) as exc:
+        except (OSError, WorkspaceError) as exc:
             with (folder / "log").open("a", encoding="utf-8") as log:
                 log.write(f"Could not start: {exc}\n")
             run["status"], run["ended_at"], run["exit_code"] = "failed", _now(), 127
@@ -247,8 +246,8 @@ class RunStore:
     def outputs(self, run: dict, limit: int = 300) -> dict:
         """What the run wrote: as it recorded, else what changed while it ran (a guess)."""
         try:
-            project = self.projects.get(run["project"])
-        except ProjectError:
+            project = self.workspaces.get(run["project"])
+        except WorkspaceError:
             return {"method": "recorded", "files": []}
         recorded = tail(self.dir(run["id"]) / "outputs.txt", 200_000).splitlines()
         files: list[dict] = []

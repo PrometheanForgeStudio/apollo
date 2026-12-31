@@ -13,11 +13,11 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from hephaestus_server.runs import RunStore
 from prometheus import workspace
 from prometheus.features import Feature
 from prometheus.studio import agent_nodes, api, autopilot, builds, play, task_list, team
 from prometheus.studio.projects import ProjectStore
-from prometheus.studio.runs import RunStore
 from prometheus.studio.tools import TOOLS, skills_root
 from prometheus.tooling import Specialist
 

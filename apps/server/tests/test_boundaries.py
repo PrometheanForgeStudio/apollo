@@ -27,3 +27,15 @@ def test_only_the_feature_imports_the_studio():
         and any(f"{name}.".startswith("prometheus.studio.") for name in _imports(path))
     ]
     assert wrong == []
+
+
+def test_the_engines_server_knows_nothing_of_apollo():
+    """It takes what it needs through `hephaestus_server.host`, so it can move out."""
+    engine = SOURCE.parents[3] / "packages" / "engine-server" / "src"
+    files = list(engine.rglob("*.py"))
+    wrong = [
+        str(path.relative_to(engine))
+        for path in files
+        if any(f"{name}.".startswith("prometheus.studio.") for name in _imports(path))
+    ]
+    assert files and wrong == []

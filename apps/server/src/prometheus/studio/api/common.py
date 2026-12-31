@@ -1,39 +1,37 @@
-"""What every studio route shares: errors as 400, the project and the run store."""
+"""What every studio route shares: the engine's route class and dependencies, and projects."""
 
 from __future__ import annotations
 
-import logging
-from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, HTTPException, Query, Request, Response, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse
-from fastapi.routing import APIRoute
 
-from prometheus.auth.deps import AdminUser
-from prometheus.studio.pipeline import PipelineError
+from hephaestus_server.api.common import (
+    EngineRoute,
+    Runs,
+    active_workspace,
+    data_dir_of,
+    require_person,
+)
 from prometheus.studio.projects import Project, ProjectStore
-from prometheus.studio.runs import RunStore
 
-log = logging.getLogger(__name__)
+StudioRoute = EngineRoute
 
-
-class StudioRoute(APIRoute):
-    """Turns what the studio refuses into a 400 with its reason."""
-
-    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
-        handler = super().get_route_handler()
-
-        async def handle(request: Request) -> Response:
-            try:
-                return await handler(request)
-            except (PipelineError, ValueError) as exc:  # ProjectError, CommandError too
-                log.warning("%s %s refused: %s", request.method, request.url.path, exc)
-                raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
-
-        return handle
-
+__all__ = [
+    "FILE_HEADERS",
+    "Active",
+    "Category",
+    "Engine",
+    "Projects",
+    "Runs",
+    "StudioRoute",
+    "absolute_folder",
+    "data_dir_of",
+    "file_response",
+    "require_person",
+]
 
 FILE_HEADERS = {
     "Cache-Control": "no-cache",
@@ -48,34 +46,13 @@ Category = Literal[
 Engine = Literal["godot", "unreal", "unity", "generic"]
 
 
-def data_dir_of(request: Request) -> Path:
-    return request.app.state.settings.data_dir
-
-
 def _projects(request: Request) -> ProjectStore:
     return ProjectStore(data_dir_of(request))
 
 
-def _runs(request: Request) -> RunStore:
-    return RunStore(data_dir_of(request))
-
-
-def _active(
-    request: Request,
-    project: Annotated[
-        str | None,
-        Query(description="The project's name. Without it, the one opened last."),
-    ] = None,
-) -> Project:
-    store = _projects(request)
-    return store.get(project) if project else store.active()
-
-
-Active = Annotated[Project, Depends(_active)]
+Active = Annotated[Project, Depends(active_workspace)]
 
 Projects = Annotated[ProjectStore, Depends(_projects)]
-
-Runs = Annotated[RunStore, Depends(_runs)]
 
 
 def file_response(path: Path | None) -> FileResponse:
@@ -89,9 +66,3 @@ def absolute_folder(value: str) -> str:
     if not Path(value.strip()).expanduser().is_absolute():
         raise ValueError("Give an absolute destination folder")
     return value.strip()
-
-
-def require_person(me: AdminUser) -> None:
-    """Sending prompts or pictures to a remote service, maybe a paid one, is a person's choice."""
-    if not me.session.token_hash:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "A person opts in to remote services")

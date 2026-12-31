@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
+from hephaestus_server.process import run_json
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.studio import assets
@@ -26,3 +27,9 @@ def import_model_file(
     out = assets.import_model(runs, project, body.path, body.name.strip(), body.category)
     audit.record(db, me.user.username, "studio.asset.create", out["asset_id"])
     return out
+
+
+@router.get("/blender-helpers")
+def blender_helpers(project: Active) -> dict:
+    """The Blender helper scripts: what each does, its mode and how to run it."""
+    return run_json(project, "blender-helpers")

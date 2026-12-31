@@ -3,10 +3,10 @@
 import json
 from pathlib import Path
 
+from hephaestus_server.process import PipelineError
 from prometheus.studio import phone, qr
 from prometheus.studio.assets.library import show
 from prometheus.studio.assets.processing import convert
-from prometheus.studio.pipeline import PipelineError
 from prometheus.studio.projects import Project
 
 PHONE_FINISHES = 8
