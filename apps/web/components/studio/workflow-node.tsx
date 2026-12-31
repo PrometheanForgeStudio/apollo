@@ -472,6 +472,11 @@ export function EditorCard({
           </Button>
         </div>
       ) : null}
+      {node.each ? (
+        <div className="border-b bg-sky-500/10 px-3 py-1.5 text-xs">
+          {t("workflows.eachItem", { port: node.each })}
+        </div>
+      ) : null}
       <div className="flex justify-between gap-2 p-3">
         <Ports ports={listed} side="target" />
         <Ports ports={outputs} side="source" />

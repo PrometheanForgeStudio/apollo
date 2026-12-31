@@ -6,7 +6,7 @@ import re
 
 from tools.core.pipeline import PlanError
 from tools.core.workflow.catalog import NODE_TYPES
-from tools.core.workflow.modes import MODES, fits, mode_of, running
+from tools.core.workflow.modes import MODES, fits, made_type, mode_of, running, taken_type
 from tools.core.workflow.subgraphs import flatten
 
 
@@ -53,7 +53,7 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             problems.append(f"a node needs an id of a-z, 0-9, _ . - (got {node!r:.60})")
             continue
         nid = node["id"]
-        _only(node, ("id", "type", "title", "provider", "params", "position", "approval", "mode"), f"node {nid}", problems)
+        _only(node, ("id", "type", "title", "provider", "params", "position", "approval", "mode", "each", "take"), f"node {nid}", problems)
         kind = NODE_TYPES.get(str(node.get("type")))
         if kind is None:
             problems.append(f"node {nid}: no node type {node.get('type')!r}; known: {', '.join(NODE_TYPES)}")
@@ -62,6 +62,24 @@ def _nodes(data: dict, problems: list[str]) -> dict[str, dict]:
             problems.append(f"node {nid}: mode is one of {', '.join(MODES)}")
         elif node.get("mode") and kind.editor:
             problems.append(f"node {nid}: a {node['type']} node has no mode")
+        each = node.get("each")
+        if each is not None:
+            if not kind.capability or kind.pack or kind.expand:
+                problems.append(f"node {nid}: a {node['type']} node cannot run once for each item")
+            elif not isinstance(each, str) or not kind.takes(each) or each in kind.params and each not in kind.wirable:
+                problems.append(f"node {nid}: each names one of its inputs, not {each!r}")
+            elif (nid, each) not in wired:
+                problems.append(f"node {nid}: connect a list to {each}, which it runs over")
+        take = node.get("take")
+        if take is not None:
+            if not kind.capability or kind.pack or kind.expand:
+                problems.append(f"node {nid}: a {node['type']} node cannot take one item of a list")
+            elif not isinstance(take, dict) or not all(
+                    kind.takes(p) and p != each and type(n) is int and 1 <= n <= 256 for p, n in take.items()):
+                problems.append(f"node {nid}: take gives an input the number of an item, from 1")
+            else:
+                problems += [f"node {nid}: connect a list to {p}, which it takes an item from"
+                             for p in take if (nid, p) not in wired]
         off = mode_of(node)
         export = kind.slot == "export"
         exports += export and not off
@@ -152,10 +170,11 @@ def _wires(data: dict, nodes: dict[str, dict], problems: list[str]) -> dict[str,
             problems.append(f"{name}: no such node")
             continue
         made = NODE_TYPES[nodes[source]["type"]].outputs.get(out)
-        takes = NODE_TYPES[nodes[target]["type"]].takes(port)
+        made = made and (made_type(nodes[source], out),)
+        takes = taken_type(nodes[target], port)
         if made is None or takes is None:
             problems.append(f"{name}: no such port")
-        elif not fits(made[0], takes) or (made[0] != "*" and edge.get("portType") not in (None, made[0], "*")):
+        elif not fits(made[0], takes) or (made[0] != "*" and edge.get("portType") not in (None, made[0], NODE_TYPES[nodes[source]["type"]].outputs[out][0], "*")):
             problems.append(f"{name}: {made[0]} does not fit a {takes} port")
         elif port in wires[target]:
             problems.append(f"{name}: {target}:{port} has two connections")

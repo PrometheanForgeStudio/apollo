@@ -37,6 +37,10 @@ class Stage:
     # Settings a wire gives: name -> the text around it, `{}` where it goes. The input of the
     # same name is the text's file.
     wired: dict[str, str] = field(default_factory=dict)
+    # The input that is a list: the stage runs once for each of its items, and gives lists.
+    each: str | None = None
+    # Inputs that are lists of which one item is used: name -> its number, from 1.
+    take: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass

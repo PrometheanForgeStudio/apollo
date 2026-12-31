@@ -15,7 +15,8 @@
     "play": "Jouer",
     "design": "Design",
     "board": "Tableau",
-    "workflows": "Flux"
+    "workflows": "Flux",
+    "labs": "Labs"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Base",
         "files": "Fichiers",
         "output": "Vérifier et exporter",
-        "more": "Autres"
+        "more": "Autres",
+        "favourites": "Favoris"
       },
       "moreNodes": "Plus de nœuds",
       "nodeOptions": "Options du nœud",
-      "turnOn": "Activer"
+      "turnOn": "Activer",
+      "favourites": "Favoris",
+      "recent": "Récents",
+      "favourite": "Mettre {{name}} en favori",
+      "eachItem": "S’exécute une fois pour chaque élément de {{port}}",
+      "itemsOfList": "Éléments de la liste",
+      "allItems": "Tous",
+      "itemNumber": "Élément {{number}}",
+      "comment": "Commentaire",
+      "commentText": "Quel est votre commentaire ?",
+      "reply": "Répondre",
+      "resolve": "Résoudre",
+      "reopen": "Rouvrir"
     },
     "nodePacks": {
       "heading": "Paquets de nœuds",
@@ -1451,6 +1465,19 @@
       "heading": "Workflows ComfyUI",
       "none": "Aucun workflow ComfyUI. Dans ComfyUI, choisissez Export (API) et placez le fichier dans le dossier apollo/comfy de ce projet.",
       "approveDescription": "Ce workflow s'exécute dans votre ComfyUI, avec ses nœuds personnalisés, hors du contrôle d'Apollo. Ne l'approuvez que si vous faites confiance à ce qu'il cite."
+    },
+    "labs": {
+      "heading": "Labs",
+      "description": "Une tâche par écran. Répondez, lancez la création, Apollo fait le reste.",
+      "back": "Tous les labs",
+      "none": "Il n’y a encore rien à essayer.",
+      "graphs": "Construire votre propre graphe",
+      "name": "Nom de l’asset",
+      "make": "Créer",
+      "starting": "Démarrage…",
+      "started": "C’est parti. Certaines étapes attendent votre approbation sur la page de l’exécution.",
+      "watch": "Suivre l’exécution",
+      "result": "Ouvrir le résultat"
     }
   },
   "assistant": {

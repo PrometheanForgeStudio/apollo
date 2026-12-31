@@ -15,7 +15,8 @@
     "play": "Chơi",
     "design": "Thiết kế",
     "board": "Bảng",
-    "workflows": "Quy trình"
+    "workflows": "Quy trình",
+    "labs": "Phòng thử"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Cơ bản",
         "files": "Tệp",
         "output": "Kiểm tra và xuất",
-        "more": "Khác"
+        "more": "Khác",
+        "favourites": "Yêu thích"
       },
       "moreNodes": "Thêm nút",
       "nodeOptions": "Tùy chọn nút",
-      "turnOn": "Bật"
+      "turnOn": "Bật",
+      "favourites": "Yêu thích",
+      "recent": "Gần đây",
+      "favourite": "Yêu thích {{name}}",
+      "eachItem": "Chạy một lần cho mỗi mục của {{port}}",
+      "itemsOfList": "Các mục trong danh sách",
+      "allItems": "Tất cả",
+      "itemNumber": "Mục {{number}}",
+      "comment": "Bình luận",
+      "commentText": "Bình luận của bạn là gì?",
+      "reply": "Trả lời",
+      "resolve": "Giải quyết",
+      "reopen": "Mở lại"
     },
     "nodePacks": {
       "heading": "Gói nút",
@@ -1451,6 +1465,19 @@
       "heading": "Quy trình ComfyUI",
       "none": "Chưa có quy trình ComfyUI. Trong ComfyUI chọn Export (API) và đặt tệp vào thư mục apollo/comfy của dự án này.",
       "approveDescription": "Quy trình này chạy trong ComfyUI của bạn, cùng các nút tùy chỉnh của nó, ngoài tầm kiểm soát của Apollo. Chỉ phê duyệt nếu bạn tin những gì nó nêu."
+    },
+    "labs": {
+      "heading": "Phòng thử",
+      "description": "Mỗi màn hình một việc. Trả lời, bấm tạo, phần còn lại Apollo lo.",
+      "back": "Tất cả phòng thử",
+      "none": "Chưa có gì để thử.",
+      "graphs": "Tự dựng đồ thị",
+      "name": "Tên tài sản",
+      "make": "Tạo",
+      "starting": "Đang bắt đầu…",
+      "started": "Đã bắt đầu. Một số bước chờ bạn phê duyệt ở trang chạy.",
+      "watch": "Theo dõi lượt chạy",
+      "result": "Mở kết quả"
     }
   },
   "assistant": {

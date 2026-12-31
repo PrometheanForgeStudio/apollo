@@ -10,6 +10,10 @@ export type GraphNode = {
   approval?: "none" | "before" | "after"
   /** A muted node does not run; a bypassed one hands on what it was given. */
   mode?: "mute" | "bypass"
+  /** The input that takes a list: the node runs once for each item of it. */
+  each?: string
+  /** Inputs that take one item of a list, by its number from 1. */
+  take?: Record<string, number>
 }
 
 /** A box drawn around nodes. */
@@ -72,6 +76,8 @@ export type NodeKind = {
   title: string
   /** It arranges the graph and nothing of it runs. */
   editor: "reroute" | "note" | null
+  /** Its inputs can take a list. */
+  lists?: boolean
   /** It works out a value for settings, and is not run as a step. */
   value: boolean
   /** It is a use of this subgraph. */

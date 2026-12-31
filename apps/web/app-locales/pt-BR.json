@@ -15,7 +15,8 @@
     "play": "Jogar",
     "design": "Design",
     "board": "Quadro",
-    "workflows": "Fluxos"
+    "workflows": "Fluxos",
+    "labs": "Labs"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Básicos",
         "files": "Arquivos",
         "output": "Verificar e exportar",
-        "more": "Outros"
+        "more": "Outros",
+        "favourites": "Favoritos"
       },
       "moreNodes": "Mais nós",
       "nodeOptions": "Opções do nó",
-      "turnOn": "Ativar"
+      "turnOn": "Ativar",
+      "favourites": "Favoritos",
+      "recent": "Recentes",
+      "favourite": "Marcar {{name}} como favorito",
+      "eachItem": "Executa uma vez para cada item de {{port}}",
+      "itemsOfList": "Itens da lista",
+      "allItems": "Todos",
+      "itemNumber": "Item {{number}}",
+      "comment": "Comentário",
+      "commentText": "Qual é o seu comentário?",
+      "reply": "Responder",
+      "resolve": "Resolver",
+      "reopen": "Reabrir"
     },
     "nodePacks": {
       "heading": "Pacotes de nós",
@@ -1451,6 +1465,19 @@
       "heading": "Fluxos do ComfyUI",
       "none": "Nenhum fluxo do ComfyUI. No ComfyUI escolha Export (API) e coloque o arquivo na pasta apollo/comfy deste projeto.",
       "approveDescription": "Este fluxo roda no seu ComfyUI, com os nós personalizados dele, fora do controle do Apollo. Aprove somente se confiar no que ele cita."
+    },
+    "labs": {
+      "heading": "Labs",
+      "description": "Uma tarefa por tela. Responda, toque em criar e o Apollo faz o resto.",
+      "back": "Todos os labs",
+      "none": "Ainda não há nada para experimentar.",
+      "graphs": "Montar seu próprio grafo",
+      "name": "Nome do asset",
+      "make": "Criar",
+      "starting": "Iniciando…",
+      "started": "Começou. Algumas etapas aguardam sua aprovação na página da execução.",
+      "watch": "Acompanhar a execução",
+      "result": "Abrir o resultado"
     }
   },
   "assistant": {

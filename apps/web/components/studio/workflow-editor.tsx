@@ -18,7 +18,6 @@ import {
   addNode,
   arrange,
   change,
-  connect,
   feeds,
   type Graph,
   type NodeKinds,
@@ -28,11 +27,15 @@ import {
   addGroup,
   fits as typesFit,
   inputType,
+  join,
   moveGroup,
   outputType,
   portFor,
   removeGroups,
+  takesItems,
+  tidyLists,
   toggleMode,
+  useItem,
 } from "@/lib/studio/workflow-edit"
 import { collapse, reaches } from "@/lib/studio/subgraphs"
 import {
@@ -55,9 +58,11 @@ import { ScopeBar } from "@/components/studio/editor/scope-bar"
 import { useScope } from "@/components/studio/editor/use-scope"
 import { NodePicker } from "@/components/studio/node-picker"
 import { NodeWheel } from "@/components/studio/editor/node-wheel"
+import { ItemEdge } from "@/components/studio/editor/item-edge"
 import type { useHistory } from "@/components/studio/editor/use-history"
 
 const NODE_TYPES = { node: EditorCard, frame: GroupBox }
+const EDGE_TYPES = { item: ItemEdge }
 
 /** Typing keeps its own undo, and a dialog has its own keys. */
 const typing = (target: EventTarget | null) =>
@@ -172,7 +177,25 @@ export function WorkflowEditor({
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
   }
 
+  /** A wire that carries a list into an input for one thing says which of them go on. */
+  function chosen(edge: Graph["edges"][number]) {
+    const node = graph.nodes.find((n) => n.id === edge.target)
+    const item =
+      node?.each === edge.targetPort ? "all" : node?.take?.[edge.targetPort]
+    return item === undefined
+      ? {}
+      : {
+          type: "item",
+          data: {
+            item,
+            onPick: (next: number | "all") =>
+              commit((g) => useItem(g, edge.target, edge.targetPort, next)),
+          },
+        }
+  }
+
   const edges: Edge[] = graph.edges.map((edge) => ({
+    ...chosen(edge),
     id: `${edge.target}:${edge.targetPort}`,
     // An output feeds many, so only the end at the input is picked up and moved.
     reconnectable: "target",
@@ -194,7 +217,9 @@ export function WorkflowEditor({
     return (
       !!made &&
       !!takes &&
-      typesFit(made, takes) &&
+      (typesFit(made, takes) ||
+        (made === "list" &&
+          takesItems(graph, kinds, c.target, c.targetHandle ?? ""))) &&
       !feeds(graph, c.target, c.source)
     )
   }
@@ -264,7 +289,7 @@ export function WorkflowEditor({
             target: wire.node,
             targetPort: wire.port,
           }
-    commit(() => connect(placed, edge))
+    commit(() => join(placed, kinds, edge))
   }
 
   const fitting = adding?.wire
@@ -350,7 +375,8 @@ export function WorkflowEditor({
                 commit((g) => moved(g, dragged))
               }
               isValidConnection={fits}
-              onConnect={(c) => commit((g) => connect(g, wired(c)))}
+              edgeTypes={EDGE_TYPES}
+              onConnect={(c) => commit((g) => join(g, kinds, wired(c)))}
               onConnectEnd={connectEnd}
               onPaneContextMenu={(e) => {
                 e.preventDefault()
@@ -361,12 +387,13 @@ export function WorkflowEditor({
               onReconnect={(old, c) => {
                 reconnecting.current = false
                 commit((g) =>
-                  connect(
+                  join(
                     remove(
                       g,
                       [],
                       [{ target: old.target, targetPort: old.targetHandle! }]
                     ),
+                    kinds,
                     wired(c)
                   )
                 )
@@ -374,10 +401,12 @@ export function WorkflowEditor({
               onReconnectEnd={(_, old) => {
                 if (reconnecting.current)
                   commit((g) =>
-                    remove(
-                      g,
-                      [],
-                      [{ target: old.target, targetPort: old.targetHandle! }]
+                    tidyLists(
+                      remove(
+                        g,
+                        [],
+                        [{ target: old.target, targetPort: old.targetHandle! }]
+                      )
                     )
                   )
                 reconnecting.current = false
@@ -389,18 +418,20 @@ export function WorkflowEditor({
               // One step to undo, however much was selected.
               onDelete={({ nodes, edges: cut }) =>
                 commit((g) =>
-                  removeGroups(
-                    remove(
-                      g,
-                      nodes.filter((n) => n.type === "node").map((n) => n.id),
-                      cut.map((e) => ({
-                        target: e.target,
-                        targetPort: e.targetHandle!,
-                      }))
-                    ),
-                    nodes
-                      .filter((n) => n.type === "frame")
-                      .map((n) => n.id.slice(GROUP.length))
+                  tidyLists(
+                    removeGroups(
+                      remove(
+                        g,
+                        nodes.filter((n) => n.type === "node").map((n) => n.id),
+                        cut.map((e) => ({
+                          target: e.target,
+                          targetPort: e.targetHandle!,
+                        }))
+                      ),
+                      nodes
+                        .filter((n) => n.type === "frame")
+                        .map((n) => n.id.slice(GROUP.length))
+                    )
                   )
                 )
               }

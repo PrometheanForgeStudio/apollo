@@ -424,7 +424,10 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `file.audio`, `audio.music`, `audio.sfx-preset`, `audio.sfx`, `audio.process`, `check.audio`,
 `export.audio`. For props: `file.mask`, `image.brush`, `image.draw-front`, `image.draw-back`,
 `image.draw-side`, `mesh.from-views`, `mesh.kiln`, `mesh.addon`, `mesh.lod`, `mesh.compress`,
-`mesh.split-props`, `mesh.split-parts`, `mesh.run-script`, `mesh.name-parts`, `export.interactive`, `video.generate`,
+`mesh.split-props`, `mesh.split-parts`, `mesh.run-script`, `mesh.name-parts`, `video.pick-frame`, `video.resize`, `video.match-colour`,
+`video.sprites`, `list.numbered`, `list.pick`, `image.page`, `image.lighting-sphere`, `text.shots`,
+`text.profile`, `export.interactive`, `image.join-ends`, `video.remove-background`, `video.track`, `mesh.orbit`, `video.lipsync`, `video.extend`, `video.between`, `video.swap`,
+`video.refine-faces`, `image.refine-face`, `video.generate`,
 `video.restyle`, `video.cut`, `video.crop`, `video.join`, `video.frames`, `video.from-frames`, `check.sheet`, `export.sheet`. For characters: `version.model`, `version.rig`,
 `version.graft-parts`, `image.head-crop`, `mesh.graft-head`, `mesh.turn`, `mesh.rig`,
 `mesh.bind-parts`, `rig.move-joints`, `rig.animate`, `rig.animate-quadruped`, `rig.animate-text`,
@@ -618,6 +621,16 @@ class Picture(apollo.Node):
 - Not built: packages of the pack's own, images as arrays, lazy inputs, lists, node expansion,
   skipping nodes that no output needs, previews.
 
+### Running a node over a list
+
+A node may say `"each": "<input>"`: that input takes a list, the node runs once for each item and
+every output is a list in the same order. `"take": {"<input>": 2}` instead gives the input the
+second item. Both are for capability nodes that are not node packs and do not expand, on connected
+inputs only. The editor writes them when a list is dragged into an input for one thing, and shows
+them as a chip on the wire. One input of a node is run over; others take one item.
+
+`utility.comment` is a note with replies that never runs.
+
 ### The agent node
 
 `agent.run` gives an agent a task and passes on what it makes. `prompt` and `instructions` are
@@ -659,7 +672,8 @@ fails.
 here" note: `guided-game-asset`, `guided-sketch-asset`, `guided-art-directions`,
 `guided-animated-character`, `guided-art-guide`, `guided-icon`, `guided-material`,
 `guided-extend`, `guided-roblox-accessory`, `guided-blender-scene`,
-`guided-retexture`, `guided-modular-kit`, `guided-song`, `guided-drawn-walk`, `guided-origin` and `guided-named-parts`. An `agent.run` step turns what was typed, or a picture, into text that
+`guided-retexture`, `guided-modular-kit`, `guided-song`, `guided-drawn-walk`, `guided-origin`, `guided-named-parts`, `guided-safety-check`, `guided-ad`, `guided-comic`,
+`guided-figure` and `guided-find`. An `agent.run` step turns what was typed, or a picture, into text that
 is wired into the drawing nodes; the nodes after the picture come from `prop-3d` and `character-3d`,
 so a change there reaches them. Approvals wait after the drawing (and the T-pose).
 

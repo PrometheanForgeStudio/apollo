@@ -15,7 +15,8 @@
     "play": "執行",
     "design": "設計",
     "board": "看板",
-    "workflows": "工作流程"
+    "workflows": "工作流程",
+    "labs": "實驗室"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "基本",
         "files": "檔案",
         "output": "檢查與匯出",
-        "more": "其他"
+        "more": "其他",
+        "favourites": "收藏"
       },
       "moreNodes": "更多節點",
       "nodeOptions": "節點選項",
-      "turnOn": "啟用"
+      "turnOn": "啟用",
+      "favourites": "收藏",
+      "recent": "最近使用",
+      "favourite": "收藏 {{name}}",
+      "eachItem": "对 {{port}} 的每一项各运行一次",
+      "itemsOfList": "列表项",
+      "allItems": "全部",
+      "itemNumber": "第 {{number}} 项",
+      "comment": "评论",
+      "commentText": "你的评论是什么？",
+      "reply": "回复",
+      "resolve": "解决",
+      "reopen": "重新打开"
     },
     "nodePacks": {
       "heading": "節點套件",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI 工作流程",
       "none": "沒有 ComfyUI 工作流程。在 ComfyUI 中選擇 Export (API)，並將檔案放入此專案的 apollo/comfy 資料夾。",
       "approveDescription": "此工作流程在您的 ComfyUI 中連同其自訂節點執行，不受 Apollo 控制。僅在信任其中列出的內容時才核准。"
+    },
+    "labs": {
+      "heading": "實驗室",
+      "description": "一個畫面一個任務。回答問題，按下產生，其餘交給 Apollo。",
+      "back": "全部實驗室",
+      "none": "目前還沒有可以嘗試的內容。",
+      "graphs": "建立自己的節點圖",
+      "name": "素材名稱",
+      "make": "產生",
+      "starting": "正在啟動…",
+      "started": "已開始。部分步驟會在執行頁面等你核准。",
+      "watch": "查看執行",
+      "result": "開啟結果"
     }
   },
   "assistant": {

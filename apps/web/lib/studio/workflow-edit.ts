@@ -1,5 +1,6 @@
 /** Muting, bypassing, grouping and the types that pass through a reroute. */
 import {
+  connect,
   inputOf,
   portTakes,
   type Graph,
@@ -21,6 +22,7 @@ export function outputType(
 ): string | undefined {
   const node = graph.nodes.find((n) => n.id === id)
   const made = node && kinds[node.type]?.outputs[port]
+  if (made && node.each) return "list" // run for each item, it gives lists
   if (made !== ANY || seen.has(id)) return made
   seen.add(id)
   const into = graph.edges.find((e) => e.target === id)
@@ -184,4 +186,87 @@ export function portFor(
     ),
   ]
   return inputs.find(([, takes]) => fits(type, takes))?.[0]
+}
+
+/** Whether a list can go into this input, run over or one item taken. */
+export function takesItems(
+  graph: Graph,
+  kinds: NodeKinds,
+  id: string,
+  port: string
+): boolean {
+  const node = graph.nodes.find((n) => n.id === id)
+  if (!node || !kinds[node.type]?.lists) return false
+  const takes = inputType(graph, kinds, id, port)
+  return !!takes && takes !== ANY && !takes.split("|").includes("list")
+}
+
+/** Forget how a node used a list on an input nothing is connected to. */
+export function tidyLists(graph: Graph): Graph {
+  const wired = new Set(graph.edges.map((e) => `${e.target}:${e.targetPort}`))
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) => {
+      const { each, take, ...rest } = node
+      if (!each && !take) return node
+      const kept = Object.entries(take ?? {}).filter(([port]) =>
+        wired.has(`${node.id}:${port}`)
+      )
+      return {
+        ...rest,
+        ...(each && wired.has(`${node.id}:${each}`) ? { each } : {}),
+        ...(kept.length ? { take: Object.fromEntries(kept) } : {}),
+      }
+    }),
+  }
+}
+
+/** Use the list on an input one item at a time (`all`), or take item `item` of it. */
+export function useItem(
+  graph: Graph,
+  id: string,
+  port: string,
+  item: number | "all"
+): Graph {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) => {
+      if (node.id !== id) return node
+      const { each, take, ...rest } = node
+      const others = { ...take }
+      delete others[port]
+      // One input is run over; any other that takes a list takes an item.
+      const next = item === "all" ? port : each === port ? undefined : each
+      if (item === "all" && each && each !== port) others[each] = 1
+      else if (item !== "all") others[port] = item
+      return {
+        ...rest,
+        ...(next ? { each: next } : {}),
+        ...(Object.keys(others).length ? { take: others } : {}),
+      }
+    }),
+  }
+}
+
+/** Connect, and when a list goes into an input for one thing, say how the node uses it. */
+export function join(
+  graph: Graph,
+  kinds: NodeKinds,
+  edge: Graph["edges"][number]
+): Graph {
+  const before = tidyLists({
+    ...graph,
+    edges: graph.edges.filter(
+      (e) => e.target !== edge.target || e.targetPort !== edge.targetPort
+    ),
+  })
+  const made = outputType(before, kinds, edge.source, edge.sourcePort)
+  const next = connect(before, edge)
+  if (
+    made !== "list" ||
+    !takesItems(before, kinds, edge.target, edge.targetPort)
+  )
+    return next
+  const node = before.nodes.find((n) => n.id === edge.target)!
+  return useItem(next, edge.target, edge.targetPort, node.each ? 1 : "all")
 }

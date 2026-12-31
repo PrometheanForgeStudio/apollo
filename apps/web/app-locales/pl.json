@@ -15,7 +15,8 @@
     "play": "Graj",
     "design": "Projekt",
     "board": "Tablica",
-    "workflows": "Przepływy"
+    "workflows": "Przepływy",
+    "labs": "Laboratoria"
   },
   "settings": {
     "sections": {
@@ -1436,11 +1437,24 @@
         "basic": "Podstawowe",
         "files": "Pliki",
         "output": "Kontrola i eksport",
-        "more": "Inne"
+        "more": "Inne",
+        "favourites": "Ulubione"
       },
       "moreNodes": "Więcej węzłów",
       "nodeOptions": "Opcje węzła",
-      "turnOn": "Włącz"
+      "turnOn": "Włącz",
+      "favourites": "Ulubione",
+      "recent": "Ostatnie",
+      "favourite": "Dodaj {{name}} do ulubionych",
+      "eachItem": "Uruchamia się raz dla każdego elementu {{port}}",
+      "itemsOfList": "Elementy listy",
+      "allItems": "Wszystkie",
+      "itemNumber": "Element {{number}}",
+      "comment": "Komentarz",
+      "commentText": "Jaki jest twój komentarz?",
+      "reply": "Odpowiedz",
+      "resolve": "Rozwiąż",
+      "reopen": "Otwórz ponownie"
     },
     "nodePacks": {
       "heading": "Pakiety węzłów",
@@ -1457,6 +1471,19 @@
       "heading": "Przepływy ComfyUI",
       "none": "Brak przepływów ComfyUI. W ComfyUI wybierz Export (API) i umieść plik w folderze apollo/comfy tego projektu.",
       "approveDescription": "Ten przepływ działa w Twoim ComfyUI, z jego własnymi węzłami, poza kontrolą Apollo. Zatwierdź go tylko, jeśli ufasz temu, co wymienia."
+    },
+    "labs": {
+      "heading": "Laboratoria",
+      "description": "Jedno zadanie na ekran. Odpowiedz, naciśnij utwórz, a resztę zrobi Apollo.",
+      "back": "Wszystkie laboratoria",
+      "none": "Nie ma jeszcze czego wypróbować.",
+      "graphs": "Zbuduj własny graf",
+      "name": "Nazwa zasobu",
+      "make": "Utwórz",
+      "starting": "Uruchamianie…",
+      "started": "Uruchomiono. Niektóre kroki czekają na twoją zgodę na stronie przebiegu.",
+      "watch": "Śledź przebieg",
+      "result": "Otwórz wynik"
     }
   },
   "assistant": {

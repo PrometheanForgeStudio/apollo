@@ -15,7 +15,8 @@
     "play": "Oyna",
     "design": "Tasarım",
     "board": "Pano",
-    "workflows": "İş akışları"
+    "workflows": "İş akışları",
+    "labs": "Laboratuvar"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Temel",
         "files": "Dosyalar",
         "output": "Denetle ve dışa aktar",
-        "more": "Diğer"
+        "more": "Diğer",
+        "favourites": "Favoriler"
       },
       "moreNodes": "Daha fazla düğüm",
       "nodeOptions": "Düğüm seçenekleri",
-      "turnOn": "Etkinleştir"
+      "turnOn": "Etkinleştir",
+      "favourites": "Favoriler",
+      "recent": "Son kullanılanlar",
+      "favourite": "{{name}} öğesini favorilere ekle",
+      "eachItem": "{{port}} girişinin her öğesi için bir kez çalışır",
+      "itemsOfList": "Listenin öğeleri",
+      "allItems": "Tümü",
+      "itemNumber": "Öğe {{number}}",
+      "comment": "Yorum",
+      "commentText": "Yorumunuz nedir?",
+      "reply": "Yanıtla",
+      "resolve": "Çöz",
+      "reopen": "Yeniden aç"
     },
     "nodePacks": {
       "heading": "Düğüm paketleri",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI iş akışları",
       "none": "ComfyUI iş akışı yok. ComfyUI'de Export (API) seçin ve dosyayı bu projenin apollo/comfy klasörüne koyun.",
       "approveDescription": "Bu iş akışı, Apollo'nun denetimi dışında, sizin ComfyUI'nizde özel düğümleriyle çalışır. Yalnızca adı geçenlere güveniyorsanız onaylayın."
+    },
+    "labs": {
+      "heading": "Laboratuvar",
+      "description": "Her ekranda bir iş. Yanıtlayın, oluştur’a basın, gerisini Apollo yapsın.",
+      "back": "Tüm laboratuvarlar",
+      "none": "Henüz denenecek bir şey yok.",
+      "graphs": "Kendi grafiğinizi kurun",
+      "name": "Varlığın adı",
+      "make": "Oluştur",
+      "starting": "Başlatılıyor…",
+      "started": "Başladı. Bazı adımlar çalıştırma sayfasında onayınızı bekler.",
+      "watch": "Çalıştırmayı izle",
+      "result": "Sonucu aç"
     }
   },
   "assistant": {

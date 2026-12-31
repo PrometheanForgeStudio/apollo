@@ -7,7 +7,7 @@ const bin = bytes.subarray(20 + jsonLength + 8);
 const canvas = document.getElementById("view");
 const gl = canvas.getContext("webgl2");
 
-const SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+const SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 function read(index) {
   const a = doc.accessors[index], v = doc.bufferViews[a.bufferView], Type = TYPES[a.componentType];
@@ -43,9 +43,16 @@ const program = gl.createProgram();
 for (const [type, source] of [
   [gl.VERTEX_SHADER, `#version 300 es
     layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec2 uv;
-    uniform mat4 seen, model; uniform vec3 shift; out vec3 n; out vec2 t; out vec3 at;
-    void main() { vec4 p = model * vec4(position, 1.0); p.xyz += shift; at = p.xyz;
-      n = mat3(model) * normal; t = uv; gl_Position = seen * p; }`],
+    layout(location=3) in vec4 joints; layout(location=4) in vec4 weights;
+    uniform mat4 seen, model; uniform vec3 shift; uniform bool skinned; uniform highp sampler2D bones;
+    out vec3 n; out vec2 t; out vec3 at;
+    mat4 bone(float j) { int y = int(j); return mat4(texelFetch(bones, ivec2(0, y), 0), texelFetch(bones, ivec2(1, y), 0),
+      texelFetch(bones, ivec2(2, y), 0), texelFetch(bones, ivec2(3, y), 0)); }
+    void main() {
+      mat4 m = model;
+      if (skinned) m = bone(joints.x) * weights.x + bone(joints.y) * weights.y + bone(joints.z) * weights.z + bone(joints.w) * weights.w;
+      vec4 p = m * vec4(position, 1.0); p.xyz += shift; at = p.xyz;
+      n = mat3(m) * normal; t = uv; gl_Position = seen * p; }`],
   [gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float; in vec3 n; in vec2 t; in vec3 at; uniform vec4 colour; uniform sampler2D map;
     uniform bool mapped, flatShaded, cut; uniform vec3 eye; out vec4 result;
@@ -63,7 +70,7 @@ for (const [type, source] of [
 }
 gl.linkProgram(program);
 gl.useProgram(program);
-const uniform = Object.fromEntries(["seen", "model", "shift", "colour", "map", "mapped", "flatShaded", "cut", "eye"].map((n) => [n, gl.getUniformLocation(program, n)]));
+const uniform = Object.fromEntries(["seen", "model", "shift", "colour", "map", "mapped", "flatShaded", "cut", "eye", "skinned", "bones"].map((n) => [n, gl.getUniformLocation(program, n)]));
 
 const textures = new Map();
 function texture(index) {
@@ -83,26 +90,20 @@ function texture(index) {
 }
 
 const parts = [];
-const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
 function visit(index, above) {
   const node = doc.nodes[index], world = mul(above, local(node));
   if (node.mesh !== undefined) {
     // a skinned mesh is drawn as it was bound: its node's place does not count
     const placed = node.skin === undefined ? world : identity();
-    const part = { name: node.name || doc.meshes[node.mesh].name || `part ${parts.length + 1}`, model: placed, shown: true, pieces: [], low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity] };
+    const part = { node: index, skin: node.skin, name: node.name || doc.meshes[node.mesh].name || `part ${parts.length + 1}`, model: placed, shown: true, pieces: [], clouds: [] };
     for (const p of doc.meshes[node.mesh].primitives) {
       if (p.attributes.POSITION === undefined || (p.mode !== undefined && p.mode !== 4)) continue;
       const positions = read(p.attributes.POSITION);
-      for (let i = 0; i < positions.length; i += 3) {
-        const at = apply(placed, [positions[i], positions[i + 1], positions[i + 2]]);
-        for (let a = 0; a < 3; a++) {
-          part.low[a] = Math.min(part.low[a], at[a]); part.high[a] = Math.max(part.high[a], at[a]);
-          low[a] = Math.min(low[a], at[a]); high[a] = Math.max(high[a], at[a]);
-        }
-      }
+      const bound = node.skin !== undefined && p.attributes.JOINTS_0 !== undefined && p.attributes.WEIGHTS_0 !== undefined;
+      part.clouds.push({ positions, joints: bound ? read(p.attributes.JOINTS_0) : null, weights: bound ? read(p.attributes.WEIGHTS_0) : null });
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
-      [["POSITION", 3], ["NORMAL", 3], ["TEXCOORD_0", 2]].forEach(([name, size], slot) => {
+      [["POSITION", 3], ["NORMAL", 3], ["TEXCOORD_0", 2], ["JOINTS_0", 4], ["WEIGHTS_0", 4]].forEach(([name, size], slot) => {
         if (p.attributes[name] === undefined) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(read(p.attributes[name])), gl.STATIC_DRAW);
@@ -126,9 +127,96 @@ function visit(index, above) {
 }
 for (const root of doc.scenes[doc.scene || 0].nodes) visit(root, identity());
 
-const middle = low.map((v, a) => (v + high[a]) / 2);
-const radius = Math.hypot(...low.map((v, a) => high[a] - v)) / 2 || 1;
-let turn = 0.6, tilt = 0.35, distance = radius * 2.8, explode = 0;
+// --- animation: nodes moved by the clip's channels, then worlds and bone matrices worked out again
+const rest = doc.nodes.map((n) => ({ translation: n.translation, rotation: n.rotation, scale: n.scale }));
+const worlds = [];
+function place(index, above) {
+  worlds[index] = mul(above, local(doc.nodes[index]));
+  for (const child of doc.nodes[index].children || []) place(child, worlds[index]);
+}
+const boneTextures = (doc.skins || []).map((skin) => {
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.activeTexture(gl.TEXTURE0);
+  return { texture, joints: skin.joints, bind: skin.inverseBindMatrices === undefined ? null : read(skin.inverseBindMatrices), data: new Float32Array(skin.joints.length * 16) };
+});
+const clips = (doc.animations || []).map((a, i) => {
+  const channels = a.channels.filter((c) => c.target.node !== undefined && c.target.path !== "weights").map((c) => {
+    const s = a.samplers[c.sampler];
+    return { node: c.target.node, path: c.target.path, times: read(s.input), values: read(s.output), how: s.interpolation || "LINEAR" };
+  });
+  return { name: a.name || `clip ${i + 1}`, channels, length: Math.max(0.001, ...channels.map((c) => c.times[c.times.length - 1])) };
+});
+function sample(channel, time) {
+  const { times, values, how, path } = channel, width = path === "rotation" ? 4 : 3;
+  // a cubic spline keeps in-tangent, value, out-tangent for each key: the values alone are used
+  const step = how === "CUBICSPLINE" ? width * 3 : width, skip = how === "CUBICSPLINE" ? width : 0;
+  const value = (k) => Array.from({ length: width }, (_, c) => values[k * step + skip + c]);
+  let next = 0;
+  while (next < times.length && times[next] <= time) next++;
+  if (next === 0) return value(0);
+  if (next === times.length || how === "STEP") return value(next - 1);
+  const a = value(next - 1), b = value(next), t = (time - times[next - 1]) / (times[next] - times[next - 1]);
+  if (path === "rotation" && a.reduce((sum, v, c) => sum + v * b[c], 0) < 0) for (let c = 0; c < 4; c++) b[c] = -b[c];
+  const mixed = a.map((v, c) => v + (b[c] - v) * t);
+  if (path !== "rotation") return mixed;
+  const length = Math.hypot(...mixed) || 1;
+  return mixed.map((v) => v / length);
+}
+function pose(clip, time) {
+  doc.nodes.forEach((n, i) => Object.assign(n, rest[i]));
+  if (clip) for (const channel of clip.channels) doc.nodes[channel.node][channel.path] = sample(channel, time);
+  for (const root of doc.scenes[doc.scene || 0].nodes) place(root, identity());
+  for (const part of parts) if (part.skin === undefined) part.model = worlds[part.node];
+  for (const skin of boneTextures) {
+    skin.joints.forEach((joint, j) => {
+      const bind = skin.bind ? Array.from(skin.bind.subarray(j * 16, j * 16 + 16)) : identity();
+      skin.data.set(mul(worlds[joint] || identity(), bind), j * 16);
+    });
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, skin.texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, skin.joints.length, 0, gl.RGBA, gl.FLOAT, skin.data);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+}
+// Where each part is, over a few moments of the clip: bones scale and move what the file's vertices
+// say, and a walk carries them off the spot they rest on.
+let middle, radius, turn = 0.6, tilt = 0.35, distance, explode = 0;
+function frame(clip) {
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (const part of parts) { part.low = [...low]; part.high = [...high]; }
+  for (const time of clip ? [0, 0.25, 0.5, 0.75, 1].map((f) => f * clip.length) : [0]) {
+    pose(clip, time);
+    for (const part of parts) {
+      for (const { positions, joints, weights } of part.clouds) {
+        const every = Math.max(1, Math.floor(positions.length / 3 / 4000));
+        for (let i = 0; i < positions.length / 3; i += every) {
+          const point = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
+          let at = apply(part.model, point);
+          if (joints) {
+            const bones = boneTextures[part.skin].data;
+            at = [0, 0, 0];
+            for (let k = 0; k < 4; k++) {
+              const weight = weights[i * 4 + k], j = joints[i * 4 + k] * 16;
+              if (weight) apply(bones.subarray(j, j + 16), point).forEach((v, a) => { at[a] += v * weight; });
+            }
+          }
+          for (let a = 0; a < 3; a++) {
+            part.low[a] = Math.min(part.low[a], at[a]); part.high[a] = Math.max(part.high[a], at[a]);
+            low[a] = Math.min(low[a], at[a]); high[a] = Math.max(high[a], at[a]);
+          }
+        }
+      }
+    }
+  }
+  middle = low.map((v, a) => (v + high[a]) / 2);
+  radius = Math.hypot(...low.map((v, a) => high[a] - v)) / 2 || 1;
+  distance = radius * 2.8;
+}
+frame(clips[0]);
 
 function draw() {
   canvas.width = canvas.clientWidth * devicePixelRatio;
@@ -148,9 +236,16 @@ function draw() {
   gl.uniformMatrix4fv(uniform.seen, false, mul(lens, look));
   gl.uniform3fv(uniform.eye, eye);
   gl.uniform1i(uniform.map, 0);
+  gl.uniform1i(uniform.bones, 1);
   for (const part of parts) {
     if (!part.shown) continue;
     gl.uniformMatrix4fv(uniform.model, false, part.model);
+    gl.uniform1i(uniform.skinned, part.skin === undefined ? 0 : 1);
+    if (part.skin !== undefined) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, boneTextures[part.skin].texture);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     gl.uniform3fv(uniform.shift, middle.map((v, a) => ((part.low[a] + part.high[a]) / 2 - v) * explode));
     for (const piece of part.pieces) {
       gl.bindVertexArray(piece.vao);
@@ -187,3 +282,20 @@ for (const part of parts) {
 }
 addEventListener("resize", draw);
 draw();
+
+if (clips.length) {
+  const pick = document.getElementById("clip"), play = document.getElementById("play");
+  clips.forEach((clip, i) => pick.add(new Option(clip.name, i)));
+  document.getElementById("motion").hidden = false;
+  let time = 0, last = null;
+  const tick = (now) => {
+    const clip = clips[Number(pick.value)];
+    if (play.checked) time = (time + (last === null ? 0 : (now - last) / 1000)) % clip.length;
+    last = now;
+    pose(clip, time);
+    draw();
+    requestAnimationFrame(tick);
+  };
+  pick.addEventListener("change", () => { time = 0; frame(clips[Number(pick.value)]); });
+  requestAnimationFrame(tick);
+}

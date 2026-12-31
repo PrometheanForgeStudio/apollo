@@ -15,7 +15,8 @@
     "play": "プレイ",
     "design": "デザイン",
     "board": "ボード",
-    "workflows": "ワークフロー"
+    "workflows": "ワークフロー",
+    "labs": "ラボ"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "基本",
         "files": "ファイル",
         "output": "確認と書き出し",
-        "more": "その他"
+        "more": "その他",
+        "favourites": "お気に入り"
       },
       "moreNodes": "他のノード",
       "nodeOptions": "ノードのオプション",
-      "turnOn": "有効にする"
+      "turnOn": "有効にする",
+      "favourites": "お気に入り",
+      "recent": "最近使った項目",
+      "favourite": "{{name}}をお気に入りに追加",
+      "eachItem": "{{port}}の項目ごとに1回実行",
+      "itemsOfList": "リストの項目",
+      "allItems": "すべて",
+      "itemNumber": "項目{{number}}",
+      "comment": "コメント",
+      "commentText": "コメントを入力してください",
+      "reply": "返信",
+      "resolve": "解決",
+      "reopen": "再開"
     },
     "nodePacks": {
       "heading": "ノードパック",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI ワークフロー",
       "none": "ComfyUI ワークフローはありません。ComfyUI で Export (API) を選び、ファイルをこのプロジェクトの apollo/comfy フォルダーに置いてください。",
       "approveDescription": "このワークフローは、お使いの ComfyUI でそのカスタムノードとともに実行され、Apollo の管理外です。記載されている内容を信頼できる場合のみ承認してください。"
+    },
+    "labs": {
+      "heading": "ラボ",
+      "description": "1画面に1つの作業。答えて作成を押せば、あとはApolloが行います。",
+      "back": "すべてのラボ",
+      "none": "試せるものはまだありません。",
+      "graphs": "自分でグラフを組む",
+      "name": "アセット名",
+      "make": "作成",
+      "starting": "開始しています…",
+      "started": "開始しました。一部の手順は実行ページで承認を待ちます。",
+      "watch": "実行を見る",
+      "result": "結果を開く"
     }
   },
   "assistant": {

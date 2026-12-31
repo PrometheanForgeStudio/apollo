@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import shutil
 import time
 import traceback
@@ -11,11 +12,12 @@ from typing import Callable
 from tools.core import procs, stage_cache
 from tools.core.approvals import PENDING, REJECTED, approval_state, set_approval
 from tools.core.assets import Library
+from tools.core.pipeline import each
 from tools.core.pipeline.model import Pipeline, PlanError, RunState, Stage
 from tools.core.pipeline.planning import plan, with_request_gate
 from tools.core.pipeline.records import level_reached, outputs_intact, readable_metadata, record_outputs
 from tools.core.progress import Reporter
-from tools.core.providers import Registry, StageContext
+from tools.core.providers import Registry, StageContext, StageOutput
 from tools.core.storage import FileLock, now
 
 # Statuses a stage (and a version waiting on it) can be in while waiting on a
@@ -302,18 +304,23 @@ class _Run:
             st["attempts"] = attempt
             try:
                 inputs = {name: state.artifact_path(ref) for name, ref in stage.inputs.items()}
-                params = dict(stage.params)
-                for name, around in stage.wired.items():
-                    given = inputs.pop(name).read_text(encoding="utf-8").strip()
-                    params[name] = around.replace("{}", given)
-                ctx = StageContext(stage.id, stage.capability or "builtin", work, inputs, params,
+                ctx = StageContext(stage.id, stage.capability or "builtin", work, inputs, dict(stage.params),
                                    stage_log, self.cancelled, stage.timeout_s)
+                prov = None if stage.builtin else self.registry.get(row["provider"])
+                for port, number in stage.take.items():
+                    ctx.inputs[port] = each.one(ctx, port, number)
+
+                def once(given: StageContext) -> StageOutput:
+                    held, params = dict(given.inputs), dict(given.params)
+                    for name, around in stage.wired.items():   # text a wire gives, put where the setting says
+                        params[name] = around.replace("{}", held.pop(name).read_text(encoding="utf-8").strip())
+                    given = dataclasses.replace(given, inputs=held, params=params)
+                    return stage.builtin(state, given) if stage.builtin else prov.run(given)
+
+                out = each.run(ctx, stage.each, once) if stage.each else once(ctx)
                 if stage.builtin:
-                    out = stage.builtin(state, ctx)
                     record_outputs(state, stage, "apollo", None, [], out)
                 else:
-                    prov = self.registry.get(row["provider"])
-                    out = prov.run(ctx)
                     record_outputs(state, stage, prov.id, row.get("provider_version"), prov.licences, out)
                 st.update(status="completed", ended_at=now(), seconds=round(time.monotonic() - t0, 2),
                           metadata=readable_metadata(out.metadata))

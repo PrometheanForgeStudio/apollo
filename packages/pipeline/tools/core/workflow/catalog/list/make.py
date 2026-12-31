@@ -13,7 +13,7 @@ NODE = NodeType(
     "list.make",
     "2d",
     outputs={"list": ("list", "list")},
-    many={"image_": ("image", NUMBERED)},
+    many={"item_": ("*", NUMBERED)},
     title="Make a list",
     marks="processed",
 )

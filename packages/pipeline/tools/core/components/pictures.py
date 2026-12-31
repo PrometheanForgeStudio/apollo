@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from tools.core import diffusion, diffusion_setup, layers_setup, optin, pbr_setup, segment, video_setup
+from tools.core import diffusion, diffusion_setup, faces_setup, layers_setup, lipsync_setup, optin, pbr_setup, segment, video_setup
 from tools.core import realesrgan_setup as esrgan_setup
 from tools.core import sdcpp_setup
 from tools.core.components.model import Component, Recipe, setup_module, used
@@ -137,11 +137,31 @@ def marigold() -> Component:
 def video() -> Component:
     left = video_setup.missing()
     here = not left
-    return Component("wan-video", "Video (Wan 2.1 1.3B)", "model", "draws a short video from a description",
+    return Component("wan-video", "Video (Wan 2.1 VACE 1.3B)", "model",
+                     "draws a video from a description, extends it, fills between pictures, swaps what is in it",
                      "Apache-2.0", f"https://huggingface.co/{video_setup.REPO}", video_setup.DOWNLOAD_GB, here,
                      str(video_setup.snapshot()), used(video_setup.snapshot()) if here else None, ["python-env"],
                      ", ".join(left), installable=not here,
                      hint="The weights are in the Hugging Face cache, which other programs share: remove them there.")
+
+
+def faces() -> Component:
+    left = faces_setup.missing()
+    here = not left
+    return Component("faces", "Faces (GFPGAN, MediaPipe)", "model", "finds faces and sharpens them",
+                     "Apache-2.0, with parts under other terms", "https://github.com/TencentARC/GFPGAN",
+                     faces_setup.DOWNLOAD_GB, here, str(faces_setup.folder()),
+                     used(faces_setup.folder()) if here else None, ["vision"], ", ".join(left),
+                     installable=not here, removable=here)
+
+
+def lipsync() -> Component:
+    left = lipsync_setup.missing()
+    here = not left
+    return Component("lipsync", "Lipsync (MuseTalk 1.5)", "model", "moves a mouth to speech", "MIT",
+                     "https://github.com/TMElyralab/MuseTalk", lipsync_setup.DOWNLOAD_GB, here,
+                     str(lipsync_setup.folder()), used(lipsync_setup.folder()) if here else None,
+                     ["python-env", "faces"], ", ".join(left), installable=not here, removable=here)
 
 
 def layers() -> Component:
@@ -156,6 +176,8 @@ def layers() -> Component:
 RECIPES = {
     "layers": Recipe(setup_module("layers_setup"), lambda c, folder: layers_setup.remove()),
     "marigold": Recipe(setup_module("pbr_setup")),
+    "faces": Recipe(setup_module("faces_setup"), lambda c, folder: faces_setup.remove()),
+    "lipsync": Recipe(setup_module("lipsync_setup"), lambda c, folder: lipsync_setup.remove()),
     "wan-video": Recipe(setup_module("video_setup")),
     **{component_id: _download(component_id) for component_id in HUB},
     **{component_id: _add_on(component_id) for component_id in diffusion_setup.MODELS},

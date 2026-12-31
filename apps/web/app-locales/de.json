@@ -15,7 +15,8 @@
     "play": "Spielen",
     "design": "Design",
     "board": "Board",
-    "workflows": "Workflows"
+    "workflows": "Workflows",
+    "labs": "Labs"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Grundlagen",
         "files": "Dateien",
         "output": "Prüfen & Export",
-        "more": "Sonstige"
+        "more": "Sonstige",
+        "favourites": "Favoriten"
       },
       "moreNodes": "Mehr Knoten",
       "nodeOptions": "Knotenoptionen",
-      "turnOn": "Einschalten"
+      "turnOn": "Einschalten",
+      "favourites": "Favoriten",
+      "recent": "Zuletzt verwendet",
+      "favourite": "{{name}} als Favorit",
+      "eachItem": "Läuft einmal für jedes Element von {{port}}",
+      "itemsOfList": "Elemente der Liste",
+      "allItems": "Alle",
+      "itemNumber": "Element {{number}}",
+      "comment": "Kommentar",
+      "commentText": "Was ist dein Kommentar?",
+      "reply": "Antworten",
+      "resolve": "Erledigen",
+      "reopen": "Wieder öffnen"
     },
     "nodePacks": {
       "heading": "Knotenpakete",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI-Workflows",
       "none": "Keine ComfyUI-Workflows. Wählen Sie in ComfyUI „Export (API)“ und legen Sie die Datei in den Ordner apollo/comfy dieses Projekts.",
       "approveDescription": "Dieser Workflow läuft in Ihrem ComfyUI mit dessen eigenen Knoten, außerhalb der Kontrolle von Apollo. Geben Sie ihn nur frei, wenn Sie dem vertrauen, was er nennt."
+    },
+    "labs": {
+      "heading": "Labs",
+      "description": "Eine Aufgabe pro Bildschirm. Antworten, auf Erstellen drücken, den Rest macht Apollo.",
+      "back": "Alle Labs",
+      "none": "Noch gibt es nichts auszuprobieren.",
+      "graphs": "Eigenen Graphen bauen",
+      "name": "Name des Assets",
+      "make": "Erstellen",
+      "starting": "Wird gestartet…",
+      "started": "Gestartet. Manche Schritte warten auf der Lauf-Seite auf deine Freigabe.",
+      "watch": "Lauf ansehen",
+      "result": "Ergebnis öffnen"
     }
   },
   "assistant": {

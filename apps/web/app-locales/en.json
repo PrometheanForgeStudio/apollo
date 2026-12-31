@@ -15,7 +15,8 @@
     "play": "Play",
     "board": "Board",
     "design": "Design",
-    "workflows": "Workflows"
+    "workflows": "Workflows",
+    "labs": "Labs"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Basic",
         "files": "Files",
         "output": "Check & export",
-        "more": "Other"
+        "more": "Other",
+        "favourites": "Favourites"
       },
       "moreNodes": "More nodes",
       "nodeOptions": "Node options",
-      "turnOn": "Turn on"
+      "turnOn": "Turn on",
+      "favourites": "Favourites",
+      "recent": "Recent",
+      "favourite": "Favourite {{name}}",
+      "eachItem": "Runs once for each item of {{port}}",
+      "itemsOfList": "Items of the list",
+      "allItems": "All",
+      "itemNumber": "Item {{number}}",
+      "comment": "Comment",
+      "commentText": "What is your comment?",
+      "reply": "Reply",
+      "resolve": "Resolve",
+      "reopen": "Reopen"
     },
     "nodePacks": {
       "heading": "Node packs",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI workflows",
       "none": "No ComfyUI workflows. In ComfyUI choose Export (API) and put the file in this project's apollo/comfy folder.",
       "approveDescription": "This workflow runs in your ComfyUI, with its custom nodes, outside Apollo's control. Approve it only if you trust what it names."
+    },
+    "labs": {
+      "heading": "Labs",
+      "description": "One task to a screen. Answer, press make, and Apollo does the rest.",
+      "back": "All labs",
+      "none": "There is nothing to try yet.",
+      "graphs": "Build your own graph",
+      "name": "Name of the asset",
+      "make": "Make it",
+      "starting": "Starting…",
+      "started": "It has started. Some steps wait for your approval on the run page.",
+      "watch": "Watch the run",
+      "result": "Open the result"
     }
   },
   "assistant": {

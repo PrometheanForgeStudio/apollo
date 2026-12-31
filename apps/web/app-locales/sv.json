@@ -15,7 +15,8 @@
     "play": "Spela",
     "design": "Design",
     "board": "Tavla",
-    "workflows": "Arbetsflöden"
+    "workflows": "Arbetsflöden",
+    "labs": "Labb"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Grundläggande",
         "files": "Filer",
         "output": "Kontroll och export",
-        "more": "Övrigt"
+        "more": "Övrigt",
+        "favourites": "Favoriter"
       },
       "moreNodes": "Fler noder",
       "nodeOptions": "Nodalternativ",
-      "turnOn": "Aktivera"
+      "turnOn": "Aktivera",
+      "favourites": "Favoriter",
+      "recent": "Senaste",
+      "favourite": "Favoritmarkera {{name}}",
+      "eachItem": "Körs en gång för varje objekt i {{port}}",
+      "itemsOfList": "Listans objekt",
+      "allItems": "Alla",
+      "itemNumber": "Objekt {{number}}",
+      "comment": "Kommentar",
+      "commentText": "Vad är din kommentar?",
+      "reply": "Svara",
+      "resolve": "Lös",
+      "reopen": "Öppna igen"
     },
     "nodePacks": {
       "heading": "Nodpaket",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI-arbetsflöden",
       "none": "Inga ComfyUI-arbetsflöden. Välj Export (API) i ComfyUI och lägg filen i projektets mapp apollo/comfy.",
       "approveDescription": "Det här arbetsflödet körs i din ComfyUI, med dess egna noder, utanför Apollos kontroll. Godkänn det bara om du litar på det som det anger."
+    },
+    "labs": {
+      "heading": "Labb",
+      "description": "En uppgift per skärm. Svara, tryck på skapa så gör Apollo resten.",
+      "back": "Alla labb",
+      "none": "Det finns inget att prova än.",
+      "graphs": "Bygg en egen graf",
+      "name": "Tillgångens namn",
+      "make": "Skapa",
+      "starting": "Startar…",
+      "started": "Den har startat. Vissa steg väntar på ditt godkännande på körningssidan.",
+      "watch": "Följ körningen",
+      "result": "Öppna resultatet"
     }
   },
   "assistant": {

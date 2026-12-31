@@ -18,6 +18,7 @@ import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import common  # noqa: E402
 
@@ -481,7 +482,7 @@ def apply(objs, skinned, a):
 def project(objs, skinned, a):
     """Pictures of the four sides, laid back onto the surface as its colour. They are framed as
     `render_views.py` frames them: orthographic, level, the model centred. Where no picture faces
-    the surface (top, underside) it keeps its old colour. Nothing checks what hides what."""
+    the surface (top, underside) it keeps its old colour. With `occlusion`, a picture paints only the vertices its camera can see."""
     lo, hi = common.bounds(objs)
     centre = (lo + hi) / 2
     scale = max((hi - lo).length / 2, 0.025) * 2.04
@@ -490,6 +491,11 @@ def project(objs, skinned, a):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 4
+    hidden = a.get("occlusion", True)
+    if hidden:
+        _visibility(objs, {name: turns[name] for name in pictures}, scale)
+    if a.get("map", "base_color") != "base_color":
+        return _project_map(objs, a, pictures, turns, centre, scale, hidden)
     for obj in objs:
         mesh = obj.data
         kept = [layer.name for layer in mesh.uv_layers]
@@ -508,7 +514,7 @@ def project(objs, skinned, a):
         for slot, old in enumerate(mesh.materials):
             mat = old.copy() if old else bpy.data.materials.new("painted")
             mesh.materials[slot] = mat
-            _projector(mat, pictures, turns, centre, scale, float(a["sharpness"]), target)
+            _projector(mat, pictures, turns, centre, scale, float(a["sharpness"]), target, hidden)
         if kept:  # the old textures are read through the old layer while the new one is baked
             mesh.uv_layers[kept[0]].active_render = True
         mesh.uv_layers.active = mesh.uv_layers["projected"]
@@ -533,15 +539,72 @@ def project(objs, skinned, a):
     return [f"painted the colour from {', '.join(a['views'])}; other texture maps were dropped"]
 
 
-def _projector(mat, pictures, turns, centre, scale, sharpness, target):
+def _project_map(objs, a, pictures, turns, centre, scale, hidden):
+    """Roughness or metalness from pictures of the sides: laid on the model's own UVs, and only that
+    socket of its materials changes."""
+    socket = {"roughness": "Roughness", "metallic": "Metallic"}[a["map"]]
+    for image in pictures.values():
+        image.colorspace_settings.name = "Non-Color"
+    for obj in objs:
+        mesh = obj.data
+        common.ensure_uvs(obj)
+        if not mesh.materials:
+            raise SystemExit("the model has no material: paint it first")
+        target = bpy.data.images.new(a["map"], a["texture_px"], a["texture_px"], alpha=False)
+        target.colorspace_settings.name = "Non-Color"
+        kept = []
+        for slot, old in enumerate(mesh.materials):
+            keep = old.copy()
+            baked = old.copy()
+            _projector(baked, pictures, turns, centre, scale, float(a["sharpness"]), target, hidden, socket)
+            mesh.materials[slot] = baked
+            kept.append(keep)
+        common.select_only([obj])
+        bpy.ops.object.bake(type="EMIT", margin=8, use_clear=True)
+        target.pack()
+        for slot, mat in enumerate(kept):
+            tree = mat.node_tree
+            shader = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if shader:
+                texture = tree.nodes.new("ShaderNodeTexImage")
+                texture.image = target
+                tree.links.new(texture.outputs["Color"], shader.inputs[socket])
+            mesh.materials[slot] = mat
+    return [f"painted the {a['map']} from {', '.join(a['views'])}"]
+
+
+def _visibility(objs, turns, scale):
+    """Give every vertex, for each picture, 1 when nothing stands between it and that camera."""
+    points, faces = [], []
+    for obj in objs:
+        start = len(points)
+        points += [obj.matrix_world @ v.co for v in obj.data.vertices]
+        faces += [[start + i for i in p.vertices] for p in obj.data.polygons]
+    tree = BVHTree.FromPolygons(points, faces)
+    off = scale * 1e-4  # past the faces that share the vertex
+    for name, turn in turns.items():
+        way = Vector((math.sin(math.radians(turn)), -math.cos(math.radians(turn)), 0.0))
+        for obj in objs:
+            normals = obj.data.vertex_normals
+            turned = obj.matrix_world.to_3x3()
+            found = [0.0 if tree.ray_cast(obj.matrix_world @ v.co + (turned @ normals[v.index].vector
+                                          + way).normalized() * off, way)[0] else 1.0 for v in obj.data.vertices]
+            old = obj.data.attributes.get(f"seen_{name}")
+            if old:
+                obj.data.attributes.remove(old)
+            obj.data.attributes.new(f"seen_{name}", "FLOAT", "POINT").data.foreach_set("value", found)
+
+
+def _projector(mat, pictures, turns, centre, scale, sharpness, target, hidden, socket="Base Color"):
     """Rewire a material to glow with what the pictures say its surface looks like."""
     mat.use_nodes = True
     tree = mat.node_tree
     nodes, link = tree.nodes, tree.links.new
     principled = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
-    base = principled.inputs["Base Color"] if principled else None
+    base = principled.inputs[socket] if principled else None
     fallback = base.links[0].from_socket if base is not None and base.is_linked else None
-    plain = tuple(base.default_value)[:3] if base is not None else (0.5, 0.5, 0.5)
+    value = base.default_value if base is not None else 0.5
+    plain = (value,) * 3 if isinstance(value, float) else tuple(value)[:3]
 
     def math_node(operation, x, y=None, vector=False):
         node = nodes.new("ShaderNodeVectorMath" if vector else "ShaderNodeMath")
@@ -573,6 +636,10 @@ def _projector(mat, pictures, turns, centre, scale, sharpness, target):
         link(uv.outputs["Vector"], sample.inputs["Vector"])
         facing = math_node("MAXIMUM", math_node("DOT_PRODUCT", geometry.outputs["Normal"], way, vector=True), 0.0)
         weight = math_node("MULTIPLY", math_node("POWER", facing, sharpness), sample.outputs["Alpha"])
+        if hidden:
+            seen = nodes.new("ShaderNodeAttribute")
+            seen.attribute_name = f"seen_{name}"
+            weight = math_node("MULTIPLY", weight, seen.outputs["Fac"])
         part = nodes.new("ShaderNodeVectorMath")
         part.operation = "SCALE"
         link(sample.outputs["Color"], part.inputs["Vector"])

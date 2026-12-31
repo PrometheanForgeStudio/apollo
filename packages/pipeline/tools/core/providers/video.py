@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import io
+import json
+import math
 import os
 import zipfile
 from pathlib import Path
@@ -31,6 +34,16 @@ class FfmpegVideo(Provider):
                    inputs={name: "video.mp4" for name in _JOINED}, outputs={"video": "video.mp4"}),
         Capability("video.crop", "Keep one region of a video (the sound is dropped)",
                    inputs={"video": "video.mp4"}, outputs={"video": "video.mp4"}),
+        Capability("video.pick-frame", "Take the picture at one moment of a video",
+                   inputs={"video": "video.mp4"}, outputs={"image": "image.png"}),
+        Capability("video.resize", "Make a video larger or smaller (no model: no new detail)",
+                   inputs={"video": "video.mp4"}, outputs={"video": "video.mp4"}),
+        Capability("video.match-colour", "Give a video the colours of a picture (the sound is dropped)",
+                   inputs={"video": "video.mp4", "image": "image.png"}, outputs={"video": "video.mp4"}),
+        Capability("video.sprites", "Turn a video into sprite frames and a sheet",
+                   inputs={"video": "video.mp4"}, outputs={"sheet": "image.png", "list": "image.list"}),
+        Capability("video.remove-background", "Cut the background out of a video (the sound is dropped)",
+                   inputs={"video": "video.mp4"}, outputs={"video": "video.mp4"}),
         Capability("video.from-frames", "Make a video of a list of pictures",
                    inputs={"list": "image.list"}, outputs={"video": "video.mp4"}),
     ]
@@ -42,6 +55,32 @@ class FfmpegVideo(Provider):
     def detect(self) -> ProviderStatus:
         left = [] if _ffmpeg() else ["ffmpeg not found on PATH (set APOLLO_FFMPEG)"]
         return ProviderStatus(not left, missing=left, message="FFmpeg ready" if not left else "FFmpeg not installed")
+
+    def _sprites(self, ctx: StageContext, ffmpeg, span, read) -> StageOutput:
+        """Frames of a video at sprite size, their background cut away, laid out as a sheet."""
+        from PIL import Image
+
+        work, p = ctx.work_dir.resolve(), ctx.params
+        frames = work / "frames"
+        frames.mkdir()
+        size = int(p.get("size") or 256)
+        ffmpeg(*span(), *read(ctx.inputs["video"]), "-vf",
+               f"fps={float(p.get('fps') or 8)},scale={size}:{size}:force_original_aspect_ratio=decrease",
+               "-frames:v", "64", str(frames / "%04d.png"))
+        found = sorted(frames.glob("*.png"))
+        if not found:
+            raise ValueError("the video gave no frames")
+        _cut_out(ctx, found, p.get("background") or "flat")
+        columns = int(p.get("columns") or 0) or math.ceil(math.sqrt(len(found)))
+        pictures = [Image.open(f).convert("RGBA") for f in found]
+        w, h = pictures[0].size
+        sheet = Image.new("RGBA", (w * columns, h * math.ceil(len(pictures) / columns)))
+        for n, picture in enumerate(pictures):
+            sheet.paste(picture, (n % columns * w, n // columns * h))
+        path = work / "sheet.png"
+        sheet.save(path)
+        made = lists._write([f.read_bytes() for f in found], work / "out")
+        return StageOutput({"sheet": path, **made}, kinds={"sheet": "image.png", "list": "image.list"})
 
     def run(self, ctx: StageContext) -> StageOutput:
         exe = _ffmpeg()
@@ -79,6 +118,53 @@ class FfmpegVideo(Provider):
             filters = (["reverse"] if p.get("reverse") else []) + [f"setpts=PTS/{speed}",
                                                                   "scale=trunc(iw/2)*2:trunc(ih/2)*2"]
             ffmpeg(*span(), *read(ctx.inputs["video"]), "-vf", ",".join(filters), *encode)
+        elif ctx.capability == "video.pick-frame":
+            still = work / "frame.png"
+            ffmpeg("-ss", str(float(p.get("time") or 0)), *read(ctx.inputs["video"]), "-frames:v", "1", str(still))
+            if not still.is_file():
+                raise ValueError("the video has no picture at that time")
+            return StageOutput({"image": still}, kinds={"image": "image.png"})
+        elif ctx.capability == "video.resize":
+            times = float(p.get("scale") or 2)
+            if not 0.1 <= times <= 4:
+                raise ValueError("scale is from 0.1 to 4")
+            ffmpeg(*read(ctx.inputs["video"]), "-vf",
+                   f"scale=trunc(iw*{times}/2)*2:trunc(ih*{times}/2)*2:flags=lanczos", *encode)
+        elif ctx.capability == "video.match-colour":
+            frames = work / "frames"
+            frames.mkdir()
+            fps = float(p.get("fps") or 24)
+            ffmpeg(*read(ctx.inputs["video"]), "-vf", f"fps={fps}", str(frames / "%05d.png"))
+            match_colour(sorted(frames.glob("*.png")), ctx.inputs["image"])
+            ffmpeg("-framerate", str(fps), "-i", str(frames / "%05d.png"),
+                   "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", *encode)
+        elif ctx.capability == "video.remove-background":
+            frames = work / "frames"
+            frames.mkdir()
+            fps = float(p.get("fps") or 24)
+            ffmpeg(*span(), *read(ctx.inputs["video"]), "-vf", f"fps={fps}", "-frames:v", "600",
+                   str(frames / "%05d.png"))
+            found = sorted(frames.glob("*.png"))
+            if not found:
+                raise ValueError("the video gave no frames")
+            _cut_out(ctx, found, p.get("background") or "flat")
+            colour = str(p.get("colour") or "").strip()
+            even = "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=black@0"
+            if colour:  # the subject on a plain colour, as an ordinary video
+                from PIL import Image, ImageColor
+
+                behind = ImageColor.getrgb(colour)[:3]
+                for frame in found:
+                    with Image.open(frame) as picture:
+                        cut = picture.convert("RGBA")
+                    Image.alpha_composite(Image.new("RGBA", cut.size, behind), cut).save(frame)
+                ffmpeg("-framerate", str(fps), "-i", str(frames / "%05d.png"), "-vf", even, *encode)
+            else:  # see-through video is WebM: MP4 cannot hold it
+                out = work / "video.webm"
+                ffmpeg("-framerate", str(fps), "-i", str(frames / "%05d.png"), "-vf", even, "-an",
+                       "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-b:v", "0", "-crf", "30", str(out))
+        elif ctx.capability == "video.sprites":
+            return self._sprites(ctx, ffmpeg, span, read)
         elif ctx.capability == "video.crop":
             left, top, right, bottom = region(str(p.get("box") or ""))
             ffmpeg(*read(ctx.inputs["video"]), "-vf",
@@ -104,6 +190,47 @@ class FfmpegVideo(Provider):
             ffmpeg("-framerate", str(float(p.get("fps") or 8)), "-i", str(frames / "%04d.png"),
                    "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", *encode)
         return StageOutput({"video": out}, kinds={"video": "video.mp4"})
+
+
+def _cut_out(ctx: StageContext, frames: list[Path], background: str) -> None:
+    """Make each frame's background see-through, in place. `flat`: the colour of its corner, reached
+    from the edge; `model`: what BiRefNet takes for background; `keep`: left as it is."""
+    if background == "keep":
+        return
+    for n, frame in enumerate(frames):
+        if ctx.cancelled():
+            raise RuntimeError("cancelled")
+        folder = ctx.work_dir.resolve() / f"cut-{n:05d}"
+        folder.mkdir()
+        if background == "flat":
+            from tools.core.imageops import cleanup
+
+            made = cleanup.key({"image": frame}, {"colour": "", "tolerance": int(ctx.params.get("tolerance") or 32),
+                                                  "edges_only": True}, folder)["image"]
+        else:
+            from tools.core.providers.birefnet import BirefNet
+
+            made = BirefNet().run(StageContext(ctx.stage_id, "image.remove-background", folder, {"image": frame}, {},
+                                               ctx.log, ctx.cancelled, ctx.timeout_s)).artifacts["image"]
+        frame.write_bytes(Path(made).read_bytes())
+
+
+def match_colour(frames: list[Path], reference: Path) -> None:
+    """Shift and stretch each channel of the frames to the reference picture's mean and spread,
+    measured once over the first frame so that the video does not flicker."""
+    from PIL import Image, ImageStat
+
+    def measured(path: Path):
+        with Image.open(path) as picture:
+            found = ImageStat.Stat(picture.convert("RGB"))
+        return found.mean, found.stddev
+
+    (mean, spread), (wanted, wide) = measured(frames[0]), measured(reference)
+    table = [min(255, max(0, round((value - mean[c]) * wide[c] / max(spread[c], 1.0) + wanted[c])))
+             for c in range(3) for value in range(256)]
+    for path in frames:
+        with Image.open(path) as picture:
+            picture.convert("RGB").point(table).save(path)
 
 
 def region(said: str) -> tuple[float, float, float, float]:
@@ -138,36 +265,153 @@ def _ffmpeg() -> str | None:
     return locate.find("ffmpeg", env_var="APOLLO_FFMPEG", aliases=("ffmpeg.exe",))
 
 
+def _shaped(source: tuple[int, int], width: int, height: int) -> tuple[int, int]:
+    """About as many pixels as asked for, in the source's shape, in steps of 16."""
+    across = math.sqrt(width * height * source[0] / source[1])
+    return max(16, round(across / 16) * 16), max(16, round(across * source[1] / source[0] / 16) * 16)
+
+
 class WanVideo(Provider):
     id = "wan-video"
-    name = "Wan 2.1 text to video"
+    name = "Wan 2.1 VACE video"
     homepage = f"https://huggingface.co/{video_setup.REPO}"
     kind = "python-worker"
     generative_ai = True
     capabilities = [Capability("video.generate", "Draw a short video from a description",
                                inputs={}, outputs={"video": "video.mp4"}),
                     Capability("video.restyle", "Draw a video again from a description",
-                               inputs={"video": "video.mp4"}, outputs={"video": "video.mp4"})]
-    requirements = Requirements(accelerators=("metal", "cuda"), min_memory_gb=16, disk_gb=29,
-                                evidence="not yet run")
-    licences = [LicenceRecord("Wan 2.1 T2V 1.3B", "commercial-clear", weights_licence="Apache-2.0",
+                               inputs={"video": "video.mp4"}, outputs={"video": "video.mp4"}),
+                    Capability("video.extend", "Draw more of a video",
+                               inputs={"video": "video.mp4"}, outputs={"video": "video.mp4"}),
+                    Capability("video.between", "Draw the movement between pictures",
+                               inputs={"list": "image.list"}, outputs={"video": "video.mp4"}),
+                    Capability("video.swap", "Put something else where the mask is, through a video",
+                               inputs={"video": "video.mp4", "mask": "video.mp4"},
+                               outputs={"video": "video.mp4"})]
+    requirements = Requirements(accelerators=("metal", "cuda"), min_memory_gb=16, disk_gb=19,
+                                evidence="run on an Apple M1 Pro with 16 GB")
+    licences = [LicenceRecord("Wan 2.1 VACE 1.3B", "commercial-clear", weights_licence="Apache-2.0",
                               source_url=homepage, verified_on="2026-12-31")]
 
     def detect(self) -> ProviderStatus:
-        left = video_setup.missing()
+        left = video_setup.missing() + ([] if _ffmpeg() else ["ffmpeg not found on PATH (set APOLLO_FFMPEG)"])
         return ProviderStatus(not left, location=str(video_setup.snapshot()), missing=left,
                               message="ready" if not left else "download Video on Models & tools")
 
     def run(self, ctx: StageContext) -> StageOutput:
         if video_setup.missing():
             raise RuntimeError("download Video on Models & tools, or run `apollo component install wan-video`")
-        out, p = ctx.work_dir.resolve() / "video.mp4", ctx.params
+        work, p = ctx.work_dir.resolve(), ctx.params
         seed = int(p.get("seed") or 0)
-        again = ([str(ctx.inputs["video"].resolve()), str(float(p.get("strength") or 0.7))]
-                 if ctx.capability == "video.restyle" else [])
-        procs.run([ai_python(), "-I", str(SCRIPT), str(video_setup.snapshot()), str(out), str(p["prompt"]),
-                   str(int(p.get("width") or 832)), str(int(p.get("height") or 480)), str(int(p.get("frames") or 49)),
-                   str(int(p.get("steps") or 30)), str(seed), *again],
-                  ctx.log, cwd=ctx.work_dir, env={**os.environ, "HF_HUB_OFFLINE": "1"},
-                  timeout_s=ctx.timeout_s or 14400, cancelled=ctx.cancelled)
-        return StageOutput({"video": out}, kinds={"video": "video.mp4"}, model="Wan 2.1 T2V 1.3B", seed=seed)
+        size = (int(p.get("width") or 832), int(p.get("height") or 480))
+        count = (int(p.get("frames") or 49) - 1) // 4 * 4 + 1
+        drawn = work / "drawn"
+        drawn.mkdir()
+        asked = {"model": str(video_setup.snapshot()), "out": str(drawn), "prompt": str(p["prompt"]),
+                 "width": size[0], "height": size[1], "frames": count, "steps": int(p.get("steps") or 30),
+                 "seed": seed}
+        kept = self._control(ctx, asked)
+        file = work / "asked.json"
+        file.write_text(json.dumps(asked), encoding="utf-8")
+        procs.run([ai_python(), "-I", str(SCRIPT), str(file)], ctx.log, cwd=work,
+                  env={**os.environ, "HF_HUB_OFFLINE": "1"}, timeout_s=ctx.timeout_s or 14400,
+                  cancelled=ctx.cancelled)
+        out = work / "video.mp4"
+        frames = sorted(drawn.glob("*.png"))
+        if kept:  # extending: the source as it was, then what is new
+            whole = work / "whole"
+            whole.mkdir()
+            for n, path in enumerate([*kept[0], *frames[kept[1]:]], 1):
+                (whole / f"{n:05d}.png").write_bytes(path.read_bytes())
+            drawn = whole
+        self._ffmpeg(ctx, "-framerate", "16", "-i", str(drawn / "%05d.png"), "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                     "-c:v", "libx264", "-pix_fmt", "yuv420p", str(out))
+        return StageOutput({"video": out}, kinds={"video": "video.mp4"}, model="Wan 2.1 VACE 1.3B", seed=seed)
+
+    def _ffmpeg(self, ctx: StageContext, *args: str) -> None:
+        procs.run([_ffmpeg(), "-v", "error", "-y", *args], ctx.log, cwd=ctx.work_dir.resolve(), timeout_s=1800,
+                  cancelled=ctx.cancelled)
+
+    def _read(self, ctx: StageContext, video: Path, name: str) -> list[Path]:
+        """A video's frames at the model's rate, 16 a second."""
+        folder = ctx.work_dir.resolve() / name
+        folder.mkdir()
+        self._ffmpeg(ctx, "-protocol_whitelist", "file", "-i", str(video.resolve()), "-vf",
+                     "fps=16", "-frames:v", "320", str(folder / "%05d.png"))
+        found = sorted(folder.glob("*.png"))
+        if not found:
+            raise RuntimeError("the video gave no frames")
+        return found
+
+    def _control(self, ctx: StageContext, asked: dict):
+        """What VACE is given to follow: pictures, and a mask that is white where it draws anew.
+        For `video.extend`, returns the source's frames and how many drawn frames repeat its end."""
+        if ctx.capability == "video.generate":
+            return None
+        from PIL import Image
+
+        work, p = ctx.work_dir.resolve(), ctx.params
+        count = asked["frames"]
+        if ctx.capability == "video.between":
+            keys = lists._entries(ctx.inputs["list"])
+            if not 2 <= len(keys) <= count:
+                raise RuntimeError(f"give from 2 to {count} pictures")
+            first = io.BytesIO(keys[0])
+        else:
+            frames = self._read(ctx, ctx.inputs["video"], "source")
+            first = frames[0]
+        with Image.open(first) as picture:
+            size = _shaped(picture.size, asked["width"], asked["height"])
+        asked.update(width=size[0], height=size[1])
+        control, mask = work / "control", work / "mask"
+        control.mkdir()
+        mask.mkdir()
+        asked.update(control=str(control), mask=str(mask))
+        grey = Image.new("RGB", size, (127, 127, 127))
+        white, black = Image.new("L", size, 255), Image.new("L", size, 0)
+
+        def give(n: int, picture: Image.Image, matte: Image.Image) -> None:
+            picture.save(control / f"{n + 1:05d}.png")
+            matte.save(mask / f"{n + 1:05d}.png")
+
+        def opened(path: Path) -> Image.Image:
+            with Image.open(path) as picture:
+                return picture.convert("RGB").resize(size)
+
+        if ctx.capability == "video.restyle":
+            frames = frames[:count]
+            asked["frames"] = (len(frames) - 1) // 4 * 4 + 1
+            for n, path in enumerate(frames[:asked["frames"]]):
+                give(n, opened(path), white)
+            # the less it may change, the closer the source is followed
+            asked["hold"] = round(max(0.1, 1.6 - float(p.get("strength") or 0.7)), 2)
+        elif ctx.capability == "video.extend":
+            seen = min(16, len(frames), count - 4)
+            for n in range(count):
+                give(n, opened(frames[len(frames) - seen + n]) if n < seen else grey, black if n < seen else white)
+            # the new frames are drawn at the model's size: the source goes to the same one
+            kept = work / "kept"
+            kept.mkdir()
+            for n, path in enumerate(frames):
+                opened(path).save(kept / f"{n + 1:05d}.png")
+            return sorted(kept.glob("*.png")), seen
+        elif ctx.capability == "video.between":
+            at = {round(k * (count - 1) / (len(keys) - 1)): data for k, data in enumerate(keys)}
+            for n in range(count):
+                if n in at:
+                    with Image.open(io.BytesIO(at[n])) as picture:
+                        flat = Image.alpha_composite(Image.new("RGBA", picture.size, "white"),
+                                                     picture.convert("RGBA"))
+                    give(n, flat.convert("RGB").resize(size), black)
+                else:
+                    give(n, grey, white)
+        else:  # video.swap
+            mattes = self._read(ctx, ctx.inputs["mask"], "matte")
+            asked["frames"] = (min(count, len(frames), len(mattes)) - 1) // 4 * 4 + 1
+            for n in range(asked["frames"]):
+                with Image.open(mattes[n]) as matte:
+                    white_where = matte.convert("L").resize(size).point(lambda v: 255 if v > 127 else 0)
+                give(n, Image.composite(grey, opened(frames[n]), white_where), white_where)
+            if reference := ctx.inputs.get("image"):
+                asked["reference"] = str(reference.resolve())
+        return None

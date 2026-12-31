@@ -15,7 +15,8 @@
     "play": "Joc",
     "design": "Design",
     "board": "Panou",
-    "workflows": "Fluxuri"
+    "workflows": "Fluxuri",
+    "labs": "Laboratoare"
   },
   "settings": {
     "sections": {
@@ -1433,11 +1434,24 @@
         "basic": "De bază",
         "files": "Fișiere",
         "output": "Verificare și export",
-        "more": "Altele"
+        "more": "Altele",
+        "favourites": "Favorite"
       },
       "moreNodes": "Mai multe noduri",
       "nodeOptions": "Opțiuni nod",
-      "turnOn": "Activează"
+      "turnOn": "Activează",
+      "favourites": "Favorite",
+      "recent": "Recente",
+      "favourite": "Adaugă {{name}} la favorite",
+      "eachItem": "Rulează o dată pentru fiecare element din {{port}}",
+      "itemsOfList": "Elementele listei",
+      "allItems": "Toate",
+      "itemNumber": "Elementul {{number}}",
+      "comment": "Comentariu",
+      "commentText": "Care este comentariul tău?",
+      "reply": "Răspunde",
+      "resolve": "Rezolvă",
+      "reopen": "Redeschide"
     },
     "nodePacks": {
       "heading": "Pachete de noduri",
@@ -1454,6 +1468,19 @@
       "heading": "Fluxuri ComfyUI",
       "none": "Niciun flux ComfyUI. În ComfyUI alegeți Export (API) și puneți fișierul în folderul apollo/comfy al acestui proiect.",
       "approveDescription": "Acest flux rulează în ComfyUI-ul dvs., cu nodurile lui personalizate, în afara controlului Apollo. Aprobați-l doar dacă aveți încredere în ce numește."
+    },
+    "labs": {
+      "heading": "Laboratoare",
+      "description": "O sarcină pe ecran. Răspunde, apasă creează, iar Apollo face restul.",
+      "back": "Toate laboratoarele",
+      "none": "Încă nu este nimic de încercat.",
+      "graphs": "Construiește propriul graf",
+      "name": "Numele resursei",
+      "make": "Creează",
+      "starting": "Se pornește…",
+      "started": "A pornit. Unii pași așteaptă aprobarea ta pe pagina rulării.",
+      "watch": "Urmărește rularea",
+      "result": "Deschide rezultatul"
     }
   },
   "assistant": {

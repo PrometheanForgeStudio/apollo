@@ -75,7 +75,7 @@ class BlenderMeshTools(_Blender):
             args.update(op="apply", maps={m: str(ctx.inputs[m]) for m in MAPS if m in ctx.inputs})
         else:
             if ctx.capability == "mesh.project-views":
-                args.update(op="project", views={v: str(ctx.inputs[v]) for v in SIDES if v in ctx.inputs})
+                args.update(op="project", map=ctx.params.get("map") or "base_color", views={v: str(ctx.inputs[v]) for v in SIDES if v in ctx.inputs})
             elif ctx.capability == "mesh.relief":
                 args.update(op="relief", image=str(ctx.inputs["image"]))
             else:

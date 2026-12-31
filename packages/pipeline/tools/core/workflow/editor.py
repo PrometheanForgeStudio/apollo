@@ -43,6 +43,8 @@ def node_types() -> dict:
                 for p, t in kind.params.items()
             },
             "value": bool(kind.value),
+            # Its inputs can take a list: run once for each item, or use one.
+            "lists": bool(kind.capability and not kind.pack and not kind.expand),
             "approvals": list(kind.gates),
             # Of each of these a workflow has one; so of the nodes whose name is fixed.
             "only": kind.slot or kind.stage_name or None,

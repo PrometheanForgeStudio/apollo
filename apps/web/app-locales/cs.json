@@ -15,7 +15,8 @@
     "play": "Přehrát",
     "design": "Návrh",
     "board": "Nástěnka",
-    "workflows": "Postupy"
+    "workflows": "Postupy",
+    "labs": "Laboratoře"
   },
   "settings": {
     "sections": {
@@ -1436,11 +1437,24 @@
         "basic": "Základní",
         "files": "Soubory",
         "output": "Kontrola a export",
-        "more": "Ostatní"
+        "more": "Ostatní",
+        "favourites": "Oblíbené"
       },
       "moreNodes": "Další uzly",
       "nodeOptions": "Možnosti uzlu",
-      "turnOn": "Zapnout"
+      "turnOn": "Zapnout",
+      "favourites": "Oblíbené",
+      "recent": "Nedávné",
+      "favourite": "Oblíbit {{name}}",
+      "eachItem": "Spustí se pro každou položku vstupu {{port}}",
+      "itemsOfList": "Položky seznamu",
+      "allItems": "Všechny",
+      "itemNumber": "Položka {{number}}",
+      "comment": "Komentář",
+      "commentText": "Jaký je váš komentář?",
+      "reply": "Odpovědět",
+      "resolve": "Vyřešit",
+      "reopen": "Znovu otevřít"
     },
     "nodePacks": {
       "heading": "Balíčky uzlů",
@@ -1457,6 +1471,19 @@
       "heading": "Workflow ComfyUI",
       "none": "Žádná workflow ComfyUI. V ComfyUI zvolte Export (API) a soubor vložte do složky apollo/comfy tohoto projektu.",
       "approveDescription": "Toto workflow běží ve vašem ComfyUI s jeho vlastními uzly, mimo kontrolu Apolla. Schvalte ho, jen pokud důvěřujete tomu, co uvádí."
+    },
+    "labs": {
+      "heading": "Laboratoře",
+      "description": "Jeden úkol na obrazovku. Odpovězte, stiskněte vytvořit a zbytek udělá Apollo.",
+      "back": "Všechny laboratoře",
+      "none": "Zatím tu není co zkusit.",
+      "graphs": "Sestavit vlastní graf",
+      "name": "Název assetu",
+      "make": "Vytvořit",
+      "starting": "Spouští se…",
+      "started": "Spuštěno. Některé kroky čekají na vaše schválení na stránce běhu.",
+      "watch": "Sledovat běh",
+      "result": "Otevřít výsledek"
     }
   },
   "assistant": {

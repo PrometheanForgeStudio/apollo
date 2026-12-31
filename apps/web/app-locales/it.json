@@ -15,7 +15,8 @@
     "play": "Gioca",
     "design": "Progettazione",
     "board": "Bacheca",
-    "workflows": "Flussi"
+    "workflows": "Flussi",
+    "labs": "Labs"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Base",
         "files": "File",
         "output": "Verifica ed esporta",
-        "more": "Altro"
+        "more": "Altro",
+        "favourites": "Preferiti"
       },
       "moreNodes": "Altri nodi",
       "nodeOptions": "Opzioni del nodo",
-      "turnOn": "Attiva"
+      "turnOn": "Attiva",
+      "favourites": "Preferiti",
+      "recent": "Recenti",
+      "favourite": "Aggiungi {{name}} ai preferiti",
+      "eachItem": "Viene eseguito una volta per ogni elemento di {{port}}",
+      "itemsOfList": "Elementi dell’elenco",
+      "allItems": "Tutti",
+      "itemNumber": "Elemento {{number}}",
+      "comment": "Commento",
+      "commentText": "Qual è il tuo commento?",
+      "reply": "Rispondi",
+      "resolve": "Risolvi",
+      "reopen": "Riapri"
     },
     "nodePacks": {
       "heading": "Pacchetti di nodi",
@@ -1451,6 +1465,19 @@
       "heading": "Workflow di ComfyUI",
       "none": "Nessun workflow di ComfyUI. In ComfyUI scegli Export (API) e metti il file nella cartella apollo/comfy di questo progetto.",
       "approveDescription": "Questo workflow viene eseguito nel tuo ComfyUI, con i suoi nodi personalizzati, fuori dal controllo di Apollo. Approvalo solo se ti fidi di ciò che nomina."
+    },
+    "labs": {
+      "heading": "Labs",
+      "description": "Un compito per schermata. Rispondi, premi crea e Apollo fa il resto.",
+      "back": "Tutti i lab",
+      "none": "Non c’è ancora nulla da provare.",
+      "graphs": "Crea il tuo grafo",
+      "name": "Nome dell’asset",
+      "make": "Crea",
+      "starting": "Avvio…",
+      "started": "Avviato. Alcuni passaggi aspettano la tua approvazione nella pagina dell’esecuzione.",
+      "watch": "Segui l’esecuzione",
+      "result": "Apri il risultato"
     }
   },
   "assistant": {

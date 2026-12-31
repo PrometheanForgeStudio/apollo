@@ -15,7 +15,8 @@
     "play": "Mainkan",
     "design": "Desain",
     "board": "Papan",
-    "workflows": "Alur kerja"
+    "workflows": "Alur kerja",
+    "labs": "Lab"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Dasar",
         "files": "Berkas",
         "output": "Periksa & ekspor",
-        "more": "Lainnya"
+        "more": "Lainnya",
+        "favourites": "Favorit"
       },
       "moreNodes": "Node lainnya",
       "nodeOptions": "Opsi node",
-      "turnOn": "Aktifkan"
+      "turnOn": "Aktifkan",
+      "favourites": "Favorit",
+      "recent": "Terbaru",
+      "favourite": "Favoritkan {{name}}",
+      "eachItem": "Berjalan sekali untuk setiap item {{port}}",
+      "itemsOfList": "Item dalam daftar",
+      "allItems": "Semua",
+      "itemNumber": "Item {{number}}",
+      "comment": "Komentar",
+      "commentText": "Apa komentar Anda?",
+      "reply": "Balas",
+      "resolve": "Selesaikan",
+      "reopen": "Buka lagi"
     },
     "nodePacks": {
       "heading": "Paket node",
@@ -1451,6 +1465,19 @@
       "heading": "Alur kerja ComfyUI",
       "none": "Belum ada alur kerja ComfyUI. Di ComfyUI pilih Export (API) dan taruh berkasnya di folder apollo/comfy proyek ini.",
       "approveDescription": "Alur kerja ini berjalan di ComfyUI Anda, dengan node kustomnya, di luar kendali Apollo. Setujui hanya jika Anda memercayai yang disebutkannya."
+    },
+    "labs": {
+      "heading": "Lab",
+      "description": "Satu tugas per layar. Jawab, tekan buat, sisanya dikerjakan Apollo.",
+      "back": "Semua lab",
+      "none": "Belum ada yang bisa dicoba.",
+      "graphs": "Susun grafik sendiri",
+      "name": "Nama aset",
+      "make": "Buat",
+      "starting": "Memulai…",
+      "started": "Sudah dimulai. Beberapa langkah menunggu persetujuan Anda di halaman proses.",
+      "watch": "Pantau proses",
+      "result": "Buka hasil"
     }
   },
   "assistant": {

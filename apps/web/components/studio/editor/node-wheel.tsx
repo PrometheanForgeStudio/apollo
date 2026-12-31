@@ -14,15 +14,19 @@ import {
   PuzzleIcon,
   SearchIcon,
   SparklesIcon,
+  StarIcon,
   WrenchIcon,
 } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
+import { remember, useShortcuts } from "@/lib/studio/node-shortcuts"
 import { allNodes, type Graph, type NodeKinds } from "@/lib/studio/workflow"
 
 /** The inner ring, and the first words of the node types behind each slice. */
 const FAMILIES = [
+  // Marked and lately added nodes; there once there are any.
+  { name: "favourites", icon: StarIcon, words: [] as string[] },
   { name: "image", icon: ImageIcon, words: ["image"] },
   { name: "game", icon: Gamepad2Icon, words: ["sprite", "tile", "mask"] },
   { name: "mesh", icon: BoxIcon, words: ["mesh", "rig"] },
@@ -161,15 +165,19 @@ export function NodeWheel({
     }
   }, [])
 
+  const { favourites, recent } = useShortcuts()
   const known = FAMILIES.flatMap((f) => f.words as readonly string[])
   const families = FAMILIES.map((family) => ({
     ...family,
-    types: Object.keys(kinds).filter((type) => {
-      const word = type.split(".")[0]!
-      return family.name === "more"
-        ? !known.includes(word)
-        : (family.words as readonly string[]).includes(word)
-    }),
+    types:
+      family.name === "favourites"
+        ? [...new Set([...favourites, ...recent])].filter((type) => kinds[type])
+        : Object.keys(kinds).filter((type) => {
+            const word = type.split(".")[0]!
+            return family.name === "more"
+              ? !known.includes(word)
+              : (family.words as readonly string[]).includes(word)
+          }),
   })).filter((family) => family.types.length)
   const chosen = families.find((f) => f.name === open)
   const pages = Math.ceil((chosen?.types.length ?? 0) / (PAGE - 1))
@@ -255,7 +263,10 @@ export function NodeWheel({
               shape={sector(i, places, INNER + 6, OUTER)}
               label={`${kinds[type]!.title} (${type})`}
               disabled={there(type)}
-              onPick={() => onPick(type)}
+              onPick={() => {
+                remember(type)
+                onPick(type)
+              }}
             >
               <span className="line-clamp-3">{kinds[type]!.title}</span>
             </Slice>

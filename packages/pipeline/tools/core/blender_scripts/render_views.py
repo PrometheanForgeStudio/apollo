@@ -1,6 +1,7 @@
 """Render a model from four sides. Run by Blender.
 
-Args (JSON): input, outputs {name: png}, size, elevation (degrees), lens ("perspective" or
+Args (JSON): input, outputs {name: png} (a name is a side, or a number of degrees), size, elevation
+(degrees), transparent, lens ("perspective" or
 "orthographic"), report. The front is the side the model faces in glTF.
 """
 
@@ -56,10 +57,10 @@ scene.collection.objects.link(lamp)
 scene.view_settings.view_transform = "Standard"
 scene.render.resolution_x = scene.render.resolution_y = size
 scene.render.resolution_percentage = 100
-scene.render.film_transparent = True
+scene.render.film_transparent = bool(a.get("transparent", True))
 scene.render.image_settings.file_format = "PNG"
 for name, path in a["outputs"].items():
-    turn = math.radians(TURNS[name])
+    turn = math.radians(TURNS[name] if name in TURNS else float(name))
     direction = Vector((math.sin(turn) * math.cos(elevation), -math.cos(turn) * math.cos(elevation),
                         math.sin(elevation)))
     cam_obj.location = center + direction * distance

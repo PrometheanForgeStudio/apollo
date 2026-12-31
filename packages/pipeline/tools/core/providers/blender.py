@@ -124,11 +124,27 @@ class BlenderViews(_Blender):
     name = "Blender views render"
     capabilities = [Capability("render.views", "Picture a model from its four sides",
                                inputs={"mesh": "mesh.glb", "size": "int"},
-                               outputs={name: "image.png" for name in VIEWS})]
+                               outputs={name: "image.png" for name in VIEWS}),
+                    Capability("render.orbit", "Picture a model all the way round",
+                               inputs={"mesh": "mesh.glb"}, outputs={"list": "image.list"})]
     requirements = Requirements(min_memory_gb=2, disk_gb=1,
                                 evidence="Blender's own minimums; four off-screen renders")
 
+    def _orbit(self, ctx: StageContext) -> StageOutput:
+        from tools.core.imageops import lists
+
+        count = int(ctx.params.get("frames") or 36)
+        outputs = {str(360 * n / count): ctx.work_dir / f"{n:04d}.png" for n in range(count)}
+        report = self._blend(ctx, "render_views.py", {
+            "input": str(ctx.inputs["mesh"]), "outputs": {n: str(p) for n, p in outputs.items()},
+            "size": int(ctx.params.get("size") or 512), "elevation": float(ctx.params.get("elevation") or 0),
+            "lens": "perspective", "transparent": bool(ctx.params.get("transparent"))})
+        made = lists._write([path.read_bytes() for path in outputs.values()], ctx.work_dir / "out")
+        return StageOutput(made, kinds={"list": "image.list"}, metadata=report)
+
     def run(self, ctx: StageContext) -> StageOutput:
+        if ctx.capability == "render.orbit":
+            return self._orbit(ctx)
         outputs = {name: ctx.work_dir / f"{name}.png" for name in VIEWS}
         report = self._blend(ctx, "render_views.py", {
             "input": str(ctx.inputs["mesh"]), "outputs": {n: str(p) for n, p in outputs.items()},

@@ -25,6 +25,17 @@ def fits(made: str, takes: str) -> bool:
     return ANY in (made, takes) or made in takes.split("|")
 
 
+def made_type(node: dict, port: str) -> str:
+    """What an output carries: a node that runs once for each item of a list gives lists."""
+    return "list" if node.get("each") else NODE_TYPES[node["type"]].outputs[port][0]
+
+
+def taken_type(node: dict, port: str) -> str | None:
+    """What an input takes: the port a node runs over takes a list."""
+    takes = NODE_TYPES[node["type"]].takes(port)
+    return "list" if takes and (node.get("each") == port or port in (node.get("take") or {})) else takes
+
+
 def _source(nodes: dict, wires: dict, source: str, port: str, seen: frozenset = frozenset()) -> tuple | None:
     """The running (node, port) behind an output, or None when nothing is."""
     mode = mode_of(nodes[source])
@@ -32,12 +43,12 @@ def _source(nodes: dict, wires: dict, source: str, port: str, seen: frozenset = 
         return source, port
     if mode == "mute" or source in seen:
         return None
-    wanted = NODE_TYPES[nodes[source]["type"]].outputs[port][0]
+    wanted = made_type(nodes[source], port)
     kind = NODE_TYPES[nodes[source]["type"]]
     declared = list(kind.inputs)
     for name in sorted(wires[source], key=lambda p: (p not in declared, declared.index(p) if p in declared else 0, p)):
         found = _source(nodes, wires, *wires[source][name], seen | {source})
-        if found and fits(NODE_TYPES[nodes[found[0]]["type"]].outputs[found[1]][0], wanted):
+        if found and fits(made_type(nodes[found[0]], found[1]), wanted):
             return found
     return None
 
@@ -84,9 +95,8 @@ def running(nodes: dict[str, dict], wires: dict, problems: list[str]) -> tuple[d
         for nid in lost:
             del live[nid]
     for nid, ports in found.items():
-        kind = NODE_TYPES[nodes[nid]["type"]]
         for port, (source, out) in ports.items():
-            made, takes = NODE_TYPES[nodes[source]["type"]].outputs[out][0], kind.takes(port)
+            made, takes = made_type(nodes[source], out), taken_type(nodes[nid], port)
             if not fits(made, takes):
                 problems.append(f"edge {source}:{out} -> {nid}:{port}: {made} does not fit a {takes} port")
     return live, found

@@ -1,9 +1,10 @@
-"""Download the Wan 2.1 video model for Apollo (about 29 GB). It runs in the AI environment.
+"""Download the Wan 2.1 video model for Apollo (about 19 GB). It runs in the AI environment.
 
     python -m tools.core.video_setup            # says what it needs, then asks
     python -m tools.core.video_setup --yes      # agreed beforehand
 
-Wan-AI/Wan2.1-T2V-1.3B-Diffusers (Apache-2.0) draws short videos from words. The revision is pinned.
+Wan-AI/Wan2.1-VACE-1.3B-diffusers (Apache-2.0) draws short videos from words, from pictures and from
+other videos. The revision is pinned.
 """
 
 from __future__ import annotations
@@ -18,11 +19,11 @@ from pathlib import Path
 from tools.core.components.python_env import ai_python
 from tools.lib.ai_defaults import hf_hub_cache
 
-REPO = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-REVISION = "0fad780a534b6463e45facd96134c9f345acfa5b"
-DOWNLOAD_GB = 29
+REPO = "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
+REVISION = "ec4d2cb062b548996b179d493fdd05340de702a1"
+DOWNLOAD_GB = 19
 PATTERNS = ["model_index.json", "scheduler/*", "tokenizer/*", "text_encoder/*", "transformer/*", "vae/*"]
-WEIGHTS = ("text_encoder/model-00005-of-00005.safetensors", "transformer/diffusion_pytorch_model-00002-of-00002.safetensors",
+WEIGHTS = ("text_encoder/model-00003-of-00003.safetensors", "transformer/diffusion_pytorch_model-00002-of-00002.safetensors",
            "vae/diffusion_pytorch_model.safetensors")
 
 

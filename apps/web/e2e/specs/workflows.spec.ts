@@ -281,7 +281,7 @@ test("a script node says that it waits, and there is one of it", async ({
   await page.getByRole("button", { name: "Add node" }).click()
   for (const type of ["text.script", "mesh.change", "market.download"])
     await expect(
-      page.getByRole("dialog").getByRole("button", { name: type })
+      page.getByRole("dialog").getByRole("button", { name: type }).first()
     ).toBeDisabled()
 })
 

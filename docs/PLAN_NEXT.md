@@ -1,46 +1,35 @@
-# What to do next
+# Plan: what is pending
 
-Written 2026-12-25, for a new session. This is the asset work; the game studio's order is in
-`ROADMAP.md`. Status of what exists: `FEATURE_PARITY.md`, `PIPELINES.md`,
-`AGENT_HANDOFF.md`.
+State on 2026-12-31. Nothing here is started unless it says so.
 
-Added 2026-12-26: Apollo is to become a game studio: Godot first, then Unreal, three.js and Unity. See
-`GAME_STUDIO.md` and ADR 0009; the order below is the asset work.
+## 1. To build or fix
 
-## The goal (owner)
+| What | State | Done when |
+| --- | --- | --- |
+| Extending a video | `video.extend` runs, but the new frames smear; the cause is not known | the added frames look like the rest of the clip |
+| LoRAs and guidance controls for other model families | Stable Diffusion 1.5 only; needs model downloads, so ask first | each runs on the family picture models default to |
+| Plugin inside Godot | none; Apollo exports into a Godot project today | the project's assets are listed and imported from inside the editor |
+| Plugins inside Unity and Unreal | none; neither can be tried here without installing it | as for Godot |
+| A list into more than one input of a node | one input is run over; the others take one item | decide whether pairs or all combinations are wanted |
+| Labs for your own workflows | only the guided templates are listed | a saved workflow can be offered as a one-task screen |
 
-A studio for any game or project that needs 3D and 2D assets, music and other sound, like Meshy.
-It does at least everything AssetFurnace does, natively, and more.
+## 2. Never run, or run once
 
-## Owner's rules
+- The `guided-smooth` template, and `video.generate` at its default size (its time is an estimate).
+- `image.refine-face`.
+- Video tracking, camera orbit, the surface maps and the video model nodes each ran once or a few
+  times on one Mac (M1 Pro, 16 GB). No other machine or system was tried.
 
-- Nothing tuned to one model, character or game.
-- Every new dependency or model is installable from the app ("Models & tools > Downloads"), with its
-  size, source and licence shown and agreed before any download.
-- 2D parts for animation are optional. Make the whole picture first, then draw each part whole from
-  it. Never cut parts out of the picture.
-- A model whose licence limits use (EU, commercial) shows a warning and runs only once the Apollo
-  user approves it (`AGENTS.md` rule 4).
-- Work in a git worktree under `../worktrees/`; commit and push only when asked.
+## 3. Weak with the local models
 
-## Order
+- Video is slow: minutes for a short, small clip.
+- Extending a picture and drawn walk cycles give rough results.
+- Unseen sides, materials, hands and faces.
+- The normal map in `guided-surface-maps` is worked out from the paint, so dark lines read as
+  grooves. A model that estimates normals would be better.
 
-1. ~~Pull request for `feat/feature-parity`~~ (merged, apollo#6).
-2. **Music and sound effects:** built on `feat/audio` (below); MOSS is slow here (`PIPELINES.md` §2n).
-3. ~~Textures and materials~~ (built: `texture-pbr`, `PIPELINES.md` §2q; only made-up pictures tried).
-4. **2D, to finish:** parts for pixel art; rig, walk cycles and engine export for the parts.
-5. **VFX** (`vfx-godot`).
-6. **3D, still open:** FBX, OBJ, STL and USDZ export; one text-to-character flow; MCP tools for the
-   newer features. (AssetFurnace parity is finished: `FEATURE_PARITY.md`.)
-7. **Prove what is built:** 2D packages in an engine; Roblox export in Roblox Studio; Unity bone
-   names in Unity; hero face collar (ragged on the one character tried); Windows and Linux.
+## 4. To decide
 
-## Music and sound effects
-
-Built: see `PIPELINES.md` §2n and `AGENT_HANDOFF.md` for what was and was not run.
-
-Sound-effect model: the owner chose MOSS-SoundEffect; installed and run once. Open: it is slow.
-
-## Loose ends
-
-- `Limbicnation/pixel-art-lora` (325 MB) is in the Hugging Face cache and unused.
+- Which further video nodes and project input and output nodes are wanted. They have not been
+  listed yet.
+- Team controls such as per-member limits. Spending and credits are out of scope.

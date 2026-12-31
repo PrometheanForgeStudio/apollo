@@ -15,7 +15,8 @@
     "play": "Speel",
     "design": "Ontwerp",
     "board": "Bord",
-    "workflows": "Workflows"
+    "workflows": "Workflows",
+    "labs": "Labs"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "Basis",
         "files": "Bestanden",
         "output": "Controle en export",
-        "more": "Overige"
+        "more": "Overige",
+        "favourites": "Favorieten"
       },
       "moreNodes": "Meer knooppunten",
       "nodeOptions": "Knooppuntopties",
-      "turnOn": "Inschakelen"
+      "turnOn": "Inschakelen",
+      "favourites": "Favorieten",
+      "recent": "Recent",
+      "favourite": "{{name}} als favoriet",
+      "eachItem": "Draait één keer voor elk item van {{port}}",
+      "itemsOfList": "Items van de lijst",
+      "allItems": "Alle",
+      "itemNumber": "Item {{number}}",
+      "comment": "Opmerking",
+      "commentText": "Wat is je opmerking?",
+      "reply": "Antwoorden",
+      "resolve": "Oplossen",
+      "reopen": "Heropenen"
     },
     "nodePacks": {
       "heading": "Nodepakketten",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI-workflows",
       "none": "Geen ComfyUI-workflows. Kies in ComfyUI Export (API) en zet het bestand in de map apollo/comfy van dit project.",
       "approveDescription": "Deze workflow draait in je eigen ComfyUI, met de eigen nodes daarvan, buiten de controle van Apollo. Keur hem alleen goed als je vertrouwt wat hij noemt."
+    },
+    "labs": {
+      "heading": "Labs",
+      "description": "Eén taak per scherm. Antwoord, druk op maken en Apollo doet de rest.",
+      "back": "Alle labs",
+      "none": "Er is nog niets om te proberen.",
+      "graphs": "Zelf een graaf bouwen",
+      "name": "Naam van de asset",
+      "make": "Maken",
+      "starting": "Bezig met starten…",
+      "started": "Gestart. Sommige stappen wachten op je goedkeuring op de runpagina.",
+      "watch": "Run volgen",
+      "result": "Resultaat openen"
     }
   },
   "assistant": {

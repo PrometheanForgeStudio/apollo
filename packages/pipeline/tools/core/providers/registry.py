@@ -53,6 +53,9 @@ def default_registry() -> Registry:
                                               BlenderThumbnail, BlenderViews,
                                               BlenderSpriteFrames)
     from tools.core.providers.comfyui import ComfyUI
+    from tools.core.providers.seam import LamaSeam
+    from tools.core.providers.track import SamTrack
+    from tools.core.providers.faces import FaceRestore, MuseTalk
     from tools.core.providers.video import FfmpegVideo, WanVideo
     from tools.core.providers.gltfpack import Gltfpack
     from tools.core.providers.godot import GodotImport
@@ -92,7 +95,7 @@ def default_registry() -> Registry:
                  GltfInspector(), GodotImport(), Kiln3D(), Pagan(), Segan(), MfluxFlux2(), BirefNet(),
                  BlenderRigify(), Trellis(), TwoD(), AceStep(), FfmpegAudio(), ProceduralSfx(), MossSoundEffect(),
                  KokoroSpeech(), ChatterboxClone(), WhisperTranscribe(), DemucsStems(),
-                 Metric3dDepth(), MediaPipePose(), MarigoldMaterial(), CameraViews(), LayerDLayers(), KimodoMotion(), SeedVcVoice(), AceStepRepaint(), SamParts(), FfmpegVideo(), WanVideo(), BlenderWired(),
+                 Metric3dDepth(), MediaPipePose(), MarigoldMaterial(), CameraViews(), LayerDLayers(), KimodoMotion(), SeedVcVoice(), AceStepRepaint(), SamParts(), FfmpegVideo(), WanVideo(), LamaSeam(), SamTrack(), FaceRestore(), MuseTalk(), BlenderWired(),
                  HfFlux(), HfTrellis(),
                  UnrealImport(), UnityImport(), ComfyUI(), BlenderLods(), BlenderProps(), SkinTokensRig(), KilnMotions(), KilnGaits(), UniMate(), HeadCrop(), HeadGraft(), Upscale(), BlenderMeshTools(), SpriteProcess(), Pixelize(), DrawPart(), PlaceParts(), PixelMatch(), BackView(), SpotFix(), BlenderRepaint(), Gltfpack(), Meshy(), BlenderScript(),
                  BlenderBuild(), NodeWorker(), Diffusers(),

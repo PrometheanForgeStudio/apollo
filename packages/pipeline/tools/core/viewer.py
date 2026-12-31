@@ -1,7 +1,8 @@
 """One web page that shows a model: turn it, zoom, hide parts and pull them apart.
 
 Everything is in the file, so it opens with no server and fetches nothing. It draws base colour and
-texture with one light; it does not play animations or read compressed (Draco, meshopt) models.
+texture with one light, and plays bone and node animations. It does not play shape keys or read
+compressed (Draco, meshopt) models.
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ label{display:block;margin:4px 0}
 <canvas id="view"></canvas>
 <div id="panel"><strong>__TITLE__</strong>
 <label>Pull apart <input id="explode" type="range" min="0" max="2" step="0.01" value="0"></label>
+<div id="motion" hidden><label>Clip <select id="clip"></select></label><label><input id="play" type="checkbox" checked> Play</label></div>
 <div id="parts"></div></div>
 <script id="model" type="application/octet-stream">__MODEL__</script>
 <script>

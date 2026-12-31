@@ -15,7 +15,8 @@
     "play": "运行",
     "design": "设计",
     "board": "看板",
-    "workflows": "工作流"
+    "workflows": "工作流",
+    "labs": "实验室"
   },
   "settings": {
     "sections": {
@@ -1430,11 +1431,24 @@
         "basic": "基础",
         "files": "文件",
         "output": "检查与导出",
-        "more": "其他"
+        "more": "其他",
+        "favourites": "收藏"
       },
       "moreNodes": "更多节点",
       "nodeOptions": "节点选项",
-      "turnOn": "启用"
+      "turnOn": "启用",
+      "favourites": "收藏",
+      "recent": "最近使用",
+      "favourite": "收藏 {{name}}",
+      "eachItem": "对 {{port}} 的每一项各运行一次",
+      "itemsOfList": "列表项",
+      "allItems": "全部",
+      "itemNumber": "第 {{number}} 项",
+      "comment": "评论",
+      "commentText": "你的评论是什么？",
+      "reply": "回复",
+      "resolve": "解决",
+      "reopen": "重新打开"
     },
     "nodePacks": {
       "heading": "节点包",
@@ -1451,6 +1465,19 @@
       "heading": "ComfyUI 工作流",
       "none": "没有 ComfyUI 工作流。在 ComfyUI 中选择 Export (API)，并将文件放入此项目的 apollo/comfy 文件夹。",
       "approveDescription": "此工作流在您的 ComfyUI 中连同其自定义节点运行，不受 Apollo 控制。只有在信任其中列出的内容时才批准。"
+    },
+    "labs": {
+      "heading": "实验室",
+      "description": "一屏一个任务。回答问题，点击生成，其余交给 Apollo。",
+      "back": "全部实验室",
+      "none": "还没有可以尝试的内容。",
+      "graphs": "搭建自己的节点图",
+      "name": "素材名称",
+      "make": "生成",
+      "starting": "正在启动…",
+      "started": "已开始。部分步骤会在运行页面等待你批准。",
+      "watch": "查看运行",
+      "result": "打开结果"
     }
   },
   "assistant": {

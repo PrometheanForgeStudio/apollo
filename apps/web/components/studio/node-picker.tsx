@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon, StarIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -15,6 +15,11 @@ import {
 import { Input } from "@workspace/ui/components/input"
 
 import { Muted } from "@/components/studio/common"
+import {
+  remember,
+  toggleFavourite,
+  useShortcuts,
+} from "@/lib/studio/node-shortcuts"
 import { allNodes, type Graph, type NodeKinds } from "@/lib/studio/workflow"
 
 /** Every node type, found by typing part of its name, grouped by the first word of its type. */
@@ -34,7 +39,17 @@ export function NodePicker({
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
   const wanted = search.trim().toLowerCase()
+  const { favourites, recent } = useShortcuts()
   const groups = new Map<string, string[]>()
+  // Above the groups, while nothing is being looked for.
+  if (!wanted)
+    for (const [name, types] of [
+      [t("workflows.favourites"), favourites],
+      [t("workflows.recent"), recent.filter((x) => !favourites.includes(x))],
+    ] as const) {
+      const known = types.filter((type) => kinds[type])
+      if (known.length) groups.set(name, known)
+    }
   for (const [type, kind] of Object.entries(kinds)) {
     if (!`${type} ${kind.title}`.toLowerCase().includes(wanted)) continue
     const group = type.split(".")[0]!
@@ -46,6 +61,7 @@ export function NodePicker({
 
   function pick(type: string) {
     setOpen(false)
+    remember(type)
     onPick(type)
   }
 
@@ -87,18 +103,34 @@ export function NodePicker({
                 {group}
               </span>
               {types.map((type) => (
-                <Button
-                  key={type}
-                  variant="ghost"
-                  className="h-auto justify-between gap-3 py-1.5 whitespace-normal"
-                  disabled={there(type)}
-                  onClick={() => pick(type)}
-                >
-                  <span className="text-left">{kinds[type]!.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {type}
-                  </span>
-                </Button>
+                <div key={type} className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    className="h-auto flex-1 justify-between gap-3 py-1.5 whitespace-normal"
+                    disabled={there(type)}
+                    onClick={() => pick(type)}
+                  >
+                    <span className="text-left">{kinds[type]!.title}</span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {type}
+                    </span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t("workflows.favourite", {
+                      name: kinds[type]!.title,
+                    })}
+                    aria-pressed={favourites.includes(type)}
+                    onClick={() => toggleFavourite(type)}
+                  >
+                    <StarIcon
+                      className={
+                        favourites.includes(type) ? "fill-current" : ""
+                      }
+                    />
+                  </Button>
+                </div>
               ))}
             </div>
           ))}
