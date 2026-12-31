@@ -4,7 +4,7 @@ import os
 import time
 from types import SimpleNamespace
 
-from prometheus.studio import preview
+from muse_studio import preview
 
 
 def test_the_build_picture_while_it_is_recent(tmp_path) -> None:

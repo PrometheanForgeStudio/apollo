@@ -6,8 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from hephaestus_server.process import run_json
-from muse_studio.projects import Project
-from prometheus.studio.assets.ids import (
+from muse_studio.assets.ids import (
     ASSET_ID,
     BUILD,
     PARAM_LIMIT,
@@ -16,6 +15,8 @@ from prometheus.studio.assets.ids import (
     VERSION,
     check,
 )
+from muse_studio.host import host
+from muse_studio.projects import Project
 
 
 def check_version(
@@ -84,7 +85,7 @@ def build(project: Project, asset_id: str, name: str, code: str, start: str, loo
     """Run an agent's build script on the asset's work file, in a background Blender."""
     if start not in ("", "new"):
         check(VERSION, start, "version")
-    with tempfile.TemporaryDirectory(prefix="apollo-build-") as folder:
+    with tempfile.TemporaryDirectory(prefix=f"{host().home}-build-") as folder:
         script = Path(folder) / "script.py"
         script.write_text(code, "utf-8")
         args = ["blender", check(ASSET_ID, asset_id, "asset id"), str(script)]

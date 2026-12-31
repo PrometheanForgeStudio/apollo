@@ -6,7 +6,7 @@ the person turned that off for the project. Playing a game that is already runni
 
 from pydantic_ai import Tool
 
-from prometheus.studio.agent_context import PROPOSES
+from muse_studio.agent_context import PROPOSES
 from prometheus.studio.game_tools.board import (
     edit_design,
     game_overview,

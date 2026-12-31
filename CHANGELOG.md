@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: the asset library is part of the studio package
+
+- The asset library, reviews, notes, files and preview are in `packages/studio-server`. Nothing
+  changes in the app or its files.
+
 ## Unreleased: the production studio is its own package
 
 - Projects, the task board, the team, the autopilot and agent-drawn pages are in

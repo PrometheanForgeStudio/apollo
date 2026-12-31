@@ -7,11 +7,12 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
 
+from muse_studio import assets_folder, library_import
 from muse_studio import projects as project_store
 from muse_studio.projects import Project
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets_folder, library_import, overview
+from prometheus.studio import overview
 from prometheus.studio.api.common import Active, Projects, StudioRoute
 
 router = APIRouter(route_class=StudioRoute)

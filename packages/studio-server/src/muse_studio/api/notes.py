@@ -7,9 +7,9 @@ from typing import Any
 from fastapi import APIRouter, status
 from pydantic import BaseModel, Field
 
+from muse_studio import assets
+from muse_studio.api.common import Active, StudioRoute
 from prometheus.auth.deps import AdminUser
-from prometheus.studio import assets
-from prometheus.studio.api.common import Active, StudioRoute
 
 router = APIRouter(route_class=StudioRoute)
 

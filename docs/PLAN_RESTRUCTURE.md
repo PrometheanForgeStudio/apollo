@@ -1,6 +1,6 @@
 # Plan: split Apollo into reusable projects
 
-State on 2026-12-31, at `d8a4f3c`. **Accepted by the owner; phases 0, 1 and 2 done; phase 3 done; phase 4: `engine-server` done, `studio-server` partly (asset library, reviews and notes left).** `hephaestus`, `muse` and `dionysus` were created on
+State on 2026-12-31, at `d8a4f3c`. **Accepted by the owner; phases 0, 1 and 2 done; phase 3 done; phase 4 done.** `hephaestus`, `muse` and `dionysus` were created on
 2026-12-31, public and empty, set up like `apollo`.
 
 ## 1. Goal

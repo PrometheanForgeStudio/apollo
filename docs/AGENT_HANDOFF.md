@@ -1,5 +1,15 @@
 # Agent handoff
 
+## 2026-12-31: restructure, phase 4, studio server, second part (branch `feat/studio-library`)
+
+- `muse_studio` now also has the asset library (`assets/`), its routes (assets, checks, details,
+  outputs, notes, files), preview, files, phone sharing, library import, agent workflow nodes and
+  the page tools. Apollo's host gives the asset categories, export targets and readable folders.
+- Stayed in Apollo: the marketplace (`studio/market.py`), publishing and engine exports, builds,
+  play, design, overview, and the other assistant tools (`studio/tools`, `studio/game_tools`).
+- Server: 299 passed, 1 skipped; ruff clean; `pnpm gen:api` changes nothing. Not checked: browser
+  tests, Windows, a real agent or model run.
+
 ## 2026-12-31: restructure, phase 4, studio server, first part (branch `feat/studio-server`)
 
 - `packages/studio-server` (`muse_studio`): projects, task board, agent team, autopilot, activity,

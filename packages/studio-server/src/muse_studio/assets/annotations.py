@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 from hephaestus_server.process import run_json
+from muse_studio.assets.ids import ASSET_ID, NOTE, VERSION, check
 from muse_studio.projects import Project
-from prometheus.studio.assets.ids import ASSET_ID, NOTE, VERSION, check
 
 
 def notes(project: Project, asset_id: str) -> list:

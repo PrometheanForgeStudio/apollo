@@ -2,17 +2,34 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter
+from pydantic import BaseModel, Field
 
 from hephaestus_server.process import run_json
+from muse_studio import assets
+from muse_studio.api.asset_checks import CopyIn, FinishesIn
+from muse_studio.api.assets import VersionIn
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
-from prometheus.studio import assets
-from prometheus.studio.api.asset_checks import CopyIn, FinishesIn
-from prometheus.studio.api.assets import DisclosureIn, FolderIn, RobloxIn, VersionIn
 from prometheus.studio.api.common import Active, Runs, StudioRoute, absolute_folder
 
 router = APIRouter(route_class=StudioRoute)
+
+
+class FolderIn(BaseModel):
+    to: str = Field(max_length=4000)
+    version: str | None = None
+
+
+class RobloxIn(FolderIn):
+    kind: Literal["prop", "character", "accessory"] | None = None
+    height_studs: float | None = Field(default=None, ge=0.05, le=2048)
+
+
+class DisclosureIn(FolderIn):
+    format: Literal["both", "json", "md"] = "both"
 
 
 @router.post("/assets/{asset_id}/duplicate")

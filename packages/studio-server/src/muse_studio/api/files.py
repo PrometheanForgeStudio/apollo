@@ -9,8 +9,8 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
 
-from prometheus.studio import assets, files
-from prometheus.studio.api.common import Active, StudioRoute, file_response
+from muse_studio import assets, files
+from muse_studio.api.common import Active, StudioRoute, file_response
 
 router = APIRouter(route_class=StudioRoute)
 

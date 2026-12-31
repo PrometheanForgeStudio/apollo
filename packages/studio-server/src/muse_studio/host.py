@@ -28,6 +28,12 @@ class Host:
     """Tools every role has."""
     tool_groups: Mapping[str, tuple[str, ...]]
     """The tools a role file can name, by group."""
+    categories: tuple[str, ...]
+    """The kinds of asset there are. The first one is what a new asset is unless told."""
+    targets: tuple[str, ...]
+    """What an asset can be made for. The first one is what a new asset is unless told."""
+    repo_folders: tuple[str, ...]
+    """Folders of the repository the browser may read, besides the source assets."""
     work: Work
     checks: Checks
 

@@ -13,13 +13,14 @@ FastAPI server                                            apps/server
    │  template: accounts, audit log, assistant and external agents, MCP, automation, updates
    │  prometheus/studio (feature "studio", admins only, /api/studio/*):
    │    projects.py   project folders (ADR 0008)
-   │    api/          studio routes   assets/   asset operations
+   │    api/          Apollo's routes   builds, play, market
    │    files.py  models.py  connected.py
    │    tools/        assistant tools; the read-only ones are also offered over MCP
    │                  (a full-control MCP token also gets every REST route: prometheus/mcp_api.py)
    │
    │  muse_studio (packages/studio-server), set up by studio/studio_host.py:
-   │    projects.py  task_list.py  team.py  autopilot.py  page.py
+   │    projects.py  assets/  api/   library and its routes
+   │    task_list.py  team.py  autopilot.py  page.py
    │
    │  hephaestus_server (packages/engine-server), set up by studio/engine_host.py:
    │    runs.py       durable runs, the heavy queue, logs
