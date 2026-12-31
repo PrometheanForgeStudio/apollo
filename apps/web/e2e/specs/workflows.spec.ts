@@ -166,11 +166,12 @@ test("every starting point is drawn, with its connections, and can be run", asyn
   page,
   apollo,
 }) => {
-  test.slow() // every template in the library
   await apollo.newGame()
   const errors: string[] = []
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()))
   const { templates } = await apollo.get("/api/studio/workflow-templates")
+  // Every template in the library is opened, so the time allowed grows with it.
+  test.setTimeout(90_000 + templates.length * 12_000)
   for (const { id, title } of templates) {
     const { workflow } = await apollo.get(
       `/api/studio/workflow-templates/${id}`
