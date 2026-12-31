@@ -8,13 +8,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import optin
+from hephaestus import optin
 
-from tools.core.components import installer as components
-from tools.core.components import models_3d
-from tools.core.hardware import probe
-from tools.core.licensing import LicenceRecord
-from tools.core.providers import UNSUPPORTED, Provider, ProviderStatus, Requirements, approval_needed, assess, default_registry
+from muse.components import installer as components
+from muse.components import models_3d
+from hephaestus.hardware import probe
+from hephaestus.licensing import LicenceRecord
+from hephaestus.providers import (
+    UNSUPPORTED, Provider, ProviderStatus, Requirements, approval_needed, assess, default_registry)
 
 
 
@@ -62,7 +63,7 @@ class Approval(unittest.TestCase):
                     self.assertIsNotNone(components.get(needed.id))
 
     def test_the_warning_has_a_row_on_machines_that_cannot_install(self):
-        with mock.patch("tools.core.sf3d_setup.platform_name", return_value=None):
+        with mock.patch("muse.sf3d_setup.platform_name", return_value=None):
             component = models_3d.sf3d()
         self.assertTrue(component.terms)
         self.assertFalse(component.installable)

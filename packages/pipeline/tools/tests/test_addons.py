@@ -11,9 +11,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import addons
-from tools.core.providers import StageContext, default_registry
-from tools.core.pipelines.builtin.prop_3d import prop3d_stages
+from hephaestus import addons
+from hephaestus.providers import StageContext, default_registry
+from muse.pipelines.builtin.prop_3d import prop3d_stages
 
 MANIFEST = {"schema": 1, "id": "cube", "name": "Cube", "version": "1", "author": {"name": "t"}, "licence": "MIT",
             "summary": "a cube", "setup": [sys.executable, "-c", "open('setup-ran','w')"],

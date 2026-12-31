@@ -10,20 +10,21 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core.workflow import versions, writing
-from tools.core import audio_pipelines, build_scripts, pipelines, surface_pipelines, workflow, workflow_library  # noqa: F401
-from tools.core.pipelines import PIPELINES
-from tools.core.approvals import set_approval
-from tools.core.assets import Library
-from tools.core.pipeline import PlanError, Stage, StageFailed, run
-from tools.core.providers.birefnet import BirefNet
-from tools.core.providers.pixal3d import Pixal3D
-from tools.core.providers.pixel_match import PixelMatch
-from tools.core.providers import (Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput,
-                                  default_registry)
-from tools.core.pipeline import Pipeline
-from tools.core.pipelines.steps.rigged_version import _four_legged
-from tools.core.pipelines.steps import rigged_version
+from muse.workflow import versions, writing
+from muse import audio_pipelines, build_scripts, pipelines, surface_pipelines, workflow_library  # noqa: F401
+from hephaestus import workflow  # noqa: F401
+from muse.pipelines import PIPELINES
+from hephaestus.approvals import set_approval
+from hephaestus.assets import Library
+from hephaestus.pipeline import PlanError, Stage, StageFailed, run
+from muse.providers.birefnet import BirefNet
+from muse.providers.pixal3d import Pixal3D
+from muse.providers.pixel_match import PixelMatch
+from hephaestus.providers import (
+    Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput, default_registry)
+from hephaestus.pipeline import Pipeline
+from muse.pipelines.steps.rigged_version import _four_legged
+from muse.pipelines.steps import rigged_version
 
 
 def node(nid: str, kind: str, **more) -> dict:
@@ -495,7 +496,7 @@ class StartingPoints(unittest.TestCase):
 class Connections(unittest.TestCase):
     def test_the_module_imports_on_its_own(self):
         root = Path(__file__).resolve().parents[2]
-        done = subprocess.run([sys.executable, "-c", "import tools.core.workflow"], cwd=root, capture_output=True)
+        done = subprocess.run([sys.executable, "-c", "import tools, hephaestus.workflow"], cwd=root, capture_output=True)
         self.assertEqual(done.returncode, 0, done.stderr.decode())
 
     def test_what_is_refused(self):

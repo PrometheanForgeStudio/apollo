@@ -11,8 +11,8 @@ import os
 import unittest
 from pathlib import Path
 
-from tools.core.workflow.registry import NODE_TYPES
-from tools.lib.cli import build_parser
+from hephaestus.workflow.registry import NODE_TYPES
+from apollo_games.lib.cli import build_parser
 
 SNAPSHOTS = Path(__file__).with_name("snapshots")
 

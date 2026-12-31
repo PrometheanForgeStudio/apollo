@@ -4,12 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import pipeline, workflow
-from tools.core.assets import Library
-from tools.core.imageops.base import Image
-from tools.core.pipeline import PlanError
-from tools.core.providers import default_registry
-from tools.core.values import calculate
+from hephaestus import pipeline, workflow
+from hephaestus.assets import Library
+from muse.imageops.base import Image
+from hephaestus.pipeline import PlanError
+from hephaestus.providers import default_registry
+from hephaestus.values import calculate
 
 
 def node(nid, kind, **params):

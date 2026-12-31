@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import rerun
-from tools.core.approvals import set_approval
-from tools.core.assets import Library
-from tools.core.pipeline import Pipeline, Stage, run
-from tools.core.providers import StageOutput, default_registry
+from hephaestus import rerun
+from hephaestus.approvals import set_approval
+from hephaestus.assets import Library
+from hephaestus.pipeline import Pipeline, Stage, run
+from hephaestus.providers import StageOutput, default_registry
 
 
 def write(state, ctx):

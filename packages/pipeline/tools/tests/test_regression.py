@@ -17,13 +17,13 @@ import time
 import unittest
 from pathlib import Path
 
-from tools.core.assets import Library
-from tools.core.pipeline import run
-from tools.core.pipelines import get
+from hephaestus.assets import Library
+from hephaestus.pipeline import run
+from muse.pipelines import get
 from tools.tests.test_core import run_to_completion
-from tools.core.providers import default_registry
-from tools.core.storage import slug
-from tools.core import storage
+from hephaestus.providers import default_registry
+from hephaestus.storage import slug
+from hephaestus import storage
 
 BLENDER = default_registry().get("blender-procedural").detect().installed
 GODOT = default_registry().get("godot-import").detect().installed

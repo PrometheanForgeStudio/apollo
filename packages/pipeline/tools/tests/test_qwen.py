@@ -8,13 +8,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import klein, optin, pipelines, sdcpp_setup
+from muse import klein, pipelines, sdcpp_setup
+from hephaestus import optin
 
-from tools.core.components import installer as components
-from tools.core.hardware import probe
-from tools.core.providers import UNSUPPORTED, ProviderStatus, assess, default_registry
-from tools.core.pipelines.builtin.views import back_stages
-from tools.core.pipelines.builtin.views import picture_provider
+from muse.components import installer as components
+from hephaestus.hardware import probe
+from hephaestus.providers import UNSUPPORTED, ProviderStatus, assess, default_registry
+from muse.pipelines.builtin.views import back_stages
+from muse.pipelines.builtin.views import picture_provider
 
 
 class Qwen(unittest.TestCase):

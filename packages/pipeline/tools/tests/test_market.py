@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from tools.core import market, pipelines
+from muse import market, pipelines
 
 
 def answers(*pairs):

@@ -5,15 +5,16 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core.workflow import versions
-from tools.core import workflow, workflow_library
-from tools.core.assets import Library
-from tools.core.pipeline import run
-from tools.core.providers import ProviderStatus, default_registry
-from tools.core.providers.birefnet import BirefNet
-from tools.core.providers.pixel_match import PixelMatch
-from tools.core.guided_templates import _HEIGHT, _TALL, GUIDED_TEMPLATES
-from tools.core.workflow.compiler import compile_workflow
+from muse.workflow import versions
+from hephaestus import workflow
+from muse import workflow_library
+from hephaestus.assets import Library
+from hephaestus.pipeline import run
+from hephaestus.providers import ProviderStatus, default_registry
+from muse.providers.birefnet import BirefNet
+from muse.providers.pixel_match import PixelMatch
+from apollo_games.guided_templates import _HEIGHT, _TALL, GUIDED_TEMPLATES
+from hephaestus.workflow.compiler import compile_workflow
 
 
 def stages(name):

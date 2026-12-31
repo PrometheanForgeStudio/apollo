@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import finishes, notes
-from tools.core.assets import Library
+from muse import finishes, notes
+from hephaestus.assets import Library
 from tools.tests.test_core import BOX, BOX_IDX, make_glb
 
 ROOT = Path(__file__).resolve().parents[2]

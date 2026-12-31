@@ -12,12 +12,14 @@
   profile (`core/profile.py`, `core/apollo_profile.py`) gives the name, asset choices and file
   rules. `workflow/records.py` is split, with `versions.py`. The server's knowledge of library files
   is in `studio/library_format.py`, checked against the engine by a test.
-- Phase 2 started (nothing moved yet): the node catalogs, delivery steps, templates and extra
-  `asset` commands come from the app profile, so the engine imports with no `muse` or game modules
-  and `muse` with no game modules (`tests/test_engine_alone.py`); the boundary list is empty. The
-  phase 1 claim above was incomplete: the engine still imported the node catalog through modules the
-  check exempted. Left: move the files into packages with a `python -m tools` shim, a folder per
-  model, and lists of their own for each project (pipelines, components, CLI commands).
+- Phase 2: the code is in `packages/{hephaestus,muse,apollo}` (import names `hephaestus`, `muse`,
+  `apollo_games`); `packages/pipeline` keeps `python -m tools`, old module names (`tools/_alias.py`,
+  `_moved.py`), `config/`, `qa/` and all tests. What spans packages comes from the app profile
+  (`apollo_games/profile.py`). Left: split the tests per package, one folder per model, and lists of
+  their own per project (pipelines, downloads, commands are still listed in `muse`).
+- Known, older than the split: `apollo_games/test/unreal.py` imports `tools.unreal.runner`, which
+  does not exist.
+- Not verified: the container image build, Windows, Linux, any real model run after the move.
 - Plugins are now in the plan (§3.6, phase 5a).
 - Fixed on the way: `.usdz` files in a project are now offered for import.
 - Moved to phase 2, so files move once: renaming `tools` into packages, and one folder per model

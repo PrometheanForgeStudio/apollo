@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.assets import Library
-from tools.core.disclosure import asset_disclosure, library_disclosure, disclosure_markdown
+from hephaestus.assets import Library
+from muse.disclosure import asset_disclosure, library_disclosure, disclosure_markdown
 
 
 def _write_version(lib: Library, asset_id: str, version: str, record: dict) -> None:

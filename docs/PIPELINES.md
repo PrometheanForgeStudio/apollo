@@ -1,7 +1,7 @@
 # Pipelines
 
 A pipeline is an explicit, ordered DAG of stages with declared inputs, outputs and dependencies.
-Code: `packages/pipeline/tools/core/pipeline/` **[designed]**, definitions in `packages/pipeline/tools/core/pipelines/`.
+Code: `packages/hephaestus/src/hephaestus/pipeline/` **[designed]**, definitions in `packages/muse/src/muse/pipelines/`.
 
 ## 1. Stage contract
 
@@ -57,7 +57,7 @@ which is a fresh record (revisions are new versions, never overwrites).
 ### Progress and time estimates
 
 While the Studio runs a pipeline, the run writes `progress.json` into its job folder about once a
-second (`tools/core/progress.py`); the server shows it and never guesses its own. It holds the stage
+second (`packages/hephaestus/src/hephaestus/progress.py`); the server shows it and never guesses its own. It holds the stage
 and how many the run has, what the tool's log says (`Provider.progress`: Pixal3D and TRELLIS.2 parts
 and steps, FLUX sampler steps) and an estimate.
 
@@ -74,7 +74,7 @@ versions made on another machine count if the library is shared. Queued runs get
 ## 2. Pipeline: `prop-3d` (first vertical slice)
 
 For static props for Godot (Unreal later). Source is pluggable. The engine tail (import check → verdict →
-package) is built from the engine registry (`backend/tools/core/engines.py`), so the same pipeline
+package) is built from the engine registry (`backend/packages/apollo/src/apollo_games/engines.py`), so the same pipeline
 definition targets Godot, Unreal or a generic GLB export without code changes.
 
 ```
@@ -137,7 +137,7 @@ Several props from one picture: `reference → cutout → source → props → v
 - `motions`: preset clips by name (`idle,walk,run,jump,wave,dance`, …), SkinTokens rig only. A
   repeating move gives `<name>_loop` (in place) and `<name>_full`; Godot shows the loop as `<name>`.
   `loop`, `speed`, `take` (A or B), `stiff_fingers`, `calm`, `blink` and `no_fix` change how they
-  play. The rigger, the clips and the gaits are blender-kiln's, kept in `tools/kiln/`.
+  play. The rigger, the clips and the gaits are blender-kiln's, kept in `packages/muse/src/muse/kiln/`.
 - `bone_names=unity`: Unity Humanoid names for the body. Finger bones keep their names.
 - `upright` is off unless asked for: fitting the tightest box tips a character with its arms out.
 
@@ -380,7 +380,7 @@ parts, Windows, Linux.
   `addon_inputs` (one `name=value` per line). The tool must write one GLB; it then gets the same
   clean-up, checks and packaging, and its licence is recorded as unverified. A restricted input model's
   licence is **not** carried over: declare it yourself.
-- Blender helpers (`tools/blender_helpers/`): scripts to run by hand or by an agent with a shell; each
+- Blender helpers (`packages/muse/src/muse/blender_helpers/`): scripts to run by hand or by an agent with a shell; each
   says whether it drives your open Blender or starts its own.
 
 ## 2q. Tilesets and materials
@@ -404,7 +404,7 @@ Pillow only; no model unless you ask for drawn pictures. Both end in a check gat
 ## 2r. Workflows (`apollo.workflow/1`)
 
 A workflow is a pipeline written as a JSON file: `nodes`, and `edges` between their typed ports
-(`image`, `mesh`, `report`, `json`). `tools/core/workflow/` checks it and compiles it to an
+(`image`, `mesh`, `report`, `json`). `packages/muse/src/muse/workflow/` checks it and compiles it to an
 ordinary pipeline, so approvals, resume, a run from a stage and licence records work as for a
 built-in one. A version keeps its workflow in `version.json`.
 
@@ -457,7 +457,7 @@ Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-backgro
 `rig.repaint`. For marketplaces: `market.listing`, `market.download`. Compiled from text sources:
 `image.pagan` and `audio.segan`. `image.pad-atlas` pads one picture into an atlas, and
 `image.report` reports on a picture without stopping a run. For arranging a graph:
-`utility.reroute` and `utility.note`. Model-free work on game pictures (`tools/core/imageops/`,
+`utility.reroute` and `utility.note`. Model-free work on game pictures (`packages/muse/src/muse/imageops/`,
 run by the `2d` provider, needs Pillow only): `image.palette`, `image.apply-palette`,
 `image.swap-colours`, `image.key`, `image.snap-pixels`, `image.outline`, `image.trim`,
 `image.resize`, `image.flip`, `sprite.sheet`, `sprite.rotations` (right only for a sprite seen
@@ -503,7 +503,7 @@ ComfyUI: export it with **Export (API)**, put the file in `~/apollo/comfy/` or t
 prompt (`prompt_to`, as `<node id>.<input>`), the negative prompt, the seed (every `seed` input
 unless `seed_to` names some), the connected pictures (`images_to`, in order), and further values
 (`settings`, one `<node id>.<input> = value` a line). It gives one picture: of the node named by
-`output`, else the first saved one. `APOLLO_COMFY_URL` names another port on this computer. Each is a module in `tools/core/workflow/catalog/`, which holds its ports
+`output`, else the first saved one. `APOLLO_COMFY_URL` names another port on this computer. Each is a module in `packages/muse/src/muse/workflow/catalog/`, which holds its ports
 and parameters.
 
 - Levels of detail and web copies are packaged when they are connected to `engine.export`.
@@ -564,7 +564,7 @@ scripts are known by the imported file's hash (`scripts/handed.json`); for an ol
 `build-N`, always waits for a person, and runs in the same sandbox as the agent's run, without write
 access to the asset's scripts folder. Its export line writes to `apollo/incoming/` again.
 
-**The library.** `tools/core/workflow_library.py` lists template workflows: a built-in with the
+**The library.** `packages/muse/src/muse/workflow_library.py` lists template workflows: a built-in with the
 parameters it is exported with, such as `prop-3d-picture` or `sfx-prompt`. Each built-in has at
 least one. `workflow templates` lists them and `workflow template <id>` writes one. A new built-in,
 or a way of using one that people should start from, gets an entry there. A spot fix and a repaint
@@ -589,7 +589,7 @@ toolbar.
 
 **Reuse.** A node a tool runs is taken from an earlier version of the asset when nothing that goes
 into it changed: the tool, its version and licences, Apollo's pipeline code, the settings, and each
-input's content and licence (`tools/core/stage_cache.py`). Importing a file, checks and packaging
+input's content and licence (`packages/hephaestus/src/hephaestus/stage_cache.py`). Importing a file, checks and packaging
 always run. A node without a `seed` keeps the seed of the workflow's last version, so a repeat gives
 the same result. Model weights and a tool's settings outside Apollo are not seen: use `--node` or
 `--no-cache`.
@@ -632,7 +632,7 @@ class Picture(apollo.Node):
 - `IMAGE`, `MASK`, `MESH`, `AUDIO` and `VIDEO` are files: a node is given a path and returns one, and
   a version keeps it. Any other type stays in memory.
 - Nodes that hand each other a value in memory, and any custom node between them, run as one stage in
-  one worker process (`tools/core/nodes/`). It is reused as a whole, and a node in it cannot have an
+  one worker process (`packages/hephaestus/src/hephaestus/nodes/`). It is reused as a whole, and a node in it cannot have an
   approval gate.
 - A pack runs only after a person approved its exact files (**Workflows** page, or
   `nodes list` then `nodes approve <pack> --hash <hash>`).
@@ -674,7 +674,7 @@ While that chat waits for an approval or an answer, the app keeps `agent-<node>.
 run's folder. The version's stage then has `waiting.chat`, which the editor and the asset page
 link to.
 
-`answer` sets the shape of the reply (`tools/core/agent_answer.py`):
+`answer` sets the shape of the reply (`packages/hephaestus/src/hephaestus/agent_answer.py`):
 
 - `text` (the usual): whatever it replies.
 - `choice`: one line of `choices`. `text` gives it as written there, whatever the case or quoting
@@ -688,7 +688,7 @@ fails.
 
 ### Guided templates and joining texts
 
-`tools/core/guided_templates.py` holds starting points laid out as numbered frames with a "Start
+`packages/apollo/src/apollo_games/guided_templates.py` holds starting points laid out as numbered frames with a "Start
 here" note: `guided-game-asset`, `guided-sketch-asset`, `guided-art-directions`,
 `guided-animated-character`, `guided-art-guide`, `guided-icon`, `guided-material`,
 `guided-extend`, `guided-roblox-accessory`, `guided-blender-scene`,
@@ -798,5 +798,5 @@ from Poly Haven after approval; the script reads the paths from `TEXTURES[id]`.
 `create-3d` is `change-3d` with an empty scene. `copy-3d` takes a `.glb` file, or another asset's
 version with its licence records. `finishes-3d` adds colour finishes (`KHR_materials_variants`).
 
-Checks and converted files do not make versions (`tools/core/outputs/`): `asset check` writes to
+Checks and converted files do not make versions (`packages/muse/src/muse/outputs/`): `asset check` writes to
 `<asset>/reviews/<version>/`, `asset convert` to `<asset>/outputs/<version>/`.

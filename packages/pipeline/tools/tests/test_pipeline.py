@@ -12,14 +12,12 @@ import unittest
 from pathlib import Path
 from tempfile import mkdtemp
 
-from tools.core.assets import Library
-from tools.core.hardware import Hardware
-from tools.core.pipeline import (
-    Pipeline, PlanError, Stage, plan, run, validate_dag,
-)
-from tools.core.providers import (EXTERNAL, NOT_INSTALLED, SUITABLE, Capability,
-                                  Provider, ProviderStatus, Registry, Requirements,
-                                  StageContext, StageOutput, default_registry)
+from hephaestus.assets import Library
+from hephaestus.hardware import Hardware
+from hephaestus.pipeline import Pipeline, PlanError, Stage, plan, run, validate_dag
+from hephaestus.providers import (
+    EXTERNAL, NOT_INSTALLED, SUITABLE, Capability, Provider, ProviderStatus, Registry, Requirements, StageContext,
+    StageOutput, default_registry)
 
 LEVELS = ["draft", "generated", "processed", "validated", "engine-verified", "exported"]
 
@@ -187,7 +185,7 @@ class PlanTest(unittest.TestCase):
         self.assertIn("not-installed", rows[0]["skip_reason"])
 
     def test_plan_allows_remote_with_flag(self):
-        from tools.core.providers.meshy import Meshy
+        from muse.providers.meshy import Meshy
         reg = fresh_registry(Meshy())
         pipeline = Pipeline(id="p", title="t", category="c", description="d",
                             params=[], main_artifact="x:y",

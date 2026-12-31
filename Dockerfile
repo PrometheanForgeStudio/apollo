@@ -17,6 +17,9 @@ RUN useradd --uid 10001 --create-home app && install -d -o app -g app -m 700 /da
 COPY --from=server /app/apps/server /app/apps/server
 # The asset pipeline the studio runs (standard library only).
 COPY packages/pipeline /app/packages/pipeline
+COPY packages/hephaestus /app/packages/hephaestus
+COPY packages/muse /app/packages/muse
+COPY packages/apollo /app/packages/apollo
 # Where the server looks for the UI by default.
 COPY --from=web /app/apps/web/out /app/apps/server/src/prometheus/web
 ARG APP_VERSION=""

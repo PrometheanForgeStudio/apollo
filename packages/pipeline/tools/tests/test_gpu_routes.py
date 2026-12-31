@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import gpu, hunyuan_linux_setup as hunyuan, sf3d_setup
+from hephaestus import gpu
+from muse import hunyuan_linux_setup as hunyuan, sf3d_setup
 
 ROCMINFO = """  Name:                    AMD Ryzen 9
   Device Type:             CPU

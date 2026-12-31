@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.publish import PublishError, check_assets_dir, default_assets_dir, publish, published
+from muse.publish import PublishError, check_assets_dir, default_assets_dir, publish, published
 
 
 class PublishTest(unittest.TestCase):

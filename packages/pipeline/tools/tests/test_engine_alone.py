@@ -1,49 +1,41 @@
 """The engine works with nothing of the other projects installed, and `muse` with no game code
 (ADR 0013).
 
-`test_project_boundaries` reads the imports; this one runs them, with every module of a higher
-project made impossible to import, so that a package's `__init__` cannot bring one in unnoticed."""
+`test_project_boundaries` reads the imports; this one runs them, with only the packages of that
+level on the path."""
 
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+TESTS = Path(__file__).resolve().parent
 
 PROBE = """
-import importlib, sys, traceback
+import importlib, sys
 from pathlib import Path
-from tools.tests.test_project_boundaries import PACKAGE, project
 
-level = sys.argv[1]
-wanted = {"engine": ("engine",), "muse": ("engine", "muse")}[level]
+level, tests = sys.argv[1], Path(sys.argv[2])
+wanted = {"engine": ("hephaestus",), "muse": ("hephaestus", "muse")}[level]
+sources = [tests.parents[2] / name / "src" for name in wanted]
+sys.path[:0] = [str(source) for source in sources] + [str(tests)]
+
+from hephaestus import profile
+profile.use(f"{level}_profile", name="bare")
+
 # Scripts for Blender or a model's own Python, run by path and never imported by the app.
 SCRIPTS = {"ai_scripts", "blender_scripts", "blender_helpers", "kiln", "runtime"}
-found = []
-for path in sorted(PACKAGE.rglob("*.py")):
-    parts = list(path.relative_to(PACKAGE).with_suffix("").parts)
-    if parts[0] != "tests" and "__main__" not in parts and not SCRIPTS & set(parts[:-1]):
-        module = ".".join(["tools", *(parts[:-1] if parts[-1] == "__init__" else parts)])
-        if module != "tools" and project(module) in wanted:
-            found.append(module)
-
-class Absent:
-    def find_spec(self, name, path=None, target=None):
-        if name.startswith("tools.") and not name.startswith("tools.tests") and name != "tools.core" and project(name) not in wanted:
-            raise ImportError("not installed: " + name)
-
-for name in [n for n in sys.modules if n.startswith("tools.") and not n.startswith("tools.tests")]:
-    del sys.modules[name]
-sys.meta_path.insert(0, Absent())
-from tools.core import profile
-profile.use(f"tools.tests.{level}_profile", name="bare")
 failed = {}
-for module in found:
-    try:
-        importlib.import_module(module)
-    except ImportError as e:
-        failed.setdefault(str(e), []).append(module)
+for source in sources:
+    for path in sorted(source.rglob("*.py")):
+        parts = list(path.relative_to(source).with_suffix("").parts)
+        if "__main__" in parts or SCRIPTS & set(parts[:-1]):
+            continue
+        module = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+        try:
+            importlib.import_module(module)
+        except ImportError as e:
+            failed.setdefault(str(e), []).append(module)
 for reason, modules in failed.items():
     print(f"{reason}  <- {', '.join(modules[:4])} ({len(modules)})")
 """
@@ -51,7 +43,9 @@ for reason, modules in failed.items():
 
 class StandsAlone(unittest.TestCase):
     def check(self, level: str):
-        done = subprocess.run([sys.executable, "-B", "-c", PROBE, level], cwd=ROOT, capture_output=True, text=True)
+        # -I: nothing from PYTHONPATH or the working folder, so a higher package is really absent.
+        done = subprocess.run([sys.executable, "-I", "-B", "-c", PROBE, level, str(TESTS)], capture_output=True,
+                              text=True)
         self.assertEqual("", done.stdout + done.stderr, done.stdout + done.stderr)
 
     def test_every_engine_module_imports(self):

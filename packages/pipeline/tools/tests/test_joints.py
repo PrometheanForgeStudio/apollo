@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import glb, joints, pipelines
+from muse import glb, joints, pipelines
 
 HALF = math.sqrt(0.5)
 

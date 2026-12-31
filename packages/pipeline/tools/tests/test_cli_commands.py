@@ -9,9 +9,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tools.core import cli, outputs
-from tools.core.cli import asset
-from tools.lib import cli as entry
+from muse import cli, outputs
+from muse.cli import asset
+from apollo_games.lib import cli as entry
 
 
 class CommandModulesTest(unittest.TestCase):

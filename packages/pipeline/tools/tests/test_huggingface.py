@@ -8,8 +8,9 @@ import zlib
 from pathlib import Path
 from unittest import mock
 
-from tools.core import gradio, pipelines
-from tools.core.providers.huggingface import has_transparency
+from hephaestus import gradio
+from muse import pipelines
+from muse.providers.huggingface import has_transparency
 
 
 def png(path: Path, colour: int, pixels: list[tuple], filtered: int = 0) -> Path:

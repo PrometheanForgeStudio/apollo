@@ -8,9 +8,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import optin, sf3d_setup
-from tools.core.components import models_3d
-from tools.core.providers.sf3d import StableFast3D
+from hephaestus import optin
+from muse import sf3d_setup
+from muse.components import models_3d
+from muse.providers.sf3d import StableFast3D
 
 
 class Sf3dTest(unittest.TestCase):

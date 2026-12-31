@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import glb
-from tools.core.licensing import combine
-from tools.core.providers import KINDS, StageContext
-from tools.core.providers.textart import Kiln3D, Pagan, Segan, parse_json_output
+from muse import glb
+from hephaestus.licensing import combine
+from hephaestus.providers import KINDS, StageContext
+from muse.providers.textart import Kiln3D, Pagan, Segan, parse_json_output
 
 PROVIDERS = (Kiln3D, Pagan, Segan)
 
@@ -37,7 +37,7 @@ class ContractTest(unittest.TestCase):
             self.assertEqual(combine(p.licences)["classification"], "not-applicable")
 
     def test_missing_tool_is_reported_not_raised(self):
-        with mock.patch("tools.core.locate.find", return_value=None):
+        with mock.patch("hephaestus.locate.find", return_value=None):
             for cls in PROVIDERS:
                 status = cls().detect()
                 self.assertFalse(status.installed)

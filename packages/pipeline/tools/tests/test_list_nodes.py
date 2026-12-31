@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.imageops import OPERATIONS
+from muse.imageops import OPERATIONS
 
 try:
     from PIL import Image

@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import batch, glb, notes, quality, validation
-from tools.core.assets import Library
+from muse import batch, glb, notes, quality, validation
+from hephaestus.assets import Library
 from tools.tests.test_core import BOX, BOX_IDX, make_glb
 
 

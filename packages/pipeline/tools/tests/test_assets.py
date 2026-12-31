@@ -12,14 +12,11 @@ import unittest
 from pathlib import Path
 from tempfile import mkdtemp
 
-from tools.core.assets import Library
-from tools.core.hardware import Hardware
-from tools.core.licensing import LicenceRecord, combine
-from tools.core.pipeline import (
-    Pipeline, Stage, run,
-)
-from tools.core.providers import (Capability, Provider, ProviderStatus, Registry,
-                                  Requirements, StageContext, StageOutput)
+from hephaestus.assets import Library
+from hephaestus.hardware import Hardware
+from hephaestus.licensing import LicenceRecord, combine
+from hephaestus.pipeline import Pipeline, Stage, run
+from hephaestus.providers import Capability, Provider, ProviderStatus, Registry, Requirements, StageContext, StageOutput
 
 
 class LicensingProvider(Provider):

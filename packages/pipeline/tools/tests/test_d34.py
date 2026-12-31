@@ -40,17 +40,17 @@ class FfmpegAudioTest(unittest.TestCase):
         self.log = self.tmp / "stage.log"
 
     def _ctx(self, capability: str, inputs: dict, params: dict | None = None):
-        from tools.core.providers import StageContext
+        from hephaestus.providers import StageContext
         return StageContext("s1", capability, self.work, inputs, params or {},
                             self.log, lambda: False, timeout_s=120)
 
     def test_detect_reports_installed(self):
-        from tools.core.providers.ffmpeg_audio import FfmpegAudio
+        from muse.providers.ffmpeg_audio import FfmpegAudio
         st = FfmpegAudio().detect()
         self.assertTrue(st.installed, st.missing)
 
     def test_process_measures_loudness_and_true_peak(self):
-        from tools.core.providers.ffmpeg_audio import FfmpegAudio
+        from muse.providers.ffmpeg_audio import FfmpegAudio
         wav = _make_wav(self.tmp)
         ctx = self._ctx("audio.process", {"audio": wav})
         out = FfmpegAudio().run(ctx)
@@ -79,19 +79,19 @@ class TwoDTest(unittest.TestCase):
         self.log = self.tmp / "stage.log"
 
     def _ctx(self, capability: str, inputs: dict, params: dict | None = None):
-        from tools.core.providers import StageContext
+        from hephaestus.providers import StageContext
         return StageContext("s1", capability, self.work, inputs, params or {},
                             self.log, lambda: False, timeout_s=120)
 
     def test_detect_reports_installed(self):
-        from tools.core.providers.twod import TwoD
+        from muse.providers.twod import TwoD
         st = TwoD().detect()
         self.assertTrue(st.installed, st.missing)
         self.assertIsNotNone(st.version)
 
     def test_pack_atlas_writes_atlas_and_manifest(self):
         from PIL import Image
-        from tools.core.providers.twod import TwoD
+        from muse.providers.twod import TwoD
         frame = self.tmp / "frame.png"
         Image.new("RGBA", (64, 64), (200, 100, 50, 255)).save(frame)
         ctx = self._ctx("image.pack.atlas", {"frames": frame})
@@ -107,7 +107,7 @@ class TwoDTest(unittest.TestCase):
 
     def test_check_2d_passes_block_multiple_and_fails_odd(self):
         from PIL import Image
-        from tools.core.providers.twod import TwoD
+        from muse.providers.twod import TwoD
         good = self.tmp / "good.png"
         Image.new("RGBA", (64, 64), (1, 2, 3, 255)).save(good)
         ok = TwoD().run(self._ctx("image.check.2d", {"image": good}))

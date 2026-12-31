@@ -33,12 +33,12 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 2. **Cross-platform.** Windows, Linux and macOS; any hardware (CUDA, ROCm, Metal, DirectML/Vulkan, CPU).
    Use `pathlib`, argv lists (never `shell=True` or `/bin/sh -c`), `tools.core.procs` for subprocesses,
    `tools.core.locate` to find programs. Declare provider OS/accelerator support honestly.
-3. **Stdlib-only Python core** (`packages/pipeline/tools`). Heavy dependencies live in providers' own environments.
+3. **Stdlib-only Python core** (`packages/hephaestus`, `muse`, `apollo`, `pipeline`). Heavy dependencies live in providers' own environments.
 4. **Licences.** The game is commercial and sold in the EU. A model whose weights are non-commercial,
    or whose licence excludes a territory, is offered with a warning that the person using Apollo has to
-   approve (owner, 2026-12-26; `tools/core/optin.py`). Never approve one for them, never make such a
+   approve (owner, 2026-12-26; `packages/hephaestus/src/hephaestus/optin.py`). Never approve one for them, never make such a
    model a default, never install or run it without that approval, and keep its output marked. The
-   known ones are in `tools/lib/licences.py`.
+   known ones are in `packages/hephaestus/src/hephaestus/lib/licences.py`.
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.
@@ -53,16 +53,18 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 
 ## Conventions
 
-- New capability → provider in `packages/pipeline/tools/core/providers/` following `docs/PLUGIN_SDK.md`.
-- New workflow node → one module in `tools/core/workflow/catalog/<family>/` and its line in the catalog's
+- The engine (`hephaestus`) imports neither `muse` nor games, and `muse` no games. What the engine
+  needs from the app, it asks the profile (`apollo_games/profile.py`); tests enforce this.
+- New capability → provider in `packages/muse/src/muse/providers/` following `docs/PLUGIN_SDK.md`.
+- New workflow node → one module in `packages/muse/src/muse/workflow/catalog/<family>/` and its line in the catalog's
   `__init__.py` (a game node: in `workflow/game_catalog.py`). What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
-- New engine-internal step → a module in `tools/core/pipelines/steps/`; new built-in pipeline → one in
+- New engine-internal step → a module in `packages/muse/src/muse/pipelines/steps/`; new built-in pipeline → one in
   `pipelines/builtin/`, listed in `pipelines/registry.py`.
-- New `apollo` command → a module in `tools/core/cli/` with `NAME`, `add` and `run`, listed in `COMMANDS`.
+- New `apollo` command → a module in `packages/muse/src/muse/cli/` with `NAME`, `add` and `run`, listed in `COMMANDS`.
 - New studio route → the area's module in `apps/server/src/prometheus/studio/api/`; a new area has its
   own router, listed in that package's `_AREAS`.
-- A new Downloads tab component → its row and `Recipe` in its family in `tools/core/components/`, and
-  its line in `catalog`. A new check or output format → a function in `tools/core/outputs/`.
+- A new Downloads tab component → its row and `Recipe` in its family in `packages/muse/src/muse/components/`, and
+  its line in `catalog`. A new check or output format → a function in `packages/muse/src/muse/outputs/`.
 - One concern per module. Split a module that has grown a second one.
 - New CLI command → it appears in the UI automatically (schema); add a page only when needed.
 - Apollo's server code is `apps/server/src/prometheus/studio`, its web code `apps/web/**/studio*` and the

@@ -5,8 +5,8 @@ from __future__ import annotations
 import copy
 import unittest
 
-from tools.core import workflow
-from tools.core.pipeline import PlanError
+from hephaestus import workflow
+from hephaestus.pipeline import PlanError
 
 
 def edge(a: str, b: str) -> dict:

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import glb, pipelines
+from muse import glb, pipelines
 
 
 def _glb(points) -> bytes:

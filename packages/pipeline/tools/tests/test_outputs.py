@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import outputs
-from tools.core.assets import Library
+from muse import outputs
+from hephaestus.assets import Library
 
 
 class OutputsTest(unittest.TestCase):

@@ -4,8 +4,9 @@ import unittest
 from importlib import import_module
 from pathlib import Path
 
-from tools.core import workflow
-from tools.core.workflow import catalog, game_catalog
+from hephaestus import workflow
+from muse.workflow import catalog
+from apollo_games.workflow import game_catalog
 
 _MODULES = (*catalog._MODULES, *game_catalog._MODULES)
 
@@ -13,13 +14,15 @@ _MODULES = (*catalog._MODULES, *game_catalog._MODULES)
 class CatalogTest(unittest.TestCase):
     def test_every_module_is_listed_once(self):
         root = Path(catalog.__file__).parent
-        found = {".".join(p.relative_to(root).with_suffix("").parts) for p in root.glob("*/*.py")
-                 if p.name != "__init__.py"}
+        games = Path(game_catalog.__file__).parent / "catalog"
+        found = {".".join(p.relative_to(base).with_suffix("").parts) for base in (root, games)
+                 for p in base.glob("*/*.py") if p.name != "__init__.py"}
         self.assertEqual(sorted(found), sorted(_MODULES))
 
     def test_a_module_is_named_after_its_node(self):
         for module in _MODULES:
-            kind = import_module(f"{catalog.__name__}.{module}").TYPE
+            owner = game_catalog.__package__ + ".catalog" if module in game_catalog._MODULES else catalog.__name__
+            kind = import_module(f"{owner}.{module}").TYPE
             self.assertEqual(module, kind.replace("-", "_"))
         self.assertEqual(len(catalog.NODE_TYPES) + len(game_catalog.NODE_TYPES), len(_MODULES))
 

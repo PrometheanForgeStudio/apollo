@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import workflow
-from tools.core.assets import Library
-from tools.core.imageops.base import Image
-from tools.core.pipeline import run
-from tools.core.providers import default_registry
-from tools.core.providers.blender import blender_exe
+from hephaestus import workflow
+from hephaestus.assets import Library
+from muse.imageops.base import Image
+from hephaestus.pipeline import run
+from hephaestus.providers import default_registry
+from muse.providers.blender import blender_exe
 
 
 def graph(*nodes, wires):

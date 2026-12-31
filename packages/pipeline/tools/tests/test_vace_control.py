@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.imageops import lists
-from tools.core.providers.contract import StageContext
-from tools.core.providers.video import WanVideo
+from muse.imageops import lists
+from hephaestus.providers.contract import StageContext
+from muse.providers.video import WanVideo
 
 try:
     from PIL import Image

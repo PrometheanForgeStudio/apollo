@@ -9,12 +9,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import glb, pipelines
+from muse import glb, pipelines
 
-from tools.core.components import installer as components
-from tools.core.providers import ProviderStatus, StageContext, approval_needed, kiln_rig
-from tools.core.providers.blender import blender_exe
-from tools.core.pipelines.steps.bind_parts import bind_parts
+from muse.components import installer as components
+from hephaestus.providers import ProviderStatus, StageContext, approval_needed
+from muse.providers import kiln_rig
+from muse.providers.blender import blender_exe
+from muse.pipelines.steps.bind_parts import bind_parts
 
 MAKE_RIG = r'''
 import sys, bpy

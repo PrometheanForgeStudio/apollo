@@ -4,11 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import drawing, workflow, workflow_library
-from tools.core.assets import Library
-from tools.core.pipeline import run
-from tools.core.providers import default_registry
-from tools.core.providers.godot import godot_exe
+from muse import drawing, workflow_library
+from hephaestus import workflow
+from hephaestus.assets import Library
+from hephaestus.pipeline import run
+from hephaestus.providers import default_registry
+from apollo_games.providers.godot import godot_exe
 
 SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
        '<rect x="24" y="22" width="16" height="38" fill="#7a8ba3" stroke="#22161f" stroke-width="2.2"/></svg>')

@@ -2,9 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import notes, pipelines
-from tools.core.assets import Library
-from tools.core.providers.blender import script_error
+from muse import notes, pipelines
+from hephaestus.assets import Library
+from muse.providers.blender import script_error
 
 
 class NotesTest(unittest.TestCase):

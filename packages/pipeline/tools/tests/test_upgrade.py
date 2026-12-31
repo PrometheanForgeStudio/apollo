@@ -2,7 +2,7 @@
 
 import unittest
 
-from tools.core.cli.upgrade import _parse_version, _version_ok, UPGRADE_MINIMUMS
+from muse.cli.upgrade import _parse_version, _version_ok, UPGRADE_MINIMUMS
 
 
 class ParseVersionTest(unittest.TestCase):

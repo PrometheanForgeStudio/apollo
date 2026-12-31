@@ -4,13 +4,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import optin, pipelines
+from hephaestus import optin
+from muse import pipelines
 
-from tools.core.components import installer as components
-from tools.core.hardware import probe
-from tools.core.providers import (SUITABLE, REDUCED, UNSUPPORTED, OTHER_MACHINE, ProviderStatus, assess,
-                                  default_registry)
-from tools.core.providers.hunyuan import Hunyuan3D
+from muse.components import installer as components
+from hephaestus.hardware import probe
+from hephaestus.providers import SUITABLE, REDUCED, UNSUPPORTED, OTHER_MACHINE, ProviderStatus, assess, default_registry
+from muse.providers.hunyuan import Hunyuan3D
 
 
 class HunyuanTests(unittest.TestCase):
@@ -84,9 +84,9 @@ class HunyuanTests(unittest.TestCase):
 
         ctx = mock.Mock(inputs={"image": str(picture)}, work_dir=self.root, params={"seed": 7}, log=self.root / "log",
                         timeout_s=60, cancelled=lambda: False)
-        with mock.patch("tools.core.hunyuan_setup.missing", return_value=[]), \
-                mock.patch("tools.core.hunyuan_setup.linux", return_value=False), \
-                mock.patch("tools.core.procs.run", side_effect=fake):
+        with mock.patch("muse.hunyuan_setup.missing", return_value=[]), \
+                mock.patch("muse.hunyuan_setup.linux", return_value=False), \
+                mock.patch("hephaestus.procs.run", side_effect=fake):
             out = Hunyuan3D().run(ctx)
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0][0][-2:], ["--seed", "7"])
@@ -106,9 +106,9 @@ class HunyuanTests(unittest.TestCase):
 
         ctx = mock.Mock(inputs={"image": str(picture)}, work_dir=self.root, params={"seed": 7}, log=self.root / "log",
                         timeout_s=60, cancelled=lambda: False)
-        with mock.patch("tools.core.hunyuan_setup.missing", return_value=[]), \
-                mock.patch("tools.core.hunyuan_setup.linux", return_value=True), \
-                mock.patch("tools.core.procs.run", side_effect=fake):
+        with mock.patch("muse.hunyuan_setup.missing", return_value=[]), \
+                mock.patch("muse.hunyuan_setup.linux", return_value=True), \
+                mock.patch("hephaestus.procs.run", side_effect=fake):
             out = Hunyuan3D().run(ctx)
         self.assertEqual(calls[0][0][1].name, "generate_official.py")
         self.assertEqual(calls[0][1]["HF_HUB_OFFLINE"], "1")
@@ -118,13 +118,13 @@ class HunyuanTests(unittest.TestCase):
         optin.accept("hunyuan3d", "US")
         picture = self.root / "photo.jpg"
         picture.write_bytes(b"\xff\xd8\xff" + bytes(40))
-        with mock.patch("tools.core.hunyuan_setup.missing", return_value=[]), \
+        with mock.patch("muse.hunyuan_setup.missing", return_value=[]), \
                 self.assertRaisesRegex(RuntimeError, "cut-out"):
             Hunyuan3D().run(mock.Mock(inputs={"image": str(picture)}))
 
     def test_the_prop_pipeline_cuts_the_subject_out_for_it(self):
         params = {"source": "image", "image": "a.png", "provider.source": "hunyuan3d"}
-        with mock.patch("tools.core.providers.birefnet.BirefNet.detect", return_value=ProviderStatus(False)):
+        with mock.patch("muse.providers.birefnet.BirefNet.detect", return_value=ProviderStatus(False)):
             stages = {s.id: s for s in pipelines.get("prop-3d").build(params)}
         self.assertEqual(stages["source"].provider, "hunyuan3d")
         self.assertEqual(stages["source"].inputs["image"], "cutout:image")

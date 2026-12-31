@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from tools.core import notes
+from muse import notes
 
 
 class NoteAnchor(unittest.TestCase):

@@ -2,7 +2,7 @@
 
 import unittest
 
-from tools.core import motion_bvh
+from muse import motion_bvh
 
 
 def t_pose() -> dict:

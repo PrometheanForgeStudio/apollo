@@ -15,14 +15,15 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import glb, licensing, storage
-from tools.core.approvals import pending_approvals, set_approval
-from tools.core.assets import AssetNotFound, Library
-from tools.core.hardware import Accelerator, Hardware
-from tools.core.licensing import LicenceRecord, combine, worst
-from tools.core.pipeline import ParamSpec, Pipeline, PlanError, Stage, run, validate_dag
-from tools.core.pipelines.steps.package import package_model
-from tools.core.pipelines.steps.engine_verdicts import unreal_verdict
+from muse import glb
+from hephaestus import licensing, storage
+from hephaestus.approvals import pending_approvals, set_approval
+from hephaestus.assets import AssetNotFound, Library
+from hephaestus.hardware import Accelerator, Hardware
+from hephaestus.licensing import LicenceRecord, combine, worst
+from hephaestus.pipeline import ParamSpec, Pipeline, PlanError, Stage, run, validate_dag
+from muse.pipelines.steps.package import package_model
+from apollo_games.pipelines.steps.engine_verdicts import unreal_verdict
 
 
 PILLOW = importlib.util.find_spec("PIL") is not None
@@ -41,10 +42,10 @@ def run_to_completion(lib, asset_id, version, pipe, reg, log=lambda m: None):
         lib.save_version(rec)
         rec = run(lib, asset_id, version, pipe, reg, log=log)
     return rec
-from tools.core.providers import (EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Capability,
-                                  Provider, ProviderStatus, Registry, Requirements, StageContext, StageOutput,
-                                  assess, default_registry)
-from tools.core.providers.pixal3d import Pixal3D
+from hephaestus.providers import (
+    EXTERNAL, NOT_INSTALLED, OTHER_MACHINE, REDUCED, SUITABLE, UNSUPPORTED, Capability, Provider, ProviderStatus,
+    Registry, Requirements, StageContext, StageOutput, assess, default_registry)
+from muse.providers.pixal3d import Pixal3D
 
 
 # --- a tiny GLB writer for fixtures ---------------------------------------------------------------
@@ -162,12 +163,12 @@ class ValidationTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
 
     def test_good_prop_passes(self):
-        from tools.core.validation import validate_prop_3d
+        from muse.validation import validate_prop_3d
         r = validate_prop_3d(make_glb(self.tmp / "a.glb", BOX, BOX_IDX), {"max_triangles": 100, "target_height_m": 1.0})
         self.assertTrue(r.passed, [c for c in r.checks if c.status == "fail"])
 
     def test_budget_height_and_external_texture_fail(self):
-        from tools.core.validation import validate_prop_3d
+        from muse.validation import validate_prop_3d
         extra = {"images": [{"uri": "albedo.png"}], "textures": [{"source": 0}]}
         r = validate_prop_3d(make_glb(self.tmp / "b.glb", BOX, BOX_IDX, extra_doc=extra),
                              {"max_triangles": 3, "target_height_m": 2.0})
@@ -178,7 +179,7 @@ class ValidationTest(unittest.TestCase):
         self.assertFalse(r.passed)
 
     def test_godot_verdict_ignores_exit_code_and_fails_without_imported_files(self):
-        from tools.core.validation import validate_godot_import
+        from muse.validation import validate_godot_import
         # What Godot 4.7.2 leaves after a failed import that still exits 0: no imported scene, errors in the log.
         bad = validate_godot_import({"exit_code": 0, "imported_files": [], "load": {}, "errors": ["ERROR: glTF: invalid header"]}, 1.0)
         self.assertFalse(bad.passed)
@@ -189,7 +190,7 @@ class ValidationTest(unittest.TestCase):
         self.assertTrue(good.passed, [c for c in good.checks if c.status == "fail"])
 
     def test_missing_normals_is_a_warning_only(self):
-        from tools.core.validation import validate_prop_3d
+        from muse.validation import validate_prop_3d
         r = validate_prop_3d(make_glb(self.tmp / "c.glb", BOX, BOX_IDX, normals=False), {})
         self.assertTrue(r.passed)
         self.assertEqual(r.counts()["warning"], 1)
@@ -197,7 +198,7 @@ class ValidationTest(unittest.TestCase):
     @unittest.skipUnless(PILLOW, "Pillow not installed")
     def test_2d_block_size_and_palette(self):
         from PIL import Image
-        from tools.core.validation import validate_2d
+        from muse.validation import validate_2d
         img = self.tmp / "sprite.png"
         Image.new("RGBA", (32, 32), (10, 20, 30, 255)).save(img)
         r = validate_2d(img, {"max_colors": 256})
@@ -209,7 +210,7 @@ class ValidationTest(unittest.TestCase):
     @unittest.skipUnless(PILLOW, "Pillow not installed")
     def test_2d_palette_too_many_colours_fails(self):
         from PIL import Image
-        from tools.core.validation import validate_2d
+        from muse.validation import validate_2d
         img = self.tmp / "many.png"
         im = Image.new("RGB", (20, 15))
         for y in range(15):
@@ -222,7 +223,7 @@ class ValidationTest(unittest.TestCase):
         self.assertFalse(r.passed)
 
     def test_2d_without_pillow_skips(self):
-        from tools.core.validation import validate_2d
+        from muse.validation import validate_2d
         img = self.tmp / "x.png"
         with mock.patch.dict(sys.modules, {"PIL": None, "PIL.Image": None}):
             r = validate_2d(img, {})
@@ -230,7 +231,7 @@ class ValidationTest(unittest.TestCase):
         self.assertTrue(r.passed)
 
     def test_audio_true_peak_and_loudness(self):
-        from tools.core.validation import validate_audio
+        from muse.validation import validate_audio
         r = validate_audio(self.tmp / "music.wav", {"target_lufs": -24.0, "loudness_tolerance": 2.0},
                            processing={"loudness": {"true_peak_dbtp": -2.0, "integrated_lufs": -24.0}})
         self.assertTrue(r.passed, [c for c in r.checks if c.status == "fail"])
@@ -239,7 +240,7 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("audio.loudness", ids)
 
     def test_audio_true_peak_over_limit_fails(self):
-        from tools.core.validation import validate_audio
+        from muse.validation import validate_audio
         r = validate_audio(self.tmp / "music.wav", {},
                            processing={"loudness": {"true_peak_dbtp": -0.5}})
         tp = [c for c in r.checks if c.id == "audio.true-peak"][0]
@@ -247,7 +248,7 @@ class ValidationTest(unittest.TestCase):
         self.assertFalse(r.passed)
 
     def test_unreal_import_validation(self):
-        from tools.core.validation import validate_unreal_import
+        from muse.validation import validate_unreal_import
         r = validate_unreal_import({"meshes": 2, "skeletons": 0, "materials": 1, "animations": 3,
                                     "errors": [], "warnings": []})
         self.assertTrue(r.passed, [c for c in r.checks if c.status == "fail"])
@@ -256,7 +257,7 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("unreal.errors", ids)
 
     def test_unreal_import_validation_fails_without_meshes(self):
-        from tools.core.validation import validate_unreal_import
+        from muse.validation import validate_unreal_import
         r = validate_unreal_import({"meshes": 0, "skeletons": 0, "materials": 0, "animations": 0,
                                     "errors": ["import failed"], "warnings": []})
         tp = [c for c in r.checks if c.id == "unreal.import"][0]
@@ -361,7 +362,7 @@ class RegistryTest(unittest.TestCase):
             self.assertIsInstance(status, ProviderStatus)
 
     def test_plugins_only_from_env(self):
-        from tools.core.plugins import load_plugins
+        from hephaestus.plugins import load_plugins
         reg = Registry()
         with mock.patch.dict(os.environ, {"APOLLO_PLUGINS": ""}):
             self.assertEqual(load_plugins(reg), [])
@@ -401,7 +402,7 @@ class EngineTest(unittest.TestCase):
     def setUp(self):
         self.lib = Library(Path(tempfile.mkdtemp()))
         self.asset = self.lib.create("Thing")
-        self.probe = mock.patch("tools.core.pipeline.planning.probe", return_value=hw())
+        self.probe = mock.patch("hephaestus.pipeline.planning.probe", return_value=hw())
         self.probe.start()
 
     def tearDown(self):
@@ -607,7 +608,7 @@ class RealProp3dTest(unittest.TestCase):
     """End to end with real Blender (and Godot when present). Takes ~10 s."""
 
     def test_crate_pipeline(self):
-        from tools.core import pipelines
+        from muse import pipelines
         lib = Library(Path(tempfile.mkdtemp()))
         asset = lib.create("Test crate")
         v = lib.new_version(asset["id"], "prop-3d", {"source": "procedural", "recipe": "crate", "seed": 3,
@@ -633,7 +634,7 @@ class RealPreviewThumbnailTest(unittest.TestCase):
     @unittest.skipUnless(PILLOW, "Pillow not installed")
     def test_preview_has_visible_pixels(self):
         from PIL import Image
-        from tools.core import pipelines
+        from muse import pipelines
 
         tmp = Path(tempfile.mkdtemp())
         lib = Library(tmp)
@@ -700,7 +701,7 @@ class InterruptedTest(unittest.TestCase):
     def test_live_lock_owner_is_not_interrupted(self):
         import subprocess
         lock = self.lib.version_dir(self.asset["id"], self.version) / ".lock"
-        code = ("import sys, time; from pathlib import Path; from tools.core.storage import FileLock\n"
+        code = ("import sys, time, tools; from pathlib import Path; from hephaestus.storage import FileLock\n"
                 "with FileLock(Path(sys.argv[1])):\n    print('held', flush=True); time.sleep(30)")
         holder = subprocess.Popen([sys.executable, "-c", code, str(lock)], stdout=subprocess.PIPE,
                                   cwd=Path(__file__).resolve().parents[2])
@@ -749,7 +750,7 @@ class CharacterValidationTest(unittest.TestCase):
         return path
 
     def test_rigged_character_passes(self):
-        from tools.core import validation
+        from muse import validation
         path = self._make_mesh("rigged", skinned=True)
         report = validation.validate_character_3d(path, {"max_triangles": 20000, "max_texture_px": 2048})
         self.assertTrue(report.passed, report.to_dict())
@@ -758,7 +759,7 @@ class CharacterValidationTest(unittest.TestCase):
         self.assertEqual(skin.measured, 1)
 
     def test_unrigged_character_fails(self):
-        from tools.core import validation
+        from muse import validation
         path = self._make_mesh("unrigged", skinned=False)
         report = validation.validate_character_3d(path, {"max_triangles": 20000, "max_texture_px": 2048})
         self.assertFalse(report.passed, report.to_dict())
@@ -774,7 +775,7 @@ class RealCharacterRigTest(unittest.TestCase):
     """End to end: import a mesh, rig it with Blender Rigify, package it. Takes ~10 s."""
 
     def test_character_pipeline(self):
-        from tools.core import pipelines
+        from muse import pipelines
         lib = Library(Path(tempfile.mkdtemp()))
         asset = lib.create("Test character", category="character")
         mesh = make_glb(Path(tempfile.mkdtemp()) / "char.glb", BOX, BOX_IDX)
@@ -821,7 +822,7 @@ class TierBudgetTest(unittest.TestCase):
     """The triangle budget comes from the asset's detail tier unless somebody typed one."""
 
     def run_params(self, given=None, carried=None, pipeline="prop-3d", **asset):
-        from tools.core import pipelines
+        from muse import pipelines
         return pipelines.run_params(pipeline, carried or {}, given or {}, {"category": "prop", **asset})
 
     def test_the_tier_fills_an_empty_budget(self):
@@ -856,8 +857,8 @@ class MobileTargetTest(unittest.TestCase):
     def test_the_limits_are_advice_about_triangles_and_textures(self):
         from types import SimpleNamespace
 
-        from tools.core import quality
-        from tools.core.validation import Report
+        from muse import quality
+        from muse.validation import Report
 
         def checks(triangles, pixels, target="mobile"):
             report = Report("prop-3d", "x")
@@ -876,7 +877,7 @@ class RealRebuildTest(unittest.TestCase):
     """A heavy broken mesh is rebuilt within budget, placed on the ground and carried to export."""
 
     def test_broken_import_is_rebuilt(self):
-        from tools.core import pipelines
+        from muse import pipelines
         tmp = Path(tempfile.mkdtemp())
         lib = Library(tmp)
         asset = lib.create("Broken cube")
@@ -932,7 +933,7 @@ class RealUprightTest(unittest.TestCase):
         self.assertEqual(self.process(tilted_box(tmp / "box.glb", 0, 25, 0), upright=False)[0], False)
 
     def test_a_brief_is_approved_as_concept_then_views_before_the_mesh(self):
-        from tools.core import pipelines
+        from muse import pipelines
 
         def build(**params):
             return {s.id: s for s in pipelines.get("prop-3d-from-brief").build({"name": "x", **params})}
@@ -954,7 +955,7 @@ class RealUprightTest(unittest.TestCase):
         self.assertEqual(["image"], list(single["source"].inputs))
 
     def test_only_generated_models_are_straightened_unless_asked(self):
-        from tools.core import pipelines
+        from muse import pipelines
 
         def upright(pipeline, **params):
             stages = pipelines.get(pipeline).build({"name": "x", "path": "a.glb", "image": "a.png", **params})

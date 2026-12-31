@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import klein, sdcpp_setup
+from muse import klein, sdcpp_setup
 
 
 class SdcppTest(unittest.TestCase):

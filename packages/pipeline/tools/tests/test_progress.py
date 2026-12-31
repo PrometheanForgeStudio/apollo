@@ -5,11 +5,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core.assets import Library
-from tools.core.pipeline import Pipeline, Stage, run
-from tools.core.progress import History, Reporter, add_usual, diffusion_step, engine_step
-from tools.core.providers import StageOutput, default_registry
-from tools.core.storage import read_json, write_json
+from hephaestus.assets import Library
+from hephaestus.pipeline import Pipeline, Stage, run
+from hephaestus.progress import History, Reporter, add_usual, diffusion_step, engine_step
+from hephaestus.providers import StageOutput, default_registry
+from hephaestus.storage import read_json, write_json
 
 ENGINE = """[1/6] preprocess a.png
 [3/6] shape SLAT flow (LR 512 -> upsample -> HR 1024 cascade)
@@ -85,7 +85,7 @@ class Estimates(unittest.TestCase):
         self.assertEqual(data["label"], "Stage 1 of 2: Make the mesh")
         self.assertAlmostEqual(data["remaining_s"], 200, delta=2)
         self.assertTrue(data["until_approval"])
-        with mock.patch("tools.core.progress.time.monotonic", return_value=time.monotonic() + 500):
+        with mock.patch("hephaestus.progress.time.monotonic", return_value=time.monotonic() + 500):
             late = reporter.snapshot()
         self.assertTrue(late["slow"])
         self.assertIsNone(late["remaining_s"])
@@ -105,7 +105,7 @@ class Estimates(unittest.TestCase):
         row = {"id": "source", "capability": "mesh", "provider": "maker"}
         log.write_text(ENGINE[:ENGINE.index("[5/6]")])
         reporter.stage(row, [], [], False, log, engine_step)
-        with mock.patch("tools.core.progress.time.monotonic", return_value=time.monotonic() + 5000):
+        with mock.patch("hephaestus.progress.time.monotonic", return_value=time.monotonic() + 5000):
             before = reporter.snapshot()["fraction"]
             log.write_text(ENGINE)
             self.assertGreater(reporter.snapshot()["fraction"], before)

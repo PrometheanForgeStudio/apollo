@@ -11,12 +11,12 @@ from array import array
 from pathlib import Path
 from unittest import mock
 
-from tools.core import acestep_setup, moss_setup, pipelines, sound
-from tools.core.assets import Library
-from tools.core.pipeline import run
-from tools.core.providers import default_registry
-from tools.core.providers.sfx_synth import PRESETS, render
-from tools.core.storage import read_json
+from muse import acestep_setup, moss_setup, pipelines, sound
+from hephaestus.assets import Library
+from hephaestus.pipeline import run
+from hephaestus.providers import default_registry
+from muse.providers.sfx_synth import PRESETS, render
+from hephaestus.storage import read_json
 
 FFMPEG = shutil.which("ffmpeg")
 
@@ -115,7 +115,7 @@ class PipelineTest(unittest.TestCase):
                          log=lambda _: None)
             if record["status"] != "awaiting-approval":
                 break
-            from tools.core.approvals import pending_approvals, set_approval
+            from hephaestus.approvals import pending_approvals, set_approval
             for gate in pending_approvals(record):
                 set_approval(record, gate["stage_id"], gate["when"], "approved")
             self.library.save_version(record)

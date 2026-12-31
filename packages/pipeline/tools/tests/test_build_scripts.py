@@ -6,9 +6,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import build_scripts, sandbox
-from tools.core.assets import Library
-from tools.core.providers.blender import blender_exe
+from muse import build_scripts
+from hephaestus import sandbox
+from hephaestus.assets import Library
+from muse.providers.blender import blender_exe
 
 
 @unittest.skipUnless(blender_exe(), "Blender is not installed")

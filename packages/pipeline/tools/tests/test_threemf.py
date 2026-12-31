@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from tools.core import threemf
+from muse import threemf
 from tools.tests.test_finishes import make_glb
 
 # a unit right triangle in the glTF x/y plane (facing +z)

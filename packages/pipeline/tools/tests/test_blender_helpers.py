@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import unittest
 
-from tools.core import blender_helpers
+from muse import blender_helpers
 
 
 class Helpers(unittest.TestCase):

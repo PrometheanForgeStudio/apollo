@@ -4,12 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.workflow import versions
-from tools.core import workflow
-from tools.core.assets import Library
-from tools.core.imageops import lists
-from tools.core.pipeline import PlanError, run
-from tools.core.providers import default_registry
+from muse.workflow import versions
+from hephaestus import workflow
+from hephaestus.assets import Library
+from muse.imageops import lists
+from hephaestus.pipeline import PlanError, run
+from hephaestus.providers import default_registry
 
 try:
     from PIL import Image

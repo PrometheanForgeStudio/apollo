@@ -12,14 +12,15 @@ import zlib
 from pathlib import Path
 from unittest import mock
 
-from tools.core import pipelines, procs
-from tools.core import glb as glb_reader
-from tools.core import pixal3d_setup as setup
-from tools.core import pixal3d_shape_patch
-from tools.core.providers.trellis import Trellis
-from tools.core.providers import StageContext, default_registry
-from tools.core.providers.blender import BlenderLods, BlenderProcedural, BlenderProcessor, BlenderProps
-from tools.core.providers.pixal3d import Pixal3D, face_front, has_alpha
+from muse import pipelines
+from hephaestus import procs
+from muse import glb as glb_reader
+from muse import pixal3d_setup as setup
+from muse import pixal3d_shape_patch
+from muse.providers.trellis import Trellis
+from hephaestus.providers import StageContext, default_registry
+from muse.providers.blender import BlenderLods, BlenderProcedural, BlenderProcessor, BlenderProps
+from muse.providers.pixal3d import Pixal3D, face_front, has_alpha
 
 
 def png(colour_type: int) -> bytes:

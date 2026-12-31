@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import sandbox
+from hephaestus import sandbox
 
 PROBE = """
 import json, os, socket, subprocess, sys

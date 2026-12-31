@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import pipelines
-from tools.core.providers.sprite import SCRIPT, SpriteProcess
-from tools.lib.ai_defaults import mlx_venv_python
+from muse import pipelines
+from muse.providers.sprite import SCRIPT, SpriteProcess
+from muse.lib.ai_defaults import mlx_venv_python
 
 
 def plan(**params):

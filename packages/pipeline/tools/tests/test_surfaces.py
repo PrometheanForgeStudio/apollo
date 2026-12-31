@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import pipelines
+from muse import pipelines
 
 PIL = importlib.util.find_spec("PIL") is not None
 
@@ -54,7 +54,7 @@ class PixelTest(unittest.TestCase):
         self.slope.putdata([(x * 3 + rng.randint(0, 6),) * 3 for y in range(64) for x in range(64)])
 
     def test_a_seam_is_found_and_closed(self):
-        from tools.core import surfaces
+        from muse import surfaces
 
         self.assertFalse(surfaces.seam(self.slope)["left-right"]["clean"])
         joined = surfaces.seamless(self.slope)
@@ -64,7 +64,7 @@ class PixelTest(unittest.TestCase):
     def test_a_sheet_becomes_an_atlas_without_its_empty_cells(self):
         from PIL import Image
 
-        from tools.core import surfaces
+        from muse import surfaces
 
         sheet = Image.new("RGBA", (96, 32), (0, 0, 0, 0))
         sheet.paste((255, 0, 0, 255), (0, 0, 32, 32))
@@ -81,7 +81,7 @@ class PixelTest(unittest.TestCase):
     def test_a_flat_surface_has_a_flat_normal(self):
         from PIL import Image
 
-        from tools.core import surfaces
+        from muse import surfaces
 
         Image.new("RGB", (64, 64), (128, 90, 40)).save(self.dir / "flat.png")
         layout = surfaces.material(self.dir / "flat.png", 64, True, 1.0, 0.5, 0.0, self.dir / "out")

@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import glb, pipelines
-from tools.core.providers import ProviderStatus
-from tools.core.providers.birefnet import BirefNet
-from tools.core.providers.pixel_match import PixelMatch
-from tools.core.pipelines.steps.unity_bone_names import _UNITY_NAMES
+from muse import glb, pipelines
+from hephaestus.providers import ProviderStatus
+from muse.providers.birefnet import BirefNet
+from muse.providers.pixel_match import PixelMatch
+from muse.pipelines.steps.unity_bone_names import _UNITY_NAMES
 
 
 class CharacterPipelineTest(unittest.TestCase):

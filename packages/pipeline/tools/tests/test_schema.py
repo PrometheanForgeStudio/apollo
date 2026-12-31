@@ -6,8 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
-from tools.lib.paths import REPO_ROOT
-from tools.lib.schema import schema
+from hephaestus.lib.paths import REPO_ROOT
+from apollo_games.lib.schema import schema
 
 
 def _find(node, *path):

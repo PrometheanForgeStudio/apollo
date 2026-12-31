@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from tools.core import pipelines
+from muse import pipelines
 
 
 def _plan(pipeline: str, **params) -> dict:

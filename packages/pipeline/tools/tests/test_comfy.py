@@ -10,11 +10,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from tools.core import comfy, pipeline, workflow
-from tools.core.assets import Library
-from tools.core.comfy import client
-from tools.core.comfy.prepare import prepare
-from tools.core.providers import default_registry
+from hephaestus import comfy, pipeline, workflow
+from hephaestus.assets import Library
+from hephaestus.comfy import client
+from hephaestus.comfy.prepare import prepare
+from hephaestus.providers import default_registry
 
 PNG = b"\x89PNG\r\n\x1a\nstand-in"
 PROMPT_ID = "11111111-2222-3333-4444-555555555555"

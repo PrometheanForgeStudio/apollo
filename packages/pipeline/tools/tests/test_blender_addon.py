@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.blender_addon import apollo_assets
+from muse.blender_addon import apollo_assets
 
 
 class Models(unittest.TestCase):

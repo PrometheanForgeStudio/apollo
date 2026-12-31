@@ -9,10 +9,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import claude_acp_setup as claude_acp
-from tools.core.components import installer as components
-from tools.core.components import motion, python_env
-from tools.core import pixal3d_setup as pixal
+from muse import claude_acp_setup as claude_acp
+from muse.components import installer as components
+from muse.components import motion
+from hephaestus.components import python_env
+from muse import pixal3d_setup as pixal
 
 
 class ComponentsTest(unittest.TestCase):

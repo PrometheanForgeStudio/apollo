@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import finishes, glb
+from muse import finishes, glb
 
 
 def make_glb(path, doc, binary=b""):

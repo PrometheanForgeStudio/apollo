@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.core import nodes, pipeline, workflow
-from tools.core.assets import Library
-from tools.core.nodes import grouping
-from tools.core.providers import default_registry
+from hephaestus import nodes, pipeline, workflow
+from hephaestus.assets import Library
+from hephaestus.nodes import grouping
+from hephaestus.providers import default_registry
 
 PACK = '''import apollo
 from pathlib import Path
@@ -164,7 +164,7 @@ class EngineStaysApartTest(unittest.TestCase):
     """Another app is to be built on the node engine, so it imports nothing of the game studio."""
 
     def test_imports(self):
-        allowed = {"tools.core.licensing", "tools.core.profile", "tools.core.trust", "tools.core.nodes"}
+        allowed = {"hephaestus.licensing", "hephaestus.profile", "hephaestus.trust", "hephaestus.nodes"}
         for path in Path(nodes.__file__).parent.glob("*.py"):
             for statement in ast.walk(ast.parse(path.read_text("utf-8"))):
                 if isinstance(statement, ast.ImportFrom) and (statement.module or "").startswith("tools"):

@@ -8,11 +8,11 @@ import time
 import unittest
 from pathlib import Path
 
-from tools.core.pipeline import PlanError
-from tools.core.providers.agent import Agent
-from tools.core.providers.contract import StageContext
-from tools.core.workflow.compiler import compile_workflow
-from tools.core.workflow.editor import node_types
+from hephaestus.pipeline import PlanError
+from muse.providers.agent import Agent
+from hephaestus.providers.contract import StageContext
+from hephaestus.workflow.compiler import compile_workflow
+from hephaestus.workflow.editor import node_types
 
 
 def graph(nodes, edges=()):

@@ -8,11 +8,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core.approvals import PENDING, set_approval
-from tools.core.assets import Library
-from tools.core.pipeline import PlanError, plan
-from tools.core.pipelines import get
-from tools.core.providers import default_registry
+from hephaestus.approvals import PENDING, set_approval
+from hephaestus.assets import Library
+from hephaestus.pipeline import PlanError, plan
+from muse.pipelines import get
+from hephaestus.providers import default_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 

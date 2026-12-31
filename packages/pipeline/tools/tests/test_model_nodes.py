@@ -3,9 +3,10 @@
 import unittest
 from importlib.util import find_spec
 
-from tools.core import acestep_setup, workflow
-from tools.core.providers.kimodo import mixamo_names
-from tools.core.providers.registry import default_registry
+from muse import acestep_setup
+from hephaestus import workflow
+from muse.providers.kimodo import mixamo_names
+from hephaestus.providers.registry import default_registry
 
 NODES = ["audio.speak", "audio.clone", "audio.transcribe", "audio.separate", "audio.change-voice", "audio.repaint",
          "image.depth", "image.pose", "image.estimate-material", "image.layers", "image.camera-views",
@@ -30,7 +31,7 @@ class ModelNodeTest(unittest.TestCase):
     def test_patches_marked_together_are_one_part(self):
         import numpy as np
 
-        from tools.core.ai_scripts.parts.run import parts
+        from muse.ai_scripts.parts.run import parts
 
         # Six patches in a row. Two views mark the first three as one region and the next two as
         # another; no view shows the last one, so it goes with its neighbour.

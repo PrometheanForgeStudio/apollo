@@ -43,7 +43,7 @@ All of it inside the open project.
 
 ## Engine adapter
 
-Extend `packages/pipeline/tools/core/engines.py`, which today only describes import checks.
+Extend `packages/apollo/src/apollo_games/engines.py`, which today only describes import checks.
 
 | Operation | Godot | Unreal (5.8 and later) |
 |---|---|---|
@@ -241,7 +241,7 @@ The editor was not started.
    repository, so the import check cannot work. Its tests use a fake provider.
 2. The provider does not find an installed engine: it reports "not installed" on this Mac unless
    `APOLLO_UNREAL` is set.
-3. `tools/validate/unreal.py` imports `tools.unreal`, `tools.content` and `tools.asset`, which are
+3. `packages/apollo/src/apollo_games/validate/unreal.py` imports `tools.unreal`, `tools.content` and `tools.asset`, which are
    not in this repository.
 4. `studio/connected.py` looks for an Unreal MCP server on port 8737; Epic's uses 8000.
 
@@ -267,7 +267,7 @@ written answer first.
 6. A listing its seller closed to AI (`isAiForbidden`), or whose flag is missing, is never brought
    in.
 
-Built (`tools/core/market.py`, source `fab`): search and download of **free glTF** listings, not
+Built (`packages/muse/src/muse/market.py`, source `fab`): search and download of **free glTF** listings, not
 mature ones. The download waits for a person, who sees that listing's licence and the Fab EULA;
 approving it accepts them. There is no one-off acceptance for all of Fab. Search and details were checked against the live service. **No file
 has been downloaded**, because that states a licence was accepted.
@@ -337,7 +337,7 @@ Each ends with something a person can use, and a line in `AGENT_HANDOFF.md` sayi
 - Done when: the exported build runs outside Apollo. Gaps found here are fixed before phase 5.
 
 ### 5. Unreal (built 2026-12-27)
-- How: the import check is `tools/core/unreal_check.py`; engines are found where the Epic
+- How: the import check is `packages/apollo/src/apollo_games/unreal_check.py`; engines are found where the Epic
   Launcher puts them; a C++ template; Play compiles, runs `-game`, runs `Project.` automation
   tests and packages for this machine. The dead `validate unreal` command is removed.
 - Pictures and input come from Apollo's own plugin (`studio/unreal_capture/`), loaded from outside

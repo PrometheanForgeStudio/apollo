@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import unittest
 
-from tools.core import workflow
-from tools.core.pipeline import PlanError
+from hephaestus import workflow
+from hephaestus.pipeline import PlanError
 
 
 def graph(*nodes, edges=(), **more):

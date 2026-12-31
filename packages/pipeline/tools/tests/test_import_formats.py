@@ -2,9 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.core import glb
-from tools.core.providers.blender import blender_exe
-from tools.core.providers.importer import MODELS, take_model
+from muse import glb
+from muse.providers.blender import blender_exe
+from muse.providers.importer import MODELS, take_model
 
 # A tetrahedron 100 units on a side.
 CORNERS = [(0, 0, 0), (100, 0, 0), (0, 100, 0), (0, 0, 100)]

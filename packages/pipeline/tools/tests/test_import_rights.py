@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import unittest
 
-from tools.core.licensing import CLASSIFICATIONS, combine
-from tools.core.pipelines import PIPELINES
-from tools.core.pipelines.builtin.views import brush_stages
-from tools.core.providers.importer import _declared
+from hephaestus.licensing import CLASSIFICATIONS, combine
+from muse.pipelines import PIPELINES
+from muse.pipelines.builtin.views import brush_stages
+from muse.providers.importer import _declared
 
 DECLARED = "declared by the user, not verified"
 
