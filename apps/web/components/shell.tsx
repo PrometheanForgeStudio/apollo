@@ -5,6 +5,7 @@ import { ShellProvider } from "@workspace/app-shell/shell"
 
 import { Logo } from "@/components/logo"
 import { FEATURES, isDisabledPath } from "@/features"
+import "@/lib/plugin-modules"
 
 // The keys this browser already has its project under.
 configureStudio({ storagePrefix: "apollo" })

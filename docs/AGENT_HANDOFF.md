@@ -2,10 +2,22 @@
 
 ## 2027-01-01: catalogs, UniRig and Blender MCP after muse moved out
 
-- `muse` halves: muse#4 (skills on roles and `agent.run`), muse#2 (UniRig), muse#3 (Blender MCP).
-- Apollo halves: #34, #35, #37. #34 and #37 fail CI until a `muse` release has those, and its
-  pin in `app.json` is moved on the branch. #35 passes but needs the pin too before its command works.
-- Test a branch against a `muse` branch with `APOLLO_MUSE=<its worktree>`.
+- The `muse` halves are released as v0.3.0 (muse#4, #2, #3), which `app.json` pins.
+- Apollo halves: #34, #35, #37. The template half is prometheus-shadcn#66, merged; `.template.json`
+  is not moved yet (`update-app`).
+- UniRig has never run on an NVIDIA card; Blender MCP has had no live session.
+
+## 2027-01-01: web code moves into the plugins (owner's decision)
+
+- First page done: `/runs/` is drawn by `muse` v0.2.0 (`src/index.tsx` there, built `web/` committed).
+- For the next page: share what it imports in `apps/web/lib/plugin-modules.ts`; move the page into
+  `muse/src/`, list the modules in its `web.shared` and the address in `web.replaces`; build with
+  `pnpm build-plugin <muse checkout>`; tag `muse`; pin it here (use the template's `pin-plugin`:
+  Apollo's copy of it is older and gives a wrong hash for a plugin that needs another) and remove
+  Apollo's page. `APOLLO_MUSE=<checkout>` tries it before tagging.
+- `studio-web` moves to `muse` after the last page. Translations are still Apollo's.
+- Apollo has not taken the template's latest changes (`update-app`).
+
 
 ## 2027-01-01: where the restructure stands
 

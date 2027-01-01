@@ -169,6 +169,11 @@ def test_an_address_a_plugin_draws_is_not_missing(tmp_path: Path) -> None:
         for address in ("/runs/", "/runs"):
             answer = client.get(address)
             assert (answer.status_code, answer.text) == (200, "plugin's page"), address
+        # What the app's router asks for ahead of a visit: nothing there, and no error.
+        for asked in ("/runs/__next._tree.txt", "/runs/index.txt"):
+            assert client.get(asked).status_code == 204, asked
+        assert client.get("/runs/other.txt").status_code == 404
+        assert client.get("/other/__next._tree.txt").status_code == 404
         assert client.get("/other/").status_code == 404
         assert client.get("/").text == "home"
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: the Runs page comes from muse
+
+- The Runs page is now part of the muse plugin (v0.2.0). It looks the same.
+
 ## Unreleased: muse is a plugin
 
 - Media, 3D and the studio's server side are no longer part of this repository. Apollo installs
