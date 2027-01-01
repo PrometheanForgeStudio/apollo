@@ -86,6 +86,7 @@ register("hello", (plugin) => {
   plugin.menu({ page: "main", title: "Hello" }) // `icon` and `adminOnly` are optional
   plugin.slot("dashboard", Hello) // also "header", "page.top", "page.bottom"
   plugin.replace("/settings/users/", Hello) // only if listed in `web.replaces`
+  plugin.extend("editor.node.menu", { title: "Hello" }) // a point the app names, see below
 })
 ```
 
@@ -103,6 +104,11 @@ register("hello", (plugin) => {
   responsive classes (`flex` over `sm:hidden`).
 - `register` takes the manifest's `name`. If the function given to it throws, nothing of the
   plugin is registered. A component that throws takes only itself down.
+- **Extension points:** `extend(point, item)` adds to a part of the app that the SDK knows nothing
+  of, such as an app's own editor. That part names the point and says what an item is; an item for
+  a point nothing reads does nothing. In the app, `usePluginExtensions(point)` lists them with
+  their plugin; draw a plugin's component inside `PluginContained`, and catch what its functions
+  throw.
 - The server serves a file only while it is the one that was approved. A plugin loads after those
   it needs, and not at all without them.
 - Installing and removing take effect at once in that tab; other tabs on their next reload.
