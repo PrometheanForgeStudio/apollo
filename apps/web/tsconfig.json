@@ -11,6 +11,11 @@
       "@workspace/i18n/locales/en": [
         "../../packages/i18n/src/locales/en/index.ts"
       ],
+      "@workspace/flow/*": ["../../packages/flow/src/*"],
+      "@workspace/flow-editor/locales/*": [
+        "../../packages/flow-editor/src/locales/*"
+      ],
+      "@workspace/flow-editor/*": ["../../packages/flow-editor/src/*"],
       "@workspace/viewer/*": ["../../packages/viewer/src/*"],
       "@workspace/api-client/*": ["../../packages/api-client/src/*"]
     },

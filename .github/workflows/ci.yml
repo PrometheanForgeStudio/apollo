@@ -39,6 +39,7 @@ jobs:
           }
       - run: pnpm lint
       - run: pnpm check:i18n
+      - run: node --test packages/flow-editor/test/locales.test.mjs
       - run: pnpm typecheck
       - run: pnpm build
 

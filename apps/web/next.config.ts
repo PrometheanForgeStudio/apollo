@@ -17,6 +17,8 @@ const shared: NextConfig = {
     "@workspace/viewer",
     "@workspace/api-client",
     "@workspace/app-shell",
+    "@workspace/flow",
+    "@workspace/flow-editor",
   ],
   // Every route becomes <route>/index.html, served as static files.
   trailingSlash: true,

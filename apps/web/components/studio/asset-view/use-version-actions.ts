@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { done, failed } from "@/components/studio/common"
 import { studio } from "@/lib/studio/api"
 import type { AssetDetail, Run, VersionRecord } from "@/lib/studio/types"
-import { allNodes, type Graph } from "@/lib/studio/workflow"
+import { allNodes, type Graph } from "@workspace/flow-editor/model/workflow"
 
 /** What can be asked of the version on screen. */
 export function useVersionActions({

@@ -7,7 +7,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { Choice, Confirm } from "@/components/studio/common"
 import { studio, StudioError } from "@/lib/studio/api"
 import type { AssetDetail, AssetSummary, Run } from "@/lib/studio/types"
-import { type Graph } from "@/lib/studio/workflow"
+import { type Graph } from "@workspace/flow-editor/model/workflow"
 
 export function RunConfirm({
   running,

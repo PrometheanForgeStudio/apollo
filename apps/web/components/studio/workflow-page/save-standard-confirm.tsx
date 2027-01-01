@@ -5,7 +5,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Confirm, done } from "@/components/studio/common"
 import { studio } from "@/lib/studio/api"
-import { standard, WORKFLOW_ID, type Graph } from "@/lib/studio/workflow"
+import { standard, WORKFLOW_ID, type Graph } from "@workspace/flow-editor/model/workflow"
 
 export function SaveStandardConfirm({
   graph,

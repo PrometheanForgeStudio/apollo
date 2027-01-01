@@ -29,7 +29,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { assetHref, studio, useStudio } from "@/lib/studio/api"
 import { CATEGORIES, ENGINES } from "@/lib/studio/asset-kinds"
 import type { AssetDetail, Run } from "@/lib/studio/types"
-import type { Graph } from "@/lib/studio/workflow"
+import type { Graph } from "@workspace/flow-editor/model/workflow"
 import { StatusBadge } from "./badges"
 import { Choice } from "./common"
 

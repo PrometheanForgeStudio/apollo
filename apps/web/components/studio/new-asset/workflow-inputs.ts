@@ -6,8 +6,8 @@ import {
   type NodeKinds,
   view,
   writeBack,
-} from "@/lib/studio/workflow"
-import { withSubgraphs } from "@/lib/studio/subgraphs"
+} from "@workspace/flow-editor/model/workflow"
+import { withSubgraphs } from "@workspace/flow-editor/model/subgraphs"
 
 /** The first setting that takes this input, which says what kind of thing it is. */
 export function takenBy(graph: Graph, input: string) {

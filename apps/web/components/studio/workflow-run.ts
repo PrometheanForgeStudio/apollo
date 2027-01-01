@@ -7,8 +7,8 @@ import type {
   StageState,
   VersionRecord,
 } from "@/lib/studio/types"
-import type { Graph, GraphNode } from "@/lib/studio/workflow"
-import { flatNodes } from "@/lib/studio/subgraphs"
+import type { Graph, GraphNode } from "@workspace/flow-editor/model/workflow"
+import { flatNodes } from "@workspace/flow-editor/model/subgraphs"
 
 /** Exporting is one node and three stages. */
 const EXPORT = ["engine-import", "engine-check", "package"]

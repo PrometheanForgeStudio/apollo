@@ -1,5 +1,17 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, the workflow editor (branch `feat/flow-editor`)
+
+- `packages/flow-editor` holds the editor, the node card and settings, and the graph model
+  (`model/{workflow,edit,subgraphs}`, once `lib/studio/`). It is built on the template's `packages/flow`.
+- It ships its own strings (`src/locales`, namespace `flowEditor`), merged in by `app-locales/index.ts`
+  and checked by `test/locales.test.mjs`, since `check:i18n` does not read them.
+- Run results, gates and previews stayed in the app: `components/studio/node-run.tsx`, given to the
+  editor as `renderRun`. Wheel families, node icons and uploads are in `editor-host.ts`.
+- The template's wheel names its catch-all family "More nodes", like its paging slice. Apollo passes
+  its own catch-all ("Other"); fix the default in the template.
+- Next in phase 5: `studio-web`.
+
 ## 2026-12-31: restructure, phase 4, studio server, second part (branch `feat/studio-library`)
 
 - `muse_studio` now also has the asset library (`assets/`), its routes (assets, checks, details,

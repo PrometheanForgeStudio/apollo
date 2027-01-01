@@ -6,7 +6,7 @@ import type { Deciding } from "@/components/studio/gates"
 import { useWorkflowRun } from "@/components/studio/workflow-run"
 import { assetHref, useStudio, versionUrl } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
-import type { Graph } from "@/lib/studio/workflow"
+import type { Graph } from "@workspace/flow-editor/model/workflow"
 
 /** The run on the canvas: whose it is, what each node made and what is going on now. */
 export function useShownRun(graph: Graph, own: string) {
