@@ -186,5 +186,64 @@
     "empty": "Nothing is waiting on you.",
     "stageGate": "Stage <code>{{stage}}</code>, gate {{when}} it runs.",
     "lookFirst": "Look at the asset first"
+  },
+  "assetFiles": {
+    "empty": "No model, picture or sound yet.",
+    "fit": "Fit the picture",
+    "fullSize": "Show at full size"
+  },
+  "filePreview": {
+    "nextPage": "Next page",
+    "noPreview": "No preview for this kind of file.",
+    "openRaw": "Open the raw file",
+    "page": "Page {{current}} of {{total}}",
+    "previousPage": "Previous page",
+    "readFailed": "Could not read it: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Empty.",
+    "filter": "Filter this folder",
+    "noFolders": "No readable folders yet. Open a project folder to see its files here.",
+    "title": "Files"
+  },
+  "header": {
+    "openFolder": "Open folder…",
+    "recent": "Recent"
+  },
+  "historyFeed": {
+    "answers": "answers {{id}}: {{text}}",
+    "empty": "No versions yet.",
+    "from": " from {{parent}}",
+    "title": "History",
+    "written": "{{id}} written: {{text}}"
+  },
+  "openFolder": {
+    "empty": "No folders in here.",
+    "path": "Folder path",
+    "up": "Up one folder"
+  },
+  "openProject": {
+    "action": "Open this folder",
+    "title": "Open folder"
+  },
+  "projectPage": {
+    "assetsDirHint": "A folder inside the project, sorted by type. Publishing an asset again moves it here.",
+    "copied_one": "Copied {{count}} assets",
+    "copied_other": "Copied {{count}} assets",
+    "copyFromFolder": "Copy from this folder",
+    "folderMissing": "(that folder doesn't exist)",
+    "forget": "Forget",
+    "forgetTitle": "Forget {{title}}?",
+    "importAssets": "Import assets",
+    "importDescription": "Choose a folder. The assets in it and its subfolders are copied into this project; the originals stay where they are.",
+    "library": "Assets: {{path}}",
+    "noFolder": "Used when no folder is open.",
+    "open": "Open",
+    "openBadge": "Open",
+    "openFolder": "Open folder",
+    "publishedTo": "Published assets go to",
+    "saved": "Saved",
+    "skipped_one": "{{count}} were already here.",
+    "skipped_other": "{{count}} were already here."
   }
 }

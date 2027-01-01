@@ -520,17 +520,7 @@
       "removeDescription": "{{location}} kommer att raderas. Filer som delas med andra installationer blir kvar. Omladdning tar lika lång tid som tidigare.",
       "remove": "Ta bort"
     },
-    "filePreview": {
-      "readFailed": "Kunde inte läsa: {{message}}",
-      "noPreview": "Ingen förhandsgranskning för denna filtyp.",
-      "openRaw": "Öppna råfil",
-      "previousPage": "Föregående sida",
-      "nextPage": "Nästa sida",
-      "page": "Sida {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "Senaste",
-      "openFolder": "Öppna mapp…",
       "openAction": "Öppna",
       "runFinished": "Körning klar",
       "runFailed": "Körning misslyckades",
@@ -552,11 +542,6 @@
       "title": "Livedemo"
     },
     "historyFeed": {
-      "title": "Historik",
-      "empty": "Inga versioner ännu.",
-      "written": "{{id}} skrivet: {{text}}",
-      "answers": "Svar {{id}}: {{text}}",
-      "from": " från {{parent}}",
       "high": " · Höjd {{height}} m",
       "checksPassed_one": "Kontroller godkända, varning {{count}}",
       "checksPassed_other": "Kontroller godkända, varning {{count}}",
@@ -618,16 +603,6 @@
       "external": "Fjärrtjänst",
       "unsupported": "Blockerat"
     },
-    "openFolder": {
-      "up": "En mapp upp",
-      "path": "Mappväg",
-      "empty": "Inga mappar här."
-    },
-    "assetFiles": {
-      "fit": "Anpassa bild",
-      "fullSize": "Visa i originalstorlek",
-      "empty": "Inga modeller, bilder eller ljud ännu."
-    },
     "projectModels": {
       "open": "Från detta projekt",
       "title": "Modeller i detta projekt",
@@ -648,10 +623,8 @@
       "publish": "Publicera {{version}}"
     },
     "openProject": {
-      "title": "Öppna mapp",
       "isProject": "Den här mappen är redan ett Apollo-projekt.",
-      "willCreate": "Apollo skapar en apollo/-mapp i den öppna mappen och sparar varje version. Tillgångar flyttas till spelets assets-mapp vid publicering.",
-      "action": "Öppna denna mapp"
+      "willCreate": "Apollo skapar en apollo/-mapp i den öppna mappen och sparar varje version. Tillgångar flyttas till spelets assets-mapp vid publicering."
     },
     "studioCards": {
       "assets": "Tillgångar",
@@ -766,26 +739,8 @@
       "apps": "Appar"
     },
     "projectPage": {
-      "saved": "Sparat",
-      "publishedTo": "Publicerade tillgångar flyttas hit",
-      "assetsDirHint": "Mappar i projektet sorterade efter typ. Tillgångar flyttas hit vid ompublicering.",
       "intro": "Ett projekt är en mapp på servern. Dess tillgångar finns i mappen apollo/.",
-      "openFolder": "Öppna mapp",
-      "openBadge": "Öppen",
       "gameRepository": "Spelbibliotek: {{path}}",
-      "noFolder": "Används när ingen mapp är öppen.",
-      "folderMissing": "(Denna mapp finns inte)",
-      "library": "Tillgångar: {{path}}",
-      "importAssets": "Importera tillgångar",
-      "open": "Öppna",
-      "forget": "Glöm",
-      "importDescription": "Välj en mapp. Tillgångarna i mappen och dess undermappar kopieras till detta projekt; originalen ligger kvar.",
-      "copyFromFolder": "Kopiera från denna mapp",
-      "copied_one": "{{count}} tillgångar kopierade",
-      "copied_other": "{{count}} tillgångar kopierade",
-      "skipped_one": "{{count}} finns redan här.",
-      "skipped_other": "{{count}} finns redan här.",
-      "forgetTitle": "Glöm {{title}}?",
       "forgetDescription": "Apollo tar bort det från listan. Filerna påverkas inte.",
       "newGame": "Nytt spel",
       "engine": "Motor",
@@ -794,10 +749,6 @@
       "createHere": "Skapa här"
     },
     "filesPage": {
-      "title": "Filer",
-      "filter": "Filtrera denna mapp",
-      "empty": "Tom.",
-      "noFolders": "Inga läsbara mappar ännu. Filer visas här när projektmappen öppnas.",
       "description": "Källtillgångar, samt dokument, manifest och skärmdumpar från spelbiblioteket."
     },
     "commandsPage": {

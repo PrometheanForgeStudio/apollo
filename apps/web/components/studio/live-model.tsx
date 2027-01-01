@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 
 import { Muted } from "@workspace/studio-web/ui"
-import { GlbView } from "@/components/studio/file-preview"
+import { GlbView } from "@workspace/studio-web/files/file-preview"
 import { versionUrl } from "@workspace/studio-web/api"
 import { keepFresh } from "@workspace/studio-web/live"
 

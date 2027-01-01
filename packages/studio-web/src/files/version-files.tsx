@@ -9,11 +9,11 @@ import { Button } from "@workspace/ui/components/button"
 
 import { FileTree } from "@workspace/chat/elements/file-tree"
 import { assetHref, useStudio, versionUrl } from "@workspace/studio-web/api"
-import { FileView, GlbView, fileKind } from "./file-preview"
+import { FileView, GlbView, fileKind } from "@workspace/studio-web/files/file-preview"
 
 /** A picture to fit the space, or at full size to look closely. */
 export function ImageView({ src, alt }: { src: string; alt: string }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [full, setFull] = React.useState(false)
   return (
     <div className="relative">
@@ -68,7 +68,7 @@ export type Listed = {
 
 /** A version's files: the one picked, and a tree to pick another. */
 export function AssetFiles({ listed }: { listed: Listed }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [picked, setPicked] = React.useState<string>()
   const { asset, version, files } = listed
   if (!asset || !version || !files?.length)

@@ -17,7 +17,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import { useStudio } from "@workspace/studio-web/api"
-import type { Folders } from "@/lib/studio/types"
+import type { Folders } from "@workspace/studio-web/types/projects"
 import { Muted, Problem, failed } from "@workspace/studio-web/ui"
 
 /**
@@ -37,7 +37,7 @@ export function FolderDialog({
   onChoose: (path: string) => Promise<void>
   onClose: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [path, setPath] = React.useState("")
   const [typed, setTyped] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)

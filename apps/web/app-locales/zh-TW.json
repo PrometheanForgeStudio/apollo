@@ -520,17 +520,7 @@
       "removeDescription": "移除 {{location}}。與其他已安裝組共享的檔案將保留。重新下載需要相同的時間。",
       "remove": "移除"
     },
-    "filePreview": {
-      "readFailed": "讀取失敗: {{message}}",
-      "noPreview": "此檔案類型沒有預覽。",
-      "openRaw": "開啟原始檔案",
-      "previousPage": "上一頁",
-      "nextPage": "下一頁",
-      "page": "頁 {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "最近",
-      "openFolder": "開啟資料夾…",
       "openAction": "開啟",
       "runFinished": "執行完成",
       "runFailed": "執行失敗",
@@ -552,11 +542,6 @@
       "title": "即時預覽"
     },
     "historyFeed": {
-      "title": "歷史記錄",
-      "empty": "暫無版本。",
-      "written": "{{id}} 已寫入: {{text}}",
-      "answers": "回答 {{id}}: {{text}}",
-      "from": " 來自 {{parent}}",
       "high": " · 高度 {{height}} m",
       "checksPassed_one": "檢查通過, 警告 {{count}}",
       "checksPassed_other": "檢查通過, 警告 {{count}}",
@@ -618,16 +603,6 @@
       "external": "遠端服務",
       "unsupported": "已封鎖"
     },
-    "openFolder": {
-      "up": "上一層資料夾",
-      "path": "資料夾路徑",
-      "empty": "此處沒有資料夾。"
-    },
-    "assetFiles": {
-      "fit": "圖片適應",
-      "fullSize": "實際尺寸顯示",
-      "empty": "暫無模型、圖片或聲音。"
-    },
     "projectModels": {
       "open": "來自此專案",
       "title": "此專案的模型",
@@ -648,10 +623,8 @@
       "publish": "發布 {{version}}"
     },
     "openProject": {
-      "title": "開啟資料夾",
       "isProject": "此資料夾已是 Apollo 專案。",
-      "willCreate": "Apollo 會在開啟的資料夾中建立 apollo/ 資料夾並儲存每個版本。發布資產時，資產會移動到遊戲的 assets 資料夾。",
-      "action": "開啟此資料夾"
+      "willCreate": "Apollo 會在開啟的資料夾中建立 apollo/ 資料夾並儲存每個版本。發布資產時，資產會移動到遊戲的 assets 資料夾。"
     },
     "studioCards": {
       "assets": "資產",
@@ -766,26 +739,8 @@
       "apps": "應用"
     },
     "projectPage": {
-      "saved": "已儲存",
-      "publishedTo": "已發布資產移動至此",
-      "assetsDirHint": "專案中按類型整理的資料夾。重新發布資產時將移動至此。",
       "intro": "專案是伺服器上的資料夾。其資產在 apollo/ 資料夾中。",
-      "openFolder": "開啟資料夾",
-      "openBadge": "開啟",
       "gameRepository": "遊戲儲存庫: {{path}}",
-      "noFolder": "未開啟資料夾時使用。",
-      "folderMissing": "(此資料夾不存在)",
-      "library": "資產: {{path}}",
-      "importAssets": "匯入資產",
-      "open": "開啟",
-      "forget": "遺忘",
-      "importDescription": "選擇資料夾。其中及其子資料夾中的資產將複製到此專案，原始檔案保留在原位。",
-      "copyFromFolder": "從此資料夾複製",
-      "copied_one": "已複製 {{count}} 個資產",
-      "copied_other": "已複製 {{count}} 個資產",
-      "skipped_one": "{{count}} 個已在此處。",
-      "skipped_other": "{{count}} 個已在此處。",
-      "forgetTitle": "遺忘 {{title}} 嗎？",
       "forgetDescription": "Apollo 將從清單中移除它。檔案不做變更。",
       "newGame": "新遊戲",
       "engine": "引擎",
@@ -794,10 +749,6 @@
       "createHere": "在此建立"
     },
     "filesPage": {
-      "title": "檔案",
-      "filter": "過濾此資料夾",
-      "empty": "空。",
-      "noFolders": "尚無可讀取的資料夾。開啟專案資料夾後將在此處顯示檔案。",
       "description": "來源資產，以及遊戲儲存庫的文件、清單、截圖。"
     },
     "commandsPage": {

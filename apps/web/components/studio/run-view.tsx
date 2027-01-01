@@ -22,7 +22,7 @@ import type { Run } from "@/lib/studio/types"
 import { parseServerTime } from "@workspace/app-shell/lib/time"
 import { StatusBadge } from "./badges"
 import { Confirm, Muted, Problem, done, failed } from "@workspace/studio-web/ui"
-import { FileGrid, repoFile } from "./file-preview"
+import { FileGrid, repoFile } from "@workspace/studio-web/files/file-preview"
 
 export function elapsed(run: Run): string {
   if (!run.started_at) return "—"

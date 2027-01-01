@@ -186,5 +186,64 @@
     "empty": "Nada te espera.",
     "stageGate": "Etapa <code>{{stage}}</code>, puerta {{when}} cuando se ejecuta.",
     "lookFirst": "Mira el asset primero"
+  },
+  "assetFiles": {
+    "empty": "Aún no hay modelo, imagen ni sonido.",
+    "fit": "Ajustar la imagen",
+    "fullSize": "Mostrar a tamaño real"
+  },
+  "filePreview": {
+    "nextPage": "Página siguiente",
+    "noPreview": "Sin vista previa para este tipo de archivo.",
+    "openRaw": "Abrir el archivo en crudo",
+    "page": "Página {{current}} de {{total}}",
+    "previousPage": "Página anterior",
+    "readFailed": "No se pudo leer: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Vacío.",
+    "filter": "Filtrar esta carpeta",
+    "noFolders": "Aún no hay carpetas legibles. Abre una carpeta de proyecto para ver sus archivos aquí.",
+    "title": "Archivos"
+  },
+  "header": {
+    "openFolder": "Abrir carpeta…",
+    "recent": "Recientes"
+  },
+  "historyFeed": {
+    "answers": "respuestas {{id}}: {{text}}",
+    "empty": "Aún no hay versiones.",
+    "from": " desde {{parent}}",
+    "title": "Historial",
+    "written": "{{id}} escrito: {{text}}"
+  },
+  "openFolder": {
+    "empty": "No hay carpetas aquí.",
+    "path": "Ruta de la carpeta",
+    "up": "Subir una carpeta"
+  },
+  "openProject": {
+    "action": "Abrir esta carpeta",
+    "title": "Abrir carpeta"
+  },
+  "projectPage": {
+    "assetsDirHint": "Una carpeta dentro del proyecto, ordenada por tipo. Publicar otra vez un asset lo mueve aquí.",
+    "copied_one": "{{count}} assets copiados",
+    "copied_other": "{{count}} assets copiados",
+    "copyFromFolder": "Copiar desde esta carpeta",
+    "folderMissing": "(esa carpeta no existe)",
+    "forget": "Olvidar",
+    "forgetTitle": "¿Olvidar {{title}}?",
+    "importAssets": "Importar assets",
+    "importDescription": "Elige una carpeta. Los assets que contiene, incluidas sus subcarpetas, se copian en este proyecto; los originales se quedan donde están.",
+    "library": "Assets: {{path}}",
+    "noFolder": "Se usa cuando no hay carpeta abierta.",
+    "open": "Abrir",
+    "openBadge": "Abierto",
+    "openFolder": "Abrir carpeta",
+    "publishedTo": "Los assets publicados van a",
+    "saved": "Guardado",
+    "skipped_one": "{{count}} ya estaban aquí.",
+    "skipped_other": "{{count}} ya estaban aquí."
   }
 }

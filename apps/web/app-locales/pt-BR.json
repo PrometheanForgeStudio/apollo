@@ -520,17 +520,7 @@
       "removeDescription": "Exclui {{location}}. Os arquivos compartilhados com outro conjunto instalado ficam com ele. Baixá-lo novamente leva o mesmo tempo que antes.",
       "remove": "Remover"
     },
-    "filePreview": {
-      "readFailed": "Não foi possível ler: {{message}}",
-      "noPreview": "Sem pré-visualização para este tipo de arquivo.",
-      "openRaw": "Abrir o arquivo bruto",
-      "previousPage": "Página anterior",
-      "nextPage": "Próxima página",
-      "page": "Página {{current}} de {{total}}"
-    },
     "header": {
-      "recent": "Recentes",
-      "openFolder": "Abrir pasta…",
       "openAction": "Abrir",
       "runFinished": "Execução concluída",
       "runFailed": "Execução falhou",
@@ -552,11 +542,6 @@
       "title": "Pré-visualização ao vivo"
     },
     "historyFeed": {
-      "title": "Histórico",
-      "empty": "Ainda não há versões.",
-      "written": "{{id}} escrito: {{text}}",
-      "answers": "respostas {{id}}: {{text}}",
-      "from": " de {{parent}}",
       "high": " · {{height}} m de altura",
       "checksPassed_one": "verificações aprovadas, {{count}} avisos",
       "checksPassed_other": "verificações aprovadas, {{count}} avisos",
@@ -618,16 +603,6 @@
       "external": "Serviço remoto",
       "unsupported": "Bloqueado"
     },
-    "openFolder": {
-      "up": "Subir uma pasta",
-      "path": "Caminho da pasta",
-      "empty": "Sem pastas aqui."
-    },
-    "assetFiles": {
-      "fit": "Ajustar a imagem",
-      "fullSize": "Mostrar no tamanho real",
-      "empty": "Ainda sem modelo, imagem ou som."
-    },
     "projectModels": {
       "open": "Deste projeto",
       "title": "Modelos neste projeto",
@@ -648,10 +623,8 @@
       "publish": "Publicar {{version}}"
     },
     "openProject": {
-      "title": "Abrir pasta",
       "isProject": "Esta pasta já é um projeto do Apollo.",
-      "willCreate": "O Apollo cria uma pasta apollo/ dentro da que você abre para guardar cada versão. Publicar um ativo o leva para a pasta assets do jogo.",
-      "action": "Abrir esta pasta"
+      "willCreate": "O Apollo cria uma pasta apollo/ dentro da que você abre para guardar cada versão. Publicar um ativo o leva para a pasta assets do jogo."
     },
     "studioCards": {
       "assets": "Ativos",
@@ -766,26 +739,8 @@
       "apps": "Apps"
     },
     "projectPage": {
-      "saved": "Salvo",
-      "publishedTo": "Os ativos publicados vão para",
-      "assetsDirHint": "Uma pasta dentro do projeto, ordenada por tipo. Publicar um ativo novamente o move para cá.",
       "intro": "Um projeto é uma pasta no servidor. Seus ativos vivem na sua pasta apollo/.",
-      "openFolder": "Abrir pasta",
-      "openBadge": "Aberto",
       "gameRepository": "Repositório do jogo: {{path}}",
-      "noFolder": "Usado quando nenhuma pasta está aberta.",
-      "folderMissing": "(esta pasta não existe)",
-      "library": "Ativos: {{path}}",
-      "importAssets": "Importar ativos",
-      "open": "Abrir",
-      "forget": "Esquecer",
-      "importDescription": "Escolha uma pasta. Os ativos nela e nas subpastas são copiados para este projeto; os originais ficam onde estão.",
-      "copyFromFolder": "Copiar desta pasta",
-      "copied_one": "{{count}} ativos copiados",
-      "copied_other": "{{count}} ativos copiados",
-      "skipped_one": "{{count}} já estão aqui.",
-      "skipped_other": "{{count}} já estão aqui.",
-      "forgetTitle": "Esquecer {{title}}?",
       "forgetDescription": "O Apollo o remove da lista. Nenhum arquivo é tocado.",
       "newGame": "Novo jogo",
       "engine": "Motor",
@@ -794,10 +749,6 @@
       "createHere": "Criar aqui"
     },
     "filesPage": {
-      "title": "Arquivos",
-      "filter": "Filtrar esta pasta",
-      "empty": "Vazio.",
-      "noFolders": "Ainda não há pastas legíveis. Abra uma pasta de projeto para ver seus arquivos aqui.",
       "description": "Ativos de origem e os docs, manifestos e capturas do repositório do jogo."
     },
     "commandsPage": {

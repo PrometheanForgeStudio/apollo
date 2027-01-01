@@ -520,17 +520,7 @@
       "removeDescription": "Elimina {{location}}. I file condivisi con un altro set installato restano con esso. Scaricarlo di nuovo richiede lo stesso tempo di prima.",
       "remove": "Rimuovi"
     },
-    "filePreview": {
-      "readFailed": "Impossibile leggerlo: {{message}}",
-      "noPreview": "Nessuna anteprima per questo tipo di file.",
-      "openRaw": "Apri il file grezzo",
-      "previousPage": "Pagina precedente",
-      "nextPage": "Pagina successiva",
-      "page": "Pagina {{current}} di {{total}}"
-    },
     "header": {
-      "recent": "Recenti",
-      "openFolder": "Apri cartella…",
       "openAction": "Apri",
       "runFinished": "Esecuzione terminata",
       "runFailed": "Esecuzione fallita",
@@ -552,11 +542,6 @@
       "title": "Anteprima dal vivo"
     },
     "historyFeed": {
-      "title": "Cronologia",
-      "empty": "Nessuna versione ancora.",
-      "written": "{{id}} scritto: {{text}}",
-      "answers": "risposte {{id}}: {{text}}",
-      "from": " da {{parent}}",
       "high": " · {{height}} m alto",
       "checksPassed_one": "controlli superati, {{count}} avvertenze",
       "checksPassed_other": "controlli superati, {{count}} avvertenze",
@@ -618,16 +603,6 @@
       "external": "Servizio remoto",
       "unsupported": "Bloccato"
     },
-    "openFolder": {
-      "up": "Sali di una cartella",
-      "path": "Percorso della cartella",
-      "empty": "Nessuna cartella qui."
-    },
-    "assetFiles": {
-      "fit": "Adatta l'immagine",
-      "fullSize": "Mostra a dimensione reale",
-      "empty": "Nessun modello, immagine o suono ancora."
-    },
     "projectModels": {
       "open": "Da questo progetto",
       "title": "Modelli in questo progetto",
@@ -648,10 +623,8 @@
       "publish": "Pubblica {{version}}"
     },
     "openProject": {
-      "title": "Apri cartella",
       "isProject": "Questa cartella è già un progetto Apollo.",
-      "willCreate": "Apollo crea una cartella apollo/ dentro quella che apri per conservare ogni versione. Pubblicare un asset lo mette nella cartella assets del gioco.",
-      "action": "Apri questa cartella"
+      "willCreate": "Apollo crea una cartella apollo/ dentro quella che apri per conservare ogni versione. Pubblicare un asset lo mette nella cartella assets del gioco."
     },
     "studioCards": {
       "assets": "Asset",
@@ -766,26 +739,8 @@
       "apps": "App"
     },
     "projectPage": {
-      "saved": "Salvato",
-      "publishedTo": "Gli asset pubblicati vanno a",
-      "assetsDirHint": "Una cartella dentro il progetto, ordinata per tipo. Pubblicare un asset di nuovo lo sposta qui.",
       "intro": "Un progetto è una cartella sul server. I suoi asset vivono nella sua cartella apollo/.",
-      "openFolder": "Apri cartella",
-      "openBadge": "Aperto",
       "gameRepository": "Repository del gioco: {{path}}",
-      "noFolder": "Usato quando nessuna cartella è aperta.",
-      "folderMissing": "(quella cartella non esiste)",
-      "library": "Asset: {{path}}",
-      "importAssets": "Importa asset",
-      "open": "Apri",
-      "forget": "Dimentica",
-      "importDescription": "Scegli una cartella. Gli asset al suo interno e nelle sottocartelle vengono copiati in questo progetto; gli originali restano dov'erano.",
-      "copyFromFolder": "Copia da questa cartella",
-      "copied_one": "{{count}} asset copiati",
-      "copied_other": "{{count}} asset copiati",
-      "skipped_one": "{{count}} già qui.",
-      "skipped_other": "{{count}} già qui.",
-      "forgetTitle": "Dimentica {{title}}?",
       "forgetDescription": "Apollo lo rimuove dalla lista. Nessun file viene toccato.",
       "newGame": "Nuovo gioco",
       "engine": "Motore",
@@ -794,10 +749,6 @@
       "createHere": "Crea qui"
     },
     "filesPage": {
-      "title": "File",
-      "filter": "Filtra questa cartella",
-      "empty": "Vuoto.",
-      "noFolders": "Nessuna cartella leggibile ancora. Apri una cartella di progetto per vedere i suoi file qui.",
       "description": "Asset di origine, e i docs, manifesti e screenshot del repository del gioco."
     },
     "commandsPage": {

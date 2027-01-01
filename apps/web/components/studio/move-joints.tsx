@@ -18,7 +18,7 @@ import { Label } from "@workspace/ui/components/label"
 import { studio, versionUrl } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
 import { Choice, Muted, failed } from "@workspace/studio-web/ui"
-import { GlbView } from "./file-preview"
+import { GlbView } from "@workspace/studio-web/files/file-preview"
 
 // The model's own axes, which are also the order the pipeline reads them in.
 const AXES = ["leftRight", "upDown", "forwardBack"] as const

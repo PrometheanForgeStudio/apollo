@@ -192,5 +192,64 @@
     "empty": "Nic nie czeka na Ciebie.",
     "stageGate": "Etap <code>{{stage}}</code>, brama {{when}} kiedy uruchamia.",
     "lookFirst": "Spójrz najpierw na zasób"
+  },
+  "assetFiles": {
+    "empty": "Jeszcze nie ma modelu, zdjęcia ani dźwięku.",
+    "fit": "Dopasuj zdjęcie",
+    "fullSize": "Pokaż w pełnym rozmiarze"
+  },
+  "filePreview": {
+    "nextPage": "Następna strona",
+    "noPreview": "Brak podglądu dla tego typu pliku.",
+    "openRaw": "Otwórz plik źródłowy",
+    "page": "Strona {{current}} z {{total}}",
+    "previousPage": "Poprzednia strona",
+    "readFailed": "Nie można przeczytać: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Puste.",
+    "filter": "Filtruj ten folder",
+    "noFolders": "Nie ma jeszcze czytelnych folderów. Otwórz folder projektu, aby zobaczyć jego pliki tutaj.",
+    "title": "Pliki"
+  },
+  "header": {
+    "openFolder": "Otwórz folder…",
+    "recent": "Ostatnie"
+  },
+  "historyFeed": {
+    "answers": "odpowiedzi {{id}}: {{text}}",
+    "empty": "Jeszcze nie ma wersji.",
+    "from": " z {{parent}}",
+    "title": "Historia",
+    "written": "{{id}} zapisano: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Brak folderów tutaj.",
+    "path": "Ścieżka folderu",
+    "up": "W górę o folder"
+  },
+  "openProject": {
+    "action": "Otwórz ten folder",
+    "title": "Otwórz folder"
+  },
+  "projectPage": {
+    "assetsDirHint": "Folder wewnątrz projektu, sortowany według typu. Ponowne opublikowanie zasobu przenosi go tutaj.",
+    "copied_one": "{{count} zasobów skopiowanych",
+    "copied_other": "{{count} zasobów skopiowanych",
+    "copyFromFolder": "Skopiuj z tego folderu",
+    "folderMissing": "(ten folder nie istnieje)",
+    "forget": "Zapomnij",
+    "forgetTitle": "Zapomnieć {{title}}?",
+    "importAssets": "Importuj zasoby",
+    "importDescription": "Wybierz folder. Zasoby z niego i jego podfolderów są kopiowane do tego projektu; oryginały pozostają na swoim miejscu.",
+    "library": "Zasoby: {{path}}",
+    "noFolder": "Używane, gdy nie otwarto folderu.",
+    "open": "Otwórz",
+    "openBadge": "Otwarte",
+    "openFolder": "Otwórz folder",
+    "publishedTo": "Opublikowane zasoby trafiają do",
+    "saved": "Zapisano",
+    "skipped_one": "{{count} już tutaj jest.",
+    "skipped_other": "{{count} już tutaj jest."
   }
 }

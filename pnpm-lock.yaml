@@ -616,9 +616,15 @@ importers:
       '@workspace/api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@workspace/app-shell':
+        specifier: workspace:*
+        version: link:../app-shell
       '@workspace/assistant':
         specifier: workspace:*
         version: link:../assistant
+      '@workspace/chat':
+        specifier: workspace:*
+        version: link:../chat
       '@workspace/flow-editor':
         specifier: workspace:*
         version: link:../flow-editor
@@ -628,6 +634,9 @@ importers:
       '@workspace/ui':
         specifier: workspace:*
         version: link:../ui
+      '@workspace/viewer':
+        specifier: workspace:*
+        version: link:../viewer
       lucide-react:
         specifier: ^1.92.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -640,6 +649,9 @@ importers:
       react-i18next:
         specifier: ^18.0.3
         version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)
+      react-markdown:
+        specifier: ^10.1.0
+        version: 10.1.0(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
     devDependencies:
       '@types/react':
         specifier: ^19

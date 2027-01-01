@@ -186,5 +186,64 @@
     "empty": "無等待您的內容。",
     "stageGate": "<code>{{stage}}</code> 步驟，在 {{when}} 時執行閘門。",
     "lookFirst": "先檢視資產"
+  },
+  "assetFiles": {
+    "empty": "暫無模型、圖片或聲音。",
+    "fit": "圖片適應",
+    "fullSize": "實際尺寸顯示"
+  },
+  "filePreview": {
+    "nextPage": "下一頁",
+    "noPreview": "此檔案類型沒有預覽。",
+    "openRaw": "開啟原始檔案",
+    "page": "頁 {{current}} / {{total}}",
+    "previousPage": "上一頁",
+    "readFailed": "讀取失敗: {{message}}"
+  },
+  "filesPage": {
+    "empty": "空。",
+    "filter": "過濾此資料夾",
+    "noFolders": "尚無可讀取的資料夾。開啟專案資料夾後將在此處顯示檔案。",
+    "title": "檔案"
+  },
+  "header": {
+    "openFolder": "開啟資料夾…",
+    "recent": "最近"
+  },
+  "historyFeed": {
+    "answers": "回答 {{id}}: {{text}}",
+    "empty": "暫無版本。",
+    "from": " 來自 {{parent}}",
+    "title": "歷史記錄",
+    "written": "{{id}} 已寫入: {{text}}"
+  },
+  "openFolder": {
+    "empty": "此處沒有資料夾。",
+    "path": "資料夾路徑",
+    "up": "上一層資料夾"
+  },
+  "openProject": {
+    "action": "開啟此資料夾",
+    "title": "開啟資料夾"
+  },
+  "projectPage": {
+    "assetsDirHint": "專案中按類型整理的資料夾。重新發布資產時將移動至此。",
+    "copied_one": "已複製 {{count}} 個資產",
+    "copied_other": "已複製 {{count}} 個資產",
+    "copyFromFolder": "從此資料夾複製",
+    "folderMissing": "(此資料夾不存在)",
+    "forget": "遺忘",
+    "forgetTitle": "遺忘 {{title}} 嗎？",
+    "importAssets": "匯入資產",
+    "importDescription": "選擇資料夾。其中及其子資料夾中的資產將複製到此專案，原始檔案保留在原位。",
+    "library": "資產: {{path}}",
+    "noFolder": "未開啟資料夾時使用。",
+    "open": "開啟",
+    "openBadge": "開啟",
+    "openFolder": "開啟資料夾",
+    "publishedTo": "已發布資產移動至此",
+    "saved": "已儲存",
+    "skipped_one": "{{count}} 個已在此處。",
+    "skipped_other": "{{count}} 個已在此處。"
   }
 }

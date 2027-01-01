@@ -186,5 +186,64 @@
     "empty": "Tidak ada yang menunggu Anda.",
     "stageGate": "<code>{{stage}}</code> langkah, pintu gerbang berjalan pada {{when}}.",
     "lookFirst": "Lihat aset terlebih dahulu"
+  },
+  "assetFiles": {
+    "empty": "Belum ada model, gambar, atau suara.",
+    "fit": "Pasokkan Gambar",
+    "fullSize": "Tampilkan Ukuran Asli"
+  },
+  "filePreview": {
+    "nextPage": "Halaman Berikutnya",
+    "noPreview": "Tidak ada pratinjau untuk jenis berkas ini.",
+    "openRaw": "Buka Berkas Mentah",
+    "page": "Halaman {{current}} / {{total}}",
+    "previousPage": "Halaman Sebelumnya",
+    "readFailed": "Gagal Membaca: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Kosong.",
+    "filter": "Filter Folder Ini",
+    "noFolders": "Belum ada folder yang dapat dibaca. Berkas akan ditampilkan di sini saat folder proyek dibuka.",
+    "title": "Berkas"
+  },
+  "header": {
+    "openFolder": "Buka Folder…",
+    "recent": "Terbaru"
+  },
+  "historyFeed": {
+    "answers": "Jawaban {{id}}: {{text}}",
+    "empty": "Belum ada versi.",
+    "from": " dari {{parent}}",
+    "title": "Riwayat",
+    "written": "{{id}} ditulis: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Tidak ada folder di sini.",
+    "path": "Jalur Folder",
+    "up": "Folder Satu Level Atas"
+  },
+  "openProject": {
+    "action": "Buka Folder Ini",
+    "title": "Buka Folder"
+  },
+  "projectPage": {
+    "assetsDirHint": "Folder di dalam proyek yang diurutkan menurut jenis. Aset dipindahkan ke sini saat dipublikasikan ulang.",
+    "copied_one": "{{count}} aset disalin",
+    "copied_other": "{{count}} aset disalin",
+    "copyFromFolder": "Salin dari Folder Ini",
+    "folderMissing": "(Folder ini tidak ada)",
+    "forget": "Lupakan",
+    "forgetTitle": "Lupakan {{title}}?",
+    "importAssets": "Impor Aset",
+    "importDescription": "Pilih folder. Aset di dalamnya dan di subfoldernya akan disalin ke proyek ini; aslinya tetap di tempatnya.",
+    "library": "Aset: {{path}}",
+    "noFolder": "Digunakan saat tidak ada folder yang dibuka.",
+    "open": "Buka",
+    "openBadge": "Terbuka",
+    "openFolder": "Buka Folder",
+    "publishedTo": "Aset yang dipublikasikan dipindahkan ke sini",
+    "saved": "Tersimpan",
+    "skipped_one": "{{count}} sudah ada di sini.",
+    "skipped_other": "{{count}} sudah ada di sini."
   }
 }

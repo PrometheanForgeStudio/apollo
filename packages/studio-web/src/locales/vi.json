@@ -186,5 +186,64 @@
     "empty": "Không có gì đang chờ bạn.",
     "stageGate": "<code>{{stage}}</code> bước, cổng chạy vào {{when}}.",
     "lookFirst": "Xem tài sản trước"
+  },
+  "assetFiles": {
+    "empty": "Chưa có mô hình, ảnh hoặc âm thanh.",
+    "fit": "Khớp ảnh",
+    "fullSize": "Hiển thị kích thước thực"
+  },
+  "filePreview": {
+    "nextPage": "Trang sau",
+    "noPreview": "Không có bản xem trước cho loại tệp này.",
+    "openRaw": "Mở tệp thô",
+    "page": "Trang {{current}} / {{total}}",
+    "previousPage": "Trang trước",
+    "readFailed": "Không đọc được: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Trống.",
+    "filter": "Lọc thư mục này",
+    "noFolders": "Chưa có thư mục nào có thể đọc. Tệp sẽ hiển thị ở đây khi thư mục dự án được mở.",
+    "title": "Tệp"
+  },
+  "header": {
+    "openFolder": "Mở thư mục…",
+    "recent": "Gần đây"
+  },
+  "historyFeed": {
+    "answers": "Trả lời {{id}}: {{text}}",
+    "empty": "Chưa có phiên bản.",
+    "from": " từ {{parent}}",
+    "title": "Lịch sử",
+    "written": "{{id}} đã viết: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Không có thư mục ở đây.",
+    "path": "Đường dẫn thư mục",
+    "up": "Thư mục một cấp trên"
+  },
+  "openProject": {
+    "action": "Mở thư mục này",
+    "title": "Mở thư mục"
+  },
+  "projectPage": {
+    "assetsDirHint": "Thư mục trong dự án được sắp xếp theo loại. Tài sản được chuyển đến đây khi được công bố lại.",
+    "copied_one": "{{count}} tài sản đã sao chép",
+    "copied_other": "{{count}} tài sản đã sao chép",
+    "copyFromFolder": "Sao chép từ thư mục này",
+    "folderMissing": "(Thư mục này không tồn tại)",
+    "forget": "Quên",
+    "forgetTitle": "Quên {{title}}?",
+    "importAssets": "Nhập khẩu tài sản",
+    "importDescription": "Chọn một thư mục. Tài sản trong thư mục đó và các thư mục con được sao chép vào dự án này; bản gốc giữ nguyên chỗ cũ.",
+    "library": "Tài sản: {{path}}",
+    "noFolder": "Sử dụng khi không có thư mục nào được mở.",
+    "open": "Mở",
+    "openBadge": "Mở",
+    "openFolder": "Mở thư mục",
+    "publishedTo": "Tài sản đã công bố được chuyển đến đây",
+    "saved": "Đã lưu",
+    "skipped_one": "{{count}} đã có ở đây.",
+    "skipped_other": "{{count}} đã có ở đây."
   }
 }

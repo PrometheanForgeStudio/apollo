@@ -520,17 +520,7 @@
       "removeDescription": "{{location}} va fi șters. Fișierele partajate cu alte instalații rămân. Re-descărcarea ia același timp ca înainte.",
       "remove": "Șterge"
     },
-    "filePreview": {
-      "readFailed": "Eșec Citire: {{message}}",
-      "noPreview": "Nicio previzualizare pentru acest tip de fișier.",
-      "openRaw": "Deschide Fișier Brut",
-      "previousPage": "Pagina Precedentă",
-      "nextPage": "Pagina Următoare",
-      "page": "Pagina {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "Recente",
-      "openFolder": "Deschide Dosar…",
       "openAction": "Deschide",
       "runFinished": "Proces Finalizat",
       "runFailed": "Proces Eșuat",
@@ -552,11 +542,6 @@
       "title": "Previzualizare Live"
     },
     "historyFeed": {
-      "title": "Istoric",
-      "empty": "Înca nicio versiune.",
-      "written": "{{id}} scris: {{text}}",
-      "answers": "Răspuns {{id}}: {{text}}",
-      "from": " de la {{parent}}",
       "high": " · Înălțime {{height}} m",
       "checksPassed_one": "Verificări trecute, avertizare {{count}}",
       "checksPassed_other": "Verificări trecute, avertizare {{count}}",
@@ -618,16 +603,6 @@
       "external": "Serviciu Distant",
       "unsupported": "Blocat"
     },
-    "openFolder": {
-      "up": "Un Dosar Mai Sus",
-      "path": "Cale Dosar",
-      "empty": "Nicio dosar aici."
-    },
-    "assetFiles": {
-      "fit": "Potrivește Imaginea",
-      "fullSize": "Arată Dimensiune Originală",
-      "empty": "Înca nici modele, imagini, sunete."
-    },
     "projectModels": {
       "open": "Din Acest Proiect",
       "title": "Modelele Acestui Proiect",
@@ -648,10 +623,8 @@
       "publish": "Publică {{version}}"
     },
     "openProject": {
-      "title": "Deschide Dosar",
       "isProject": "Acest dosar este deja un proiect Apollo.",
-      "willCreate": "Apollo va crea dosarul apollo/ în dosarul deschis și va salva fiecare versiune. Activurile sunt mutate în dosarul assets al jocului când sunt publicate.",
-      "action": "Deschide Acest Dosar"
+      "willCreate": "Apollo va crea dosarul apollo/ în dosarul deschis și va salva fiecare versiune. Activurile sunt mutate în dosarul assets al jocului când sunt publicate."
     },
     "studioCards": {
       "assets": "Active",
@@ -766,26 +739,8 @@
       "apps": "Aplicații"
     },
     "projectPage": {
-      "saved": "Salvat",
-      "publishedTo": "Activele publicate sunt mutate aici",
-      "assetsDirHint": "Dosare în proiect sortate după tip. Active sunt mutate aici când sunt republicate.",
       "intro": "Proiectul este un dosar pe server. Activele sunt în dosarul apollo/.",
-      "openFolder": "Deschide Dosar",
-      "openBadge": "Deschis",
       "gameRepository": "Depozit Joc: {{path}}",
-      "noFolder": "Folosită când nu este dosar deschis.",
-      "folderMissing": "(Acest dosar nu există)",
-      "library": "Active: {{path}}",
-      "importAssets": "Import Active",
-      "open": "Deschide",
-      "forget": "Uite",
-      "importDescription": "Alege un dosar. Activele din el și din subdosare sunt copiate în acest proiect; originalele rămân la locul lor.",
-      "copyFromFolder": "Copiază din Acest Dosar",
-      "copied_one": "{{count}} active copiate",
-      "copied_other": "{{count}} active copiate",
-      "skipped_one": "{{count}} este deja aici.",
-      "skipped_other": "{{count}} este deja aici.",
-      "forgetTitle": "Uite {{title}}?",
       "forgetDescription": "Apollo va îndepărta din listă. Fișierele nu sunt modificate.",
       "newGame": "Joc Nou",
       "engine": "Motor",
@@ -794,10 +749,6 @@
       "createHere": "Creează Aici"
     },
     "filesPage": {
-      "title": "Fișiere",
-      "filter": "Filtrează Acest Dosar",
-      "empty": "Gol.",
-      "noFolders": "Înca nici dosar citibil. Fișierele vor fi afișate aici când dosarul proiectului este deschis.",
       "description": "Sursă activ, precum și documente, manifeste și capturi de ecran ale depozitului joc."
     },
     "commandsPage": {

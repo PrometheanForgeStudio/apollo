@@ -192,5 +192,64 @@
     "empty": "Nic nečeká na vás.",
     "stageGate": "<code>{{stage}}</code> krok, brána běží při {{when}}.",
     "lookFirst": "Nejprve si prohlédněte asset"
+  },
+  "assetFiles": {
+    "empty": "Zatím žádné modely, obrázky ani zvuky.",
+    "fit": "Přizpůsobit obrázek",
+    "fullSize": "Zobrazit v původní velikosti"
+  },
+  "filePreview": {
+    "nextPage": "Další stránka",
+    "noPreview": "Pro tento typ souboru není k dispozici náhled.",
+    "openRaw": "Otevřít surový soubor",
+    "page": "Strana {{current}} / {{total}}",
+    "previousPage": "Předchozí stránka",
+    "readFailed": "Nelze přečíst: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Prázdné.",
+    "filter": "Filtrovat tuto složku",
+    "noFolders": "Zatím žádné čitelné složky. Soubory se zobrazí zde, až otevřete složku projektu.",
+    "title": "Soubory"
+  },
+  "header": {
+    "openFolder": "Otevřít složku…",
+    "recent": "Nedávné"
+  },
+  "historyFeed": {
+    "answers": "Odpověď {{id}}: {{text}}",
+    "empty": "Zatím žádné verze.",
+    "from": " z {{parent}}",
+    "title": "Historie",
+    "written": "{{id}} zapsáno: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Zde žádná složka není.",
+    "path": "Cesta ke složce",
+    "up": "O úroveň výš"
+  },
+  "openProject": {
+    "action": "Otevřít tuto složku",
+    "title": "Otevřít složku"
+  },
+  "projectPage": {
+    "assetsDirHint": "Složky v projektu uspořádané podle typu. Assety se při opětovném publikování přesunou sem.",
+    "copied_one": "{{count}} assetů zkopírováno",
+    "copied_other": "{{count}} assetů zkopírováno",
+    "copyFromFolder": "Kopírovat z této složky",
+    "folderMissing": "(Tato složka neexistuje)",
+    "forget": "Zapomenout",
+    "forgetTitle": "Zapomenout {{title}}?",
+    "importAssets": "Importovat assety",
+    "importDescription": "Vyberte složku. Assety v ní a v jejích podsložkách se zkopírují do tohoto projektu; originály zůstávají na svém místě.",
+    "library": "Assety: {{path}}",
+    "noFolder": "Používá se, když není otevřená žádná složka.",
+    "open": "Otevřít",
+    "openBadge": "Otevřeno",
+    "openFolder": "Otevřít složku",
+    "publishedTo": "Publikované assety se přesouvají sem",
+    "saved": "Uloženo",
+    "skipped_one": "{{count}} je již zde.",
+    "skipped_other": "{{count}} je již zde."
   }
 }

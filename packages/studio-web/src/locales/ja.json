@@ -186,5 +186,64 @@
     "empty": "あなたを待つものは何もありません。",
     "stageGate": "<code>{{stage}}</code> ステップ, ゲート {{when}} で実行。",
     "lookFirst": "まずアセットを見る"
+  },
+  "assetFiles": {
+    "empty": "まだモデル、画像、サウンドはありません。",
+    "fit": "画像をフィット",
+    "fullSize": "実サイズで表示"
+  },
+  "filePreview": {
+    "nextPage": "次のページ",
+    "noPreview": "このファイルタイプのプレビューはありません。",
+    "openRaw": "生ファイルを開く",
+    "page": "ページ {{current}} / {{total}}",
+    "previousPage": "前のページ",
+    "readFailed": "読み取りに失敗しました: {{message}}"
+  },
+  "filesPage": {
+    "empty": "空。",
+    "filter": "このフォルダーをフィルター",
+    "noFolders": "まだ読み取り可能なフォルダーはありません。プロジェクトフォルダーを開くとここにファイルが表示されます。",
+    "title": "ファイル"
+  },
+  "header": {
+    "openFolder": "フォルダーを開く…",
+    "recent": "最近"
+  },
+  "historyFeed": {
+    "answers": "回答 {{id}}: {{text}}",
+    "empty": "まだバージョンはありません。",
+    "from": " {{parent}} から",
+    "title": "履歴",
+    "written": "{{id}} が書き込まれました: {{text}}"
+  },
+  "openFolder": {
+    "empty": "ここにフォルダーはありません。",
+    "path": "フォルダーパス",
+    "up": "1 つ上のフォルダーへ"
+  },
+  "openProject": {
+    "action": "このフォルダーを開く",
+    "title": "フォルダーを開く"
+  },
+  "projectPage": {
+    "assetsDirHint": "プロジェクト内のタイプ別に整理されたフォルダー。アセットを再公開するとここに移動します。",
+    "copied_one": "{{count}} 個のアセットがコピーされました",
+    "copied_other": "{{count}} 個のアセットがコピーされました",
+    "copyFromFolder": "このフォルダーからコピー",
+    "folderMissing": "(このフォルダーは存在しません)",
+    "forget": "忘れる",
+    "forgetTitle": "{{title}} を忘れますか？",
+    "importAssets": "アセットをインポート",
+    "importDescription": "フォルダーを選択します。その中とサブフォルダー内のアセットがこのプロジェクトにコピーされ、オリジナルは元の場所に残ります。",
+    "library": "アセット: {{path}}",
+    "noFolder": "フォルダーが開かれていない場合に使用されます。",
+    "open": "開く",
+    "openBadge": "オープン",
+    "openFolder": "フォルダーを開く",
+    "publishedTo": "公開されたアセットはここに移動",
+    "saved": "保存済み",
+    "skipped_one": "{{count}} 個は既にここにあります。",
+    "skipped_other": "{{count}} 個は既にここにあります。"
   }
 }

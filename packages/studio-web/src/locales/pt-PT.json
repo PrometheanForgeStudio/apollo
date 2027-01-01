@@ -186,5 +186,64 @@
     "empty": "Nada te espera.",
     "stageGate": "Etapa <code>{{stage}}</code>, portão {{when}} quando corre.",
     "lookFirst": "Olha primeiro para o asset"
+  },
+  "assetFiles": {
+    "empty": "Ainda sem modelo, imagem ou som.",
+    "fit": "Ajustar a imagem",
+    "fullSize": "Mostrar a tamanho real"
+  },
+  "filePreview": {
+    "nextPage": "Página seguinte",
+    "noPreview": "Sem pré-visualização para este tipo de ficheiro.",
+    "openRaw": "Abrir o ficheiro bruto",
+    "page": "Página {{current}} de {{total}}",
+    "previousPage": "Página anterior",
+    "readFailed": "Não foi possível ler: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Vazio.",
+    "filter": "Filtrar esta pasta",
+    "noFolders": "Ainda não há pastas legíveis. Abre uma pasta de projeto para ver os seus ficheiros aqui.",
+    "title": "Ficheiros"
+  },
+  "header": {
+    "openFolder": "Abrir pasta…",
+    "recent": "Recentes"
+  },
+  "historyFeed": {
+    "answers": "respostas {{id}}: {{text}}",
+    "empty": "Ainda não há versões.",
+    "from": " de {{parent}}",
+    "title": "Histórico",
+    "written": "{{id}} escrito: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Sem pastas aqui.",
+    "path": "Caminho da pasta",
+    "up": "Subir uma pasta"
+  },
+  "openProject": {
+    "action": "Abrir esta pasta",
+    "title": "Abrir pasta"
+  },
+  "projectPage": {
+    "assetsDirHint": "Uma pasta dentro do projeto, ordenada por tipo. Publicar outra vez um asset move-o para aqui.",
+    "copied_one": "{{count}} assets copiados",
+    "copied_other": "{{count}} assets copiados",
+    "copyFromFolder": "Copiar desta pasta",
+    "folderMissing": "(esta pasta não existe)",
+    "forget": "Esquecer",
+    "forgetTitle": "Esquecer {{title}}?",
+    "importAssets": "Importar assets",
+    "importDescription": "Escolhe uma pasta. Os assets nela e nas subpastas são copiados para este projeto; os originais ficam onde estão.",
+    "library": "Assets: {{path}}",
+    "noFolder": "Usado quando não há pasta aberta.",
+    "open": "Abrir",
+    "openBadge": "Aberto",
+    "openFolder": "Abrir pasta",
+    "publishedTo": "Os assets publicados vão para",
+    "saved": "Guardado",
+    "skipped_one": "{{count}} já estavam aqui.",
+    "skipped_other": "{{count}} já estavam aqui."
   }
 }

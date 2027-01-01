@@ -520,17 +520,7 @@
       "removeDescription": "删除 {{location}}。与其他已安装集共享的文件将保留。重新下载需要相同的时间。",
       "remove": "删除"
     },
-    "filePreview": {
-      "readFailed": "读取失败: {{message}}",
-      "noPreview": "此文件类型没有预览。",
-      "openRaw": "打开原始文件",
-      "previousPage": "上一页",
-      "nextPage": "下一页",
-      "page": "页 {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "最近",
-      "openFolder": "打开文件夹…",
       "openAction": "打开",
       "runFinished": "运行完成",
       "runFailed": "运行失败",
@@ -552,11 +542,6 @@
       "title": "实时预览"
     },
     "historyFeed": {
-      "title": "历史记录",
-      "empty": "暂无版本。",
-      "written": "{{id}} 已写入: {{text}}",
-      "answers": "回答 {{id}}: {{text}}",
-      "from": " 来自 {{parent}}",
       "high": " · 高度 {{height}} m",
       "checksPassed_one": "检查通过, 警告 {{count}}",
       "checksPassed_other": "检查通过, 警告 {{count}}",
@@ -618,16 +603,6 @@
       "external": "远程服务",
       "unsupported": "已阻止"
     },
-    "openFolder": {
-      "up": "上一级文件夹",
-      "path": "文件夹路径",
-      "empty": "此处没有文件夹。"
-    },
-    "assetFiles": {
-      "fit": "图片适应",
-      "fullSize": "实际尺寸显示",
-      "empty": "暂无模型、图片或声音。"
-    },
     "projectModels": {
       "open": "来自此项目",
       "title": "此项目的模型",
@@ -648,10 +623,8 @@
       "publish": "发布 {{version}}"
     },
     "openProject": {
-      "title": "打开文件夹",
       "isProject": "此文件夹已是 Apollo 项目。",
-      "willCreate": "Apollo 会在打开的文件夹中创建 apollo/ 文件夹并保存每个版本。发布资产时，资产会移动到游戏的 assets 文件夹。",
-      "action": "打开此文件夹"
+      "willCreate": "Apollo 会在打开的文件夹中创建 apollo/ 文件夹并保存每个版本。发布资产时，资产会移动到游戏的 assets 文件夹。"
     },
     "studioCards": {
       "assets": "资产",
@@ -766,26 +739,8 @@
       "apps": "应用"
     },
     "projectPage": {
-      "saved": "已保存",
-      "publishedTo": "已发布资产移动至此",
-      "assetsDirHint": "项目中按类型整理的文件夹。重新发布资产时将移动至此。",
       "intro": "项目是服务器上的文件夹。其资产在 apollo/ 文件夹中。",
-      "openFolder": "打开文件夹",
-      "openBadge": "打开",
       "gameRepository": "游戏仓库: {{path}}",
-      "noFolder": "未打开文件夹时使用。",
-      "folderMissing": "(此文件夹不存在)",
-      "library": "资产: {{path}}",
-      "importAssets": "导入资产",
-      "open": "打开",
-      "forget": "遗忘",
-      "importDescription": "选择文件夹。其中及其子文件夹中的资产将复制到此项目，原始文件保留在原位。",
-      "copyFromFolder": "从此文件夹复制",
-      "copied_one": "已复制 {{count}} 个资产",
-      "copied_other": "已复制 {{count}} 个资产",
-      "skipped_one": "{{count}} 个已在此处。",
-      "skipped_other": "{{count}} 个已在此处。",
-      "forgetTitle": "遗忘 {{title}} 吗？",
       "forgetDescription": "Apollo 将从列表中删除它。文件不做更改。",
       "newGame": "新游戏",
       "engine": "引擎",
@@ -794,10 +749,6 @@
       "createHere": "在此创建"
     },
     "filesPage": {
-      "title": "文件",
-      "filter": "过滤此文件夹",
-      "empty": "空。",
-      "noFolders": "尚无可读取的文件夹。打开项目文件夹后将在此处显示文件。",
       "description": "源资产，以及游戏仓库的文档、清单、截图。"
     },
     "commandsPage": {

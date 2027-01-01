@@ -11,7 +11,7 @@ import {
 import { TabsContent } from "@workspace/ui/components/tabs"
 import { formatBytes } from "@workspace/app-shell/lib/format"
 import { Choice, Muted } from "@workspace/studio-web/ui"
-import { GlbView } from "@/components/studio/file-preview"
+import { GlbView } from "@workspace/studio-web/files/file-preview"
 import { useStudio, versionUrl } from "@workspace/studio-web/api"
 import type { AssetDetail, VersionRecord } from "@/lib/studio/types"
 import { mainGlb } from "./utils"

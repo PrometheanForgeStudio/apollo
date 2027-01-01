@@ -189,5 +189,64 @@
     "empty": "Nimic nu așteaptă tine.",
     "stageGate": "<code>{{stage}}</code> pas, porța rulează la {{when}}.",
     "lookFirst": "Vezi activul mai întâi"
+  },
+  "assetFiles": {
+    "empty": "Înca nici modele, imagini, sunete.",
+    "fit": "Potrivește Imaginea",
+    "fullSize": "Arată Dimensiune Originală"
+  },
+  "filePreview": {
+    "nextPage": "Pagina Următoare",
+    "noPreview": "Nicio previzualizare pentru acest tip de fișier.",
+    "openRaw": "Deschide Fișier Brut",
+    "page": "Pagina {{current}} / {{total}}",
+    "previousPage": "Pagina Precedentă",
+    "readFailed": "Eșec Citire: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Gol.",
+    "filter": "Filtrează Acest Dosar",
+    "noFolders": "Înca nici dosar citibil. Fișierele vor fi afișate aici când dosarul proiectului este deschis.",
+    "title": "Fișiere"
+  },
+  "header": {
+    "openFolder": "Deschide Dosar…",
+    "recent": "Recente"
+  },
+  "historyFeed": {
+    "answers": "Răspuns {{id}}: {{text}}",
+    "empty": "Înca nicio versiune.",
+    "from": " de la {{parent}}",
+    "title": "Istoric",
+    "written": "{{id}} scris: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Nicio dosar aici.",
+    "path": "Cale Dosar",
+    "up": "Un Dosar Mai Sus"
+  },
+  "openProject": {
+    "action": "Deschide Acest Dosar",
+    "title": "Deschide Dosar"
+  },
+  "projectPage": {
+    "assetsDirHint": "Dosare în proiect sortate după tip. Active sunt mutate aici când sunt republicate.",
+    "copied_one": "{{count}} active copiate",
+    "copied_other": "{{count}} active copiate",
+    "copyFromFolder": "Copiază din Acest Dosar",
+    "folderMissing": "(Acest dosar nu există)",
+    "forget": "Uite",
+    "forgetTitle": "Uite {{title}}?",
+    "importAssets": "Import Active",
+    "importDescription": "Alege un dosar. Activele din el și din subdosare sunt copiate în acest proiect; originalele rămân la locul lor.",
+    "library": "Active: {{path}}",
+    "noFolder": "Folosită când nu este dosar deschis.",
+    "open": "Deschide",
+    "openBadge": "Deschis",
+    "openFolder": "Deschide Dosar",
+    "publishedTo": "Activele publicate sunt mutate aici",
+    "saved": "Salvat",
+    "skipped_one": "{{count}} este deja aici.",
+    "skipped_other": "{{count}} este deja aici."
   }
 }

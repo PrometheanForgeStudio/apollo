@@ -520,17 +520,7 @@
       "removeDescription": "Supprime {{location}}. Les fichiers partagés avec un autre ensemble installé restent avec lui. Le télécharger à nouveau prend autant de temps qu'avant.",
       "remove": "Retirer"
     },
-    "filePreview": {
-      "readFailed": "Impossible de lire : {{message}}",
-      "noPreview": "Aperçu indisponible pour ce type de fichier.",
-      "openRaw": "Ouvrir le fichier brut",
-      "previousPage": "Page précédente",
-      "nextPage": "Page suivante",
-      "page": "Page {{current}} sur {{total}}"
-    },
     "header": {
-      "recent": "Récents",
-      "openFolder": "Ouvrir un dossier…",
       "openAction": "Ouvrir",
       "runFinished": "Exécution terminée",
       "runFailed": "Exécution échouée",
@@ -552,11 +542,6 @@
       "title": "Aperçu en direct"
     },
     "historyFeed": {
-      "title": "Historique",
-      "empty": "Aucune version pour le moment.",
-      "written": "{{id}} a écrit : {{text}}",
-      "answers": "{{id}} a répondu : {{text}}",
-      "from": " depuis {{parent}}",
       "high": " · {{height}} m de haut",
       "checksPassed_one": "vérifications réussies, {{count}} avertissement",
       "checksPassed_other": "vérifications réussies, {{count}} avertissements",
@@ -618,16 +603,6 @@
       "external": "Service distant",
       "unsupported": "Bloqué"
     },
-    "openFolder": {
-      "up": "Remonter d'un dossier",
-      "path": "Chemin du dossier",
-      "empty": "Aucun dossier ici."
-    },
-    "assetFiles": {
-      "fit": "Ajuster la photo",
-      "fullSize": "Afficher en taille réelle",
-      "empty": "Aucun modèle, photo ou son pour le moment."
-    },
     "projectModels": {
       "open": "Depuis ce projet",
       "title": "Modèles dans ce projet",
@@ -648,10 +623,8 @@
       "publish": "Publier {{version}}"
     },
     "openProject": {
-      "title": "Ouvrir un dossier",
       "isProject": "Ce dossier est déjà un projet Apollo.",
-      "willCreate": "Apollo crée un dossier apollo/ à l'intérieur de celui que vous ouvrez pour garder chaque version. Publier un asset le place dans le dossier assets du jeu.",
-      "action": "Ouvrir ce dossier"
+      "willCreate": "Apollo crée un dossier apollo/ à l'intérieur de celui que vous ouvrez pour garder chaque version. Publier un asset le place dans le dossier assets du jeu."
     },
     "studioCards": {
       "assets": "Actifs",
@@ -766,26 +739,8 @@
       "apps": "Applications"
     },
     "projectPage": {
-      "saved": "Enregistré",
-      "publishedTo": "Les actifs publiés vont dans",
-      "assetsDirHint": "Un dossier dans le projet, trié par type. Publier à nouveau un asset l'y remplace.",
       "intro": "Un projet est un dossier sur le serveur. Ses actifs se trouvent dans son dossier apollo/.",
-      "openFolder": "Ouvrir un dossier",
-      "openBadge": "Ouvert",
       "gameRepository": "Dépôt du jeu : {{path}}",
-      "noFolder": "Utilisé quand aucun dossier n'est ouvert.",
-      "folderMissing": "(ce dossier n'existe pas)",
-      "library": "Actifs : {{path}}",
-      "importAssets": "Importer des actifs",
-      "open": "Ouvrir",
-      "forget": "Oublier",
-      "importDescription": "Choisissez un dossier. Les actifs qu'il contient, sous-dossiers compris, sont copiés dans ce projet ; les originaux restent à leur place.",
-      "copyFromFolder": "Copier depuis ce dossier",
-      "copied_one": "{{count}} actif copié",
-      "copied_other": "{{count}} actifs copiés",
-      "skipped_one": "{{count}} était déjà là.",
-      "skipped_other": "{{count}} étaient déjà là.",
-      "forgetTitle": "Oublier {{title}} ?",
       "forgetDescription": "Apollo le retire de la liste. Aucun fichier n'est touché.",
       "newGame": "Nouveau jeu",
       "engine": "Moteur",
@@ -794,10 +749,6 @@
       "createHere": "Créer ici"
     },
     "filesPage": {
-      "title": "Fichiers",
-      "filter": "Filtrer ce dossier",
-      "empty": "Vide.",
-      "noFolders": "Aucun dossier lisible pour le moment. Ouvrez un dossier de projet pour voir ses fichiers ici.",
       "description": "Actifs sources, ainsi que la documentation, les manifestes et les captures du dépôt du jeu."
     },
     "commandsPage": {

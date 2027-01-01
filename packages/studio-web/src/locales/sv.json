@@ -186,5 +186,64 @@
     "empty": "Inget väntar på dig.",
     "stageGate": "<code>{{stage}}</code> steg, grind körs vid {{when}}.",
     "lookFirst": "Se tillgången först"
+  },
+  "assetFiles": {
+    "empty": "Inga modeller, bilder eller ljud ännu.",
+    "fit": "Anpassa bild",
+    "fullSize": "Visa i originalstorlek"
+  },
+  "filePreview": {
+    "nextPage": "Nästa sida",
+    "noPreview": "Ingen förhandsgranskning för denna filtyp.",
+    "openRaw": "Öppna råfil",
+    "page": "Sida {{current}} / {{total}}",
+    "previousPage": "Föregående sida",
+    "readFailed": "Kunde inte läsa: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Tom.",
+    "filter": "Filtrera denna mapp",
+    "noFolders": "Inga läsbara mappar ännu. Filer visas här när projektmappen öppnas.",
+    "title": "Filer"
+  },
+  "header": {
+    "openFolder": "Öppna mapp…",
+    "recent": "Senaste"
+  },
+  "historyFeed": {
+    "answers": "Svar {{id}}: {{text}}",
+    "empty": "Inga versioner ännu.",
+    "from": " från {{parent}}",
+    "title": "Historik",
+    "written": "{{id}} skrivet: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Inga mappar här.",
+    "path": "Mappväg",
+    "up": "En mapp upp"
+  },
+  "openProject": {
+    "action": "Öppna denna mapp",
+    "title": "Öppna mapp"
+  },
+  "projectPage": {
+    "assetsDirHint": "Mappar i projektet sorterade efter typ. Tillgångar flyttas hit vid ompublicering.",
+    "copied_one": "{{count}} tillgångar kopierade",
+    "copied_other": "{{count}} tillgångar kopierade",
+    "copyFromFolder": "Kopiera från denna mapp",
+    "folderMissing": "(Denna mapp finns inte)",
+    "forget": "Glöm",
+    "forgetTitle": "Glöm {{title}}?",
+    "importAssets": "Importera tillgångar",
+    "importDescription": "Välj en mapp. Tillgångarna i mappen och dess undermappar kopieras till detta projekt; originalen ligger kvar.",
+    "library": "Tillgångar: {{path}}",
+    "noFolder": "Används när ingen mapp är öppen.",
+    "open": "Öppna",
+    "openBadge": "Öppen",
+    "openFolder": "Öppna mapp",
+    "publishedTo": "Publicerade tillgångar flyttas hit",
+    "saved": "Sparat",
+    "skipped_one": "{{count}} finns redan här.",
+    "skipped_other": "{{count}} finns redan här."
   }
 }

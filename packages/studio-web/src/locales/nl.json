@@ -186,5 +186,64 @@
     "empty": "Niets wacht op u.",
     "stageGate": "Fase <code>{{stage}}</code>, gate {{when}} wanneer deze uitvoert.",
     "lookFirst": "Bekijk eerst de asset"
+  },
+  "assetFiles": {
+    "empty": "Nog geen model, foto of geluid.",
+    "fit": "Foto aanpassen",
+    "fullSize": "Op ware grootte tonen"
+  },
+  "filePreview": {
+    "nextPage": "Volgende pagina",
+    "noPreview": "Geen voorvertoning voor dit bestandstype.",
+    "openRaw": "Open het ruwe bestand",
+    "page": "Pagina {{current}} van {{total}}",
+    "previousPage": "Vorige pagina",
+    "readFailed": "Kon niet lezen: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Leeg.",
+    "filter": "Deze map filteren",
+    "noFolders": "Nog geen leesbare mappen. Open een projectmap om de bestanden hier te zien.",
+    "title": "Bestanden"
+  },
+  "header": {
+    "openFolder": "Map openen…",
+    "recent": "Recent"
+  },
+  "historyFeed": {
+    "answers": "antwoorden {{id}}: {{text}}",
+    "empty": "Nog geen versies.",
+    "from": " van {{parent}}",
+    "title": "Geschiedenis",
+    "written": "{{id}} geschreven: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Geen mappen hier.",
+    "path": "Mappad",
+    "up": "Eén map omhoog"
+  },
+  "openProject": {
+    "action": "Deze map openen",
+    "title": "Map openen"
+  },
+  "projectPage": {
+    "assetsDirHint": "Een map in het project, gesorteerd op type. Een asset nogmaals publiceren verplaatst het hierheen.",
+    "copied_one": "{{count}} assets gekopieerd",
+    "copied_other": "{{count}} assets gekopieerd",
+    "copyFromFolder": "Kopieer van deze map",
+    "folderMissing": "(deze map bestaat niet)",
+    "forget": "Vergeten",
+    "forgetTitle": "{{title}} vergeten?",
+    "importAssets": "Assets importeren",
+    "importDescription": "Kies een map. De assets in de map en de submappen worden in dit project gekopieerd; de originelen blijven waar ze zijn.",
+    "library": "Assets: {{path}}",
+    "noFolder": "Gebruikt wanneer geen map geopend is.",
+    "open": "Openen",
+    "openBadge": "Geopend",
+    "openFolder": "Map openen",
+    "publishedTo": "Gepubliceerde assets gaan naar",
+    "saved": "Opgeslagen",
+    "skipped_one": "{{count}} waren er al.",
+    "skipped_other": "{{count}} waren er al."
   }
 }

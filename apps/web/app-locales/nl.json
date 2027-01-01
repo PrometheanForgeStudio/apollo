@@ -520,17 +520,7 @@
       "removeDescription": "Wisst {{location}}. Bestanden die met een andere geïnstalleerde set worden gedeeld, blijven bij die set. Het opnieuw downloaden duurt even lang als voorheen.",
       "remove": "Verwijderen"
     },
-    "filePreview": {
-      "readFailed": "Kon niet lezen: {{message}}",
-      "noPreview": "Geen voorvertoning voor dit bestandstype.",
-      "openRaw": "Open het ruwe bestand",
-      "previousPage": "Vorige pagina",
-      "nextPage": "Volgende pagina",
-      "page": "Pagina {{current}} van {{total}}"
-    },
     "header": {
-      "recent": "Recent",
-      "openFolder": "Map openen…",
       "openAction": "Openen",
       "runFinished": "Uitvoering beëindigd",
       "runFailed": "Uitvoering mislukt",
@@ -552,11 +542,6 @@
       "title": "Live-voorbeeld"
     },
     "historyFeed": {
-      "title": "Geschiedenis",
-      "empty": "Nog geen versies.",
-      "written": "{{id}} geschreven: {{text}}",
-      "answers": "antwoorden {{id}}: {{text}}",
-      "from": " van {{parent}}",
       "high": " · {{height}} m hoog",
       "checksPassed_one": "controles geslaagd, {{count}} waarschuwingen",
       "checksPassed_other": "controles geslaagd, {{count}} waarschuwingen",
@@ -618,16 +603,6 @@
       "external": "Externe dienst",
       "unsupported": "Geblokkeerd"
     },
-    "openFolder": {
-      "up": "Eén map omhoog",
-      "path": "Mappad",
-      "empty": "Geen mappen hier."
-    },
-    "assetFiles": {
-      "fit": "Foto aanpassen",
-      "fullSize": "Op ware grootte tonen",
-      "empty": "Nog geen model, foto of geluid."
-    },
     "projectModels": {
       "open": "Uit dit project",
       "title": "Modellen in dit project",
@@ -648,10 +623,8 @@
       "publish": "{{version}} publiceren"
     },
     "openProject": {
-      "title": "Map openen",
       "isProject": "Deze map is al een Apollo-project.",
-      "willCreate": "Apollo maakt een apollo/-map in de geopende map om elke versie te bewaren. Het publiceren van een asset plaatst het in de assets-map van het spel.",
-      "action": "Deze map openen"
+      "willCreate": "Apollo maakt een apollo/-map in de geopende map om elke versie te bewaren. Het publiceren van een asset plaatst het in de assets-map van het spel."
     },
     "studioCards": {
       "assets": "Assets",
@@ -766,26 +739,8 @@
       "apps": "Apps"
     },
     "projectPage": {
-      "saved": "Opgeslagen",
-      "publishedTo": "Gepubliceerde assets gaan naar",
-      "assetsDirHint": "Een map in het project, gesorteerd op type. Een asset nogmaals publiceren verplaatst het hierheen.",
       "intro": "Een project is een map op de server. Zijn assets zitten in zijn apollo/-map.",
-      "openFolder": "Map openen",
-      "openBadge": "Geopend",
       "gameRepository": "Spelrepository: {{path}}",
-      "noFolder": "Gebruikt wanneer geen map geopend is.",
-      "folderMissing": "(deze map bestaat niet)",
-      "library": "Assets: {{path}}",
-      "importAssets": "Assets importeren",
-      "open": "Openen",
-      "forget": "Vergeten",
-      "importDescription": "Kies een map. De assets in de map en de submappen worden in dit project gekopieerd; de originelen blijven waar ze zijn.",
-      "copyFromFolder": "Kopieer van deze map",
-      "copied_one": "{{count}} assets gekopieerd",
-      "copied_other": "{{count}} assets gekopieerd",
-      "skipped_one": "{{count}} waren er al.",
-      "skipped_other": "{{count}} waren er al.",
-      "forgetTitle": "{{title}} vergeten?",
       "forgetDescription": "Apollo haalt het van de lijst. Er worden geen bestanden aangeraakt.",
       "newGame": "Nieuw spel",
       "engine": "Engine",
@@ -794,10 +749,6 @@
       "createHere": "Hier maken"
     },
     "filesPage": {
-      "title": "Bestanden",
-      "filter": "Deze map filteren",
-      "empty": "Leeg.",
-      "noFolders": "Nog geen leesbare mappen. Open een projectmap om de bestanden hier te zien.",
       "description": "Bronassets en de docs, manifesten en screenshots van het spelrepository."
     },
     "commandsPage": {
