@@ -131,5 +131,60 @@
       "rounds": "Đã dừng: người đánh giá vẫn từ chối",
       "discarded": "Đã bỏ nhánh"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Mở",
+      "waiting": "Chờ phê duyệt",
+      "changed": "Đã thay đổi, chờ xác nhận",
+      "done": "Hoàn thành",
+      "declined": "Từ chối"
+    },
+    "title": "Các thay đổi sẽ thực hiện",
+    "description": "Viết điều sai, yêu cầu trợ lý thay đổi {{asset}}. Đọc tập lệnh trước khi chạy, kết quả sẽ thành phiên bản mới.",
+    "on": "Tại {{version}}",
+    "changedIn": "Đã thay đổi tại {{version}}",
+    "closeUp": "Close-up {{note}}",
+    "viewFrom": "Khung nhìn có {{note}} được viết",
+    "reply": "Trả lời…",
+    "replyTo": "Trả lời {{note}}",
+    "beforeAfter": "Trước và sau",
+    "done": "Hoàn thành",
+    "drop": "Loại bỏ",
+    "reopen": "Mở lại",
+    "whatShouldChangeQuestion": "Nên thay đổi gì?",
+    "whatShouldChange": "Nên thay đổi gì",
+    "pinned": "Đã ghim. Nhấp lại vào mô hình để di chuyển 기 điểm ghim.",
+    "pin": "Nhấp vào điểm trên mô hình để ghim, ghi chú về điểm đó.",
+    "addTheNote": "Thêm ghi chú",
+    "addNote": "Thêm ghi chú"
+  },
+  "gates": {
+    "approveTitle": "Phê duyệt {{stage}}?",
+    "rejectTitle": "Từ chối {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. Quá trình sẽ tiếp tục nếu không có quyết định đang chờ.",
+    "rejectDescription": "{{asset}} {{version}}. Phiên bản sẽ dừng vĩnh viễn tại bước này. Bắt đầu phiên bản mới để thử lại.",
+    "approve": "Phê duyệt",
+    "acceptAndApprove": "Chấp nhận giấy phép và phê duyệt",
+    "accepts": "Bằng cách phê duyệt, bạn đồng ý với giấy phép của mô hình này.",
+    "reject": "Từ chối",
+    "approved": "{{stage}} đã phê duyệt",
+    "rejected": "{{stage}} đã từ chối",
+    "continues": "Quá trình sẽ tiếp tục.",
+    "note": "Ghi chú (tùy chọn)"
+  },
+  "assetChat": {
+    "notMade": "Không thể tạo cuộc trò chuyện.",
+    "work": "Làm việc với trợ lý và ghi chú mở",
+    "chat": "Trò chuyện về mô hình này",
+    "estimate_one": "Cuộc trò chuyện mô hình trước đó {{cost}} mỗi cuộc ({{count}} cuộc có giá đã biết).",
+    "estimate_other": "Cuộc trò chuyện mô hình trước đó {{cost}} mỗi cuộc ({{count}} cuộc có giá đã biết)."
+  },
+  "reviewsPage": {
+    "title": "Xem xét",
+    "description": "Bước đường ống chờ quyết định của bạn trước khi tài sản tiếp tục.",
+    "empty": "Không có gì đang chờ bạn.",
+    "stageGate": "<code>{{stage}}</code> bước, cổng chạy vào {{when}}.",
+    "lookFirst": "Xem tài sản trước"
   }
 }

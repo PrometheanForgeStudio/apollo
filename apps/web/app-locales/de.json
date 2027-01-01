@@ -223,31 +223,7 @@
       "drawParts": "Teile zeichnen"
     },
     "changeNotes": {
-      "states": {
-        "open": "Offen",
-        "waiting": "Wartet auf Freigabe",
-        "changed": "Geändert, prüfen",
-        "done": "Erledigt",
-        "declined": "Verworfen"
-      },
-      "title": "Änderungen machen",
-      "description": "Schreib, was falsch ist, und bitte den Assistant, {{asset}} zu ändern. Du liest sein Skript, bevor es läuft, und das Ergebnis ist eine neue Version.",
-      "on": "auf {{version}}",
-      "changedIn": "geändert in {{version}}",
-      "closeUp": "Nahaufnahme von {{note}}",
-      "viewFrom": "Die Ansicht, aus der {{note}} geschrieben wurde",
-      "reply": "Antworten…",
-      "replyTo": "Auf {{note}} antworten",
-      "beforeAfter": "Vorher und nachher",
-      "done": "Erledigt",
-      "drop": "Verwerfen",
-      "reopen": "Wieder öffnen",
-      "whatShouldChangeQuestion": "Was soll sich ändern?",
-      "whatShouldChange": "Was sich ändern soll",
-      "pinned": "Angepinnt. Klick das Modell erneut an, um den Anker zu verschieben.",
-      "pin": "Klick das Modell an, um die Stelle zu ankern, wenn die Note davon handelt.",
-      "addTheNote": "Die Notiz hinzufügen",
-      "addNote": "Notiz hinzufügen",
+      "states": {},
       "afterAlt": "{{version}} aus der Ansicht, in der {{note}} geschrieben wurde",
       "drawing": "Zeichnen…",
       "showFrom": "{{version}} von dort zeigen",
@@ -605,7 +581,6 @@
       "removeDescription": "Löscht den Ordner des Add-ons. Welche Modelle es schon gemacht hat, bleiben.",
       "remove": "Entfernen"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "Upload fehlgeschlagen",
       "placeholder": "Ein Pfad auf dem Server oder hochladen",
@@ -653,20 +628,6 @@
       "fullSize": "In originaler Größe zeigen",
       "empty": "Noch kein Modell, Bild oder Ton."
     },
-    "gates": {
-      "approveTitle": "{{stage}} freigeben?",
-      "rejectTitle": "{{stage}} verwerfen?",
-      "approveDescription": "{{asset}} {{version}}. Der Lauf läuft weiter, wenn nichts mehr auf eine Entscheidung wartet.",
-      "rejectDescription": "{{asset}} {{version}}. Die Version endet an dieser Stufe für immer; starte eine neue Version, um es zu versuchen.",
-      "approve": "Freigeben",
-      "acceptAndApprove": "Lizenz akzeptieren und freigeben",
-      "accepts": "Beim Freigeben akzeptierst du die Lizenz dieses Modells.",
-      "reject": "Verwerfen",
-      "approved": "{{stage}} freigegeben",
-      "rejected": "{{stage}} verworfen",
-      "continues": "Der Lauf läuft weiter.",
-      "note": "Notiz (optional)"
-    },
     "projectModels": {
       "open": "Aus diesem Projekt",
       "title": "Modelle in diesem Projekt",
@@ -678,13 +639,6 @@
       "bringing": "{{name}} wird übernommen",
       "wrongType": "Ziehe ein GLB, glTF, FBX, OBJ, STL oder Blend-Datei hierher.",
       "overlay": "Ziehe ein Modell hierher, um daraus ein Asset zu machen"
-    },
-    "assetChat": {
-      "notMade": "Der Chat konnte nicht erstellt werden.",
-      "work": "Mit dem Assistant an den offenen Notizen arbeiten",
-      "chat": "Über dieses Modell sprechen",
-      "estimate_one": "Bisherige Modell-Chats kosten {{cost}} pro Stück ({{count}} Chats mit bekanntem Preis).",
-      "estimate_other": "Bisherige Modell-Chats kosten {{cost}} pro Stück ({{count}} Chats mit bekanntem Preis)."
     },
     "publishButton": {
       "nothing": "Noch nichts zum Veröffentlichen",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "Ein solcher Lauf gibt es nicht.",
       "title": "Lauf"
-    },
-    "reviewsPage": {
-      "title": "Reviews",
-      "description": "Pipeline-Stufen, die auf deine Entscheidung warten, bevor ein Asset weiterkann.",
-      "empty": "Es wartet nichts auf dich.",
-      "stageGate": "Stufe <code>{{stage}}</code>, Tor {{when}} sie läuft.",
-      "lookFirst": "Zuerst das Asset ansehen"
     },
     "batchPage": {
       "created": "Batch erstellt",

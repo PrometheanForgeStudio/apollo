@@ -137,5 +137,60 @@
       "rounds": "Zatrzymane: recenzent nadal to odrzuca",
       "discarded": "Gałąź odrzucona"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Otwarte",
+      "waiting": "Oczekujące na zatwierdzenie",
+      "changed": "Zmienione, do sprawdzenia",
+      "done": "Zrobione",
+      "declined": "Odrzucone"
+    },
+    "title": "Zmiany do wprowadzenia",
+    "description": "Napisz, co jest nie tak, a następnie poproś asystenta o zmianę {{asset}}. Czytasz jego skrypt przed uruchomieniem, a wynikiem jest nowa wersja.",
+    "on": "na {{version}}",
+    "changedIn": "zmienione w {{version}}",
+    "closeUp": "Zbliżenie na {{note}}",
+    "viewFrom": "Widok, z którego napisano {{note}}",
+    "reply": "Odpowiedz…",
+    "replyTo": "Odpowiedz na {{note}}",
+    "beforeAfter": "Przed i po",
+    "done": "Zrobione",
+    "drop": "Odrzuć",
+    "reopen": "Otwórz ponownie",
+    "whatShouldChangeQuestion": "Co powinno się zmienić?",
+    "whatShouldChange": "Co powinno się zmienić",
+    "pinned": "Przypięte. Kliknij model ponownie, aby przesunąć przypięcie.",
+    "pin": "Kliknij w model, aby przypiąć miejsce, jeśli notatka dotyczy jednego.",
+    "addTheNote": "Dodaj notatkę",
+    "addNote": "Dodaj notatkę"
+  },
+  "gates": {
+    "approveTitle": "Zatwierdzić {{stage}}?",
+    "rejectTitle": "Odrzucić {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. Uruchomienie kontynuuje się, gdy nic nie czeka na decyzję.",
+    "rejectDescription": "{{asset}} {{version}}. Wersja zatrzymuje się na tym etapie na zawsze; rozpocznij nową wersję, aby spróbować ponownie.",
+    "approve": "Zatwierdź",
+    "acceptAndApprove": "Zaakceptuj licencję i zatwierdź",
+    "accepts": "Zatwierdzając akceptujesz licencję tego modelu.",
+    "reject": "Odrzuć",
+    "approved": "{{stage}} zatwierdzone",
+    "rejected": "{{stage}} odrzucone",
+    "continues": "Uruchomienie kontynuuje się.",
+    "note": "Notatka (opcjonalna)"
+  },
+  "assetChat": {
+    "notMade": "Nie można było utworzyć rozmowy.",
+    "work": "Pracuj nad otwartymi notatkami z asystentem",
+    "chat": "Porozmawiaj o tym modelu",
+    "estimate_one": "Poprzednie rozmowy modelowe kosztowały {{cost}} za sztukę ({{count} rozmów z znaną ceną).",
+    "estimate_other": "Poprzednie rozmowy modelowe kosztowały {{cost}} za sztukę ({{count} rozmów z znaną ceną)."
+  },
+  "reviewsPage": {
+    "title": "Recenzje",
+    "description": "Etapy pipeline czekające na Twoją decyzję przed przejściem zasobu dalej.",
+    "empty": "Nic nie czeka na Ciebie.",
+    "stageGate": "Etap <code>{{stage}}</code>, brama {{when}} kiedy uruchamia.",
+    "lookFirst": "Spójrz najpierw na zasób"
   }
 }

@@ -223,31 +223,7 @@
       "drawParts": "Desenhar as partes"
     },
     "changeNotes": {
-      "states": {
-        "open": "Aberta",
-        "waiting": "À espera de aprovação",
-        "changed": "Alterada, para verificar",
-        "done": "Feita",
-        "declined": "Descartada"
-      },
-      "title": "Alterações a fazer",
-      "description": "Escreve o que está errado e pede ao assistente para alterar {{asset}}. Lês o seu script antes de correr e o resultado é uma nova versão.",
-      "on": "em {{version}}",
-      "changedIn": "alterada em {{version}}",
-      "closeUp": "Plano detalhado de {{note}}",
-      "viewFrom": "A vista de onde {{note}} foi escrita",
-      "reply": "Responder…",
-      "replyTo": "Responder a {{note}}",
-      "beforeAfter": "Antes e depois",
-      "done": "Feito",
-      "drop": "Descartar",
-      "reopen": "Reabrir",
-      "whatShouldChangeQuestion": "O que deveria mudar?",
-      "whatShouldChange": "O que deveria mudar",
-      "pinned": "Fixado. Clica no modelo outra vez para mover o pin.",
-      "pin": "Clica no modelo para fixar o ponto, se a nota for sobre um.",
-      "addTheNote": "Adicionar a nota",
-      "addNote": "Adicionar uma nota",
+      "states": {},
       "afterAlt": "{{version}} visto de onde {{note}} foi escrita",
       "drawing": "A desenhar…",
       "showFrom": "Mostrar {{version}} daqui",
@@ -605,7 +581,6 @@
       "removeDescription": "Apaga a pasta do suplemento. Os modelos que já fez ficam.",
       "remove": "Remover"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "A subida falhou",
       "placeholder": "Um caminho no servidor ou enviar",
@@ -653,20 +628,6 @@
       "fullSize": "Mostrar a tamanho real",
       "empty": "Ainda sem modelo, imagem ou som."
     },
-    "gates": {
-      "approveTitle": "Aprovar {{stage}}?",
-      "rejectTitle": "Recusar {{stage}}?",
-      "approveDescription": "{{asset}} {{version}}. A execução continua quando nada mais espera uma decisão.",
-      "rejectDescription": "{{asset}} {{version}}. A versão para aqui para sempre; começa uma nova versão para tentar outra vez.",
-      "approve": "Aprovar",
-      "acceptAndApprove": "Aceitar a licença e aprovar",
-      "accepts": "Ao aprovar aceitas a licença deste modelo.",
-      "reject": "Recusar",
-      "approved": "{{stage}} aprovado",
-      "rejected": "{{stage}} recusado",
-      "continues": "A execução continua.",
-      "note": "Nota (opcional)"
-    },
     "projectModels": {
       "open": "Deste projeto",
       "title": "Modelos neste projeto",
@@ -678,13 +639,6 @@
       "bringing": "A trazer {{name}}",
       "wrongType": "Solta um GLB, glTF, FBX, OBJ, STL ou ficheiro blend.",
       "overlay": "Solta um modelo para fazer um asset dele"
-    },
-    "assetChat": {
-      "notMade": "A conversa não pôde ser criada.",
-      "work": "Trabalhar nas notas abertas com o assistente",
-      "chat": "Conversar sobre este modelo",
-      "estimate_one": "As conversas de modelos passadas custam {{cost}} cada ({{count}} conversas com preço conhecido).",
-      "estimate_other": "As conversas de modelos passadas custam {{cost}} cada ({{count}} conversas com preço conhecido)."
     },
     "publishButton": {
       "nothing": "Nada para publicar ainda",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "Não há nenhuma execução com esse nome.",
       "title": "Execução"
-    },
-    "reviewsPage": {
-      "title": "Revisões",
-      "description": "Etapas de pipeline à espera da tua decisão antes de um asset poder avançar.",
-      "empty": "Nada te espera.",
-      "stageGate": "Etapa <code>{{stage}}</code>, portão {{when}} quando corre.",
-      "lookFirst": "Olha primeiro para o asset"
     },
     "batchPage": {
       "created": "Lote criado",

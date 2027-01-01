@@ -13,7 +13,7 @@ import {
 import { formatBytes } from "@workspace/app-shell/lib/format"
 import { Muted } from "@workspace/studio-web/ui"
 import type { Comparison } from "@workspace/viewer/glb-view"
-import { type Draft } from "@/components/studio/change-notes"
+import type { Draft } from "@workspace/studio-web/types/reviews"
 import { soundsOf } from "@/components/studio/sound-result"
 import { spritesOf } from "@/components/studio/sprite-result"
 import { LiveModel } from "@/components/studio/live-model"

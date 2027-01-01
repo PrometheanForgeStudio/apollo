@@ -223,31 +223,7 @@
       "drawParts": "Narysuj części"
     },
     "changeNotes": {
-      "states": {
-        "open": "Otwarte",
-        "waiting": "Oczekujące na zatwierdzenie",
-        "changed": "Zmienione, do sprawdzenia",
-        "done": "Zrobione",
-        "declined": "Odrzucone"
-      },
-      "title": "Zmiany do wprowadzenia",
-      "description": "Napisz, co jest nie tak, a następnie poproś asystenta o zmianę {{asset}}. Czytasz jego skrypt przed uruchomieniem, a wynikiem jest nowa wersja.",
-      "on": "na {{version}}",
-      "changedIn": "zmienione w {{version}}",
-      "closeUp": "Zbliżenie na {{note}}",
-      "viewFrom": "Widok, z którego napisano {{note}}",
-      "reply": "Odpowiedz…",
-      "replyTo": "Odpowiedz na {{note}}",
-      "beforeAfter": "Przed i po",
-      "done": "Zrobione",
-      "drop": "Odrzuć",
-      "reopen": "Otwórz ponownie",
-      "whatShouldChangeQuestion": "Co powinno się zmienić?",
-      "whatShouldChange": "Co powinno się zmienić",
-      "pinned": "Przypięte. Kliknij model ponownie, aby przesunąć przypięcie.",
-      "pin": "Kliknij w model, aby przypiąć miejsce, jeśli notatka dotyczy jednego.",
-      "addTheNote": "Dodaj notatkę",
-      "addNote": "Dodaj notatkę",
+      "states": {},
       "afterAlt": "{{version}} widziane z miejsca, z którego napisano {{note}}",
       "drawing": "Rysowanie…",
       "showFrom": "Pokaż {{version}} stamtąd",
@@ -605,7 +581,6 @@
       "removeDescription": "Usuwa folder dodatku. Modele, które już stworzył, pozostają.",
       "remove": "Usuń"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "Przesyłanie nie powiodło się",
       "placeholder": "Ścieżka na serwerze lub przesyłanie",
@@ -653,20 +628,6 @@
       "fullSize": "Pokaż w pełnym rozmiarze",
       "empty": "Jeszcze nie ma modelu, zdjęcia ani dźwięku."
     },
-    "gates": {
-      "approveTitle": "Zatwierdzić {{stage}}?",
-      "rejectTitle": "Odrzucić {{stage}}?",
-      "approveDescription": "{{asset}} {{version}}. Uruchomienie kontynuuje się, gdy nic nie czeka na decyzję.",
-      "rejectDescription": "{{asset}} {{version}}. Wersja zatrzymuje się na tym etapie na zawsze; rozpocznij nową wersję, aby spróbować ponownie.",
-      "approve": "Zatwierdź",
-      "acceptAndApprove": "Zaakceptuj licencję i zatwierdź",
-      "accepts": "Zatwierdzając akceptujesz licencję tego modelu.",
-      "reject": "Odrzuć",
-      "approved": "{{stage}} zatwierdzone",
-      "rejected": "{{stage}} odrzucone",
-      "continues": "Uruchomienie kontynuuje się.",
-      "note": "Notatka (opcjonalna)"
-    },
     "projectModels": {
       "open": "Z tego projektu",
       "title": "Modele w tym projekcie",
@@ -678,13 +639,6 @@
       "bringing": "Wnoszę {{name}}",
       "wrongType": "Upuść GLB, glTF, FBX, OBJ, STL lub plik blend.",
       "overlay": "Upuść model, aby utworzyć z niego zasób"
-    },
-    "assetChat": {
-      "notMade": "Nie można było utworzyć rozmowy.",
-      "work": "Pracuj nad otwartymi notatkami z asystentem",
-      "chat": "Porozmawiaj o tym modelu",
-      "estimate_one": "Poprzednie rozmowy modelowe kosztowały {{cost}} za sztukę ({{count} rozmów z znaną ceną).",
-      "estimate_other": "Poprzednie rozmowy modelowe kosztowały {{cost}} za sztukę ({{count} rozmów z znaną ceną)."
     },
     "publishButton": {
       "nothing": "Nic do opublikowania jeszcze",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "Nie ma takiego uruchomienia.",
       "title": "Uruchomienie"
-    },
-    "reviewsPage": {
-      "title": "Recenzje",
-      "description": "Etapy pipeline czekające na Twoją decyzję przed przejściem zasobu dalej.",
-      "empty": "Nic nie czeka na Ciebie.",
-      "stageGate": "Etap <code>{{stage}}</code>, brama {{when}} kiedy uruchamia.",
-      "lookFirst": "Spójrz najpierw na zasób"
     },
     "batchPage": {
       "created": "Partia utworzona",

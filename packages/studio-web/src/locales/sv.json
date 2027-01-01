@@ -131,5 +131,60 @@
       "rounds": "Stoppad: granskaren avvisar den fortfarande",
       "discarded": "Grenen kastad"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Öppen",
+      "waiting": "Väntar på godkännande",
+      "changed": "Ändrad, väntar på bekräftelse",
+      "done": "Klar",
+      "declined": "Avslagen"
+    },
+    "title": "Ändringar som ska göras",
+    "description": "Skriv vad som är fel, be assistenten ändra {{asset}}. Läs skriptet innan det körs, resultatet blir en ny version.",
+    "on": "På {{version}}",
+    "changedIn": "Ändrad i {{version}}",
+    "closeUp": "Närbild av {{note}}",
+    "viewFrom": "Vy från {{note}}",
+    "reply": "Svara…",
+    "replyTo": "Svara på {{note}}",
+    "beforeAfter": "Före och efter",
+    "done": "Klar",
+    "drop": "Kassera",
+    "reopen": "Öppna igen",
+    "whatShouldChangeQuestion": "Vad bör ändras?",
+    "whatShouldChange": "Vad som bör ändras",
+    "pinned": "Fastnålade. Klicka på modellen igen för att flytta nålen.",
+    "pin": "Klicka på en punkt på modellen för att fästa en nål, anteckningen handlar om den punkten.",
+    "addTheNote": "Lägg till anteckning",
+    "addNote": "Lägg till anteckning"
+  },
+  "gates": {
+    "approveTitle": "Godkänn {{stage}}?",
+    "rejectTitle": "Avvisa {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. Körningen fortsätter när inga beslut väntar.",
+    "rejectDescription": "{{asset}} {{version}}. Versionen stannar permanent vid det här steget. Starta en ny version för att försöka igen.",
+    "approve": "Godkänn",
+    "acceptAndApprove": "Acceptera licens och godkänn",
+    "accepts": "Genom att godkänna samtycker du till denna modells licens.",
+    "reject": "Avvisa",
+    "approved": "{{stage}} godkänt",
+    "rejected": "{{stage}} avvisat",
+    "continues": "Körningen fortsätter.",
+    "note": "Anteckning (valfritt)"
+  },
+  "assetChat": {
+    "notMade": "Kunde inte skapa chatt.",
+    "work": "Arbeta med assistenten och öppna anteckningar",
+    "chat": "Chatta om denna modell",
+    "estimate_one": "Tidigare modellchattar {{cost}} per chatt ({{count}} chattar med kända priser).",
+    "estimate_other": "Tidigare modellchattar {{cost}} per chatt ({{count}} chattar med kända priser)."
+  },
+  "reviewsPage": {
+    "title": "Granskningar",
+    "description": "Ett pipeline-steg som väntar på ditt beslut innan tillgången fortsätter.",
+    "empty": "Inget väntar på dig.",
+    "stageGate": "<code>{{stage}}</code> steg, grind körs vid {{when}}.",
+    "lookFirst": "Se tillgången först"
   }
 }

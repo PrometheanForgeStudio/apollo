@@ -223,31 +223,7 @@
       "drawParts": "绘制部件"
     },
     "changeNotes": {
-      "states": {
-        "open": "打开",
-        "waiting": "等待批准",
-        "changed": "已更改，等待确认",
-        "done": "完成",
-        "declined": "拒绝"
-      },
-      "title": "要进行的更改",
-      "description": "写出错误，请助手更改 {{asset}}。在运行脚本前先读一遍，结果将成为新版本。",
-      "on": "在 {{version}} 上",
-      "changedIn": "在 {{version}} 中已更改",
-      "closeUp": "{{note}} 特写",
-      "viewFrom": "写有 {{note}} 的视图",
-      "reply": "回复…",
-      "replyTo": "回复 {{note}}",
-      "beforeAfter": "前后",
-      "done": "完成",
-      "drop": "丢弃",
-      "reopen": "重新打开",
-      "whatShouldChangeQuestion": "应该更改什么？",
-      "whatShouldChange": "应该更改什么",
-      "pinned": "已固定。再次点击模型移动钉子。",
-      "pin": "点击模型上的点来固定钉子，笔记则关于该点。",
-      "addTheNote": "添加笔记",
-      "addNote": "添加笔记",
+      "states": {},
       "afterAlt": "从写有 {{note}} 的位置看到的 {{version}}",
       "drawing": "绘制中…",
       "showFrom": "从此处显示 {{version}}",
@@ -605,7 +581,6 @@
       "removeDescription": "删除插件文件夹。已创建的模型将保留。",
       "remove": "删除"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "上传失败",
       "placeholder": "服务器路径或上传",
@@ -653,20 +628,6 @@
       "fullSize": "实际尺寸显示",
       "empty": "暂无模型、图片或声音。"
     },
-    "gates": {
-      "approveTitle": "批准 {{stage}} 吗？",
-      "rejectTitle": "拒绝 {{stage}} 吗？",
-      "approveDescription": "{{asset}} {{version}}。无待决定事项时运行将继续。",
-      "rejectDescription": "{{asset}} {{version}}。版本在此步骤永久停止。要重试，请启动新版本。",
-      "approve": "批准",
-      "acceptAndApprove": "接受许可证并批准",
-      "accepts": "批准即表示您同意此模型的许可证。",
-      "reject": "拒绝",
-      "approved": "{{stage}} 已批准",
-      "rejected": "{{stage}} 已拒绝",
-      "continues": "运行将继续。",
-      "note": "备注 (可选)"
-    },
     "projectModels": {
       "open": "来自此项目",
       "title": "此项目的模型",
@@ -678,13 +639,6 @@
       "bringing": "正在导入 {{name}}",
       "wrongType": "请拖放 GLB、glTF、FBX、OBJ、STL 或 blend 文件。",
       "overlay": "拖放模型以创建资产"
-    },
-    "assetChat": {
-      "notMade": "无法创建聊天。",
-      "work": "与助手和打开的笔记一起工作",
-      "chat": "关于此模型聊天",
-      "estimate_one": "过去的模型聊天每个 {{cost}} ({{count}} 个已知价格的聊天)。",
-      "estimate_other": "过去的模型聊天每个 {{cost}} ({{count}} 个已知价格的聊天)。"
     },
     "publishButton": {
       "nothing": "暂无可发布内容",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "没有该名称的运行。",
       "title": "运行"
-    },
-    "reviewsPage": {
-      "title": "评审",
-      "description": "资产继续前进前等待您决定的流水线步骤。",
-      "empty": "无等待您的内容。",
-      "stageGate": "<code>{{stage}}</code> 步骤，在 {{when}} 时运行闸门。",
-      "lookFirst": "先查看资产"
     },
     "batchPage": {
       "created": "已创建批量",

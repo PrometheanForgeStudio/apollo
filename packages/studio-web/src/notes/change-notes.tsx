@@ -12,23 +12,11 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { studio } from "@workspace/studio-web/api"
-import type { Note } from "@/lib/studio/types"
-import type { Hit } from "@workspace/viewer/glb-view"
-import { AssetChat } from "@/components/studio/asset-chat"
+import type { Draft, Note } from "@workspace/studio-web/types/reviews"
+import { AssetChat } from "@workspace/studio-web/notes/asset-chat"
 import { failed } from "@workspace/studio-web/ui"
-import { DraftForm } from "@/components/studio/notes/draft-form"
-import { NoteCard } from "@/components/studio/notes/note-card"
-
-/** A note being written. `point` is set by clicking the model. */
-export type Draft = {
-  text: string
-  point: [number, number, number] | null
-  /** The view the pin was placed from, as a PNG data URL, and a close-up of the pin. */
-  shot?: string
-  close?: string
-  /** What the pin hit. */
-  hit?: Hit
-}
+import { DraftForm } from "@workspace/studio-web/notes/draft-form"
+import { NoteCard } from "@workspace/studio-web/notes/note-card"
 
 export function ChangeNotes({
   asset,
@@ -38,6 +26,8 @@ export function ChangeNotes({
   onDraft,
   onChanged,
   onCompare,
+  request,
+  renderAfter,
 }: {
   asset: string
   version: string
@@ -47,17 +37,15 @@ export function ChangeNotes({
   onChanged: () => void
   /** Show a note's version beside the one made for it. */
   onCompare: (before: string, after: string) => void
+  /** What to ask the asset's agent, about the notes still open. */
+  request: (asset: string, version: string, notes: string[]) => string
+  /** The version made for a note, drawn on the note. */
+  renderAfter?: (note: Note, version: string) => React.ReactNode
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [replies, setReplies] = React.useState<Record<string, string>>({})
   const [busy, setBusy] = React.useState(false)
   const open = notes.filter((n) => n.state === "open")
-  const request = `Work on the open notes of asset ${asset} (version ${version}): ${open
-    .map((n) => n.id)
-    .join(
-      ", "
-    )}. Read them with list_notes and view_note, follow the change-asset skill, then answer each note with what you changed.`
-
   async function send(path: string, method: string, body: unknown) {
     setBusy(true)
     try {
@@ -132,9 +120,21 @@ export function ChangeNotes({
             send={send}
             busy={busy}
             onCompare={onCompare}
+            renderAfter={renderAfter}
           />
         ))}
-        <AssetChat asset={asset} ask={open.length ? request : undefined} />
+        <AssetChat
+          asset={asset}
+          ask={
+            open.length
+              ? request(
+                  asset,
+                  version,
+                  open.map((n) => n.id)
+                )
+              : undefined
+          }
+        />
         {draft ? (
           <DraftForm
             draft={draft}

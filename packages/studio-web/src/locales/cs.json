@@ -137,5 +137,60 @@
       "rounds": "Zastaveno: kontrolor to stále odmítá",
       "discarded": "Větev zahozena"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Otevřeno",
+      "waiting": "Čeká na schválení",
+      "changed": "Změněno, čeká na potvrzení",
+      "done": "Hotovo",
+      "declined": "Zamítnuto"
+    },
+    "title": "Změny k provedení",
+    "description": "Napište, co je špatně, požádejte asistenta o změnu {{asset}}. Přečtěte si skript před spuštěním, výsledek bude nová verze.",
+    "on": "Na {{version}}",
+    "changedIn": "Změněno v {{version}}",
+    "closeUp": "Detail {{note}}",
+    "viewFrom": "Pohled, kde je {{note}} zapsán",
+    "reply": "Odpovědět…",
+    "replyTo": "Odpovědět na {{note}}",
+    "beforeAfter": "Před a po",
+    "done": "Hotovo",
+    "drop": "Zrušit",
+    "reopen": "Otevřít znovu",
+    "whatShouldChangeQuestion": "Co by se mělo změnit?",
+    "whatShouldChange": "Co by se mělo změnit",
+    "pinned": "Připnuto. Kliknutím na model posunete špendlík.",
+    "pin": "Kliknutím na bod v modelu připnete špendlík, poznámka se vztahuje k tomuto bodu.",
+    "addTheNote": "Přidat poznámku",
+    "addNote": "Přidat poznámku"
+  },
+  "gates": {
+    "approveTitle": "Schválit {{stage}}?",
+    "rejectTitle": "Zamítnout {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. Spuštění pokračuje, když nečeká na žádné rozhodnutí.",
+    "rejectDescription": "{{asset}} {{version}}. Verze se trvale zastaví v tomto kroku. Pro opakovaný pokus zahajte novou verzi.",
+    "approve": "Schválit",
+    "acceptAndApprove": "Přijmout licenci a schválit",
+    "accepts": "Schválením souhlasíte s licencí tohoto modelu.",
+    "reject": "Zamítnout",
+    "approved": "{{stage}} schváleno",
+    "rejected": "{{stage}} zamítnuto",
+    "continues": "Spuštění pokračuje.",
+    "note": "Poznámka (volitelné)"
+  },
+  "assetChat": {
+    "notMade": "Nelze vytvořit chat.",
+    "work": "Pracovat s asistentem a otevřenými poznámkami",
+    "chat": "Chat o tomto modelu",
+    "estimate_one": "Minulé chaty modelů {{cost}} za chat ({{count}} chatů s známou cenou).",
+    "estimate_other": "Minulé chaty modelů {{cost}} za chat ({{count}} chatů s známou cenou)."
+  },
+  "reviewsPage": {
+    "title": "Recenze",
+    "description": "Krok pipeline, který čeká na vaše rozhodnutí, než asset pokračuje.",
+    "empty": "Nic nečeká na vás.",
+    "stageGate": "<code>{{stage}}</code> krok, brána běží při {{when}}.",
+    "lookFirst": "Nejprve si prohlédněte asset"
   }
 }

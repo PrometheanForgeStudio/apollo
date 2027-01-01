@@ -1,5 +1,7 @@
 import type { LicenceSummary } from "./licences"
 import type { PlanRow } from "./pipelines"
+export type { NoteState, Note, Approval, Gate } from "@workspace/studio-web/types/reviews"
+import type { Approval } from "@workspace/studio-web/types/reviews"
 
 export type Level =
   | "draft"
@@ -64,31 +66,6 @@ export type StageState = {
   approval?: "before" | "after" | null // this stage is a human approval gate
 }
 
-export type NoteState = "open" | "waiting" | "changed" | "done" | "declined"
-
-export type Note = {
-  id: string
-  version: string
-  text: string
-  point: [number, number, number] | null
-  status: "open" | "done" | "declined"
-  state: NoteState
-  changed_in: string | null
-  screenshot?: boolean
-  closeup?: boolean
-  normal?: [number, number, number]
-  object?: string
-  material?: string
-  node?: string
-  local?: [number, number, number]
-  camera?: {
-    position: [number, number, number]
-    target: [number, number, number]
-  }
-  created_at?: string
-  replies: { by: string; text: string; at: string }[]
-}
-
 export type VersionRecord = {
   asset_id: string
   version: string
@@ -137,14 +114,6 @@ export type Counts = {
   skipped: number
 }
 
-export type Approval = {
-  stage_id: string
-  when: "before" | "after"
-  state: "pending" | "approved" | "rejected"
-  note: string | null
-  at: string | null
-}
-
 export type ValidationCheck = {
   id: string
   label: string
@@ -160,10 +129,4 @@ export type ValidationReport = {
   passed: boolean
   counts: Counts
   checks: ValidationCheck[]
-}
-
-export type Gate = Approval & {
-  asset: string
-  asset_name: string
-  version: string
 }

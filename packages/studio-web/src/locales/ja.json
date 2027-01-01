@@ -131,5 +131,60 @@
       "rounds": "停止：レビュー担当がまだ承認しません",
       "discarded": "ブランチを破棄しました"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "オープン",
+      "waiting": "承認待ち",
+      "changed": "変更済み、確認待ち",
+      "done": "完了",
+      "declined": "却下"
+    },
+    "title": "行う変更",
+    "description": "間違っていることを書き、アシスタントに {{asset}} の変更を依頼してください。スクリプトを実行する前に読み、結果は新しいバージョンになります。",
+    "on": "{{version}} 上で",
+    "changedIn": "{{version}} で変更済み",
+    "closeUp": "{{note}} のクローズアップ",
+    "viewFrom": "{{note}} が書かれたビュー",
+    "reply": "返信…",
+    "replyTo": "{{note}} に返信",
+    "beforeAfter": "前後",
+    "done": "完了",
+    "drop": "破棄",
+    "reopen": "再オープン",
+    "whatShouldChangeQuestion": "何を変更すべきですか？",
+    "whatShouldChange": "何を変更すべきか",
+    "pinned": "ピン留めされました。モデルをもう一度クリックしてピンを移動してください。",
+    "pin": "モデルをクリックしてポイントをピン留めし、ノートがそのポイントについての場合はそうします。",
+    "addTheNote": "ノートを追加",
+    "addNote": "ノートを追加"
+  },
+  "gates": {
+    "approveTitle": "{{stage}} を承認しますか？",
+    "rejectTitle": "{{stage}} を却下しますか？",
+    "approveDescription": "{{asset}} {{version}}。決定を待つものがなくなると実行は続行されます。",
+    "rejectDescription": "{{asset}} {{version}}。バージョンはこのステップで永久に停止します。もう一度試すには新しいバージョンを開始してください。",
+    "approve": "承認",
+    "acceptAndApprove": "ライセンスを承諾して承認",
+    "accepts": "承認することで、このモデルのライセンスに同意します。",
+    "reject": "却下",
+    "approved": "{{stage}} 承認済み",
+    "rejected": "{{stage}} 却下済み",
+    "continues": "実行が続行されます。",
+    "note": "メモ (オプション)"
+  },
+  "assetChat": {
+    "notMade": "チャットを作成できませんでした。",
+    "work": "アシスタントとオープンノートで作業",
+    "chat": "このモデルについてチャット",
+    "estimate_one": "過去のモデルチャットは 1 つあたり {{cost}} (価格が既知の {{count}} チャット)。",
+    "estimate_other": "過去のモデルチャットは 1 つあたり {{cost}} (価格が既知の {{count}} チャット)。"
+  },
+  "reviewsPage": {
+    "title": "レビュー",
+    "description": "アセットが進む前にあなたの決定を待つパイプラインステップ。",
+    "empty": "あなたを待つものは何もありません。",
+    "stageGate": "<code>{{stage}}</code> ステップ, ゲート {{when}} で実行。",
+    "lookFirst": "まずアセットを見る"
   }
 }

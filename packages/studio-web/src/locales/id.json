@@ -131,5 +131,60 @@
       "rounds": "Dihentikan: peninjau masih menolaknya",
       "discarded": "Cabang dibuang"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Terbuka",
+      "waiting": "Menunggu Persetujuan",
+      "changed": "Diubah, Menunggu Konfirmasi",
+      "done": "Selesai",
+      "declined": "Ditolak"
+    },
+    "title": "Perubahan yang Akan Dilakukan",
+    "description": "Tulis apa yang salah, minta asisten mengubah {{asset}}. Baca skrip sebelum dijalankan, hasilnya akan menjadi versi baru.",
+    "on": "Di {{version}}",
+    "changedIn": "Diubah di {{version}}",
+    "closeUp": "Close-up {{note}}",
+    "viewFrom": "Tampilan tempat {{note}} ditulis",
+    "reply": "Balas…",
+    "replyTo": "Balas {{note}}",
+    "beforeAfter": "Sebelum dan Sesudah",
+    "done": "Selesai",
+    "drop": "Buang",
+    "reopen": "Buka Ulang",
+    "whatShouldChangeQuestion": "Apa yang harus diubah?",
+    "whatShouldChange": "Apa yang harus diubah",
+    "pinned": "Dipin. Klik model lagi untuk memindahkan pin.",
+    "pin": "Klik titik pada model untuk memin pin, catatan tentang titik tersebut.",
+    "addTheNote": "Tambah Catatan",
+    "addNote": "Tambah Catatan"
+  },
+  "gates": {
+    "approveTitle": "Setujui {{stage}}?",
+    "rejectTitle": "Tolak {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. Proses akan berlanjut jika tidak ada keputusan yang tertunda.",
+    "rejectDescription": "{{asset}} {{version}}. Versi akan berhenti selamanya di langkah ini. Mulai versi baru untuk mencoba lagi.",
+    "approve": "Setujui",
+    "acceptAndApprove": "Terima Lisensi dan Setujui",
+    "accepts": "Dengan menyetujui, Anda setuju dengan lisensi model ini.",
+    "reject": "Tolak",
+    "approved": "{{stage}} Disetujui",
+    "rejected": "{{stage}} Ditolak",
+    "continues": "Proses akan berlanjut.",
+    "note": "Catatan (Opsional)"
+  },
+  "assetChat": {
+    "notMade": "Obrolan tidak dapat dibuat.",
+    "work": "Bekerja dengan asisten dan catatan terbuka",
+    "chat": "Obrolan tentang model ini",
+    "estimate_one": "Obrolan model sebelumnya {{cost}} per obrolan ({{count}} obrolan dengan harga yang diketahui).",
+    "estimate_other": "Obrolan model sebelumnya {{cost}} per obrolan ({{count}} obrolan dengan harga yang diketahui)."
+  },
+  "reviewsPage": {
+    "title": "Tinjauan",
+    "description": "Langkah pipa yang menunggu keputusan Anda sebelum aset melanjutkan.",
+    "empty": "Tidak ada yang menunggu Anda.",
+    "stageGate": "<code>{{stage}}</code> langkah, pintu gerbang berjalan pada {{when}}.",
+    "lookFirst": "Lihat aset terlebih dahulu"
   }
 }

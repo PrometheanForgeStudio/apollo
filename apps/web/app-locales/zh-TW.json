@@ -223,31 +223,7 @@
       "drawParts": "繪製元件"
     },
     "changeNotes": {
-      "states": {
-        "open": "開啟",
-        "waiting": "等待核准",
-        "changed": "已變更，等待確認",
-        "done": "完成",
-        "declined": "拒絕"
-      },
-      "title": "要進行的變更",
-      "description": "寫出錯誤，請助手變更 {{asset}}。在執行腳本前先讀一遍，結果將成為新版本。",
-      "on": "在 {{version}} 上",
-      "changedIn": "在 {{version}} 中已變更",
-      "closeUp": "{{note}} 特寫",
-      "viewFrom": "寫有 {{note}} 的視圖",
-      "reply": "回覆…",
-      "replyTo": "回覆 {{note}}",
-      "beforeAfter": "前後",
-      "done": "完成",
-      "drop": "捨棄",
-      "reopen": "重新開啟",
-      "whatShouldChangeQuestion": "應該變更什麼？",
-      "whatShouldChange": "應該變更什麼",
-      "pinned": "已釘選。再次點擊模型移動釘子。",
-      "pin": "點擊模型上的點來釘選釘子，筆記則關於該點。",
-      "addTheNote": "新增筆記",
-      "addNote": "新增筆記",
+      "states": {},
       "afterAlt": "從寫有 {{note}} 的位置看到的 {{version}}",
       "drawing": "繪製中…",
       "showFrom": "由此處顯示 {{version}}",
@@ -605,7 +581,6 @@
       "removeDescription": "刪除外掛資料夾。已建立的模型將保留。",
       "remove": "移除"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "上傳失敗",
       "placeholder": "伺服器路徑或上傳",
@@ -653,20 +628,6 @@
       "fullSize": "實際尺寸顯示",
       "empty": "暫無模型、圖片或聲音。"
     },
-    "gates": {
-      "approveTitle": "核准 {{stage}} 嗎？",
-      "rejectTitle": "拒絕 {{stage}} 嗎？",
-      "approveDescription": "{{asset}} {{version}}。無待決定事項時執行將繼續。",
-      "rejectDescription": "{{asset}} {{version}}。版本在此步驟永久停止。要重試，請啟動新版本。",
-      "approve": "核准",
-      "acceptAndApprove": "接受授權並核准",
-      "accepts": "核准即表示您同意此模型的授權。",
-      "reject": "拒絕",
-      "approved": "{{stage}} 已核准",
-      "rejected": "{{stage}} 已拒絕",
-      "continues": "執行將繼續。",
-      "note": "備註 (選用)"
-    },
     "projectModels": {
       "open": "來自此專案",
       "title": "此專案的模型",
@@ -678,13 +639,6 @@
       "bringing": "正在匯入 {{name}}",
       "wrongType": "請拖放 GLB、glTF、FBX、OBJ、STL 或 blend 檔案。",
       "overlay": "拖放模型以建立資產"
-    },
-    "assetChat": {
-      "notMade": "無法建立對話。",
-      "work": "與助手和開啟的筆記一起工作",
-      "chat": "關於此模型對話",
-      "estimate_one": "過去的模型對話每個 {{cost}} ({{count}} 個已知價格的對話)。",
-      "estimate_other": "過去的模型對話每個 {{cost}} ({{count}} 個已知價格的對話)。"
     },
     "publishButton": {
       "nothing": "暫無可發布內容",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "沒有該名稱的執行。",
       "title": "執行"
-    },
-    "reviewsPage": {
-      "title": "評審",
-      "description": "資產繼續前進前等待您決定的流水線步驟。",
-      "empty": "無等待您的內容。",
-      "stageGate": "<code>{{stage}}</code> 步驟，在 {{when}} 時執行閘門。",
-      "lookFirst": "先檢視資產"
     },
     "batchPage": {
       "created": "已建立批次",

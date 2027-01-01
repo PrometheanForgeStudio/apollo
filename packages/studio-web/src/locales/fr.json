@@ -131,5 +131,60 @@
       "rounds": "Arrêté : le relecteur la refuse toujours",
       "discarded": "Branche abandonnée"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Ouvert",
+      "waiting": "En attente d'approbation",
+      "changed": "Modifié, à vérifier",
+      "done": "Fait",
+      "declined": "Rejeté"
+    },
+    "title": "Changements à faire",
+    "description": "Écrivez ce qui ne va pas, puis demandez à l'assistant de modifier {{asset}}. Vous lisez son script avant qu'il tourne, et le résultat est une nouvelle version.",
+    "on": "sur {{version}}",
+    "changedIn": "modifié dans {{version}}",
+    "closeUp": "Gros plan de {{note}}",
+    "viewFrom": "La vue d'où {{note}} a été écrite",
+    "reply": "Répondre…",
+    "replyTo": "Répondre à {{note}}",
+    "beforeAfter": "Avant et après",
+    "done": "Fait",
+    "drop": "Rejeter",
+    "reopen": "Rouvrir",
+    "whatShouldChangeQuestion": "Que faut-il changer ?",
+    "whatShouldChange": "Ce qu'il faut changer",
+    "pinned": "Épinglé. Cliquez à nouveau sur le modèle pour déplacer l'épingle.",
+    "pin": "Cliquez sur le modèle pour épingler l'endroit, si la note en désigne un.",
+    "addTheNote": "Ajouter la note",
+    "addNote": "Ajouter une note"
+  },
+  "gates": {
+    "approveTitle": "Approuver {{stage}} ?",
+    "rejectTitle": "Refuser {{stage}} ?",
+    "approveDescription": "{{asset}} {{version}}. L'exécution se poursuit quand plus rien n'attend de décision.",
+    "rejectDescription": "{{asset}} {{version}}. La version s'arrête définitivement à cette étape ; commencez une nouvelle version pour réessayer.",
+    "approve": "Approuver",
+    "acceptAndApprove": "Accepter la licence et approuver",
+    "accepts": "En approuvant, vous acceptez la licence de ce modèle.",
+    "reject": "Refuser",
+    "approved": "{{stage}} approuvé",
+    "rejected": "{{stage}} refusé",
+    "continues": "L'exécution se poursuit.",
+    "note": "Note (facultatif)"
+  },
+  "assetChat": {
+    "notMade": "La discussion n'a pas pu être créée.",
+    "work": "Travailler sur les notes ouvertes avec l'assistant",
+    "chat": "Discuter de ce modèle",
+    "estimate_one": "Les discussions de modèles passées ont coûté {{cost}} chacune ({{count}} discussion avec un prix connu).",
+    "estimate_other": "Les discussions de modèles passées ont coûté {{cost}} chacune ({{count}} discussions avec un prix connu)."
+  },
+  "reviewsPage": {
+    "title": "Relectures",
+    "description": "Étapes de pipeline en attente de votre décision avant qu'un asset puisse avancer.",
+    "empty": "Rien ne vous attend.",
+    "stageGate": "Étape <code>{{stage}}</code>, portail {{when}} son exécution.",
+    "lookFirst": "Regardez d'abord l'asset"
   }
 }

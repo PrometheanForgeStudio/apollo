@@ -7,8 +7,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { apiUrl } from "@workspace/studio-web/api"
-import type { Note } from "@/lib/studio/types"
-import { AfterShot } from "./after-shot"
+import type { Note } from "@workspace/studio-web/types/reviews"
 
 export function NoteCard({
   asset,
@@ -18,6 +17,7 @@ export function NoteCard({
   send,
   busy,
   onCompare,
+  renderAfter,
 }: {
   asset: string
   note: Note
@@ -26,8 +26,9 @@ export function NoteCard({
   send: (path: string, method: string, body: unknown) => Promise<boolean>
   busy: boolean
   onCompare: (before: string, after: string) => void
+  renderAfter?: (note: Note, version: string) => React.ReactNode
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <div id={`note-${note.id}`} className="grid gap-1.5 rounded-lg border p-2">
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -77,9 +78,9 @@ export function NoteCard({
           )}
         </div>
       ) : null}
-      {note.changed_in && note.state !== "waiting" && note.camera ? (
-        <AfterShot asset={asset} note={note} version={note.changed_in} />
-      ) : null}
+      {note.changed_in && note.state !== "waiting" && note.camera
+        ? renderAfter?.(note, note.changed_in)
+        : null}
       {note.replies.map((reply, i) => (
         <p key={i} className="border-l-2 pl-2 text-sm whitespace-pre-wrap">
           <span className="text-muted-foreground">{reply.by}: </span>

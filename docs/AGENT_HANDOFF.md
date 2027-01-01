@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, studio web, notes and reviews
+
+- `packages/studio-web` now holds the notes panel (`notes/`, with the asset's agent chat), the
+  approval gates and the reviews page (`reviews/`) and their types (`types/reviews.ts`).
+- The app passes in what is about one kind of asset: what is shown before a download is accepted
+  (`evidence`, Apollo's marketplace listing), the request sent to the asset's agent, and the
+  after picture on a note (`renderAfter`, drawn with the 3D viewer).
+- Next in studio-web: projects, files and history; then the asset library.
+
 ## 2027-01-01: restructure, phase 5, studio web, board and autopilot (branch `feat/studio-board`)
 
 - The task board, task sheet, autopilot switch and the team and criteria editors are in
