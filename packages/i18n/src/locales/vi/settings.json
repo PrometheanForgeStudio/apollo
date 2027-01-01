@@ -125,7 +125,8 @@
     "automation": "Tự động hóa",
     "onboarding": "Hướng dẫn thiết lập",
     "agent": "Đại lý",
-    "plugins": "Plugin"
+    "plugins": "Plugin",
+    "catalog": "Danh mục"
   },
   "audit": {
     "title": "Nhật ký kiểm tra",
@@ -221,5 +222,64 @@
     "licence": "Giấy phép: {{licence}}",
     "other": "Còn có phần dành cho các gói của ứng dụng: {{parts}}",
     "python": "Tải xuống và cài đặt các gói Python: {{packages}}"
+  },
+  "catalog": {
+    "title": "Danh mục",
+    "description": "Thêm skill, máy chủ MCP và plugin từ kho Git hoặc thư mục. Các mục đã cài tự cập nhật: ngay sau khi ứng dụng khởi động, rồi hằng ngày. Ghim một mục để giữ nguyên như hiện tại.",
+    "warning": "Bản cập nhật đưa tệp mới vào sử dụng mà không ai đọc trước. Skill là chỉ dẫn cho một tác tử có thể chạy lệnh. Chỉ cài những gì bạn tin tưởng.",
+    "kind": "Loại",
+    "kinds": {
+      "skills": "Skill",
+      "plugins": "Plugin",
+      "mcp": "Máy chủ MCP"
+    },
+    "address": "Địa chỉ Git hoặc thư mục",
+    "ref": "Nhánh, thẻ hoặc commit (không bắt buộc)",
+    "name": "Tên (không bắt buộc)",
+    "look": "Xem",
+    "suggested": "Gợi ý",
+    "fill": "Điền",
+    "fillName": "Điền {{name}}",
+    "empty": "Chưa cài gì.",
+    "loadFailed": "Không tải được danh mục",
+    "failed": "Không thực hiện được",
+    "install": "Cài đặt",
+    "installTitle": "Cài đặt {{name}}?",
+    "installed": "Đã cài {{name}}",
+    "details": "Tệp: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Giấy phép: {{licence}}",
+    "unknown": "không rõ",
+    "replaces": "Thay thế commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Máy chủ MCP",
+      "left-out": "Bỏ qua: không dùng"
+    },
+    "contents": "Nội dung: {{total}}",
+    "use": "Dùng {{name}}",
+    "off": "Sẽ tắt",
+    "changed": "Tệp đã thay đổi: không được dùng",
+    "pinned": "Đã ghim",
+    "reviewed": "Đã xem xét",
+    "notReviewed": "Chưa xem xét",
+    "held": "Một bản cập nhật đang chờ bạn: {{why}}",
+    "lookHeld": "Xem bản cập nhật",
+    "updateError": "Lần cập nhật gần nhất thất bại: {{error}}",
+    "update": "Cập nhật ngay",
+    "rollback": "Hoàn nguyên",
+    "pin": "Ghim",
+    "unpin": "Bỏ ghim",
+    "remove": "Gỡ {{name}}",
+    "removeTitle": "Gỡ {{name}}?",
+    "removeDescription": "Các tệp sẽ bị xóa.",
+    "removeConfirm": "Gỡ",
+    "rolledBack": "Đã hoàn nguyên và ghim {{name}}",
+    "outcome": {
+      "current": "{{name}} đã mới nhất",
+      "updated": "Đã cập nhật {{name}}",
+      "held": "Bản cập nhật của {{name}} đang chờ bạn",
+      "pinned": "{{name}} đang được ghim",
+      "failed": "Không cập nhật được {{name}}"
+    }
   }
 }

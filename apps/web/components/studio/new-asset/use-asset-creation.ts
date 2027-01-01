@@ -104,7 +104,7 @@ export function useAssetCreation({
         .filter(Boolean)
         .join(" ")
       router.push(
-        `/assistant/?ask=${encodeURIComponent(`Make the model for the asset ${id} (${name}). Read the create-asset skill first. ${words}`.trim())}`
+        `/assistant/?ask=${encodeURIComponent(`Make the model for the asset ${id} (${name}). Read the apollo-assets skill first. ${words}`.trim())}`
       )
     } catch (e) {
       failed(e)

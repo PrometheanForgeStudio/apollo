@@ -125,7 +125,8 @@
     "automation": "Automatisierung",
     "onboarding": "Einrichtung",
     "agent": "Agent",
-    "plugins": "Plugins"
+    "plugins": "Plugins",
+    "catalog": "Katalog"
   },
   "audit": {
     "title": "Audit-Protokoll",
@@ -221,5 +222,64 @@
     "licence": "Lizenz: {{licence}}",
     "other": "Enthält auch Teile für Pakete der App: {{parts}}",
     "python": "Lädt diese Python-Pakete herunter und installiert sie: {{packages}}"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "description": "Fügen Sie Skills, MCP-Server und Plugins aus einem Git-Repository oder einem Ordner hinzu. Installierte Einträge aktualisieren sich selbst: kurz nach dem Start der App und danach täglich. Fixieren Sie einen Eintrag, damit er bleibt, wie er ist.",
+    "warning": "Updates bringen neue Dateien in Gebrauch, ohne dass sie jemand liest. Ein Skill besteht aus Anweisungen an einen Agenten, der Dinge ausführen kann. Installieren Sie nur, was Sie für vertrauenswürdig halten.",
+    "kind": "Art",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Plugins",
+      "mcp": "MCP-Server"
+    },
+    "address": "Git-Adresse oder Ordner",
+    "ref": "Branch, Tag oder Commit (optional)",
+    "name": "Name (optional)",
+    "look": "Ansehen",
+    "suggested": "Vorschläge",
+    "fill": "Ausfüllen",
+    "fillName": "{{name}} ausfüllen",
+    "empty": "Nichts installiert.",
+    "loadFailed": "Der Katalog konnte nicht geladen werden",
+    "failed": "Das hat nicht geklappt",
+    "install": "Installieren",
+    "installTitle": "{{name}} installieren?",
+    "installed": "{{name}} installiert",
+    "details": "Dateien: {{files}} · {{size}} · Commit {{commit}}",
+    "licence": "Lizenz: {{licence}}",
+    "unknown": "unbekannt",
+    "replaces": "Ersetzt Commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "MCP-Server",
+      "left-out": "Ausgelassen: wird nicht verwendet"
+    },
+    "contents": "Inhalt: {{total}}",
+    "use": "{{name}} verwenden",
+    "off": "Wird ausgeschaltet",
+    "changed": "Dateien geändert: nicht in Gebrauch",
+    "pinned": "Fixiert",
+    "reviewed": "Geprüft",
+    "notReviewed": "Nicht geprüft",
+    "held": "Ein Update wartet auf Sie: {{why}}",
+    "lookHeld": "Update ansehen",
+    "updateError": "Das letzte Update ist fehlgeschlagen: {{error}}",
+    "update": "Jetzt aktualisieren",
+    "rollback": "Zurücksetzen",
+    "pin": "Fixieren",
+    "unpin": "Lösen",
+    "remove": "{{name}} entfernen",
+    "removeTitle": "{{name}} entfernen?",
+    "removeDescription": "Die Dateien werden gelöscht.",
+    "removeConfirm": "Entfernen",
+    "rolledBack": "{{name}} zurückgesetzt und fixiert",
+    "outcome": {
+      "current": "{{name}} ist aktuell",
+      "updated": "{{name}} aktualisiert",
+      "held": "Das Update von {{name}} wartet auf Sie",
+      "pinned": "{{name}} ist fixiert",
+      "failed": "{{name}} konnte nicht aktualisiert werden"
+    }
   }
 }

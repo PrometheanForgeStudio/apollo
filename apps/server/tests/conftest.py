@@ -1,3 +1,4 @@
+import os
 from dataclasses import replace
 from pathlib import Path
 
@@ -30,6 +31,9 @@ def default_data_dir(
     (home / ".gitconfig").write_text("[user]\n\tname = Tests\n\temail = tests@example.invalid\n")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
+    # A start adds folders under that home to PATH. Put back after each test, or it grows past what
+    # Windows allows.
+    monkeypatch.setenv("PATH", os.environ["PATH"])
     # No network: nothing the app ships with is fetched.
     monkeypatch.setattr("prometheus.main.APP", replace(APP, plugins=[]))
     return path

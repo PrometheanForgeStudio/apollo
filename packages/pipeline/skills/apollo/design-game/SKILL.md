@@ -43,7 +43,7 @@ questions at a time and offer a default with each. If they want you to decide, d
   names the design page, says what to build and how to tell that it works.
 - Don't add a task that is already on the list; `update_task` rewords or removes one. Don't mark
   tasks done: merging does that.
-- Art and sound files are assets, not code tasks: make them with the create-asset skill and the
+- Art and sound files are assets, not code tasks: make them with the apollo-assets skill and the
   pipelines. Art drawn by code (shapes, shaders, particles) is a code task.
 - `apollo/` (brief, design, tasks) belongs to the game: the person commits it with the game.
 

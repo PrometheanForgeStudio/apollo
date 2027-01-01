@@ -125,7 +125,8 @@
     "automation": "Automatisering",
     "onboarding": "Installationsguide",
     "agent": "Agent",
-    "plugins": "Insticksprogram"
+    "plugins": "Insticksprogram",
+    "catalog": "Katalog"
   },
   "audit": {
     "title": "Granskningslogg",
@@ -221,5 +222,64 @@
     "licence": "Licens: {{licence}}",
     "other": "Har även delar för appens paket: {{parts}}",
     "python": "Hämtar och installerar Python-paket: {{packages}}"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "description": "Lägg till skills, MCP-servrar och tillägg från ett Git-förråd eller en mapp. Installerade objekt uppdateras av sig själva: strax efter att appen startat och sedan varje dag. Lås ett objekt för att behålla det som det är.",
+    "warning": "Uppdateringar tar nya filer i bruk utan att någon läser dem. En skill är instruktioner till en agent som kan köra saker. Installera bara det du litar på.",
+    "kind": "Typ",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Tillägg",
+      "mcp": "MCP-servrar"
+    },
+    "address": "Git-adress eller mapp",
+    "ref": "Gren, tagg eller commit (valfritt)",
+    "name": "Namn (valfritt)",
+    "look": "Granska",
+    "suggested": "Förslag",
+    "fill": "Fyll i",
+    "fillName": "Fyll i {{name}}",
+    "empty": "Inget installerat.",
+    "loadFailed": "Det gick inte att läsa in katalogen",
+    "failed": "Det fungerade inte",
+    "install": "Installera",
+    "installTitle": "Installera {{name}}?",
+    "installed": "{{name}} installerad",
+    "details": "Filer: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licens: {{licence}}",
+    "unknown": "okänd",
+    "replaces": "Ersätter commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "MCP-server",
+      "left-out": "Utelämnad: används inte"
+    },
+    "contents": "Innehåll: {{total}}",
+    "use": "Använd {{name}}",
+    "off": "Kommer att vara av",
+    "changed": "Filer ändrade: används inte",
+    "pinned": "Låst",
+    "reviewed": "Granskad",
+    "notReviewed": "Inte granskad",
+    "held": "En uppdatering väntar på dig: {{why}}",
+    "lookHeld": "Visa uppdateringen",
+    "updateError": "Den senaste uppdateringen misslyckades: {{error}}",
+    "update": "Uppdatera nu",
+    "rollback": "Återställ",
+    "pin": "Lås",
+    "unpin": "Lås upp",
+    "remove": "Ta bort {{name}}",
+    "removeTitle": "Ta bort {{name}}?",
+    "removeDescription": "Filerna raderas.",
+    "removeConfirm": "Ta bort",
+    "rolledBack": "{{name}} återställd och låst",
+    "outcome": {
+      "current": "{{name}} är aktuell",
+      "updated": "{{name}} uppdaterad",
+      "held": "Uppdateringen av {{name}} väntar på dig",
+      "pinned": "{{name}} är låst",
+      "failed": "Det gick inte att uppdatera {{name}}"
+    }
   }
 }

@@ -125,7 +125,8 @@
     "automation": "Otomatisasi",
     "onboarding": "Panduan penyiapan",
     "agent": "Agen",
-    "plugins": "Plugin"
+    "plugins": "Plugin",
+    "catalog": "Katalog"
   },
   "audit": {
     "title": "Log audit",
@@ -221,5 +222,64 @@
     "licence": "Lisensi: {{licence}}",
     "other": "Juga memiliki bagian untuk paket aplikasi: {{parts}}",
     "python": "Mengunduh dan memasang paket Python: {{packages}}"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "description": "Tambahkan skill, server MCP, dan plugin dari repositori Git atau folder. Item terpasang memperbarui diri sendiri: tak lama setelah aplikasi dimulai, lalu setiap hari. Sematkan item agar tetap seperti adanya.",
+    "warning": "Pembaruan memakai berkas baru tanpa ada yang membacanya. Skill adalah instruksi untuk agen yang dapat menjalankan sesuatu. Pasang hanya yang Anda percayai.",
+    "kind": "Jenis",
+    "kinds": {
+      "skills": "Skill",
+      "plugins": "Plugin",
+      "mcp": "Server MCP"
+    },
+    "address": "Alamat Git atau folder",
+    "ref": "Branch, tag, atau commit (opsional)",
+    "name": "Nama (opsional)",
+    "look": "Lihat",
+    "suggested": "Disarankan",
+    "fill": "Isi",
+    "fillName": "Isi {{name}}",
+    "empty": "Belum ada yang terpasang.",
+    "loadFailed": "Tidak dapat memuat katalog",
+    "failed": "Tidak berhasil",
+    "install": "Pasang",
+    "installTitle": "Pasang {{name}}?",
+    "installed": "{{name}} terpasang",
+    "details": "Berkas: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Lisensi: {{licence}}",
+    "unknown": "tidak diketahui",
+    "replaces": "Menggantikan commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Server MCP",
+      "left-out": "Dilewati: tidak dipakai"
+    },
+    "contents": "Isi: {{total}}",
+    "use": "Pakai {{name}}",
+    "off": "Akan nonaktif",
+    "changed": "Berkas berubah: tidak dipakai",
+    "pinned": "Disematkan",
+    "reviewed": "Sudah ditinjau",
+    "notReviewed": "Belum ditinjau",
+    "held": "Pembaruan menunggu Anda: {{why}}",
+    "lookHeld": "Lihat pembaruan",
+    "updateError": "Pembaruan terakhir gagal: {{error}}",
+    "update": "Perbarui sekarang",
+    "rollback": "Kembalikan",
+    "pin": "Sematkan",
+    "unpin": "Lepas sematan",
+    "remove": "Hapus {{name}}",
+    "removeTitle": "Hapus {{name}}?",
+    "removeDescription": "Berkasnya dihapus.",
+    "removeConfirm": "Hapus",
+    "rolledBack": "{{name}} dikembalikan dan disematkan",
+    "outcome": {
+      "current": "{{name}} sudah mutakhir",
+      "updated": "{{name}} diperbarui",
+      "held": "Pembaruan {{name}} menunggu Anda",
+      "pinned": "{{name}} disematkan",
+      "failed": "Tidak dapat memperbarui {{name}}"
+    }
   }
 }

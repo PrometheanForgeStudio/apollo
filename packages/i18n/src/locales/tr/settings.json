@@ -125,7 +125,8 @@
     "automation": "Otomasyon",
     "onboarding": "Kurulum rehberi",
     "agent": "Aracı",
-    "plugins": "Eklentiler"
+    "plugins": "Eklentiler",
+    "catalog": "Katalog"
   },
   "audit": {
     "title": "Denetim günlüğü",
@@ -221,5 +222,64 @@
     "licence": "Lisans: {{licence}}",
     "other": "Uygulamanın paketleri için bölümleri de var: {{parts}}",
     "python": "Python paketlerini indirip yükler: {{packages}}"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "description": "Bir Git deposundan veya klasörden skill, MCP sunucusu ve eklenti ekleyin. Kurulu öğeler kendiliğinden güncellenir: uygulama başladıktan kısa süre sonra, ardından her gün. Olduğu gibi kalması için bir öğeyi sabitleyin.",
+    "warning": "Güncellemeler yeni dosyaları kimse okumadan kullanıma alır. Bir skill, bir şeyler çalıştırabilen bir aracıya verilen talimatlardır. Yalnızca güvendiklerinizi kurun.",
+    "kind": "Tür",
+    "kinds": {
+      "skills": "Skill'ler",
+      "plugins": "Eklentiler",
+      "mcp": "MCP sunucuları"
+    },
+    "address": "Git adresi veya klasör",
+    "ref": "Dal, etiket veya commit (isteğe bağlı)",
+    "name": "Ad (isteğe bağlı)",
+    "look": "İncele",
+    "suggested": "Önerilenler",
+    "fill": "Doldur",
+    "fillName": "{{name}} için doldur",
+    "empty": "Kurulu bir şey yok.",
+    "loadFailed": "Katalog yüklenemedi",
+    "failed": "İşlem başarısız",
+    "install": "Kur",
+    "installTitle": "{{name}} kurulsun mu?",
+    "installed": "{{name}} kuruldu",
+    "details": "Dosyalar: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Lisans: {{licence}}",
+    "unknown": "bilinmiyor",
+    "replaces": "{{commit}} commit'inin yerini alır",
+    "types": {
+      "skill": "Skill",
+      "mcp": "MCP sunucusu",
+      "left-out": "Dışarıda bırakıldı: kullanılmıyor"
+    },
+    "contents": "İçerik: {{total}}",
+    "use": "{{name}} kullanılsın",
+    "off": "Kapalı olacak",
+    "changed": "Dosyalar değişti: kullanılmıyor",
+    "pinned": "Sabitlendi",
+    "reviewed": "İncelendi",
+    "notReviewed": "İncelenmedi",
+    "held": "Bir güncelleme sizi bekliyor: {{why}}",
+    "lookHeld": "Güncellemeyi incele",
+    "updateError": "Son güncelleme başarısız oldu: {{error}}",
+    "update": "Şimdi güncelle",
+    "rollback": "Geri al",
+    "pin": "Sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "remove": "{{name}} öğesini kaldır",
+    "removeTitle": "{{name}} kaldırılsın mı?",
+    "removeDescription": "Dosyaları silinir.",
+    "removeConfirm": "Kaldır",
+    "rolledBack": "{{name}} geri alındı ve sabitlendi",
+    "outcome": {
+      "current": "{{name}} güncel",
+      "updated": "{{name}} güncellendi",
+      "held": "{{name}} güncellemesi sizi bekliyor",
+      "pinned": "{{name}} sabitlenmiş",
+      "failed": "{{name}} güncellenemedi"
+    }
   }
 }

@@ -444,6 +444,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Items */
+        get: operations["listCatalog"];
+        put?: never;
+        /** Install Item */
+        post: operations["installCatalogItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/suggested": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Suggestions
+         * @description What this app suggests. Adding one is the same as adding any other.
+         */
+        get: operations["listCatalogSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Item
+         * @description Fetches an item to one side, to be read before it is installed.
+         */
+        post: operations["inspectCatalogItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/{kind}/{name}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update Item */
+        post: operations["updateCatalogItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/{kind}/{name}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rollback Item */
+        post: operations["rollbackCatalogItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/{kind}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Item */
+        delete: operations["removeCatalogItem"];
+        options?: never;
+        head?: never;
+        /** Configure Item */
+        patch: operations["configureCatalogItem"];
+        trace?: never;
+    };
     "/api/settings/ai": {
         parameters: {
             query?: never;
@@ -3579,6 +3689,67 @@ export interface components {
             /** Capabilities */
             capabilities: components["schemas"]["Capability"][];
         };
+        /** CatalogApproval */
+        CatalogApproval: {
+            /** Hash */
+            hash: string;
+        };
+        /** CatalogOutcome */
+        CatalogOutcome: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "current" | "updated" | "held" | "pinned" | "failed";
+        };
+        /** CatalogSettings */
+        CatalogSettings: {
+            /** Pinned */
+            pinned?: boolean | null;
+            /** Off */
+            off?: string[] | null;
+        };
+        /** CatalogSource */
+        CatalogSource: {
+            /** Kind */
+            kind: string;
+            /** Address */
+            address: string;
+            /**
+             * Ref
+             * @default
+             */
+            ref: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+        };
+        /** CatalogSuggestion */
+        CatalogSuggestion: {
+            /** Kind */
+            kind: string;
+            /** Address */
+            address: string;
+            /**
+             * Ref
+             * @default
+             */
+            ref: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Title */
+            title: string;
+            /**
+             * Off
+             * @default []
+             */
+            off: string[];
+        };
         /** ChatMessage */
         ChatMessage: {
             /**
@@ -3890,6 +4061,37 @@ export interface components {
              */
             format: "both" | "json" | "md";
         };
+        /**
+         * Entry
+         * @description One thing of an item: a skill of a repository of skills, say.
+         */
+        Entry: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Path
+             * @default
+             */
+            path: string;
+            /**
+             * Type
+             * @default skill
+             * @enum {string}
+             */
+            type: "skill" | "mcp" | "left-out";
+            /**
+             * Config
+             * @default {}
+             */
+            config: {
+                [key: string]: unknown;
+            };
+        };
         /** FeedbackIn */
         FeedbackIn: {
             /** Turn */
@@ -3922,6 +4124,18 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * Held
+         * @description An update that waits for a person.
+         */
+        Held: {
+            /** Commit */
+            commit: string;
+            /** Ref */
+            ref: string;
+            /** Why */
+            why: string;
         };
         /** InstalledPlugin */
         InstalledPlugin: {
@@ -4032,6 +4246,42 @@ export interface components {
             args?: string[] | null;
             /** Url */
             url?: string | null;
+        };
+        /** Item */
+        Item: {
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** Ref */
+            ref: string;
+            /** Commit */
+            commit: string;
+            /** Licence */
+            licence: string;
+            /** Entries */
+            entries: components["schemas"]["Entry"][];
+            /** Off */
+            off: string[];
+            /** Pinned */
+            pinned: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "changed";
+            /** Previous Commit */
+            previous_commit: string | null;
+            /**
+             * Reviewed
+             * @default true
+             */
+            reviewed: boolean;
+            held: components["schemas"]["Held"] | null;
+            /** Error */
+            error: string | null;
         };
         /** JobOut */
         JobOut: {
@@ -4299,6 +4549,34 @@ export interface components {
             media_type: string;
             /** Data */
             data: string;
+        };
+        /**
+         * Plan
+         * @description What installing would add, to be read before it is done.
+         */
+        Plan: {
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** Ref */
+            ref: string;
+            /** Commit */
+            commit: string;
+            /** Licence */
+            licence: string;
+            /** Entries */
+            entries: components["schemas"]["Entry"][];
+            /** Files */
+            files: number;
+            /** Bytes */
+            bytes: number;
+            /** Hash */
+            hash: string;
+            /** Installed Commit */
+            installed_commit: string | null;
         };
         /** PlanIn */
         PlanIn: {
@@ -5767,6 +6045,238 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"][];
+                };
+            };
+        };
+    };
+    installCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCatalogSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogSuggestion"][];
+                };
+            };
+        };
+    };
+    inspectCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogSource"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogOutcome"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollbackCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    configureCatalogItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogSettings"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

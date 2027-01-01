@@ -25,11 +25,13 @@ from pydantic_ai_harness.planning import PlanItem, SqlitePlanStore
 from sqlalchemy import Engine
 from sqlmodel import Session, col, select
 
+from prometheus import catalog
 from prometheus.assistant import history
 from prometheus.db.models import AiConversation
 
 PLAN_TOOL = "write_plan"
 SKILLS_ROOT = "/skills"
+SKILL_CATALOG = "skills"
 SEARCHED_CHATS = 200
 SKILL_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
@@ -39,7 +41,8 @@ def own_skills(data_dir: Path) -> Path:
 
 
 def skill_folders(data_dir: Path, app_roots: Sequence[Path]) -> dict[str, tuple[Path, bool]]:
-    """Every skill by name, with whether it is the admin's own. The app's win.
+    """Every skill by name, with whether it is the admin's own. The app's win, then the
+    admin's, then the catalog's, which takes its item's name too if the name is taken.
 
     The app may group its skills in folders, one level deep. The admin's are not grouped."""
     found: dict[str, tuple[Path, bool]] = {}
@@ -48,6 +51,10 @@ def skill_folders(data_dir: Path, app_roots: Sequence[Path]) -> dict[str, tuple[
         for skill in sorted([*root.glob("*/SKILL.md"), *grouped]):
             if SKILL_NAME.fullmatch(skill.parent.name):
                 found.setdefault(skill.parent.name, (skill.parent, own))
+    for item, entry, folder in catalog.entries(data_dir, "skill"):
+        name = entry.name
+        taken = f"{item}-{name}"[:64] if name in found else name
+        found.setdefault(taken, (folder, False))
     return found
 
 

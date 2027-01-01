@@ -129,7 +129,8 @@
     "automation": "Automatyzacja",
     "onboarding": "Przewodnik konfiguracji",
     "agent": "Agent",
-    "plugins": "Wtyczki"
+    "plugins": "Wtyczki",
+    "catalog": "Katalog"
   },
   "audit": {
     "title": "Dziennik audytu",
@@ -225,5 +226,64 @@
     "licence": "Licencja: {{licence}}",
     "other": "Ma też części dla pakietów aplikacji: {{parts}}",
     "python": "Pobiera i instaluje pakiety Pythona: {{packages}}"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "description": "Dodawaj skille, serwery MCP i wtyczki z repozytorium Git lub folderu. Zainstalowane elementy aktualizują się same: krótko po uruchomieniu aplikacji, a potem codziennie. Przypnij element, aby zostawić go bez zmian.",
+    "warning": "Aktualizacje wprowadzają do użycia nowe pliki, których nikt nie przeczytał. Skill to instrukcje dla agenta, który może coś uruchamiać. Instaluj tylko to, czemu ufasz.",
+    "kind": "Rodzaj",
+    "kinds": {
+      "skills": "Skille",
+      "plugins": "Wtyczki",
+      "mcp": "Serwery MCP"
+    },
+    "address": "Adres Git lub folder",
+    "ref": "Gałąź, tag lub commit (opcjonalnie)",
+    "name": "Nazwa (opcjonalnie)",
+    "look": "Sprawdź",
+    "suggested": "Proponowane",
+    "fill": "Wypełnij",
+    "fillName": "Wypełnij: {{name}}",
+    "empty": "Nic nie zainstalowano.",
+    "loadFailed": "Nie udało się wczytać katalogu",
+    "failed": "To się nie udało",
+    "install": "Zainstaluj",
+    "installTitle": "Zainstalować {{name}}?",
+    "installed": "Zainstalowano {{name}}",
+    "details": "Pliki: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licencja: {{licence}}",
+    "unknown": "nieznana",
+    "replaces": "Zastępuje commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Serwer MCP",
+      "left-out": "Pominięte: nieużywane"
+    },
+    "contents": "Zawartość: {{total}}",
+    "use": "Używaj {{name}}",
+    "off": "Będzie wyłączone",
+    "changed": "Pliki zmienione: nieużywane",
+    "pinned": "Przypięte",
+    "reviewed": "Sprawdzone",
+    "notReviewed": "Niesprawdzone",
+    "held": "Aktualizacja czeka na Ciebie: {{why}}",
+    "lookHeld": "Zobacz aktualizację",
+    "updateError": "Ostatnia aktualizacja się nie powiodła: {{error}}",
+    "update": "Aktualizuj teraz",
+    "rollback": "Cofnij",
+    "pin": "Przypnij",
+    "unpin": "Odepnij",
+    "remove": "Usuń {{name}}",
+    "removeTitle": "Usunąć {{name}}?",
+    "removeDescription": "Pliki zostaną usunięte.",
+    "removeConfirm": "Usuń",
+    "rolledBack": "Cofnięto i przypięto {{name}}",
+    "outcome": {
+      "current": "{{name}} jest aktualne",
+      "updated": "Zaktualizowano {{name}}",
+      "held": "Aktualizacja {{name}} czeka na Ciebie",
+      "pinned": "{{name}} jest przypięte",
+      "failed": "Nie udało się zaktualizować {{name}}"
+    }
   }
 }

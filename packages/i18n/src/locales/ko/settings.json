@@ -125,7 +125,8 @@
     "automation": "자동화",
     "onboarding": "설정 안내",
     "agent": "에이전트",
-    "plugins": "플러그인"
+    "plugins": "플러그인",
+    "catalog": "카탈로그"
   },
   "audit": {
     "title": "감사 로그",
@@ -221,5 +222,64 @@
     "licence": "라이선스: {{licence}}",
     "other": "앱 패키지용 부분도 있습니다: {{parts}}",
     "python": "Python 패키지를 내려받아 설치합니다: {{packages}}"
+  },
+  "catalog": {
+    "title": "카탈로그",
+    "description": "Git 저장소나 폴더에서 스킬, MCP 서버, 플러그인을 추가합니다. 설치한 항목은 자동으로 업데이트됩니다(앱이 시작된 직후, 이후 매일). 그대로 유지하려면 고정하세요.",
+    "warning": "업데이트는 아무도 읽지 않은 새 파일을 바로 사용합니다. 스킬은 작업을 실행할 수 있는 에이전트에게 주는 지침입니다. 신뢰하는 것만 설치하세요.",
+    "kind": "종류",
+    "kinds": {
+      "skills": "스킬",
+      "plugins": "플러그인",
+      "mcp": "MCP 서버"
+    },
+    "address": "Git 주소 또는 폴더",
+    "ref": "브랜치, 태그 또는 커밋(선택)",
+    "name": "이름(선택)",
+    "look": "살펴보기",
+    "suggested": "추천",
+    "fill": "채우기",
+    "fillName": "{{name}} 채우기",
+    "empty": "설치된 항목이 없습니다.",
+    "loadFailed": "카탈로그를 불러올 수 없습니다",
+    "failed": "작업에 실패했습니다",
+    "install": "설치",
+    "installTitle": "{{name}}을(를) 설치할까요?",
+    "installed": "{{name}} 설치됨",
+    "details": "파일: {{files}} · {{size}} · 커밋 {{commit}}",
+    "licence": "라이선스: {{licence}}",
+    "unknown": "알 수 없음",
+    "replaces": "커밋 {{commit}}을(를) 대체합니다",
+    "types": {
+      "skill": "스킬",
+      "mcp": "MCP 서버",
+      "left-out": "제외됨: 사용하지 않음"
+    },
+    "contents": "내용: {{total}}",
+    "use": "{{name}} 사용",
+    "off": "꺼집니다",
+    "changed": "파일이 변경되어 사용하지 않음",
+    "pinned": "고정됨",
+    "reviewed": "검토됨",
+    "notReviewed": "검토 안 됨",
+    "held": "업데이트가 확인을 기다립니다: {{why}}",
+    "lookHeld": "업데이트 살펴보기",
+    "updateError": "마지막 업데이트 실패: {{error}}",
+    "update": "지금 업데이트",
+    "rollback": "되돌리기",
+    "pin": "고정",
+    "unpin": "고정 해제",
+    "remove": "{{name}} 제거",
+    "removeTitle": "{{name}}을(를) 제거할까요?",
+    "removeDescription": "파일이 삭제됩니다.",
+    "removeConfirm": "제거",
+    "rolledBack": "{{name}}을(를) 되돌리고 고정했습니다",
+    "outcome": {
+      "current": "{{name}}은(는) 최신입니다",
+      "updated": "{{name}} 업데이트됨",
+      "held": "{{name}} 업데이트가 확인을 기다립니다",
+      "pinned": "{{name}}은(는) 고정되어 있습니다",
+      "failed": "{{name}}을(를) 업데이트할 수 없습니다"
+    }
   }
 }

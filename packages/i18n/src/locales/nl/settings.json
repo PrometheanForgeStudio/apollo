@@ -125,7 +125,8 @@
     "automation": "Automatisering",
     "onboarding": "Installatiegids",
     "agent": "Agent",
-    "plugins": "Plug-ins"
+    "plugins": "Plug-ins",
+    "catalog": "Catalogus"
   },
   "audit": {
     "title": "Auditlog",
@@ -221,5 +222,64 @@
     "licence": "Licentie: {{licence}}",
     "other": "Heeft ook onderdelen voor pakketten van de app: {{parts}}",
     "python": "Downloadt en installeert Python-pakketten: {{packages}}"
+  },
+  "catalog": {
+    "title": "Catalogus",
+    "description": "Voeg skills, MCP-servers en plugins toe uit een Git-repository of een map. Geïnstalleerde items werken zichzelf bij: kort na het starten van de app en daarna dagelijks. Zet een item vast om het zo te houden.",
+    "warning": "Updates nemen nieuwe bestanden in gebruik zonder dat iemand ze leest. Een skill bestaat uit instructies voor een agent die dingen kan uitvoeren. Installeer alleen wat je vertrouwt.",
+    "kind": "Soort",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Plugins",
+      "mcp": "MCP-servers"
+    },
+    "address": "Git-adres of map",
+    "ref": "Branch, tag of commit (optioneel)",
+    "name": "Naam (optioneel)",
+    "look": "Bekijken",
+    "suggested": "Voorgesteld",
+    "fill": "Invullen",
+    "fillName": "{{name}} invullen",
+    "empty": "Niets geïnstalleerd.",
+    "loadFailed": "De catalogus kon niet worden geladen",
+    "failed": "Dat is niet gelukt",
+    "install": "Installeren",
+    "installTitle": "{{name}} installeren?",
+    "installed": "{{name}} geïnstalleerd",
+    "details": "Bestanden: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licentie: {{licence}}",
+    "unknown": "onbekend",
+    "replaces": "Vervangt commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "MCP-server",
+      "left-out": "Weggelaten: niet gebruikt"
+    },
+    "contents": "Inhoud: {{total}}",
+    "use": "{{name}} gebruiken",
+    "off": "Wordt uitgeschakeld",
+    "changed": "Bestanden gewijzigd: niet in gebruik",
+    "pinned": "Vastgezet",
+    "reviewed": "Beoordeeld",
+    "notReviewed": "Niet beoordeeld",
+    "held": "Een update wacht op je: {{why}}",
+    "lookHeld": "Update bekijken",
+    "updateError": "De laatste update is mislukt: {{error}}",
+    "update": "Nu bijwerken",
+    "rollback": "Terugdraaien",
+    "pin": "Vastzetten",
+    "unpin": "Losmaken",
+    "remove": "{{name}} verwijderen",
+    "removeTitle": "{{name}} verwijderen?",
+    "removeDescription": "De bestanden worden verwijderd.",
+    "removeConfirm": "Verwijderen",
+    "rolledBack": "{{name}} teruggedraaid en vastgezet",
+    "outcome": {
+      "current": "{{name}} is actueel",
+      "updated": "{{name}} bijgewerkt",
+      "held": "De update van {{name}} wacht op je",
+      "pinned": "{{name}} is vastgezet",
+      "failed": "{{name}} kon niet worden bijgewerkt"
+    }
   }
 }

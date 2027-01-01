@@ -692,6 +692,9 @@ importers:
       '@workspace/viewer':
         specifier: workspace:*
         version: link:../viewer
+      i18next:
+        specifier: ^27.2.13
+        version: 27.2.16(typescript@5.9.3)
       lucide-react:
         specifier: ^1.92.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
