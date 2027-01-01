@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: a rebuilt model no longer has stray open edges
+
+- Reducing a rebuilt mesh could fold a tiny loose piece flat and leave single triangles hanging.
+  They are now removed.
+
 ## Unreleased: skills grouped by where they came from
 
 - Apollo's skills are in `apollo/`, `blender-kiln/` and `gamedev/` under

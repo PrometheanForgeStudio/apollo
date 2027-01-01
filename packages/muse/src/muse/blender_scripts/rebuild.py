@@ -135,6 +135,19 @@ def _quads(target, budget: int) -> bool:
     return after != before and after <= budget * 3
 
 
+def _tidy(mesh) -> None:
+    """Drop what the collapse leaves of a tiny loose piece: it folds it flat into two faces on the
+    same corners, and validating removes one, leaving the other with every edge open."""
+    if not mesh.validate():
+        return
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    lone = [f for f in bm.faces if all(e.is_boundary for e in f.edges)]
+    bmesh.ops.delete(bm, geom=lone, context="FACES")
+    bm.to_mesh(mesh)
+    bm.free()
+
+
 def rebuild(obj, budget: int, max_texture_px: int, quads: bool = False, minimum_px: int = 256):
     """A new object standing in for `obj` (which is removed), or None to leave `obj` to decimation.
     `quads` asks for quad topology (QuadriFlow), and falls back to triangles when it declines."""
@@ -156,6 +169,7 @@ def rebuild(obj, budget: int, max_texture_px: int, quads: bool = False, minimum_
         mod = target.modifiers.new("decimate", "DECIMATE")
         mod.ratio = budget / skin
         bpy.ops.object.modifier_apply(modifier=mod.name)
+    _tidy(target.data)
     bpy.context.view_layer.update()
     drift = max(abs(a - b) for a, b in zip(obj.dimensions, target.dimensions)) / diagonal
     if common.triangles([target]) < budget / 4 or drift > BOUNDS_DRIFT:
