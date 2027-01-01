@@ -31,6 +31,8 @@ class PageHub:
         self._tabs: dict[tuple[str, str], dict[str, Any]] = {}
         self._waiting: dict[int, dict[str, Any]] = {}
         self._ids = itertools.count(1)
+        # Which tab was used after which. A counter: on Windows the clock steps by 15 ms.
+        self._uses = itertools.count(1)
 
     def _tab(self, project: str, tab: str) -> dict[str, Any]:
         now = time.monotonic()
@@ -38,7 +40,7 @@ class PageHub:
             if now - seen["seen"] > STALE:
                 del self._tabs[key]
         return self._tabs.setdefault(
-            (project, tab), {"seen": now, "used": 0.0, "state": {}, "queue": deque(maxlen=50)}
+            (project, tab), {"seen": now, "used": 0, "state": {}, "queue": deque(maxlen=50)}
         )
 
     def report(self, project: str, tab: str, state: dict[str, Any], used: bool) -> None:
@@ -48,7 +50,7 @@ class PageHub:
             entry["seen"] = time.monotonic()
             entry["state"] = state
             if used or not entry["used"]:
-                entry["used"] = time.monotonic()
+                entry["used"] = next(self._uses)
 
     def take(self, project: str, tab: str) -> list[dict[str, Any]]:
         """The commands queued for a tab; asking also says it is still there."""
