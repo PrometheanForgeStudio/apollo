@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, CSS and build kit
+
+In the template (branch `feat/plugin-build`): `pnpm build-plugin <folder>` builds a plugin's
+`src/index.tsx` and `src/styles.css` into `web/`, sharing the app's React and `ui` components.
+Its CSS is scoped to the plugin, dialogs included, and built against `ui`'s new `theme.css`. The
+manifest's `web.style` is loaded with the script. Example: `docs/examples/hello-plugin`. Still to
+do: plugin translations; server routes, tools and events; the engine part; installing
+requirements and Python packages; Apollo taking the template update.
+
 ## 2027-01-01: restructure, phase 5a, plugins, web code
 
 In the template (branch `feat/plugin-web`): an approved plugin's script is loaded in the app and
