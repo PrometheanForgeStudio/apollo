@@ -26,7 +26,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The other skills come from awesome-gamedev-agent-skills
+design-game and build-game are Apollo's own. The other skills come from awesome-gamedev-agent-skills
 (https://github.com/gamedev-skills/awesome-gamedev-agent-skills, commit 07bce98). Each is unchanged,
 apart from its agents/ folder (settings for Codex), which was removed. Left out:
 - router: list_skills does its job.
