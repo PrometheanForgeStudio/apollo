@@ -12,6 +12,7 @@
     "format": "turbo format",
     "typecheck": "turbo typecheck",
     "gen:theme": "node scripts/gen-theme-css.mjs",
+    "gen:package-api": "node scripts/gen-package-api.mjs",
     "gen:api": "cd apps/server && uv run apollo openapi --output ../../packages/api-client/openapi.json && cd ../.. && pnpm --filter @workspace/api-client generate",
     "test:e2e": "pnpm build && pnpm --filter web test:e2e",
     "test:e2e:report": "pnpm --filter web test:e2e:report"

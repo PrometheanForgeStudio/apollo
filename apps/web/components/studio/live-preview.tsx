@@ -6,7 +6,7 @@ import { EyeIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 import { apiUrl, useStudio } from "@/lib/studio/api"
 import { AssetFiles, type Listed } from "./asset-files"
 

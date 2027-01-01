@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { api, type Schemas } from "@workspace/api-client"
+import { api, type Schemas } from "@workspace/assistant/api"
 
 export type ProviderModels = Schemas["ProviderModels"]
 export type ModelRef = Schemas["ModelRef"]

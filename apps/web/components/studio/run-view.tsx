@@ -16,10 +16,10 @@ import {
 } from "@workspace/ui/components/card"
 import { Progress } from "@workspace/ui/components/progress"
 
-import { formatDuration } from "@/lib/format"
+import { formatDuration } from "@workspace/app-shell/lib/format"
 import { apiUrl, runHref, studio, useStudio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
-import { parseServerTime } from "@/lib/time"
+import { parseServerTime } from "@workspace/app-shell/lib/time"
 import { StatusBadge } from "./badges"
 import { Confirm, Muted, Problem, done, failed } from "./common"
 import { FileGrid, repoFile } from "./file-preview"

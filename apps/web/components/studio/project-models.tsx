@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 
-import { formatBytes } from "@/lib/format"
+import { formatBytes } from "@workspace/app-shell/lib/format"
 import { assetHref, studio, useStudio } from "@/lib/studio/api"
 import { Muted, Problem, failed } from "./common"
 

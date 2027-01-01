@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next"
 
-import { formatBytes } from "@/lib/format"
+import { formatBytes } from "@workspace/app-shell/lib/format"
 
 export type Listing = {
   source: string

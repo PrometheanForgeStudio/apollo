@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { UiLabelsProvider } from "@workspace/ui/lib/ui-labels"
 
-import { storedAppearance } from "@/lib/appearance"
+import { storedAppearance } from "@workspace/app-shell/lib/appearance"
 import { setLanguage } from "@/lib/i18n"
 
 /**

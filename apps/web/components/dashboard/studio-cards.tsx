@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next"
 
-import { StatCard } from "@/components/dashboard/stat-card"
+import { StatCard } from "@workspace/app-shell/dashboard/stat-card"
 import { useStudio } from "@/lib/studio/api"
 import type { AssetSummary, Gate, Run } from "@/lib/studio/types"
 

@@ -11,7 +11,7 @@ import {
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { openAssistant } from "@/components/assistant/panel"
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 import { PageTitle } from "@/components/studio/common"
 import { assetHref } from "@/lib/studio/api"
 import { type Graph } from "@/lib/studio/workflow"

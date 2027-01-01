@@ -1,6 +1,6 @@
 import { PlugIcon } from "lucide-react"
 
-import type { Feature } from "./types"
+import type { Feature } from "@workspace/app-shell/features"
 
 export const mcpServer: Feature = {
   id: "mcp_server",

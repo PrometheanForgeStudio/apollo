@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import { useAuth } from "@/components/auth-provider"
+import { useAuth } from "@workspace/app-shell/auth-provider"
 import { apiUrl, assetHref, currentProject, studio } from "@/lib/studio/api"
 import { NOTIFY_KEY, tell, tellReply, type Reply } from "@/lib/studio/live"
 import { TAB, page, report } from "@/lib/studio/page-link"

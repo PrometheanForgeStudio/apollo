@@ -6,7 +6,7 @@ import { automation } from "./automation"
 import { mcpServer } from "./mcp-server"
 import { onboarding } from "./onboarding"
 import { studio } from "./studio"
-import type { Feature } from "./types"
+import type { Feature } from "@workspace/app-shell/features"
 import { updates } from "./updates"
 
 const ALL: Feature[] = [studio, assistant, updates, mcpServer, automation, onboarding]

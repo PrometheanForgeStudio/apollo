@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { TabsContent } from "@workspace/ui/components/tabs"
-import { formatBytes } from "@/lib/format"
+import { formatBytes } from "@workspace/app-shell/lib/format"
 import { Choice, Muted } from "@/components/studio/common"
 import { GlbView } from "@/components/studio/file-preview"
 import { useStudio, versionUrl } from "@/lib/studio/api"

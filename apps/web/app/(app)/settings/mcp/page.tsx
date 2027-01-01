@@ -1,4 +1,4 @@
-import { McpTokens } from "@/components/settings/mcp-tokens"
+import { McpTokens } from "@workspace/app-shell/settings/mcp-tokens"
 
 export default function McpPage() {
   return <McpTokens />

@@ -19,7 +19,7 @@ import type {
   ValidationReport,
   VersionRecord,
 } from "@/lib/studio/types"
-import { parseServerTime } from "@/lib/time"
+import { parseServerTime } from "@workspace/app-shell/lib/time"
 import { Muted } from "./common"
 
 type Facts = {

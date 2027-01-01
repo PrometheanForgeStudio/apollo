@@ -27,7 +27,7 @@ import { Notifier, ProjectSwitcher } from "@/components/studio/header"
 import { PageLink } from "@/components/studio/page-link"
 import { PreviewPanel, PreviewToggle } from "@/components/studio/live-preview"
 
-import type { Feature } from "./types"
+import type { Feature } from "@workspace/app-shell/features"
 
 export const studio: Feature = {
   id: "studio",

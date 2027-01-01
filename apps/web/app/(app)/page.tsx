@@ -2,9 +2,9 @@
 
 import { useTranslation } from "react-i18next"
 
-import { useAuth } from "@/components/auth-provider"
-import { RecentActivity } from "@/components/dashboard/recent-activity"
-import { UsersCard } from "@/components/dashboard/users-card"
+import { useAuth } from "@workspace/app-shell/auth-provider"
+import { RecentActivity } from "@workspace/app-shell/dashboard/recent-activity"
+import { UsersCard } from "@workspace/app-shell/dashboard/users-card"
 import { FEATURES } from "@/features"
 import { APP } from "@/lib/app"
 

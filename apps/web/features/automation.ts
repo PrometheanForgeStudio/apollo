@@ -1,8 +1,8 @@
 import { TimerIcon } from "lucide-react"
 
-import { AutomationCard } from "@/components/dashboard/automation-card"
+import { AutomationCard } from "@workspace/app-shell/dashboard/automation-card"
 
-import type { Feature } from "./types"
+import type { Feature } from "@workspace/app-shell/features"
 
 export const automation: Feature = {
   id: "automation",

@@ -6,7 +6,7 @@ import { RepeatIcon, SquareIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { formatBytes } from "@/lib/format"
+import { formatBytes } from "@workspace/app-shell/lib/format"
 import { versionUrl } from "@/lib/studio/api"
 import type { VersionRecord } from "@/lib/studio/types"
 
