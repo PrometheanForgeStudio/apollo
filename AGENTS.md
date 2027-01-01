@@ -33,7 +33,7 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 2. **Cross-platform.** Windows, Linux and macOS; any hardware (CUDA, ROCm, Metal, DirectML/Vulkan, CPU).
    Use `pathlib`, argv lists (never `shell=True` or `/bin/sh -c`), `tools.core.procs` for subprocesses,
    `tools.core.locate` to find programs. Declare provider OS/accelerator support honestly.
-3. **Stdlib-only Python core** (the engine, `packages/muse`, `apollo`, `pipeline`). Heavy dependencies live in providers' own environments.
+3. **Stdlib-only Python core** (the plugins, `packages/apollo`, `pipeline`). Heavy dependencies live in providers' own environments.
 4. **Licences.** The game is commercial and sold in the EU. A model whose weights are non-commercial,
    or whose licence excludes a territory, is offered with a warning that the person using Apollo has to
    approve (owner, 2026-12-26; `hephaestus/optin.py`, in the engine's repository). Never approve one for them, never make such a
@@ -56,10 +56,10 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 - The engine (`hephaestus`) imports neither `muse` nor games, and `muse` no games. What the engine
   needs from the app, it asks the profile (`apollo_games/profile.py`); tests enforce this.
 - New capability → provider following `docs/PLUGIN_SDK.md`: a model or anything with an install gets
-  its own folder in `packages/muse/src/muse/models/`; a plain tool a module in `muse/providers/`.
-- New workflow node → one module in `packages/muse/src/muse/workflow/catalog/<family>/` and its line in the catalog's
+  its own folder in `muse/models/`; a plain tool a module in `muse/providers/`.
+- New workflow node → one module in `muse/workflow/catalog/<family>/` and its line in the catalog's
   `__init__.py` (a game node: in `workflow/game_catalog.py`). What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
-- New engine-internal step → a module in `packages/muse/src/muse/pipelines/steps/`; new built-in pipeline → one in
+- New engine-internal step → a module in `muse/pipelines/steps/`; new built-in pipeline → one in
   `pipelines/builtin/`, listed in `pipelines/registry.py`.
 - New `apollo` command → a module with `NAME`, `ORDER`, `add` and `run`, found by itself: the engine's
   in `hephaestus/cli/`, media and asset ones in `muse/cli/`.
@@ -67,7 +67,7 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
   own router, listed in that package's `_AREAS`.
 - A new Downloads tab row → `ROWS` and `RECIPES` in the model folder's `component.py` (a program on the
   machine: `TOOLS` in that project's `components/tools.py`). A new check or output format → a function
-  in `packages/muse/src/muse/outputs/`.
+  in `muse/outputs/`.
 - One concern per module. Split a module that has grown a second one.
 - New CLI command → it appears in the UI automatically (schema); add a page only when needed.
 - Apollo's server code is `apps/server/src/prometheus/studio`, its web code `apps/web/**/studio*` and the
@@ -80,10 +80,9 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 
 ```bash
 pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
-python3 scripts/engine.py   # the engine's checkout, for the tests below
-cd apps/server && uv run ruff check . ../../packages/studio-server && uv run pytest -q
+python3 scripts/plugins.py   # the plugins' checkouts, for the tests below
+cd apps/server && uv run ruff check . && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
-cd packages/muse && python3 -m unittest discover -s tests -t .
 ```
 
 ## Definition of done

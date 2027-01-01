@@ -63,8 +63,8 @@ packages/api-client/ generated API client
 
 ```sh
 pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
-python3 scripts/engine.py   # the engine's checkout, for tests
-cd apps/server && uv run ruff check . ../../packages/studio-server && uv run pytest -q
+python3 scripts/plugins.py   # the plugins' checkouts, for tests
+cd apps/server && uv run ruff check . && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
 ```
 

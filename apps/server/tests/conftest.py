@@ -6,8 +6,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic_ai import Tool
 
-# Tests run on the pinned checkout of the engine (`scripts/engine.py`).
-from prometheus import engine_checkout  # noqa: F401
+# Tests run on the pinned checkouts of the plugins (`scripts/plugins.py`).
+from prometheus import plugin_checkouts  # noqa: F401
 
 # isort: split
 from prometheus import features
@@ -19,10 +19,17 @@ ADMIN = {"username": "admin", "password": "correct horse battery"}
 
 
 @pytest.fixture(autouse=True)
-def default_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def default_data_dir(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> Path:
     """Whatever ignores the settings it is given lands here, never in real data."""
     path = tmp_path / "default-data"
     monkeypatch.setenv(f"{APP.env_prefix}DATA_DIR", str(path))
+    # Nor in the person's home, where the library, engines and approvals are kept.
+    home = tmp_path_factory.mktemp("home")
+    (home / ".gitconfig").write_text("[user]\n\tname = Tests\n\temail = tests@example.invalid\n")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
     # No network: nothing the app ships with is fetched.
     monkeypatch.setattr("prometheus.main.APP", replace(APP, plugins=[]))
     return path
