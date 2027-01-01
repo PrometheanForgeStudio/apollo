@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: a rebuilt model no longer has stray open edges
+
+- Reducing a rebuilt mesh could fold a tiny loose piece flat and leave single triangles hanging.
+  They are now removed.
+
 ## Unreleased: the asset library is part of the studio package
 
 - The asset library, reviews, notes, files and preview are in `packages/studio-server`. Nothing

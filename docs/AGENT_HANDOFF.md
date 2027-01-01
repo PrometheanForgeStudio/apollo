@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: open edges after a mesh rebuild
+
+- Fixed: decimating the rebuilt skin could flatten a tiny loose piece, and `validate()` then left a
+  lone triangle (`rebuild._tidy`, test `muse/tests/test_rebuild.py`).
+- Open: after reloading an exported GLB and welding by position, a crate and a racer show 2 open
+  edges and a few edges with 3+ faces. Cause not checked.
+- Quads were tried and dropped: on two real Pixal3D meshes QuadriFlow cut off parts (up to 6 cm on
+  an 0.87 m crate), and QuadWild (ReQuad 0.11.3) could not get near a 20k-triangle budget.
+
 ## 2027-01-01: restructure, phase 5a, plugins, node editor additions
 
 Branch `feat/editor-plugin-extensions`: plugin web code adds node menu entries, toolbar buttons,
