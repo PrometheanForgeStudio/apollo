@@ -11,7 +11,7 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { Muted, Problem } from "@workspace/studio-web/ui"
-import { FileDialog, type Shown } from "@/components/studio/file-preview"
+import { FileDialog, type Shown } from "@workspace/studio-web/files/file-preview"
 import { DecideDialog, type Deciding } from "@/components/studio/gates"
 import type { Comparison } from "@workspace/viewer/glb-view"
 import type { Draft } from "@workspace/studio-web/types/reviews"

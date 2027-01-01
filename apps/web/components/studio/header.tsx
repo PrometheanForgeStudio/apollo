@@ -6,94 +6,24 @@ import { useRouter } from "next/navigation"
 import {
   BellIcon,
   BellOffIcon,
-  ChevronsUpDownIcon,
-  FolderIcon,
-  FolderOpenIcon,
 } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/toast"
 
 import { isWatching, openChat } from "@workspace/assistant/chat-store"
 
+import { ProjectSwitcher as StudioSwitcher } from "@workspace/studio-web/projects/project-switcher"
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { currentProject, pinProject, useStudio } from "@workspace/studio-web/api"
+import { useStudio } from "@workspace/studio-web/api"
 import { NOTIFY_KEY } from "@/lib/studio/notify"
 import { onReply } from "@workspace/studio-web/live"
-import type { Gate, Projects, Run } from "@/lib/studio/types"
+import type { Gate, Run } from "@/lib/studio/types"
 import { failed } from "@workspace/studio-web/ui"
-import { OpenProjectDialog, switchProject } from "./open-project"
+import { useProjectText } from "./project-text"
 
-/** The folder this tab works on, the recent ones, and opening another. */
 export function ProjectSwitcher() {
-  const { t } = useTranslation("studio")
-  const { user } = useAuth()
-  const { data } = useStudio<Projects>(user.is_admin ? "/projects" : null)
-  const [opening, setOpening] = React.useState(false)
-
-  React.useEffect(() => {
-    if (!data) return
-    const pinned = currentProject()
-    // Stay on this project when another tab opens a different one.
-    if (!pinned) pinProject(data.active)
-    else if (!data.projects.some((p) => p.name === pinned)) {
-      pinProject(null)
-      window.location.reload()
-    }
-  }, [data])
-
-  if (!data) return null
-  const current = currentProject() ?? data.active
-  const open = data.projects.find((p) => p.name === current)
-  const others = data.projects.filter((p) => p.name !== current && p.exists)
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-          <FolderIcon data-icon="inline-start" />
-          <span className="max-w-40 truncate">{open?.title}</span>
-          <ChevronsUpDownIcon data-icon="inline-end" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-64">
-          {others.length ? (
-            <>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>{t("header.recent")}</DropdownMenuLabel>
-                {others.slice(0, 8).map((p) => (
-                  <DropdownMenuItem
-                    key={p.name}
-                    onClick={() => switchProject(p.name).catch(failed)}
-                  >
-                    <span className="grid min-w-0">
-                      <span className="truncate">{p.title}</span>
-                      <span className="truncate text-xs text-muted-foreground">
-                        {p.folder ?? p.library}
-                      </span>
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-            </>
-          ) : null}
-          <DropdownMenuItem onClick={() => setOpening(true)}>
-            <FolderOpenIcon />
-            {t("header.openFolder")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {opening ? <OpenProjectDialog onClose={() => setOpening(false)} /> : null}
-    </>
-  )
+  return <StudioSwitcher describe={useProjectText().openDescription} />
 }
 
 const REPLY_TITLES = {

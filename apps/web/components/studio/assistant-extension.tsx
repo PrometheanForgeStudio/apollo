@@ -20,8 +20,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 
-import { VersionFile, VersionFiles } from "@/components/studio/asset-files"
-import { FileGrid } from "@/components/studio/file-preview"
+import { VersionFile, VersionFiles } from "@workspace/studio-web/files/version-files"
+import { FileGrid } from "@workspace/studio-web/files/file-preview"
 import { useStudio, versionUrl } from "@workspace/studio-web/api"
 import { usePublishedContext } from "@workspace/studio-web/page-context"
 import type { AssetSummary } from "@/lib/studio/types"

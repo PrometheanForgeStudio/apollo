@@ -520,17 +520,7 @@
       "removeDescription": "{{location}}'i siler. Başka bir yüklü setle paylaşılan dosyalar onunla kalır. Tekrar indirmek önce kadar uzun sürer.",
       "remove": "Kaldır"
     },
-    "filePreview": {
-      "readFailed": "Okunamadı: {{message}}",
-      "noPreview": "Bu dosya türü için önizleme yok.",
-      "openRaw": "Ham Dosyayı Aç",
-      "previousPage": "Önceki Sayfa",
-      "nextPage": "Sonraki Sayfa",
-      "page": "Sayfa {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "Son",
-      "openFolder": "Klasör Aç…",
       "openAction": "Aç",
       "runFinished": "Çalıştırma Bitti",
       "runFailed": "Çalıştırma Başarısız",
@@ -552,11 +542,6 @@
       "title": "Canlı Önizleme"
     },
     "historyFeed": {
-      "title": "Geçmiş",
-      "empty": "Henüz sürüm yok.",
-      "written": "{{id}} yazıldı: {{text}}",
-      "answers": "cevaplar {{id}}: {{text}}",
-      "from": " {{parent}} ile",
       "high": " · {{height}} m yüksek",
       "checksPassed_one": "denetimler geçti, {{count}} uyarı",
       "checksPassed_other": "denetimler geçti, {{count}} uyarı",
@@ -618,16 +603,6 @@
       "external": "Uzak hizmet",
       "unsupported": "Engellenmiş"
     },
-    "openFolder": {
-      "up": "Bir Üst Klasöre Çık",
-      "path": "Klasör Yolu",
-      "empty": "Burada klasör yok."
-    },
-    "assetFiles": {
-      "fit": "Resmi Sığdır",
-      "fullSize": "Gerçek Boyutta Göster",
-      "empty": "Henüz model, resim veya ses yok."
-    },
     "projectModels": {
       "open": "Bu Projeden",
       "title": "Bu Projetteki Modeller",
@@ -648,10 +623,8 @@
       "publish": "{{version}} Yayınla"
     },
     "openProject": {
-      "title": "Klasör Aç",
       "isProject": "Bu klasör zaten bir Apollo projesi.",
-      "willCreate": "Apollo, açtığınız klasörün içine her sürümü saklamak için bir apollo/ klasörü oluşturur. Bir varlığı yayınlamak onu oyunun assets klasörüne taşır.",
-      "action": "Bu Klasörü Aç"
+      "willCreate": "Apollo, açtığınız klasörün içine her sürümü saklamak için bir apollo/ klasörü oluşturur. Bir varlığı yayınlamak onu oyunun assets klasörüne taşır."
     },
     "studioCards": {
       "assets": "Varlıklar",
@@ -766,26 +739,8 @@
       "apps": "Uygulamalar"
     },
     "projectPage": {
-      "saved": "Kaydedildi",
-      "publishedTo": "Yayınlanan varlıklar şuraya gider",
-      "assetsDirHint": "Projenin içindeki, türe göre sıralanmış bir klasör. Bir varlığı yeniden yayınlamak onu burada taşır.",
       "intro": "Bir proje sunucudaki bir klasördür. Varlıkları apollo/ klasöründe yaşar.",
-      "openFolder": "Klasör Aç",
-      "openBadge": "Açık",
       "gameRepository": "Oyun Deposu: {{path}}",
-      "noFolder": "Hiçbir klasör açık değilse kullanılır.",
-      "folderMissing": "(bu klasör mevcut değil)",
-      "library": "Varlıklar: {{path}}",
-      "importAssets": "Varlıkları İçe Aktar",
-      "open": "Aç",
-      "forget": "Unut",
-      "importDescription": "Bir klasör seçin. İçindeki ve alt klasörlerindeki varlıklar bu projeye kopyalanır; orijinaller yerinde kalır.",
-      "copyFromFolder": "Bu Klasörden Kopyala",
-      "copied_one": "{{count}} varlık kopyalandı",
-      "copied_other": "{{count}} varlık kopyalandı",
-      "skipped_one": "{{count}} zaten burada.",
-      "skipped_other": "{{count}} zaten burada.",
-      "forgetTitle": "{{title}}'yi Unutmak İstiyor Musunuz?",
       "forgetDescription": "Apollo onu listeden kaldırır. Hiçbir dosya touches not.",
       "newGame": "Yeni Oyun",
       "engine": "Motor",
@@ -794,10 +749,6 @@
       "createHere": "Burada Oluştur"
     },
     "filesPage": {
-      "title": "Dosyalar",
-      "filter": "Bu Klasörü Filtrele",
-      "empty": "Boş.",
-      "noFolders": "Henüz okunabilir klasör yok. Dosyaları buradan görmek için bir proje klasörü açın.",
       "description": "Kaynak varlıklar ve oyun deposunun dokümanları, manifestleri ve ekran görüntüleri."
     },
     "commandsPage": {

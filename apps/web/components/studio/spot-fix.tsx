@@ -16,7 +16,7 @@ import {
 import { studio, versionUrl } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
 import { Choice, Muted, failed } from "@workspace/studio-web/ui"
-import { GlbView } from "./file-preview"
+import { GlbView } from "@workspace/studio-web/files/file-preview"
 
 const MODES = ["repaint", "fill", "smooth"] as const
 // The share of the model's height each brush covers; the same numbers as the pipeline's.

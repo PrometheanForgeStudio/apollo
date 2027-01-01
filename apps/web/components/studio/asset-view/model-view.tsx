@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import { GlbView } from "@/components/studio/file-preview"
+import { GlbView } from "@workspace/studio-web/files/file-preview"
 import type { Comparison } from "@workspace/viewer/glb-view"
 import type { Draft } from "@workspace/studio-web/types/reviews"
 import { versionUrl } from "@workspace/studio-web/api"

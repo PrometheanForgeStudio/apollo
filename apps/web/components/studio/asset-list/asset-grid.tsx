@@ -10,7 +10,7 @@ import {
   LicenceBadge,
   StatusBadge,
 } from "@/components/studio/badges"
-import { ModelThumbnail, fileKind } from "@/components/studio/file-preview"
+import { ModelThumbnail, fileKind } from "@workspace/studio-web/files/file-preview"
 import { PublishButton } from "@/components/studio/publish-button"
 import { assetHref, versionUrl } from "@workspace/studio-web/api"
 import type { AssetSummary } from "@/lib/studio/types"

@@ -186,5 +186,64 @@
     "empty": "Sizinle bekleyen hiçbir şey yok.",
     "stageGate": "<code>{{stage}}</code> aşaması, {{when}} ile kapı.",
     "lookFirst": "Önce varlığa bakın"
+  },
+  "assetFiles": {
+    "empty": "Henüz model, resim veya ses yok.",
+    "fit": "Resmi Sığdır",
+    "fullSize": "Gerçek Boyutta Göster"
+  },
+  "filePreview": {
+    "nextPage": "Sonraki Sayfa",
+    "noPreview": "Bu dosya türü için önizleme yok.",
+    "openRaw": "Ham Dosyayı Aç",
+    "page": "Sayfa {{current}} / {{total}}",
+    "previousPage": "Önceki Sayfa",
+    "readFailed": "Okunamadı: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Boş.",
+    "filter": "Bu Klasörü Filtrele",
+    "noFolders": "Henüz okunabilir klasör yok. Dosyaları buradan görmek için bir proje klasörü açın.",
+    "title": "Dosyalar"
+  },
+  "header": {
+    "openFolder": "Klasör Aç…",
+    "recent": "Son"
+  },
+  "historyFeed": {
+    "answers": "cevaplar {{id}}: {{text}}",
+    "empty": "Henüz sürüm yok.",
+    "from": " {{parent}} ile",
+    "title": "Geçmiş",
+    "written": "{{id}} yazıldı: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Burada klasör yok.",
+    "path": "Klasör Yolu",
+    "up": "Bir Üst Klasöre Çık"
+  },
+  "openProject": {
+    "action": "Bu Klasörü Aç",
+    "title": "Klasör Aç"
+  },
+  "projectPage": {
+    "assetsDirHint": "Projenin içindeki, türe göre sıralanmış bir klasör. Bir varlığı yeniden yayınlamak onu burada taşır.",
+    "copied_one": "{{count}} varlık kopyalandı",
+    "copied_other": "{{count}} varlık kopyalandı",
+    "copyFromFolder": "Bu Klasörden Kopyala",
+    "folderMissing": "(bu klasör mevcut değil)",
+    "forget": "Unut",
+    "forgetTitle": "{{title}}'yi Unutmak İstiyor Musunuz?",
+    "importAssets": "Varlıkları İçe Aktar",
+    "importDescription": "Bir klasör seçin. İçindeki ve alt klasörlerindeki varlıklar bu projeye kopyalanır; orijinaller yerinde kalır.",
+    "library": "Varlıklar: {{path}}",
+    "noFolder": "Hiçbir klasör açık değilse kullanılır.",
+    "open": "Aç",
+    "openBadge": "Açık",
+    "openFolder": "Klasör Aç",
+    "publishedTo": "Yayınlanan varlıklar şuraya gider",
+    "saved": "Kaydedildi",
+    "skipped_one": "{{count}} zaten burada.",
+    "skipped_other": "{{count}} zaten burada."
   }
 }

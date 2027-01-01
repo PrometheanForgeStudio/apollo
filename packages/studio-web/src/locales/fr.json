@@ -186,5 +186,64 @@
     "empty": "Rien ne vous attend.",
     "stageGate": "Étape <code>{{stage}}</code>, portail {{when}} son exécution.",
     "lookFirst": "Regardez d'abord l'asset"
+  },
+  "assetFiles": {
+    "empty": "Aucun modèle, photo ou son pour le moment.",
+    "fit": "Ajuster la photo",
+    "fullSize": "Afficher en taille réelle"
+  },
+  "filePreview": {
+    "nextPage": "Page suivante",
+    "noPreview": "Aperçu indisponible pour ce type de fichier.",
+    "openRaw": "Ouvrir le fichier brut",
+    "page": "Page {{current}} sur {{total}}",
+    "previousPage": "Page précédente",
+    "readFailed": "Impossible de lire : {{message}}"
+  },
+  "filesPage": {
+    "empty": "Vide.",
+    "filter": "Filtrer ce dossier",
+    "noFolders": "Aucun dossier lisible pour le moment. Ouvrez un dossier de projet pour voir ses fichiers ici.",
+    "title": "Fichiers"
+  },
+  "header": {
+    "openFolder": "Ouvrir un dossier…",
+    "recent": "Récents"
+  },
+  "historyFeed": {
+    "answers": "{{id}} a répondu : {{text}}",
+    "empty": "Aucune version pour le moment.",
+    "from": " depuis {{parent}}",
+    "title": "Historique",
+    "written": "{{id}} a écrit : {{text}}"
+  },
+  "openFolder": {
+    "empty": "Aucun dossier ici.",
+    "path": "Chemin du dossier",
+    "up": "Remonter d'un dossier"
+  },
+  "openProject": {
+    "action": "Ouvrir ce dossier",
+    "title": "Ouvrir un dossier"
+  },
+  "projectPage": {
+    "assetsDirHint": "Un dossier dans le projet, trié par type. Publier à nouveau un asset l'y remplace.",
+    "copied_one": "{{count}} actif copié",
+    "copied_other": "{{count}} actifs copiés",
+    "copyFromFolder": "Copier depuis ce dossier",
+    "folderMissing": "(ce dossier n'existe pas)",
+    "forget": "Oublier",
+    "forgetTitle": "Oublier {{title}} ?",
+    "importAssets": "Importer des actifs",
+    "importDescription": "Choisissez un dossier. Les actifs qu'il contient, sous-dossiers compris, sont copiés dans ce projet ; les originaux restent à leur place.",
+    "library": "Actifs : {{path}}",
+    "noFolder": "Utilisé quand aucun dossier n'est ouvert.",
+    "open": "Ouvrir",
+    "openBadge": "Ouvert",
+    "openFolder": "Ouvrir un dossier",
+    "publishedTo": "Les actifs publiés vont dans",
+    "saved": "Enregistré",
+    "skipped_one": "{{count}} était déjà là.",
+    "skipped_other": "{{count}} étaient déjà là."
   }
 }

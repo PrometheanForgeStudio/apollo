@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, studio web, projects, files and history
+
+- `packages/studio-web` now holds the file viewer and version files (`files/`, with `files.css`),
+  the files page, the project switcher, the folder and open-project dialogs, the project settings
+  (`projects/`) and the history feed (`history/`).
+- The app passes in the readable roots of the files page, its words for a project
+  (`project-text.ts`), the "New game" form, and what a version is measured by (`version-facts.ts`).
+- Next in studio-web: the asset library.
+
 ## 2027-01-01: restructure, phase 5, studio web, notes and reviews
 
 - `packages/studio-web` now holds the notes panel (`notes/`, with the asset's agent chat), the

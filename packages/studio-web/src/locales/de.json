@@ -186,5 +186,64 @@
     "empty": "Es wartet nichts auf dich.",
     "stageGate": "Stufe <code>{{stage}}</code>, Tor {{when}} sie läuft.",
     "lookFirst": "Zuerst das Asset ansehen"
+  },
+  "assetFiles": {
+    "empty": "Noch kein Modell, Bild oder Ton.",
+    "fit": "Bild anpassen",
+    "fullSize": "In originaler Größe zeigen"
+  },
+  "filePreview": {
+    "nextPage": "Nächste Seite",
+    "noPreview": "Keine Vorschau für diesen Dateityp.",
+    "openRaw": "Rohdatei öffnen",
+    "page": "Seite {{current}} von {{total}}",
+    "previousPage": "Vorherige Seite",
+    "readFailed": "Konnte es nicht lesen: {{message}}"
+  },
+  "filesPage": {
+    "empty": "Leer.",
+    "filter": "Diesen Ordner filtern",
+    "noFolders": "Noch keine lesbaren Ordner. Öffne einen Projektordner, um seine Dateien hier zu sehen.",
+    "title": "Dateien"
+  },
+  "header": {
+    "openFolder": "Ordner öffnen…",
+    "recent": "Zuletzt"
+  },
+  "historyFeed": {
+    "answers": "Antworten {{id}}: {{text}}",
+    "empty": "Noch keine Versionen.",
+    "from": " von {{parent}}",
+    "title": "Verlauf",
+    "written": "{{id}} geschrieben: {{text}}"
+  },
+  "openFolder": {
+    "empty": "Keine Ordner hier.",
+    "path": "Ordnerpfad",
+    "up": "Eine Ebene nach oben"
+  },
+  "openProject": {
+    "action": "Diesen Ordner öffnen",
+    "title": "Ordner öffnen"
+  },
+  "projectPage": {
+    "assetsDirHint": "Ein Ordner im Projekt, nach Typ sortiert. Ein erneutes Veröffentlichen eines Assets verschiebt es hierher.",
+    "copied_one": "{{count}} Assets kopiert",
+    "copied_other": "{{count}} Assets kopiert",
+    "copyFromFolder": "Aus diesem Ordner kopieren",
+    "folderMissing": "(dieser Ordner existiert nicht)",
+    "forget": "Vergessen",
+    "forgetTitle": "{{title}} vergessen?",
+    "importAssets": "Assets importieren",
+    "importDescription": "Wähle einen Ordner. Die Assets darin und in seinen Unterordnern werden in dieses Projekt kopiert; die Originale bleiben, wo sie sind.",
+    "library": "Assets: {{path}}",
+    "noFolder": "Benutzt, wenn kein Ordner offen ist.",
+    "open": "Öffnen",
+    "openBadge": "Offen",
+    "openFolder": "Ordner öffnen",
+    "publishedTo": "Veröffentlichte Assets gehen nach",
+    "saved": "Gespeichert",
+    "skipped_one": "{{count}} waren schon hier.",
+    "skipped_other": "{{count}} waren schon hier."
   }
 }

@@ -520,17 +520,7 @@
       "removeDescription": "{{location}} を削除します。別のインストール済みセットと共有されているファイルはそのまま残ります。再ダウンロードには以前と同じ時間がかかります。",
       "remove": "削除"
     },
-    "filePreview": {
-      "readFailed": "読み取りに失敗しました: {{message}}",
-      "noPreview": "このファイルタイプのプレビューはありません。",
-      "openRaw": "生ファイルを開く",
-      "previousPage": "前のページ",
-      "nextPage": "次のページ",
-      "page": "ページ {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "最近",
-      "openFolder": "フォルダーを開く…",
       "openAction": "開く",
       "runFinished": "実行完了",
       "runFailed": "実行失敗",
@@ -552,11 +542,6 @@
       "title": "ライブプレビュー"
     },
     "historyFeed": {
-      "title": "履歴",
-      "empty": "まだバージョンはありません。",
-      "written": "{{id}} が書き込まれました: {{text}}",
-      "answers": "回答 {{id}}: {{text}}",
-      "from": " {{parent}} から",
       "high": " · 高さ {{height}} m",
       "checksPassed_one": "チェック合格, 警告 {{count}}",
       "checksPassed_other": "チェック合格, 警告 {{count}}",
@@ -618,16 +603,6 @@
       "external": "リモートサービス",
       "unsupported": "ブロック済み"
     },
-    "openFolder": {
-      "up": "1 つ上のフォルダーへ",
-      "path": "フォルダーパス",
-      "empty": "ここにフォルダーはありません。"
-    },
-    "assetFiles": {
-      "fit": "画像をフィット",
-      "fullSize": "実サイズで表示",
-      "empty": "まだモデル、画像、サウンドはありません。"
-    },
     "projectModels": {
       "open": "このプロジェクトから",
       "title": "このプロジェクトのモデル",
@@ -648,10 +623,8 @@
       "publish": "{{version}} 公開"
     },
     "openProject": {
-      "title": "フォルダーを開く",
       "isProject": "このフォルダーは既に Apollo プロジェクトです。",
-      "willCreate": "Apollo は開いたフォルダーの中に apollo/ フォルダーを作成し、各バージョンを保存します。アセットを公開するとゲームの assets フォルダーに移動されます。",
-      "action": "このフォルダーを開く"
+      "willCreate": "Apollo は開いたフォルダーの中に apollo/ フォルダーを作成し、各バージョンを保存します。アセットを公開するとゲームの assets フォルダーに移動されます。"
     },
     "studioCards": {
       "assets": "アセット",
@@ -766,26 +739,8 @@
       "apps": "アプリ"
     },
     "projectPage": {
-      "saved": "保存済み",
-      "publishedTo": "公開されたアセットはここに移動",
-      "assetsDirHint": "プロジェクト内のタイプ別に整理されたフォルダー。アセットを再公開するとここに移動します。",
       "intro": "プロジェクトはサーバー上のフォルダーです。そのアセットは apollo/ フォルダーにあります。",
-      "openFolder": "フォルダーを開く",
-      "openBadge": "オープン",
       "gameRepository": "ゲームリポジトリ: {{path}}",
-      "noFolder": "フォルダーが開かれていない場合に使用されます。",
-      "folderMissing": "(このフォルダーは存在しません)",
-      "library": "アセット: {{path}}",
-      "importAssets": "アセットをインポート",
-      "open": "開く",
-      "forget": "忘れる",
-      "importDescription": "フォルダーを選択します。その中とサブフォルダー内のアセットがこのプロジェクトにコピーされ、オリジナルは元の場所に残ります。",
-      "copyFromFolder": "このフォルダーからコピー",
-      "copied_one": "{{count}} 個のアセットがコピーされました",
-      "copied_other": "{{count}} 個のアセットがコピーされました",
-      "skipped_one": "{{count}} 個は既にここにあります。",
-      "skipped_other": "{{count}} 個は既にここにあります。",
-      "forgetTitle": "{{title}} を忘れますか？",
       "forgetDescription": "Apollo はそれをリストから削除します。ファイルは触れません。",
       "newGame": "新しいゲーム",
       "engine": "エンジン",
@@ -794,10 +749,6 @@
       "createHere": "ここに作成"
     },
     "filesPage": {
-      "title": "ファイル",
-      "filter": "このフォルダーをフィルター",
-      "empty": "空。",
-      "noFolders": "まだ読み取り可能なフォルダーはありません。プロジェクトフォルダーを開くとここにファイルが表示されます。",
       "description": "ソースアセット、およびゲームリポジトリのドキュメント、マニフェスト、スクリーンショット。"
     },
     "commandsPage": {

@@ -520,17 +520,7 @@
       "removeDescription": "{{location}} sẽ bị xóa. Tệp được chia sẻ với tập đã cài đặt khác vẫn giữ nguyên. Tải xuống lại mất thời gian như trước.",
       "remove": "Xóa"
     },
-    "filePreview": {
-      "readFailed": "Không đọc được: {{message}}",
-      "noPreview": "Không có bản xem trước cho loại tệp này.",
-      "openRaw": "Mở tệp thô",
-      "previousPage": "Trang trước",
-      "nextPage": "Trang sau",
-      "page": "Trang {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "Gần đây",
-      "openFolder": "Mở thư mục…",
       "openAction": "Mở",
       "runFinished": "Quá trình hoàn tất",
       "runFailed": "Quá trình thất bại",
@@ -552,11 +542,6 @@
       "title": "Bản xem trước trực tiếp"
     },
     "historyFeed": {
-      "title": "Lịch sử",
-      "empty": "Chưa có phiên bản.",
-      "written": "{{id}} đã viết: {{text}}",
-      "answers": "Trả lời {{id}}: {{text}}",
-      "from": " từ {{parent}}",
       "high": " · Chiều cao {{height}} m",
       "checksPassed_one": "Kiểm tra vượt, cảnh báo {{count}}",
       "checksPassed_other": "Kiểm tra vượt, cảnh báo {{count}}",
@@ -618,16 +603,6 @@
       "external": "Dịch vụ từ xa",
       "unsupported": "Đã chặn"
     },
-    "openFolder": {
-      "up": "Thư mục một cấp trên",
-      "path": "Đường dẫn thư mục",
-      "empty": "Không có thư mục ở đây."
-    },
-    "assetFiles": {
-      "fit": "Khớp ảnh",
-      "fullSize": "Hiển thị kích thước thực",
-      "empty": "Chưa có mô hình, ảnh hoặc âm thanh."
-    },
     "projectModels": {
       "open": "Từ dự án này",
       "title": "Mô hình của dự án này",
@@ -648,10 +623,8 @@
       "publish": "Công bố {{version}}"
     },
     "openProject": {
-      "title": "Mở thư mục",
       "isProject": "Thư mục này đã là dự án Apollo.",
-      "willCreate": "Apollo sẽ tạo thư mục apollo/ bên trong thư mục được mở và lưu mỗi phiên bản. Tài sản được di chuyển vào thư mục assets của trò chơi khi được công bố.",
-      "action": "Mở thư mục này"
+      "willCreate": "Apollo sẽ tạo thư mục apollo/ bên trong thư mục được mở và lưu mỗi phiên bản. Tài sản được di chuyển vào thư mục assets của trò chơi khi được công bố."
     },
     "studioCards": {
       "assets": "Tài sản",
@@ -766,26 +739,8 @@
       "apps": "Ứng dụng"
     },
     "projectPage": {
-      "saved": "Đã lưu",
-      "publishedTo": "Tài sản đã công bố được chuyển đến đây",
-      "assetsDirHint": "Thư mục trong dự án được sắp xếp theo loại. Tài sản được chuyển đến đây khi được công bố lại.",
       "intro": "Dự án là thư mục trên máy chủ. Tài sản của nó ở trong thư mục apollo/.",
-      "openFolder": "Mở thư mục",
-      "openBadge": "Mở",
       "gameRepository": "Kho lưu trữ trò chơi: {{path}}",
-      "noFolder": "Sử dụng khi không có thư mục nào được mở.",
-      "folderMissing": "(Thư mục này không tồn tại)",
-      "library": "Tài sản: {{path}}",
-      "importAssets": "Nhập khẩu tài sản",
-      "open": "Mở",
-      "forget": "Quên",
-      "importDescription": "Chọn một thư mục. Tài sản trong thư mục đó và các thư mục con được sao chép vào dự án này; bản gốc giữ nguyên chỗ cũ.",
-      "copyFromFolder": "Sao chép từ thư mục này",
-      "copied_one": "{{count}} tài sản đã sao chép",
-      "copied_other": "{{count}} tài sản đã sao chép",
-      "skipped_one": "{{count}} đã có ở đây.",
-      "skipped_other": "{{count}} đã có ở đây.",
-      "forgetTitle": "Quên {{title}}?",
       "forgetDescription": "Apollo sẽ xóa nó khỏi danh sách. Tệp không bị ảnh hưởng.",
       "newGame": "Trò chơi mới",
       "engine": "Động cơ",
@@ -794,10 +749,6 @@
       "createHere": "Tạo ở đây"
     },
     "filesPage": {
-      "title": "Tệp",
-      "filter": "Lọc thư mục này",
-      "empty": "Trống.",
-      "noFolders": "Chưa có thư mục nào có thể đọc. Tệp sẽ hiển thị ở đây khi thư mục dự án được mở.",
       "description": "Nguồn tài sản, cũng như tài liệu, manifes, chụp màn hình của kho lưu trữ trò chơi."
     },
     "commandsPage": {

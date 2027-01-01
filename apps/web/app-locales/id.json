@@ -520,17 +520,7 @@
       "removeDescription": "{{location}} akan dihapus. Berkas yang dibagi dengan set terinstal lain akan tetap ada. Mengunduh ulang membutuhkan waktu yang sama seperti sebelumnya.",
       "remove": "Hapus"
     },
-    "filePreview": {
-      "readFailed": "Gagal Membaca: {{message}}",
-      "noPreview": "Tidak ada pratinjau untuk jenis berkas ini.",
-      "openRaw": "Buka Berkas Mentah",
-      "previousPage": "Halaman Sebelumnya",
-      "nextPage": "Halaman Berikutnya",
-      "page": "Halaman {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "Terbaru",
-      "openFolder": "Buka Folder…",
       "openAction": "Buka",
       "runFinished": "Proses Selesai",
       "runFailed": "Proses Gagal",
@@ -552,11 +542,6 @@
       "title": "Pratinjau Langsung"
     },
     "historyFeed": {
-      "title": "Riwayat",
-      "empty": "Belum ada versi.",
-      "written": "{{id}} ditulis: {{text}}",
-      "answers": "Jawaban {{id}}: {{text}}",
-      "from": " dari {{parent}}",
       "high": " · Tinggi {{height}} m",
       "checksPassed_one": "Pemeriksaan lulus, peringatan {{count}}",
       "checksPassed_other": "Pemeriksaan lulus, peringatan {{count}}",
@@ -618,16 +603,6 @@
       "external": "Layanan Jarak Jauh",
       "unsupported": "Diblokir"
     },
-    "openFolder": {
-      "up": "Folder Satu Level Atas",
-      "path": "Jalur Folder",
-      "empty": "Tidak ada folder di sini."
-    },
-    "assetFiles": {
-      "fit": "Pasokkan Gambar",
-      "fullSize": "Tampilkan Ukuran Asli",
-      "empty": "Belum ada model, gambar, atau suara."
-    },
     "projectModels": {
       "open": "Dari Proyek Ini",
       "title": "Model Proyek Ini",
@@ -648,10 +623,8 @@
       "publish": "Publikasikan {{version}}"
     },
     "openProject": {
-      "title": "Buka Folder",
       "isProject": "Folder ini sudah merupakan proyek Apollo.",
-      "willCreate": "Apollo akan membuat folder apollo/ di dalam folder yang dibuka dan menyimpan setiap versi. Aset dipindahkan ke folder assets game saat dipublikasikan.",
-      "action": "Buka Folder Ini"
+      "willCreate": "Apollo akan membuat folder apollo/ di dalam folder yang dibuka dan menyimpan setiap versi. Aset dipindahkan ke folder assets game saat dipublikasikan."
     },
     "studioCards": {
       "assets": "Aset",
@@ -766,26 +739,8 @@
       "apps": "Aplikasi"
     },
     "projectPage": {
-      "saved": "Tersimpan",
-      "publishedTo": "Aset yang dipublikasikan dipindahkan ke sini",
-      "assetsDirHint": "Folder di dalam proyek yang diurutkan menurut jenis. Aset dipindahkan ke sini saat dipublikasikan ulang.",
       "intro": "Proyek adalah folder di server. Asetnya ada di folder apollo/.",
-      "openFolder": "Buka Folder",
-      "openBadge": "Terbuka",
       "gameRepository": "Repositori Game: {{path}}",
-      "noFolder": "Digunakan saat tidak ada folder yang dibuka.",
-      "folderMissing": "(Folder ini tidak ada)",
-      "library": "Aset: {{path}}",
-      "importAssets": "Impor Aset",
-      "open": "Buka",
-      "forget": "Lupakan",
-      "importDescription": "Pilih folder. Aset di dalamnya dan di subfoldernya akan disalin ke proyek ini; aslinya tetap di tempatnya.",
-      "copyFromFolder": "Salin dari Folder Ini",
-      "copied_one": "{{count}} aset disalin",
-      "copied_other": "{{count}} aset disalin",
-      "skipped_one": "{{count}} sudah ada di sini.",
-      "skipped_other": "{{count}} sudah ada di sini.",
-      "forgetTitle": "Lupakan {{title}}?",
       "forgetDescription": "Apollo akan menghapusnya dari daftar. Berkas tidak diubah.",
       "newGame": "Game Baru",
       "engine": "Mesin",
@@ -794,10 +749,6 @@
       "createHere": "Buat di Sini"
     },
     "filesPage": {
-      "title": "Berkas",
-      "filter": "Filter Folder Ini",
-      "empty": "Kosong.",
-      "noFolders": "Belum ada folder yang dapat dibaca. Berkas akan ditampilkan di sini saat folder proyek dibuka.",
       "description": "Sumber aset, serta dokumen, manifes, dan tangkapan layar repositori game."
     },
     "commandsPage": {

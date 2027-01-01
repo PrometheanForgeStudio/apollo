@@ -520,17 +520,7 @@
       "removeDescription": "Deletes {{location}}. Files shared with another installed set stay with it. Downloading it again takes the same time as before.",
       "remove": "Remove"
     },
-    "filePreview": {
-      "readFailed": "Could not read it: {{message}}",
-      "noPreview": "No preview for this kind of file.",
-      "openRaw": "Open the raw file",
-      "previousPage": "Previous page",
-      "nextPage": "Next page",
-      "page": "Page {{current}} of {{total}}"
-    },
     "header": {
-      "recent": "Recent",
-      "openFolder": "Open folder…",
       "openAction": "Open",
       "runFinished": "Run finished",
       "runFailed": "Run failed",
@@ -552,11 +542,6 @@
       "title": "Live preview"
     },
     "historyFeed": {
-      "title": "History",
-      "empty": "No versions yet.",
-      "written": "{{id}} written: {{text}}",
-      "answers": "answers {{id}}: {{text}}",
-      "from": " from {{parent}}",
       "high": " · {{height}} m high",
       "checksPassed_one": "checks passed, {{count}} warnings",
       "checksPassed_other": "checks passed, {{count}} warnings",
@@ -618,16 +603,6 @@
       "external": "Remote service",
       "unsupported": "Blocked"
     },
-    "openFolder": {
-      "up": "Up one folder",
-      "path": "Folder path",
-      "empty": "No folders in here."
-    },
-    "assetFiles": {
-      "fit": "Fit the picture",
-      "fullSize": "Show at full size",
-      "empty": "No model, picture or sound yet."
-    },
     "projectModels": {
       "open": "From this project",
       "title": "Models in this project",
@@ -648,10 +623,8 @@
       "publish": "Publish {{version}}"
     },
     "openProject": {
-      "title": "Open folder",
       "isProject": "This folder is already an Apollo project.",
-      "willCreate": "Apollo creates an apollo/ folder inside the one you open to keep every version. Publishing an asset puts it in the game's assets folder.",
-      "action": "Open this folder"
+      "willCreate": "Apollo creates an apollo/ folder inside the one you open to keep every version. Publishing an asset puts it in the game's assets folder."
     },
     "studioCards": {
       "assets": "Assets",
@@ -766,26 +739,8 @@
       "apps": "Apps"
     },
     "projectPage": {
-      "saved": "Saved",
-      "publishedTo": "Published assets go to",
-      "assetsDirHint": "A folder inside the project, sorted by type. Publishing an asset again moves it here.",
       "intro": "A project is a folder on the server. Its assets live in its apollo/ folder.",
-      "openFolder": "Open folder",
-      "openBadge": "Open",
       "gameRepository": "Game repository: {{path}}",
-      "noFolder": "Used when no folder is open.",
-      "folderMissing": "(that folder doesn't exist)",
-      "library": "Assets: {{path}}",
-      "importAssets": "Import assets",
-      "open": "Open",
-      "forget": "Forget",
-      "importDescription": "Choose a folder. The assets in it and its subfolders are copied into this project; the originals stay where they are.",
-      "copyFromFolder": "Copy from this folder",
-      "copied_one": "Copied {{count}} assets",
-      "copied_other": "Copied {{count}} assets",
-      "skipped_one": "{{count}} were already here.",
-      "skipped_other": "{{count}} were already here.",
-      "forgetTitle": "Forget {{title}}?",
       "forgetDescription": "Apollo takes it off the list. No files are touched.",
       "newGame": "New game",
       "engine": "Engine",
@@ -794,10 +749,6 @@
       "createHere": "Create here"
     },
     "filesPage": {
-      "title": "Files",
-      "filter": "Filter this folder",
-      "empty": "Empty.",
-      "noFolders": "No readable folders yet. Open a project folder to see its files here.",
       "description": "Source assets, and the game repository's docs, manifests and screenshots."
     },
     "commandsPage": {

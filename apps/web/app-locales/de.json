@@ -520,17 +520,7 @@
       "removeDescription": "Löscht {{location}}. Dateien, die mit einem anderen installierten Satz geteilt sind, bleiben bei ihm. Es erneut zu laden dauert so lang wie vorher.",
       "remove": "Entfernen"
     },
-    "filePreview": {
-      "readFailed": "Konnte es nicht lesen: {{message}}",
-      "noPreview": "Keine Vorschau für diesen Dateityp.",
-      "openRaw": "Rohdatei öffnen",
-      "previousPage": "Vorherige Seite",
-      "nextPage": "Nächste Seite",
-      "page": "Seite {{current}} von {{total}}"
-    },
     "header": {
-      "recent": "Zuletzt",
-      "openFolder": "Ordner öffnen…",
       "openAction": "Öffnen",
       "runFinished": "Lauf beendet",
       "runFailed": "Lauf fehlgeschlagen",
@@ -552,11 +542,6 @@
       "title": "Live-Vorschau"
     },
     "historyFeed": {
-      "title": "Verlauf",
-      "empty": "Noch keine Versionen.",
-      "written": "{{id}} geschrieben: {{text}}",
-      "answers": "Antworten {{id}}: {{text}}",
-      "from": " von {{parent}}",
       "high": " · {{height}} m hoch",
       "checksPassed_one": "Prüfungen bestanden, {{count}} Warnungen",
       "checksPassed_other": "Prüfungen bestanden, {{count}} Warnungen",
@@ -618,16 +603,6 @@
       "external": "Ferndienst",
       "unsupported": "Blockiert"
     },
-    "openFolder": {
-      "up": "Eine Ebene nach oben",
-      "path": "Ordnerpfad",
-      "empty": "Keine Ordner hier."
-    },
-    "assetFiles": {
-      "fit": "Bild anpassen",
-      "fullSize": "In originaler Größe zeigen",
-      "empty": "Noch kein Modell, Bild oder Ton."
-    },
     "projectModels": {
       "open": "Aus diesem Projekt",
       "title": "Modelle in diesem Projekt",
@@ -648,10 +623,8 @@
       "publish": "{{version}} veröffentlichen"
     },
     "openProject": {
-      "title": "Ordner öffnen",
       "isProject": "Dieser Ordner ist schon ein Apollo-Projekt.",
-      "willCreate": "Apollo legt im geöffneten einen apollo/-Ordner an, um jede Version zu bewahren. Das Veröffentlichen eines Assets legt es in den Assets-Ordner des Spiels.",
-      "action": "Diesen Ordner öffnen"
+      "willCreate": "Apollo legt im geöffneten einen apollo/-Ordner an, um jede Version zu bewahren. Das Veröffentlichen eines Assets legt es in den Assets-Ordner des Spiels."
     },
     "studioCards": {
       "assets": "Assets",
@@ -766,26 +739,8 @@
       "apps": "Apps"
     },
     "projectPage": {
-      "saved": "Gespeichert",
-      "publishedTo": "Veröffentlichte Assets gehen nach",
-      "assetsDirHint": "Ein Ordner im Projekt, nach Typ sortiert. Ein erneutes Veröffentlichen eines Assets verschiebt es hierher.",
       "intro": "Ein Projekt ist ein Ordner auf dem Server. Seine Assets leben in seinem apollo/-Ordner.",
-      "openFolder": "Ordner öffnen",
-      "openBadge": "Offen",
       "gameRepository": "Spiel-Repository: {{path}}",
-      "noFolder": "Benutzt, wenn kein Ordner offen ist.",
-      "folderMissing": "(dieser Ordner existiert nicht)",
-      "library": "Assets: {{path}}",
-      "importAssets": "Assets importieren",
-      "open": "Öffnen",
-      "forget": "Vergessen",
-      "importDescription": "Wähle einen Ordner. Die Assets darin und in seinen Unterordnern werden in dieses Projekt kopiert; die Originale bleiben, wo sie sind.",
-      "copyFromFolder": "Aus diesem Ordner kopieren",
-      "copied_one": "{{count}} Assets kopiert",
-      "copied_other": "{{count}} Assets kopiert",
-      "skipped_one": "{{count}} waren schon hier.",
-      "skipped_other": "{{count}} waren schon hier.",
-      "forgetTitle": "{{title}} vergessen?",
       "forgetDescription": "Apollo nimmt es von der Liste. Es werden keine Dateien angefasst.",
       "newGame": "Neues Spiel",
       "engine": "Engine",
@@ -794,10 +749,6 @@
       "createHere": "Hier erstellen"
     },
     "filesPage": {
-      "title": "Dateien",
-      "filter": "Diesen Ordner filtern",
-      "empty": "Leer.",
-      "noFolders": "Noch keine lesbaren Ordner. Öffne einen Projektordner, um seine Dateien hier zu sehen.",
       "description": "Quell-Assets und die Docs, Manifeste und Screenshots des Spiel-Repositories."
     },
     "commandsPage": {

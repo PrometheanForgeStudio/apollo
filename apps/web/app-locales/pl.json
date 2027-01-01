@@ -520,17 +520,7 @@
       "removeDescription": "Usuwa {{location}}. Pliki udostępnione z innym zainstalowanym zestawem pozostają przy nim. Ponowne pobranie zajmuje tyle samo czasu co wcześniej.",
       "remove": "Usuń"
     },
-    "filePreview": {
-      "readFailed": "Nie można przeczytać: {{message}}",
-      "noPreview": "Brak podglądu dla tego typu pliku.",
-      "openRaw": "Otwórz plik źródłowy",
-      "previousPage": "Poprzednia strona",
-      "nextPage": "Następna strona",
-      "page": "Strona {{current}} z {{total}}"
-    },
     "header": {
-      "recent": "Ostatnie",
-      "openFolder": "Otwórz folder…",
       "openAction": "Otwórz",
       "runFinished": "Uruchomienie zakończone",
       "runFailed": "Uruchomienie nie powiodło się",
@@ -552,11 +542,6 @@
       "title": "Podgląd na żywo"
     },
     "historyFeed": {
-      "title": "Historia",
-      "empty": "Jeszcze nie ma wersji.",
-      "written": "{{id}} zapisano: {{text}}",
-      "answers": "odpowiedzi {{id}}: {{text}}",
-      "from": " z {{parent}}",
       "high": " · {{height}} m wysokości",
       "checksPassed_one": "kontrola zdała, {{count}} ostrzeżeń",
       "checksPassed_other": "kontrola zdała, {{count}} ostrzeżeń",
@@ -618,16 +603,6 @@
       "external": "Usługa zdalna",
       "unsupported": "Zablokowane"
     },
-    "openFolder": {
-      "up": "W górę o folder",
-      "path": "Ścieżka folderu",
-      "empty": "Brak folderów tutaj."
-    },
-    "assetFiles": {
-      "fit": "Dopasuj zdjęcie",
-      "fullSize": "Pokaż w pełnym rozmiarze",
-      "empty": "Jeszcze nie ma modelu, zdjęcia ani dźwięku."
-    },
     "projectModels": {
       "open": "Z tego projektu",
       "title": "Modele w tym projekcie",
@@ -648,10 +623,8 @@
       "publish": "Opublikuj {{version}}"
     },
     "openProject": {
-      "title": "Otwórz folder",
       "isProject": "Ten folder jest już projektem Apollo.",
-      "willCreate": "Apollo tworzy folder apollo/ wewnątrz otwartego folderu, aby przechowywać każdą wersję. Publikowanie zasobu umieszcza go w folderze assets gry.",
-      "action": "Otwórz ten folder"
+      "willCreate": "Apollo tworzy folder apollo/ wewnątrz otwartego folderu, aby przechowywać każdą wersję. Publikowanie zasobu umieszcza go w folderze assets gry."
     },
     "studioCards": {
       "assets": "Zasoby",
@@ -766,26 +739,8 @@
       "apps": "Aplikacje"
     },
     "projectPage": {
-      "saved": "Zapisano",
-      "publishedTo": "Opublikowane zasoby trafiają do",
-      "assetsDirHint": "Folder wewnątrz projektu, sortowany według typu. Ponowne opublikowanie zasobu przenosi go tutaj.",
       "intro": "Projekt to folder na serwerze. Jego zasoby znajdują się w jego folderze apollo/.",
-      "openFolder": "Otwórz folder",
-      "openBadge": "Otwarte",
       "gameRepository": "Repozytorium gry: {{path}}",
-      "noFolder": "Używane, gdy nie otwarto folderu.",
-      "folderMissing": "(ten folder nie istnieje)",
-      "library": "Zasoby: {{path}}",
-      "importAssets": "Importuj zasoby",
-      "open": "Otwórz",
-      "forget": "Zapomnij",
-      "importDescription": "Wybierz folder. Zasoby z niego i jego podfolderów są kopiowane do tego projektu; oryginały pozostają na swoim miejscu.",
-      "copyFromFolder": "Skopiuj z tego folderu",
-      "copied_one": "{{count} zasobów skopiowanych",
-      "copied_other": "{{count} zasobów skopiowanych",
-      "skipped_one": "{{count} już tutaj jest.",
-      "skipped_other": "{{count} już tutaj jest.",
-      "forgetTitle": "Zapomnieć {{title}}?",
       "forgetDescription": "Apollo usuwa to z listy. Żadne pliki nie są dotykane.",
       "newGame": "Nowa gra",
       "engine": "Silnik",
@@ -794,10 +749,6 @@
       "createHere": "Utwórz tutaj"
     },
     "filesPage": {
-      "title": "Pliki",
-      "filter": "Filtruj ten folder",
-      "empty": "Puste.",
-      "noFolders": "Nie ma jeszcze czytelnych folderów. Otwórz folder projektu, aby zobaczyć jego pliki tutaj.",
       "description": "Zasoby źródłowe oraz dokumenty, manifesty i zrzuty ekranu repozytorium gry."
     },
     "commandsPage": {

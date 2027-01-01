@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import type { Shown } from "@/components/studio/file-preview"
+import type { Shown } from "@workspace/studio-web/files/file-preview"
 import type { Deciding } from "@/components/studio/gates"
 import { useWorkflowRun } from "@/components/studio/workflow-run"
 import { assetHref, useStudio, versionUrl } from "@workspace/studio-web/api"

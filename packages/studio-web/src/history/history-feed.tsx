@@ -11,72 +11,43 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-import { currentLocale } from "@/lib/i18n"
-import { studio, versionUrl } from "@workspace/studio-web/api"
-import type {
-  AssetDetail,
-  Note,
-  ValidationReport,
-  VersionRecord,
-} from "@/lib/studio/types"
+import { currentLocale } from "@workspace/i18n"
+import type { Note } from "@workspace/studio-web/types/reviews"
 import { parseServerTime } from "@workspace/app-shell/lib/time"
 import { Muted } from "@workspace/studio-web/ui"
 
-type Facts = {
-  triangles?: number
-  height?: number
-  checks?: { passed: boolean; count: number }
-  picture?: string
+export type HistoryVersion = {
+  version: string
+  parent?: string | null
+  pipeline?: string
+  created_at: string
+  status: string
+  error?: string | null
 }
 
-async function factsOf(asset: string, version: string): Promise<Facts> {
-  const record = await studio<VersionRecord>(
-    `/assets/${asset}/versions/${version}`
-  )
-  const picture = Object.values(record.artifacts).find(
-    (a) => a.stage === "preview" && a.kind.startsWith("image")
-  )
-  const facts: Facts = {
-    picture: picture && versionUrl(asset, version, picture.path),
-  }
-  const path = record.validation?.report
-  if (!path) return facts
-  const response = await fetch(versionUrl(asset, version, path))
-  if (!response.ok) return facts
-  const report = (await response.json()) as ValidationReport
-  const measured = (id: string) =>
-    report.checks.find((c) => c.id === id)?.measured
-  const size = measured("info.size") as number[] | undefined
-  return {
-    ...facts,
-    triangles: measured("mesh.triangles") as number | undefined,
-    height: size?.[1],
-    checks: {
-      passed: report.passed,
-      count: report.passed ? report.counts.warning : report.counts.error,
-    },
-  }
+/** What the app reads about one version, and how it says it against the one before. */
+export type VersionFacts<F> = {
+  read: (asset: string, version: string) => Promise<F>
+  describe: (now: F, before?: F) => { line?: string; picture?: string }
 }
-
-const delta = (now?: number, then?: number, digits = 0) =>
-  now === undefined || then === undefined || now === then
-    ? ""
-    : ` (${now > then ? "+" : ""}${(now - then).toLocaleString(undefined, { maximumFractionDigits: digits })})`
 
 /** Every version, newest first: what made it, what changed in size, and what was said. */
-export function HistoryFeed({
+export function HistoryFeed<F>({
   asset,
   versions,
   notes,
   onOpen,
+  facts: app,
 }: {
   asset: string
-  versions: AssetDetail["versions_detail"]
+  versions: HistoryVersion[]
   notes: Note[]
   onOpen: (version: string) => void
+  /** Must not change between renders. */
+  facts: VersionFacts<F>
 }) {
-  const { t } = useTranslation("studio")
-  const [facts, setFacts] = React.useState<Record<string, Facts>>({})
+  const { t } = useTranslation("studioWeb")
+  const [facts, setFacts] = React.useState<Record<string, F>>({})
   // Told by name, so the page's polling does not read every version again.
   const finished = versions
     .filter((v) => v.status !== "running")
@@ -85,7 +56,8 @@ export function HistoryFeed({
   React.useEffect(() => {
     let cancelled = false
     for (const version of finished.split(",").filter(Boolean))
-      factsOf(asset, version)
+      app
+        .read(asset, version)
         .then((f) => {
           if (!cancelled) setFacts((all) => ({ ...all, [version]: f }))
         })
@@ -93,7 +65,7 @@ export function HistoryFeed({
     return () => {
       cancelled = true
     }
-  }, [asset, finished])
+  }, [app, asset, finished])
 
   return (
     <Card>
@@ -104,7 +76,9 @@ export function HistoryFeed({
         {versions.length ? null : <Muted>{t("historyFeed.empty")}</Muted>}
         {[...versions].reverse().map((v) => {
           const now = facts[v.version]
-          const then = v.parent ? facts[v.parent] : undefined
+          const shown = now
+            ? app.describe(now, v.parent ? facts[v.parent] : undefined)
+            : undefined
           const said = notes.flatMap((n) => [
             ...(n.version === v.version
               ? [t("historyFeed.written", { id: n.id, text: n.text })]
@@ -138,31 +112,16 @@ export function HistoryFeed({
                   · {v.status}
                 </span>
               </div>
-              {now?.triangles !== undefined || now?.checks ? (
-                <p className="font-mono text-xs">
-                  {now.triangles !== undefined
-                    ? `${t("historyFeed.triangles", { count: now.triangles, value: now.triangles.toLocaleString() })}${delta(now.triangles, then?.triangles)}`
-                    : ""}
-                  {now.height !== undefined
-                    ? `${t("historyFeed.high", { height: now.height.toFixed(3) })}${delta(now.height, then?.height, 3)}`
-                    : ""}
-                  {now.checks
-                    ? ` · ${t(
-                        now.checks.passed
-                          ? "historyFeed.checksPassed"
-                          : "historyFeed.checksFailed",
-                        { count: now.checks.count }
-                      )}`
-                    : ""}
-                </p>
+              {shown?.line ? (
+                <p className="font-mono text-xs">{shown.line}</p>
               ) : null}
               {v.error ? (
                 <p className="text-xs text-destructive">{v.error}</p>
               ) : null}
-              {now?.picture ? (
+              {shown?.picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={now.picture}
+                  src={shown.picture}
                   alt={`${v.version}`}
                   className="checker max-h-28 w-fit rounded-md"
                 />

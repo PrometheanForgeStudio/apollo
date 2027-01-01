@@ -520,17 +520,7 @@
       "removeDescription": "{{location}} bude odstraněno. Soubory sdílené s jinými instalacemi zůstanou. Opětovné stažení zabere stejně dlouho.",
       "remove": "Odstranit"
     },
-    "filePreview": {
-      "readFailed": "Nelze přečíst: {{message}}",
-      "noPreview": "Pro tento typ souboru není k dispozici náhled.",
-      "openRaw": "Otevřít surový soubor",
-      "previousPage": "Předchozí stránka",
-      "nextPage": "Další stránka",
-      "page": "Strana {{current}} / {{total}}"
-    },
     "header": {
-      "recent": "Nedávné",
-      "openFolder": "Otevřít složku…",
       "openAction": "Otevřít",
       "runFinished": "Spuštění dokončeno",
       "runFailed": "Spuštění selhalo",
@@ -552,11 +542,6 @@
       "title": "Živý náhled"
     },
     "historyFeed": {
-      "title": "Historie",
-      "empty": "Zatím žádné verze.",
-      "written": "{{id}} zapsáno: {{text}}",
-      "answers": "Odpověď {{id}}: {{text}}",
-      "from": " z {{parent}}",
       "high": " · Výška {{height}} m",
       "checksPassed_one": "Kontroly prošly, varování {{count}}",
       "checksPassed_other": "Kontroly prošly, varování {{count}}",
@@ -618,16 +603,6 @@
       "external": "Vzdálená služba",
       "unsupported": "Blokováno"
     },
-    "openFolder": {
-      "up": "O úroveň výš",
-      "path": "Cesta ke složce",
-      "empty": "Zde žádná složka není."
-    },
-    "assetFiles": {
-      "fit": "Přizpůsobit obrázek",
-      "fullSize": "Zobrazit v původní velikosti",
-      "empty": "Zatím žádné modely, obrázky ani zvuky."
-    },
     "projectModels": {
       "open": "Z tohoto projektu",
       "title": "Modely tohoto projektu",
@@ -648,10 +623,8 @@
       "publish": "Publikovat {{version}}"
     },
     "openProject": {
-      "title": "Otevřít složku",
       "isProject": "Tato složka je již projektem Apollo.",
-      "willCreate": "Apollo vytvoří složku apollo/ v otevřené složce a uloží každou verzi. Assety se při publikování přesunou do složky assets hry.",
-      "action": "Otevřít tuto složku"
+      "willCreate": "Apollo vytvoří složku apollo/ v otevřené složce a uloží každou verzi. Assety se při publikování přesunou do složky assets hry."
     },
     "studioCards": {
       "assets": "Assety",
@@ -766,26 +739,8 @@
       "apps": "Aplikace"
     },
     "projectPage": {
-      "saved": "Uloženo",
-      "publishedTo": "Publikované assety se přesouvají sem",
-      "assetsDirHint": "Složky v projektu uspořádané podle typu. Assety se při opětovném publikování přesunou sem.",
       "intro": "Projekt je složka na serveru. Jeho assety jsou ve složce apollo/.",
-      "openFolder": "Otevřít složku",
-      "openBadge": "Otevřeno",
       "gameRepository": "Úložiště hry: {{path}}",
-      "noFolder": "Používá se, když není otevřená žádná složka.",
-      "folderMissing": "(Tato složka neexistuje)",
-      "library": "Assety: {{path}}",
-      "importAssets": "Importovat assety",
-      "open": "Otevřít",
-      "forget": "Zapomenout",
-      "importDescription": "Vyberte složku. Assety v ní a v jejích podsložkách se zkopírují do tohoto projektu; originály zůstávají na svém místě.",
-      "copyFromFolder": "Kopírovat z této složky",
-      "copied_one": "{{count}} assetů zkopírováno",
-      "copied_other": "{{count}} assetů zkopírováno",
-      "skipped_one": "{{count}} je již zde.",
-      "skipped_other": "{{count}} je již zde.",
-      "forgetTitle": "Zapomenout {{title}}?",
       "forgetDescription": "Apollo ho odstraní ze seznamu. Soubory nejsou dotčeny.",
       "newGame": "Nová hra",
       "engine": "Motor",
@@ -794,10 +749,6 @@
       "createHere": "Vytvořit zde"
     },
     "filesPage": {
-      "title": "Soubory",
-      "filter": "Filtrovat tuto složku",
-      "empty": "Prázdné.",
-      "noFolders": "Zatím žádné čitelné složky. Soubory se zobrazí zde, až otevřete složku projektu.",
       "description": "Zdrojové assety, jakož i dokumenty, manifesty a snímky obrazovky z úložiště hry."
     },
     "commandsPage": {

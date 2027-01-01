@@ -8,7 +8,7 @@ import { Button } from "@workspace/ui/components/button"
 
 import { useAuth } from "@workspace/app-shell/auth-provider"
 import { apiUrl, useStudio } from "@workspace/studio-web/api"
-import { AssetFiles, type Listed } from "./asset-files"
+import { AssetFiles, type Listed } from "@workspace/studio-web/files/version-files"
 
 // Docked beside the page, so it stays in sight next to the chat while an agent works. The
 // header button and the panel share whether it is open, remembered in this browser.

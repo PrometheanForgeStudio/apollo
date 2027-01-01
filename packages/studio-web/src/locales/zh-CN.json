@@ -186,5 +186,64 @@
     "empty": "无等待您的内容。",
     "stageGate": "<code>{{stage}}</code> 步骤，在 {{when}} 时运行闸门。",
     "lookFirst": "先查看资产"
+  },
+  "assetFiles": {
+    "empty": "暂无模型、图片或声音。",
+    "fit": "图片适应",
+    "fullSize": "实际尺寸显示"
+  },
+  "filePreview": {
+    "nextPage": "下一页",
+    "noPreview": "此文件类型没有预览。",
+    "openRaw": "打开原始文件",
+    "page": "页 {{current}} / {{total}}",
+    "previousPage": "上一页",
+    "readFailed": "读取失败: {{message}}"
+  },
+  "filesPage": {
+    "empty": "空。",
+    "filter": "过滤此文件夹",
+    "noFolders": "尚无可读取的文件夹。打开项目文件夹后将在此处显示文件。",
+    "title": "文件"
+  },
+  "header": {
+    "openFolder": "打开文件夹…",
+    "recent": "最近"
+  },
+  "historyFeed": {
+    "answers": "回答 {{id}}: {{text}}",
+    "empty": "暂无版本。",
+    "from": " 来自 {{parent}}",
+    "title": "历史记录",
+    "written": "{{id}} 已写入: {{text}}"
+  },
+  "openFolder": {
+    "empty": "此处没有文件夹。",
+    "path": "文件夹路径",
+    "up": "上一级文件夹"
+  },
+  "openProject": {
+    "action": "打开此文件夹",
+    "title": "打开文件夹"
+  },
+  "projectPage": {
+    "assetsDirHint": "项目中按类型整理的文件夹。重新发布资产时将移动至此。",
+    "copied_one": "已复制 {{count}} 个资产",
+    "copied_other": "已复制 {{count}} 个资产",
+    "copyFromFolder": "从此文件夹复制",
+    "folderMissing": "(此文件夹不存在)",
+    "forget": "遗忘",
+    "forgetTitle": "遗忘 {{title}} 吗？",
+    "importAssets": "导入资产",
+    "importDescription": "选择文件夹。其中及其子文件夹中的资产将复制到此项目，原始文件保留在原位。",
+    "library": "资产: {{path}}",
+    "noFolder": "未打开文件夹时使用。",
+    "open": "打开",
+    "openBadge": "打开",
+    "openFolder": "打开文件夹",
+    "publishedTo": "已发布资产移动至此",
+    "saved": "已保存",
+    "skipped_one": "{{count}} 个已在此处。",
+    "skipped_other": "{{count}} 个已在此处。"
   }
 }

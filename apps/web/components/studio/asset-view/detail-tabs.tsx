@@ -9,10 +9,11 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { Muted } from "@workspace/studio-web/ui"
-import { type Shown } from "@/components/studio/file-preview"
+import { type Shown } from "@workspace/studio-web/files/file-preview"
 import { OutputsPanel } from "@/components/studio/outputs-panel"
 import { LicencePanel } from "@/components/studio/licence-panel"
-import { HistoryFeed } from "@/components/studio/history-feed"
+import { HistoryFeed } from "@workspace/studio-web/history/history-feed"
+import { useModelFacts } from "@/components/studio/version-facts"
 import type { AssetDetail, Note, VersionRecord } from "@/lib/studio/types"
 import { CompareTab } from "./compare-tab"
 import { ExportTab } from "./export-tab"
@@ -57,6 +58,7 @@ export function DetailTabs({
   disclose: () => void
 }) {
   const { t } = useTranslation("studio")
+  const facts = useModelFacts()
   return (
     <Tabs defaultValue="validation" className="min-w-0">
       <TabsList className="max-w-full justify-start overflow-x-auto">
@@ -115,6 +117,7 @@ export function DetailTabs({
 
       <TabsContent value="history" className="pt-2">
         <HistoryFeed
+          facts={facts}
           asset={id}
           versions={asset.versions_detail}
           notes={notes ?? []}

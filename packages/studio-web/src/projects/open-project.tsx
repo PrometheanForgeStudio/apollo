@@ -3,8 +3,8 @@
 import { useTranslation } from "react-i18next"
 
 import { pinProject, studio } from "@workspace/studio-web/api"
-import type { Project } from "@/lib/studio/types"
-import { FolderDialog } from "./open-folder"
+import type { Project } from "@workspace/studio-web/types/projects"
+import { FolderDialog } from "@workspace/studio-web/projects/open-folder"
 
 /** Makes this tab work on `name`, and agents with it. Every page then starts again. */
 export async function switchProject(name: string) {
@@ -15,18 +15,21 @@ export async function switchProject(name: string) {
   window.location.assign("/")
 }
 
-export function OpenProjectDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation("studio")
+/** What opening a folder does, in the app's words. */
+export type OpenDescription = (isProject: boolean) => string
+
+export function OpenProjectDialog({
+  describe,
+  onClose,
+}: {
+  describe: OpenDescription
+  onClose: () => void
+}) {
+  const { t } = useTranslation("studioWeb")
   return (
     <FolderDialog
       title={t("openProject.title")}
-      description={(folders) =>
-        t(
-          folders?.is_project
-            ? "openProject.isProject"
-            : "openProject.willCreate"
-        )
-      }
+      description={(folders) => describe(!!folders?.is_project)}
       action={t("openProject.action")}
       onClose={onClose}
       onChoose={async (path) => {

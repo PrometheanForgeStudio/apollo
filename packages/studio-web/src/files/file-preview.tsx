@@ -27,7 +27,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { formatBytes } from "@workspace/app-shell/lib/format"
 import { fileUrl } from "@workspace/studio-web/api"
-import "./studio.css"
+import "./files.css"
 
 export const GlbView = dynamic(
   () => import("@workspace/viewer/glb-view").then((m) => m.GlbView),
@@ -66,7 +66,7 @@ export const repoFile = (path: string, bytes?: number): Shown => ({
 })
 
 function TextFile({ url, markdown }: { url: string; markdown: boolean }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [loaded, setLoaded] = React.useState<{ url: string; text: string }>()
   React.useEffect(() => {
     let cancelled = false
@@ -101,7 +101,7 @@ function TextFile({ url, markdown }: { url: string; markdown: boolean }) {
 }
 
 export function FileView({ file }: { file: Shown }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   switch (fileKind(file.name)) {
     case "image":
       // eslint-disable-next-line @next/next/no-img-element
@@ -144,7 +144,7 @@ export function FileDialog({
   file: Shown | null
   onClose: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <Dialog open={!!file} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-5xl">
@@ -235,7 +235,7 @@ export function FileGrid({
   /** How many tiles to a page. All of them on one unless said. */
   pageSize?: number
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [open, setOpen] = React.useState<Shown | null>(null)
   const [page, setPage] = React.useState(0)
   const size = pageSize ?? files.length
