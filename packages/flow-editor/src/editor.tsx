@@ -21,6 +21,10 @@ import { useKeys } from "@workspace/flow/use-keys"
 import { type CanvasNode, drawn } from "@workspace/flow-editor/drawn"
 import { EditorContext } from "@workspace/flow-editor/editor-context"
 import { GROUP, GroupCard } from "@workspace/flow-editor/group-node"
+import {
+  ExtensionsContext,
+  NO_EXTENSIONS,
+} from "@workspace/flow-editor/extensions"
 import type { EditorHost, RunState } from "@workspace/flow-editor/host"
 import { colour, tintOf } from "@workspace/flow-editor/kinds"
 import {
@@ -52,6 +56,7 @@ import {
 import { CanvasContext, EditorCard } from "@workspace/flow-editor/node"
 import { ScopeBar } from "@workspace/flow-editor/scope-bar"
 import { EditorToolbar } from "@workspace/flow-editor/toolbar"
+import { useEditorEvents } from "@workspace/flow-editor/use-editor-events"
 import type { useGraphHistory } from "@workspace/flow-editor/use-graph-history"
 import { useScope } from "@workspace/flow-editor/use-scope"
 
@@ -85,6 +90,8 @@ export function WorkflowEditor<R extends RunState>({
   const { undo, redo, canUndo, canRedo } = history
   const scope = useScope(history, types)
   const { graph, kinds, commit } = scope
+  const extensions = host.extensions ?? NO_EXTENSIONS
+  useEditorEvents(scope.whole, runs, extensions.events)
   const [shown, setShown] = React.useState(() => ({
     graph,
     nodes: drawn(graph, kinds, []),
@@ -254,8 +261,7 @@ export function WorkflowEditor<R extends RunState>({
   const unwired = (g: Graph, old: Edge) =>
     remove(g, [], [{ target: old.target, targetPort: old.targetHandle! }])
   const reconnect = useReconnect({
-    onMove: (old, c) =>
-      commit((g) => join(unwired(g, old), kinds, wired(c))),
+    onMove: (old, c) => commit((g) => join(unwired(g, old), kinds, wired(c))),
     onRemove: (old) => commit((g) => tidyLists(unwired(g, old))),
   })
 
@@ -357,110 +363,118 @@ export function WorkflowEditor<R extends RunState>({
               : undefined,
           }}
         >
-          {/* Runs are of the workflow: inside a subgraph there is nothing to run up to. */}
-          <CanvasContext.Provider
-            value={{
-              icons: host.icons,
-              onRunTo: scope.name ? undefined : onRunTo,
-              renderRun: renderRun as
-                | ((run: RunState, selected: boolean) => React.ReactNode)
-                | undefined,
-            }}
-          >
-            <FlowCanvas<CanvasNode>
-              onInit={(instance) => (flow.current = instance)}
-              nodes={shown.nodes.map((n) =>
-                n.type === "node" && !scope.name
-                  ? { ...n, data: { ...n.data, run: runs[n.id] } }
-                  : n
-              )}
-              edges={edges}
-              nodeTypes={NODE_TYPES}
-              onNodesChange={(changes: NodeChangeset<CanvasNode>) =>
-                setShown((s) => ({ ...s, nodes: changes.applyTo(s.nodes) }))
-              }
-              tool={tool}
-              snap={snap}
-              map={map}
-              mapColor={(n) =>
-                n.type === "node"
-                  ? tintOf(n.data.kind?.outputs ?? {}, n.data.inputs)
-                  : "transparent"
-              }
-              onNodeDoubleClick={(_, n) => {
-                const name = n.type === "node" && n.data.kind?.subgraph
-                if (name) scope.open(name)
+          <ExtensionsContext.Provider value={extensions}>
+            {/* Runs are of the workflow: inside a subgraph there is nothing to run up to. */}
+            <CanvasContext.Provider
+              value={{
+                icons: host.icons,
+                onRunTo: scope.name ? undefined : onRunTo,
+                renderRun: renderRun as
+                  | ((run: RunState, selected: boolean) => React.ReactNode)
+                  | undefined,
               }}
-              onNodeDragStop={(_, __, dragged) =>
-                commit((g) => moved(g, dragged))
-              }
-              isValidConnection={fits}
-              edgeTypes={EDGE_TYPES}
-              onConnect={(c) => commit((g) => join(g, kinds, wired(c)))}
-              onConnectEnd={connectEnd}
-              onPaneContextMenu={(e) => {
-                e.preventDefault()
-                menu.open(e)
-              }}
-              {...reconnect.handlers}
-              // One step to undo, however much was selected.
-              onDelete={({ nodes, edges: cut }) =>
-                commit((g) =>
-                  tidyLists(
-                    removeGroups(
-                      remove(
-                        g,
-                        nodes.filter((n) => n.type === "node").map((n) => n.id),
-                        cut.map((e) => ({
-                          target: e.target,
-                          targetPort: e.targetHandle!,
-                        }))
-                      ),
-                      nodes
-                        .filter((n) => n.type === "frame")
-                        .map((n) => n.id.slice(GROUP.length))
-                    )
-                  )
-                )
-              }
             >
-              <EditorToolbar
-                start={
-                  <NodePicker
-                    nodes={addable}
-                    disabled={there}
-                    shortcuts={host.shortcuts}
-                    onPick={(type) => {
-                      const [next, id] = addNode(graph, type, scope.taken())
-                      setShown((s) => ({ ...s, select: id }))
-                      commit(() => next)
-                    }}
-                  />
+              <FlowCanvas<CanvasNode>
+                onInit={(instance) => (flow.current = instance)}
+                nodes={shown.nodes.map((n) =>
+                  n.type === "node" && !scope.name
+                    ? { ...n, data: { ...n.data, run: runs[n.id] } }
+                    : n
+                )}
+                edges={edges}
+                nodeTypes={NODE_TYPES}
+                onNodesChange={(changes: NodeChangeset<CanvasNode>) =>
+                  setShown((s) => ({ ...s, nodes: changes.applyTo(s.nodes) }))
                 }
                 tool={tool}
-                onTool={setTool}
-                onUndo={canUndo ? undo : undefined}
-                onRedo={canRedo ? redo : undefined}
-                onArrange={() => {
-                  const heights = new Map(
-                    shown.nodes.flatMap((n) =>
-                      n.measured?.height ? [[n.id, n.measured.height]] : []
+                snap={snap}
+                map={map}
+                mapColor={(n) =>
+                  n.type === "node"
+                    ? tintOf(n.data.kind?.outputs ?? {}, n.data.inputs)
+                    : "transparent"
+                }
+                onNodeDoubleClick={(_, n) => {
+                  const name = n.type === "node" && n.data.kind?.subgraph
+                  if (name) scope.open(name)
+                }}
+                onNodeDragStop={(_, __, dragged) =>
+                  commit((g) => moved(g, dragged))
+                }
+                isValidConnection={fits}
+                edgeTypes={EDGE_TYPES}
+                onConnect={(c) => commit((g) => join(g, kinds, wired(c)))}
+                onConnectEnd={connectEnd}
+                onPaneContextMenu={(e) => {
+                  e.preventDefault()
+                  menu.open(e)
+                }}
+                {...reconnect.handlers}
+                // One step to undo, however much was selected.
+                onDelete={({ nodes, edges: cut }) =>
+                  commit((g) =>
+                    tidyLists(
+                      removeGroups(
+                        remove(
+                          g,
+                          nodes
+                            .filter((n) => n.type === "node")
+                            .map((n) => n.id),
+                          cut.map((e) => ({
+                            target: e.target,
+                            targetPort: e.targetHandle!,
+                          }))
+                        ),
+                        nodes
+                          .filter((n) => n.type === "frame")
+                          .map((n) => n.id.slice(GROUP.length))
+                      )
                     )
                   )
-                  commit((g) => arrange(g, heights))
-                }}
-                onGroup={group}
-                onSubgraph={pickedNodes.length ? pack : undefined}
-                settings={settings}
-                onSettings={() => setSettings((s) => !s)}
-                map={map}
-                onMap={() => setMap((m) => !m)}
-                snap={snap}
-                onSnap={() => setSnap((s) => !s)}
-                onRun={onRun}
-              />
-            </FlowCanvas>
-          </CanvasContext.Provider>
+                }
+              >
+                <EditorToolbar
+                  start={
+                    <NodePicker
+                      nodes={addable}
+                      disabled={there}
+                      shortcuts={host.shortcuts}
+                      onPick={(type) => {
+                        const [next, id] = addNode(graph, type, scope.taken())
+                        setShown((s) => ({ ...s, select: id }))
+                        commit(() => next)
+                      }}
+                    />
+                  }
+                  tool={tool}
+                  onTool={setTool}
+                  onUndo={canUndo ? undo : undefined}
+                  onRedo={canRedo ? redo : undefined}
+                  onArrange={() => {
+                    const heights = new Map(
+                      shown.nodes.flatMap((n) =>
+                        n.measured?.height ? [[n.id, n.measured.height]] : []
+                      )
+                    )
+                    commit((g) => arrange(g, heights))
+                  }}
+                  onGroup={group}
+                  onSubgraph={pickedNodes.length ? pack : undefined}
+                  settings={settings}
+                  onSettings={() => setSettings((s) => !s)}
+                  map={map}
+                  onMap={() => setMap((m) => !m)}
+                  snap={snap}
+                  onSnap={() => setSnap((s) => !s)}
+                  onRun={onRun}
+                  added={extensions.toolbar.map(({ run, ...button }) => ({
+                    ...button,
+                    onClick: () => run(scope.whole),
+                  }))}
+                />
+              </FlowCanvas>
+            </CanvasContext.Provider>
+          </ExtensionsContext.Provider>
         </EditorContext.Provider>
       </div>
       {adding && !adding.search ? (

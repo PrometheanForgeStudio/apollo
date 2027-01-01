@@ -1,11 +1,13 @@
 "use client"
 
+import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { DicesIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Choice } from "@workspace/flow-editor/choice"
+import { ExtensionsContext } from "@workspace/flow-editor/extensions"
 import {
   type Graph,
   type GraphNode,
@@ -44,6 +46,9 @@ export function Setting({
   handle?: React.ReactNode
 }) {
   const { t } = useTranslation("flowEditor")
+  const own = React.useContext(ExtensionsContext).widgets.find(
+    (w) => w.type === node.type && w.param === name
+  )
   const written = node.params?.[name]
   const wire = graph.edges.find(
     (e) => e.target === node.id && e.targetPort === name
@@ -106,7 +111,9 @@ export function Setting({
       {from !== null ? (
         <p className="text-sm text-muted-foreground">{t("fromInput", { name: from })}</p>
       ) : null}
-      {choices.length ? (
+      {own ? (
+        own.render({ id, value, onChange })
+      ) : choices.length ? (
         <Choice
           id={id}
           value={value === undefined ? "" : String(value)}

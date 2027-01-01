@@ -5,6 +5,7 @@ import {
   CopyIcon,
   EllipsisIcon,
   PackageOpenIcon,
+  PuzzleIcon,
   SquarePenIcon,
   Trash2Icon,
   VolumeXIcon,
@@ -25,7 +26,12 @@ import {
   type NodeKind,
   remove,
 } from "@workspace/flow-editor/model/workflow"
+import {
+  extensionNode,
+  ExtensionsContext,
+} from "@workspace/flow-editor/extensions"
 import { setMode } from "@workspace/flow-editor/model/edit"
+import { withParam } from "@workspace/flow-editor/node-settings"
 import { unpack, usedBy } from "@workspace/flow-editor/model/subgraphs"
 import { EditorContext } from "@workspace/flow-editor/editor-context"
 
@@ -39,9 +45,11 @@ export function NodeActions({
 }) {
   const { t } = useTranslation("flowEditor")
   const editor = React.useContext(EditorContext)
+  const { nodeMenu } = React.useContext(ExtensionsContext)
   if (!editor) return null
   const { commit } = editor
   const inner = usedBy(node)
+  const added = nodeMenu.filter((a) => !a.types || a.types.includes(node.type))
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -104,6 +112,22 @@ export function NodeActions({
             {t("duplicate")}
           </DropdownMenuItem>
         )}
+        {added.length ? <DropdownMenuSeparator /> : null}
+        {added.map(({ key, title, icon: Icon = PuzzleIcon, run }) => (
+          <DropdownMenuItem
+            key={key}
+            onClick={() =>
+              run(
+                extensionNode(node, (name, value) =>
+                  commit((g) => withParam(g, node, name, value))
+                )
+              )
+            }
+          >
+            <Icon />
+            {title}
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
