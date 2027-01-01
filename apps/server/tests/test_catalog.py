@@ -254,7 +254,9 @@ def test_a_plugin_gives_its_skills_and_servers(admin: TestClient, tmp_path: Path
         rows = integrations.installed(db, data(admin))
     assert [r.id for r in rows] == ["forge-tool"]  # the other needs a value it was not given
     started = json.loads(rows[0].transport)
-    assert started["args"] == [f"{catalog.folder(data(admin))}/plugins/forge/server.py"]
+    assert [Path(a) for a in started["args"]] == [
+        catalog.folder(data(admin)) / "plugins/forge/server.py"
+    ]
     assert started["env"] == {"MODE": "x"}
 
 
