@@ -369,7 +369,7 @@ def map_skeleton(heads, tails, parents, mass=None, body="auto", allow_missing=()
             else:
                 why.append(f"{b}: not on the centre line")
         raise MappingError("required bone(s) not found — " + "; ".join(why) +
-                           ". SkinTokens drops or merges a limb's end where the limb touches the body "
+                           ". The auto-rigger drops or merges a limb's end where the limb touches the body "
                            "(a hand fused to the hip). Separate the limb in the mesh and rig again, or "
                            "accept it with --allow-missing " + " ".join(blocking))
     if missing:
@@ -587,6 +587,17 @@ def _blender(blender, *args):
     return r.returncode, lines
 
 
+def prep(args) -> int:
+    """Only the mesh half of `rig`: {out}/skin.glb, the skin another rigger is then run on."""
+    blender = find_blender()
+    if not blender:
+        sys.exit("Blender not found: set BLENDER=/path/to/blender.")
+    out = Path(args.out).resolve(); out.mkdir(parents=True, exist_ok=True)
+    code, _ = _blender(blender, "prep", Path(args.asset).resolve(), args.object or "-", out / "skin.glb",
+                       out / "scene.blend")
+    return code
+
+
 def rig(args) -> int:
     blender = find_blender()
     if not blender:
@@ -637,6 +648,9 @@ def main(argv=None) -> int:
     s.set_defaults(fn=status)
     s = sp.add_parser("setup"); s.add_argument("--yes", action="store_true", help="the user agreed to the download")
     s.set_defaults(fn=setup)
+    s = sp.add_parser("prep")
+    s.add_argument("--asset", required=True); s.add_argument("--object"); s.add_argument("--out", required=True)
+    s.set_defaults(fn=prep)
     s = sp.add_parser("rig")
     s.add_argument("--asset", required=True, help="GLB/glTF/FBX/OBJ or .blend holding the character")
     s.add_argument("--object", help="the skin object (default: the mesh with the most vertices)")
@@ -646,7 +660,7 @@ def main(argv=None) -> int:
     s.add_argument("--lids", nargs="*", metavar="OBJECT",
                    help="eyelid shells (default: objects whose name says Eyelid or Lid)")
     s.add_argument("--ears", help="left ear base and tip in mm, X,Y,Z,X,Y,Z — the right one is mirrored")
-    s.add_argument("--raw", help="a SkinTokens output to post-process instead of running SkinTokens")
+    s.add_argument("--raw", help="a rigger's output (SkinTokens, UniRig) to post-process instead of running SkinTokens")
     s.add_argument("--keep", action="store_true", help="keep the work files")
     s.set_defaults(fn=rig)
     args = ap.parse_args(argv)
@@ -724,7 +738,7 @@ def bl_post(scene_blend, raw_glb, out_dir, opts_path):
     new = set(bpy.data.objects) - before
     st_arm = next((o for o in new if o.type == 'ARMATURE'), None)
     if st_arm is None:
-        raise SystemExit("autorig: FAIL: the SkinTokens output has no armature")
+        raise SystemExit("autorig: FAIL: the auto-rigger's output has no armature")
     st_mesh = max((o for o in new if o.type == 'MESH' and o.vertex_groups), key=lambda o: len(o.data.vertices))
     M = st_arm.matrix_world
     # neutral_bone is the glTF exporter's stand-in for unweighted vertices, not a joint
@@ -874,7 +888,7 @@ def bl_post(scene_blend, raw_glb, out_dir, opts_path):
     if ears:
         report["ear_vertices"] = ear_stats
     if dmax > 0.01 * size:
-        report["warnings"].append(f"weights copied from up to {dmax * 1000:.1f} mm away: SkinTokens did not "
+        report["warnings"].append(f"weights copied from up to {dmax * 1000:.1f} mm away: the auto-rigger did not "
                                   "keep the mesh; check the joints on a bent pose")
     out = Path(out_dir)
     stem = opts["stem"]

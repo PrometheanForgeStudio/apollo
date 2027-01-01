@@ -22,6 +22,9 @@ from muse.pipelines.steps.validate_character import validate_character
 from muse.pipelines.web import web_copy, web_stage
 from muse.models.kiln_rig import provider as kiln_rig
 
+LEARNED_RIGS = ("skintokens", "unirig")  # they predict the skeleton; the first is the default of the two
+NEEDS_LEARNED = "(provider.rig=skintokens or unirig)"
+
 
 def _joint_stages(p: dict) -> list[Stage]:
     """character-3d on an earlier version's rig: the joints move, then motions and checks as usual."""
@@ -91,11 +94,11 @@ def _character_3d_stages(p: dict) -> list[Stage]:
     bone_names = p.get("bone_names") or "keep"
     if bone_names not in ("keep", "unity"):
         raise ValueError(f"bone_names must be keep or unity, not {bone_names!r}")
-    if (motions or bone_names == "unity") and rigger != "skintokens":
-        raise ValueError("motions and Unity bone names need the SkinTokens rig (provider.rig=skintokens)")
+    if (motions or bone_names == "unity") and rigger not in LEARNED_RIGS:
+        raise ValueError(f"motions and Unity bone names need the SkinTokens or UniRig rig {NEEDS_LEARNED}")
     if animal:
-        if rigger != "skintokens":
-            raise ValueError("a four-legged animal needs the SkinTokens rig (provider.rig=skintokens)")
+        if rigger not in LEARNED_RIGS:
+            raise ValueError(f"a four-legged animal needs the SkinTokens or UniRig rig {NEEDS_LEARNED}")
         if bone_names == "unity":
             raise ValueError("Unity Humanoid bone names are for humanoids")
     motions = chosen_motions(p, animal)
@@ -213,7 +216,7 @@ def _character_3d_stages(p: dict) -> list[Stage]:
                 "target_height_m": height,
                 "skin": True,
                 **({"body": body} if animal else {}),
-                **{k: p[k] for k in ("allow_missing", "lids", "ears") if p.get(k) and rigger == "skintokens"},
+                **{k: p[k] for k in ("allow_missing", "lids", "ears") if p.get(k) and rigger in LEARNED_RIGS},
             },
         ),
     ]
@@ -299,7 +302,7 @@ def _hero_stages(p: dict, seed: int, body: str, budget: int, texture: int) -> li
         Stage(
             "body-rig",
             capability="mesh.rig",
-            provider="skintokens",
+            provider="unirig" if p.get("provider.rig") == "unirig" else "skintokens",
             title="Find the head",
             inputs={"mesh": "body-process:mesh"},
             marks="generated",
@@ -486,8 +489,9 @@ CHARACTER_3D = Pipeline(
             "Rig",
             "choice",
             "blender-rigify",
-            ["blender-rigify", "skintokens"],
-            help="skintokens: learned skeleton and weights, needed for motions and for animals",
+            ["blender-rigify", *LEARNED_RIGS],
+            help="skintokens or unirig: learned skeleton and weights, needed for motions and for animals; "
+            "unirig needs Linux with an NVIDIA card and is unproven",
         ),
         ParamSpec(
             "hero_face",
@@ -522,7 +526,7 @@ CHARACTER_3D = Pipeline(
             "choice",
             "humanoid",
             ["humanoid", "quadruped"],
-            help="quadruped: a standing four-legged animal (rig: skintokens); set the height to its own",
+            help="quadruped: a standing four-legged animal (rig: skintokens or unirig); set the height to its own",
         ),
         ParamSpec(
             "facing",
@@ -538,7 +542,7 @@ CHARACTER_3D = Pipeline(
             "text",
             None,
             help="comma separated: " + ", ".join(sorted(kiln_rig.catalogue())) + "; a quadruped has idle and walk",
-            show_when={"provider.rig": ["skintokens"]},
+            show_when={"provider.rig": [*LEARNED_RIGS]},
         ),
         *MOTION_PARAMS,
         ParamSpec(
@@ -554,7 +558,7 @@ CHARACTER_3D = Pipeline(
             "text",
             None,
             help="comma separated, e.g. RightHand for a hand fused to the body",
-            show_when={"provider.rig": ["skintokens"]},
+            show_when={"provider.rig": [*LEARNED_RIGS]},
         ),
         ParamSpec(
             "lids",
@@ -562,7 +566,7 @@ CHARACTER_3D = Pipeline(
             "text",
             None,
             help="comma separated names of separate eyelid shells: they get bones",
-            show_when={"provider.rig": ["skintokens"]},
+            show_when={"provider.rig": [*LEARNED_RIGS]},
         ),
         ParamSpec(
             "ears",
@@ -570,7 +574,7 @@ CHARACTER_3D = Pipeline(
             "text",
             None,
             help="left ear base and tip in mm, X,Y,Z,X,Y,Z; the right ear is mirrored",
-            show_when={"provider.rig": ["skintokens"]},
+            show_when={"provider.rig": [*LEARNED_RIGS]},
         ),
         ParamSpec(
             "joint_version",
@@ -593,7 +597,7 @@ CHARACTER_3D = Pipeline(
             "keep",
             ["keep", "unity"],
             help="unity: names Unity's Humanoid avatar maps by itself",
-            show_when={"provider.rig": ["skintokens"]},
+            show_when={"provider.rig": [*LEARNED_RIGS]},
         ),
         ParamSpec(
             "web_copy",

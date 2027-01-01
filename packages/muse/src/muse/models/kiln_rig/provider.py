@@ -69,6 +69,36 @@ def _names(value) -> list[str]:
     return [n.strip() for n in str(value or "").split(",") if n.strip()]
 
 
+def finish_rig(ctx: StageContext, source: Path, rigger: str, model: str, extra: list = ()) -> StageOutput:
+    """The rigger script on one mesh: kiln's bone names, cleaned weights and its checks. Without
+    `extra` it runs SkinTokens; `--raw FILE` takes another rigger's output instead."""
+    out_dir = ctx.work_dir / "rig"
+    body = ctx.params.get("body") or "humanoid"
+    argv = [sys.executable, autorig_py(), "rig", "--asset", source, "--out", out_dir, "--body", body, *extra]
+    for flag, value in (("--allow-missing", ctx.params.get("allow_missing")), ("--lids", ctx.params.get("lids"))):
+        if _names(value):
+            argv += [flag, *_names(value)]
+    if ctx.params.get("ears"):
+        argv.append(f"--ears={ctx.params['ears']}")       # "=": the numbers may start with a minus
+    try:
+        procs.run(argv, ctx.log, cwd=ctx.work_dir, env=_env(), timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
+    except procs.ProcessFailed as e:
+        # The rigger says what is wrong with the model: pass that on, not only the exit code.
+        why = _said(ctx, "autorig: FAIL")
+        raise RuntimeError(why[-1].removeprefix("autorig: FAIL: ") if why else str(e)) from e
+    rigged = out_dir / "character_rigged.glb"
+    if not rigged.is_file():
+        pose = "standing on four legs, head forward" if body == "quadruped" else "in a T or A pose"
+        raise RuntimeError(f"the auto-rigger wrote no rigged GLB; see the log (is the model {pose}?)")
+    report = ctx.work_dir / "rig.json"
+    lines = _said(ctx, "autorig: {")
+    data = json.loads(lines[-1].split("autorig: ", 1)[1]) if lines else {}
+    report.write_text(json.dumps({"rig": data}, indent=2))
+    return StageOutput({"mesh": rigged, "report": report},
+                       kinds={"mesh": "mesh.glb", "report": "report.json"},
+                       metadata={"rigger": rigger}, model=model)
+
+
 class _KilnProvider(Provider):
     kind = "python-worker"
     homepage = "https://github.com/instruktlabs/kiln"
@@ -129,33 +159,8 @@ class SkinTokensRig(_KilnProvider):
                               message="" if missing else "SkinTokens ready")
 
     def run(self, ctx: StageContext) -> StageOutput:
-        status = self._ready()
-        source = self._source(ctx)
-        out_dir = ctx.work_dir / "rig"
-        body = ctx.params.get("body") or "humanoid"
-        argv = [sys.executable, status.location, "rig", "--asset", source, "--out", out_dir, "--body", body]
-        for flag, value in (("--allow-missing", ctx.params.get("allow_missing")), ("--lids", ctx.params.get("lids"))):
-            if _names(value):
-                argv += [flag, *_names(value)]
-        if ctx.params.get("ears"):
-            argv.append(f"--ears={ctx.params['ears']}")       # "=": the numbers may start with a minus
-        try:
-            procs.run(argv, ctx.log, cwd=ctx.work_dir, env=_env(), timeout_s=ctx.timeout_s, cancelled=ctx.cancelled)
-        except procs.ProcessFailed as e:
-            # The rigger says what is wrong with the model: pass that on, not only the exit code.
-            why = _said(ctx, "autorig: FAIL")
-            raise RuntimeError(why[-1].removeprefix("autorig: FAIL: ") if why else str(e)) from e
-        rigged = out_dir / "character_rigged.glb"
-        if not rigged.is_file():
-            pose = "standing on four legs, head forward" if body == "quadruped" else "in a T or A pose"
-            raise RuntimeError(f"the auto-rigger wrote no rigged GLB; see the log (is the model {pose}?)")
-        report = ctx.work_dir / "rig.json"
-        lines = _said(ctx, "autorig: {")
-        data = json.loads(lines[-1].split("autorig: ", 1)[1]) if lines else {}
-        report.write_text(json.dumps({"rig": data}, indent=2))
-        return StageOutput({"mesh": rigged, "report": report},
-                           kinds={"mesh": "mesh.glb", "report": "report.json"},
-                           metadata={"rigger": "skintokens"}, model="SkinTokens")
+        self._ready()
+        return finish_rig(ctx, self._source(ctx), "skintokens", "SkinTokens")
 
 
 class KilnMotions(_KilnProvider):

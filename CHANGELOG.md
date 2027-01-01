@@ -7,6 +7,12 @@
   this update, which needs the network once. A container image carries a copy and starts without it.
 - Working from a checkout: run `python3 scripts/engine.py` before tests or the command line.
 
+## Unreleased: UniRig, a second auto-rig for NVIDIA cards (unproven)
+
+- `provider.rig=unirig` wherever `skintokens` works, with the same bone names, motions and engine
+  export. SkinTokens stays the default. Download it on Models & tools: Linux with an NVIDIA card,
+  8 GB. It has not been run on an NVIDIA card yet; the licence of its training data is unchecked.
+
 ## Unreleased: a rebuilt model no longer has stray open edges
 
 - Reducing a rebuilt mesh could fold a tiny loose piece flat and leave single triangles hanging.

@@ -26,5 +26,5 @@ def unity_bone_names(state: RunState, ctx: StageContext) -> StageOutput:
     out = ctx.work_dir / "character.glb"
     renamed = glb.rename_nodes(ctx.inputs["mesh"], out, _UNITY_NAMES)
     if not renamed:
-        raise StageFailed("no bone had a name to change: is this the SkinTokens rig?")
+        raise StageFailed("no bone had a name to change: is this the SkinTokens or UniRig rig?")
     return StageOutput({"mesh": out}, kinds={"mesh": "mesh.glb"}, metadata={"renamed": renamed})
