@@ -1,5 +1,15 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, what they need
+
+In the template (branch `feat/plugin-requirements`): installing a plugin also fetches the plugins it
+requires (each with an address) and installs its exact-pinned Python packages, wheels only, into
+`<data>/plugin-packages/<name>`, under one approval. The dialog names licences, packages and parts
+such as `engine`. The container image now has `git` and `uv` (plugins could not be installed in it
+before). Apollo still needs the template update, and `hephaestus/app_plugins.py` must add the
+plugin's packages folder to `sys.path` before importing its models. Still to do in 5a: node editor
+additions, plugin translations, watching tool calls.
+
 ## 2027-01-01: restructure, phase 5a, plugins, the engine part
 
 Branch `feat/plugin-engine`: a plugin's `engine` section adds node packs, model providers with
