@@ -10,14 +10,12 @@ from typing import Any
 from hephaestus import profile
 
 
-APOLLO_ENV_FILE = Path(__file__).resolve().parents[5] / ".env.local"
-
-
 def _env_file_value(key: str) -> str | None:
-    """A KEY=VALUE from Apollo's .env.local, the file Next.js also reads."""
-    if not APOLLO_ENV_FILE.exists():
+    """A KEY=VALUE from the app's settings file, if it names one."""
+    file = profile.current().env_file
+    if not file or not file.exists():
         return None
-    for line in APOLLO_ENV_FILE.read_text().splitlines():
+    for line in file.read_text().splitlines():
         name, sep, value = line.strip().partition("=")
         if sep and name.strip() == key:
             return value.strip().strip("\"'")
@@ -25,10 +23,11 @@ def _env_file_value(key: str) -> str | None:
 
 
 def _repo_root(data: dict[str, Any]) -> Path:
-    """The game repository: the config's repo_root (a named project's), else STUDIO_REPO_ROOT from the env or .env.local."""
+    """The game repository: the config's repo_root (a named project's), else STUDIO_REPO_ROOT from the env or the app's settings file."""
     root = data.get("repo_root") or os.environ.get("STUDIO_REPO_ROOT") or _env_file_value("STUDIO_REPO_ROOT")
     if not root:
-        raise RuntimeError(f"STUDIO_REPO_ROOT is not set: put the game repository's path in {APOLLO_ENV_FILE}")
+        where = profile.current().env_file or "the environment"
+        raise RuntimeError(f"STUDIO_REPO_ROOT is not set: put the game repository's path in {where}")
     return Path(root).expanduser().resolve()
 
 
