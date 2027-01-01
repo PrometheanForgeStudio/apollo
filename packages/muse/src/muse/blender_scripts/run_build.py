@@ -15,10 +15,11 @@ import bpy
 import mathutils
 
 sys.path.insert(0, str(Path(__file__).parent))
-sys.path.append(str(Path(__file__).resolve().parents[4] / "pipeline"))  # where `tools` is
 import common  # noqa: E402
 
 a = common.args()
+if a.get("tools"):       # where `tools` is; this file does not know where the app put it
+    sys.path.append(a["tools"])
 if a["source"]:
     bpy.ops.wm.open_mainfile(filepath=a["source"])
 else:

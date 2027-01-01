@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 from muse import outputs
-from hephaestus import procs, sandbox
+from hephaestus import procs, profile, sandbox
 from hephaestus.assets import Library
 from muse.providers.blender import blender_exe, script_error
 from hephaestus.storage import FileLock, read_json, sha256, write_json
@@ -44,7 +44,7 @@ def blender(exe: str, args: dict, library: Path, folder: Path, keep: str | None 
     """The command that runs one build script, and its environment. On macOS it is sandboxed: it
     writes in `folder` and the project's apollo/incoming/ only."""
     command = [exe, "-b", "--factory-startup", "--python-exit-code", "1", "--python", str(RUNNER),
-               "--", json.dumps(args)]
+               "--", json.dumps({**args, "tools": str(profile.current().launch_folder or "")})]
     if not sandbox.available():
         return command, None
     tmp = folder / ".tmp"

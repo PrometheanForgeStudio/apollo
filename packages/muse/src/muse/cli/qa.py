@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from hephaestus import profile
 from hephaestus.cli.output import emit
 
 NAME = "qa"
@@ -27,7 +28,7 @@ def add(subparsers) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-    cwd = Path(__file__).resolve().parents[4] / "pipeline"
+    cwd = profile.current().launch_folder or Path.cwd()  # the app's harness is beside its `tools`
     check = cwd / "tools" / "qa" / "check.mjs"
     if not check.exists():
         emit({"ok": False, "error": f"qa harness not found: {check}"}, args.json, f"✗ qa harness not found: {check}")
