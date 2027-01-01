@@ -10,6 +10,7 @@ import { refreshPlugins } from "@workspace/plugin-sdk/loader"
 import { PluginName } from "@workspace/plugin-sdk/name"
 import {
   EMPTY,
+  extensionsAt,
   getState,
   subscribe,
   type PluginMenuDef,
@@ -32,8 +33,11 @@ class Boundary extends React.Component<
   }
 }
 
-/** A plugin's component, so that one that throws takes only itself down. */
-function Contained({
+/**
+ * A plugin's component, so that one that throws takes only itself down and its styles
+ * apply. Around anything of a plugin that a part of the app draws itself.
+ */
+export function PluginContained({
   plugin,
   children,
 }: {
@@ -72,9 +76,9 @@ export function PluginSlot({ name }: { name: SlotName }) {
     slots
       .filter((s) => s.slot === name)
       .map(({ component: Component }, i) => (
-        <Contained key={`${plugin}/${i}`} plugin={plugin}>
+        <PluginContained key={`${plugin}/${i}`} plugin={plugin}>
           <Component />
-        </Contained>
+        </PluginContained>
       ))
   )
 }
@@ -96,9 +100,9 @@ export function Replaceable({
   const Component = registered.get(plugin)?.replaced.get(key)
   if (Component)
     return (
-      <Contained plugin={plugin}>
+      <PluginContained plugin={plugin}>
         <Component />
-      </Contained>
+      </PluginContained>
     )
   return settled.has(plugin) ? children : <Spinner className="mx-auto" />
 }
@@ -118,14 +122,25 @@ export function PluginPage({
   const found = registered.get(plugin)?.pages.get(page)
   if (found && (isAdmin || !found.adminOnly))
     return (
-      <Contained key={`${plugin}/${page}`} plugin={plugin}>
+      <PluginContained key={`${plugin}/${page}`} plugin={plugin}>
         <found.component />
-      </Contained>
+      </PluginContained>
     )
   const waiting =
     !listed || (listed.some((p) => p.name === plugin) && !settled.has(plugin))
   if (waiting) return <Spinner className="mx-auto" />
   return <p className="text-muted-foreground">{t("plugins.noPage")}</p>
+}
+
+/** What plugins added to `point` with `extend`. `T` is what that point takes: check it. */
+export function usePluginExtensions<T>(
+  point: string
+): { plugin: string; item: T }[] {
+  const { registered } = usePlugins()
+  return React.useMemo(
+    () => extensionsAt(point, registered) as { plugin: string; item: T }[],
+    [point, registered]
+  )
 }
 
 export const pluginPageUrl = (plugin: string, page: string) =>
