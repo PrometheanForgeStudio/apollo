@@ -216,6 +216,10 @@
     "broken": "{{name}} nie mógł tego wyświetlić.",
     "noPage": "Nie ma takiej strony wtyczki.",
     "server": "Zawiera kod uruchamiany na serwerze.",
-    "serverFailed": "Część serwerowa nie wystartowała: {{error}}"
+    "serverFailed": "Część serwerowa nie wystartowała: {{error}}",
+    "also": "Zainstaluje również:",
+    "licence": "Licencja: {{licence}}",
+    "other": "Ma też części dla pakietów aplikacji: {{parts}}",
+    "python": "Pobiera i instaluje pakiety Pythona: {{packages}}"
   }
 }

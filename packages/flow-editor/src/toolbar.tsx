@@ -1,7 +1,12 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
-import { PackageIcon, PlayIcon, SlidersHorizontalIcon } from "lucide-react"
+import {
+  PackageIcon,
+  PlayIcon,
+  PuzzleIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react"
 
 import {
   FlowToolbar,
@@ -15,6 +20,7 @@ export function EditorToolbar({
   settings,
   onSettings,
   onRun,
+  added,
   ...shared
 }: Omit<React.ComponentProps<typeof FlowToolbar>, "actions" | "toggles" | "end"> & {
   /** Absent while no node is selected. */
@@ -24,19 +30,33 @@ export function EditorToolbar({
   onSettings: () => void
   /** Absent while the workflow cannot run. */
   onRun?: () => void
+  /** Buttons the app adds. */
+  added: {
+    key: string
+    title: string
+    icon?: React.ComponentType<{ className?: string }>
+    onClick: () => void
+  }[]
 }) {
   const { t } = useTranslation("flowEditor")
   return (
     <FlowToolbar
       {...shared}
       actions={
-        <ToolbarButton
-          label={t("makeSubgraph")}
-          onClick={onSubgraph}
-          disabled={!onSubgraph}
-        >
-          <PackageIcon />
-        </ToolbarButton>
+        <>
+          <ToolbarButton
+            label={t("makeSubgraph")}
+            onClick={onSubgraph}
+            disabled={!onSubgraph}
+          >
+            <PackageIcon />
+          </ToolbarButton>
+          {added.map(({ key, title, icon: Icon = PuzzleIcon, onClick }) => (
+            <ToolbarButton key={key} label={title} onClick={onClick}>
+              <Icon />
+            </ToolbarButton>
+          ))}
+        </>
       }
       toggles={
         <ToolbarButton

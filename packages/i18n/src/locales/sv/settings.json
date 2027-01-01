@@ -212,6 +212,10 @@
     "broken": "{{name}} kunde inte visa detta.",
     "noPage": "Det finns ingen sådan pluginsida.",
     "server": "Innehåller kod som körs på servern.",
-    "serverFailed": "Serverdelen startade inte: {{error}}"
+    "serverFailed": "Serverdelen startade inte: {{error}}",
+    "also": "Installerar även:",
+    "licence": "Licens: {{licence}}",
+    "other": "Har även delar för appens paket: {{parts}}",
+    "python": "Hämtar och installerar Python-paket: {{packages}}"
   }
 }

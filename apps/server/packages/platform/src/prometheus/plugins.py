@@ -4,8 +4,9 @@ A plugin runs with the app's rights, so nothing of one is used until a person ha
 is and approved those exact files, by their hash. Nothing here runs or imports anything:
 see prometheus.plugin_host for that.
 
-    <data>/plugins/<name>/        the files
-    <data>/plugins/<name>.json    where they came from and what was approved
+    <data>/plugins/<name>/            the files
+    <data>/plugins/<name>.json        where they came from and what was approved
+    <data>/plugin-packages/<name>/    the Python packages it asked for
 """
 
 from __future__ import annotations
@@ -17,8 +18,10 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import threading
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
@@ -32,6 +35,10 @@ NAME = r"^[a-z0-9][a-z0-9-]{0,63}$"
 VERSION = r"^\d{1,6}\.\d{1,6}\.\d{1,6}$"
 MAX_BYTES = 200 * 1024 * 1024
 MAX_FILES = 5000
+MAX_PLUGINS = 20
+"""How many one install may bring."""
+# A package at one version, never an option or an address of somewhere else.
+PYTHON_PIN = r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?==[A-Za-z0-9.+!_-]+$"
 WEB_PATH = r"^/(?:[a-z0-9-]+/)*$"
 # Where a plugin is removed, and where plugin pages are shown: no plugin takes these.
 KEPT_PAGES = {"/settings/plugins/", "/p/"}
@@ -48,7 +55,9 @@ class PluginRequirement(BaseModel):
     version: str = Field(pattern=VERSION)
     """The oldest that will do, of the same major version."""
     address: str = ""
-    """Where to get it."""
+    """Where to get it. Without one it has to be installed first."""
+    ref: str = ""
+    """The tag or commit to get. By default the tag `v<version>`."""
 
 
 class PluginWeb(BaseModel):
@@ -69,6 +78,14 @@ class PluginServer(BaseModel):
     """A folder of the plugin holding a Python package with `register(plugin)`."""
 
 
+class PluginPython(BaseModel):
+    """The manifest's `python`: packages its server or engine code imports."""
+
+    requirements: list[Annotated[str, Field(pattern=PYTHON_PIN, max_length=200)]] = Field(
+        default=[], max_length=100
+    )
+
+
 class PluginManifest(BaseModel):
     """What every plugin says about itself. Each reader takes its own sections and ignores
     the rest, so unknown keys are fine."""
@@ -81,6 +98,8 @@ class PluginManifest(BaseModel):
     requires: list[PluginRequirement] = []
     web: PluginWeb | None = None
     server: PluginServer | None = None
+    python: PluginPython | None = None
+    licence: str = Field(default="", max_length=200)
 
 
 class InstalledPlugin(PluginManifest):
@@ -102,17 +121,28 @@ class PluginWebEntry(PluginWeb):
     hash: str
 
 
-class PluginPlan(PluginManifest):
-    """What installing would add, to be read before it is approved."""
+class PluginPart(PluginManifest):
+    """One plugin an install would add."""
 
     address: str
     ref: str
     commit: str
-    hash: str
     files: int
     bytes: int
-    missing: list[PluginRequirement]
     installed_version: str | None
+    other: list[str]
+    """Manifest keys the app itself does not read: what its packages may take from it."""
+
+
+class PluginPlan(PluginPart):
+    """What installing would add, to be read before it is approved."""
+
+    hash: str
+    """Of the files of everything here: what is approved."""
+    also: list[PluginPart]
+    """The plugins it needs that are not here yet."""
+    missing: list[PluginRequirement]
+    """The ones it needs and does not say where to get."""
 
 
 def folder(data_dir: Path) -> Path:
@@ -252,64 +282,231 @@ def installed(data_dir: Path) -> list[InstalledPlugin]:
     return out
 
 
+def _numbers(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def _meets(version: str | None, need: PluginRequirement) -> bool:
+    if version is None:
+        return False
+    got, wanted = _numbers(version), _numbers(need.version)
+    return got[0] == wanted[0] and got >= wanted
+
+
 def _missing(data_dir: Path, manifest: PluginManifest) -> list[PluginRequirement]:
     have = {p.name: p.version for p in installed(data_dir) if p.state == "approved"}
+    return [need for need in manifest.requires if not _meets(have.get(need.name), need)]
 
-    def numbers(version: str) -> tuple[int, ...]:
-        return tuple(int(part) for part in version.split("."))
 
-    def met(need: PluginRequirement) -> bool:
-        got, wanted = have.get(need.name), numbers(need.version)
-        return got is not None and numbers(got)[0] == wanted[0] and numbers(got) >= wanted
+@dataclass
+class _Staged:
+    manifest: PluginManifest
+    digest: str
+    files: int
+    bytes: int
+    source: dict[str, str]
+    folder: Path
 
-    return [need for need in manifest.requires if not met(need)]
+
+def _stage(staging: Path, number: int, address: str, ref: str) -> _Staged:
+    """One plugin fetched into a folder of its own."""
+    place = staging / str(number)
+    place.mkdir()
+    commit = _fetch(address, ref, place / "files")
+    manifest = _manifest(place / "files")
+    digest, files, size = _digest(place / "files")
+    source = {"address": address, "ref": ref, "commit": commit}
+    (place / "source.json").write_text(json.dumps(source), encoding="utf-8")
+    return _Staged(manifest, digest, len(files), size, source, place)
+
+
+def _gather(data_dir: Path, staging: Path, root: _Staged) -> tuple[list[_Staged], list]:
+    """(`root` and what it needs that is not here, what has no address to get it from).
+    Raises when no one version of a plugin would do for all that need it."""
+    here = {p.name: p for p in installed(data_dir)}
+    chosen = {root.manifest.name: root}
+    missing: list[PluginRequirement] = []
+    waiting = [(root.manifest, need) for need in root.manifest.requires]
+    number = 0
+    while waiting:
+        asking, need = waiting.pop(0)
+        staged, there = chosen.get(need.name), here.get(need.name)
+        version = staged.manifest.version if staged else there.version if there else None
+        if _meets(version, need) and (staged or there.state == "approved"):
+            continue
+        if version and _numbers(version)[0] != _numbers(need.version)[0]:
+            raise PluginError(
+                f"{asking.title} needs {need.name} {need.version}, "
+                f"and {need.name} {version} is a different major version"
+            )
+        if staged is root:  # what was asked for is not swapped for another
+            raise PluginError(
+                f"{asking.title} needs {need.name} {need.version}, newer than the one asked for"
+            )
+        if not need.address:
+            missing.append(need)
+            continue
+        number += 1
+        if number >= MAX_PLUGINS:
+            raise PluginError(f"It needs more than {MAX_PLUGINS} plugins")
+        found = _stage(staging, number, need.address, need.ref or f"v{need.version}")
+        got = found.manifest
+        if got.name != need.name or not _meets(got.version, need):
+            raise PluginError(
+                f"{asking.title} needs {need.name} {need.version}, "
+                f"and {need.address} gave {got.name} {got.version}"
+            )
+        if staged:
+            _remove(staged.folder)  # `install` takes all that is staged
+        chosen[got.name] = found
+        waiting += [(got, more) for more in got.requires]
+    # What is replaced must still do for the installed plugins that need it.
+    for plugin in here.values():
+        for need in plugin.requires:
+            new = chosen.get(need.name)
+            if plugin.name not in chosen and new and not _meets(new.manifest.version, need):
+                raise PluginError(
+                    f"{plugin.title} needs {need.name} {need.version}; "
+                    f"this would put in {new.manifest.version}"
+                )
+    return list(chosen.values()), missing
+
+
+def _approval(staged: list[_Staged]) -> str:
+    """One hash for all that would be installed: a single plugin's is its own."""
+    if len(staged) == 1:
+        return staged[0].digest
+    each = sorted(f"{s.manifest.name}\0{s.digest}\n" for s in staged)
+    return hashlib.sha256("".join(each).encode()).hexdigest()
+
+
+def _part(data_dir: Path, staged: _Staged) -> PluginPart:
+    manifest = staged.manifest
+    before = _records(data_dir).get(manifest.name)
+    said = json.loads((staged.folder / "files" / MANIFEST).read_text(encoding="utf-8"))
+    return PluginPart(
+        **manifest.model_dump(),
+        **staged.source,
+        files=staged.files,
+        bytes=staged.bytes,
+        installed_version=before["manifest"]["version"] if before else None,
+        other=sorted(set(said) - set(PluginManifest.model_fields)),
+    )
 
 
 def inspect(data_dir: Path, address: str, ref: str) -> PluginPlan:
-    """Fetches a plugin to one side and says what it is. `install` takes it from there."""
+    """Fetches a plugin, and those it needs, to one side and says what they are. `install`
+    takes it from there."""
     with _lock:
         staging = folder(data_dir) / ".staging"
         _remove(staging)  # one at a time; what was never approved is not kept
         staging.mkdir(parents=True)
-        files_dir = staging / "files"
-        commit = _fetch(address, ref, files_dir)
-        manifest = _manifest(files_dir)
-        digest, files, size = _digest(files_dir)
-        (staging / "source.json").write_text(
-            json.dumps({"address": address, "ref": ref, "commit": commit}), encoding="utf-8"
-        )
-        before = _records(data_dir).get(manifest.name)
+        root = _stage(staging, 0, address, ref)
+        staged, missing = _gather(data_dir, staging, root)
         return PluginPlan(
-            **manifest.model_dump(),
-            address=address,
-            ref=ref,
-            commit=commit,
-            hash=digest,
-            files=len(files),
-            bytes=size,
-            missing=_missing(data_dir, manifest),
-            installed_version=before["manifest"]["version"] if before else None,
+            **_part(data_dir, root).model_dump(),
+            hash=_approval(staged),
+            also=[_part(data_dir, s) for s in staged[1:]],
+            missing=missing,
         )
 
 
-def install(data_dir: Path, digest: str) -> str:
-    """Puts in the inspected plugin whose files have this hash, as approved. Returns its name."""
+def _staged(staging: Path) -> list[_Staged]:
+    """What `inspect` left, as it is on disk now."""
+    out = []
+    for place in sorted(staging.iterdir(), key=lambda p: int(p.name)) if staging.is_dir() else []:
+        digest, files, size = _digest(place / "files")
+        source = json.loads((place / "source.json").read_text(encoding="utf-8"))
+        manifest = _manifest(place / "files")
+        out.append(_Staged(manifest, digest, len(files), size, source, place))
+    return out
+
+
+def _installer() -> list[str]:
+    if uv := shutil.which("uv"):
+        return [uv, "pip", "install", "--python", sys.executable]
+    return [sys.executable, "-m", "pip", "install"]
+
+
+def _install_python(manifest: PluginManifest, into: Path) -> None:
+    """Its Python packages into a folder of its own. Only built packages (wheels): installing
+    one that has to be built would run its script."""
+    if not manifest.python or not manifest.python.requirements:
+        return
+    command = [*_installer(), "--only-binary=:all:", "--target", str(into)]
+    try:
+        done = subprocess.run(
+            [*command, *manifest.python.requirements],
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise PluginError(f"{manifest.title}: its Python packages did not install: {exc}") from exc
+    if done.returncode:
+        raise PluginError(
+            f"{manifest.title}: its Python packages did not install: {done.stderr.strip()[-600:]}"
+        )
+
+
+def packages(data_dir: Path, name: str) -> Path:
+    return data_dir / "plugin-packages" / name
+
+
+def _put_packages(data_dir: Path, name: str, built: Path) -> None:
+    target = packages(data_dir, name)
+    _remove(target)
+    if built.is_dir():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        built.rename(target)
+
+
+def _in_order(staged: list[_Staged]) -> list[_Staged]:
+    """Each after those it needs."""
+    waiting, done, out = list(staged), set(), []
+    names = {s.manifest.name for s in staged}
+    while waiting:
+        ready = [
+            s
+            for s in waiting
+            if all(n.name in done or n.name not in names for n in s.manifest.requires)
+        ] or waiting  # they need one another
+        for item in list(ready):
+            waiting.remove(item)
+            done.add(item.manifest.name)
+            out.append(item)
+    return out
+
+
+def install(data_dir: Path, digest: str) -> list[str]:
+    """Puts in the inspected plugin and what it brings, whose files have this hash, as
+    approved. Returns their names, each after those it needs."""
     with _lock:
         staging = folder(data_dir) / ".staging"
-        files_dir = staging / "files"
-        if not files_dir.is_dir() or _digest(files_dir)[0] != digest:
+        staged = _staged(staging)
+        if not staged or _approval(staged) != digest:
             raise PluginError("Look at the plugin again: what you approved is no longer there")
-        source = json.loads((staging / "source.json").read_text(encoding="utf-8"))
-        manifest = _manifest(files_dir)
-        if missing := _missing(data_dir, manifest):
-            names = ", ".join(f"{m.name} {m.version}" for m in missing)
+        missing = []
+        here = {p.name: p.version for p in installed(data_dir) if p.state == "approved"}
+        here |= {s.manifest.name: s.manifest.version for s in staged}
+        for item in staged:
+            missing += [n for n in item.manifest.requires if not _meets(here.get(n.name), n)]
+        if missing:
+            names = ", ".join(sorted({f"{m.name} {m.version}" for m in missing}))
             raise PluginError(f"Install what it needs first: {names}")
-        target = folder(data_dir) / manifest.name
-        _remove(target)
-        files_dir.rename(target)
-        _record(data_dir, manifest, target, source)
+        staged = _in_order(staged)
+        # Everything that can fail, before anything is put in.
+        for item in staged:
+            _install_python(item.manifest, item.folder / "packages")
+        for item in staged:
+            name = item.manifest.name
+            target = folder(data_dir) / name
+            _remove(target)
+            (item.folder / "files").rename(target)
+            _put_packages(data_dir, name, item.folder / "packages")
+            _record(data_dir, item.manifest, target, item.source)
         _remove(staging)
-        return manifest.name
+        return [s.manifest.name for s in staged]
 
 
 def _record(data_dir: Path, manifest: PluginManifest, root: Path, source: dict) -> None:
@@ -394,6 +591,12 @@ def approve(data_dir: Path, name: str, digest: str) -> None:
         manifest = _manifest(root)
         if _digest(root)[0] != digest or manifest.name != name:
             raise PluginError("The files changed again: look at the plugin once more")
+        if manifest.python != PluginManifest.model_validate(record["manifest"]).python:
+            staging = folder(data_dir) / ".staging"
+            _remove(staging)
+            _install_python(manifest, staging / "packages")
+            _put_packages(data_dir, name, staging / "packages")
+            _remove(staging)
         _record(data_dir, manifest, root, record)
 
 
@@ -409,4 +612,5 @@ def remove(data_dir: Path, name: str) -> None:
         if users:
             raise PluginError(f"{', '.join(users)} needs it")
         _remove(folder(data_dir) / name)
+        _remove(packages(data_dir, name))
         (folder(data_dir) / f"{name}.json").unlink()

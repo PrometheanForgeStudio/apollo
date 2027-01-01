@@ -29,7 +29,33 @@ Finished runs are events for a plugin's server part: `@plugin.on("run.*")` hears
 `run.completed`, `run.failed`, `run.cancelled` and `run.lost`, whose target is the run's title: the
 command it ran.
 
-Not yet: a plugin's own additions to the node editor, and its Python packages.
+The Python packages the plugin asked for (`python.requirements`, `docs/PLUGINS.md`) can be imported
+by its models, and by a node pack: the app installs them, and the engine puts their folder on the
+path after its own.
+
+[`## In the workflow editor`](#in-the-workflow-editor) below says what web code can add there.
+
+## In the workflow editor
+
+A plugin's web code (`docs/PLUGINS.md`, Web code) adds to the editor with
+`plugin.extend(point, item)`:
+
+| Point | Item | Shows as |
+| --- | --- | --- |
+| `editor.node.menu` | `{ title, run(node), icon?, types? }` | an entry in a node's menu, on `types` or on all |
+| `editor.toolbar` | `{ title, run(graph), icon? }` | a button on the canvas toolbar; `graph` is a copy |
+| `editor.node.body` | `{ type, component }` | a part of every card of that node type; gets `node` |
+| `editor.node.widget` | `{ type, param, component }` | the field of that setting; gets `id`, `value`, `onChange` |
+| `editor.events` | `{ on(event) }` | told what changes |
+
+`node` is `{ id, type, params, setParam(name, value) }`. Changing it through `setParam` is an edit
+like any other: it can be undone, and the graph is checked. An event is `{ type: "added" | "removed",
+node }`, `{ type: "connected", source, sourcePort, target, targetPort }` or `{ type: "run", node,
+status }`; an undo says them too. What a function or component throws is shown and stays with the
+plugin. An item that lacks something is left out, with a message in the browser's console.
+
+Not yet: sidebar tabs (the editor has no sidebar), entries in the canvas's own right-click menu
+(it opens the node wheel; use a toolbar button), and hearing about node types being defined.
 
 ## 1. Built-in or plugin?
 

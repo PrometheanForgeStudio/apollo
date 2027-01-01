@@ -5,7 +5,8 @@ Settings → Plugins from its address and a **tag or commit** (a branch moves, s
 A local repository's folder works as an address, for development.
 
 So far a plugin can bring web code (pages, menu entries, slots and replaced pages) and server
-code (routes, assistant tools and events). Nodes and models are not loaded yet.
+code (routes, assistant tools and events). What else a manifest says, such as `engine` in an app
+with the engine, is read by the app's own packages.
 
 ## `plugin.json`
 
@@ -20,15 +21,22 @@ code (routes, assistant tools and events). Nodes and models are not loaded yet.
     { "name": "muse", "version": "1.2.0", "address": "https://github.com/owner/muse" }
   ],
   "web": { "script": "web/index.js", "replaces": ["/settings/users/"] },
-  "server": { "package": "server" }
+  "server": { "package": "server" },
+  "python": { "requirements": ["humanize==4.9.0"] },
+  "licence": "MIT"
 }
 ```
 
 - `name`: lower-case letters, digits and dashes; the plugin's folder.
 - `version`: `major.minor.patch`.
 - `sdk`: the plugin SDK it is written against. The app has 1.
-- `requires`: each must already be installed, approved, of the same major version and at least
-  this one.
+- `requires`: plugins it needs, of the same major version and at least this one. Those not
+  installed are fetched from their `address`, at `ref` or else the tag `v<version>`, and listed
+  with everything they need; one approval installs them all. Without an `address` it has to be
+  installed first. Where no one version would do for all that need it, nothing is installed.
+- `python.requirements`: packages its server or engine code imports, each at one version
+  (`name==1.2.3`). See below.
+- `licence`: shown before approval.
 - `web.script`: a file of the plugin that the app runs in the browser.
 - `web.replaces`: the built-in pages it takes the place of, each ending in `/`. The plugins page
   and the plugin page route cannot be taken.
@@ -78,6 +86,7 @@ register("hello", (plugin) => {
   plugin.menu({ page: "main", title: "Hello" }) // `icon` and `adminOnly` are optional
   plugin.slot("dashboard", Hello) // also "header", "page.top", "page.bottom"
   plugin.replace("/settings/users/", Hello) // only if listed in `web.replaces`
+  plugin.extend("editor.node.menu", { title: "Hello" }) // a point the app names, see below
 })
 ```
 
@@ -95,6 +104,11 @@ register("hello", (plugin) => {
   responsive classes (`flex` over `sm:hidden`).
 - `register` takes the manifest's `name`. If the function given to it throws, nothing of the
   plugin is registered. A component that throws takes only itself down.
+- **Extension points:** `extend(point, item)` adds to a part of the app that the SDK knows nothing
+  of, such as an app's own editor. That part names the point and says what an item is; an item for
+  a point nothing reads does nothing. In the app, `usePluginExtensions(point)` lists them with
+  their plugin; draw a plugin's component inside `PluginContained`, and catch what its functions
+  throw.
 - The server serves a file only while it is the one that was approved. A plugin loads after those
   it needs, and not at all without them.
 - Installing and removing take effect at once in that tab; other tabs on their next reload.
@@ -133,7 +147,7 @@ def register(plugin: ServerPlugin) -> None:
 - It is loaded when installed or approved, and when the app starts, after the plugins it needs.
   No restart is needed. One that fails, or takes over 30 seconds, is skipped and the
   plugins page says why.
-- The app installs no Python packages for a plugin yet: use what the app already has.
+- For Python packages the app does not have, see [below](#python-packages).
 
 ### Tools
 
@@ -168,3 +182,16 @@ after the fact on the plugin's own thread, so it cannot stop anything; one that 
 
 Not yet: watching or stopping a tool call, slash commands and skills, background jobs, CLI
 commands, websockets, routes without a sign-in, and database tables.
+
+## Python packages
+
+Approving a plugin downloads its `python.requirements`, from the package index, into
+`<data>/plugin-packages/<name>/`; removing the plugin deletes them. `uv` installs them when it is
+there, else `pip`.
+
+- **Only built packages (wheels).** One that would have to be built is refused, because building
+  runs its script.
+- They are added after the app's own, so a plugin cannot replace one: ask for what the app does
+  not have. Two plugins wanting different versions of one package get whichever loads first.
+- The list is what is approved. The versions you pin are; what those depend on is chosen when
+  installing, and the installed files are not checked against a hash as a plugin's own are.

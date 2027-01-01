@@ -5,6 +5,9 @@ record `<dir>/<name>.json` (the app's Settings → Plugins; docs/PLUGIN_SDK.md).
 processes of its own, so it reads them itself: only a plugin whose files are exactly those approved
 is used, and its Python is compiled from bytes that match, never from a cached file.
 
+The Python packages a plugin asked for are in `<dir>/../plugin-packages/<name>`, where the app
+installed them; they go on the path, after everything else, before its code is imported.
+
 `plugin.json` says what the engine takes:
 
     "engine": {"nodes": "nodes", "models": "models", "workflows": "workflows"}
@@ -60,6 +63,22 @@ def folder() -> Path:
     return Path.home() / ".local" / "share" / profile.name() / "plugins"
 
 
+def _packages(plugin: Plugin) -> Path:
+    return plugin.root.parent.parent / "plugin-packages" / plugin.name
+
+
+def package_folders() -> list[str]:
+    """Where the approved plugins' Python packages are, for a process started without our path."""
+    approved()
+    return [path for path in sys.path if Path(path).parent.name == "plugin-packages"]
+
+
+def _use_packages(plugin: Plugin) -> None:
+    where = _packages(plugin)
+    if where.is_dir() and str(where) not in sys.path:
+        sys.path.append(str(where))  # after the engine's own: theirs win
+
+
 def _files(root: Path) -> dict[str, str]:
     found = {}
     for path in root.rglob("*"):
@@ -93,6 +112,9 @@ def _read(where: Path, stamp: tuple) -> tuple[Plugin, ...]:
     while lost := [name for name, (_, needs) in good.items() if not set(needs) <= set(good)]:
         for name in lost:
             del good[name]
+    # Also those with no engine part: one that has may import what they brought.
+    for plugin, _ in good.values():
+        _use_packages(plugin)
     return tuple(plugin for plugin, _ in good.values() if plugin.engine)
 
 

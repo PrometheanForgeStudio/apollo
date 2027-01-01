@@ -212,6 +212,10 @@
     "broken": "{{name}} kon dit niet tonen.",
     "noPage": "Deze pluginpagina bestaat niet.",
     "server": "Bevat code die op de server draait.",
-    "serverFailed": "Het serverdeel is niet gestart: {{error}}"
+    "serverFailed": "Het serverdeel is niet gestart: {{error}}",
+    "also": "Installeert ook:",
+    "licence": "Licentie: {{licence}}",
+    "other": "Heeft ook onderdelen voor pakketten van de app: {{parts}}",
+    "python": "Downloadt en installeert Python-pakketten: {{packages}}"
   }
 }

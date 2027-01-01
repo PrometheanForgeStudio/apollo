@@ -212,6 +212,10 @@
     "broken": "{{name}} 無法顯示此內容。",
     "noPage": "沒有這個外掛頁面。",
     "server": "包含在伺服器上執行的程式碼。",
-    "serverFailed": "其伺服器部分未能啟動：{{error}}"
+    "serverFailed": "其伺服器部分未能啟動：{{error}}",
+    "also": "同時安裝：",
+    "licence": "授權條款：{{licence}}",
+    "other": "另含供應用程式套件使用的部分：{{parts}}",
+    "python": "下載並安裝 Python 套件：{{packages}}"
   }
 }

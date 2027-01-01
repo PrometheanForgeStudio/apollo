@@ -12717,6 +12717,22 @@
               }
             ]
           },
+          "python": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PluginPython"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Licence",
+            "default": ""
+          },
           "address": {
             "type": "string",
             "title": "Address"
@@ -13781,6 +13797,134 @@
         ],
         "title": "PluginApproval"
       },
+      "PluginPart": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$",
+            "title": "Version"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Description",
+            "default": ""
+          },
+          "sdk": {
+            "type": "integer",
+            "title": "Sdk",
+            "default": 1
+          },
+          "requires": {
+            "items": {
+              "$ref": "#/components/schemas/PluginRequirement"
+            },
+            "type": "array",
+            "title": "Requires",
+            "default": []
+          },
+          "web": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PluginWeb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PluginServer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "python": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PluginPython"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Licence",
+            "default": ""
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit"
+          },
+          "files": {
+            "type": "integer",
+            "title": "Files"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "installed_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installed Version"
+          },
+          "other": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Other"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "version",
+          "address",
+          "ref",
+          "commit",
+          "files",
+          "bytes",
+          "installed_version",
+          "other"
+        ],
+        "title": "PluginPart",
+        "description": "One plugin an install would add."
+      },
       "PluginPlan": {
         "properties": {
           "name": {
@@ -13838,6 +13982,22 @@
               }
             ]
           },
+          "python": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PluginPython"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Licence",
+            "default": ""
+          },
           "address": {
             "type": "string",
             "title": "Address"
@@ -13850,10 +14010,6 @@
             "type": "string",
             "title": "Commit"
           },
-          "hash": {
-            "type": "string",
-            "title": "Hash"
-          },
           "files": {
             "type": "integer",
             "title": "Files"
@@ -13861,13 +14017,6 @@
           "bytes": {
             "type": "integer",
             "title": "Bytes"
-          },
-          "missing": {
-            "items": {
-              "$ref": "#/components/schemas/PluginRequirement"
-            },
-            "type": "array",
-            "title": "Missing"
           },
           "installed_version": {
             "anyOf": [
@@ -13879,6 +14028,31 @@
               }
             ],
             "title": "Installed Version"
+          },
+          "other": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Other"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "also": {
+            "items": {
+              "$ref": "#/components/schemas/PluginPart"
+            },
+            "type": "array",
+            "title": "Also"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/PluginRequirement"
+            },
+            "type": "array",
+            "title": "Missing"
           }
         },
         "type": "object",
@@ -13889,14 +14063,34 @@
           "address",
           "ref",
           "commit",
-          "hash",
           "files",
           "bytes",
-          "missing",
-          "installed_version"
+          "installed_version",
+          "other",
+          "hash",
+          "also",
+          "missing"
         ],
         "title": "PluginPlan",
         "description": "What installing would add, to be read before it is approved."
+      },
+      "PluginPython": {
+        "properties": {
+          "requirements": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(\\[[A-Za-z0-9,._-]+\\])?==[A-Za-z0-9.+!_-]+$"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Requirements",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "PluginPython",
+        "description": "The manifest's `python`: packages its server or engine code imports."
       },
       "PluginRequirement": {
         "properties": {
@@ -13913,6 +14107,11 @@
           "address": {
             "type": "string",
             "title": "Address",
+            "default": ""
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
             "default": ""
           }
         },

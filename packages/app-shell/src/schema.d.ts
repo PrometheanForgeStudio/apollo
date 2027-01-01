@@ -3928,6 +3928,12 @@ export interface components {
             requires: components["schemas"]["PluginRequirement"][];
             web?: components["schemas"]["PluginWeb"] | null;
             server?: components["schemas"]["PluginServer"] | null;
+            python?: components["schemas"]["PluginPython"] | null;
+            /**
+             * Licence
+             * @default
+             */
+            licence: string;
             /** Address */
             address: string;
             /** Ref */
@@ -4299,6 +4305,55 @@ export interface components {
             hash: string;
         };
         /**
+         * PluginPart
+         * @description One plugin an install would add.
+         */
+        PluginPart: {
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Sdk
+             * @default 1
+             */
+            sdk: number;
+            /**
+             * Requires
+             * @default []
+             */
+            requires: components["schemas"]["PluginRequirement"][];
+            web?: components["schemas"]["PluginWeb"] | null;
+            server?: components["schemas"]["PluginServer"] | null;
+            python?: components["schemas"]["PluginPython"] | null;
+            /**
+             * Licence
+             * @default
+             */
+            licence: string;
+            /** Address */
+            address: string;
+            /** Ref */
+            ref: string;
+            /** Commit */
+            commit: string;
+            /** Files */
+            files: number;
+            /** Bytes */
+            bytes: number;
+            /** Installed Version */
+            installed_version: string | null;
+            /** Other */
+            other: string[];
+        };
+        /**
          * PluginPlan
          * @description What installing would add, to be read before it is approved.
          */
@@ -4326,22 +4381,43 @@ export interface components {
             requires: components["schemas"]["PluginRequirement"][];
             web?: components["schemas"]["PluginWeb"] | null;
             server?: components["schemas"]["PluginServer"] | null;
+            python?: components["schemas"]["PluginPython"] | null;
+            /**
+             * Licence
+             * @default
+             */
+            licence: string;
             /** Address */
             address: string;
             /** Ref */
             ref: string;
             /** Commit */
             commit: string;
-            /** Hash */
-            hash: string;
             /** Files */
             files: number;
             /** Bytes */
             bytes: number;
-            /** Missing */
-            missing: components["schemas"]["PluginRequirement"][];
             /** Installed Version */
             installed_version: string | null;
+            /** Other */
+            other: string[];
+            /** Hash */
+            hash: string;
+            /** Also */
+            also: components["schemas"]["PluginPart"][];
+            /** Missing */
+            missing: components["schemas"]["PluginRequirement"][];
+        };
+        /**
+         * PluginPython
+         * @description The manifest's `python`: packages its server or engine code imports.
+         */
+        PluginPython: {
+            /**
+             * Requirements
+             * @default []
+             */
+            requirements: string[];
         };
         /** PluginRequirement */
         PluginRequirement: {
@@ -4354,6 +4430,11 @@ export interface components {
              * @default
              */
             address: string;
+            /**
+             * Ref
+             * @default
+             */
+            ref: string;
         };
         /**
          * PluginServer

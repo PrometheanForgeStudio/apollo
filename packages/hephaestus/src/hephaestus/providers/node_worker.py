@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from hephaestus import nodes as nodepacks, procs
+from hephaestus import app_plugins, nodes as nodepacks, procs
 from hephaestus.licensing import LicenceRecord
 from hephaestus.providers import Capability, Provider, ProviderStatus, Requirements, StageContext, StageOutput
 
@@ -66,7 +66,9 @@ class NodeWorker(Provider):
                                          for port, source in node["inputs"].items()}}
                      for node in graph]
             request, result = Path(tmp) / "request.json", Path(tmp) / "result.json"
-            request.write_text(json.dumps({"packs": code, "nodes": nodes, "out": str(out),
+            # Built for this Python, so not for a provider with one of its own.
+            paths = app_plugins.package_folders() if self.python() == sys.executable else []
+            request.write_text(json.dumps({"packs": code, "nodes": nodes, "out": str(out), "paths": paths,
                                            "result": str(result)}), encoding="utf-8")
             # -I: nothing from the environment or the current folder is imported; -B: no bytecode.
             procs.run([self.python(), "-I", "-B", WORKER, request], ctx.log, cwd=Path(tmp), env=self.environment(),

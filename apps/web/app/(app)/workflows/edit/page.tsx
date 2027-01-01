@@ -10,6 +10,7 @@ import { RunView } from "@/components/studio/run-view"
 import { useGraphHistory } from "@workspace/flow-editor/use-graph-history"
 import { WorkflowEditor } from "@workspace/flow-editor/editor"
 import { EDITOR_HOST } from "@/components/studio/editor-host"
+import { useEditorExtensions } from "@/components/studio/editor-extensions"
 import { NodeRunPanel } from "@/components/studio/node-run"
 import { WorkflowBatch } from "@/components/studio/workflow-batch"
 import { studio, useStudio } from "@workspace/studio-web/api"
@@ -99,6 +100,7 @@ function Editing({
     live,
     runs,
   } = useShownRun(graph, own)
+  const extensions = useEditorExtensions()
   const [batch, setBatch] = React.useState(false)
   const [until, setUntil] = React.useState("")
   const [stopping, setStopping] = React.useState(false)
@@ -150,7 +152,7 @@ function Editing({
       <WorkflowEditor
         history={history}
         kinds={kinds}
-        host={EDITOR_HOST}
+        host={{ ...EDITOR_HOST, extensions }}
         runs={runs}
         renderRun={(made, selected) => (
           <NodeRunPanel

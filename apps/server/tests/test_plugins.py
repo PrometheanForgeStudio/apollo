@@ -1,6 +1,7 @@
 import json
 import subprocess
 import time
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -121,9 +122,7 @@ def test_only_a_signed_in_admin(admin: TestClient, repo: Path) -> None:
     assert inspect(alice, repo).status_code == 403
 
 
-def test_web_files_are_served_only_as_approved(
-    admin: TestClient, tmp_path: Path
-) -> None:
+def test_web_files_are_served_only_as_approved(admin: TestClient, tmp_path: Path) -> None:
     repo = tmp_path / "page"
     publish_web(repo, replaces=["/"])
     assert add(admin, repo).status_code == 204
@@ -358,3 +357,99 @@ def test_server_parts_load_when_the_app_starts(tmp_path: Path) -> None:
     again = create_app(config)
     with TestClient(again):
         assert "hello_word" in {tool.name for tool in again.state.tools}
+
+
+def needs(name: str, version: str, address: Path | str = "", **more: str) -> dict:
+    return {"name": name, "version": version, "address": str(address), **more}
+
+
+def test_what_it_needs_is_fetched_and_approved_at_once(admin: TestClient, tmp_path: Path) -> None:
+    base, middle, top = tmp_path / "base", tmp_path / "middle", tmp_path / "top"
+    publish(base, "v1.0.0", licence="MIT", engine={"nodes": "nodes"})
+    publish(middle, "v1.0.0", requires=[needs("base", "1.0.0", base)])
+    publish(top, "v1", requires=[needs("middle", "1.0.0", middle), needs("base", "1.0.0", base)])
+    plan = inspect(admin, top).json()
+    assert [p["name"] for p in plan["also"]] == ["middle", "base"] and plan["missing"] == []
+    assert (plan["also"][1]["licence"], plan["also"][1]["other"]) == ("MIT", ["engine"])
+    assert admin.get("/api/plugins").json() == []
+    assert admin.post("/api/plugins", json={"hash": plan["hash"]}).status_code == 204
+    assert {p["name"]: p["state"] for p in admin.get("/api/plugins").json()} == {
+        "base": "approved",
+        "middle": "approved",
+        "top": "approved",
+    }
+
+
+def test_the_newest_asked_for_is_taken_or_it_says_why(admin: TestClient, tmp_path: Path) -> None:
+    base, middle, top = tmp_path / "base", tmp_path / "middle", tmp_path / "top"
+    for tag in ("1.0.0", "1.1.0", "2.0.0"):
+        publish(base, f"v{tag}", version=tag)
+    publish(middle, "v1.0.0", requires=[needs("base", "1.1.0", base)])
+    publish(top, "v1", requires=[needs("base", "1.0.0", base), needs("middle", "1.0.0", middle)])
+    plan = inspect(admin, top).json()
+    assert {p["name"]: p["version"] for p in plan["also"]} == {"base": "1.1.0", "middle": "1.0.0"}
+    added = add(admin, top)
+    assert added.status_code == 204, added.text
+
+    publish(tmp_path / "newer", "v1", requires=[needs("base", "2.0.0", base)])
+    refused = inspect(admin, tmp_path / "newer")
+    assert refused.status_code == 409, refused.text
+
+
+def wheel(folder: Path, name: str, code: str) -> None:
+    """The least that installs: one module and what says what it is."""
+    folder.mkdir(exist_ok=True)
+    info = f"{name}-1.0.dist-info"
+    with zipfile.ZipFile(folder / f"{name}-1.0-py3-none-any.whl", "w") as out:
+        out.writestr(f"{name}.py", code)
+        metadata = f"Metadata-Version: 2.1\nName: {name}\nVersion: 1.0\n"
+        tags = "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
+        out.writestr(f"{info}/METADATA", metadata)
+        out.writestr(f"{info}/WHEEL", tags)
+        out.writestr(f"{info}/RECORD", "")
+
+
+NEEDY = """
+def register(plugin):
+    @plugin.router.get("/word")
+    def word() -> str:
+        import plugin_word
+
+        return plugin_word.WORD
+"""
+
+
+def test_python_packages_come_with_the_plugin(
+    admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    index = tmp_path / "index"
+    wheel(index, "plugin_word", "WORD = 'packaged'")
+    for tool in ("UV", "PIP"):  # no network: only what is in this folder
+        monkeypatch.setenv(f"{tool}_NO_INDEX", "1")
+        monkeypatch.setenv(f"{tool}_FIND_LINKS", str(index))
+    repo = tmp_path / "needy"
+    publish_server(repo, NEEDY)
+    manifest = json.loads((repo / "plugin.json").read_text())
+
+    def ask(tag: str, requirement: str) -> None:
+        manifest["python"] = {"requirements": [requirement]}
+        (repo / "plugin.json").write_text(json.dumps(manifest))
+        git(repo, "commit", "--quiet", "-am", tag)
+        git(repo, "tag", tag)
+
+    for bad in ("plugin_word", "--index-url=x==1", "plugin_word @ https://example.com/x.whl"):
+        ask(f"bad{len(bad)}", bad)
+        assert inspect(admin, repo, f"bad{len(bad)}").status_code == 409, bad
+
+    ask("absent", "not_there==1.0")
+    failed = add(admin, repo, "absent")
+    assert failed.status_code == 409 and "did not install" in failed.json()["detail"]
+    assert admin.get("/api/plugins").json() == []  # nothing of it was put in
+
+    ask("v2", "plugin_word==1.0")
+    assert add(admin, repo, "v2").status_code == 204
+    assert admin.get("/api/plugins/needy/word").json() == "packaged"
+    installed_to = tmp_path / "data" / "plugin-packages" / "needy"
+    assert (installed_to / "plugin_word.py").is_file()
+    assert admin.delete("/api/plugins/needy").status_code == 204
+    assert not installed_to.exists()

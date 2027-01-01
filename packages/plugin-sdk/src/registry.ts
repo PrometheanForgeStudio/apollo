@@ -27,6 +27,11 @@ export type PluginRegistrar = {
   slot: (slot: SlotName, component: ComponentType) => void
   /** Takes a built-in page's place. The path must be in the manifest's `web.replaces`. */
   replace: (path: string, component: ComponentType) => void
+  /**
+   * Adds to a point that a part of the app names, such as an editor's menu. That part says
+   * what the item is; the SDK only keeps it.
+   */
+  extend: (point: string, item: unknown) => void
 }
 
 /** An approved plugin with web code, as the server lists it. */
@@ -44,6 +49,7 @@ export type Registration = {
   menu: PluginMenuDef[]
   slots: { slot: SlotName; component: ComponentType }[]
   replaced: Map<string, ComponentType>
+  extensions: { point: string; item: unknown }[]
 }
 
 export type PluginState = {
@@ -95,6 +101,17 @@ export function list(next: PluginWeb[]): PluginWeb[] {
   return next.filter((p) => !names.has(p.name))
 }
 
+/** What the plugins added to a point, in the order they were loaded. */
+export const extensionsAt = (
+  point: string,
+  registered: PluginState["registered"]
+): { plugin: string; item: unknown }[] =>
+  [...registered].flatMap(([plugin, { extensions }]) =>
+    extensions
+      .filter((e) => e.point === point)
+      .map(({ item }) => ({ plugin, item }))
+  )
+
 export function register(
   name: string,
   setup: (plugin: PluginRegistrar) => void
@@ -106,6 +123,7 @@ export function register(
     menu: [],
     slots: [],
     replaced: new Map(),
+    extensions: [],
   }
   try {
     setup({
@@ -118,6 +136,7 @@ export function register(
           throw new Error(`${path} is not in ${name}'s web.replaces`)
         made.replaced.set(path, component)
       },
+      extend: (point, item) => made.extensions.push({ point, item }),
     })
   } catch (error) {
     // Half a plugin is not loaded.

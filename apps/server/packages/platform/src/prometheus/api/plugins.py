@@ -101,9 +101,9 @@ def install_plugin(
     db: DbSession,
     config: SettingsStore,
 ) -> None:
-    name = _try(lambda: plugins.install(config.data_dir, body.hash))
-    audit.record(db, user.user.username, "plugins.install", name)
-    _restart(request, name)
+    for name in _try(lambda: plugins.install(config.data_dir, body.hash)):
+        audit.record(db, user.user.username, "plugins.install", name)
+        _restart(request, name)
 
 
 @router.post(
