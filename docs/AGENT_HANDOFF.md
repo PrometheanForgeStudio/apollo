@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, first part
+
+- Plugins are installed from a Git address at a tag or commit (owner's decision; plan §9).
+- The first part is in the template (`prometheus.plugins`, Settings → Plugins, `docs/PLUGINS.md`
+  there): fetch, read, approve by hash, remove. Nothing of a plugin is loaded yet.
+- Still to do in 5a: load web code (pages, slots, menus), server routes, tools and events, the
+  engine's part (nodes, models, workflows), installing what a plugin needs, Python packages, an
+  example plugin, and Apollo taking the template update.
+
 ## 2027-01-01: restructure, phase 5, studio web, chat and the page link
 
 - `packages/studio-web` now holds what the studio adds to the chat (`chat/`: the versions a reply

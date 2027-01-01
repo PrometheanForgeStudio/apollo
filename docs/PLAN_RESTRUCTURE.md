@@ -294,8 +294,8 @@ server, browser) hold this.
 
 ## 9. Open
 
-To decide before phase 5a: how a plugin is shared and installed (a folder, a Git address, a list to
-pick from).
+Decided, 2027-01-01 (owner): a plugin is installed from a **Git address** at a tag or commit. A
+local repository works as an address, for development. A list to pick from can be added on top later.
 Phase 5 builds the slots and replaceable pages into the packages as it makes them.
 
 Required status checks are set in each new repository once it has CI jobs.
