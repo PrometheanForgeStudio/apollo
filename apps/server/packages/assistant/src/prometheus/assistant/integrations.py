@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 from typing import Any
 
 import mcp_types as types
@@ -14,13 +16,39 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.toolsets import AbstractToolset
+from sqlmodel import Session, select
 
+from prometheus import catalog
 from prometheus.ai_secrets import unseal
+from prometheus.assistant import catalog_plugins
 from prometheus.crypto import SecretBox
 from prometheus.db.models import AiIntegration
 from prometheus.tooling import LocalMcp
 
 log = logging.getLogger(__name__)
+
+
+def installed(db: Session, data_dir: Path) -> list[AiIntegration]:
+    """The admin's servers and the catalogs' ones. Every call to either needs approval."""
+    rows = list(db.exec(select(AiIntegration)).all())
+    taken = {row.id for row in rows}
+    for item, entry, folder in catalog.entries(data_dir, "mcp"):
+        transport = catalog_plugins.transport(
+            entry.config, folder, data_dir / "catalog-data" / item
+        )
+        # The id is the prefix of the server's tool names.
+        name = re.sub(r"[^a-z0-9-]+", "-", f"{item}-{entry.name}".lower())[:32]
+        if transport and name not in taken:
+            taken.add(name)
+            rows.append(
+                AiIntegration(
+                    id=name,
+                    kind="mcp-catalog",
+                    name=f"{entry.name} ({item})"[:64],
+                    transport=json.dumps(transport),
+                )
+            )
+    return rows
 
 
 def _transport(row: AiIntegration, box: SecretBox) -> StdioTransport | StreamableHttpTransport:
@@ -33,7 +61,10 @@ def _transport(row: AiIntegration, box: SecretBox) -> StdioTransport | Streamabl
             headers[header] = f"Bearer {token}" if header == "Authorization" else token
         return StreamableHttpTransport(transport["url"], headers=headers)
     # The server gets a minimal environment, not this process's.
-    env = {row.token_env: token} if token and row.token_env else None
+    env = dict(transport.get("env") or {})
+    if token and row.token_env:
+        env[row.token_env] = token
+    env = env or None
     return StdioTransport(
         transport["command"], transport.get("args") or [], env=env, keep_alive=False
     )

@@ -381,6 +381,7 @@ MOVED = {
     "tools.core.threemf": "muse.threemf",
     "tools.core.trust": "hephaestus.trust",
     "tools.core.unreal_check": "apollo_games.unreal_check",
+    "tools.core.blender_mcp": "muse.models.blender_mcp.install",
     "tools.core.usd_check_setup": "muse.models.usd_check.install",
     "tools.core.validation": "muse.validation",
     "tools.core.values": "hephaestus.values",

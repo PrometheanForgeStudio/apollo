@@ -71,8 +71,9 @@ def templates() -> dict:
     # Imported on first use: the templates build on the workflow package, which reads this profile.
     from apollo_games.game_templates import GAME_TEMPLATES
     from apollo_games.guided_templates import GUIDED_TEMPLATES
+    from apollo_games.skill_templates import SKILL_TEMPLATES
 
-    return {**GUIDED_TEMPLATES, **GAME_TEMPLATES}
+    return {**GUIDED_TEMPLATES, **GAME_TEMPLATES, **SKILL_TEMPLATES}
 
 
 PROFILE = Profile(

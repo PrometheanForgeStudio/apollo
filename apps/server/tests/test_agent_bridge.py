@@ -72,8 +72,8 @@ def test_the_admin_writes_switches_off_and_deletes_a_skill(admin: TestClient) ->
     body = {"description": "Our: style", "instructions": "Use slate."}
     assert admin.put("/api/ai/skills/house-style", json=body).status_code == 200
     assert admin.get("/api/ai/skills/house-style").json()["description"] == "Our: style"
-    assert admin.put("/api/ai/skills/create-asset", json=body).status_code == 409
-    assert admin.delete("/api/ai/skills/create-asset").status_code == 404
+    assert admin.put("/api/ai/skills/apollo-assets", json=body).status_code == 409
+    assert admin.delete("/api/ai/skills/apollo-assets").status_code == 404
     assert admin.put("/api/ai/skills/..%2Fx", json=body).status_code in (404, 405, 422)
 
     off = admin.get("/api/settings/ai").json() | {"disabled_skills": ["house-style"]}

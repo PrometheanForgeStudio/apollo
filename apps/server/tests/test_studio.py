@@ -19,6 +19,7 @@ from hephaestus_server.run_log import parse_progress
 from hephaestus_server.runs import RunStore
 from muse_studio import agent_ui, assets
 from muse_studio.projects import ProjectStore
+from prometheus import catalog
 from prometheus.assistant import chat
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
@@ -566,9 +567,7 @@ def test_approving_the_last_gate_carries_the_run_on(
 
     monkeypatch.setattr(assets, "decide", decide)
     monkeypatch.setattr(asset_runs, "show", lambda *_: record)
-    monkeypatch.setattr(
-        asset_runs, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"}
-    )
+    monkeypatch.setattr(asset_runs, "resume", lambda *args: resumed.append(args[-1]) or {"id": "r"})
     body = {"version": "v0001", "stage": "validate", "approve": True}
     assert admin.post("/api/studio/assets/a/decide", json=body).json()["run"] == {"id": "r"}
     assert resumed == ["v0001"]
@@ -762,11 +761,15 @@ def test_skills_are_read_from_their_own_folder_only(app, admin: TestClient) -> N
     )
     by_name = {t.name: t.function for t in TOOLS}
     skills = {s["name"]: s for s in by_name["list_skills"](ctx)}
-    assert {"create-asset", "change-asset", "review-asset", "finish-asset"} <= set(skills)
+    assert {"apollo-assets", "build-game", "design-game", "lead-team"} <= set(skills)
     for name, skill in skills.items():
         for path in skill.get("files", ["SKILL.md"]):
             assert by_name["read_skill"](ctx, name, path)
-    for name, path in [("..", "SKILL.md"), ("create-asset", "../NOTICE"), ("create-asset", "x.md")]:
+    for name, path in [
+        ("..", "SKILL.md"),
+        ("apollo-assets", "../NOTICE"),
+        ("apollo-assets", "x.md"),
+    ]:
         with pytest.raises(ModelRetry):
             by_name["read_skill"](ctx, name, path)
 
@@ -778,6 +781,23 @@ def test_engine_skills_follow_the_projects_engine(app, tmp_path: Path, monkeypat
     by_name = {t.name: t.function for t in TOOLS}
     project = SimpleNamespace(repo_root=tmp_path)
     monkeypatch.setattr(skill_tools, "active_project", lambda _: project)
+    # The library is what a person adds from the catalog.
+    library = tmp_path / "library"
+    for name in (
+        "godot-physics",
+        "godot-tilemap",
+        "unity-physics",
+        "unreal-packaging",
+        "phaser-core",
+        "web-game-playtest",
+        "audio-design",
+        "platformer",
+    ):
+        (library / name).mkdir(parents=True)
+        header = f"---\nname: {name}\ndescription: About {name}\n---\n\nText.\n"
+        (library / name / "SKILL.md").write_text(header)
+    plan = catalog.inspect(app.state.settings.data_dir, "skills", str(library))
+    catalog.install(app.state.settings.data_dir, plan.hash)
 
     def listed() -> set[str]:
         return {s["name"] for s in by_name["list_skills"](ctx)}
@@ -788,13 +808,13 @@ def test_engine_skills_follow_the_projects_engine(app, tmp_path: Path, monkeypat
     # The library comes by name; what a task needs is searched for.
     by_skill = {s["name"]: s for s in by_name["list_skills"](ctx)}
     assert by_skill["godot-physics"] == {"name": "godot-physics"}
-    assert by_skill["create-asset"]["description"]
+    assert by_skill["apollo-assets"]["description"]
     [best, *others] = by_name["list_skills"](ctx, "godot tilemap autotiling")
     assert best["name"] == "godot-tilemap" and best["description"] and "SKILL.md" in best["files"]
     assert len(others) < skill_tools.MATCHES
     (tmp_path / "project.godot").write_text("")
     godot = listed()
-    assert {"godot-physics", "create-asset", "audio-design", "platformer"} <= godot
+    assert {"godot-physics", "apollo-assets", "audio-design", "platformer"} <= godot
     assert not {"unity-physics", "unreal-packaging", "phaser-core"} & godot
     (tmp_path / "project.godot").unlink()
     (tmp_path / "package.json").write_text("{}")

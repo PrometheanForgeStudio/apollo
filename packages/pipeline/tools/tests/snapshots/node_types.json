@@ -21,7 +21,8 @@
    "prompt",
    "role",
    "schema",
-   "seed"
+   "seed",
+   "skills"
   ],
   "required": [
    "prompt"

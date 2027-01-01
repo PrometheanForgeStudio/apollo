@@ -1,7 +1,0 @@
-The skills in this folder come from awesome-gamedev-agent-skills
-(https://github.com/gamedev-skills/awesome-gamedev-agent-skills, commit 07bce98). Each is unchanged,
-apart from its agents/ folder (settings for Codex), which was removed. Left out:
-- router: list_skills does its job.
-- game-loop and game-docs: Apollo's build-game, lead-team and design-game do theirs.
-Copyright 2026 Abhishek Barali and the awesome-gamedev-agent-skills contributors.
-Licensed under the Apache License 2.0: see LICENSE-gamedev-skills.

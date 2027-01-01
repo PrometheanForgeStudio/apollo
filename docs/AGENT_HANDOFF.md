@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 2027-01-01: catalogs, UniRig and Blender MCP after muse moved out
+
+- The `muse` halves are released as v0.3.0 (muse#4, #2, #3), which `app.json` pins.
+- Apollo halves: #34, #35, #37. The template half is prometheus-shadcn#66, merged; `.template.json`
+  is not moved yet (`update-app`).
+- UniRig has never run on an NVIDIA card; Blender MCP has had no live session.
+
 ## 2027-01-01: web code moves into the plugins (owner's decision)
 
 - First page done: `/runs/` is drawn by `muse` v0.2.0 (`src/index.tsx` there, built `web/` committed).
@@ -10,6 +17,7 @@
   Apollo's page. `APOLLO_MUSE=<checkout>` tries it before tagging.
 - `studio-web` moves to `muse` after the last page. Translations are still Apollo's.
 - Apollo has not taken the template's latest changes (`update-app`).
+
 
 ## 2027-01-01: where the restructure stands
 
@@ -46,6 +54,16 @@
   (`apollo pin-plugin <address> <ref>` prints it).
 - Next: `muse`, then `create-app`, `update-app` and `dionysus`. The workflow editor's web side is
   still in `packages/flow-editor`.
+
+## 2027-01-01: catalogs, UniRig, Blender MCP (pull requests)
+
+- `feat/catalog` (worktree `apollo-catalog-plan`): the catalogs (`docs/CATALOG.md`), with the
+  template's server and web changes copied in from `../worktrees/shadcn-catalog` (`feat/catalog`).
+  Merge prometheus-shadcn#66 first; then `update-app`, so `.template.json` moves with it.
+- `feat/unirig` (worktree `apollo-unirig`): UniRig rigging. Needs an NVIDIA Linux machine to prove.
+- `feat/blender-mcp` (worktree `apollo-blender-mcp`): ADR 0014. No live session yet.
+- What is and is not built: `docs/PLAN_CATALOG.md`, top.
+- The three branches all touch `CHANGELOG.md`; the last two also `tools/_moved.py`.
 
 ## 2027-01-01: restructure, traditional plugins in place
 

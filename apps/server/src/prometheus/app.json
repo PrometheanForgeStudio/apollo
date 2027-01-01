@@ -20,8 +20,55 @@
     },
     {
       "address": "https://github.com/PrometheanForgeStudio/muse",
-      "ref": "v0.2.0",
-      "hash": "3c53abd23d1dd0228690cfed2a6517b9e45a67082853b257d25668a1ac0f4b97"
+      "ref": "v0.3.0",
+      "hash": "20bbd1c5f99686151133d2dcebfc9355bdd82587ab67b344c7a5805cc899973a"
+    }
+  ],
+  "catalog": [
+    {
+      "kind": "skills",
+      "address": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "title": "Game development skills (engines, design, art, publishing)",
+      "off": [
+        "router",
+        "game-loop",
+        "game-docs"
+      ]
+    },
+    {
+      "kind": "skills",
+      "address": "https://github.com/elithril/blender-kiln",
+      "title": "Blender Kiln: making and fixing 3D assets"
+    },
+    {
+      "kind": "skills",
+      "address": "https://github.com/ndragun92/gamedev-craft",
+      "title": "Auditing, playtesting and reviewing game builds"
+    },
+    {
+      "kind": "plugins",
+      "address": "https://github.com/0x0funky/agent-sprite-forge",
+      "title": "2D sprites, maps and video to sprite"
+    },
+    {
+      "kind": "plugins",
+      "address": "https://github.com/kanaworksai-hue/effekseer-vfx-skill",
+      "title": "Game VFX with Effekseer"
+    },
+    {
+      "kind": "plugins",
+      "address": "https://github.com/cayden970207/nb3-pixel-craft",
+      "title": "Pixel art with a paid image model"
+    },
+    {
+      "kind": "skills",
+      "address": "https://github.com/LucasLuchetta/GeoMeshy",
+      "title": "GeoMeshy: models written as code"
+    },
+    {
+      "kind": "skills",
+      "address": "https://github.com/CharlieDreemur/Anyone3D",
+      "title": "A portrait to an editable Blender head"
     }
   ]
 }

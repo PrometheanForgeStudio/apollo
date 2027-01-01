@@ -18,6 +18,14 @@
   this update, which needs the network once. A container image carries a copy and starts without it.
 - Working from a checkout: run `python3 scripts/engine.py` before tests or the command line.
 
+## Unreleased: catalogs for skills, MCP servers and plugins
+
+- Catalogs (Settings → Catalog, `apollo catalog`): skills, MCP servers and agent plugins added from
+  a Git address or folder, updated daily with a model's review of what changed.
+- The game-development and asset skills are no longer bundled: add them in Settings → Catalog.
+  Apollo keeps `apollo-assets`, `build-game`, `design-game` and `lead-team`.
+- Roles and the `agent.run` node can name skills to read first.
+
 ## Unreleased: a rebuilt model no longer has stray open edges
 
 - Reducing a rebuilt mesh could fold a tiny loose piece flat and leave single triangles hanging.

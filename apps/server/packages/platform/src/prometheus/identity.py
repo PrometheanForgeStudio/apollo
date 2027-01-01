@@ -22,6 +22,9 @@ class AppIdentity:
     """The optional features that are on (see prometheus.features)."""
     plugins: list[dict[str, str]] = field(default_factory=list)
     """The plugins it ships with: `{address, ref, hash}` (see prometheus.plugins.bundled)."""
+    catalog: list[dict] = field(default_factory=list)
+    """What the app suggests in its catalogs: `{kind, address, ref, name, title, off}`. Nothing
+    of it is fetched until a person asks."""
 
     @property
     def env_prefix(self) -> str:

@@ -1,6 +1,6 @@
 import type { PlanRow } from "@/lib/studio/types"
 
-// What the create-asset skill can make, so what the assistant is offered for.
+// What the apollo-assets skill can make, so what the assistant is offered for.
 export const MODEL_CATEGORIES = ["prop", "environment", "character"]
 
 export type Template = {

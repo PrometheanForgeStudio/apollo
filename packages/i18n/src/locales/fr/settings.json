@@ -125,7 +125,8 @@
     "automation": "Automatisation",
     "onboarding": "Guide de configuration",
     "agent": "Agent",
-    "plugins": "Extensions"
+    "plugins": "Extensions",
+    "catalog": "Catalogue"
   },
   "audit": {
     "title": "Journal d'audit",
@@ -221,5 +222,64 @@
     "licence": "Licence : {{licence}}",
     "other": "Contient aussi des parties pour les paquets de l'application : {{parts}}",
     "python": "Télécharge et installe des paquets Python : {{packages}}"
+  },
+  "catalog": {
+    "title": "Catalogue",
+    "description": "Ajoutez des skills, des serveurs MCP et des plugins depuis un dépôt Git ou un dossier. Les éléments installés se mettent à jour tout seuls : peu après le démarrage de l’application, puis chaque jour. Épinglez-en un pour le garder tel quel.",
+    "warning": "Les mises à jour mettent de nouveaux fichiers en service sans que personne les lise. Une skill est un ensemble d’instructions pour un agent qui peut exécuter des choses. N’installez que ce en quoi vous avez confiance.",
+    "kind": "Type",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Plugins",
+      "mcp": "Serveurs MCP"
+    },
+    "address": "Adresse Git ou dossier",
+    "ref": "Branche, tag ou commit (facultatif)",
+    "name": "Nom (facultatif)",
+    "look": "Examiner",
+    "suggested": "Suggestions",
+    "fill": "Remplir",
+    "fillName": "Remplir {{name}}",
+    "empty": "Rien d’installé.",
+    "loadFailed": "Impossible de charger le catalogue",
+    "failed": "Cela n’a pas fonctionné",
+    "install": "Installer",
+    "installTitle": "Installer {{name}} ?",
+    "installed": "{{name}} installé",
+    "details": "Fichiers : {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licence : {{licence}}",
+    "unknown": "inconnue",
+    "replaces": "Remplace le commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Serveur MCP",
+      "left-out": "Écarté : non utilisé"
+    },
+    "contents": "Contenu : {{total}}",
+    "use": "Utiliser {{name}}",
+    "off": "Sera désactivé",
+    "changed": "Fichiers modifiés : non utilisé",
+    "pinned": "Épinglé",
+    "reviewed": "Relu",
+    "notReviewed": "Non relu",
+    "held": "Une mise à jour vous attend : {{why}}",
+    "lookHeld": "Voir la mise à jour",
+    "updateError": "La dernière mise à jour a échoué : {{error}}",
+    "update": "Mettre à jour",
+    "rollback": "Revenir en arrière",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "remove": "Retirer {{name}}",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeDescription": "Ses fichiers sont supprimés.",
+    "removeConfirm": "Retirer",
+    "rolledBack": "{{name}} rétabli et épinglé",
+    "outcome": {
+      "current": "{{name}} est à jour",
+      "updated": "{{name}} mis à jour",
+      "held": "La mise à jour de {{name}} vous attend",
+      "pinned": "{{name}} est épinglé",
+      "failed": "Impossible de mettre à jour {{name}}"
+    }
   }
 }

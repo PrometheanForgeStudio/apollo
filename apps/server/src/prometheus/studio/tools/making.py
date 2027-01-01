@@ -24,7 +24,7 @@ def run_build_script(
     the model's own folder. Each run goes on from what the last one left. Returns what it printed,
     its `result`, the scene's size and triangles, and pictures of it (colour, then grey). A script
     that fails changes nothing. It has no network and writes only beside the model and in
-    apollo/incoming/. Read the change-asset skill's references/blender.md first. This
+    apollo/incoming/. Read the apollo-assets skill's references/blender.md first. This
     makes no version: export a GLB and import it with import_project_model.
 
     Args:
