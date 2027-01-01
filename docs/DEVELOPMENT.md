@@ -20,8 +20,8 @@ pnpm dev   # both: web on http://localhost:3000, API on :8420
 The first visit creates the admin account. Open your game's folder with the project button in the header.
 
 The engine is a plugin, [hephaestus](https://github.com/PrometheanForgeStudio/hephaestus), which the
-app installs on its first start. Tests, and the command line before that first start, use a checkout
-of the same version:
+app installs on its first start. Tests, `pnpm gen:api`, and the command line before that first start
+use a checkout of the same version:
 
 ```bash
 python3 scripts/engine.py    # clones the tag pinned in app.json into .engine/

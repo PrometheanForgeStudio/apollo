@@ -30,6 +30,8 @@ jobs:
         with:
           enable-cache: true
       - run: pnpm install --frozen-lockfile
+      # The schema includes the engine's routes.
+      - run: python3 scripts/engine.py
       - name: API client is up to date with the server
         run: |
           pnpm gen:api
