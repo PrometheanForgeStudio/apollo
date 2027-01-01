@@ -1,5 +1,11 @@
 # Agent handoff
 
+## 2027-01-01: skills grouped by source (branch `refactor/skills-by-source`)
+
+`packages/pipeline/skills/` has `apollo/`, `blender-kiln/` and `gamedev/`, each with its skills and
+the last two with their licence notice. `knowledge.skill_folders` also looks one level down in the
+app's roots, not in the admin's. That is a template file (`packages/assistant`): port back.
+
 ## 2027-01-01: restructure, phase 5a, plugins, node editor additions
 
 Branch `feat/editor-plugin-extensions`: plugin web code adds node menu entries, toolbar buttons,
