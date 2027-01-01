@@ -212,6 +212,10 @@
     "broken": "{{name}} không hiển thị được nội dung này.",
     "noPage": "Không có trang plugin đó.",
     "server": "Có mã chạy trên máy chủ.",
-    "serverFailed": "Phần máy chủ không khởi động được: {{error}}"
+    "serverFailed": "Phần máy chủ không khởi động được: {{error}}",
+    "also": "Cũng cài đặt:",
+    "licence": "Giấy phép: {{licence}}",
+    "other": "Còn có phần dành cho các gói của ứng dụng: {{parts}}",
+    "python": "Tải xuống và cài đặt các gói Python: {{packages}}"
   }
 }

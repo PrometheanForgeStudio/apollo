@@ -177,6 +177,9 @@ class PluginHost:
             loaded = self._loaded.pop(name, None)
             if not loaded:
                 return
+            wanted = str(plugins.packages(self.data_dir, name))
+            if wanted in sys.path:
+                sys.path.remove(wanted)  # what is imported stays until a restart
             if loaded.listeners:
                 loaded.listeners.hear(None)
             if loaded.tools:
@@ -213,6 +216,11 @@ class PluginHost:
         loaded = self._loaded[name] = _Loaded(hash=record["hash"])
         # Its own names for each host: an app never gets what another one imported.
         module = f"prometheus_plugin_{name.replace('-', '_')}_{id(self):x}"
+        # Its packages come after the app's own, which they never replace.
+        wanted = str(plugins.packages(self.data_dir, name))
+        if plugin.python and wanted not in sys.path and Path(wanted).is_dir():
+            sys.path.append(wanted)
+            importlib.invalidate_caches()
         loaded.finder = _Approved(
             module, plugins.folder(self.data_dir) / name, plugin.server.package, record["files"]
         )

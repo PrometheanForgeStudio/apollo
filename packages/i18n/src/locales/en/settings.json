@@ -216,6 +216,10 @@
     "broken": "{{name}} couldn't show this.",
     "noPage": "There is no such plugin page.",
     "server": "Includes code that runs on the server.",
-    "serverFailed": "Its server part didn't start: {{error}}"
+    "serverFailed": "Its server part didn't start: {{error}}",
+    "also": "Also installs:",
+    "licence": "Licence: {{licence}}",
+    "other": "Also has parts for the app's packages: {{parts}}",
+    "python": "Downloads and installs Python packages: {{packages}}"
   }
 }

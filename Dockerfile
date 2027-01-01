@@ -15,6 +15,9 @@ COPY packages/studio-server /app/packages/studio-server
 RUN uv sync --locked --no-dev
 
 FROM python:3.13-slim-bookworm
+# Plugins are fetched with Git, and uv installs the Python packages they ask for.
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+COPY --from=server /usr/local/bin/uv /usr/local/bin/uv
 RUN useradd --uid 10001 --create-home app && install -d -o app -g app -m 700 /data
 COPY --from=server /app/apps/server /app/apps/server
 # The asset pipeline the studio runs (standard library only).

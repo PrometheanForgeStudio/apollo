@@ -29,7 +29,11 @@ Finished runs are events for a plugin's server part: `@plugin.on("run.*")` hears
 `run.completed`, `run.failed`, `run.cancelled` and `run.lost`, whose target is the run's title: the
 command it ran.
 
-Not yet: a plugin's own additions to the node editor, and its Python packages.
+The Python packages the plugin asked for (`python.requirements`, `docs/PLUGINS.md`) can be imported
+by its models, and by a node pack: the app installs them, and the engine puts their folder on the
+path after its own.
+
+Not yet: a plugin's own additions to the node editor.
 
 ## 1. Built-in or plugin?
 

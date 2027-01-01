@@ -1,8 +1,11 @@
 """What an installed app plugin adds to the engine, and that only approved files are used."""
 
 import hashlib
+import importlib
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +14,7 @@ from unittest import mock
 from hephaestus import app_plugins, nodes, workflow
 from hephaestus.components.installer import catalog
 from hephaestus.providers import default_registry
+from hephaestus.providers.node_worker import WORKER
 
 PACK = '''import apollo
 
@@ -136,6 +140,42 @@ class AppPluginTest(unittest.TestCase):
         record["files"][path] = hashlib.sha256(text.encode()).hexdigest()
         record["hash"] = hashlib.sha256(text.encode()).hexdigest()
         (self.root / "hello.json").write_text(json.dumps(record))
+
+    def test_the_packages_a_plugin_brought_can_be_imported(self):
+        plugins = self.root / "plugins"
+        plugins.mkdir()
+        self.root, data = plugins, self.root
+        packages = data / "plugin-packages" / "hello"
+        packages.mkdir(parents=True)
+        (packages / "brought_by_hello.py").write_text("WORD = 'packaged'")
+        self.install()
+        before = list(sys.path)
+
+        def restore():
+            sys.path[:] = before
+            sys.modules.pop("brought_by_hello", None)
+
+        self.addCleanup(restore)
+        with mock.patch.dict(os.environ, {"APOLLO_PLUGIN_DIR": str(plugins)}):
+            self.assertEqual(app_plugins.package_folders(), [str(packages)])
+            self.assertEqual(importlib.import_module("brought_by_hello").WORD, "packaged")
+
+            # A node's process is started apart, and is told where they are.
+            out = data / "out"
+            request = {"paths": app_plugins.package_folders(), "out": str(out), "result": str(data / "result.json"),
+                       "packs": {"p": str(data)}, "nodes": [
+                           {"id": "n", "class": "Read", "pack": "p", "module": "read", "params": {},
+                            "inputs": {}, "function": "run", "outputs": [["word", True]]}]}
+            (data / "read.py").write_text(
+                "import apollo, brought_by_hello\n"
+                "class Read(apollo.Node):\n"
+                "    def run(self):\n"
+                "        (self.work_dir / 'word.txt').write_text(brought_by_hello.WORD)\n"
+                "        return (self.work_dir / 'word.txt',)\n")
+            (data / "request.json").write_text(json.dumps(request))
+            subprocess.run([sys.executable, "-I", "-B", WORKER, data / "request.json"], check=True,
+                           capture_output=True)
+            self.assertEqual((out / "n" / "word.txt").read_text(), "packaged")
 
 
 if __name__ == "__main__":
