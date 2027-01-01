@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, server routes
+
+In the template (branch `feat/plugin-server`): a plugin's `server.package` with
+`register(plugin)` adds routes under `/api/plugins/<name>/`, signed-in only, with no restart.
+Plugins import app things from `prometheus.plugin_api`; only approved files are imported
+(`prometheus/plugin_host.py`). Still to do: tools and events; jobs, CLI commands, database
+tables; the engine part; installing requirements and Python packages; plugin translations;
+Apollo taking the template update.
+
 ## 2027-01-01: restructure, phase 5a, plugins, CSS and build kit
 
 In the template (branch `feat/plugin-build`): `pnpm build-plugin <folder>` builds a plugin's
