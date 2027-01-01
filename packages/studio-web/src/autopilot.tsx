@@ -7,7 +7,7 @@ import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 
 import { studio } from "@workspace/studio-web/api"
-import type { Overview, Task } from "@/lib/studio/types"
+import type { Autopilot, Task } from "@workspace/studio-web/types/tasks"
 import { failed, Muted } from "@workspace/studio-web/ui"
 
 /** The open game's switch for tasks that start by themselves. */
@@ -15,10 +15,10 @@ export function AutoSwitch({
   autopilot,
   reload,
 }: {
-  autopilot: Overview["autopilot"]
+  autopilot: Autopilot | undefined
   reload: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <div className="flex items-start gap-3">
       <Switch
@@ -46,7 +46,7 @@ export function AutoSwitch({
 
 /** Where a task that started by itself is, and what the reviewer said. */
 export function AutoState({ auto }: { auto: NonNullable<Task["auto"]> }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <div className="grid justify-items-start gap-1 py-1 text-sm">
       <Badge variant={auto.stage === "stopped" ? "destructive" : "secondary"}>

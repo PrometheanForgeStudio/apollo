@@ -16,11 +16,11 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { Confirm } from "@workspace/studio-web/ui"
-import type { Task, TeamRole } from "@/lib/studio/types"
-import { AgentTab } from "@/components/studio/board-sheet/agent-tab"
-import { DetailsTab } from "@/components/studio/board-sheet/details-tab"
-import { LinkedAssets } from "@/components/studio/board-sheet/linked-assets"
-import type { Change } from "@/components/studio/board-sheet/types"
+import type { Task, TeamRole } from "@workspace/studio-web/types/tasks"
+import { AgentTab } from "@workspace/studio-web/board/agent-tab"
+import { DetailsTab } from "@workspace/studio-web/board/details-tab"
+import { LinkedAssets } from "@workspace/studio-web/board/linked-assets"
+import type { Change } from "@workspace/studio-web/board/types"
 
 export function TaskSheet({
   task,
@@ -32,6 +32,7 @@ export function TaskSheet({
   start,
   stop,
   send,
+  reviewHref,
 }: {
   task: Task
   tasks: Task[]
@@ -42,8 +43,9 @@ export function TaskSheet({
   start: () => void
   stop: () => void
   send: (text: string) => Promise<boolean>
+  reviewHref: (build: string) => string
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [deleting, setDeleting] = React.useState(false)
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
@@ -77,7 +79,13 @@ export function TaskSheet({
               <LinkedAssets task={task} change={change} />
             </TabsContent>
             <TabsContent value="agent" className="pt-2">
-              <AgentTab task={task} start={start} stop={stop} send={send} />
+              <AgentTab
+                task={task}
+                start={start}
+                stop={stop}
+                send={send}
+                reviewHref={reviewHref}
+              />
             </TabsContent>
           </Tabs>
         </div>

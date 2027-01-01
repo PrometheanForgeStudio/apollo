@@ -1,3 +1,135 @@
 {
-  "failed": "這沒有奏效"
+  "failed": "這沒有奏效",
+  "overview": {
+    "noFolder": "開啟資料夾以儲存遊戲說明和任務。",
+    "status": {
+      "todo": "待辦",
+      "doing": "進行中",
+      "done": "完成"
+    },
+    "statusOf": "{{title}} 的狀態",
+    "criteriaAdd": "新增驗收標準",
+    "criteriaEdit": "編輯標準",
+    "criteriaOf": "{{title}} 的驗收標準",
+    "criteriaPlaceholder": "要使其運作，必須為真的條件是什麼？ 每行一條。",
+    "roleOf": "誰負責 {{title}}",
+    "noRole": "無角色",
+    "dependsOf": "{{title}} 等待什麼",
+    "addDependency": "等待…",
+    "removeDependency": "停止等待 {{title}}",
+    "waitsFor": "等待 {{title}}",
+    "after": "{{title}} 之後",
+    "blocked": "已封鎖"
+  },
+  "build": {
+    "title": "建構"
+  },
+  "board": {
+    "title": "看板",
+    "description": "來自 apollo/tasks.json 的遊戲任務。",
+    "columns": {
+      "backlog": "待辦",
+      "progress": "進行中",
+      "agent": "代理執行中",
+      "review": "審查",
+      "done": "已完成"
+    },
+    "empty": "目前沒有內容",
+    "new": "新任務",
+    "taskTitle": "標題",
+    "detail": "說明",
+    "priority": "優先順序",
+    "noPriority": "無優先順序",
+    "priorities": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "assignee": "負責人",
+    "search": "搜尋任務（⌘K 或 Ctrl+K）",
+    "all": "全部",
+    "roles": "依角色篩選",
+    "anyPriority": "任何優先順序",
+    "anyone": "任何人",
+    "drag": "移動 {{title}}",
+    "open_task": "開啟 {{title}}",
+    "create": "建立",
+    "agent": {
+      "running": "處理中",
+      "waiting": "等待你處理",
+      "failed": "回覆失敗",
+      "replied": "可以審查"
+    },
+    "steps": "計畫步驟 {{done}}/{{total}}",
+    "stop": "停止代理",
+    "subtaskCount": "子任務 {{done}}/{{total}}",
+    "criteriaCount_one": "{{count}} 項標準",
+    "criteriaCount_other": "{{count}} 項標準",
+    "noteCount_one": "{{count}} 則備註",
+    "noteCount_other": "{{count}} 則備註",
+    "assetCount_one": "{{count}} 個資產",
+    "assetCount_other": "{{count}} 個資產",
+    "startTitle": "要讓代理開始處理此任務嗎？",
+    "startDescription": "會建立遊戲的一個分支，並將任務傳給助理的預設模型。一般模型無法編輯檔案：若需要編輯，請將 Claude Code 等代理設為預設。",
+    "start": "啟動代理",
+    "started": "代理已接手任務",
+    "refused": {
+      "waits": "此任務正在等待其他尚未完成的任務",
+      "blocked": "其分支測試失敗次數過多：開啟審查，讓代理再試一次",
+      "running": "代理仍在處理：請先停止它",
+      "branch": "任務已有分支：在審查中捨棄該分支後才能移回",
+      "merge": "任務已有分支：請在審查中合併",
+      "review": "只有代理完成的工作才會進入審查",
+      "replied": "代理已回覆：請從任務中再傳一則訊息"
+    },
+    "tabs": {
+      "details": "詳細資料",
+      "assets": "連結的資產",
+      "agent": "代理"
+    },
+    "subtasks": "子任務",
+    "newSubtask": "新子任務",
+    "removeSubtask": "移除 {{title}}",
+    "criteria": "驗收標準",
+    "notes": "試玩備註",
+    "linkAsset": "連結資產…",
+    "unlink": "取消連結 {{name}}",
+    "noAssets": "沒有連結的資產。",
+    "missingAsset": "{{id}}（不在資源庫中）",
+    "noAgent": "尚未要求任何代理處理此任務。",
+    "activity": "最近的工具呼叫",
+    "noActivity": "尚無工具呼叫。",
+    "chat": "開啟聊天",
+    "review": "審查並合併",
+    "prompt": "告訴代理要改什麼",
+    "send": "傳送",
+    "sent": "已傳送",
+    "failed": "伺服器拒絕了要求",
+    "delete": "刪除任務",
+    "deleteTitle": "要刪除此任務嗎？",
+    "deleteDescription": "它會從 apollo/tasks.json 中移除。"
+  },
+  "auto": {
+    "switch": "自動開始就緒的任務",
+    "help": "一次一個，各自在獨立分支上進行，並由第二個代理審查。動作核准與合併仍由你決定。會耗用模型呼叫。",
+    "said": "對話內容",
+    "waiting": "正在其聊天中等你",
+    "stage": {
+      "building": "建置中",
+      "reviewing": "審查中",
+      "ready": "審查者已通過：換你了",
+      "stopped": "已停止"
+    },
+    "reason": {
+      "no_changes": "已停止：代理未做任何變更",
+      "tests_blocked": "已停止：測試持續失敗",
+      "stopped_by_you": "已停止：你中止了回覆",
+      "interrupted": "已停止：回覆被中斷",
+      "reply_failed": "已停止：回覆失敗",
+      "no_verdict": "已停止：審查者未給出結論",
+      "reviewer_changed": "已停止：審查者變更了檔案",
+      "rounds": "已停止：審查者仍不通過",
+      "discarded": "分支已捨棄"
+    }
+  }
 }

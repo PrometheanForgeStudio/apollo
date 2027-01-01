@@ -7,11 +7,11 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
-import type { Task } from "@/lib/studio/types"
-import type { Change } from "./types"
+import type { Task } from "@workspace/studio-web/types/tasks"
+import type { Change } from "@workspace/studio-web/board/types"
 
 export function Subtasks({ task, change }: { task: Task; change: Change }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [title, setTitle] = React.useState("")
   const items = task.subtasks ?? []
   return (

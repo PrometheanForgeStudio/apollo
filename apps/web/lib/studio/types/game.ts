@@ -1,4 +1,5 @@
-import type { CriterionCheck, Task } from "./tasks"
+import type {
+  Autopilot, CriterionCheck, Task } from "@workspace/studio-web/types/tasks"
 
 /** Which code a run used. */
 export type Code = { commit: string; tree: string; uncommitted: boolean }
@@ -81,7 +82,7 @@ export type Overview = {
   brief: string
   tasks: Task[]
   /** Whether ready tasks start by themselves, and what keeps them from it. */
-  autopilot?: { on: boolean; problem: string }
+  autopilot?: Autopilot
   /** How the newest tests, export and played build ended. */
   last: Partial<Record<"tests" | "export" | "build", Result>>
 }

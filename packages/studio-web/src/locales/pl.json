@@ -1,3 +1,141 @@
 {
-  "failed": "To nie zadziałało"
+  "failed": "To nie zadziałało",
+  "overview": {
+    "noFolder": "Otwórz folder, aby przechowywać opis i zadania ze swoją grą.",
+    "status": {
+      "todo": "Do zrobienia",
+      "doing": "W toku",
+      "done": "Zrobione"
+    },
+    "statusOf": "Status {{title}}",
+    "criteriaAdd": "Dodaj kryteria akceptacji",
+    "criteriaEdit": "Edytuj kryteria",
+    "criteriaOf": "Kryteria akceptacji {{title}}",
+    "criteriaPlaceholder": "Co musi być prawdą, żeby to działało? Jedno w wierszu.",
+    "roleOf": "Kto robi {{title}}",
+    "noRole": "Brak roli",
+    "dependsOf": "Czego {{title}} czeka",
+    "addDependency": "Czekaj na…",
+    "removeDependency": "Przestań czekać na {{title}}",
+    "waitsFor": "Czeka na {{title}}",
+    "after": "Po {{title}}",
+    "blocked": "Zablokowane"
+  },
+  "build": {
+    "title": "Kompilacja"
+  },
+  "board": {
+    "title": "Tablica",
+    "description": "Zadania gry, z apollo/tasks.json.",
+    "columns": {
+      "backlog": "Zaległe",
+      "progress": "W toku",
+      "agent": "Agent pracuje",
+      "review": "Przegląd",
+      "done": "Gotowe"
+    },
+    "empty": "Nic tu nie ma",
+    "new": "Nowe zadanie",
+    "taskTitle": "Tytuł",
+    "detail": "Opis",
+    "priority": "Priorytet",
+    "noPriority": "Bez priorytetu",
+    "priorities": {
+      "low": "Niski",
+      "medium": "Średni",
+      "high": "Wysoki"
+    },
+    "assignee": "Osoba",
+    "search": "Szukaj zadań (⌘K lub Ctrl+K)",
+    "all": "Wszystkie",
+    "roles": "Filtruj według roli",
+    "anyPriority": "Dowolny priorytet",
+    "anyone": "Ktokolwiek",
+    "drag": "Przenieś {{title}}",
+    "open_task": "Otwórz {{title}}",
+    "create": "Utwórz",
+    "agent": {
+      "running": "Pracuje",
+      "waiting": "Czeka na ciebie",
+      "failed": "Odpowiedź nieudana",
+      "replied": "Gotowe do przeglądu"
+    },
+    "steps": "{{done}} z {{total}} kroków planu",
+    "stop": "Zatrzymaj agenta",
+    "subtaskCount": "{{done}}/{{total}} podzadań",
+    "criteriaCount_one": "{{count}} kryterium",
+    "criteriaCount_other": "{{count}} kryterium",
+    "noteCount_one": "{{count}} notatka",
+    "noteCount_other": "{{count}} notatki",
+    "assetCount_one": "{{count}} zasób",
+    "assetCount_other": "{{count}} zasobu",
+    "startTitle": "Uruchomić agenta dla tego zadania?",
+    "startDescription": "Tworzy gałąź gry i wysyła zadanie do domyślnego modelu asystenta. Zwykły model nie może edytować plików: jeśli ma to robić, wybierz jako domyślnego agenta, np. Claude Code.",
+    "start": "Uruchom agenta",
+    "started": "Agent ma zadanie",
+    "refused": {
+      "waits": "To zadanie czeka na inne, które nie są gotowe",
+      "blocked": "Jego gałąź zbyt często nie przechodziła testów: otwórz przegląd i pozwól agentom spróbować ponownie",
+      "running": "Agent wciąż nad nim pracuje: najpierw go zatrzymaj",
+      "branch": "Ma gałąź: odrzuć ją w przeglądzie, aby je cofnąć",
+      "merge": "Ma gałąź: scal ją z poziomu przeglądu",
+      "review": "Do Przeglądu trafia tylko ukończona praca agenta",
+      "replied": "Agent już odpowiedział: wyślij mu kolejną wiadomość z zadania"
+    },
+    "tabs": {
+      "details": "Szczegóły",
+      "assets": "Powiązane zasoby",
+      "agent": "Agent"
+    },
+    "subtasks": "Podzadania",
+    "newSubtask": "Nowe podzadanie",
+    "removeSubtask": "Usuń {{title}}",
+    "criteria": "Kryteria akceptacji",
+    "notes": "Notatki z gry",
+    "linkAsset": "Powiąż zasób…",
+    "unlink": "Odłącz {{name}}",
+    "noAssets": "Brak powiązanych zasobów.",
+    "missingAsset": "{{id}} (brak w bibliotece)",
+    "noAgent": "Żaden agent nie został jeszcze poproszony o pracę nad tym zadaniem.",
+    "activity": "Ostatnie wywołania narzędzi",
+    "noActivity": "Nie ma jeszcze wywołań narzędzi.",
+    "chat": "Otwórz czat",
+    "review": "Przejrzyj i scal",
+    "prompt": "Napisz agentowi, co zmienić",
+    "send": "Wyślij",
+    "sent": "Wysłano",
+    "failed": "Serwer odmówił",
+    "delete": "Usuń zadanie",
+    "deleteTitle": "Usunąć to zadanie?",
+    "deleteDescription": "Zostanie usunięte z apollo/tasks.json.",
+    "criteriaCount_few": "{{count}} kryteria",
+    "criteriaCount_many": "{{count}} kryteriów",
+    "noteCount_few": "{{count}} notatki",
+    "noteCount_many": "{{count}} notatek",
+    "assetCount_few": "{{count}} zasoby",
+    "assetCount_many": "{{count}} zasobów"
+  },
+  "auto": {
+    "switch": "Samodzielnie uruchamiaj gotowe zadania",
+    "help": "Po jednym, każde na własnej gałęzi i sprawdzone przez drugiego agenta. Nadal to ty zatwierdzasz działania i scalasz. Zużywa wywołania modelu.",
+    "said": "Co zostało powiedziane",
+    "waiting": "Czeka na ciebie w swoim czacie",
+    "stage": {
+      "building": "W budowie",
+      "reviewing": "W przeglądzie",
+      "ready": "Recenzent zatwierdził: twoja kolej",
+      "stopped": "Zatrzymane"
+    },
+    "reason": {
+      "no_changes": "Zatrzymane: agent nic nie zmienił",
+      "tests_blocked": "Zatrzymane: testy wciąż nie przechodzą",
+      "stopped_by_you": "Zatrzymane: przerwano przez ciebie odpowiedź",
+      "interrupted": "Zatrzymane: odpowiedź została urwana",
+      "reply_failed": "Zatrzymane: odpowiedź się nie powiodła",
+      "no_verdict": "Zatrzymane: recenzent nie wydał werdyktu",
+      "reviewer_changed": "Zatrzymane: recenzent zmienił pliki",
+      "rounds": "Zatrzymane: recenzent nadal to odrzuca",
+      "discarded": "Gałąź odrzucona"
+    }
+  }
 }

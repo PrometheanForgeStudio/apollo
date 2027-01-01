@@ -1064,19 +1064,7 @@
         "done": "Fait"
       },
       "statusOf": "État de {{title}}",
-      "remove": "Retirer {{title}}",
-      "criteriaAdd": "Ajouter des critères d'acceptation",
-      "criteriaEdit": "Modifier les critères",
-      "criteriaOf": "Critères d'acceptation de {{title}}",
-      "criteriaPlaceholder": "Que doit-il être vrai pour que cela marche ? Un par ligne.",
-      "roleOf": "Qui fait {{title}}",
-      "noRole": "Aucun rôle",
-      "dependsOf": "Ce que {{title}} attend",
-      "addDependency": "Attend…",
-      "removeDependency": "Arrêter d'attendre {{title}}",
-      "waitsFor": "Attend {{title}}",
-      "after": "Après {{title}}",
-      "blocked": "Bloqué"
+      "remove": "Retirer {{title}}"
     },
     "build": {
       "title": "Build",
@@ -1202,113 +1190,7 @@
       "confirmAction": "L'exécuter"
     },
     "board": {
-      "open": "Ouvrir le tableau",
-      "title": "Tableau",
-      "description": "Les tâches du jeu, depuis apollo/tasks.json.",
-      "columns": {
-        "backlog": "Backlog",
-        "progress": "En cours",
-        "agent": "Agent au travail",
-        "review": "Relecture",
-        "done": "Terminé"
-      },
-      "empty": "Rien ici",
-      "new": "Nouvelle tâche",
-      "taskTitle": "Titre",
-      "detail": "Description",
-      "priority": "Priorité",
-      "noPriority": "Aucune priorité",
-      "priorities": {
-        "low": "Basse",
-        "medium": "Moyenne",
-        "high": "Haute"
-      },
-      "assignee": "Personne",
-      "search": "Rechercher des tâches (⌘K ou Ctrl+K)",
-      "all": "Toutes",
-      "roles": "Filtrer par rôle",
-      "anyPriority": "Toute priorité",
-      "anyone": "N'importe qui",
-      "drag": "Déplacer {{title}}",
-      "open_task": "Ouvrir {{title}}",
-      "create": "Créer",
-      "agent": {
-        "running": "Au travail",
-        "waiting": "Vous attend",
-        "failed": "Réponse échouée",
-        "replied": "Prêt pour la relecture"
-      },
-      "steps": "{{done}} étapes du plan sur {{total}}",
-      "stop": "Arrêter l'agent",
-      "subtaskCount": "{{done}}/{{total}} sous-tâches",
-      "criteriaCount_one": "{{count}} critère",
-      "criteriaCount_other": "{{count}} critères",
-      "noteCount_one": "{{count}} note",
-      "noteCount_other": "{{count}} notes",
-      "assetCount_one": "{{count}} actif",
-      "assetCount_other": "{{count}} actifs",
-      "startTitle": "Lancer un agent sur cette tâche ?",
-      "startDescription": "Crée une branche du jeu et envoie la tâche au modèle par défaut de l'assistant. Un simple modèle ne peut pas modifier de fichiers : choisissez un agent comme Claude Code par défaut s'il doit le faire.",
-      "start": "Lancer l'agent",
-      "started": "L'agent a la tâche",
-      "refused": {
-        "waits": "Cette tâche en attend d'autres qui ne sont pas terminées",
-        "blocked": "Sa branche a trop souvent échoué aux tests : ouvrez la relecture et laissez les agents réessayer",
-        "running": "Son agent travaille encore dessus : arrêtez-le d'abord",
-        "branch": "Elle a une branche : abandonnez-la depuis la relecture pour la faire revenir",
-        "merge": "Elle a une branche : fusionnez-la depuis la relecture",
-        "review": "Seul le travail terminé d'un agent arrive en Relecture",
-        "replied": "Son agent a déjà répondu : envoyez-lui un autre message depuis la tâche"
-      },
-      "tabs": {
-        "details": "Détails",
-        "assets": "Actifs liés",
-        "agent": "Agent"
-      },
-      "subtasks": "Sous-tâches",
-      "newSubtask": "Nouvelle sous-tâche",
-      "removeSubtask": "Retirer {{title}}",
-      "criteria": "Critères d'acceptation",
-      "notes": "Notes issues du jeu",
-      "linkAsset": "Lier un actif…",
-      "unlink": "Délier {{name}}",
-      "noAssets": "Aucun actif lié.",
-      "missingAsset": "{{id}} (absent de la bibliothèque)",
-      "noAgent": "Aucun agent n'a été chargé de cette tâche.",
-      "activity": "Derniers appels d'outils",
-      "noActivity": "Aucun appel d'outil pour l'instant.",
-      "chat": "Ouvrir la discussion",
-      "review": "Relire et fusionner",
-      "prompt": "Dites à l'agent quoi changer",
-      "send": "Envoyer",
-      "sent": "Envoyé",
-      "failed": "Le serveur a refusé",
-      "delete": "Supprimer la tâche",
-      "deleteTitle": "Supprimer cette tâche ?",
-      "deleteDescription": "Elle est retirée de apollo/tasks.json."
-    },
-    "auto": {
-      "switch": "Lancer automatiquement les tâches prêtes",
-      "help": "Une à la fois, chacune sur sa branche et relue par un second agent. Vous approuvez toujours les actions et la fusion. Consomme des appels au modèle.",
-      "said": "Ce qui a été dit",
-      "waiting": "Vous attend dans sa discussion",
-      "stage": {
-        "building": "En cours de réalisation",
-        "reviewing": "En cours de relecture",
-        "ready": "Approuvé par le relecteur : à vous",
-        "stopped": "Arrêté"
-      },
-      "reason": {
-        "no_changes": "Arrêté : l'agent n'a rien modifié",
-        "tests_blocked": "Arrêté : ses tests échouent toujours",
-        "stopped_by_you": "Arrêté : vous avez interrompu la réponse",
-        "interrupted": "Arrêté : la réponse a été coupée",
-        "reply_failed": "Arrêté : la réponse a échoué",
-        "no_verdict": "Arrêté : le relecteur n'a pas rendu de verdict",
-        "reviewer_changed": "Arrêté : le relecteur a modifié des fichiers",
-        "rounds": "Arrêté : le relecteur la refuse toujours",
-        "discarded": "Branche abandonnée"
-      }
+      "open": "Ouvrir le tableau"
     },
     "workflows": {
       "heading": "Flux",

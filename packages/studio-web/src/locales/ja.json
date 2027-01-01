@@ -1,3 +1,135 @@
 {
-  "failed": "これは動作しませんでした"
+  "failed": "これは動作しませんでした",
+  "overview": {
+    "noFolder": "ゲームの説明とタスクを保存するためにフォルダーを開いてください。",
+    "status": {
+      "todo": "未完了",
+      "doing": "進行中",
+      "done": "完了"
+    },
+    "statusOf": "{{title}} のステータス",
+    "criteriaAdd": "受入れ基準を追加",
+    "criteriaEdit": "基準を編集",
+    "criteriaOf": "{{title}} の受入れ基準",
+    "criteriaPlaceholder": "これが動作するために真でなければならないことは何ですか？ 1 行につき 1 つ。",
+    "roleOf": "{{title}} を担当するのは誰",
+    "noRole": "役割なし",
+    "dependsOf": "{{title}} が待っているもの",
+    "addDependency": "待機する…",
+    "removeDependency": "{{title}} の待機を停止",
+    "waitsFor": "{{title}} を待機中",
+    "after": "{{title}} の後",
+    "blocked": "ブロック済み"
+  },
+  "build": {
+    "title": "ビルド"
+  },
+  "board": {
+    "title": "ボード",
+    "description": "apollo/tasks.json にあるゲームのタスクです。",
+    "columns": {
+      "backlog": "バックログ",
+      "progress": "進行中",
+      "agent": "エージェント実行中",
+      "review": "レビュー",
+      "done": "完了"
+    },
+    "empty": "何もありません",
+    "new": "新しいタスク",
+    "taskTitle": "タイトル",
+    "detail": "説明",
+    "priority": "優先度",
+    "noPriority": "優先度なし",
+    "priorities": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "assignee": "担当者",
+    "search": "タスクを検索（⌘K または Ctrl+K）",
+    "all": "すべて",
+    "roles": "役割で絞り込む",
+    "anyPriority": "すべての優先度",
+    "anyone": "全員",
+    "drag": "{{title}} を移動",
+    "open_task": "{{title}} を開く",
+    "create": "作成",
+    "agent": {
+      "running": "作業中",
+      "waiting": "あなたを待っています",
+      "failed": "返信に失敗",
+      "replied": "レビュー待ち"
+    },
+    "steps": "計画ステップ {{total}} 件中 {{done}} 件",
+    "stop": "エージェントを停止",
+    "subtaskCount": "サブタスク {{done}}/{{total}}",
+    "criteriaCount_one": "基準 {{count}} 件",
+    "criteriaCount_other": "基準 {{count}} 件",
+    "noteCount_one": "ノート {{count}} 件",
+    "noteCount_other": "ノート {{count}} 件",
+    "assetCount_one": "アセット {{count}} 件",
+    "assetCount_other": "アセット {{count}} 件",
+    "startTitle": "このタスクでエージェントを開始しますか？",
+    "startDescription": "ゲームのブランチを作成し、アシスタントの既定モデルにタスクを送ります。通常のモデルはファイルを編集できません。編集させる場合は、Claude Code などのエージェントを既定にしてください。",
+    "start": "エージェントを開始",
+    "started": "エージェントがタスクを受け取りました",
+    "refused": {
+      "waits": "このタスクは未完了の他のタスクを待っています",
+      "blocked": "ブランチがテストに何度も失敗しました。レビューを開いて、エージェントに再挑戦させてください",
+      "running": "エージェントがまだ作業中です。先に停止してください",
+      "branch": "ブランチがあります。戻すにはレビューから破棄してください",
+      "merge": "ブランチがあります。レビューからマージしてください",
+      "review": "レビューに入るのはエージェントが完了した作業だけです",
+      "replied": "エージェントは返信済みです。タスクから別のメッセージを送ってください"
+    },
+    "tabs": {
+      "details": "詳細",
+      "assets": "関連アセット",
+      "agent": "エージェント"
+    },
+    "subtasks": "サブタスク",
+    "newSubtask": "新しいサブタスク",
+    "removeSubtask": "{{title}} を削除",
+    "criteria": "受入れ基準",
+    "notes": "プレイ時のノート",
+    "linkAsset": "アセットを関連付ける…",
+    "unlink": "{{name}} の関連付けを解除",
+    "noAssets": "関連アセットはありません。",
+    "missingAsset": "{{id}}（ライブラリにありません）",
+    "noAgent": "このタスクはまだどのエージェントにも依頼されていません。",
+    "activity": "最近のツール呼び出し",
+    "noActivity": "ツール呼び出しはまだありません。",
+    "chat": "チャットを開く",
+    "review": "レビューしてマージ",
+    "prompt": "変更内容をエージェントに伝える",
+    "send": "送信",
+    "sent": "送信しました",
+    "failed": "サーバーが拒否しました",
+    "delete": "タスクを削除",
+    "deleteTitle": "このタスクを削除しますか？",
+    "deleteDescription": "apollo/tasks.json から削除されます。"
+  },
+  "auto": {
+    "switch": "準備できたタスクを自動で開始する",
+    "help": "一度に 1 件ずつ、それぞれ専用のブランチで実行し、2 つ目のエージェントがレビューします。操作の承認とマージは引き続きあなたが行います。モデル呼び出しを消費します。",
+    "said": "やり取りの内容",
+    "waiting": "チャットであなたを待っています",
+    "stage": {
+      "building": "作成中",
+      "reviewing": "レビュー中",
+      "ready": "レビュー担当が承認：あなたの番です",
+      "stopped": "停止"
+    },
+    "reason": {
+      "no_changes": "停止：エージェントは何も変更しませんでした",
+      "tests_blocked": "停止：テストが失敗し続けています",
+      "stopped_by_you": "停止：あなたが返信を止めました",
+      "interrupted": "停止：返信が途切れました",
+      "reply_failed": "停止：返信に失敗しました",
+      "no_verdict": "停止：レビュー担当が判定を出しませんでした",
+      "reviewer_changed": "停止：レビュー担当がファイルを変更しました",
+      "rounds": "停止：レビュー担当がまだ承認しません",
+      "discarded": "ブランチを破棄しました"
+    }
+  }
 }

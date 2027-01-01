@@ -1025,90 +1025,7 @@
       "editWorkflow": "Edit workflow"
     },
     "board": {
-      "open": "Open board",
-      "title": "Board",
-      "description": "The game's tasks, from apollo/tasks.json.",
-      "columns": {
-        "backlog": "Backlog",
-        "progress": "In progress",
-        "agent": "Agent running",
-        "review": "Review",
-        "done": "Done"
-      },
-      "empty": "Nothing here",
-      "new": "New task",
-      "taskTitle": "Title",
-      "detail": "Description",
-      "priority": "Priority",
-      "noPriority": "No priority",
-      "priorities": {
-        "low": "Low",
-        "medium": "Medium",
-        "high": "High"
-      },
-      "assignee": "Person",
-      "search": "Search tasks (⌘K or Ctrl+K)",
-      "all": "All",
-      "roles": "Filter by role",
-      "anyPriority": "Any priority",
-      "anyone": "Anyone",
-      "drag": "Move {{title}}",
-      "open_task": "Open {{title}}",
-      "create": "Create",
-      "agent": {
-        "running": "Working",
-        "waiting": "Waits for you",
-        "failed": "Reply failed",
-        "replied": "Ready for review"
-      },
-      "steps": "{{done}} of {{total}} plan steps",
-      "stop": "Stop agent",
-      "subtaskCount": "{{done}}/{{total}} subtasks",
-      "criteriaCount_one": "{{count}} criterion",
-      "criteriaCount_other": "{{count}} criteria",
-      "noteCount_one": "{{count}} note",
-      "noteCount_other": "{{count}} notes",
-      "assetCount_one": "{{count}} asset",
-      "assetCount_other": "{{count}} assets",
-      "startTitle": "Start an agent on this task?",
-      "startDescription": "Makes a branch of the game and sends the task to the assistant's default model. A plain model can't edit files: choose an agent such as Claude Code as the default if it should.",
-      "start": "Start agent",
-      "started": "The agent has the task",
-      "refused": {
-        "waits": "This task waits for others that aren't done",
-        "blocked": "Its branch failed its tests too often: open the review and let agents try again",
-        "running": "Its agent is still on it: stop it first",
-        "branch": "It has a branch: discard it from the review to move it back",
-        "merge": "It has a branch: merge it from the review",
-        "review": "Only an agent's finished work lands in Review",
-        "replied": "Its agent already replied: send it another message from the task"
-      },
-      "tabs": {
-        "details": "Details",
-        "assets": "Linked assets",
-        "agent": "Agent"
-      },
-      "subtasks": "Subtasks",
-      "newSubtask": "New subtask",
-      "removeSubtask": "Remove {{title}}",
-      "criteria": "Acceptance criteria",
-      "notes": "Notes from play",
-      "linkAsset": "Link an asset…",
-      "unlink": "Unlink {{name}}",
-      "noAssets": "No assets linked.",
-      "missingAsset": "{{id}} (not in the library)",
-      "noAgent": "No agent has been asked to work on this task.",
-      "activity": "Latest tool calls",
-      "noActivity": "No tool calls yet.",
-      "chat": "Open chat",
-      "review": "Review and merge",
-      "prompt": "Tell the agent what to change",
-      "send": "Send",
-      "sent": "Sent",
-      "failed": "The server refused",
-      "delete": "Delete task",
-      "deleteTitle": "Delete this task?",
-      "deleteDescription": "It is removed from apollo/tasks.json."
+      "open": "Open board"
     },
     "overview": {
       "engine": "Engine",
@@ -1150,19 +1067,7 @@
         "done": "Done"
       },
       "statusOf": "Status of {{title}}",
-      "remove": "Remove {{title}}",
-      "criteriaAdd": "Add acceptance criteria",
-      "criteriaEdit": "Edit criteria",
-      "criteriaOf": "Acceptance criteria of {{title}}",
-      "criteriaPlaceholder": "What has to be true for this to work? One per line.",
-      "roleOf": "Who does {{title}}",
-      "noRole": "No role",
-      "dependsOf": "What {{title}} waits for",
-      "addDependency": "Waits for…",
-      "removeDependency": "Stop waiting for {{title}}",
-      "waitsFor": "Waits for {{title}}",
-      "after": "After {{title}}",
-      "blocked": "Blocked"
+      "remove": "Remove {{title}}"
     },
     "build": {
       "title": "Build",
@@ -1286,29 +1191,6 @@
       "confirmTitle": "Run this branch?",
       "confirmDescription": "It holds code an agent wrote. Running it runs that code with your own user rights: Apollo can't sandbox a game engine.",
       "confirmAction": "Run it"
-    },
-    "auto": {
-      "switch": "Start ready tasks by themselves",
-      "help": "One at a time, each on its own branch and reviewed by a second agent. You still approve actions and merge. Costs model calls.",
-      "said": "What was said",
-      "waiting": "Waiting for you in its chat",
-      "stage": {
-        "building": "Being built",
-        "reviewing": "Being reviewed",
-        "ready": "Reviewer approved: your turn",
-        "stopped": "Stopped"
-      },
-      "reason": {
-        "no_changes": "Stopped: the agent changed nothing",
-        "tests_blocked": "Stopped: its tests keep failing",
-        "stopped_by_you": "Stopped: you stopped the reply",
-        "interrupted": "Stopped: the reply was cut off",
-        "reply_failed": "Stopped: the reply failed",
-        "no_verdict": "Stopped: the reviewer gave no verdict",
-        "reviewer_changed": "Stopped: the reviewer changed files",
-        "rounds": "Stopped: the reviewer still refuses it",
-        "discarded": "Branch discarded"
-      }
     },
     "workflows": {
       "heading": "Workflows",

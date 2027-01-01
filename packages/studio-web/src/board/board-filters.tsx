@@ -7,9 +7,9 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
-import type { Task } from "@/lib/studio/types"
-import { PRIORITIES } from "./columns"
-import type { BoardFilterState } from "./use-board-filters"
+import type { Task } from "@workspace/studio-web/types/tasks"
+import { PRIORITIES } from "@workspace/studio-web/board/columns"
+import type { BoardFilterState } from "@workspace/studio-web/board/use-board-filters"
 
 export function BoardFilters({
   tasks,
@@ -20,7 +20,7 @@ export function BoardFilters({
   titled: (name?: string) => string | undefined
   filters: BoardFilterState
 }) {
-  const { t } = useTranslation(["studio", "common"])
+  const { t } = useTranslation(["studioWeb", "common"])
   const {
     search,
     setSearch,

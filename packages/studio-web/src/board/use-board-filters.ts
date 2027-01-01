@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import type { Task } from "@/lib/studio/types"
+import type { Task } from "@workspace/studio-web/types/tasks"
 
 /** What the board is narrowed to. ⌘K or Ctrl+K goes to the search box. */
 export function useBoardFilters() {

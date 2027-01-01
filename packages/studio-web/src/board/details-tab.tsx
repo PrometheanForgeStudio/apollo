@@ -6,12 +6,12 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
-import { Criteria, Team } from "@/components/dashboard/overview-cards"
-import { PRIORITIES } from "@/components/studio/board/columns"
-import type { Task, TeamRole } from "@/lib/studio/types"
-import { Field } from "./field"
-import { Subtasks } from "./subtasks"
-import type { Change } from "./types"
+import { Criteria, Team } from "@workspace/studio-web/task-editors"
+import { PRIORITIES } from "@workspace/studio-web/board/columns"
+import type { Task, TeamRole } from "@workspace/studio-web/types/tasks"
+import { Field } from "@workspace/studio-web/board/field"
+import { Subtasks } from "@workspace/studio-web/board/subtasks"
+import type { Change } from "@workspace/studio-web/board/types"
 
 export function DetailsTab({
   task,
@@ -26,7 +26,7 @@ export function DetailsTab({
   change: Change
   onDelete: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <>
       <Field

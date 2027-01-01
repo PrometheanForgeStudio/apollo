@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { Progress } from "@workspace/ui/components/progress"
 import { Spinner } from "@workspace/ui/components/spinner"
-import type { Priority, Task } from "@/lib/studio/types"
+import type { Priority, Task } from "@workspace/studio-web/types/tasks"
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <Badge variant={priority === "high" ? "destructive" : "outline"}>
       {t(`board.priorities.${priority}`)}
@@ -16,7 +16,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 }
 
 export function AgentState({ task }: { task: Task }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const agent = task.agent
   if (!agent) return null
   return (

@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { api } from "@workspace/api-client"
+import { api } from "@workspace/assistant/api"
 
 /** The agent's last tool calls in the task's chat, kept up to date while it works. */
 export function useCalls(chat: string | undefined, live: boolean) {

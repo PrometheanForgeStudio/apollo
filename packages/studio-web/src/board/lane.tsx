@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { useDroppable } from "@dnd-kit/core"
 import { Badge } from "@workspace/ui/components/badge"
 import { Muted } from "@workspace/studio-web/ui"
-import type { Column } from "./columns"
+import type { Column } from "@workspace/studio-web/board/columns"
 
 export function Lane({
   column,
@@ -16,7 +16,7 @@ export function Lane({
   count: number
   children: React.ReactNode
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const { setNodeRef, isOver } = useDroppable({ id: column })
   return (
     <section

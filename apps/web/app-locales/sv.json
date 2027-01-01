@@ -1064,19 +1064,7 @@
         "done": "Klar"
       },
       "statusOf": "Status för {{title}}",
-      "remove": "Ta bort {{title}}",
-      "criteriaAdd": "Lägg till acceptanskriterier",
-      "criteriaEdit": "Redigera kriterier",
-      "criteriaOf": "Acceptanskriterier för {{title}}",
-      "criteriaPlaceholder": "Vad måste vara sant för att detta ska fungera? En per rad.",
-      "roleOf": "Vem är ansvarig för {{title}}",
-      "noRole": "Ingen roll",
-      "dependsOf": "Vad {{title}} väntar på",
-      "addDependency": "Vänta…",
-      "removeDependency": "Sluta vänta på {{title}}",
-      "waitsFor": "Väntar på {{title}}",
-      "after": "Efter {{title}}",
-      "blocked": "Blockerad"
+      "remove": "Ta bort {{title}}"
     },
     "build": {
       "title": "Bygg",
@@ -1202,113 +1190,7 @@
       "confirmAction": "Kör"
     },
     "board": {
-      "open": "Öppna tavlan",
-      "title": "Tavla",
-      "description": "Spelets uppgifter, från apollo/tasks.json.",
-      "columns": {
-        "backlog": "Backlog",
-        "progress": "Pågår",
-        "agent": "Agent arbetar",
-        "review": "Granskning",
-        "done": "Klart"
-      },
-      "empty": "Inget här",
-      "new": "Ny uppgift",
-      "taskTitle": "Titel",
-      "detail": "Beskrivning",
-      "priority": "Prioritet",
-      "noPriority": "Ingen prioritet",
-      "priorities": {
-        "low": "Låg",
-        "medium": "Medel",
-        "high": "Hög"
-      },
-      "assignee": "Person",
-      "search": "Sök uppgifter (⌘K eller Ctrl+K)",
-      "all": "Alla",
-      "roles": "Filtrera på roll",
-      "anyPriority": "Valfri prioritet",
-      "anyone": "Vem som helst",
-      "drag": "Flytta {{title}}",
-      "open_task": "Öppna {{title}}",
-      "create": "Skapa",
-      "agent": {
-        "running": "Arbetar",
-        "waiting": "Väntar på dig",
-        "failed": "Svaret misslyckades",
-        "replied": "Redo för granskning"
-      },
-      "steps": "{{done}} av {{total}} plansteg",
-      "stop": "Stoppa agenten",
-      "subtaskCount": "{{done}}/{{total}} deluppgifter",
-      "criteriaCount_one": "{{count}} kriterium",
-      "criteriaCount_other": "{{count}} kriterier",
-      "noteCount_one": "{{count}} anteckning",
-      "noteCount_other": "{{count}} anteckningar",
-      "assetCount_one": "{{count}} tillgång",
-      "assetCount_other": "{{count}} tillgångar",
-      "startTitle": "Starta en agent på den här uppgiften?",
-      "startDescription": "Skapar en gren av spelet och skickar uppgiften till assistentens standardmodell. En vanlig modell kan inte redigera filer: välj en agent som Claude Code som standard om den ska göra det.",
-      "start": "Starta agent",
-      "started": "Agenten har uppgiften",
-      "refused": {
-        "waits": "Uppgiften väntar på andra som inte är klara",
-        "blocked": "Dess gren har underkänts i testerna för ofta: öppna granskningen och låt agenterna försöka igen",
-        "running": "Agenten håller fortfarande på med den: stoppa den först",
-        "branch": "Den har en gren: kasta den från granskningen för att flytta tillbaka",
-        "merge": "Den har en gren: slå ihop den från granskningen",
-        "review": "Bara en agents färdiga arbete hamnar i Granskning",
-        "replied": "Agenten har redan svarat: skicka ett nytt meddelande från uppgiften"
-      },
-      "tabs": {
-        "details": "Detaljer",
-        "assets": "Länkade tillgångar",
-        "agent": "Agent"
-      },
-      "subtasks": "Deluppgifter",
-      "newSubtask": "Ny deluppgift",
-      "removeSubtask": "Ta bort {{title}}",
-      "criteria": "Acceptanskriterier",
-      "notes": "Anteckningar från spelandet",
-      "linkAsset": "Länka en tillgång…",
-      "unlink": "Avlänka {{name}}",
-      "noAssets": "Inga länkade tillgångar.",
-      "missingAsset": "{{id}} (finns inte i biblioteket)",
-      "noAgent": "Ingen agent har ombetts arbeta med uppgiften.",
-      "activity": "Senaste verktygsanropen",
-      "noActivity": "Inga verktygsanrop än.",
-      "chat": "Öppna chatten",
-      "review": "Granska och slå ihop",
-      "prompt": "Säg till agenten vad som ska ändras",
-      "send": "Skicka",
-      "sent": "Skickat",
-      "failed": "Servern nekade",
-      "delete": "Ta bort uppgift",
-      "deleteTitle": "Ta bort den här uppgiften?",
-      "deleteDescription": "Den tas bort ur apollo/tasks.json."
-    },
-    "auto": {
-      "switch": "Starta redo uppgifter av sig själva",
-      "help": "En i taget, var och en på sin egen gren och granskad av en andra agent. Du godkänner fortfarande åtgärder och slår ihop. Kostar modellanrop.",
-      "said": "Vad som sades",
-      "waiting": "Väntar på dig i sin chatt",
-      "stage": {
-        "building": "Byggs",
-        "reviewing": "Granskas",
-        "ready": "Granskaren godkände: din tur",
-        "stopped": "Stoppad"
-      },
-      "reason": {
-        "no_changes": "Stoppad: agenten ändrade ingenting",
-        "tests_blocked": "Stoppad: testerna fortsätter att misslyckas",
-        "stopped_by_you": "Stoppad: du stoppade svaret",
-        "interrupted": "Stoppad: svaret bröts",
-        "reply_failed": "Stoppad: svaret misslyckades",
-        "no_verdict": "Stoppad: granskaren gav inget utslag",
-        "reviewer_changed": "Stoppad: granskaren ändrade filer",
-        "rounds": "Stoppad: granskaren avvisar den fortfarande",
-        "discarded": "Grenen kastad"
-      }
+      "open": "Öppna tavlan"
     },
     "workflows": {
       "heading": "Arbetsflöden",

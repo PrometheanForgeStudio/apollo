@@ -14,29 +14,31 @@ import {
   done,
   failed,
 } from "@workspace/studio-web/ui"
-import { AutoSwitch } from "@/components/studio/autopilot"
-import { TaskSheet } from "@/components/studio/board-sheet"
-import { prepareTask } from "@/components/studio/start-task"
+import { AutoSwitch } from "@workspace/studio-web/autopilot"
+import { TaskSheet } from "@workspace/studio-web/board/task-sheet"
+import type { BoardHost } from "@workspace/studio-web/board/host"
 import { useStudio } from "@workspace/studio-web/api"
-import type { Overview, Task, TeamRole } from "@/lib/studio/types"
-import { BoardFilters } from "@/components/studio/board/board-filters"
+import type {
+  BoardData,
+  Task,
+  TeamRole,
+} from "@workspace/studio-web/types/tasks"
+import { BoardFilters } from "@workspace/studio-web/board/board-filters"
 import {
   columnOf,
   refusal,
   type Column,
-} from "@/components/studio/board/columns"
-import { Lanes } from "@/components/studio/board/lanes"
-import { NewTask } from "@/components/studio/board/new-task"
-import { useBoardFilters } from "@/components/studio/board/use-board-filters"
-import { useTaskActions } from "@/components/studio/board/use-task-actions"
+} from "@workspace/studio-web/board/columns"
+import { Lanes } from "@workspace/studio-web/board/lanes"
+import { NewTask } from "@workspace/studio-web/board/new-task"
+import { useBoardFilters } from "@workspace/studio-web/board/use-board-filters"
+import { useTaskActions } from "@workspace/studio-web/board/use-task-actions"
 
-export function Board() {
-  const { t } = useTranslation(["studio", "common"])
+export function Board({ start, reviewHref }: BoardHost) {
+  const { t } = useTranslation(["studioWeb", "common"])
   const router = useRouter()
   const selected = useSearchParams().get("task")
-  const { data, error, reload } = useStudio<
-    Pick<Overview, "folder" | "brief" | "tasks" | "autopilot">
-  >("/board", 3000)
+  const { data, error, reload } = useStudio<BoardData>("/board", 3000)
   const roles = useStudio<TeamRole[]>("/team").data ?? []
   const filters = useBoardFilters()
   const [adding, setAdding] = React.useState(false)
@@ -105,6 +107,7 @@ export function Board() {
           }}
           start={() => dispatch(current)}
           stop={() => stop(current)}
+          reviewHref={reviewHref}
           send={async (text) => {
             try {
               await send(current.agent!.conversation_id, text)
@@ -135,13 +138,7 @@ export function Board() {
         onConfirm={async () => {
           const task = tasks.find((x) => x.id === starting)
           if (!task) return
-          const { chat, ask } = await prepareTask(
-            t,
-            task,
-            data.brief,
-            data.folder!,
-            true
-          )
+          const { chat, ask } = await start(task, data.brief, data.folder!)
           await send(chat, ask)
           done(t("board.started"))
           reload()

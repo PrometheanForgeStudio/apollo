@@ -1,3 +1,135 @@
 {
-  "failed": "Isso não funcionou"
+  "failed": "Isso não funcionou",
+  "overview": {
+    "noFolder": "Abra uma pasta para guardar uma descrição e tarefas com o seu jogo.",
+    "status": {
+      "todo": "Por fazer",
+      "doing": "A fazer",
+      "done": "Feito"
+    },
+    "statusOf": "Estado de {{title}}",
+    "criteriaAdd": "Adicionar critérios de aceitação",
+    "criteriaEdit": "Editar critérios",
+    "criteriaOf": "Critérios de aceitação de {{title}}",
+    "criteriaPlaceholder": "O que tem de ser verdade para isto funcionar? Um por linha.",
+    "roleOf": "Quem faz {{title}}",
+    "noRole": "Sem papel",
+    "dependsOf": "De quem {{title}} depende",
+    "addDependency": "Esperar por…",
+    "removeDependency": "Parar de esperar {{title}}",
+    "waitsFor": "Espera {{title}}",
+    "after": "Depois de {{title}}",
+    "blocked": "Bloqueado"
+  },
+  "build": {
+    "title": "Build"
+  },
+  "board": {
+    "title": "Quadro",
+    "description": "As tarefas do jogo, de apollo/tasks.json.",
+    "columns": {
+      "backlog": "Backlog",
+      "progress": "Em andamento",
+      "agent": "Agente em execução",
+      "review": "Revisão",
+      "done": "Concluído"
+    },
+    "empty": "Nada aqui",
+    "new": "Nova tarefa",
+    "taskTitle": "Título",
+    "detail": "Descrição",
+    "priority": "Prioridade",
+    "noPriority": "Sem prioridade",
+    "priorities": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "assignee": "Pessoa",
+    "search": "Buscar tarefas (⌘K ou Ctrl+K)",
+    "all": "Todas",
+    "roles": "Filtrar por função",
+    "anyPriority": "Qualquer prioridade",
+    "anyone": "Qualquer pessoa",
+    "drag": "Mover {{title}}",
+    "open_task": "Abrir {{title}}",
+    "create": "Criar",
+    "agent": {
+      "running": "Trabalhando",
+      "waiting": "Esperando por você",
+      "failed": "A resposta falhou",
+      "replied": "Pronto para revisão"
+    },
+    "steps": "{{done}} de {{total}} etapas do plano",
+    "stop": "Parar agente",
+    "subtaskCount": "{{done}}/{{total}} subtarefas",
+    "criteriaCount_one": "{{count}} critério",
+    "criteriaCount_other": "{{count}} critérios",
+    "noteCount_one": "{{count}} nota",
+    "noteCount_other": "{{count}} notas",
+    "assetCount_one": "{{count}} ativo",
+    "assetCount_other": "{{count}} ativos",
+    "startTitle": "Iniciar um agente nesta tarefa?",
+    "startDescription": "Cria uma branch do jogo e envia a tarefa ao modelo padrão do assistente. Um modelo simples não consegue editar arquivos: se precisar, escolha como padrão um agente como o Claude Code.",
+    "start": "Iniciar agente",
+    "started": "O agente está com a tarefa",
+    "refused": {
+      "waits": "Esta tarefa espera por outras que não foram concluídas",
+      "blocked": "A branch dela falhou nos testes vezes demais: abra a revisão e deixe os agentes tentarem de novo",
+      "running": "O agente ainda está nela: pare-o primeiro",
+      "branch": "Ela tem uma branch: descarte-a na revisão para movê-la de volta",
+      "merge": "Ela tem uma branch: faça o merge pela revisão",
+      "review": "Só o trabalho concluído de um agente vai para Revisão",
+      "replied": "O agente já respondeu: envie outra mensagem pela tarefa"
+    },
+    "tabs": {
+      "details": "Detalhes",
+      "assets": "Ativos vinculados",
+      "agent": "Agente"
+    },
+    "subtasks": "Subtarefas",
+    "newSubtask": "Nova subtarefa",
+    "removeSubtask": "Remover {{title}}",
+    "criteria": "Critérios de aceitação",
+    "notes": "Notas das partidas",
+    "linkAsset": "Vincular um ativo…",
+    "unlink": "Desvincular {{name}}",
+    "noAssets": "Nenhum ativo vinculado.",
+    "missingAsset": "{{id}} (não está na biblioteca)",
+    "noAgent": "Nenhum agente foi chamado para trabalhar nesta tarefa.",
+    "activity": "Últimas chamadas de ferramentas",
+    "noActivity": "Nenhuma chamada de ferramenta ainda.",
+    "chat": "Abrir conversa",
+    "review": "Revisar e fazer merge",
+    "prompt": "Diga ao agente o que mudar",
+    "send": "Enviar",
+    "sent": "Enviado",
+    "failed": "O servidor recusou",
+    "delete": "Excluir tarefa",
+    "deleteTitle": "Excluir esta tarefa?",
+    "deleteDescription": "Ela é removida de apollo/tasks.json."
+  },
+  "auto": {
+    "switch": "Iniciar tarefas prontas automaticamente",
+    "help": "Uma de cada vez, cada uma em sua branch e revisada por um segundo agente. Você ainda aprova as ações e o merge. Consome chamadas ao modelo.",
+    "said": "O que foi dito",
+    "waiting": "Esperando por você na conversa dela",
+    "stage": {
+      "building": "Sendo construída",
+      "reviewing": "Em revisão",
+      "ready": "Aprovado pelo revisor: sua vez",
+      "stopped": "Parada"
+    },
+    "reason": {
+      "no_changes": "Parada: o agente não mudou nada",
+      "tests_blocked": "Parada: os testes continuam falhando",
+      "stopped_by_you": "Parada: você interrompeu a resposta",
+      "interrupted": "Parada: a resposta foi cortada",
+      "reply_failed": "Parada: a resposta falhou",
+      "no_verdict": "Parada: o revisor não deu veredito",
+      "reviewer_changed": "Parada: o revisor alterou arquivos",
+      "rounds": "Parada: o revisor ainda a recusa",
+      "discarded": "Branch descartada"
+    }
+  }
 }

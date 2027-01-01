@@ -610,9 +610,15 @@ importers:
 
   packages/studio-web:
     dependencies:
+      '@dnd-kit/core':
+        specifier: ^6.3.1
+        version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@workspace/api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@workspace/assistant':
+        specifier: workspace:*
+        version: link:../assistant
       '@workspace/flow-editor':
         specifier: workspace:*
         version: link:../flow-editor
@@ -622,6 +628,12 @@ importers:
       '@workspace/ui':
         specifier: workspace:*
         version: link:../ui
+      lucide-react:
+        specifier: ^1.92.0
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      next:
+        specifier: 16.5.1
+        version: 16.5.1(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1

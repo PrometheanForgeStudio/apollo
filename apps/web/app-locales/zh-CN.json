@@ -1064,19 +1064,7 @@
         "done": "完成"
       },
       "statusOf": "{{title}} 的状态",
-      "remove": "删除 {{title}}",
-      "criteriaAdd": "添加验收标准",
-      "criteriaEdit": "编辑标准",
-      "criteriaOf": "{{title}} 的验收标准",
-      "criteriaPlaceholder": "要使其工作，必须为真的条件是什么？ 每行一条。",
-      "roleOf": "谁负责 {{title}}",
-      "noRole": "无角色",
-      "dependsOf": "{{title}} 等待什么",
-      "addDependency": "等待…",
-      "removeDependency": "停止等待 {{title}}",
-      "waitsFor": "等待 {{title}}",
-      "after": "{{title}} 之后",
-      "blocked": "已阻止"
+      "remove": "删除 {{title}}"
     },
     "build": {
       "title": "构建",
@@ -1202,113 +1190,7 @@
       "confirmAction": "运行"
     },
     "board": {
-      "open": "打开看板",
-      "title": "看板",
-      "description": "来自 apollo/tasks.json 的游戏任务。",
-      "columns": {
-        "backlog": "待办",
-        "progress": "进行中",
-        "agent": "智能体运行中",
-        "review": "审查",
-        "done": "已完成"
-      },
-      "empty": "暂无内容",
-      "new": "新任务",
-      "taskTitle": "标题",
-      "detail": "描述",
-      "priority": "优先级",
-      "noPriority": "无优先级",
-      "priorities": {
-        "low": "低",
-        "medium": "中",
-        "high": "高"
-      },
-      "assignee": "负责人",
-      "search": "搜索任务（⌘K 或 Ctrl+K）",
-      "all": "全部",
-      "roles": "按角色筛选",
-      "anyPriority": "任意优先级",
-      "anyone": "任何人",
-      "drag": "移动 {{title}}",
-      "open_task": "打开 {{title}}",
-      "create": "创建",
-      "agent": {
-        "running": "工作中",
-        "waiting": "等待你处理",
-        "failed": "回复失败",
-        "replied": "可以审查"
-      },
-      "steps": "计划步骤 {{done}}/{{total}}",
-      "stop": "停止智能体",
-      "subtaskCount": "子任务 {{done}}/{{total}}",
-      "criteriaCount_one": "{{count}} 条标准",
-      "criteriaCount_other": "{{count}} 条标准",
-      "noteCount_one": "{{count}} 条备注",
-      "noteCount_other": "{{count}} 条备注",
-      "assetCount_one": "{{count}} 个资产",
-      "assetCount_other": "{{count}} 个资产",
-      "startTitle": "要让智能体开始处理此任务吗？",
-      "startDescription": "将创建游戏的一个分支，并把任务发送给助手的默认模型。普通模型无法编辑文件：如需编辑，请将 Claude Code 等智能体设为默认。",
-      "start": "启动智能体",
-      "started": "智能体已接手任务",
-      "refused": {
-        "waits": "此任务正在等待其他未完成的任务",
-        "blocked": "其分支测试失败次数过多：打开审查，让智能体再试一次",
-        "running": "智能体仍在处理：请先停止它",
-        "branch": "任务已有分支：在审查中丢弃该分支后才能移回",
-        "merge": "任务已有分支：请在审查中合并",
-        "review": "只有智能体完成的工作才会进入审查",
-        "replied": "智能体已回复：请从任务中再发一条消息"
-      },
-      "tabs": {
-        "details": "详情",
-        "assets": "关联资产",
-        "agent": "智能体"
-      },
-      "subtasks": "子任务",
-      "newSubtask": "新子任务",
-      "removeSubtask": "移除 {{title}}",
-      "criteria": "验收标准",
-      "notes": "试玩备注",
-      "linkAsset": "关联资产…",
-      "unlink": "取消关联 {{name}}",
-      "noAssets": "没有关联资产。",
-      "missingAsset": "{{id}}（不在资源库中）",
-      "noAgent": "尚未让任何智能体处理此任务。",
-      "activity": "最近的工具调用",
-      "noActivity": "还没有工具调用。",
-      "chat": "打开聊天",
-      "review": "审查并合并",
-      "prompt": "告诉智能体要改什么",
-      "send": "发送",
-      "sent": "已发送",
-      "failed": "服务器拒绝了请求",
-      "delete": "删除任务",
-      "deleteTitle": "删除此任务？",
-      "deleteDescription": "它将从 apollo/tasks.json 中移除。"
-    },
-    "auto": {
-      "switch": "自动开始就绪的任务",
-      "help": "一次一个，各自在独立分支上进行，并由第二个智能体审查。操作审批和合并仍由你决定。会消耗模型调用。",
-      "said": "对话内容",
-      "waiting": "正在其聊天中等你",
-      "stage": {
-        "building": "构建中",
-        "reviewing": "审查中",
-        "ready": "审查者已通过：轮到你了",
-        "stopped": "已停止"
-      },
-      "reason": {
-        "no_changes": "已停止：智能体没有做任何改动",
-        "tests_blocked": "已停止：测试一直失败",
-        "stopped_by_you": "已停止：你中止了回复",
-        "interrupted": "已停止：回复被中断",
-        "reply_failed": "已停止：回复失败",
-        "no_verdict": "已停止：审查者未给出结论",
-        "reviewer_changed": "已停止：审查者改动了文件",
-        "rounds": "已停止：审查者仍不通过",
-        "discarded": "分支已丢弃"
-      }
+      "open": "打开看板"
     },
     "workflows": {
       "heading": "工作流",

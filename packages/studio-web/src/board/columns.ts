@@ -1,7 +1,7 @@
 import type { CollisionDetection } from "@dnd-kit/core"
 import { pointerWithin, rectIntersection } from "@dnd-kit/core"
 
-import type { Priority, Task } from "@/lib/studio/types"
+import type { Priority, Task } from "@workspace/studio-web/types/tasks"
 
 export const COLUMNS = [
   "backlog",
