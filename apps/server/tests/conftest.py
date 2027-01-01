@@ -6,8 +6,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic_ai import Tool
 
-# Tests run on the pinned checkout of the engine (`scripts/engine.py`).
-from prometheus import engine_checkout  # noqa: F401
+# Tests run on the pinned checkouts of the plugins (`scripts/plugins.py`).
+from prometheus import plugin_checkouts  # noqa: F401
 
 # isort: split
 from prometheus import features

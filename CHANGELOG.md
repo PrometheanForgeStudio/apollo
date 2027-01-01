@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: muse is a plugin
+
+- Media, 3D and the studio's server side are no longer part of this repository. Apollo installs
+  [muse](https://github.com/PrometheanForgeStudio/muse) v0.1.0, and hephaestus v0.1.1, on its first
+  start after this update, which needs the network once.
+- Working from a checkout: `scripts/engine.py` is now `python3 scripts/plugins.py`.
+
 ## Unreleased: the engine is a plugin
 
 - The engine is no longer part of this repository. Apollo installs

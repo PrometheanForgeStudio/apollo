@@ -1,6 +1,6 @@
 .git
 .dev-data
-.engine
+.plugins
 **/node_modules
 **/.venv
 **/.next

@@ -32,12 +32,12 @@ def named(path: Path) -> set[str]:
 class ProjectBoundaries(unittest.TestCase):
     def test_imports_point_down(self):
         upward, seen = [], 0
-        for own in ("muse", "apollo_games"):  # the engine has its own repository
+        for own in ("apollo_games",):  # the engine and muse have their own repositories
             for path in sorted((PACKAGES / own.removesuffix("_games") / "src").rglob("*.py")):
                 seen += 1
                 upward += [f"{path.relative_to(PACKAGES).as_posix()} -> {module}" for module in sorted(named(path))
                            if RANK[module.split(".")[0]] > RANK[own]]
-        self.assertGreater(seen, 100, "the packages were not found")
+        self.assertGreater(seen, 20, "the packages were not found")
         self.assertEqual([], sorted(set(upward) - KNOWN))
 
 
