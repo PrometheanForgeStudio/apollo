@@ -3,6 +3,7 @@
 import { useTranslation } from "react-i18next"
 
 import { useAuth } from "@workspace/app-shell/auth-provider"
+import { PluginSlot } from "@workspace/plugin-sdk/host"
 import { RecentActivity } from "@workspace/app-shell/dashboard/recent-activity"
 import { UsersCard } from "@workspace/app-shell/dashboard/users-card"
 import { FEATURES } from "@/features"
@@ -28,6 +29,7 @@ export default function DashboardPage() {
         {CARDS.filter((c) => user.is_admin || !c.adminOnly).map(({ Card }, i) => (
           <Card key={i} />
         ))}
+        <PluginSlot name="dashboard" />
       </div>
 
       {user.is_admin && <RecentActivity />}

@@ -128,7 +128,8 @@
     "mcp": "MCP",
     "automation": "Automation",
     "onboarding": "Setup guide",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Plugins"
   },
   "audit": {
     "title": "Audit log",
@@ -189,5 +190,32 @@
     "next": "Next",
     "finish": "Finish",
     "adminOnly": "Only admins can run the setup guide."
+  },
+  "plugins": {
+    "title": "Plugins",
+    "description": "Add functions to the app from a Git repository.",
+    "warning": "A plugin runs with the app's own rights, your files included. Install only what you trust.",
+    "address": "Git address",
+    "ref": "Tag or commit",
+    "look": "Look",
+    "empty": "No plugins installed.",
+    "loadFailed": "Couldn't load the plugins",
+    "failed": "That didn't work",
+    "install": "Install and approve",
+    "update": "Replaces version {{version}}",
+    "details": "Files: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Install these first: {{names}}",
+    "changed": "Files changed: off until approved",
+    "approve": "Approve changes",
+    "approveTitle": "Approve the changed files of {{name}}?",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "Its files are deleted. Data it saved stays.",
+    "removeConfirm": "Remove",
+    "installed": "{{name}} installed",
+    "broken": "{{name}} couldn't show this.",
+    "noPage": "There is no such plugin page.",
+    "server": "Includes code that runs on the server.",
+    "serverFailed": "Its server part didn't start: {{error}}"
   }
 }

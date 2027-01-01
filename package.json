@@ -15,16 +15,21 @@
     "gen:package-api": "node scripts/gen-package-api.mjs",
     "gen:api": "cd apps/server && uv run apollo openapi --output ../../packages/api-client/openapi.json && cd ../.. && pnpm --filter @workspace/api-client generate",
     "test:e2e": "pnpm build && pnpm --filter web test:e2e",
-    "test:e2e:report": "pnpm --filter web test:e2e:report"
+    "test:e2e:report": "pnpm --filter web test:e2e:report",
+    "build-plugin": "node scripts/build-plugin.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.35",
+    "postcss-selector-parser": "^7.2.1",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.14",
-    "typescript": "^5",
-    "@playwright/test": "^1.66.1"
+    "typescript": "^5"
   },
   "packageManager": "pnpm@12.18.0",
   "engines": {

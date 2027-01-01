@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Automação",
     "onboarding": "Guia de configuração",
-    "agent": "Agente"
+    "agent": "Agente",
+    "plugins": "Plugins"
   },
   "audit": {
     "title": "Registro de auditoria",
@@ -185,5 +186,32 @@
     "next": "Avançar",
     "finish": "Concluir",
     "adminOnly": "Só administradores podem usar o guia."
+  },
+  "plugins": {
+    "title": "Plugins",
+    "description": "Adicione funções ao aplicativo a partir de um repositório Git.",
+    "warning": "Um plugin roda com as permissões do aplicativo, incluindo seus arquivos. Instale só o que for de confiança.",
+    "address": "Endereço Git",
+    "ref": "Tag ou commit",
+    "look": "Ver",
+    "empty": "Nenhum plugin instalado.",
+    "loadFailed": "Não foi possível carregar os plugins",
+    "failed": "Não deu certo",
+    "install": "Instalar e aprovar",
+    "update": "Substitui a versão {{version}}",
+    "details": "Arquivos: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Instale primeiro: {{names}}",
+    "changed": "Arquivos alterados: desativado até aprovar",
+    "approve": "Aprovar alterações",
+    "approveTitle": "Aprovar os arquivos alterados de {{name}}?",
+    "remove": "Remover {{name}}",
+    "removeTitle": "Remover {{name}}?",
+    "removeDescription": "Os arquivos são excluídos. Os dados salvos ficam.",
+    "removeConfirm": "Remover",
+    "installed": "{{name}} instalado",
+    "broken": "{{name}} não conseguiu mostrar isto.",
+    "noPage": "Essa página de plugin não existe.",
+    "server": "Inclui código que roda no servidor.",
+    "serverFailed": "A parte do servidor não iniciou: {{error}}"
   }
 }

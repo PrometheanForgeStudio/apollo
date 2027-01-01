@@ -126,7 +126,8 @@
     "mcp": "MCP",
     "automation": "Automazione",
     "onboarding": "Guida alla configurazione",
-    "agent": "Agente"
+    "agent": "Agente",
+    "plugins": "Plugin"
   },
   "audit": {
     "title": "Registro di audit",
@@ -187,5 +188,32 @@
     "next": "Avanti",
     "finish": "Fine",
     "adminOnly": "Solo gli amministratori possono usare la guida."
+  },
+  "plugins": {
+    "title": "Plugin",
+    "description": "Aggiungi funzioni all'app da un repository Git.",
+    "warning": "Un plugin viene eseguito con i permessi dell'app, file compresi. Installa solo ciò di cui ti fidi.",
+    "address": "Indirizzo Git",
+    "ref": "Tag o commit",
+    "look": "Esamina",
+    "empty": "Nessun plugin installato.",
+    "loadFailed": "Impossibile caricare i plugin",
+    "failed": "Non ha funzionato",
+    "install": "Installa e approva",
+    "update": "Sostituisce la versione {{version}}",
+    "details": "File: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Installa prima: {{names}}",
+    "changed": "File modificati: disattivato fino all’approvazione",
+    "approve": "Approva le modifiche",
+    "approveTitle": "Approvare i file modificati di {{name}}?",
+    "remove": "Rimuovi {{name}}",
+    "removeTitle": "Rimuovere {{name}}?",
+    "removeDescription": "I suoi file vengono eliminati. I dati salvati restano.",
+    "removeConfirm": "Rimuovi",
+    "installed": "{{name}} installato",
+    "broken": "{{name}} non è riuscito a mostrare questo.",
+    "noPage": "Questa pagina di plugin non esiste.",
+    "server": "Include codice eseguito sul server.",
+    "serverFailed": "La parte server non si è avviata: {{error}}"
   }
 }

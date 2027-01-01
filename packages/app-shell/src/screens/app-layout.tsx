@@ -1,5 +1,7 @@
 "use client"
 
+import { usePathname } from "next/navigation"
+
 import { AppearanceProvider } from "@workspace/app-shell/settings/appearance-provider"
 import { AppSidebar } from "@workspace/app-shell/app-sidebar"
 import { AuthProvider } from "@workspace/app-shell/auth-provider"
@@ -8,12 +10,18 @@ import { FeatureGate } from "@workspace/app-shell/feature-gate"
 import { OnboardingRedirect } from "@workspace/app-shell/onboarding/onboarding-redirect"
 import { SiteHeader } from "@workspace/app-shell/site-header"
 import { useShell } from "@workspace/app-shell/shell"
+import {
+  PluginLoader,
+  PluginSlot,
+  Replaceable,
+} from "@workspace/plugin-sdk/host"
 import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
 
 // App shell from the shadcn dashboard-01 block. Every signed-in page lives under this
 // layout; /setup and /login have the auth layout.
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { features } = useShell()
+  const pathname = usePathname()
   return (
     <AuthProvider>
       <AppearanceProvider>
@@ -34,7 +42,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 {features.flatMap((f) => f.overlays ?? []).map((Overlay, i) => (
                   <Overlay key={i} />
                 ))}
-                <FeatureGate>{children}</FeatureGate>
+                <PluginLoader />
+                <PluginSlot name="page.top" />
+                <FeatureGate>
+                  <Replaceable path={pathname}>{children}</Replaceable>
+                </FeatureGate>
+                <PluginSlot name="page.bottom" />
               </div>
             </SidebarInset>
             {features.flatMap((f) => f.panels ?? []).map((Panel, i) => (

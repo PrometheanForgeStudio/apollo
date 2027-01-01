@@ -2,6 +2,7 @@
   "extends": "@workspace/typescript-config/react-library.json",
   "compilerOptions": {
     "paths": {
+      "@workspace/plugin-sdk/*": ["../plugin-sdk/src/*"],
       "@workspace/ui/*": [
         "../ui/src/*"
       ],

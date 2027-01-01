@@ -1,0 +1,5 @@
+/* Only this plugin's elements get these. */
+.hello-banner {
+  background: var(--muted);
+  border-inline-start: 4px solid var(--primary);
+}

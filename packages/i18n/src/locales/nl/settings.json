@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Automatisering",
     "onboarding": "Installatiegids",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Plug-ins"
   },
   "audit": {
     "title": "Auditlog",
@@ -185,5 +186,32 @@
     "next": "Volgende",
     "finish": "Voltooien",
     "adminOnly": "Alleen beheerders kunnen de gids doorlopen."
+  },
+  "plugins": {
+    "title": "Plug-ins",
+    "description": "Voeg functies aan de app toe vanuit een Git-repository.",
+    "warning": "Een plug-in draait met de rechten van de app, ook op je bestanden. Installeer alleen wat je vertrouwt.",
+    "address": "Git-adres",
+    "ref": "Tag of commit",
+    "look": "Bekijken",
+    "empty": "Geen plug-ins geïnstalleerd.",
+    "loadFailed": "De plug-ins konden niet worden geladen",
+    "failed": "Dat is niet gelukt",
+    "install": "Installeren en goedkeuren",
+    "update": "Vervangt versie {{version}}",
+    "details": "Bestanden: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Installeer eerst: {{names}}",
+    "changed": "Bestanden gewijzigd: uit tot goedkeuring",
+    "approve": "Wijzigingen goedkeuren",
+    "approveTitle": "De gewijzigde bestanden van {{name}} goedkeuren?",
+    "remove": "{{name}} verwijderen",
+    "removeTitle": "{{name}} verwijderen?",
+    "removeDescription": "De bestanden worden verwijderd. Opgeslagen gegevens blijven.",
+    "removeConfirm": "Verwijderen",
+    "installed": "{{name}} geïnstalleerd",
+    "broken": "{{name}} kon dit niet tonen.",
+    "noPage": "Deze pluginpagina bestaat niet.",
+    "server": "Bevat code die op de server draait.",
+    "serverFailed": "Het serverdeel is niet gestart: {{error}}"
   }
 }

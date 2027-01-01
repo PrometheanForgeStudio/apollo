@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "자동화",
     "onboarding": "설정 안내",
-    "agent": "에이전트"
+    "agent": "에이전트",
+    "plugins": "플러그인"
   },
   "audit": {
     "title": "감사 로그",
@@ -185,5 +186,32 @@
     "next": "다음",
     "finish": "마침",
     "adminOnly": "관리자만 설정 안내를 실행할 수 있어요."
+  },
+  "plugins": {
+    "title": "플러그인",
+    "description": "Git 저장소에서 앱에 기능을 추가합니다.",
+    "warning": "플러그인은 파일 접근을 포함해 앱과 같은 권한으로 실행됩니다. 신뢰하는 것만 설치하세요.",
+    "address": "Git 주소",
+    "ref": "태그 또는 커밋",
+    "look": "살펴보기",
+    "empty": "설치된 플러그인이 없습니다.",
+    "loadFailed": "플러그인을 불러오지 못했습니다",
+    "failed": "작업에 실패했습니다",
+    "install": "설치하고 승인",
+    "update": "버전 {{version}}을(를) 대체합니다",
+    "details": "파일: {{files}} · {{size}} · 커밋 {{commit}}",
+    "missing": "먼저 설치하세요: {{names}}",
+    "changed": "파일 변경됨: 승인 전까지 꺼짐",
+    "approve": "변경 승인",
+    "approveTitle": "{{name}}의 변경된 파일을 승인할까요?",
+    "remove": "{{name}} 제거",
+    "removeTitle": "{{name}}을(를) 제거할까요?",
+    "removeDescription": "파일은 삭제되고 저장한 데이터는 남습니다.",
+    "removeConfirm": "제거",
+    "installed": "{{name}} 설치됨",
+    "broken": "{{name}}에서 이 내용을 표시하지 못했습니다.",
+    "noPage": "해당 플러그인 페이지가 없습니다.",
+    "server": "서버에서 실행되는 코드가 포함되어 있습니다.",
+    "serverFailed": "서버 부분이 시작되지 않았습니다: {{error}}"
   }
 }

@@ -332,6 +332,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plugins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plugins */
+        get: operations["listPlugins"];
+        put?: never;
+        /** Install Plugin */
+        post: operations["installPlugin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plugins/web": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plugin Web
+         * @description What the app loads, for everyone signed in.
+         */
+        get: operations["listPluginWeb"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plugins/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Plugin
+         * @description Fetches a plugin to one side, to be read before it is approved.
+         */
+        post: operations["inspectPlugin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plugins/{name}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Plugin */
+        post: operations["approvePlugin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plugins/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Plugin */
+        delete: operations["removePlugin"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/ai": {
         parameters: {
             query?: never;
@@ -3811,6 +3903,47 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** InstalledPlugin */
+        InstalledPlugin: {
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Sdk
+             * @default 1
+             */
+            sdk: number;
+            /**
+             * Requires
+             * @default []
+             */
+            requires: components["schemas"]["PluginRequirement"][];
+            web?: components["schemas"]["PluginWeb"] | null;
+            server?: components["schemas"]["PluginServer"] | null;
+            /** Address */
+            address: string;
+            /** Ref */
+            ref: string;
+            /** Commit */
+            commit: string;
+            /** Hash */
+            hash: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "approved" | "changed";
+            /** Error */
+            error?: string | null;
+        };
         /** IntegrationIn */
         IntegrationIn: {
             /** Id */
@@ -4159,6 +4292,119 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "in_progress" | "completed" | "cancelled" | "blocked";
+        };
+        /** PluginApproval */
+        PluginApproval: {
+            /** Hash */
+            hash: string;
+        };
+        /**
+         * PluginPlan
+         * @description What installing would add, to be read before it is approved.
+         */
+        PluginPlan: {
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Sdk
+             * @default 1
+             */
+            sdk: number;
+            /**
+             * Requires
+             * @default []
+             */
+            requires: components["schemas"]["PluginRequirement"][];
+            web?: components["schemas"]["PluginWeb"] | null;
+            server?: components["schemas"]["PluginServer"] | null;
+            /** Address */
+            address: string;
+            /** Ref */
+            ref: string;
+            /** Commit */
+            commit: string;
+            /** Hash */
+            hash: string;
+            /** Files */
+            files: number;
+            /** Bytes */
+            bytes: number;
+            /** Missing */
+            missing: components["schemas"]["PluginRequirement"][];
+            /** Installed Version */
+            installed_version: string | null;
+        };
+        /** PluginRequirement */
+        PluginRequirement: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+        };
+        /**
+         * PluginServer
+         * @description The manifest's `server`: what the app's process runs. See prometheus.plugin_host.
+         */
+        PluginServer: {
+            /** Package */
+            package: string;
+        };
+        /** PluginSource */
+        PluginSource: {
+            /** Address */
+            address: string;
+            /** Ref */
+            ref: string;
+        };
+        /**
+         * PluginWeb
+         * @description The manifest's `web`: what the app in the browser loads.
+         */
+        PluginWeb: {
+            /** Script */
+            script: string;
+            /** Style */
+            style?: string | null;
+            /**
+             * Replaces
+             * @default []
+             */
+            replaces: string[];
+        };
+        /**
+         * PluginWebEntry
+         * @description What the app needs to load a plugin.
+         */
+        PluginWebEntry: {
+            /** Script */
+            script: string;
+            /** Style */
+            style?: string | null;
+            /**
+             * Replaces
+             * @default []
+             */
+            replaces: string[];
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /** Hash */
+            hash: string;
         };
         /** ProjectionIn */
         ProjectionIn: {
@@ -5226,6 +5472,172 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPlugins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstalledPlugin"][];
+                };
+            };
+        };
+    };
+    installPlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PluginApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPluginWeb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginWebEntry"][];
+                };
+            };
+        };
+    };
+    inspectPlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PluginSource"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approvePlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PluginApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removePlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

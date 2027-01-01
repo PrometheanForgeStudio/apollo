@@ -12,6 +12,7 @@
     "@workspace/assistant": "workspace:*",
     "@workspace/chat": "workspace:*",
     "@workspace/i18n": "workspace:*",
+    "@workspace/plugin-sdk": "workspace:*",
     "@workspace/ui": "workspace:*",
     "i18next": "^27.2.13",
     "lucide-react": "^1.92.0",

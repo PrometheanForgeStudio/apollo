@@ -1,13 +1,26 @@
 "use client"
 
-import { usePathname } from "next/navigation"
+import * as React from "react"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useTranslation } from "react-i18next"
 
 import { useShell } from "@workspace/app-shell/shell"
 import { APP } from "@workspace/app-shell/app"
 import { useNav } from "@workspace/app-shell/nav"
+import { PluginSlot, usePluginPageTitle } from "@workspace/plugin-sdk/host"
 import { Separator } from "@workspace/ui/components/separator"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
+
+/** A plugin's page is titled by the plugin. */
+function Title({ fallback }: { fallback: string }) {
+  const search = useSearchParams()
+  const pathname = usePathname()
+  const title = usePluginPageTitle(
+    search.get("plugin") ?? "",
+    search.get("page") ?? ""
+  )
+  return (pathname.replace(/\/$/, "") === "/p" && title) || fallback
+}
 
 export function SiteHeader() {
   const pathname = usePathname()
@@ -21,9 +34,12 @@ export function SiteHeader() {
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-2 h-4 data-vertical:self-auto" />
         <h1 className="font-heading text-base font-bold">
-          {titleKey ? t(titleKey) : APP.name}
+          <React.Suspense>
+            <Title fallback={titleKey ? t(titleKey) : APP.name} />
+          </React.Suspense>
         </h1>
         <div className="ml-auto flex items-center gap-2">
+          <PluginSlot name="header" />
           {features.flatMap((f) => f.header ?? []).map((Control, i) => (
             <Control key={i} />
           ))}

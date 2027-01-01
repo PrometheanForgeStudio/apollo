@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "自动化",
     "onboarding": "设置向导",
-    "agent": "代理"
+    "agent": "代理",
+    "plugins": "插件"
   },
   "audit": {
     "title": "审计日志",
@@ -185,5 +186,32 @@
     "next": "下一步",
     "finish": "完成",
     "adminOnly": "只有管理员可以运行设置向导。"
+  },
+  "plugins": {
+    "title": "插件",
+    "description": "从 Git 仓库为应用添加功能。",
+    "warning": "插件以应用的权限运行，包括访问你的文件。只安装你信任的插件。",
+    "address": "Git 地址",
+    "ref": "标签或提交",
+    "look": "查看",
+    "empty": "尚未安装插件。",
+    "loadFailed": "无法加载插件",
+    "failed": "操作未成功",
+    "install": "安装并批准",
+    "update": "替换版本 {{version}}",
+    "details": "文件：{{files}} · {{size}} · 提交 {{commit}}",
+    "missing": "请先安装：{{names}}",
+    "changed": "文件已更改：批准前停用",
+    "approve": "批准更改",
+    "approveTitle": "批准 {{name}} 更改后的文件？",
+    "remove": "移除 {{name}}",
+    "removeTitle": "移除 {{name}}？",
+    "removeDescription": "插件文件会被删除，它保存的数据会保留。",
+    "removeConfirm": "移除",
+    "installed": "已安装 {{name}}",
+    "broken": "{{name}} 无法显示此内容。",
+    "noPage": "没有这个插件页面。",
+    "server": "包含在服务器上运行的代码。",
+    "serverFailed": "其服务器部分未能启动：{{error}}"
   }
 }

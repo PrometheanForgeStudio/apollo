@@ -27,8 +27,15 @@ def setup(app: FastAPI, ids: Sequence[str]) -> None:
         defaults = [*skill_tools(roots), *ui_tools()]
     offered = [*CORE_TOOLS, *defaults, *(tool for feature in loaded for tool in feature.tools)]
     # A later tool takes the place of an earlier one of its name, so an app can replace one.
-    app.state.tools = list({tool.name: tool for tool in offered}.values())
-    app.state.tools.append(search_tool(tuple(app.state.tools)))
+
+    def offer() -> None:
+        """The app's tools and the plugins'; again whenever a plugin comes or goes."""
+        host = app.state.plugin_host
+        tools = list({tool.name: tool for tool in (*offered, *host.tools())}.values())
+        app.state.tools = [*tools, search_tool(tuple(tools))]
+
+    offer()
+    app.state.plugin_host.changed.append(offer)
     app.state.asks = Asks()
 
 

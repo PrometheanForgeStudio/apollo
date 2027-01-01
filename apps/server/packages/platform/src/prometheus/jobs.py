@@ -144,8 +144,10 @@ JobBody = Callable[[Job], Awaitable[None]]
 
 
 class JobManager:
-    def __init__(self) -> None:
+    def __init__(self, finished: Callable[[Job], None] | None = None) -> None:
         self._jobs: dict[str, Job] = {}
+        self._finished = finished
+        """Told of every job that ends."""
 
     def start(self, title: str, body: JobBody, *, cancellable: bool = False) -> Job:
         """Run `body(job)` in the background."""
@@ -163,6 +165,8 @@ class JobManager:
                 job.finish(str(exc) or exc.__class__.__name__)
             else:
                 job.finish()
+            if self._finished:
+                self._finished(job)
 
         job.task = asyncio.create_task(run())
         job.task.add_done_callback(done)

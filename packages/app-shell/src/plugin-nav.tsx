@@ -1,0 +1,64 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
+import { PuzzleIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
+
+import { usePluginMenu } from "@workspace/plugin-sdk/host"
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@workspace/ui/components/sidebar"
+
+function Entries({ isAdmin }: { isAdmin: boolean }) {
+  const { t } = useTranslation("settings")
+  const pathname = usePathname()
+  const search = useSearchParams()
+  const entries = usePluginMenu().filter((e) => isAdmin || !e.adminOnly)
+  if (!entries.length) return null
+  const onPluginPage = pathname.replace(/\/$/, "") === "/p"
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{t("sections.plugins")}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {entries.map((entry) => {
+            const Icon = entry.icon ?? PuzzleIcon
+            return (
+              <SidebarMenuItem key={entry.url}>
+                <SidebarMenuButton
+                  tooltip={entry.title}
+                  isActive={
+                    onPluginPage &&
+                    search.get("plugin") === entry.plugin &&
+                    search.get("page") === entry.page
+                  }
+                  render={<Link href={entry.url} />}
+                >
+                  <Icon />
+                  <span>{entry.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  )
+}
+
+/** The sidebar's entries for plugin pages. */
+export function PluginNav({ isAdmin }: { isAdmin: boolean }) {
+  // A static page has no query until the browser runs it.
+  return (
+    <React.Suspense>
+      <Entries isAdmin={isAdmin} />
+    </React.Suspense>
+  )
+}

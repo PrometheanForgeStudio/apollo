@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "自動化",
     "onboarding": "セットアップガイド",
-    "agent": "エージェント"
+    "agent": "エージェント",
+    "plugins": "プラグイン"
   },
   "audit": {
     "title": "監査ログ",
@@ -185,5 +186,32 @@
     "next": "次へ",
     "finish": "完了",
     "adminOnly": "セットアップガイドは管理者のみ利用できます。"
+  },
+  "plugins": {
+    "title": "プラグイン",
+    "description": "Git リポジトリからアプリに機能を追加します。",
+    "warning": "プラグインはファイルへのアクセスを含め、アプリと同じ権限で動きます。信頼できるものだけをインストールしてください。",
+    "address": "Git アドレス",
+    "ref": "タグまたはコミット",
+    "look": "確認",
+    "empty": "プラグインはインストールされていません。",
+    "loadFailed": "プラグインを読み込めませんでした",
+    "failed": "操作に失敗しました",
+    "install": "インストールして承認",
+    "update": "バージョン {{version}} を置き換えます",
+    "details": "ファイル: {{files}} · {{size}} · コミット {{commit}}",
+    "missing": "先にインストールしてください: {{names}}",
+    "changed": "ファイルが変更されました: 承認まで無効",
+    "approve": "変更を承認",
+    "approveTitle": "{{name}} の変更されたファイルを承認しますか？",
+    "remove": "{{name}} を削除",
+    "removeTitle": "{{name}} を削除しますか？",
+    "removeDescription": "ファイルは削除されます。保存したデータは残ります。",
+    "removeConfirm": "削除",
+    "installed": "{{name}} をインストールしました",
+    "broken": "{{name}} はこれを表示できませんでした。",
+    "noPage": "そのプラグインのページはありません。",
+    "server": "サーバー上で実行されるコードが含まれています。",
+    "serverFailed": "サーバー側を起動できませんでした: {{error}}"
   }
 }

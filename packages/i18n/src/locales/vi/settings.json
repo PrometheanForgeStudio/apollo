@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Tự động hóa",
     "onboarding": "Hướng dẫn thiết lập",
-    "agent": "Đại lý"
+    "agent": "Đại lý",
+    "plugins": "Plugin"
   },
   "audit": {
     "title": "Nhật ký kiểm tra",
@@ -185,5 +186,32 @@
     "next": "Tiếp",
     "finish": "Hoàn tất",
     "adminOnly": "Chỉ quản trị viên chạy được hướng dẫn này."
+  },
+  "plugins": {
+    "title": "Plugin",
+    "description": "Thêm chức năng cho ứng dụng từ một kho Git.",
+    "warning": "Plugin chạy với quyền của ứng dụng, kể cả với tệp của bạn. Chỉ cài những gì bạn tin tưởng.",
+    "address": "Địa chỉ Git",
+    "ref": "Thẻ hoặc commit",
+    "look": "Xem",
+    "empty": "Chưa cài plugin nào.",
+    "loadFailed": "Không tải được các plugin",
+    "failed": "Thao tác không thành công",
+    "install": "Cài và phê duyệt",
+    "update": "Thay thế phiên bản {{version}}",
+    "details": "Tệp: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Hãy cài trước: {{names}}",
+    "changed": "Tệp đã đổi: tắt cho đến khi được phê duyệt",
+    "approve": "Phê duyệt thay đổi",
+    "approveTitle": "Phê duyệt các tệp đã đổi của {{name}}?",
+    "remove": "Gỡ {{name}}",
+    "removeTitle": "Gỡ {{name}}?",
+    "removeDescription": "Các tệp của plugin bị xóa. Dữ liệu đã lưu vẫn còn.",
+    "removeConfirm": "Gỡ",
+    "installed": "Đã cài {{name}}",
+    "broken": "{{name}} không hiển thị được nội dung này.",
+    "noPage": "Không có trang plugin đó.",
+    "server": "Có mã chạy trên máy chủ.",
+    "serverFailed": "Phần máy chủ không khởi động được: {{error}}"
   }
 }

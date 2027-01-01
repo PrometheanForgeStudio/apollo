@@ -128,7 +128,8 @@
     "mcp": "MCP",
     "automation": "Automatyzacja",
     "onboarding": "Przewodnik konfiguracji",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Wtyczki"
   },
   "audit": {
     "title": "Dziennik audytu",
@@ -189,5 +190,32 @@
     "next": "Dalej",
     "finish": "Zakończ",
     "adminOnly": "Przewodnik mogą uruchomić tylko administratorzy."
+  },
+  "plugins": {
+    "title": "Wtyczki",
+    "description": "Dodawaj funkcje do aplikacji z repozytorium Git.",
+    "warning": "Wtyczka działa z uprawnieniami aplikacji, także do Twoich plików. Instaluj tylko to, czemu ufasz.",
+    "address": "Adres Git",
+    "ref": "Tag lub commit",
+    "look": "Sprawdź",
+    "empty": "Brak zainstalowanych wtyczek.",
+    "loadFailed": "Nie udało się wczytać wtyczek",
+    "failed": "Nie udało się",
+    "install": "Zainstaluj i zatwierdź",
+    "update": "Zastępuje wersję {{version}}",
+    "details": "Pliki: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Najpierw zainstaluj: {{names}}",
+    "changed": "Pliki zmienione: wyłączona do zatwierdzenia",
+    "approve": "Zatwierdź zmiany",
+    "approveTitle": "Zatwierdzić zmienione pliki wtyczki {{name}}?",
+    "remove": "Usuń {{name}}",
+    "removeTitle": "Usunąć {{name}}?",
+    "removeDescription": "Pliki wtyczki zostaną usunięte. Zapisane dane zostaną.",
+    "removeConfirm": "Usuń",
+    "installed": "Zainstalowano {{name}}",
+    "broken": "{{name}} nie mógł tego wyświetlić.",
+    "noPage": "Nie ma takiej strony wtyczki.",
+    "server": "Zawiera kod uruchamiany na serwerze.",
+    "serverFailed": "Część serwerowa nie wystartowała: {{error}}"
   }
 }

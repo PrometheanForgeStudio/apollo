@@ -9,6 +9,7 @@ import { APP } from "@workspace/app-shell/app"
 import { navSecondary, useNav } from "@workspace/app-shell/nav"
 import { NavMain } from "@workspace/app-shell/nav-main"
 import { NavSecondary } from "@workspace/app-shell/nav-secondary"
+import { PluginNav } from "@workspace/app-shell/plugin-nav"
 import { NavUser } from "@workspace/app-shell/nav-user"
 import {
   Sidebar,
@@ -45,6 +46,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain
           items={navMain.filter((item) => !item.adminOnly || user.is_admin)}
         />
+        <PluginNav isAdmin={user.is_admin} />
         <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
