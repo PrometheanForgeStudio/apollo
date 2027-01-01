@@ -17,6 +17,7 @@ const shared: NextConfig = {
     "@workspace/viewer",
     "@workspace/api-client",
     "@workspace/app-shell",
+    "@workspace/plugin-sdk",
     "@workspace/flow",
     "@workspace/flow-editor",
     "@workspace/studio-web",

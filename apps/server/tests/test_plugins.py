@@ -1,0 +1,360 @@
+import json
+import subprocess
+import time
+from pathlib import Path
+
+import pytest
+from conftest import ADMIN, add_user
+from fastapi.testclient import TestClient
+
+from prometheus.config import Settings
+from prometheus.main import create_app
+
+
+def git(repo: Path, *args: str) -> None:
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", *who, *args], cwd=repo, check=True, capture_output=True)
+
+
+def publish(repo: Path, tag: str, **manifest: object) -> None:
+    repo.mkdir(exist_ok=True)
+    if not (repo / ".git").exists():
+        git(repo, "init", "--quiet")
+    described = {"name": repo.name, "title": repo.name.title(), "version": "1.0.0", **manifest}
+    (repo / "plugin.json").write_text(json.dumps(described))
+    git(repo, "add", "-A")
+    git(repo, "commit", "--quiet", "-m", tag)
+    git(repo, "tag", tag)
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    path = tmp_path / "hello"
+    publish(path, "v1")
+    return path
+
+
+def publish_web(repo: Path, tag: str = "v1", **web: object) -> None:
+    (repo / "web").mkdir(parents=True, exist_ok=True)
+    (repo / "web" / "index.js").write_text("// hello")
+    publish(repo, tag, web={"script": "web/index.js", **web})
+
+
+def inspect(client: TestClient, repo: Path, ref: str = "v1"):
+    return client.post("/api/plugins/inspect", json={"address": str(repo), "ref": ref})
+
+
+def add(client: TestClient, repo: Path, ref: str = "v1"):
+    plan = inspect(client, repo, ref)
+    assert plan.status_code == 200, plan.text
+    return client.post("/api/plugins", json={"hash": plan.json()["hash"]})
+
+
+def test_a_plugin_is_read_then_approved_and_removed(admin: TestClient, repo: Path) -> None:
+    plan = inspect(admin, repo).json()
+    assert (plan["name"], plan["version"], plan["files"]) == ("hello", "1.0.0", 1)
+    assert (plan["installed_version"], plan["missing"]) == (None, [])
+    assert admin.get("/api/plugins").json() == []  # looking installs nothing
+
+    assert admin.post("/api/plugins", json={"hash": "0" * 64}).status_code == 409
+    assert admin.post("/api/plugins", json={"hash": plan["hash"]}).status_code == 204
+    [installed] = admin.get("/api/plugins").json()
+    assert (installed["state"], installed["ref"], installed["commit"]) == (
+        "approved",
+        "v1",
+        plan["commit"],
+    )
+
+    assert admin.delete("/api/plugins/hello").status_code == 204
+    assert admin.get("/api/plugins").json() == []
+    actions = [entry["action"] for entry in admin.get("/api/audit").json()]
+    assert {"plugins.install", "plugins.remove"} <= set(actions)
+
+
+def test_changed_files_are_off_until_approved_again(
+    admin: TestClient, repo: Path, tmp_path: Path
+) -> None:
+    add(admin, repo)
+    (tmp_path / "data" / "plugins" / "hello" / "extra.py").write_text("print('new')")
+    [changed] = admin.get("/api/plugins").json()
+    assert changed["state"] == "changed"
+    url = "/api/plugins/hello/approve"
+    assert admin.post(url, json={"hash": "0" * 64}).status_code == 409
+    assert admin.post(url, json={"hash": changed["hash"]}).status_code == 204
+    assert admin.get("/api/plugins").json()[0]["state"] == "approved"
+
+
+def test_only_a_tag_or_a_commit_is_taken(admin: TestClient, repo: Path) -> None:
+    branch = subprocess.run(
+        ["git", "branch", "--show-current"], cwd=repo, capture_output=True, text=True
+    ).stdout.strip()
+    for ref in (branch, "v9", "-x"):
+        assert inspect(admin, repo, ref).status_code == 409, ref
+    address = {"address": "ext::sh -c id", "ref": "v1"}
+    assert admin.post("/api/plugins/inspect", json=address).status_code == 409
+
+
+def test_what_it_needs_comes_first(admin: TestClient, repo: Path, tmp_path: Path) -> None:
+    game = tmp_path / "game"
+    publish(game, "v1", requires=[{"name": "hello", "version": "1.1.0"}])
+    assert inspect(admin, game).json()["missing"][0]["name"] == "hello"
+    assert add(admin, game).status_code == 409
+    add(admin, repo)
+    assert add(admin, game).status_code == 409  # 1.0.0 is older than it asks for
+    publish(repo, "v2", version="1.2.0")
+    assert add(admin, repo, "v2").status_code == 204
+    assert add(admin, game).status_code == 204
+    refused = admin.delete("/api/plugins/hello")
+    assert (refused.status_code, refused.json()["detail"]) == (409, "Game needs it")
+
+
+def test_a_bad_manifest_says_why(admin: TestClient, tmp_path: Path) -> None:
+    for name, extra, word in (("new", {"sdk": 2}, "SDK"), ("bad", {"version": "one"}, "version")):
+        publish(tmp_path / name, "v1", **extra)
+        answer = inspect(admin, tmp_path / name)
+        assert answer.status_code == 409 and word in answer.json()["detail"]
+
+
+def test_only_a_signed_in_admin(admin: TestClient, repo: Path) -> None:
+    alice = add_user(admin, "alice")
+    assert alice.get("/api/plugins").status_code == 403
+    assert inspect(alice, repo).status_code == 403
+
+
+def test_web_files_are_served_only_as_approved(
+    admin: TestClient, tmp_path: Path
+) -> None:
+    repo = tmp_path / "page"
+    publish_web(repo, replaces=["/"])
+    assert add(admin, repo).status_code == 204
+    alice = add_user(admin, "alice")  # everyone signed in loads plugins
+    [entry] = alice.get("/api/plugins/web").json()
+    assert (entry["name"], entry["script"], entry["replaces"]) == ("page", "web/index.js", ["/"])
+    served = alice.get("/api/plugins/page/files/web/index.js")
+    assert (served.status_code, served.text) == (200, "// hello")
+    assert served.headers["content-type"].startswith("text/javascript")
+    assert alice.get("/api/plugins/page/files/web/%2e%2e/%2e%2e/page.json").status_code == 404
+    alice.cookies.clear()
+    assert alice.get("/api/plugins/page/files/web/index.js").status_code == 401
+
+    (tmp_path / "data" / "plugins" / "page" / "web" / "index.js").write_text("// other")
+    assert admin.get("/api/plugins/web").json() == []
+    assert admin.get("/api/plugins/page/files/web/index.js").status_code == 404
+
+
+def test_web_plugins_load_after_what_they_need(admin: TestClient, tmp_path: Path) -> None:
+    base, extra = tmp_path / "zbase", tmp_path / "addon"
+    publish_web(base)
+    (extra / "web").mkdir(parents=True)
+    (extra / "web" / "index.js").write_text("// addon")
+    needs = [{"name": "zbase", "version": "1.0.0"}]
+    publish(extra, "v1", web={"script": "web/index.js"}, requires=needs)
+    add(admin, base)
+    assert add(admin, extra).status_code == 204
+    assert [e["name"] for e in admin.get("/api/plugins/web").json()] == ["zbase", "addon"]
+    (tmp_path / "data" / "plugins" / "zbase" / "web" / "index.js").write_text("// other")
+    assert admin.get("/api/plugins/web").json() == []  # and not without it
+
+
+def test_a_web_part_must_be_of_the_plugin(admin: TestClient, tmp_path: Path) -> None:
+    for name, web, word in (
+        ("gone", {"script": "none.js"}, "web.script"),
+        ("up", {"script": "../gone/plugin.json"}, "web.script"),
+        ("css", {"script": "plugin.json", "style": "none.css"}, "web.style"),
+        ("lock", {"script": "plugin.json", "replaces": ["/settings/plugins/"]}, "replaced"),
+    ):
+        publish(tmp_path / name, "v1", web=web)
+        answer = inspect(admin, tmp_path / name)
+        assert answer.status_code == 409 and word in answer.json()["detail"], answer.text
+
+
+HELLO = """
+from prometheus.plugin_api import AdminUser, ServerPlugin
+
+from .words import GREETING
+
+
+def register(plugin: ServerPlugin) -> None:
+    @plugin.router.get("/greet")
+    def greet() -> dict:
+        return {"said": GREETING}
+
+    @plugin.router.post("/count")
+    def count() -> int:
+        file = plugin.data_dir / "count"
+        number = int(file.read_text()) + 1 if file.exists() else 1
+        file.write_text(str(number))
+        return number
+
+    @plugin.router.get("/secret")
+    def secret(_user: AdminUser) -> str:
+        return "s"
+
+    @plugin.router.get("/later")
+    def later() -> str:
+        from . import extra
+
+        return extra.WORD
+"""
+
+
+def publish_server(repo: Path, code: str = HELLO, tag: str = "v1", greeting: str = "hi") -> None:
+    (repo / "server").mkdir(parents=True, exist_ok=True)
+    (repo / "server" / "__init__.py").write_text(code)
+    (repo / "server" / "words.py").write_text(f"GREETING = {greeting!r}")
+    (repo / "server" / "extra.py").write_text("WORD = 'approved'")
+    publish(repo, tag, server={"package": "server"})
+
+
+def test_server_routes_need_a_sign_in(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo)
+    assert admin.get("/api/plugins/hello/greet").status_code == 404
+    assert add(admin, repo).status_code == 204
+    assert admin.get("/api/plugins/hello/greet").json() == {"said": "hi"}
+    assert admin.post("/api/plugins/hello/count").json() == 1
+    assert admin.post("/api/plugins/hello/count").json() == 2
+    assert (tmp_path / "data" / "plugin-data" / "hello" / "count").read_text() == "2"
+
+    alice = add_user(admin, "alice")
+    assert alice.get("/api/plugins/hello/greet").status_code == 200
+    assert alice.get("/api/plugins/hello/secret").status_code == 403
+    del alice.headers["X-CSRF-Token"]
+    assert alice.post("/api/plugins/hello/count").status_code == 403
+    alice.cookies.clear()
+    for url in ("/api/plugins/hello/greet", "/api/plugins/none/greet"):
+        assert alice.get(url).status_code == 401  # which plugins exist is not told
+
+    assert admin.delete("/api/plugins/hello").status_code == 204
+    assert admin.get("/api/plugins/hello/greet").status_code == 404
+
+
+def test_a_new_version_takes_over(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo)
+    add(admin, repo)
+    publish_server(repo, tag="v2", greeting="hello")
+    assert add(admin, repo, "v2").status_code == 204
+    assert admin.get("/api/plugins/hello/greet").json() == {"said": "hello"}
+
+
+def test_only_approved_code_is_imported(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo)
+    add(admin, repo)
+    changed = tmp_path / "data" / "plugins" / "hello" / "server" / "extra.py"
+    changed.write_text("WORD = 'changed'")
+    with pytest.raises(ImportError, match="changed since"):
+        admin.get("/api/plugins/hello/later")  # imported only now, and no longer approved
+
+    # Not loaded yet when the files change: not loaded at all.
+    admin.app.state.plugin_host.drop("hello")
+    assert admin.get("/api/plugins/hello/greet").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("code", "why"),
+    [
+        ("raise RuntimeError('broken')", "broken"),
+        ("import not_installed_here", "not_installed_here"),
+        ("def register(p):\n    p.router.get('/files/x')(lambda: 1)", "are kept"),
+        ("import time\ntime.sleep(2)", "did not load within"),
+    ],
+)
+def test_a_server_part_that_fails_says_why(
+    admin: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str, why: str
+) -> None:
+    monkeypatch.setattr("prometheus.plugin_host.PATIENCE_SECONDS", 0.5)
+    repo = tmp_path / "bad"
+    publish_server(repo, code)
+    assert add(admin, repo).status_code == 204  # installed, and the app carries on
+    assert why in admin.get("/api/plugins").json()[0]["error"]
+    assert admin.get("/api/plugins/bad/greet").status_code == 404
+
+
+TOOLS = """
+from prometheus.plugin_api import ServerPlugin
+
+
+def register(plugin: ServerPlugin) -> None:
+    @plugin.tool
+    def hello_word() -> str:
+        '''A word.'''
+        return "hi"
+
+    @plugin.tool(requires_approval=True)
+    def hello_forget() -> None:
+        '''Forget.'''
+
+    @plugin.on("user.*")
+    @plugin.on("job.*")
+    def noted(event) -> None:
+        with (plugin.data_dir / "events").open("a") as log:
+            log.write(f"{event.name} {event.target}\\n")
+
+    @plugin.on("*")
+    def broken(event) -> None:
+        raise RuntimeError("a listener that fails stops nothing")
+"""
+
+
+def tool_names(client: TestClient) -> set[str]:
+    return {tool.name for tool in client.app.state.tools}
+
+
+def heard(file: Path, line: str) -> bool:
+    for _ in range(200):
+        if file.exists() and line in file.read_text():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+def test_a_plugin_gives_the_assistant_tools(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo, TOOLS)
+    before = tool_names(admin)
+    assert add(admin, repo).status_code == 204
+    assert tool_names(admin) - before == {"hello_word", "hello_forget"}
+    assert admin.delete("/api/plugins/hello").status_code == 204
+    assert tool_names(admin) == before
+
+
+def test_a_plugin_may_not_take_a_tool_name(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "bad"
+    code = "def register(p):\n    @p.tool\n    def list_users() -> str:\n        return ''"
+    publish_server(repo, code)
+    assert add(admin, repo).status_code == 204
+    assert "already a tool" in admin.get("/api/plugins").json()[0]["error"]
+
+
+def test_a_plugin_hears_what_happens(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo, TOOLS)
+    add(admin, repo)
+    events = tmp_path / "data" / "plugin-data" / "hello" / "events"
+    add_user(admin, "alice")
+    assert heard(events, "user.create alice\n")
+
+    async def fails(_job) -> None:
+        raise RuntimeError("no")
+
+    async def run() -> None:
+        admin.app.state.jobs.start("Copy files", fails)
+
+    admin.portal.call(run)
+    assert heard(events, "job.failed Copy files\n")
+    assert "plugins.install" not in events.read_text()  # only what it asked for
+
+
+def test_server_parts_load_when_the_app_starts(tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo, TOOLS)
+    config = Settings(data_dir=tmp_path / "data")
+    with TestClient(create_app(config)) as client:
+        made = client.post("/api/auth/setup", json=ADMIN)
+        client.headers["X-CSRF-Token"] = made.json()["csrf_token"]
+        add(client, repo)
+    again = create_app(config)
+    with TestClient(again):
+        assert "hello_word" in {tool.name for tool in again.state.tools}

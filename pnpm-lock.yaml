@@ -172,12 +172,24 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@tailwindcss/postcss':
+        specifier: ^4.3.5
+        version: 4.3.5
       '@workspace/eslint-config':
         specifier: workspace:*
         version: link:packages/eslint-config
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:packages/typescript-config
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      postcss:
+        specifier: ^8.5.35
+        version: 8.5.35
+      postcss-selector-parser:
+        specifier: ^7.2.1
+        version: 7.2.1
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
@@ -219,6 +231,9 @@ importers:
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@workspace/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
       '@workspace/studio-web':
         specifier: workspace:*
         version: link:../../packages/studio-web
@@ -341,6 +356,9 @@ importers:
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@workspace/plugin-sdk':
+        specifier: workspace:*
+        version: link:../plugin-sdk
       '@workspace/ui':
         specifier: workspace:*
         version: link:../ui
@@ -585,6 +603,43 @@ importers:
       react:
         specifier: 19.3.1
         version: 19.3.1
+      react-i18next:
+        specifier: ^18.0.3
+        version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)
+    devDependencies:
+      '@types/react':
+        specifier: ^19
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.4)
+      '@workspace/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      eslint:
+        specifier: ^10
+        version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/plugin-sdk:
+    dependencies:
+      '@workspace/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@workspace/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
       react-i18next:
         specifier: ^18.0.3
         version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)

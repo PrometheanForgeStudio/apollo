@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Otomatisasi",
     "onboarding": "Panduan penyiapan",
-    "agent": "Agen"
+    "agent": "Agen",
+    "plugins": "Plugin"
   },
   "audit": {
     "title": "Log audit",
@@ -185,5 +186,32 @@
     "next": "Lanjut",
     "finish": "Selesai",
     "adminOnly": "Hanya admin yang dapat menjalankan panduan ini."
+  },
+  "plugins": {
+    "title": "Plugin",
+    "description": "Tambahkan fungsi ke aplikasi dari repositori Git.",
+    "warning": "Plugin berjalan dengan hak aplikasi, termasuk atas berkas Anda. Pasang hanya yang Anda percaya.",
+    "address": "Alamat Git",
+    "ref": "Tag atau commit",
+    "look": "Periksa",
+    "empty": "Belum ada plugin terpasang.",
+    "loadFailed": "Plugin tidak dapat dimuat",
+    "failed": "Tidak berhasil",
+    "install": "Pasang dan setujui",
+    "update": "Menggantikan versi {{version}}",
+    "details": "Berkas: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Pasang ini dulu: {{names}}",
+    "changed": "Berkas berubah: nonaktif sampai disetujui",
+    "approve": "Setujui perubahan",
+    "approveTitle": "Setujui berkas {{name}} yang berubah?",
+    "remove": "Hapus {{name}}",
+    "removeTitle": "Hapus {{name}}?",
+    "removeDescription": "Berkasnya dihapus. Data yang disimpannya tetap ada.",
+    "removeConfirm": "Hapus",
+    "installed": "{{name}} terpasang",
+    "broken": "{{name}} tidak dapat menampilkan ini.",
+    "noPage": "Halaman plugin itu tidak ada.",
+    "server": "Berisi kode yang berjalan di server.",
+    "serverFailed": "Bagian servernya tidak berjalan: {{error}}"
   }
 }

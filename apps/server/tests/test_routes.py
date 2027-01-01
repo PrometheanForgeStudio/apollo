@@ -18,7 +18,7 @@ USER_OPERATIONS = {
     "getSystemSettings",
     "getAiSettings",
     "getCapabilities",
-    "getVersion",
+    "getVersion", "listPluginWeb",
     "getUpdateStatus",
 }
 

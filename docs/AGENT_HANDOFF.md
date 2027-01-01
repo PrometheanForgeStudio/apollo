@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, Apollo takes the plugin work
+
+Branch `chore/template-plugins`: `update-app` to template `b8648e2`. Apollo now has Settings →
+Plugins and everything in `docs/PLUGINS.md` (web code, styles, server routes, tools, events),
+checked with `docs/examples/hello-plugin` in a running Apollo. Only package and script lists
+conflicted. Apollo's own pages have no slots beyond the app shell's and the overview's. Still to
+do in 5a: the engine part (nodes, models, workflows, run events), installing what a plugin needs
+and its Python packages, plugin translations, watching tool calls.
+
 ## 2027-01-01: restructure, phase 5a, plugins, tools and events
 
 In the template (branch `feat/plugin-tools`): a plugin's `register` can give the assistant tools

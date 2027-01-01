@@ -126,7 +126,8 @@
     "mcp": "MCP",
     "automation": "Automatizare",
     "onboarding": "Ghid de configurare",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Pluginuri"
   },
   "audit": {
     "title": "Jurnal de audit",
@@ -187,5 +188,32 @@
     "next": "Înainte",
     "finish": "Finalizează",
     "adminOnly": "Doar administratorii pot folosi ghidul."
+  },
+  "plugins": {
+    "title": "Pluginuri",
+    "description": "Adaugă funcții aplicației dintr-un depozit Git.",
+    "warning": "Un plugin rulează cu drepturile aplicației, inclusiv asupra fișierelor tale. Instalează doar ce ai încredere.",
+    "address": "Adresă Git",
+    "ref": "Etichetă sau commit",
+    "look": "Vezi",
+    "empty": "Niciun plugin instalat.",
+    "loadFailed": "Pluginurile nu au putut fi încărcate",
+    "failed": "Nu a mers",
+    "install": "Instalează și aprobă",
+    "update": "Înlocuiește versiunea {{version}}",
+    "details": "Fișiere: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Instalează mai întâi: {{names}}",
+    "changed": "Fișiere modificate: oprit până la aprobare",
+    "approve": "Aprobă modificările",
+    "approveTitle": "Aprobi fișierele modificate ale {{name}}?",
+    "remove": "Elimină {{name}}",
+    "removeTitle": "Elimini {{name}}?",
+    "removeDescription": "Fișierele sale se șterg. Datele salvate rămân.",
+    "removeConfirm": "Elimină",
+    "installed": "{{name}} instalat",
+    "broken": "{{name}} nu a putut afișa acest conținut.",
+    "noPage": "Nu există o astfel de pagină de plugin.",
+    "server": "Include cod care rulează pe server.",
+    "serverFailed": "Partea de server nu a pornit: {{error}}"
   }
 }

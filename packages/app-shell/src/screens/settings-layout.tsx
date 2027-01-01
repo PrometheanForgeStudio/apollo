@@ -7,6 +7,7 @@ import {
   PaletteIcon,
   UserIcon,
   UsersIcon,
+  PuzzleIcon,
   ScrollTextIcon,
 } from "lucide-react"
 
@@ -20,6 +21,7 @@ const OWN: SettingsSection[] = [
   { key: "appearance", url: "/settings/appearance/", icon: PaletteIcon },
   { key: "account", url: "/settings/account/", icon: UserIcon },
   { key: "users", url: "/settings/users/", icon: UsersIcon, adminOnly: true },
+  { key: "plugins", url: "/settings/plugins/", icon: PuzzleIcon, adminOnly: true },
   { key: "audit", url: "/settings/audit/", icon: ScrollTextIcon, adminOnly: true },
 ]
 

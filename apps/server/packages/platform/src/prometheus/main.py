@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import logging
 from collections.abc import AsyncIterator, Sequence
@@ -13,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
 
 from prometheus import __version__, features
-from prometheus.api import audit, auth, jobs, system, users
+from prometheus.api import audit, auth, jobs, plugins, system, users
 from prometheus.api.settings import router as settings_router
 from prometheus.auth.deps import require_admin, require_user
 from prometheus.auth.service import LoginThrottle
@@ -22,6 +23,7 @@ from prometheus.crypto import SecretBox
 from prometheus.db import create_database
 from prometheus.identity import APP
 from prometheus.jobs import JobManager
+from prometheus.plugin_host import PluginHost
 from prometheus.security_headers import JsonBodyLimitMiddleware, SecurityHeadersMiddleware
 
 log = logging.getLogger(__name__)
@@ -30,13 +32,17 @@ log = logging.getLogger(__name__)
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.login_throttle = LoginThrottle()
-    app.state.jobs = JobManager()
+    host: PluginHost = app.state.plugin_host
+    app.state.jobs = JobManager(finished=host.job_finished)
     async with contextlib.AsyncExitStack() as stack:
         for feature in [*app.state.parts, *app.state.features]:
             if feature.lifespan:
                 await stack.enter_async_context(feature.lifespan(app))
+        # Running from the start: a plugin may offer a tool or listen for an event.
+        await asyncio.to_thread(host.start)
         yield
     await app.state.jobs.shutdown()
+    host.close()
 
 
 def create_app(
@@ -70,6 +76,10 @@ def create_app(
     app.include_router(users.router, prefix="/api", dependencies=[require_user])
     app.include_router(audit.router, prefix="/api", dependencies=[require_user])
     app.include_router(jobs.router, prefix="/api", dependencies=[require_user])
+    app.include_router(plugins.router, prefix="/api", dependencies=[require_user])
+    # After the app's routes there: the rest of /api/plugins/<name>/ is the plugin's.
+    app.state.plugin_host = PluginHost(app)
+    app.mount("/api/plugins", app.state.plugin_host)
     ids = APP.features if enabled is None else enabled
     loaded = features.load(ids)
     app.state.features = loaded

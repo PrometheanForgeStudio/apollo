@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Automatisation",
     "onboarding": "Guide de configuration",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Extensions"
   },
   "audit": {
     "title": "Journal d'audit",
@@ -185,5 +186,32 @@
     "next": "Suivant",
     "finish": "Terminer",
     "adminOnly": "Seuls les administrateurs peuvent suivre ce guide."
+  },
+  "plugins": {
+    "title": "Extensions",
+    "description": "Ajoutez des fonctions à l'application depuis un dépôt Git.",
+    "warning": "Une extension s'exécute avec les droits de l'application, vos fichiers compris. N'installez que ce en quoi vous avez confiance.",
+    "address": "Adresse Git",
+    "ref": "Tag ou commit",
+    "look": "Examiner",
+    "empty": "Aucune extension installée.",
+    "loadFailed": "Impossible de charger les extensions",
+    "failed": "L'opération a échoué",
+    "install": "Installer et approuver",
+    "update": "Remplace la version {{version}}",
+    "details": "Fichiers : {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Installez d'abord : {{names}}",
+    "changed": "Fichiers modifiés : désactivée jusqu’à approbation",
+    "approve": "Approuver les changements",
+    "approveTitle": "Approuver les fichiers modifiés de {{name}} ?",
+    "remove": "Retirer {{name}}",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeDescription": "Ses fichiers sont supprimés. Les données enregistrées restent.",
+    "removeConfirm": "Retirer",
+    "installed": "{{name}} installée",
+    "broken": "{{name}} n'a pas pu afficher ceci.",
+    "noPage": "Cette page de plugin n'existe pas.",
+    "server": "Contient du code qui s'exécute sur le serveur.",
+    "serverFailed": "Sa partie serveur n'a pas démarré : {{error}}"
   }
 }

@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Otomasyon",
     "onboarding": "Kurulum rehberi",
-    "agent": "Aracı"
+    "agent": "Aracı",
+    "plugins": "Eklentiler"
   },
   "audit": {
     "title": "Denetim günlüğü",
@@ -185,5 +186,32 @@
     "next": "İleri",
     "finish": "Bitir",
     "adminOnly": "Kurulum rehberini yalnızca yöneticiler kullanabilir."
+  },
+  "plugins": {
+    "title": "Eklentiler",
+    "description": "Bir Git deposundan uygulamaya işlev ekleyin.",
+    "warning": "Bir eklenti, dosyalarınız dahil uygulamanın haklarıyla çalışır. Yalnızca güvendiğinizi kurun.",
+    "address": "Git adresi",
+    "ref": "Etiket veya commit",
+    "look": "İncele",
+    "empty": "Kurulu eklenti yok.",
+    "loadFailed": "Eklentiler yüklenemedi",
+    "failed": "İşlem başarısız oldu",
+    "install": "Kur ve onayla",
+    "update": "{{version}} sürümünün yerini alır",
+    "details": "Dosya: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Önce bunları kurun: {{names}}",
+    "changed": "Dosyalar değişti: onaylanana kadar kapalı",
+    "approve": "Değişiklikleri onayla",
+    "approveTitle": "{{name}} eklentisinin değişen dosyaları onaylansın mı?",
+    "remove": "{{name}} eklentisini kaldır",
+    "removeTitle": "{{name}} kaldırılsın mı?",
+    "removeDescription": "Dosyaları silinir. Kaydettiği veriler kalır.",
+    "removeConfirm": "Kaldır",
+    "installed": "{{name}} kuruldu",
+    "broken": "{{name}} bunu gösteremedi.",
+    "noPage": "Böyle bir eklenti sayfası yok.",
+    "server": "Sunucuda çalışan kod içerir.",
+    "serverFailed": "Sunucu bölümü başlamadı: {{error}}"
   }
 }

@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Automatisering",
     "onboarding": "Installationsguide",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Insticksprogram"
   },
   "audit": {
     "title": "Granskningslogg",
@@ -185,5 +186,32 @@
     "next": "Nästa",
     "finish": "Slutför",
     "adminOnly": "Endast administratörer kan köra guiden."
+  },
+  "plugins": {
+    "title": "Insticksprogram",
+    "description": "Lägg till funktioner i appen från ett Git-förråd.",
+    "warning": "Ett insticksprogram körs med appens rättigheter, även till dina filer. Installera bara det du litar på.",
+    "address": "Git-adress",
+    "ref": "Tagg eller commit",
+    "look": "Granska",
+    "empty": "Inga insticksprogram installerade.",
+    "loadFailed": "Kunde inte läsa in insticksprogrammen",
+    "failed": "Det fungerade inte",
+    "install": "Installera och godkänn",
+    "update": "Ersätter version {{version}}",
+    "details": "Filer: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Installera först: {{names}}",
+    "changed": "Filer ändrade: avstängt tills det godkänts",
+    "approve": "Godkänn ändringar",
+    "approveTitle": "Godkänn de ändrade filerna i {{name}}?",
+    "remove": "Ta bort {{name}}",
+    "removeTitle": "Ta bort {{name}}?",
+    "removeDescription": "Filerna raderas. Sparade data finns kvar.",
+    "removeConfirm": "Ta bort",
+    "installed": "{{name}} har installerats",
+    "broken": "{{name}} kunde inte visa detta.",
+    "noPage": "Det finns ingen sådan pluginsida.",
+    "server": "Innehåller kod som körs på servern.",
+    "serverFailed": "Serverdelen startade inte: {{error}}"
   }
 }

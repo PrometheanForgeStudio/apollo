@@ -128,7 +128,8 @@
     "mcp": "MCP",
     "automation": "Automatizace",
     "onboarding": "Průvodce nastavením",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Pluginy"
   },
   "audit": {
     "title": "Protokol auditu",
@@ -189,5 +190,32 @@
     "next": "Další",
     "finish": "Dokončit",
     "adminOnly": "Průvodce mohou spustit jen správci."
+  },
+  "plugins": {
+    "title": "Pluginy",
+    "description": "Přidávejte do aplikace funkce z repozitáře Git.",
+    "warning": "Plugin běží s právy aplikace, včetně přístupu k vašim souborům. Instalujte jen to, čemu důvěřujete.",
+    "address": "Adresa Git",
+    "ref": "Značka nebo commit",
+    "look": "Prohlédnout",
+    "empty": "Žádné pluginy nejsou nainstalovány.",
+    "loadFailed": "Pluginy se nepodařilo načíst",
+    "failed": "To se nepovedlo",
+    "install": "Nainstalovat a schválit",
+    "update": "Nahrazuje verzi {{version}}",
+    "details": "Soubory: {{files}} · {{size}} · commit {{commit}}",
+    "missing": "Nejprve nainstalujte: {{names}}",
+    "changed": "Soubory se změnily: vypnuto do schválení",
+    "approve": "Schválit změny",
+    "approveTitle": "Schválit změněné soubory pluginu {{name}}?",
+    "remove": "Odebrat {{name}}",
+    "removeTitle": "Odebrat {{name}}?",
+    "removeDescription": "Jeho soubory se smažou. Uložená data zůstanou.",
+    "removeConfirm": "Odebrat",
+    "installed": "{{name}} nainstalován",
+    "broken": "{{name}} nemohl toto zobrazit.",
+    "noPage": "Taková stránka pluginu neexistuje.",
+    "server": "Obsahuje kód, který běží na serveru.",
+    "serverFailed": "Jeho serverová část se nespustila: {{error}}"
   }
 }

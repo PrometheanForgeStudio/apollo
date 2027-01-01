@@ -124,7 +124,8 @@
     "mcp": "MCP",
     "automation": "Automatisierung",
     "onboarding": "Einrichtung",
-    "agent": "Agent"
+    "agent": "Agent",
+    "plugins": "Plugins"
   },
   "audit": {
     "title": "Audit-Protokoll",
@@ -185,5 +186,32 @@
     "next": "Weiter",
     "finish": "Fertig",
     "adminOnly": "Nur Admins können die Einrichtung ausführen."
+  },
+  "plugins": {
+    "title": "Plugins",
+    "description": "Füge der App Funktionen aus einem Git-Repository hinzu.",
+    "warning": "Ein Plugin läuft mit den Rechten der App, deine Dateien eingeschlossen. Installiere nur, dem du vertraust.",
+    "address": "Git-Adresse",
+    "ref": "Tag oder Commit",
+    "look": "Ansehen",
+    "empty": "Keine Plugins installiert.",
+    "loadFailed": "Plugins konnten nicht geladen werden",
+    "failed": "Das hat nicht geklappt",
+    "install": "Installieren und genehmigen",
+    "update": "Ersetzt Version {{version}}",
+    "details": "Dateien: {{files}} · {{size}} · Commit {{commit}}",
+    "missing": "Zuerst installieren: {{names}}",
+    "changed": "Dateien geändert: aus bis zur Genehmigung",
+    "approve": "Änderungen genehmigen",
+    "approveTitle": "Geänderte Dateien von {{name}} genehmigen?",
+    "remove": "{{name}} entfernen",
+    "removeTitle": "{{name}} entfernen?",
+    "removeDescription": "Die Dateien werden gelöscht. Gespeicherte Daten bleiben.",
+    "removeConfirm": "Entfernen",
+    "installed": "{{name}} installiert",
+    "broken": "{{name}} konnte das nicht anzeigen.",
+    "noPage": "Diese Plugin-Seite gibt es nicht.",
+    "server": "Enthält Code, der auf dem Server läuft.",
+    "serverFailed": "Sein Serverteil ist nicht gestartet: {{error}}"
   }
 }

@@ -22,6 +22,7 @@
     "@workspace/flow": "workspace:*",
     "@workspace/flow-editor": "workspace:*",
     "@workspace/i18n": "workspace:*",
+    "@workspace/plugin-sdk": "workspace:*",
     "@workspace/studio-web": "workspace:*",
     "@workspace/ui": "workspace:*",
     "@workspace/viewer": "workspace:*",
