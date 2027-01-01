@@ -46,7 +46,10 @@ async function freePort(): Promise<number> {
 
 export type Engine = "stand-in" | "real"
 
-export async function startApollo({ godot = "stand-in" }: { godot?: Engine } = {}) {
+export async function startApollo({
+  godot = "stand-in",
+  settings = {},
+}: { godot?: Engine; settings?: Record<string, string> } = {}) {
   for (const [needed, how] of [
     [path.join(WEB, "index.html"), "pnpm build"],
     [PYTHON, "cd apps/server && uv sync"],
@@ -90,6 +93,7 @@ export async function startApollo({ godot = "stand-in" }: { godot?: Engine } = {
       APOLLO_WEB_DIR: WEB,
       APOLLO_PORT: String(port),
       PYTHONDONTWRITEBYTECODE: "1",
+      ...settings,
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: !windows,

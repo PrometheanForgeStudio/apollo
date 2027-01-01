@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import subprocess
 import sys
 import time
@@ -14,7 +15,7 @@ from pydantic_ai import Agent, FunctionToolset, RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
-from prometheus import plugins
+from prometheus import plugin_paths, plugins, restart
 from prometheus.config import Settings
 from prometheus.identity import APP
 from prometheus.main import create_app
@@ -631,3 +632,54 @@ def test_a_plugin_being_written_is_run_from_its_folder(tmp_path: Path) -> None:
     (folder / "engine_of_part" / "__init__.py").write_text("WORD = 'edited'")
     with TestClient(create_app(settings)) as client:
         assert signed_in(client).get("/api/part/word").json() == "edited"
+
+
+def test_another_process_can_import_what_a_part_of_the_app_brings(tmp_path: Path) -> None:
+    folder = tmp_path / "part"
+    publish_part(folder)
+    data = tmp_path / "data"
+    script = "from prometheus import plugin_paths; plugin_paths.add(); import engine_of_part as e"
+    script += "; print(e.WORD)"
+
+    def run(env: dict[str, str]) -> str:
+        done = subprocess.run(
+            [sys.executable, "-c", script],
+            env={**env, f"{APP.env_prefix}DATA_DIR": str(data)},
+            capture_output=True,
+            text=True,
+        )
+        return done.stdout.strip()
+
+    clean = {k: v for k, v in os.environ.items() if k != plugin_paths.ENV}
+    with TestClient(create_app(Settings(data_dir=data, dev_plugins=str(folder)))) as client:
+        assert run(dict(os.environ)) == "one"  # started by the app
+        assert run(clean) == "one"  # by hand
+        # Nothing written beside the plugin's files, which would have turned it off.
+        assert signed_in(client).get("/api/plugins").json()[0]["state"] == "approved"
+    assert plugin_paths.ENV not in os.environ
+    (data / "plugins" / "part" / "engine_of_part" / "__init__.py").write_text("WORD = 'changed'")
+    assert run(clean) == ""  # only files as they were approved
+
+
+def test_an_admin_restarts_the_app(admin: TestClient) -> None:
+    assert admin.post("/api/system/restart").status_code == 409  # nothing here to start again
+    stopped = []
+    restart.on_request(lambda: stopped.append(True))
+    try:
+        assert add_user(admin, "alice").post("/api/system/restart").status_code == 403
+        assert admin.post("/api/system/restart").status_code == 202
+        assert stopped == [True]
+    finally:
+        restart.on_request(None)
+
+
+def test_a_missing_shipped_plugin_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    entry = {"address": str(tmp_path / "gone"), "ref": "v1", "hash": "0" * 64}
+    monkeypatch.setattr("prometheus.main.APP", replace(APP, plugins=[entry]))
+
+    def needs_it(ids: object) -> list:
+        raise ModuleNotFoundError("No module named 'engine'")
+
+    monkeypatch.setattr("prometheus.main.features.load", needs_it)
+    with pytest.raises(RuntimeError, match="gone"):
+        create_app(Settings(data_dir=tmp_path / "data"))

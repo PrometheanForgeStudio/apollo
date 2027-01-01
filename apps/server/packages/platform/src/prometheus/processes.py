@@ -7,9 +7,25 @@ import signal
 OUTPUT_CHARS = 20_000
 
 
+# What Windows programs cannot do without: its network calls fail with no SystemRoot, and it
+# names the home and temporary folders its own way.
+WINDOWS = (
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "COMSPEC",
+    "PATHEXT",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+)
+
+
 def environment(*extra: str) -> dict[str, str]:
     """Only what a program needs: this process's environment can hold keys."""
-    return {k: os.environ[k] for k in ("PATH", "HOME", "LANG", *extra) if k in os.environ}
+    names = ("PATH", "HOME", "LANG", *(WINDOWS if os.name == "nt" else ()), *extra)
+    return {k: os.environ[k] for k in names if k in os.environ}
 
 
 async def run(argv: list[str], timeout: float, env: dict[str, str]) -> str:

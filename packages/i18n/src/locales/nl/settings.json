@@ -214,6 +214,8 @@
     "noPage": "Deze pluginpagina bestaat niet.",
     "server": "Bevat code die op de server draait.",
     "restart": "Start de app opnieuw om toe te passen",
+    "restartNow": "Nu opnieuw starten",
+    "restartStops": "Lopend werk wordt gestopt.",
     "serverFailed": "Het serverdeel is niet gestart: {{error}}",
     "also": "Installeert ook:",
     "licence": "Licentie: {{licence}}",

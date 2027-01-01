@@ -214,6 +214,8 @@
     "noPage": "Böyle bir eklenti sayfası yok.",
     "server": "Sunucuda çalışan kod içerir.",
     "restart": "Uygulamak için uygulamayı yeniden başlatın",
+    "restartNow": "Şimdi yeniden başlat",
+    "restartStops": "Çalışan işler durdurulur.",
     "serverFailed": "Sunucu bölümü başlamadı: {{error}}",
     "also": "Ayrıca şunları yükler:",
     "licence": "Lisans: {{licence}}",

@@ -52,14 +52,30 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     host.close()
 
 
-def _plugins(config: SettingsConfig, host: PluginHost) -> list[features.Feature]:
+def _plugins(config: SettingsConfig, host: PluginHost) -> tuple[list[features.Feature], list[str]]:
     """Puts in what the app ships with and what is being written, then loads the plugins that
-    are parts of the app."""
+    are parts of the app. Also says what went wrong."""
+    failed = []
     if config.bundled_plugins:
-        plugin_store.bundled(config.data_dir, APP.plugins)
+        failed = plugin_store.bundled(config.data_dir, APP.plugins)
     for source in filter(None, config.dev_plugins.split(os.pathsep)):
         plugin_store.link(config.data_dir, Path(source))
-    return host.load_at_start()
+    loaded = host.load_at_start()
+    return loaded, [*failed, *host.errors()]
+
+
+@contextlib.contextmanager
+def _needing(problems: list[str]):
+    """An app may be built on a plugin. Without it, say that rather than which import failed."""
+    try:
+        yield
+    except ImportError as exc:
+        if not problems:
+            raise
+        raise RuntimeError(
+            f"{APP.name} needs a plugin that is not there: {'; '.join(problems)}. "
+            "Plugins it ships with are fetched as it starts: check the network and start again."
+        ) from exc
 
 
 def create_app(
@@ -98,13 +114,15 @@ def create_app(
     app.state.plugin_host = PluginHost(app)
     app.mount("/api/plugins", app.state.plugin_host)
     host: PluginHost = app.state.plugin_host
-    plugin_features = _plugins(config, host)
+    plugin_features, problems = _plugins(config, host)
     ids = APP.features if enabled is None else enabled
-    loaded = [*features.load(ids), *plugin_features]
+    with _needing(problems):
+        loaded = [*features.load(ids), *plugin_features]
     app.state.features = loaded
     app.state.actions = {a.id: a for feature in loaded for a in feature.actions}
     app.state.agents = {a.id: a for feature in loaded for a in feature.agents}
-    app.state.parts = features.parts()
+    with _needing(problems):
+        app.state.parts = features.parts()
     for part in app.state.parts:
         if part.setup:
             part.setup(app, ids)

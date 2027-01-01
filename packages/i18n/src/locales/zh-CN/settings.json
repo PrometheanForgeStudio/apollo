@@ -214,6 +214,8 @@
     "noPage": "没有这个插件页面。",
     "server": "包含在服务器上运行的代码。",
     "restart": "重启应用后生效",
+    "restartNow": "立即重启",
+    "restartStops": "正在运行的任务会被停止。",
     "serverFailed": "其服务器部分未能启动：{{error}}",
     "also": "同时安装：",
     "licence": "许可证：{{licence}}",

@@ -214,6 +214,8 @@
     "noPage": "Det finns ingen sådan pluginsida.",
     "server": "Innehåller kod som körs på servern.",
     "restart": "Starta om appen för att tillämpa",
+    "restartNow": "Starta om nu",
+    "restartStops": "Pågående arbete stoppas.",
     "serverFailed": "Serverdelen startade inte: {{error}}",
     "also": "Installerar även:",
     "licence": "Licens: {{licence}}",

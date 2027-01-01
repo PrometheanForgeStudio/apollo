@@ -16,11 +16,21 @@ from prometheus.db.models import AuditEntry
 def test_serve_options_reach_the_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
     monkeypatch.setattr(os, "environ", os.environ.copy())
-    monkeypatch.setattr(cli.uvicorn, "run", lambda app, **kwargs: calls.append((app, kwargs)))
+
+    class Server:
+        started, should_exit = True, False
+
+        def __init__(self, config) -> None:
+            calls.append(config)
+
+        def run(self) -> None:
+            pass
+
+    monkeypatch.setattr(cli.uvicorn, "Server", Server)
     cli.main(["serve", "--host", "127.0.0.2", "--port", "9001", "--data-dir", str(tmp_path)])
-    app, kwargs = calls[0]
-    assert app == "prometheus.main:create_app"
-    assert (kwargs["host"], kwargs["port"]) == ("127.0.0.2", 9001)
+    [config] = calls
+    assert config.app == "prometheus.main:create_app"
+    assert (config.host, config.port) == ("127.0.0.2", 9001)
     assert Settings().data_dir == tmp_path
 
 

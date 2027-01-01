@@ -218,6 +218,8 @@
     "noPage": "Nie ma takiej strony wtyczki.",
     "server": "Zawiera kod uruchamiany na serwerze.",
     "restart": "Uruchom aplikację ponownie, aby zastosować",
+    "restartNow": "Uruchom ponownie teraz",
+    "restartStops": "Trwające zadania zostaną zatrzymane.",
     "serverFailed": "Część serwerowa nie wystartowała: {{error}}",
     "also": "Zainstaluje również:",
     "licence": "Licencja: {{licence}}",

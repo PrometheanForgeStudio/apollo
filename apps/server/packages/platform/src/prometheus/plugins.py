@@ -659,15 +659,16 @@ def link(data_dir: Path, source: Path) -> str:
         return name
 
 
-def bundled(data_dir: Path, wanted: list[dict[str, str]]) -> None:
+def bundled(data_dir: Path, wanted: list[dict[str, str]]) -> list[str]:
     """Installs what the app ships with (`plugins` in app.json), each pinned by the hash of its
     files. Once for each `ref`: a plugin someone removes stays removed until the app ships
-    another one."""
+    another one. Returns why any was not installed."""
     state = data_dir / "plugins-bundled.json"
     try:
         done = json.loads(state.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         done = {}
+    failed = []
     for entry in wanted:
         address, ref = entry["address"], entry["ref"]
         if done.get(address) == ref:
@@ -681,10 +682,12 @@ def bundled(data_dir: Path, wanted: list[dict[str, str]]) -> None:
             )
             if not newer:
                 install(data_dir, plan.hash)
-        except (PluginError, OSError):
+        except (PluginError, OSError) as exc:
             # Tried again at the next start.
             log.exception("The bundled plugin at %s was not installed", address)
+            failed.append(f"{address} ({ref}): {exc}")
             continue
         done[address] = ref
         data_dir.mkdir(parents=True, exist_ok=True)
         state.write_text(json.dumps(done, indent=2), encoding="utf-8")
+    return failed

@@ -327,6 +327,26 @@
         }
       }
     },
+    "/api/system/restart": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Restart Server",
+        "description": "Starts the app again, for what only a start takes in. Jobs that run are stopped.",
+        "operationId": "restartServer",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "tags": [

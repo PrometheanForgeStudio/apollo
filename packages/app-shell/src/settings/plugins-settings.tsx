@@ -91,6 +91,9 @@ export function PluginsSettings() {
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const [looking, setLooking] = React.useState(false)
   const [asked, setAsked] = React.useState<Asked | null>(null)
+  // A removed part of the app is not listed, and still runs until the app starts again.
+  const [removed, setRemoved] = React.useState(false)
+  const [restarting, setRestarting] = React.useState(false)
 
   const load = React.useCallback(async () => {
     const { data, error } = await api.GET("/api/plugins")
@@ -110,6 +113,23 @@ export function PluginsSettings() {
       title: t("plugins.failed"),
       description: errorMessage(error, ""),
     })
+
+  async function restart() {
+    setRestarting(true)
+    const { error } = await api.POST("/api/system/restart")
+    if (error) {
+      setRestarting(false)
+      return failed(error)
+    }
+    // Time for the server to stop answering, then wait for it to answer again.
+    for (let tries = 0; tries < 60; tries++) {
+      await new Promise((done) => setTimeout(done, 1500))
+      const back = await fetch("/api/auth/status").catch(() => null)
+      if (back?.ok) return window.location.reload()
+    }
+    setRestarting(false)
+    failed(null)
+  }
 
   async function look(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -147,7 +167,7 @@ export function PluginsSettings() {
       })
     // What is part of the app stays until it starts again, and a removed one is not listed.
     else if (asked.what === "remove" && asked.plugin.server?.startup)
-      toast.add({ type: "info", title: t("plugins.restart") })
+      setRemoved(true)
     await Promise.all([load(), refreshPlugins()])
   }
 
@@ -191,6 +211,21 @@ export function PluginsSettings() {
             {t("plugins.look")}
           </Button>
         </form>
+
+        {removed || plugins?.some((plugin) => plugin.restart) ? (
+          <Item variant="muted">
+            <ItemContent>
+              <ItemTitle>{t("plugins.restart")}</ItemTitle>
+              <ItemDescription>{t("plugins.restartStops")}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button size="sm" disabled={restarting} onClick={() => void restart()}>
+                {restarting ? <Spinner data-icon="inline-start" /> : null}
+                {t("plugins.restartNow")}
+              </Button>
+            </ItemActions>
+          </Item>
+        ) : null}
 
         {loadError ? (
           <p className="text-sm text-destructive">{loadError}</p>

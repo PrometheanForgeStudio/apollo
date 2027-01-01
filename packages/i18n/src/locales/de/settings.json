@@ -214,6 +214,8 @@
     "noPage": "Diese Plugin-Seite gibt es nicht.",
     "server": "Enthält Code, der auf dem Server läuft.",
     "restart": "Zum Anwenden die App neu starten",
+    "restartNow": "Jetzt neu starten",
+    "restartStops": "Laufende Arbeiten werden abgebrochen.",
     "serverFailed": "Sein Serverteil ist nicht gestartet: {{error}}",
     "also": "Installiert außerdem:",
     "licence": "Lizenz: {{licence}}",

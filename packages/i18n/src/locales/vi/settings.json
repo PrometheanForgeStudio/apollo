@@ -214,6 +214,8 @@
     "noPage": "Không có trang plugin đó.",
     "server": "Có mã chạy trên máy chủ.",
     "restart": "Khởi động lại ứng dụng để áp dụng",
+    "restartNow": "Khởi động lại ngay",
+    "restartStops": "Công việc đang chạy sẽ bị dừng.",
     "serverFailed": "Phần máy chủ không khởi động được: {{error}}",
     "also": "Cũng cài đặt:",
     "licence": "Giấy phép: {{licence}}",

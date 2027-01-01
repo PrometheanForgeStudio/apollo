@@ -228,12 +228,26 @@ def register(plugin: ServerPlugin) -> None:
 ```
 
 Its routes keep their own addresses under `/api`, beside the app's, which they cannot take over.
-Installing, updating or removing it takes a restart of the app, which the plugins page says.
+Installing, updating or removing it takes a restart of the app. The plugins page says so and,
+where the app was started with `serve`, has a button for it.
 
 `server.imports` lists more folders of the plugin that are Python packages. They and `package`
 are then imported by their own names (`import notes_engine`), from the approved files alone. A
 name Python already has is refused. A process the plugin starts itself does not check files:
 give it `plugin.root` for its path.
+
+A command line, or a job the app starts, is another process, which imports nothing of a plugin
+until it asks to:
+
+```python
+from prometheus import plugin_paths
+
+plugin_paths.add()  # then: import notes_engine
+```
+
+It needs only the standard library. In a job the app starts, it adds the plugins the app loaded;
+run by hand, the ones in the data folder whose files are as approved. A process started with
+`python -I` still has to call it.
 
 ## Writing one
 
@@ -242,7 +256,8 @@ prometheus serve --plugin ../my-plugin    # repeat for more; or PROMETHEUS_DEV_P
 ```
 
 Takes the folder as it is at each start, installed and approved, with no tag to make. It runs
-with the app's rights: name only your own. It stays installed until removed.
+with the app's rights: name only your own. It stays installed until removed. With `--reload` the
+app also starts again when a file of that folder changes.
 
 ## Shipping plugins with an app
 

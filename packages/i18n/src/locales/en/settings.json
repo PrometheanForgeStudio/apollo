@@ -218,6 +218,8 @@
     "noPage": "There is no such plugin page.",
     "server": "Includes code that runs on the server.",
     "restart": "Restart the app to apply",
+    "restartNow": "Restart now",
+    "restartStops": "Work that is running is stopped.",
     "serverFailed": "Its server part didn't start: {{error}}",
     "also": "Also installs:",
     "licence": "Licence: {{licence}}",

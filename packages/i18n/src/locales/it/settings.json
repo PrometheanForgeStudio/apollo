@@ -216,6 +216,8 @@
     "noPage": "Questa pagina di plugin non esiste.",
     "server": "Include codice eseguito sul server.",
     "restart": "Riavvia l’app per applicare",
+    "restartNow": "Riavvia ora",
+    "restartStops": "Le attività in corso vengono interrotte.",
     "serverFailed": "La parte server non si è avviata: {{error}}",
     "also": "Installa anche:",
     "licence": "Licenza: {{licence}}",

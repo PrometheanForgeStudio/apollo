@@ -5,11 +5,12 @@ from __future__ import annotations
 import logging
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
-from prometheus import __version__
-from prometheus.auth.deps import Authed
+from prometheus import __version__, audit, restart
+from prometheus.api.plugins import Person
+from prometheus.auth.deps import Authed, DbSession
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/system", tags=["system"])
@@ -51,3 +52,12 @@ def get_capabilities(_user: Authed) -> CapabilityManifest:
 def get_version() -> Version:
     """Return the server version."""
     return Version(version=__version__)
+
+
+@router.post("/restart", operation_id="restartServer", status_code=status.HTTP_202_ACCEPTED)
+def restart_server(user: Person, db: DbSession) -> None:
+    """Starts the app again, for what only a start takes in. Jobs that run are stopped."""
+    if not restart.can():
+        raise HTTPException(status.HTTP_409_CONFLICT, "Restart the app where you started it")
+    audit.record(db, user.user.username, "system.restart")
+    restart.request()

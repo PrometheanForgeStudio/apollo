@@ -14,6 +14,7 @@ import hashlib
 import importlib.abc
 import importlib.util
 import logging
+import os
 import queue
 import sys
 import threading
@@ -28,7 +29,7 @@ from pydantic_ai import RunContext, Tool
 from starlette.concurrency import run_in_threadpool
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from prometheus import events, plugins
+from prometheus import events, plugin_paths, plugins
 from prometheus.auth.deps import current_user
 from prometheus.events import Event
 from prometheus.features import Feature
@@ -150,6 +151,8 @@ class PluginHost:
         self.app = app
         self._loaded: dict[str, _Loaded] = {}
         self._lock = threading.RLock()
+        self._environment: dict[str, str | None] = {}
+        """What was in the environment before this host changed it."""
         self._nothing = self._sub_app()
         self.changed: list[Callable[[], None]] = []
         """Called when what `tools` gives is different."""
@@ -184,8 +187,28 @@ class PluginHost:
                             self._load(name, record, frozenset({name}), at_start=True)
                 except Exception:
                     log.exception("Plugin %s did not load", name)
+        self._tell_children()
         # In the order they were loaded.
         return [loaded.feature for loaded in self._loaded.values() if loaded.feature]
+
+    def _tell_children(self) -> None:
+        """Where processes the app starts find what startup plugins bring (see plugin_paths)."""
+        found = [
+            folder
+            for name, loaded in self._loaded.items()
+            if loaded.startup and loaded.finder and not loaded.error
+            for folder in plugin_paths.folders(
+                plugins.folder(self.data_dir) / name, self.data_dir, name
+            )
+        ]
+        if not found:
+            return
+        for key, value in (
+            (plugin_paths.ENV, os.pathsep.join(found)),
+            ("PYTHONDONTWRITEBYTECODE", "1"),
+        ):
+            self._environment.setdefault(key, os.environ.get(key))
+            os.environ[key] = value
 
     def failed(self, feature: Feature, exc: BaseException) -> bool:
         """Notes that a plugin's part of the app did not start. False if it is not a plugin's."""
@@ -195,6 +218,9 @@ class PluginHost:
                 loaded.error = f"{type(exc).__name__}: {exc}"[:300]
                 return True
         return False
+
+    def errors(self) -> list[str]:
+        return [f"{name}: {it.error}" for name, it in self._loaded.items() if it.error]
 
     def restart_needed(self, plugin: plugins.InstalledPlugin) -> bool:
         server = plugin.server
@@ -250,6 +276,12 @@ class PluginHost:
     def close(self) -> None:
         for name in list(self._loaded):
             self.drop(name, stopping=True)
+        for key, before in self._environment.items():
+            if before is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = before
+        self._environment.clear()
 
     def _tell(self) -> None:
         for listener in self.changed:

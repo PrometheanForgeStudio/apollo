@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import getpass
 import json
 import os
@@ -14,6 +15,7 @@ from pathlib import Path
 import uvicorn
 
 import prometheus
+from prometheus import restart
 from prometheus.config import Settings
 from prometheus.identity import APP
 
@@ -154,16 +156,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         if value is not None:
             os.environ[f"{APP.env_prefix}{name.upper()}"] = str(value)
     settings = Settings()
-    uvicorn.run(
-        "prometheus.main:create_app",
+    options: dict = dict(
+        app="prometheus.main:create_app",
         factory=True,
         host=settings.host,
         port=settings.port,
         # An open event stream would otherwise hold up shutdown until its job ends.
         timeout_graceful_shutdown=5,
-        reload=args.reload,
-        reload_dirs=list(prometheus.__path__) if args.reload else None,
     )
+    if args.reload:
+        # A plugin being written is taken anew with the app's own code, web files too.
+        plugins = [folder for folder in settings.dev_plugins.split(os.pathsep) if folder]
+        uvicorn.run(
+            **options,
+            reload=True,
+            reload_dirs=[*prometheus.__path__, *plugins],
+            reload_includes=["*.py", "*.js", "*.css", "*.json"],
+        )
+    else:
+        server = uvicorn.Server(uvicorn.Config(**options))
+        restart.on_request(lambda: setattr(server, "should_exit", True))
+        with contextlib.suppress(KeyboardInterrupt):
+            server.run()
+        restart.again(sys.argv[1:] if argv is None else argv)
+        restart.on_request(None)
+        if not server.started:
+            return 3  # as uvicorn.run does
     return 0
 
 

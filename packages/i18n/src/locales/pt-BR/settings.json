@@ -214,6 +214,8 @@
     "noPage": "Essa página de plugin não existe.",
     "server": "Inclui código que roda no servidor.",
     "restart": "Reinicie o app para aplicar",
+    "restartNow": "Reiniciar agora",
+    "restartStops": "O trabalho em andamento é interrompido.",
     "serverFailed": "A parte do servidor não iniciou: {{error}}",
     "also": "Também instala:",
     "licence": "Licença: {{licence}}",
