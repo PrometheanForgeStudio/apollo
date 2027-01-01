@@ -131,5 +131,60 @@
       "rounds": "Fermato: il revisore lo rifiuta ancora",
       "discarded": "Ramo scartato"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Aperto",
+      "waiting": "In attesa di approvazione",
+      "changed": "Modificato, da verificare",
+      "done": "Fatto",
+      "declined": "Scartato"
+    },
+    "title": "Modifiche da fare",
+    "description": "Scrivi cosa non va, poi chiedi all'assistente di cambiare {{asset}}. Leggi il suo script prima che venga eseguito, e il risultato è una nuova versione.",
+    "on": "su {{version}}",
+    "changedIn": "cambiato in {{version}}",
+    "closeUp": "Primo piano di {{note}}",
+    "viewFrom": "La vista da cui è stato scritto {{note}}",
+    "reply": "Rispondi…",
+    "replyTo": "Rispondi a {{note}}",
+    "beforeAfter": "Prima e dopo",
+    "done": "Fatto",
+    "drop": "Scarta",
+    "reopen": "Riapri",
+    "whatShouldChangeQuestion": "Cosa dovrebbe cambiare?",
+    "whatShouldChange": "Cosa dovrebbe cambiare",
+    "pinned": "Appuntato. Clicca di nuovo sul modello per spostare l'appunto.",
+    "pin": "Clicca sul modello per appuntare il punto, se la nota riguarda uno.",
+    "addTheNote": "Aggiungi la nota",
+    "addNote": "Aggiungi una nota"
+  },
+  "gates": {
+    "approveTitle": "Approva {{stage}}?",
+    "rejectTitle": "Rifiuta {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. L'esecuzione continua quando niente altro aspetta una decisione.",
+    "rejectDescription": "{{asset}} {{version}}. La versione si ferma a questa fase per sempre; inizia una nuova versione per riprovare.",
+    "approve": "Approva",
+    "acceptAndApprove": "Accetta licenza e approva",
+    "accepts": "Approvando accetti la licenza di questo modello.",
+    "reject": "Rifiuta",
+    "approved": "{{stage}} approvato",
+    "rejected": "{{stage}} rifiutato",
+    "continues": "L'esecuzione continua.",
+    "note": "Nota (opzionale)"
+  },
+  "assetChat": {
+    "notMade": "La chat non ha potuto essere creata.",
+    "work": "Lavora sulle note aperte con l'assistente",
+    "chat": "Chatta su questo modello",
+    "estimate_one": "Le chat di modello passate costano {{cost}} ciascuna ({{count}} chat con un prezzo noto).",
+    "estimate_other": "Le chat di modello passate costano {{cost}} ciascuna ({{count}} chat con un prezzo noto)."
+  },
+  "reviewsPage": {
+    "title": "Recensioni",
+    "description": "Fasi di pipeline in attesa della tua decisione prima che un asset possa proseguire.",
+    "empty": "Niente ti aspetta.",
+    "stageGate": "Fase <code>{{stage}}</code>, cancello {{when}} quando esegue.",
+    "lookFirst": "Guarda l'asset prima"
   }
 }

@@ -134,5 +134,60 @@
       "rounds": "Oprită: revizorul încă o refuză",
       "discarded": "Ramură abandonată"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Deschis",
+      "waiting": "Așteaptă Aprobare",
+      "changed": "Modificat, Așteaptă Confirmare",
+      "done": "Finalizat",
+      "declined": "Respins"
+    },
+    "title": "Modificări de Efecutat",
+    "description": "Scrie ce este greșit, cere asistentului să modifice {{asset}}. Citește scriptul înainte de rulare, rezultatul va fi o versiune nouă.",
+    "on": "Pe {{version}}",
+    "changedIn": "Modificat în {{version}}",
+    "closeUp": "Close-up {{note}}",
+    "viewFrom": "Vizualizare de la locul unde {{note}} a fost scris",
+    "reply": "Răspunde…",
+    "replyTo": "Răspunde {{note}}",
+    "beforeAfter": "Înainte și După",
+    "done": "Finalizat",
+    "drop": "Anulează",
+    "reopen": "Deschide Din Nou",
+    "whatShouldChangeQuestion": "Ce ar trebui schimbat?",
+    "whatShouldChange": "Ce ar trebui schimbat",
+    "pinned": "Fixat. Click pe model din nou pentru a muta pinul.",
+    "pin": "Click pe un punct pe model pentru a fixa un pin, nota despre acel punct.",
+    "addTheNote": "Adaugă Notă",
+    "addNote": "Adaugă Notă"
+  },
+  "gates": {
+    "approveTitle": "Aprobă {{stage}}?",
+    "rejectTitle": "Respinge {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. Procesul va continua dacă nu există decizii în așteptare.",
+    "rejectDescription": "{{asset}} {{version}}. Versiunea va opri permanent la acest pas. Începe o versiune nouă pentru a încerca din nou.",
+    "approve": "Aprobă",
+    "acceptAndApprove": "Acceptă Licența și Aprobă",
+    "accepts": "Aprobând, ești de acord cu licenta acestui model.",
+    "reject": "Respinge",
+    "approved": "{{stage}} Aprobat",
+    "rejected": "{{stage}} Respins",
+    "continues": "Procesul va continua.",
+    "note": "Notă (Opțional)"
+  },
+  "assetChat": {
+    "notMade": "Conversația nu poate fi creată.",
+    "work": "Lucrează cu asistentul și notele deschise",
+    "chat": "Conversație despre acest model",
+    "estimate_one": "Conversații model anterior {{cost}} per conversație ({{count}} conversații cu prețuri cunoscute).",
+    "estimate_other": "Conversații model anterior {{cost}} per conversație ({{count}} conversații cu prețuri cunoscute)."
+  },
+  "reviewsPage": {
+    "title": "Recenzii",
+    "description": "Pași pipeline care așteaptă decizia ta înainte ca activul să continue.",
+    "empty": "Nimic nu așteaptă tine.",
+    "stageGate": "<code>{{stage}}</code> pas, porța rulează la {{when}}.",
+    "lookFirst": "Vezi activul mai întâi"
   }
 }

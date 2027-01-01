@@ -223,31 +223,7 @@
       "drawParts": "Onderdelen tekenen"
     },
     "changeNotes": {
-      "states": {
-        "open": "Open",
-        "waiting": "Wacht op goedkeuring",
-        "changed": "Gewijzigd, te controleren",
-        "done": "Gedaan",
-        "declined": "Afgewezen"
-      },
-      "title": "Wijzigingen doorvoeren",
-      "description": "Schrijf wat er mis is en vraag de assistent om {{asset}} te wijzigen. Je leest zijn script voordat het wordt uitgevoerd, en het resultaat is een nieuwe versie.",
-      "on": "op {{version}}",
-      "changedIn": "gewijzigd in {{version}}",
-      "closeUp": "Close-up van {{note}}",
-      "viewFrom": "De weergave waaruit {{note}} is geschreven",
-      "reply": "Reageren…",
-      "replyTo": "Reageren op {{note}}",
-      "beforeAfter": "Voor en na",
-      "done": "Gedaan",
-      "drop": "Verwerpen",
-      "reopen": "Heropenen",
-      "whatShouldChangeQuestion": "Wat moet er veranderen?",
-      "whatShouldChange": "Wat moet er veranderen",
-      "pinned": "Vastgezet. Klik nogmaals op het model om de pin te verplaatsen.",
-      "pin": "Klik op het model om de plek te pinnen als de nota daarover gaat.",
-      "addTheNote": "Nota toevoegen",
-      "addNote": "Een nota toevoegen",
+      "states": {},
       "afterAlt": "{{version}} gezien vanuit waar {{note}} is geschreven",
       "drawing": "Aan het tekenen…",
       "showFrom": "{{version}} daar laten zien",
@@ -605,7 +581,6 @@
       "removeDescription": "Verwijdert de map van de add-on. De modellen die het al heeft gemaakt blijven behouden.",
       "remove": "Verwijderen"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "Upload mislukt",
       "placeholder": "Een pad op de server of uploaden",
@@ -653,20 +628,6 @@
       "fullSize": "Op ware grootte tonen",
       "empty": "Nog geen model, foto of geluid."
     },
-    "gates": {
-      "approveTitle": "{{stage}} goedkeuren?",
-      "rejectTitle": "{{stage}} verwerpen?",
-      "approveDescription": "{{asset}} {{version}}. De uitvoering gaat verder als niets meer op een beslissing wacht.",
-      "rejectDescription": "{{asset}} {{version}}. De versie eindigt hier definitief; begin een nieuwe versie om het opnieuw te proberen.",
-      "approve": "Goedkeuren",
-      "acceptAndApprove": "Licentie accepteren en goedkeuren",
-      "accepts": "Door goed te keuren accepteert u de licentie van dit model.",
-      "reject": "Verwerpen",
-      "approved": "{{stage}} goedgekeurd",
-      "rejected": "{{stage}} verworpen",
-      "continues": "De uitvoering gaat verder.",
-      "note": "Nota (optioneel)"
-    },
     "projectModels": {
       "open": "Uit dit project",
       "title": "Modellen in dit project",
@@ -678,13 +639,6 @@
       "bringing": "{{name}} overnemen",
       "wrongType": "Sleep een GLB, glTF, FBX, OBJ, STL of blend-bestand hierheen.",
       "overlay": "Sleep een model hierheen om er een asset van te maken"
-    },
-    "assetChat": {
-      "notMade": "De chat kon niet worden gemaakt.",
-      "work": "Werken aan de open notities met de assistent",
-      "chat": "Praten over dit model",
-      "estimate_one": "Eerdere model-chats kosten {{cost}} per stuk ({{count}} chats met een bekende prijs).",
-      "estimate_other": "Eerdere model-chats kosten {{cost}} per stuk ({{count}} chats met een bekende prijs)."
     },
     "publishButton": {
       "nothing": "Nog niets te publiceren",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "Geen uitvoering met die naam.",
       "title": "Uitvoering"
-    },
-    "reviewsPage": {
-      "title": "Beoordelingen",
-      "description": "Pipelinefasen die op uw beslissing wachten voordat een asset verder kan.",
-      "empty": "Niets wacht op u.",
-      "stageGate": "Fase <code>{{stage}}</code>, gate {{when}} wanneer deze uitvoert.",
-      "lookFirst": "Bekijk eerst de asset"
     },
     "batchPage": {
       "created": "Batch gemaakt",

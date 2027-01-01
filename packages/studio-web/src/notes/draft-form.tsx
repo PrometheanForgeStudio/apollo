@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Muted } from "@workspace/studio-web/ui"
-import type { Draft } from "@/components/studio/change-notes"
+import type { Draft } from "@workspace/studio-web/types/reviews"
 
 export function DraftForm({
   draft,
@@ -17,7 +17,7 @@ export function DraftForm({
   addNote: (draft: Draft) => Promise<void>
   busy: boolean
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const { t: common } = useTranslation("common")
   return (
     <form

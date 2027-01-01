@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { api } from "@workspace/api-client"
+import { api } from "@workspace/assistant/api"
 import { studio, useStudio } from "@workspace/studio-web/api"
 import { Muted, failed } from "@workspace/studio-web/ui"
 
@@ -20,7 +20,7 @@ const usd = (value: number) =>
 
 /** Opens the asset's own assistant chat, made the first time, with `ask` typed in but not sent. */
 export function AssetChat({ asset, ask }: { asset: string; ask?: string }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [busy, setBusy] = React.useState(false)
   const { data } = useStudio<AssetChatState>(`/assets/${asset}/conversation`)
 

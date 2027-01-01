@@ -131,5 +131,60 @@
       "rounds": "Gestopt: de beoordelaar wijst het nog steeds af",
       "discarded": "Tak verworpen"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Open",
+      "waiting": "Wacht op goedkeuring",
+      "changed": "Gewijzigd, te controleren",
+      "done": "Gedaan",
+      "declined": "Afgewezen"
+    },
+    "title": "Wijzigingen doorvoeren",
+    "description": "Schrijf wat er mis is en vraag de assistent om {{asset}} te wijzigen. Je leest zijn script voordat het wordt uitgevoerd, en het resultaat is een nieuwe versie.",
+    "on": "op {{version}}",
+    "changedIn": "gewijzigd in {{version}}",
+    "closeUp": "Close-up van {{note}}",
+    "viewFrom": "De weergave waaruit {{note}} is geschreven",
+    "reply": "Reageren…",
+    "replyTo": "Reageren op {{note}}",
+    "beforeAfter": "Voor en na",
+    "done": "Gedaan",
+    "drop": "Verwerpen",
+    "reopen": "Heropenen",
+    "whatShouldChangeQuestion": "Wat moet er veranderen?",
+    "whatShouldChange": "Wat moet er veranderen",
+    "pinned": "Vastgezet. Klik nogmaals op het model om de pin te verplaatsen.",
+    "pin": "Klik op het model om de plek te pinnen als de nota daarover gaat.",
+    "addTheNote": "Nota toevoegen",
+    "addNote": "Een nota toevoegen"
+  },
+  "gates": {
+    "approveTitle": "{{stage}} goedkeuren?",
+    "rejectTitle": "{{stage}} verwerpen?",
+    "approveDescription": "{{asset}} {{version}}. De uitvoering gaat verder als niets meer op een beslissing wacht.",
+    "rejectDescription": "{{asset}} {{version}}. De versie eindigt hier definitief; begin een nieuwe versie om het opnieuw te proberen.",
+    "approve": "Goedkeuren",
+    "acceptAndApprove": "Licentie accepteren en goedkeuren",
+    "accepts": "Door goed te keuren accepteert u de licentie van dit model.",
+    "reject": "Verwerpen",
+    "approved": "{{stage}} goedgekeurd",
+    "rejected": "{{stage}} verworpen",
+    "continues": "De uitvoering gaat verder.",
+    "note": "Nota (optioneel)"
+  },
+  "assetChat": {
+    "notMade": "De chat kon niet worden gemaakt.",
+    "work": "Werken aan de open notities met de assistent",
+    "chat": "Praten over dit model",
+    "estimate_one": "Eerdere model-chats kosten {{cost}} per stuk ({{count}} chats met een bekende prijs).",
+    "estimate_other": "Eerdere model-chats kosten {{cost}} per stuk ({{count}} chats met een bekende prijs)."
+  },
+  "reviewsPage": {
+    "title": "Beoordelingen",
+    "description": "Pipelinefasen die op uw beslissing wachten voordat een asset verder kan.",
+    "empty": "Niets wacht op u.",
+    "stageGate": "Fase <code>{{stage}}</code>, gate {{when}} wanneer deze uitvoert.",
+    "lookFirst": "Bekijk eerst de asset"
   }
 }

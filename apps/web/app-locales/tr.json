@@ -223,31 +223,7 @@
       "drawParts": "Parçaları Çiz"
     },
     "changeNotes": {
-      "states": {
-        "open": "Açık",
-        "waiting": "Onay Bekliyor",
-        "changed": "Değiştirildi, Denetlenecek",
-        "done": "Tamamlandı",
-        "declined": "Reddedildi"
-      },
-      "title": "Yapılacak Değişiklikler",
-      "description": "Neyin yanlış olduğunu yazın ve asistanın {{asset}}'i değiştirmesini isteyin. Betiğini çalıştırmadan önce okuyun ve sonuç yeni bir sürümdür.",
-      "on": "{{version}} üzerinde",
-      "changedIn": "{{version}} içinde değiştirildi",
-      "closeUp": "{{note}} Yaklaşık Görünüm",
-      "viewFrom": "{{note}} yazıldığı görünüm",
-      "reply": "Yanıtla…",
-      "replyTo": "{{note}}'ya Yanıtla",
-      "beforeAfter": "Önce ve Sonra",
-      "done": "Tamamlandı",
-      "drop": "Reddet",
-      "reopen": "Yeniden Aç",
-      "whatShouldChangeQuestion": "Ne Değişmeli?",
-      "whatShouldChange": "Ne Değişmeli",
-      "pinned": "Sabitlendi. Pini taşımak için modele tekrar tıklayın.",
-      "pin": "Not bir nokta hakkındaysa noktayı sabitlemek için modele tıklayın.",
-      "addTheNote": "Notu Ekle",
-      "addNote": "Bir Not Ekle",
+      "states": {},
       "afterAlt": "{{note}} yazıldığı yerden görülen {{version}}",
       "drawing": "Çiziliyor…",
       "showFrom": "{{version}}'yi Buradan Göster",
@@ -605,7 +581,6 @@
       "removeDescription": "Eklenti klasörünü siler. Zaten oluşturduğu modeller kalır.",
       "remove": "Kaldır"
     },
-    "common": {},
     "paramForm": {
       "uploadFailed": "Yükleme Başarısız",
       "placeholder": "Sunucu üzerinden bir yol veya yükleyin",
@@ -653,20 +628,6 @@
       "fullSize": "Gerçek Boyutta Göster",
       "empty": "Henüz model, resim veya ses yok."
     },
-    "gates": {
-      "approveTitle": "{{stage}}'yi Onaylamak İstiyor Musunuz?",
-      "rejectTitle": "{{stage}}'yi Reddetmek İstiyor Musunuz?",
-      "approveDescription": "{{asset}} {{version}}. Karar bekleyen hiçbir şey kalmadığında çalıştırma devam eder.",
-      "rejectDescription": "{{asset}} {{version}}. Sürüm bu aşamada sonsuza dek durur; tekrar denemek için yeni bir sürüm başlatın.",
-      "approve": "Onayla",
-      "acceptAndApprove": "Lisansı Kabul Et ve Onayla",
-      "accepts": "Onaylamak suretiyle bu modelin lisansını kabul etmiş olursunuz.",
-      "reject": "Reddet",
-      "approved": "{{stage}} onaylandı",
-      "rejected": "{{stage}} reddedildi",
-      "continues": "Çalıştırma devam eder.",
-      "note": "Not (isteğe bağlı)"
-    },
     "projectModels": {
       "open": "Bu Projeden",
       "title": "Bu Projetteki Modeller",
@@ -678,13 +639,6 @@
       "bringing": "{{name}} getiriliyor",
       "wrongType": "GLB, glTF, FBX, OBJ, STL veya blend dosyasını buraya sürükleyin.",
       "overlay": "Bir varlık oluşturmak için bir modele buraya sürükleyin"
-    },
-    "assetChat": {
-      "notMade": "Sohbet oluşturulamadı.",
-      "work": "Asistanla açık notlar üzerinde çalışın",
-      "chat": "Bu model hakkında sohbet edin",
-      "estimate_one": "Geçmiş model sohbetleri her biri {{cost}} (fiyatı bilinen {{count}} sohbet).",
-      "estimate_other": "Geçmiş model sohbetleri her biri {{cost}} (fiyatı bilinen {{count}} sohbet)."
     },
     "publishButton": {
       "nothing": "Henüz yayınlanacak bir şey yok",
@@ -868,13 +822,6 @@
     "runPage": {
       "missing": "Bu isimde bir çalıştırma yok.",
       "title": "Çalıştırma"
-    },
-    "reviewsPage": {
-      "title": "İncelemeler",
-      "description": "Bir varlığın ilerlemesi için sizin kararınızı bekleyen pipeline aşamaları.",
-      "empty": "Sizinle bekleyen hiçbir şey yok.",
-      "stageGate": "<code>{{stage}}</code> aşaması, {{when}} ile kapı.",
-      "lookFirst": "Önce varlığa bakın"
     },
     "batchPage": {
       "created": "Parti Oluşturuldu",

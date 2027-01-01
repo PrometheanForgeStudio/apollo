@@ -131,5 +131,60 @@
       "rounds": "Stopped: the reviewer still refuses it",
       "discarded": "Branch discarded"
     }
+  },
+  "changeNotes": {
+    "states": {
+      "open": "Open",
+      "waiting": "Waiting for approval",
+      "changed": "Changed, to check",
+      "done": "Done",
+      "declined": "Dropped"
+    },
+    "title": "Changes to make",
+    "description": "Write what is wrong, then ask the assistant to change {{asset}}. You read its script before it runs, and the result is a new version.",
+    "on": "on {{version}}",
+    "changedIn": "changed in {{version}}",
+    "closeUp": "Close-up of {{note}}",
+    "viewFrom": "The view {{note}} was written from",
+    "reply": "Reply…",
+    "replyTo": "Reply to {{note}}",
+    "beforeAfter": "Before and after",
+    "done": "Done",
+    "drop": "Drop",
+    "reopen": "Reopen",
+    "whatShouldChangeQuestion": "What should change?",
+    "whatShouldChange": "What should change",
+    "pinned": "Pinned. Click the model again to move the pin.",
+    "pin": "Click the model to pin the spot, if the note is about one.",
+    "addTheNote": "Add the note",
+    "addNote": "Add a note"
+  },
+  "gates": {
+    "approveTitle": "Approve {{stage}}?",
+    "rejectTitle": "Reject {{stage}}?",
+    "approveDescription": "{{asset}} {{version}}. The run continues once nothing else waits for a decision.",
+    "rejectDescription": "{{asset}} {{version}}. The version stops at this stage for good; start a new version to try again.",
+    "approve": "Approve",
+    "acceptAndApprove": "Accept licence and approve",
+    "accepts": "By approving you accept the licence of this model.",
+    "reject": "Reject",
+    "approved": "{{stage}} approved",
+    "rejected": "{{stage}} rejected",
+    "continues": "The run continues.",
+    "note": "Note (optional)"
+  },
+  "assetChat": {
+    "notMade": "The chat could not be made.",
+    "work": "Work on the open notes with the assistant",
+    "chat": "Chat about this model",
+    "estimate_one": "Past model chats cost {{cost}} each ({{count}} chats with a known price).",
+    "estimate_other": "Past model chats cost {{cost}} each ({{count}} chats with a known price)."
+  },
+  "reviewsPage": {
+    "title": "Reviews",
+    "description": "Pipeline stages waiting for your decision before an asset can move on.",
+    "empty": "Nothing is waiting on you.",
+    "stageGate": "Stage <code>{{stage}}</code>, gate {{when}} it runs.",
+    "lookFirst": "Look at the asset first"
   }
 }

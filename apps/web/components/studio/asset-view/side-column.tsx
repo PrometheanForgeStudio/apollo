@@ -3,7 +3,9 @@
 import { type Deciding } from "@/components/studio/gates"
 import { AssetDetails } from "@/components/studio/meant"
 import { Variants } from "@/components/studio/variants"
-import { ChangeNotes, type Draft } from "@/components/studio/change-notes"
+import { ChangeNotes } from "@workspace/studio-web/notes/change-notes"
+import type { Draft } from "@workspace/studio-web/types/reviews"
+import { AfterShot } from "@/components/studio/note-after-shot"
 import { versionUrl } from "@workspace/studio-web/api"
 import type {
   AssetDetail,
@@ -71,6 +73,12 @@ export function SideColumn({
       {glb ? (
         <ChangeNotes
           asset={id}
+          request={(asset, version, notes) =>
+            `Work on the open notes of asset ${asset} (version ${version}): ${notes.join(", ")}. Read them with list_notes and view_note, follow the change-asset skill, then answer each note with what you changed.`
+          }
+          renderAfter={(note, version) => (
+            <AfterShot asset={id} note={note} version={version} />
+          )}
           version={version}
           notes={notes ?? []}
           draft={draft}
