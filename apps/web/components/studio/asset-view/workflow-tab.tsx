@@ -4,10 +4,10 @@ import { WorkflowIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { TabsContent } from "@workspace/ui/components/tabs"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import { type Deciding } from "@/components/studio/gates"
 import { PipelineCanvas } from "@/components/studio/pipeline-canvas"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { VersionRecord } from "@/lib/studio/types"
 
 export function WorkflowTab({

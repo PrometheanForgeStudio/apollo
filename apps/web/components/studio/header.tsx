@@ -26,10 +26,11 @@ import { toast } from "@workspace/ui/components/toast"
 import { isWatching, openChat } from "@workspace/assistant/chat-store"
 
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { currentProject, pinProject, useStudio } from "@/lib/studio/api"
-import { NOTIFY_KEY, onReply } from "@/lib/studio/live"
+import { currentProject, pinProject, useStudio } from "@workspace/studio-web/api"
+import { NOTIFY_KEY } from "@/lib/studio/notify"
+import { onReply } from "@workspace/studio-web/live"
 import type { Gate, Projects, Run } from "@/lib/studio/types"
-import { failed } from "./common"
+import { failed } from "@workspace/studio-web/ui"
 import { OpenProjectDialog, switchProject } from "./open-project"
 
 /** The folder this tab works on, the recent ones, and opening another. */

@@ -13,11 +13,11 @@ import {
   Problem,
   done,
   failed,
-} from "@/components/studio/common"
+} from "@workspace/studio-web/ui"
 import { AutoSwitch } from "@/components/studio/autopilot"
 import { TaskSheet } from "@/components/studio/board-sheet"
 import { prepareTask } from "@/components/studio/start-task"
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 import type { Overview, Task, TeamRole } from "@/lib/studio/types"
 import { BoardFilters } from "@/components/studio/board/board-filters"
 import {

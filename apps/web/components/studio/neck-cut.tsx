@@ -14,9 +14,9 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 
-import { studio, versionUrl } from "@/lib/studio/api"
+import { studio, versionUrl } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
-import { failed } from "./common"
+import { failed } from "@workspace/studio-web/ui"
 
 /** Whether this version put a separately built head on a body, so the join can be redone. */
 export const canRecut = (v: VersionRecord) =>

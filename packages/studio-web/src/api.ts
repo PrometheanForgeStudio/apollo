@@ -4,18 +4,23 @@ import * as React from "react"
 
 import { errorMessage, getCsrfToken } from "@workspace/api-client"
 
-import { keepFresh, topicsFor } from "@/lib/studio/live"
+import { keepFresh, topicsFor } from "@workspace/studio-web/live"
 
 const q = encodeURIComponent
-const PROJECT = "apollo.project"
+let projectKey = "studio.project"
+
+/** Called once, before anything is drawn: the app's own name for what this tab keeps. */
+export function configureStudio(app: { storagePrefix: string }) {
+  projectKey = `${app.storagePrefix}.project`
+}
 
 /** The project this tab works on. Unset, the server uses the one opened last. */
 export const currentProject = () =>
-  typeof window === "undefined" ? null : sessionStorage.getItem(PROJECT)
+  typeof window === "undefined" ? null : sessionStorage.getItem(projectKey)
 
 export function pinProject(name: string | null) {
-  if (name) sessionStorage.setItem(PROJECT, name)
-  else sessionStorage.removeItem(PROJECT)
+  if (name) sessionStorage.setItem(projectKey, name)
+  else sessionStorage.removeItem(projectKey)
 }
 
 /** A studio URL for this tab's project. Images and streams can't send a header. */

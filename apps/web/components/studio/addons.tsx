@@ -15,8 +15,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-import { studio, useStudio } from "@/lib/studio/api"
-import { Confirm, Muted, Problem, failed } from "./common"
+import { studio, useStudio } from "@workspace/studio-web/api"
+import { Confirm, Muted, Problem, failed } from "@workspace/studio-web/ui"
 
 type AddOn = {
   id: string

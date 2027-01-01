@@ -9,8 +9,8 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
-import { Muted } from "@/components/studio/common"
-import { useStudio } from "@/lib/studio/api"
+import { Muted } from "@workspace/studio-web/ui"
+import { useStudio } from "@workspace/studio-web/api"
 import type { AssetSummary, Task } from "@/lib/studio/types"
 import type { Change } from "./types"
 

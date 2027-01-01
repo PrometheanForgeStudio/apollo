@@ -4,8 +4,9 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { apiUrl, assetHref, currentProject, studio } from "@/lib/studio/api"
-import { NOTIFY_KEY, tell, tellReply, type Reply } from "@/lib/studio/live"
+import { apiUrl, assetHref, currentProject, studio } from "@workspace/studio-web/api"
+import { NOTIFY_KEY } from "@/lib/studio/notify"
+import { tell, tellReply, type Reply } from "@workspace/studio-web/live"
 import { TAB, page, report } from "@/lib/studio/page-link"
 
 type Command = { id: number; kind: string; args: Record<string, unknown> }

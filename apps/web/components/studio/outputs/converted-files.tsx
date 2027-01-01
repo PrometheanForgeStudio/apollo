@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 import { DownloadIcon } from "lucide-react"
 import { LicenceBadge } from "@/components/studio/badges"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Outputs } from "./use-outputs"
 
 /** What was said about the files just made, and every file made from this version. */

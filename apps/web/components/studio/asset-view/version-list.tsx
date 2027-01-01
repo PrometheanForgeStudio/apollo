@@ -9,7 +9,7 @@ import {
 } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
 import { LevelBadge, StatusBadge } from "@/components/studio/badges"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { AssetDetail } from "@/lib/studio/types"
 
 export function VersionList({

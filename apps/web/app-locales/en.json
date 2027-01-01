@@ -605,9 +605,7 @@
       "removeDescription": "Deletes the add-on's folder. Models it already made stay.",
       "remove": "Remove"
     },
-    "common": {
-      "failed": "That didn't work"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Upload failed",
       "placeholder": "A path on the server, or upload",

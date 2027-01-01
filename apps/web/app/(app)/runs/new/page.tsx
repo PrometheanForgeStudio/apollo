@@ -24,8 +24,8 @@ import {
   PageTitle,
   Problem,
   failed,
-} from "@/components/studio/common"
-import { runHref, studio, useStudio } from "@/lib/studio/api"
+} from "@workspace/studio-web/ui"
+import { runHref, studio, useStudio } from "@workspace/studio-web/api"
 import type { CliCommand, CliOption, Run } from "@/lib/studio/types"
 
 const UNSET = "__unset__"

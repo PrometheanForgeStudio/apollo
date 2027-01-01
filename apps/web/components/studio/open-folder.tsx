@@ -16,9 +16,9 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 import type { Folders } from "@/lib/studio/types"
-import { Muted, Problem, failed } from "./common"
+import { Muted, Problem, failed } from "@workspace/studio-web/ui"
 
 /**
  * Chooses a folder on the server: the browser's own picker only sees this computer,

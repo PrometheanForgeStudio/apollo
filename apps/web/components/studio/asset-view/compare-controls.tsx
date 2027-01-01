@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { CardAction } from "@workspace/ui/components/card"
-import { Choice } from "@/components/studio/common"
+import { Choice } from "@workspace/studio-web/ui"
 import type { Comparison } from "@workspace/viewer/glb-view"
 import type { AssetDetail } from "@/lib/studio/types"
 

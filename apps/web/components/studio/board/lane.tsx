@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { useDroppable } from "@dnd-kit/core"
 import { Badge } from "@workspace/ui/components/badge"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Column } from "./columns"
 
 export function Lane({

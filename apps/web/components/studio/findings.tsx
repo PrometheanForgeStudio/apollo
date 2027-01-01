@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import { fixesFor, type Fix } from "@/lib/studio/fixes"
 import type { Run, ValidationReport, VersionRecord } from "@/lib/studio/types"
-import { done, failed } from "./common"
+import { done, failed } from "@workspace/studio-web/ui"
 import { ValidationTable } from "@/components/studio/validation-table"
 
 /** The checks, and under them what to do about each one that did not pass. */

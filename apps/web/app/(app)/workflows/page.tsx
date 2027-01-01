@@ -25,10 +25,10 @@ import {
   Muted,
   PageTitle,
   Problem,
-} from "@/components/studio/common"
+} from "@workspace/studio-web/ui"
 import { ComfyWorkflows } from "@/components/studio/comfy-workflows"
 import { NodePacks } from "@/components/studio/node-packs"
-import { studio, useStudio } from "@/lib/studio/api"
+import { studio, useStudio } from "@workspace/studio-web/api"
 import { layoutTemplate, type Graph, SCHEMA, WORKFLOW_ID } from "@workspace/flow-editor/model/workflow"
 
 type Saved = { id: string; label: string; nodes: number }

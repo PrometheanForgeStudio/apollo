@@ -15,11 +15,11 @@ import {
 import { Spinner } from "@workspace/ui/components/spinner"
 import { toast } from "@workspace/ui/components/toast"
 
-import i18n from "@/lib/i18n"
+import i18n from "@workspace/i18n"
 
 export const failed = (
   error: unknown,
-  title: string = i18n.t("studio:common.failed")
+  title: string = i18n.t("studioWeb:failed")
 ) => toast.add({ type: "error", title, description: (error as Error).message })
 
 export const done = (title: string, description?: string) =>

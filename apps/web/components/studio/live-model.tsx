@@ -3,10 +3,10 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import { GlbView } from "@/components/studio/file-preview"
-import { versionUrl } from "@/lib/studio/api"
-import { keepFresh } from "@/lib/studio/live"
+import { versionUrl } from "@workspace/studio-web/api"
+import { keepFresh } from "@workspace/studio-web/live"
 
 /** The model as a running change script last showed it (`common.live()`). Nothing until it does. */
 export function LiveModel({

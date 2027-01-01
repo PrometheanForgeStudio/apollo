@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import { StageTimeline } from "@/components/studio/stage-timeline"
 import type { PlanRow, VersionRecord } from "@/lib/studio/types"
 

@@ -605,9 +605,7 @@
       "removeDescription": "Apaga a pasta do suplemento. Os modelos que já fez ficam.",
       "remove": "Remover"
     },
-    "common": {
-      "failed": "Isso não funcionou"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "A subida falhou",
       "placeholder": "Um caminho no servidor ou enviar",

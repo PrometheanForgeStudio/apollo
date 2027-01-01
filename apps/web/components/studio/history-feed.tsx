@@ -12,7 +12,7 @@ import {
 } from "@workspace/ui/components/card"
 
 import { currentLocale } from "@/lib/i18n"
-import { studio, versionUrl } from "@/lib/studio/api"
+import { studio, versionUrl } from "@workspace/studio-web/api"
 import type {
   AssetDetail,
   Note,
@@ -20,7 +20,7 @@ import type {
   VersionRecord,
 } from "@/lib/studio/types"
 import { parseServerTime } from "@workspace/app-shell/lib/time"
-import { Muted } from "./common"
+import { Muted } from "@workspace/studio-web/ui"
 
 type Facts = {
   triangles?: number

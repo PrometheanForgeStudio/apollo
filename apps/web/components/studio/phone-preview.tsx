@@ -13,8 +13,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 
-import { studio } from "@/lib/studio/api"
-import { Muted, failed } from "./common"
+import { studio } from "@workspace/studio-web/api"
+import { Muted, failed } from "@workspace/studio-web/ui"
 
 type Link = {
   url: string

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 
 /** The script a change is about to run, shown where it is approved. */
 export function ChangeScript({

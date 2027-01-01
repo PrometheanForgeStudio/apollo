@@ -12,7 +12,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 
 import { uploadModel } from "@/lib/studio/upload"
 import type { ParamSpec } from "@/lib/studio/types"
-import { Choice, failed } from "./common"
+import { Choice, failed } from "@workspace/studio-web/ui"
 
 export type ParamValues = Record<string, string>
 

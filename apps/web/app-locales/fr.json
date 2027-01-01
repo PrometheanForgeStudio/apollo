@@ -605,9 +605,7 @@
       "removeDescription": "Supprime le dossier de l'add-on. Les modèles qu'il a déjà créés restent.",
       "remove": "Retirer"
     },
-    "common": {
-      "failed": "Cela n'a pas marché"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Le téléversement a échoué",
       "placeholder": "Un chemin sur le serveur, ou téléversez",

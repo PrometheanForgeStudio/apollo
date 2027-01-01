@@ -12,8 +12,8 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { apiUrl } from "@/lib/studio/api"
-import { Muted } from "@/components/studio/common"
+import { apiUrl } from "@workspace/studio-web/api"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Outputs } from "./use-outputs"
 
 export function ReferenceCard({

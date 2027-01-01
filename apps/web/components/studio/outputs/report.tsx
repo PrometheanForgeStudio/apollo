@@ -3,7 +3,7 @@
 import type * as React from "react"
 import { useTranslation } from "react-i18next"
 
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Kind } from "./types"
 
 type UvReport = { object: string; status: string; notes: string[] }[]

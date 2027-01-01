@@ -15,9 +15,9 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
-import { studio, versionUrl } from "@/lib/studio/api"
+import { studio, versionUrl } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
-import { Choice, Muted, failed } from "./common"
+import { Choice, Muted, failed } from "@workspace/studio-web/ui"
 import { GlbView } from "./file-preview"
 
 // The model's own axes, which are also the order the pipeline reads them in.

@@ -605,9 +605,7 @@
       "removeDescription": "애드온 폴더를 삭제합니다. 이미 생성된 모델은 그대로 유지됩니다.",
       "remove": "제거"
     },
-    "common": {
-      "failed": "이것이 작동하지 않았습니다"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "업로드 실패",
       "placeholder": "서버 경로 또는 업로드",

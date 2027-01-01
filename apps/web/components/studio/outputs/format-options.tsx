@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import { Choice } from "@/components/studio/common"
+import { Choice } from "@workspace/studio-web/ui"
 import type { Outputs } from "./use-outputs"
 
 /** What the chosen formats can be told: texture size for the web, the joint of a coupon. */

@@ -605,9 +605,7 @@
       "removeDescription": "Löscht den Ordner des Add-ons. Welche Modelle es schon gemacht hat, bleiben.",
       "remove": "Entfernen"
     },
-    "common": {
-      "failed": "Das hat nicht funktioniert"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Upload fehlgeschlagen",
       "placeholder": "Ein Pfad auf dem Server oder hochladen",

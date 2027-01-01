@@ -1,8 +1,8 @@
 import { useRouter } from "next/navigation"
 import { useTranslation } from "react-i18next"
 
-import { done, failed } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { done, failed } from "@workspace/studio-web/ui"
+import { studio } from "@workspace/studio-web/api"
 import type { AssetDetail, Run, VersionRecord } from "@/lib/studio/types"
 import { allNodes, type Graph } from "@workspace/flow-editor/model/workflow"
 

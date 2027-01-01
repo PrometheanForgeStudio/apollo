@@ -12,8 +12,8 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { openAssistant } from "@/components/assistant/panel"
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { PageTitle } from "@/components/studio/common"
-import { assetHref } from "@/lib/studio/api"
+import { PageTitle } from "@workspace/studio-web/ui"
+import { assetHref } from "@workspace/studio-web/api"
 import { type Graph } from "@workspace/flow-editor/model/workflow"
 
 export function WorkflowHeader({

@@ -16,6 +16,10 @@
         "../../packages/flow-editor/src/locales/*"
       ],
       "@workspace/flow-editor/*": ["../../packages/flow-editor/src/*"],
+      "@workspace/studio-web/locales/*": [
+        "../../packages/studio-web/src/locales/*"
+      ],
+      "@workspace/studio-web/*": ["../../packages/studio-web/src/*"],
       "@workspace/viewer/*": ["../../packages/viewer/src/*"],
       "@workspace/api-client/*": ["../../packages/api-client/src/*"]
     },

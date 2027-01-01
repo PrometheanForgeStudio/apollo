@@ -8,8 +8,8 @@ import {
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { failed } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { failed } from "@workspace/studio-web/ui"
+import { studio } from "@workspace/studio-web/api"
 import type { Overview, PlayState } from "@/lib/studio/types"
 import { outcome, type Kind } from "./outcome"
 

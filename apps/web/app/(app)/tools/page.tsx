@@ -7,7 +7,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
-import { PageTitle } from "@/components/studio/common"
+import { PageTitle } from "@workspace/studio-web/ui"
 import { Downloads } from "@/components/studio/downloads"
 import { ConnectedApps } from "@/components/studio/tools/connected-apps"
 import { Providers } from "@/components/studio/tools/providers"

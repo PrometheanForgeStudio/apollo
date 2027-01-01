@@ -17,11 +17,11 @@ import {
 import { Progress } from "@workspace/ui/components/progress"
 
 import { formatDuration } from "@workspace/app-shell/lib/format"
-import { apiUrl, runHref, studio, useStudio } from "@/lib/studio/api"
+import { apiUrl, runHref, studio, useStudio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
 import { parseServerTime } from "@workspace/app-shell/lib/time"
 import { StatusBadge } from "./badges"
-import { Confirm, Muted, Problem, done, failed } from "./common"
+import { Confirm, Muted, Problem, done, failed } from "@workspace/studio-web/ui"
 import { FileGrid, repoFile } from "./file-preview"
 
 export function elapsed(run: Run): string {

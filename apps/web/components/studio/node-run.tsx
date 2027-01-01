@@ -7,7 +7,7 @@ import { BoxIcon, FileTextIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { useStudioFile, versionUrl } from "@/lib/studio/api"
+import { useStudioFile, versionUrl } from "@workspace/studio-web/api"
 import type { Artifact, Run, ValidationReport } from "@/lib/studio/types"
 import { StatusBadge } from "./badges"
 import { fileKind, GlbView } from "./file-preview"

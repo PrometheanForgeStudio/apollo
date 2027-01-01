@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { AgentState } from "@/components/studio/board/task-state"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Task } from "@/lib/studio/types"
 import { useCalls } from "./use-calls"
 

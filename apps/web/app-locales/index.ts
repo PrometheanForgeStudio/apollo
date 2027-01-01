@@ -1,6 +1,7 @@
 import type { LanguageCode } from "@workspace/i18n"
 
 import editorEn from "@workspace/flow-editor/locales/en.json"
+import studioEn from "@workspace/studio-web/locales/en.json"
 import en from "./en.json"
 import fr from "./fr.json"
 import de from "./de.json"
@@ -28,17 +29,22 @@ import ro from "./ro.json"
  * This app's own strings; the template leaves them empty, so taking a template update never
  * conflicts here. See README.md in this folder.
  */
-export const appEnglish = { ...en, flowEditor: editorEn }
+export const appEnglish = { ...en, flowEditor: editorEn, studioWeb: studioEn }
 
 type Strings = Promise<{ default: Record<string, object> }>
 
-/** This app's strings in one language, with those of the editor package. */
-const withEditor =
-  (app: () => Strings, editor: () => Promise<{ default: object }>) =>
+/** This app's strings in one language, with those of its packages. */
+const withPackages =
+  (
+    app: () => Strings,
+    editor: () => Promise<{ default: object }>,
+    studio: () => Promise<{ default: object }>
+  ) =>
   async () => ({
     default: {
       ...(await app()).default,
       flowEditor: (await editor()).default,
+      studioWeb: (await studio()).default,
     },
   })
 
@@ -46,88 +52,109 @@ const withEditor =
 export const appLoaders: Partial<
   Record<LanguageCode, () => Promise<{ default: Record<string, object> }>>
 > = {
-  fr: withEditor(
+  fr: withPackages(
     () => import("./fr.json"),
-    () => import("@workspace/flow-editor/locales/fr.json")
+    () => import("@workspace/flow-editor/locales/fr.json"),
+    () => import("@workspace/studio-web/locales/fr.json")
   ),
-  de: withEditor(
+  de: withPackages(
     () => import("./de.json"),
-    () => import("@workspace/flow-editor/locales/de.json")
+    () => import("@workspace/flow-editor/locales/de.json"),
+    () => import("@workspace/studio-web/locales/de.json")
   ),
-  es: withEditor(
+  es: withPackages(
     () => import("./es.json"),
-    () => import("@workspace/flow-editor/locales/es.json")
+    () => import("@workspace/flow-editor/locales/es.json"),
+    () => import("@workspace/studio-web/locales/es.json")
   ),
-  "pt-PT": withEditor(
+  "pt-PT": withPackages(
     () => import("./pt-PT.json"),
-    () => import("@workspace/flow-editor/locales/pt-PT.json")
+    () => import("@workspace/flow-editor/locales/pt-PT.json"),
+    () => import("@workspace/studio-web/locales/pt-PT.json")
   ),
-  "pt-BR": withEditor(
+  "pt-BR": withPackages(
     () => import("./pt-BR.json"),
-    () => import("@workspace/flow-editor/locales/pt-BR.json")
+    () => import("@workspace/flow-editor/locales/pt-BR.json"),
+    () => import("@workspace/studio-web/locales/pt-BR.json")
   ),
-  ko: withEditor(
+  ko: withPackages(
     () => import("./ko.json"),
-    () => import("@workspace/flow-editor/locales/ko.json")
+    () => import("@workspace/flow-editor/locales/ko.json"),
+    () => import("@workspace/studio-web/locales/ko.json")
   ),
-  it: withEditor(
+  it: withPackages(
     () => import("./it.json"),
-    () => import("@workspace/flow-editor/locales/it.json")
+    () => import("@workspace/flow-editor/locales/it.json"),
+    () => import("@workspace/studio-web/locales/it.json")
   ),
-  nl: withEditor(
+  nl: withPackages(
     () => import("./nl.json"),
-    () => import("@workspace/flow-editor/locales/nl.json")
+    () => import("@workspace/flow-editor/locales/nl.json"),
+    () => import("@workspace/studio-web/locales/nl.json")
   ),
-  pl: withEditor(
+  pl: withPackages(
     () => import("./pl.json"),
-    () => import("@workspace/flow-editor/locales/pl.json")
+    () => import("@workspace/flow-editor/locales/pl.json"),
+    () => import("@workspace/studio-web/locales/pl.json")
   ),
-  ru: withEditor(
+  ru: withPackages(
     () => import("./ru.json"),
-    () => import("@workspace/flow-editor/locales/ru.json")
+    () => import("@workspace/flow-editor/locales/ru.json"),
+    () => import("@workspace/studio-web/locales/ru.json")
   ),
-  uk: withEditor(
+  uk: withPackages(
     () => import("./uk.json"),
-    () => import("@workspace/flow-editor/locales/uk.json")
+    () => import("@workspace/flow-editor/locales/uk.json"),
+    () => import("@workspace/studio-web/locales/uk.json")
   ),
-  tr: withEditor(
+  tr: withPackages(
     () => import("./tr.json"),
-    () => import("@workspace/flow-editor/locales/tr.json")
+    () => import("@workspace/flow-editor/locales/tr.json"),
+    () => import("@workspace/studio-web/locales/tr.json")
   ),
-  ja: withEditor(
+  ja: withPackages(
     () => import("./ja.json"),
-    () => import("@workspace/flow-editor/locales/ja.json")
+    () => import("@workspace/flow-editor/locales/ja.json"),
+    () => import("@workspace/studio-web/locales/ja.json")
   ),
-  "zh-CN": withEditor(
+  "zh-CN": withPackages(
     () => import("./zh-CN.json"),
-    () => import("@workspace/flow-editor/locales/zh-CN.json")
+    () => import("@workspace/flow-editor/locales/zh-CN.json"),
+    () => import("@workspace/studio-web/locales/zh-CN.json")
   ),
-  "zh-TW": withEditor(
+  "zh-TW": withPackages(
     () => import("./zh-TW.json"),
-    () => import("@workspace/flow-editor/locales/zh-TW.json")
+    () => import("@workspace/flow-editor/locales/zh-TW.json"),
+    () => import("@workspace/studio-web/locales/zh-TW.json")
   ),
-  hi: withEditor(
+  hi: withPackages(
     () => import("./hi.json"),
-    () => import("@workspace/flow-editor/locales/hi.json")
+    () => import("@workspace/flow-editor/locales/hi.json"),
+    () => import("@workspace/studio-web/locales/hi.json")
   ),
-  id: withEditor(
+  id: withPackages(
     () => import("./id.json"),
-    () => import("@workspace/flow-editor/locales/id.json")
+    () => import("@workspace/flow-editor/locales/id.json"),
+    () => import("@workspace/studio-web/locales/id.json")
   ),
-  vi: withEditor(
+  vi: withPackages(
     () => import("./vi.json"),
-    () => import("@workspace/flow-editor/locales/vi.json")
+    () => import("@workspace/flow-editor/locales/vi.json"),
+    () => import("@workspace/studio-web/locales/vi.json")
   ),
-  sv: withEditor(
+  sv: withPackages(
     () => import("./sv.json"),
-    () => import("@workspace/flow-editor/locales/sv.json")
+    () => import("@workspace/flow-editor/locales/sv.json"),
+    () => import("@workspace/studio-web/locales/sv.json")
   ),
-  cs: withEditor(
+  cs: withPackages(
     () => import("./cs.json"),
-    () => import("@workspace/flow-editor/locales/cs.json")
+    () => import("@workspace/flow-editor/locales/cs.json"),
+    () => import("@workspace/studio-web/locales/cs.json")
   ),
-  ro: withEditor(
+  ro: withPackages(
     () => import("./ro.json"),
-    () => import("@workspace/flow-editor/locales/ro.json")
+    () => import("@workspace/flow-editor/locales/ro.json"),
+    () => import("@workspace/studio-web/locales/ro.json")
   ),
 }

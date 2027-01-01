@@ -15,7 +15,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
-import { Confirm } from "@/components/studio/common"
+import { Confirm } from "@workspace/studio-web/ui"
 import type { Task, TeamRole } from "@/lib/studio/types"
 import { AgentTab } from "@/components/studio/board-sheet/agent-tab"
 import { DetailsTab } from "@/components/studio/board-sheet/details-tab"

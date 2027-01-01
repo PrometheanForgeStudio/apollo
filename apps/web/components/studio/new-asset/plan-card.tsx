@@ -13,7 +13,7 @@ import {
 import { Label } from "@workspace/ui/components/label"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Switch } from "@workspace/ui/components/switch"
-import { Muted, Problem } from "@/components/studio/common"
+import { Muted, Problem } from "@workspace/studio-web/ui"
 import { StageTimeline } from "@/components/studio/stage-timeline"
 import type { Plan } from "./types"
 

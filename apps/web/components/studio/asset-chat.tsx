@@ -7,8 +7,8 @@ import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import { api } from "@workspace/api-client"
-import { studio, useStudio } from "@/lib/studio/api"
-import { Muted, failed } from "./common"
+import { studio, useStudio } from "@workspace/studio-web/api"
+import { Muted, failed } from "@workspace/studio-web/ui"
 
 type AssetChatState = {
   conversation_id: string | null

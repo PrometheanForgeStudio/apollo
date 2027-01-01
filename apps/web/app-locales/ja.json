@@ -605,9 +605,7 @@
       "removeDescription": "アドオンのフォルダーを削除します。すでに作成したモデルは残ります。",
       "remove": "削除"
     },
-    "common": {
-      "failed": "これは動作しませんでした"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "アップロードに失敗しました",
       "placeholder": "サーバー上のパス、またはアップロード",

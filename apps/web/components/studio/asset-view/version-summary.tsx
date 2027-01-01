@@ -6,7 +6,7 @@ import {
   LicenceBadge,
   StatusBadge,
 } from "@/components/studio/badges"
-import { Problem } from "@/components/studio/common"
+import { Problem } from "@workspace/studio-web/ui"
 import type { VersionRecord } from "@/lib/studio/types"
 import { when } from "./utils"
 

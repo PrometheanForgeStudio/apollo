@@ -10,13 +10,13 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
-import { Muted, Problem } from "@/components/studio/common"
+import { Muted, Problem } from "@workspace/studio-web/ui"
 import { FileDialog, type Shown } from "@/components/studio/file-preview"
 import { DecideDialog, type Deciding } from "@/components/studio/gates"
 import type { Comparison } from "@workspace/viewer/glb-view"
 import { type Draft } from "@/components/studio/change-notes"
 import { RunView } from "@/components/studio/run-view"
-import { useStudio, versionUrl } from "@/lib/studio/api"
+import { useStudio, versionUrl } from "@workspace/studio-web/api"
 import type { Note, PlanRow } from "@/lib/studio/types"
 import { AssetHeader } from "@/components/studio/asset-view/asset-header"
 import { DeleteConfirm } from "@/components/studio/asset-view/delete-confirm"

@@ -3,8 +3,8 @@
 import { useTranslation } from "react-i18next"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import { Confirm, done } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { Confirm, done } from "@workspace/studio-web/ui"
+import { studio } from "@workspace/studio-web/api"
 import { standard, WORKFLOW_ID, type Graph } from "@workspace/flow-editor/model/workflow"
 
 export function SaveStandardConfirm({

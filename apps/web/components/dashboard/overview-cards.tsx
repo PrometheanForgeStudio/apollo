@@ -24,8 +24,8 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { StatCard } from "@workspace/app-shell/dashboard/stat-card"
 import { AutoState, AutoSwitch } from "@/components/studio/autopilot"
 import { BuildButton } from "@/components/studio/build-button"
-import { Muted, Problem, done, failed } from "@/components/studio/common"
-import { studio, useStudio } from "@/lib/studio/api"
+import { Muted, Problem, done, failed } from "@workspace/studio-web/ui"
+import { studio, useStudio } from "@workspace/studio-web/api"
 import type { Overview, Task, TeamRole } from "@/lib/studio/types"
 
 const STATUSES: Task["status"][] = ["todo", "doing", "done"]

@@ -605,9 +605,7 @@
       "removeDescription": "Usuwa folder dodatku. Modele, które już stworzył, pozostają.",
       "remove": "Usuń"
     },
-    "common": {
-      "failed": "To nie zadziałało"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Przesyłanie nie powiodło się",
       "placeholder": "Ścieżka na serwerze lub przesyłanie",

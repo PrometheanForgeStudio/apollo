@@ -13,9 +13,9 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-import { Muted, PageTitle, Problem } from "@/components/studio/common"
+import { Muted, PageTitle, Problem } from "@workspace/studio-web/ui"
 import { LabForm, type LabTemplate } from "@/components/studio/lab-form"
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 
 /** One task to a screen: the guided templates, without the graph. */
 export default function LabsPage() {

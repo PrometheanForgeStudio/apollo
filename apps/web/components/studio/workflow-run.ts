@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 import type {
   Artifact,
   AssetDetail,

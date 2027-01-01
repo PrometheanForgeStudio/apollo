@@ -8,7 +8,7 @@ import { ZoomInIcon, ZoomOutIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { FileTree } from "@workspace/chat/elements/file-tree"
-import { assetHref, useStudio, versionUrl } from "@/lib/studio/api"
+import { assetHref, useStudio, versionUrl } from "@workspace/studio-web/api"
 import { FileView, GlbView, fileKind } from "./file-preview"
 
 /** A picture to fit the space, or at full size to look closely. */

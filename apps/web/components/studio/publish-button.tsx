@@ -7,9 +7,9 @@ import { CheckIcon, UploadIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import type { AssetSummary } from "@/lib/studio/types"
-import { done, failed } from "./common"
+import { done, failed } from "@workspace/studio-web/ui"
 
 /** One click puts a packaged version into the game. It says when the game already has it. */
 export function PublishButton({

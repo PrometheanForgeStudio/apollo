@@ -15,8 +15,8 @@ import {
 } from "@workspace/ui/components/dialog"
 
 import { formatBytes } from "@workspace/app-shell/lib/format"
-import { assetHref, studio, useStudio } from "@/lib/studio/api"
-import { Muted, Problem, failed } from "./common"
+import { assetHref, studio, useStudio } from "@workspace/studio-web/api"
+import { Muted, Problem, failed } from "@workspace/studio-web/ui"
 
 /** Make assets from model files the project folder already has. */
 export function ProjectModels() {

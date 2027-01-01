@@ -605,9 +605,7 @@
       "removeDescription": "एडऑन फ़ोल्डर हटाएं। पहले से बनाए गए मॉडल बने रहेंगे।",
       "remove": "हटाएं"
     },
-    "common": {
-      "failed": "यह काम नहीं किया"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "अपलोड विफल",
       "placeholder": "सर्वर पथ या अपलोड",

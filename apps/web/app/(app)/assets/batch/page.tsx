@@ -30,9 +30,9 @@ import {
   Problem,
   done,
   failed,
-} from "@/components/studio/common"
+} from "@workspace/studio-web/ui"
 import { MeantFields, type Meant } from "@/components/studio/meant"
-import { assetHref, studio, useStudio } from "@/lib/studio/api"
+import { assetHref, studio, useStudio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
 
 type Item = {

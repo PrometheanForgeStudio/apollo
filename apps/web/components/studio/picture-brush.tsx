@@ -15,9 +15,9 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 
-import { studio, versionUrl } from "@/lib/studio/api"
+import { studio, versionUrl } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
-import { Choice, Muted, failed } from "./common"
+import { Choice, Muted, failed } from "@workspace/studio-web/ui"
 
 type Side = "front" | "back"
 

@@ -8,7 +8,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import { type Shown } from "@/components/studio/file-preview"
 import { OutputsPanel } from "@/components/studio/outputs-panel"
 import { LicencePanel } from "@/components/studio/licence-panel"

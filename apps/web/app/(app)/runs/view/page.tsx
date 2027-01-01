@@ -4,7 +4,7 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { useTranslation } from "react-i18next"
 
-import { Muted, PageTitle } from "@/components/studio/common"
+import { Muted, PageTitle } from "@workspace/studio-web/ui"
 import { RunView } from "@/components/studio/run-view"
 
 function FromQuery() {

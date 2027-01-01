@@ -26,7 +26,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatBytes } from "@workspace/app-shell/lib/format"
-import { fileUrl } from "@/lib/studio/api"
+import { fileUrl } from "@workspace/studio-web/api"
 import "./studio.css"
 
 export const GlbView = dynamic(

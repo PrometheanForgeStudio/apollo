@@ -605,9 +605,7 @@
       "removeDescription": "Xóa thư mục bộ mở rộng. Các mô hình đã tạo vẫn giữ nguyên.",
       "remove": "Xóa"
     },
-    "common": {
-      "failed": "Điều này không hoạt động"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Tải lên thất bại",
       "placeholder": "Đường dẫn máy chủ hoặc tải lên",

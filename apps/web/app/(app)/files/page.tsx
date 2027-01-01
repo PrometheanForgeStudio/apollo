@@ -15,9 +15,9 @@ import {
 } from "@workspace/ui/components/breadcrumb"
 import { Input } from "@workspace/ui/components/input"
 
-import { Muted, PageTitle, Problem } from "@/components/studio/common"
+import { Muted, PageTitle, Problem } from "@workspace/studio-web/ui"
 import { FileGrid, repoFile } from "@/components/studio/file-preview"
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 import type { FileEntry } from "@/lib/studio/types"
 
 const folderHref = (path: string) => `/files/?dir=${encodeURIComponent(path)}`

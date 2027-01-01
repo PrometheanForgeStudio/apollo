@@ -4,7 +4,7 @@ import type { TFunction } from "i18next"
 
 import { api } from "@workspace/api-client"
 
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import type { CriterionCheck, Task } from "@/lib/studio/types"
 
 type T = TFunction<"studio">

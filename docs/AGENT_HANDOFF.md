@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, studio web, first part (branch `feat/studio-web`)
+
+- `packages/studio-web` holds the studio client (`api`), live refresh (`live`), the page context for
+  agents and the shared page parts (`ui`, once `components/studio/common.tsx`).
+- The app calls `configureStudio({ storagePrefix: "apollo" })` in `components/shell.tsx`, so the
+  browser keeps its project under the same key. `NOTIFY_KEY` stayed in the app.
+- Next: the features on top of it, one pull request each: task board and autopilot, notes and
+  reviews, projects, files and history, the asset library.
+
 ## 2027-01-01: restructure, phase 5, the workflow editor (branch `feat/flow-editor`)
 
 - `packages/flow-editor` holds the editor, the node card and settings, and the graph model

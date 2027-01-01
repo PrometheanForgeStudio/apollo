@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next"
 
-import { pinProject, studio } from "@/lib/studio/api"
+import { pinProject, studio } from "@workspace/studio-web/api"
 import type { Project } from "@/lib/studio/types"
 import { FolderDialog } from "./open-folder"
 

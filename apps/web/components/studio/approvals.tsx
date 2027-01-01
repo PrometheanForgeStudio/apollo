@@ -7,8 +7,8 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 
-import { Confirm, Muted, Problem } from "@/components/studio/common"
-import { studio, useStudio } from "@/lib/studio/api"
+import { Confirm, Muted, Problem } from "@workspace/studio-web/ui"
+import { studio, useStudio } from "@workspace/studio-web/api"
 
 export type Approvable = {
   name: string

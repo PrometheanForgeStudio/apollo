@@ -7,7 +7,7 @@ import { RepeatIcon, SquareIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { formatBytes } from "@workspace/app-shell/lib/format"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { VersionRecord } from "@/lib/studio/types"
 
 /** The finished sounds of an audio version, one per processing stage. */
