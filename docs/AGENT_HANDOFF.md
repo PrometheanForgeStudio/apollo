@@ -1,5 +1,15 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, web code
+
+In the template (branch `feat/plugin-web`): an approved plugin's script is loaded in the app and
+can add pages (`/p/?plugin=&page=`) and menu entries, fill the slots `page.top`, `page.bottom`,
+`header` and `dashboard`, and replace a built-in page. New package `plugin-sdk`; format in the
+template's `docs/PLUGINS.md`. Still to do: a plugin's own CSS (scoped, with pop-ups and a
+theme-only stylesheet), translations and build kit; server routes, tools and events; the engine
+part; installing requirements and Python packages; an example plugin; Apollo taking the template
+update. Apollo's own pages need the slots added when it does.
+
 ## 2027-01-01: restructure, phase 5a, plugins, first part
 
 - Plugins are installed from a Git address at a tag or commit (owner's decision; plan §9).
