@@ -605,9 +605,7 @@
       "removeDescription": "Eklenti klasörünü siler. Zaten oluşturduğu modeller kalır.",
       "remove": "Kaldır"
     },
-    "common": {
-      "failed": "Bu çalışmadı"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Yükleme Başarısız",
       "placeholder": "Sunucu üzerinden bir yol veya yükleyin",

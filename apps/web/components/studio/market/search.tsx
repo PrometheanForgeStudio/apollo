@@ -13,8 +13,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
-import { assetHref, studio } from "@/lib/studio/api"
-import { Choice, Muted, failed } from "@/components/studio/common"
+import { assetHref, studio } from "@workspace/studio-web/api"
+import { Choice, Muted, failed } from "@workspace/studio-web/ui"
 import { facts, type Listing } from "./listing-facts"
 
 const SOURCES = [

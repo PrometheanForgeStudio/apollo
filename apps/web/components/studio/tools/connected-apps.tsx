@@ -12,8 +12,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { StatusBadge } from "@/components/studio/badges"
-import { Muted, Problem } from "@/components/studio/common"
-import { useStudio } from "@/lib/studio/api"
+import { Muted, Problem } from "@workspace/studio-web/ui"
+import { useStudio } from "@workspace/studio-web/api"
 import type { Integration } from "@/lib/studio/types"
 
 export function ConnectedApps() {

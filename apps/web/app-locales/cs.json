@@ -605,9 +605,7 @@
       "removeDescription": "Odstraní složku doplňku. Již vytvořené modely zůstanou.",
       "remove": "Odstranit"
     },
-    "common": {
-      "failed": "Toto nefungovalo"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Nahrávání selhalo",
       "placeholder": "Cesta na server nebo nahrát",

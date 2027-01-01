@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
-import { Choice } from "@/components/studio/common"
+import { Choice } from "@workspace/studio-web/ui"
 import type { PrintOptions } from "./types"
 
 export function PrintOptionsForm({

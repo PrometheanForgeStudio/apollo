@@ -26,13 +26,13 @@ import {
   Problem,
   done,
   failed,
-} from "@/components/studio/common"
+} from "@workspace/studio-web/ui"
 import { FolderDialog } from "@/components/studio/open-folder"
 import {
   OpenProjectDialog,
   switchProject,
 } from "@/components/studio/open-project"
-import { currentProject, pinProject, studio, useStudio } from "@/lib/studio/api"
+import { currentProject, pinProject, studio, useStudio } from "@workspace/studio-web/api"
 import type { Project, Projects } from "@/lib/studio/types"
 
 function AssetsDir({

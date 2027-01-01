@@ -1,7 +1,7 @@
 import * as React from "react"
 
-import { failed } from "@/components/studio/common"
-import { studio, versionUrl } from "@/lib/studio/api"
+import { failed } from "@workspace/studio-web/ui"
+import { studio, versionUrl } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
 import {
   described,

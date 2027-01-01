@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Muted, done, failed } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { Muted, done, failed } from "@workspace/studio-web/ui"
+import { studio } from "@workspace/studio-web/api"
 
 type Report = {
   folder: string

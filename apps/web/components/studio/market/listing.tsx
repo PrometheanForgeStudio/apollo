@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import { versionUrl } from "@/lib/studio/api"
-import { Muted } from "@/components/studio/common"
+import { versionUrl } from "@workspace/studio-web/api"
+import { Muted } from "@workspace/studio-web/ui"
 import { facts, type Listing } from "./listing-facts"
 
 /** What a waiting download is: read it before approving. */

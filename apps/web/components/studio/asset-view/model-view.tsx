@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { GlbView } from "@/components/studio/file-preview"
 import type { Comparison } from "@workspace/viewer/glb-view"
 import { type Draft } from "@/components/studio/change-notes"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { AssetDetail, VersionRecord } from "@/lib/studio/types"
 import type { ModelViewer } from "./use-model-viewer"
 

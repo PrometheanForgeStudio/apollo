@@ -605,9 +605,7 @@
       "removeDescription": "Elimina la cartella del componente aggiuntivo. I modelli che ha già creato restano.",
       "remove": "Rimuovi"
     },
-    "common": {
-      "failed": "Questo non ha funzionato"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Caricamento fallito",
       "placeholder": "Un percorso sul server, o carica",

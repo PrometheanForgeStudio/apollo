@@ -10,7 +10,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { Choice } from "@/components/studio/common"
+import { Choice } from "@workspace/studio-web/ui"
 import { FileField } from "@/components/studio/param-form"
 import type { AssetDetail } from "@/lib/studio/types"
 import { type Graph, type NodeKinds } from "@workspace/flow-editor/model/workflow"

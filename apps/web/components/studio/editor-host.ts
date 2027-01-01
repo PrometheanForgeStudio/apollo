@@ -19,7 +19,7 @@ import {
 import type { EditorHost } from "@workspace/flow-editor/host"
 import { createShortcuts } from "@workspace/flow/shortcuts"
 
-import { done, failed } from "@/components/studio/common"
+import { done, failed } from "@workspace/studio-web/ui"
 import i18n from "@/lib/i18n"
 import { MODEL_FILE, uploadModel } from "@/lib/studio/upload"
 

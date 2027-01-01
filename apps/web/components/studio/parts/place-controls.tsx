@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Slider } from "@workspace/ui/components/slider"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Part } from "./model"
 
 /** Size, angle and redraw of the part picked for moving. */

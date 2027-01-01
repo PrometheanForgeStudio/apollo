@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { VersionRecord } from "@/lib/studio/types"
 import type { Box } from "./model"
 import type { PartsEditor } from "./use-parts-editor"

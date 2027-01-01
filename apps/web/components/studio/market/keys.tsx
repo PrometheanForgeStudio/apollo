@@ -11,8 +11,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
-import { studio, useStudio } from "@/lib/studio/api"
-import { Muted, Problem, done, failed } from "@/components/studio/common"
+import { studio, useStudio } from "@workspace/studio-web/api"
+import { Muted, Problem, done, failed } from "@workspace/studio-web/ui"
 
 const SERVICES = {
   sketchfab: { label: "Sketchfab", about: "market.aboutSketchfab" },

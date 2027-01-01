@@ -4,7 +4,7 @@ import Link from "next/link"
 import { GitBranchIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
-import { PageTitle } from "@/components/studio/common"
+import { PageTitle } from "@workspace/studio-web/ui"
 import { PublishButton } from "@/components/studio/publish-button"
 import type { AssetDetail, VersionRecord } from "@/lib/studio/types"
 

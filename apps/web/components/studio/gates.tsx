@@ -7,9 +7,9 @@ import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
-import { Confirm, done } from "./common"
+import { Confirm, done } from "@workspace/studio-web/ui"
 import { MarketListing } from "./market/listing"
 
 export type Deciding = {

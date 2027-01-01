@@ -605,9 +605,7 @@
       "removeDescription": "刪除外掛資料夾。已建立的模型將保留。",
       "remove": "移除"
     },
-    "common": {
-      "failed": "這沒有奏效"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "上傳失敗",
       "placeholder": "伺服器路徑或上傳",

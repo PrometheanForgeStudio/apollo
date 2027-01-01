@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { DecideButtons, type Deciding } from "@/components/studio/gates"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { VersionRecord } from "@/lib/studio/types"
 import { ApprovalEvidence } from "./approval-evidence"
 import { GatePictures } from "./gate-pictures"

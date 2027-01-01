@@ -1,4 +1,4 @@
-import { studio } from "./api"
+import { studio } from "@workspace/studio-web/api"
 
 export const MODEL_FILE = /\.(glb|gltf|fbx|obj|stl|blend)$/i
 const SIDECAR = /\.(bin|mtl|png|jpe?g|webp)$/i

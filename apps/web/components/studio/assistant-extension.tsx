@@ -22,8 +22,8 @@ import {
 
 import { VersionFile, VersionFiles } from "@/components/studio/asset-files"
 import { FileGrid } from "@/components/studio/file-preview"
-import { useStudio, versionUrl } from "@/lib/studio/api"
-import { usePublishedContext } from "@/lib/studio/page-context"
+import { useStudio, versionUrl } from "@workspace/studio-web/api"
+import { usePublishedContext } from "@workspace/studio-web/page-context"
 import type { AssetSummary } from "@/lib/studio/types"
 
 type Version = { asset: string; version: string }

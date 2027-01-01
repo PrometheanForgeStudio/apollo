@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation"
 import { useTranslation } from "react-i18next"
-import { Confirm, done } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { Confirm, done } from "@workspace/studio-web/ui"
+import { studio } from "@workspace/studio-web/api"
 import type { AssetDetail } from "@/lib/studio/types"
 
 export function DeleteConfirm({

@@ -605,9 +605,7 @@
       "removeDescription": "Tar bort tilläggsmappen. Redan skapade modeller blir kvar.",
       "remove": "Ta bort"
     },
-    "common": {
-      "failed": "Detta fungerade inte"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Uppladdning misslyckades",
       "placeholder": "Serverväg eller uppladdning",

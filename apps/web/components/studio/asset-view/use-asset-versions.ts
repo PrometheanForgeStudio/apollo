@@ -2,7 +2,7 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 
 import type { Comparison } from "@workspace/viewer/glb-view"
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 import type { AssetDetail, VersionRecord } from "@/lib/studio/types"
 
 /** The asset, the version on screen, the one it is compared with and the run being followed. */

@@ -1,7 +1,7 @@
 "use client"
 
 import { formatBytes } from "@workspace/app-shell/lib/format"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { VersionRecord } from "@/lib/studio/types"
 
 /** The stages that make 2D pictures: sprites, a tileset, a material's maps. */

@@ -1,10 +1,8 @@
 /**
- * Keeps loaded data fresh. While the page's stream is up (components/studio/page-link.tsx) the
+ * Keeps loaded data fresh. While the page's stream is up (the app reports it with `tell`) the
  * server says what changed, and only that is loaded again. Without it, data is polled.
  */
 
-/** Set when the person turned desktop notifications on. */
-export const NOTIFY_KEY = "apollo.notify"
 /** With the stream up, how often to look anyway, in case a change was missed. */
 const SAFETY = 60_000
 /** The longest a change waits because the data was loaded just before. */

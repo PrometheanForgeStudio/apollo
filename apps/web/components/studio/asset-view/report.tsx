@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import { Findings } from "@/components/studio/findings"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type { ValidationReport, VersionRecord } from "@/lib/studio/types"
 
 export function Report({

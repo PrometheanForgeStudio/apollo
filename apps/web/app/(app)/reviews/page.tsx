@@ -11,13 +11,13 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-import { Muted, PageTitle, Problem } from "@/components/studio/common"
+import { Muted, PageTitle, Problem } from "@workspace/studio-web/ui"
 import {
   DecideButtons,
   DecideDialog,
   type Deciding,
 } from "@/components/studio/gates"
-import { assetHref, useStudio } from "@/lib/studio/api"
+import { assetHref, useStudio } from "@workspace/studio-web/api"
 import type { Gate } from "@/lib/studio/types"
 
 export default function ReviewsPage() {

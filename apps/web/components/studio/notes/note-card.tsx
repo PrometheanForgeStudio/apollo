@@ -6,7 +6,7 @@ import { MapPinIcon } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { apiUrl } from "@/lib/studio/api"
+import { apiUrl } from "@workspace/studio-web/api"
 import type { Note } from "@/lib/studio/types"
 import { AfterShot } from "./after-shot"
 

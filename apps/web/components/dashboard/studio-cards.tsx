@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 
 import { StatCard } from "@workspace/app-shell/dashboard/stat-card"
-import { useStudio } from "@/lib/studio/api"
+import { useStudio } from "@workspace/studio-web/api"
 import type { AssetSummary, Gate, Run } from "@/lib/studio/types"
 
 export function AssetsCard() {

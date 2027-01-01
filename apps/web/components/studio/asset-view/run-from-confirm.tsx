@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import { Confirm } from "@/components/studio/common"
+import { Confirm } from "@workspace/studio-web/ui"
 import type { PlanRow, VersionRecord } from "@/lib/studio/types"
 
 export function RunFromConfirm({

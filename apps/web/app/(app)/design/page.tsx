@@ -17,8 +17,8 @@ import {
   Problem,
   done,
   failed,
-} from "@/components/studio/common"
-import { studio, useStudio } from "@/lib/studio/api"
+} from "@workspace/studio-web/ui"
+import { studio, useStudio } from "@workspace/studio-web/api"
 import type { DesignPages } from "@/lib/studio/types"
 
 /** A full load: the assistant reads the address as it starts. */

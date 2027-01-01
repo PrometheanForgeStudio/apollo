@@ -16,6 +16,8 @@ Apollo is a local-first game studio (ADR 0009): the asset pipeline and the studi
   Imports only go down: `hephaestus` <- `muse` <- `apollo_games` (ADR 0013).
 - `packages/flow-editor/` — the workflow editor and its graph model, on the template's `flow`; the app
   gives it run results, wheel families, icons and file upload (`components/studio/editor-host.ts`).
+- `packages/studio-web/` — the web side of `muse_studio`: the studio client, live refresh, page context and
+  shared page parts; the studio's features move here in later steps.
 - `packages/ui/`, `packages/app-shell/`, `packages/flow/`, `packages/api-client/` and the like — template packages.
 - `docs/` — architecture, roadmap, integration contract, asset quality, security.
 

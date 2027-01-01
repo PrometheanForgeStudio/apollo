@@ -605,9 +605,7 @@
       "removeDescription": "Hapus folder add-on. Model yang sudah dibuat tetap ada.",
       "remove": "Hapus"
     },
-    "common": {
-      "failed": "Ini tidak berhasil"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Unggah Gagal",
       "placeholder": "Jalur server atau unggah",

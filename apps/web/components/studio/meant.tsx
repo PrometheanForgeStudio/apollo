@@ -15,9 +15,9 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
-import { assetHref, studio, useStudio } from "@/lib/studio/api"
+import { assetHref, studio, useStudio } from "@workspace/studio-web/api"
 import type { AssetSummary, VersionRecord } from "@/lib/studio/types"
-import { Choice, Muted, done, failed } from "./common"
+import { Choice, Muted, done, failed } from "@workspace/studio-web/ui"
 
 const options = (none: string, values: string[]) => [
   { value: "", label: none },

@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import type { Graph } from "@workspace/flow-editor/model/workflow"
 import type { Plan } from "./types"
 

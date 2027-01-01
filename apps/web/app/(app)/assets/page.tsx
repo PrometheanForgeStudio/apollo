@@ -12,10 +12,10 @@ import {
   PageTitle,
   Problem,
   done,
-} from "@/components/studio/common"
+} from "@workspace/studio-web/ui"
 import { MarketSearch } from "@/components/studio/market/search"
 import { ProjectModels } from "@/components/studio/project-models"
-import { studio, useStudio } from "@/lib/studio/api"
+import { studio, useStudio } from "@workspace/studio-web/api"
 import type { AssetSummary } from "@/lib/studio/types"
 import { AssetGrid } from "@/components/studio/asset-list/asset-grid"
 import { AssetTable } from "@/components/studio/asset-list/asset-table"

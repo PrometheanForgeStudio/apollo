@@ -1,9 +1,9 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 
-import { done, failed } from "@/components/studio/common"
+import { done, failed } from "@workspace/studio-web/ui"
 import type { useGraphHistory } from "@workspace/flow-editor/use-graph-history"
-import { studio, StudioError, useStudio } from "@/lib/studio/api"
+import { studio, StudioError, useStudio } from "@workspace/studio-web/api"
 import { arrange, type Graph } from "@workspace/flow-editor/model/workflow"
 
 /** The edited graph against the saved file: what is unsaved, what is wrong, saving and exporting. */

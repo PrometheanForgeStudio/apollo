@@ -605,9 +605,7 @@
       "removeDescription": "Verwijdert de map van de add-on. De modellen die het al heeft gemaakt blijven behouden.",
       "remove": "Verwijderen"
     },
-    "common": {
-      "failed": "Dit is niet gelukt"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Upload mislukt",
       "placeholder": "Een pad op de server of uploaden",

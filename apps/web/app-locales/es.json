@@ -605,9 +605,7 @@
       "removeDescription": "Borra la carpeta del complemento. Los modelos que ya hizo se quedan.",
       "remove": "Quitar"
     },
-    "common": {
-      "failed": "Eso no funcionó"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "La subida falló",
       "placeholder": "Una ruta en el servidor o subir",

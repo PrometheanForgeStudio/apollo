@@ -10,8 +10,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { apiUrl } from "@/lib/studio/api"
-import { Muted } from "@/components/studio/common"
+import { apiUrl } from "@workspace/studio-web/api"
+import { Muted } from "@workspace/studio-web/ui"
 import { PrintOptionsForm } from "./print-options"
 import { Report } from "./report"
 import { CHECKS } from "./types"

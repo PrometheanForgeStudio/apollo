@@ -7,7 +7,7 @@ import { EyeIcon, XIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { apiUrl, useStudio } from "@/lib/studio/api"
+import { apiUrl, useStudio } from "@workspace/studio-web/api"
 import { AssetFiles, type Listed } from "./asset-files"
 
 // Docked beside the page, so it stays in sight next to the chat while an agent works. The

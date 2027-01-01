@@ -1,0 +1,31 @@
+{
+  "extends": "@workspace/typescript-config/react-library.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@workspace/studio-web/*": [
+        "./src/*"
+      ],
+      "@workspace/flow-editor/*": [
+        "../flow-editor/src/*"
+      ],
+      "@workspace/ui/*": [
+        "../ui/src/*"
+      ],
+      "@workspace/api-client/*": [
+        "../api-client/src/*"
+      ],
+      "@workspace/i18n": [
+        "../i18n/src/index.ts"
+      ]
+    },
+    "resolveJsonModule": true
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

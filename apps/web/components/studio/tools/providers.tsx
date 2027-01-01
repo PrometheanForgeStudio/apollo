@@ -11,9 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Confirm, Muted, Problem } from "@/components/studio/common"
+import { Confirm, Muted, Problem } from "@workspace/studio-web/ui"
 import { HardwareSummary } from "@/components/studio/hardware-summary"
-import { runHref, studio, useStudio } from "@/lib/studio/api"
+import { runHref, studio, useStudio } from "@workspace/studio-web/api"
 import type {
   AssessmentLevel,
   Hardware,

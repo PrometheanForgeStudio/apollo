@@ -11,7 +11,7 @@ import {
 } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { TabsContent } from "@workspace/ui/components/tabs"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import { FileGrid, type Shown } from "@/components/studio/file-preview"
 import { RobloxExport } from "@/components/studio/roblox-export"
 import type { AssetDetail, VersionRecord } from "@/lib/studio/types"

@@ -17,11 +17,11 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-import { runHref, studio, useStudio } from "@/lib/studio/api"
+import { runHref, studio, useStudio } from "@workspace/studio-web/api"
 import type { Component, Run } from "@/lib/studio/types"
 import { AddOns } from "./addons"
 import { MarketKeys } from "./market/keys"
-import { Confirm, Muted, Problem, failed } from "./common"
+import { Confirm, Muted, Problem, failed } from "@workspace/studio-web/ui"
 
 const GROUPS: {
   title: "downloads.models" | "downloads.dependencies"

@@ -4,8 +4,8 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Muted, done, failed } from "@/components/studio/common"
-import { apiUrl, studio } from "@/lib/studio/api"
+import { Muted, done, failed } from "@workspace/studio-web/ui"
+import { apiUrl, studio } from "@workspace/studio-web/api"
 import type { Task } from "@/lib/studio/types"
 
 type Pin = { x: number; y: number }

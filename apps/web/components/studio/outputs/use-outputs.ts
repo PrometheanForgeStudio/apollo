@@ -1,8 +1,8 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 
-import { done, failed } from "@/components/studio/common"
-import { apiUrl, studio, useStudio } from "@/lib/studio/api"
+import { done, failed } from "@workspace/studio-web/ui"
+import { apiUrl, studio, useStudio } from "@workspace/studio-web/api"
 import type { Checked, Converted, Kind, Made, PrintOptions } from "./types"
 
 /** What can be checked and made from one version, and what has been. */

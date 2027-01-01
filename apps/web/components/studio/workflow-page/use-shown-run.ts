@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import type { Shown } from "@/components/studio/file-preview"
 import type { Deciding } from "@/components/studio/gates"
 import { useWorkflowRun } from "@/components/studio/workflow-run"
-import { assetHref, useStudio, versionUrl } from "@/lib/studio/api"
+import { assetHref, useStudio, versionUrl } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
 import type { Graph } from "@workspace/flow-editor/model/workflow"
 

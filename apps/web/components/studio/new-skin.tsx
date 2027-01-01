@@ -14,9 +14,9 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import type { Run, VersionRecord } from "@/lib/studio/types"
-import { failed } from "./common"
+import { failed } from "@workspace/studio-web/ui"
 
 /** Whether this version kept the shape a new skin is painted on. */
 export const canSkin = (v: VersionRecord) =>

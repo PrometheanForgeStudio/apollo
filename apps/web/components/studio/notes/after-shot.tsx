@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
-import { useStudio, versionUrl } from "@/lib/studio/api"
+import { useStudio, versionUrl } from "@workspace/studio-web/api"
 import type { Note, VersionRecord } from "@/lib/studio/types"
 
 /** The version made for a note, seen from where the note was written. */

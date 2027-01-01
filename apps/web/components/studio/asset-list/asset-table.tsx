@@ -17,7 +17,7 @@ import {
   StatusBadge,
 } from "@/components/studio/badges"
 import { PublishButton } from "@/components/studio/publish-button"
-import { assetHref } from "@/lib/studio/api"
+import { assetHref } from "@workspace/studio-web/api"
 import type { AssetSummary } from "@/lib/studio/types"
 import { statusOf } from "./filters"
 

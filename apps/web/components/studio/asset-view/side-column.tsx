@@ -4,7 +4,7 @@ import { type Deciding } from "@/components/studio/gates"
 import { AssetDetails } from "@/components/studio/meant"
 import { Variants } from "@/components/studio/variants"
 import { ChangeNotes, type Draft } from "@/components/studio/change-notes"
-import { versionUrl } from "@/lib/studio/api"
+import { versionUrl } from "@workspace/studio-web/api"
 import type {
   AssetDetail,
   Note,

@@ -16,10 +16,10 @@ import {
 } from "@workspace/ui/components/table"
 
 import { StatusBadge } from "@/components/studio/badges"
-import { Muted, PageTitle, Problem } from "@/components/studio/common"
+import { Muted, PageTitle, Problem } from "@workspace/studio-web/ui"
 import { RunProgress, elapsed } from "@/components/studio/run-view"
 import { currentLocale } from "@/lib/i18n"
-import { runHref, useStudio } from "@/lib/studio/api"
+import { runHref, useStudio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
 import { parseServerTime } from "@workspace/app-shell/lib/time"
 

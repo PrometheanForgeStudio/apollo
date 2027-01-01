@@ -12,8 +12,8 @@ import {
   PageTitle,
   Problem,
   failed,
-} from "@/components/studio/common"
-import { studio, useStudio } from "@/lib/studio/api"
+} from "@workspace/studio-web/ui"
+import { studio, useStudio } from "@workspace/studio-web/api"
 import type { Overview, PlayState } from "@/lib/studio/types"
 import type { Kind } from "@/components/studio/play/outcome"
 import { RunControls } from "@/components/studio/play/run-controls"

@@ -7,7 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import type { Task } from "@/lib/studio/types"
-import { failed } from "./common"
+import { failed } from "@workspace/studio-web/ui"
 import { prepareTask } from "./start-task"
 
 /** Opens the task's chat, on the task's own branch, with the work typed in but not sent. */

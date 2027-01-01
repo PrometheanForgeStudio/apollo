@@ -6,7 +6,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
-import { Choice } from "@/components/studio/common"
+import { Choice } from "@workspace/studio-web/ui"
 import type { AssetSummary } from "@/lib/studio/types"
 import { FILTERS, type Filter } from "./filters"
 

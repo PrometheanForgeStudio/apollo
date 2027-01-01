@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
 import { api, errorMessage } from "@workspace/api-client"
-import { failed } from "@/components/studio/common"
-import { studio } from "@/lib/studio/api"
+import { failed } from "@workspace/studio-web/ui"
+import { studio } from "@workspace/studio-web/api"
 import type { Task } from "@/lib/studio/types"
 
 export function useTaskActions(reload: () => void) {

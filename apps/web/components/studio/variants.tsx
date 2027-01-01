@@ -17,9 +17,9 @@ import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { assetHref, studio } from "@/lib/studio/api"
+import { assetHref, studio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
-import { Muted, done, failed } from "./common"
+import { Muted, done, failed } from "@workspace/studio-web/ui"
 
 /** A GLB's materials and finishes, read from its JSON chunk. */
 async function read(url: string) {

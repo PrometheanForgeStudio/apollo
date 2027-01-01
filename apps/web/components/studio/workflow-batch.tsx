@@ -26,12 +26,12 @@ import {
 } from "@workspace/ui/components/table"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { assetHref, studio, useStudio } from "@/lib/studio/api"
+import { assetHref, studio, useStudio } from "@workspace/studio-web/api"
 import { CATEGORIES, ENGINES } from "@/lib/studio/asset-kinds"
 import type { AssetDetail, Run } from "@/lib/studio/types"
 import type { Graph } from "@workspace/flow-editor/model/workflow"
 import { StatusBadge } from "./badges"
-import { Choice } from "./common"
+import { Choice } from "@workspace/studio-web/ui"
 
 type Row = {
   key: number

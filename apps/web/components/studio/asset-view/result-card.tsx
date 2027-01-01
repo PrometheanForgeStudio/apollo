@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { formatBytes } from "@workspace/app-shell/lib/format"
-import { Muted } from "@/components/studio/common"
+import { Muted } from "@workspace/studio-web/ui"
 import type { Comparison } from "@workspace/viewer/glb-view"
 import { type Draft } from "@/components/studio/change-notes"
 import { soundsOf } from "@/components/studio/sound-result"

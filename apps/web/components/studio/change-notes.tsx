@@ -11,11 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { studio } from "@/lib/studio/api"
+import { studio } from "@workspace/studio-web/api"
 import type { Note } from "@/lib/studio/types"
 import type { Hit } from "@workspace/viewer/glb-view"
 import { AssetChat } from "@/components/studio/asset-chat"
-import { failed } from "@/components/studio/common"
+import { failed } from "@workspace/studio-web/ui"
 import { DraftForm } from "@/components/studio/notes/draft-form"
 import { NoteCard } from "@/components/studio/notes/note-card"
 

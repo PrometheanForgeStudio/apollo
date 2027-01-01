@@ -4,8 +4,8 @@ import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
-import { Choice, Muted } from "@/components/studio/common"
-import { assetHref } from "@/lib/studio/api"
+import { Choice, Muted } from "@workspace/studio-web/ui"
+import { assetHref } from "@workspace/studio-web/api"
 import type { AssetSummary } from "@/lib/studio/types"
 
 /** Whose run of a standard workflow is drawn on the canvas. */

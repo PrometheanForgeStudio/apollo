@@ -605,9 +605,7 @@
       "removeDescription": "Șterge dosarul add-on. Modelele deja create rămân.",
       "remove": "Șterge"
     },
-    "common": {
-      "failed": "Acesta nu a funcționat"
-    },
+    "common": {},
     "paramForm": {
       "uploadFailed": "Eșec Încărcare",
       "placeholder": "Cale server sau încărcare",
