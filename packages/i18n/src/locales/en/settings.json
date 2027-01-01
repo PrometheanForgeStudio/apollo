@@ -129,7 +129,8 @@
     "automation": "Automation",
     "onboarding": "Setup guide",
     "agent": "Agent",
-    "plugins": "Plugins"
+    "plugins": "Plugins",
+    "catalog": "Catalog"
   },
   "audit": {
     "title": "Audit log",
@@ -225,5 +226,64 @@
     "licence": "Licence: {{licence}}",
     "other": "Also has parts for the app's packages: {{parts}}",
     "python": "Downloads and installs Python packages: {{packages}}"
+  },
+  "catalog": {
+    "title": "Catalog",
+    "description": "Add skills, MCP servers and plugins from a Git repository or a folder. Installed items update by themselves: soon after the app starts, then daily. Pin one to keep it as it is.",
+    "warning": "Updates bring new files into use without anyone reading them. A skill is instructions to an agent that can run things. Install only what you trust.",
+    "kind": "Kind",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Plugins",
+      "mcp": "MCP servers"
+    },
+    "address": "Git address or folder",
+    "ref": "Branch, tag or commit (optional)",
+    "name": "Name (optional)",
+    "look": "Look",
+    "suggested": "Suggested",
+    "fill": "Fill in",
+    "fillName": "Fill in {{name}}",
+    "empty": "Nothing installed.",
+    "loadFailed": "Couldn't load the catalog",
+    "failed": "That didn't work",
+    "install": "Install",
+    "installTitle": "Install {{name}}?",
+    "installed": "{{name}} installed",
+    "details": "Files: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licence: {{licence}}",
+    "unknown": "unknown",
+    "replaces": "Replaces commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "MCP server",
+      "left-out": "Left out: not used"
+    },
+    "contents": "Contents: {{total}}",
+    "use": "Use {{name}}",
+    "off": "Will be off",
+    "changed": "Files changed: not used",
+    "pinned": "Pinned",
+    "reviewed": "Reviewed",
+    "notReviewed": "Not reviewed",
+    "held": "An update waits for you: {{why}}",
+    "lookHeld": "Look at update",
+    "updateError": "The last update failed: {{error}}",
+    "update": "Update now",
+    "rollback": "Roll back",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "Its files are deleted.",
+    "removeConfirm": "Remove",
+    "rolledBack": "{{name}} rolled back and pinned",
+    "outcome": {
+      "current": "{{name}} is up to date",
+      "updated": "{{name}} updated",
+      "held": "The update of {{name}} waits for you",
+      "pinned": "{{name}} is pinned",
+      "failed": "Couldn't update {{name}}"
+    }
   }
 }

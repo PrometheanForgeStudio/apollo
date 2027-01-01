@@ -129,7 +129,8 @@
     "automation": "Automatizace",
     "onboarding": "Průvodce nastavením",
     "agent": "Agent",
-    "plugins": "Pluginy"
+    "plugins": "Pluginy",
+    "catalog": "Katalog"
   },
   "audit": {
     "title": "Protokol auditu",
@@ -225,5 +226,64 @@
     "licence": "Licence: {{licence}}",
     "other": "Má také části pro balíčky aplikace: {{parts}}",
     "python": "Stáhne a nainstaluje balíčky Pythonu: {{packages}}"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "description": "Přidávejte skilly, MCP servery a pluginy z repozitáře Git nebo ze složky. Nainstalované položky se aktualizují samy: krátce po spuštění aplikace a pak denně. Připnutím položku ponecháte, jak je.",
+    "warning": "Aktualizace zavádějí do provozu nové soubory, které nikdo nečetl. Skill jsou pokyny pro agenta, který může věci spouštět. Instalujte jen to, čemu důvěřujete.",
+    "kind": "Druh",
+    "kinds": {
+      "skills": "Skilly",
+      "plugins": "Pluginy",
+      "mcp": "MCP servery"
+    },
+    "address": "Adresa Git nebo složka",
+    "ref": "Větev, tag nebo commit (nepovinné)",
+    "name": "Název (nepovinné)",
+    "look": "Prohlédnout",
+    "suggested": "Doporučené",
+    "fill": "Vyplnit",
+    "fillName": "Vyplnit {{name}}",
+    "empty": "Nic není nainstalováno.",
+    "loadFailed": "Katalog se nepodařilo načíst",
+    "failed": "To se nepovedlo",
+    "install": "Nainstalovat",
+    "installTitle": "Nainstalovat {{name}}?",
+    "installed": "{{name}} nainstalováno",
+    "details": "Soubory: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licence: {{licence}}",
+    "unknown": "neznámá",
+    "replaces": "Nahradí commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "MCP server",
+      "left-out": "Vynecháno: nepoužívá se"
+    },
+    "contents": "Obsah: {{total}}",
+    "use": "Používat {{name}}",
+    "off": "Bude vypnuto",
+    "changed": "Soubory změněny: nepoužívá se",
+    "pinned": "Připnuto",
+    "reviewed": "Zkontrolováno",
+    "notReviewed": "Nezkontrolováno",
+    "held": "Aktualizace čeká na vás: {{why}}",
+    "lookHeld": "Prohlédnout aktualizaci",
+    "updateError": "Poslední aktualizace selhala: {{error}}",
+    "update": "Aktualizovat",
+    "rollback": "Vrátit zpět",
+    "pin": "Připnout",
+    "unpin": "Odepnout",
+    "remove": "Odebrat {{name}}",
+    "removeTitle": "Odebrat {{name}}?",
+    "removeDescription": "Soubory se smažou.",
+    "removeConfirm": "Odebrat",
+    "rolledBack": "{{name}} vráceno zpět a připnuto",
+    "outcome": {
+      "current": "{{name}} je aktuální",
+      "updated": "{{name}} aktualizováno",
+      "held": "Aktualizace {{name}} čeká na vás",
+      "pinned": "{{name}} je připnuto",
+      "failed": "{{name}} se nepodařilo aktualizovat"
+    }
   }
 }

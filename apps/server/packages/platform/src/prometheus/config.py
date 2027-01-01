@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     # Whether to install what app.json ships with. Off where nothing is to be fetched.
     bundled_plugins: bool = True
 
+    # Whether installed catalog items update by themselves.
+    catalog_updates: bool = True
+
     # SQLite database file (relative to data_dir).
     database_file: str = f"{APP.slug}.db"
 

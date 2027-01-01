@@ -64,7 +64,7 @@ class Agent(Provider):
         part = request.with_suffix(".part")
         part.write_text(json.dumps({
             "stage": ctx.stage_id,
-            **{name: ctx.params.get(name) or "" for name in ("prompt", "agent", "model", "role")},
+            **{name: ctx.params.get(name) or "" for name in ("prompt", "agent", "model", "role", "skills")},
             "instructions": instructions,
             "files": [str(path.resolve()) for name, path in sorted(ctx.inputs.items()) if name.startswith(CONTEXT)],
             "out": str(out),

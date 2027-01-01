@@ -1,5 +1,7 @@
 The skills are grouped by where they came from. Names are unique across the groups.
 
 - apollo/: Apollo's own.
-- blender-kiln/: adapted from blender-kiln (MIT licence); see blender-kiln/NOTICE.
-- gamedev/: from awesome-gamedev-agent-skills (Apache License 2.0); see gamedev/NOTICE.
+- apollo/lead-team and apollo/apollo-assets: adapted in part from blender-kiln (MIT licence); see
+  apollo/NOTICE.
+
+Other people's skills are not kept here: they are added in Settings, Catalog.

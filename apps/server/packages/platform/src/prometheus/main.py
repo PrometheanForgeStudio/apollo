@@ -12,11 +12,14 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
+from sqlmodel import Session
 from starlette.routing import Route
 
-from prometheus import __version__, features
+from prometheus import __version__, catalog, features
+from prometheus import audit as audit_log
 from prometheus import plugins as plugin_store
 from prometheus.api import audit, auth, jobs, plugins, system, users
+from prometheus.api import catalog as catalog_api
 from prometheus.api.settings import router as settings_router
 from prometheus.auth.deps import require_admin, require_user
 from prometheus.auth.service import LoginThrottle
@@ -47,9 +50,33 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                         raise  # the app's own: it does not start without it
         # Running from the start: a plugin may offer a tool or listen for an event.
         await asyncio.to_thread(host.start)
+        updating = (
+            asyncio.create_task(_keep_updated(app)) if app.state.settings.catalog_updates else None
+        )
         yield
+        if updating:
+            updating.cancel()
     await app.state.jobs.shutdown()
     host.close()
+
+
+UPDATE_AFTER = 60
+UPDATE_EVERY = 24 * 60 * 60
+
+
+async def _keep_updated(app: FastAPI) -> None:
+    """Installed catalog items are updated soon after the app starts, then daily."""
+    await asyncio.sleep(UPDATE_AFTER)
+    while True:
+        try:
+            done = await asyncio.to_thread(catalog.update_all, app.state.settings.data_dir)
+            with Session(app.state.db.engine) as db:
+                for kind, name, outcome in done:
+                    if outcome in ("updated", "held"):
+                        audit_log.record(db, "system", f"catalog.{outcome}", f"{kind}/{name}")
+        except Exception:
+            log.exception("couldn't update the catalogs")
+        await asyncio.sleep(UPDATE_EVERY)
 
 
 def _plugins(config: SettingsConfig, host: PluginHost) -> tuple[list[features.Feature], list[str]]:
@@ -110,6 +137,7 @@ def create_app(
     app.include_router(audit.router, prefix="/api", dependencies=[require_user])
     app.include_router(jobs.router, prefix="/api", dependencies=[require_user])
     app.include_router(plugins.router, prefix="/api", dependencies=[require_user])
+    app.include_router(catalog_api.router, prefix="/api", dependencies=[require_user])
     # After the app's routes there: the rest of /api/plugins/<name>/ is the plugin's.
     app.state.plugin_host = PluginHost(app)
     app.mount("/api/plugins", app.state.plugin_host)

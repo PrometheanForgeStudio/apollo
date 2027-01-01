@@ -53,6 +53,8 @@ def _message(project, asked: dict) -> tuple[str, list]:
         if role is None:
             raise ValueError(f"There is no role {asked['role']}")
         parts.append(team.briefing(role))
+    if named := [name.strip() for name in (asked.get("skills") or "").split(",") if name.strip()]:
+        parts.append(f"Before you start, read these skills with read_skill: {', '.join(named)}.")
     parts += [asked.get("instructions"), asked["prompt"]]
     attached: list = []
     pictures = 0

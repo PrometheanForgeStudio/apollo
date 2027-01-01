@@ -12,6 +12,16 @@
 - Next: `muse`, then `create-app`, `update-app` and `dionysus`. The workflow editor's web side is
   still in `packages/flow-editor`.
 
+## 2027-01-01: catalogs, UniRig, Blender MCP (pull requests)
+
+- `feat/catalog` (worktree `apollo-catalog-plan`): the catalogs (`docs/CATALOG.md`), with the
+  template's server and web changes copied in from `../worktrees/shadcn-catalog` (`feat/catalog`).
+  Merge prometheus-shadcn#66 first; then `update-app`, so `.template.json` moves with it.
+- `feat/unirig` (worktree `apollo-unirig`): UniRig rigging. Needs an NVIDIA Linux machine to prove.
+- `feat/blender-mcp` (worktree `apollo-blender-mcp`): ADR 0014. No live session yet.
+- What is and is not built: `docs/PLAN_CATALOG.md`, top.
+- The three branches all touch `CHANGELOG.md`; the last two also `tools/_moved.py`.
+
 ## 2027-01-01: restructure, traditional plugins in place
 
 Branch `feat/restructure-finish`: `update-app` to template `6590451` (plugins draw new pages, are

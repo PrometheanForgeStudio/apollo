@@ -15,7 +15,7 @@ from pathlib import Path
 import uvicorn
 
 import prometheus
-from prometheus import restart
+from prometheus import catalog_cli, restart
 from prometheus.config import Settings
 from prometheus.identity import APP
 
@@ -49,6 +49,7 @@ def _parser() -> argparse.ArgumentParser:
     reset.add_argument(
         "--data-dir", type=Path, help=f"folder for the database ({APP.env_prefix}DATA_DIR)"
     )
+    catalog_cli.add(commands)
     openapi = commands.add_parser("openapi", help="print or write the OpenAPI schema")
     openapi.add_argument("--output", "-o", type=Path)
     return parser
@@ -140,6 +141,8 @@ def _pin_plugin(address: str, ref: str) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "catalog":
+        return catalog_cli.run(args)
     if args.command == "openapi":
         return _openapi(args.output)
     if args.command == "reset-password":

@@ -125,7 +125,8 @@
     "automation": "Automatização",
     "onboarding": "Guia de configuração",
     "agent": "Agente",
-    "plugins": "Extensões"
+    "plugins": "Extensões",
+    "catalog": "Catálogo"
   },
   "audit": {
     "title": "Registo de auditoria",
@@ -221,5 +222,64 @@
     "licence": "Licença: {{licence}}",
     "other": "Também tem partes para os pacotes da aplicação: {{parts}}",
     "python": "Transfere e instala pacotes Python: {{packages}}"
+  },
+  "catalog": {
+    "title": "Catálogo",
+    "description": "Adicione skills, servidores MCP e extensões a partir de um repositório Git ou de uma pasta. Os itens instalados atualizam-se sozinhos: pouco depois de a aplicação arrancar e depois diariamente. Fixe um para o manter como está.",
+    "warning": "As atualizações põem ficheiros novos a uso sem ninguém os ler. Uma skill são instruções para um agente que pode executar coisas. Instale apenas o que for de confiança.",
+    "kind": "Tipo",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Extensões",
+      "mcp": "Servidores MCP"
+    },
+    "address": "Endereço Git ou pasta",
+    "ref": "Ramo, tag ou commit (opcional)",
+    "name": "Nome (opcional)",
+    "look": "Ver",
+    "suggested": "Sugestões",
+    "fill": "Preencher",
+    "fillName": "Preencher {{name}}",
+    "empty": "Nada instalado.",
+    "loadFailed": "Não foi possível carregar o catálogo",
+    "failed": "Não resultou",
+    "install": "Instalar",
+    "installTitle": "Instalar {{name}}?",
+    "installed": "{{name}} instalado",
+    "details": "Ficheiros: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licença: {{licence}}",
+    "unknown": "desconhecida",
+    "replaces": "Substitui o commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Servidor MCP",
+      "left-out": "Deixado de fora: não é usado"
+    },
+    "contents": "Conteúdo: {{total}}",
+    "use": "Usar {{name}}",
+    "off": "Ficará desligado",
+    "changed": "Ficheiros alterados: não é usado",
+    "pinned": "Fixado",
+    "reviewed": "Revisto",
+    "notReviewed": "Não revisto",
+    "held": "Uma atualização aguarda por si: {{why}}",
+    "lookHeld": "Ver atualização",
+    "updateError": "A última atualização falhou: {{error}}",
+    "update": "Atualizar agora",
+    "rollback": "Reverter",
+    "pin": "Fixar",
+    "unpin": "Desafixar",
+    "remove": "Remover {{name}}",
+    "removeTitle": "Remover {{name}}?",
+    "removeDescription": "Os ficheiros são eliminados.",
+    "removeConfirm": "Remover",
+    "rolledBack": "{{name}} revertido e fixado",
+    "outcome": {
+      "current": "{{name}} está atualizado",
+      "updated": "{{name}} atualizado",
+      "held": "A atualização de {{name}} aguarda por si",
+      "pinned": "{{name}} está fixado",
+      "failed": "Não foi possível atualizar {{name}}"
+    }
   }
 }

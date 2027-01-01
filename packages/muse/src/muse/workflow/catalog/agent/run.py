@@ -36,7 +36,7 @@ NODE = NodeType(
         "text": ("text", "text"),
     },
     params={"prompt": str, "instructions": str, "answer": str, "choices": str, "schema": str,
-            "agent": str, "model": str, "role": str, "seed": int},
+            "agent": str, "model": str, "role": str, "skills": str, "seed": int},
     defaults={"answer": "text"},
     choices={"answer": agent_answer.ANSWERS},
     configure=_configure,

@@ -127,7 +127,8 @@
     "automation": "Automatizare",
     "onboarding": "Ghid de configurare",
     "agent": "Agent",
-    "plugins": "Pluginuri"
+    "plugins": "Pluginuri",
+    "catalog": "Catalog"
   },
   "audit": {
     "title": "Jurnal de audit",
@@ -223,5 +224,64 @@
     "licence": "Licență: {{licence}}",
     "other": "Are și părți pentru pachetele aplicației: {{parts}}",
     "python": "Descarcă și instalează pachete Python: {{packages}}"
+  },
+  "catalog": {
+    "title": "Catalog",
+    "description": "Adăugați skilluri, servere MCP și pluginuri dintr-un depozit Git sau dintr-un dosar. Elementele instalate se actualizează singure: la scurt timp după pornirea aplicației, apoi zilnic. Fixați un element pentru a-l păstra așa cum este.",
+    "warning": "Actualizările pun în folosință fișiere noi fără ca cineva să le citească. Un skill este un set de instrucțiuni pentru un agent care poate rula lucruri. Instalați doar ce este de încredere.",
+    "kind": "Tip",
+    "kinds": {
+      "skills": "Skilluri",
+      "plugins": "Pluginuri",
+      "mcp": "Servere MCP"
+    },
+    "address": "Adresă Git sau dosar",
+    "ref": "Ramură, etichetă sau commit (opțional)",
+    "name": "Nume (opțional)",
+    "look": "Examinează",
+    "suggested": "Sugerate",
+    "fill": "Completează",
+    "fillName": "Completează {{name}}",
+    "empty": "Nimic instalat.",
+    "loadFailed": "Catalogul nu a putut fi încărcat",
+    "failed": "Nu a mers",
+    "install": "Instalează",
+    "installTitle": "Instalați {{name}}?",
+    "installed": "{{name}} instalat",
+    "details": "Fișiere: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licență: {{licence}}",
+    "unknown": "necunoscută",
+    "replaces": "Înlocuiește commitul {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Server MCP",
+      "left-out": "Lăsat deoparte: nu este folosit"
+    },
+    "contents": "Conținut: {{total}}",
+    "use": "Folosește {{name}}",
+    "off": "Va fi oprit",
+    "changed": "Fișiere modificate: nu este folosit",
+    "pinned": "Fixat",
+    "reviewed": "Verificat",
+    "notReviewed": "Neverificat",
+    "held": "O actualizare vă așteaptă: {{why}}",
+    "lookHeld": "Vezi actualizarea",
+    "updateError": "Ultima actualizare a eșuat: {{error}}",
+    "update": "Actualizează acum",
+    "rollback": "Revino",
+    "pin": "Fixează",
+    "unpin": "Anulează fixarea",
+    "remove": "Elimină {{name}}",
+    "removeTitle": "Eliminați {{name}}?",
+    "removeDescription": "Fișierele sale sunt șterse.",
+    "removeConfirm": "Elimină",
+    "rolledBack": "{{name}} readus și fixat",
+    "outcome": {
+      "current": "{{name}} este la zi",
+      "updated": "{{name}} actualizat",
+      "held": "Actualizarea pentru {{name}} vă așteaptă",
+      "pinned": "{{name}} este fixat",
+      "failed": "{{name}} nu a putut fi actualizat"
+    }
   }
 }

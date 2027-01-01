@@ -33,6 +33,8 @@ class Role:
     """Runs the team, so is never delegated to."""
     own: bool = False
     """From the project's folder."""
+    skills: tuple[str, ...] = ()
+    """The skills it reads first, named in its file."""
 
     @property
     def tools(self) -> frozenset[str]:
@@ -49,8 +51,9 @@ def _read(path: Path, own: bool) -> Role | None:
         if not isinstance(about, dict) or not header:
             raise ValueError("no header")
         groups = about.get("tools") or []
-        if not isinstance(groups, list):
-            raise ValueError("tools is a list")
+        skills = about.get("skills") or []
+        if not isinstance(groups, list) or not isinstance(skills, list):
+            raise ValueError("tools and skills are lists")
     except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError) as exc:
         log.warning("can't read the role %s: %s", path, exc)
         return None
@@ -62,6 +65,7 @@ def _read(path: Path, own: bool) -> Role | None:
         groups=tuple(g for g in groups if g in host().tool_groups),
         lead=bool(about.get("lead")),
         own=own,
+        skills=tuple(str(name)[:64] for name in skills[:20]),
     )
 
 
@@ -83,4 +87,7 @@ def roles(project: Project | None = None) -> dict[str, Role]:
 
 def briefing(role: Role) -> str:
     """What an agent working as this role is told."""
-    return f"You work as the {host().noun}'s {role.title}.\n\n{role.instructions}"
+    said = f"You work as the {host().noun}'s {role.title}.\n\n{role.instructions}"
+    if role.skills:
+        said += f"\n\nRead these skills with read_skill first: {', '.join(role.skills)}."
+    return said

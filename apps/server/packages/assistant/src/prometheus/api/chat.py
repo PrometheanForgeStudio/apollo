@@ -24,16 +24,16 @@ from pydantic_ai_harness.ask_user import (
     AskUserResponse,
     ask_user_result,
 )
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from prometheus import audit
 from prometheus.ai_secrets import unseal
 from prometheus.api.ai_settings import AiSettings, ModelRef, load_ai_settings
-from prometheus.assistant import chat, external, history, knowledge, providers
+from prometheus.assistant import chat, external, history, integrations, knowledge, providers
 from prometheus.assistant.turns import Turns
 from prometheus.auth.deps import AdminUser, CurrentUser, DbSession
 from prometheus.crypto import SecretBox
-from prometheus.db.models import AiConversation, AiIntegration, AiProvider, User
+from prometheus.db.models import AiConversation, AiProvider, User
 from prometheus.mcp_server import gated_tools, offered_tools
 from prometheus.tooling import Specialist, ToolContext
 
@@ -302,7 +302,7 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
             ),
             integrations=tuple(
                 row
-                for row in db.exec(select(AiIntegration)).all()
+                for row in integrations.installed(db, request.app.state.settings.data_dir)
                 if row.id not in {server.name for server in local}
             ),
             box=box,
@@ -330,7 +330,7 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
         title_model=optional(settings.title_model),
         advisor_model=optional(settings.advisor_model),
         tools=request.app.state.tools,
-        integrations=list(db.exec(select(AiIntegration)).all()),
+        integrations=integrations.installed(db, request.app.state.settings.data_dir),
         local_mcp=local,
         box=box,
         memory=settings.memory_enabled,

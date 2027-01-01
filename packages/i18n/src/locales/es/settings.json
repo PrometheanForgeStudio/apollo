@@ -127,7 +127,8 @@
     "automation": "Automatización",
     "onboarding": "Guía de configuración",
     "agent": "Agente",
-    "plugins": "Complementos"
+    "plugins": "Complementos",
+    "catalog": "Catálogo"
   },
   "audit": {
     "title": "Registro de auditoría",
@@ -223,5 +224,64 @@
     "licence": "Licencia: {{licence}}",
     "other": "También tiene partes para los paquetes de la aplicación: {{parts}}",
     "python": "Descarga e instala paquetes de Python: {{packages}}"
+  },
+  "catalog": {
+    "title": "Catálogo",
+    "description": "Añade skills, servidores MCP y plugins desde un repositorio Git o una carpeta. Los elementos instalados se actualizan solos: poco después de arrancar la aplicación y luego cada día. Fija uno para dejarlo como está.",
+    "warning": "Las actualizaciones ponen en uso archivos nuevos sin que nadie los lea. Una skill son instrucciones para un agente que puede ejecutar cosas. Instala solo lo que sea de confianza.",
+    "kind": "Tipo",
+    "kinds": {
+      "skills": "Skills",
+      "plugins": "Plugins",
+      "mcp": "Servidores MCP"
+    },
+    "address": "Dirección Git o carpeta",
+    "ref": "Rama, etiqueta o commit (opcional)",
+    "name": "Nombre (opcional)",
+    "look": "Ver",
+    "suggested": "Sugerencias",
+    "fill": "Rellenar",
+    "fillName": "Rellenar {{name}}",
+    "empty": "No hay nada instalado.",
+    "loadFailed": "No se pudo cargar el catálogo",
+    "failed": "No funcionó",
+    "install": "Instalar",
+    "installTitle": "¿Instalar {{name}}?",
+    "installed": "{{name}} instalado",
+    "details": "Archivos: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licencia: {{licence}}",
+    "unknown": "desconocida",
+    "replaces": "Sustituye al commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Servidor MCP",
+      "left-out": "Omitido: no se usa"
+    },
+    "contents": "Contenido: {{total}}",
+    "use": "Usar {{name}}",
+    "off": "Quedará desactivado",
+    "changed": "Archivos modificados: no se usa",
+    "pinned": "Fijado",
+    "reviewed": "Revisado",
+    "notReviewed": "Sin revisar",
+    "held": "Una actualización te espera: {{why}}",
+    "lookHeld": "Ver actualización",
+    "updateError": "La última actualización falló: {{error}}",
+    "update": "Actualizar ahora",
+    "rollback": "Revertir",
+    "pin": "Fijar",
+    "unpin": "Soltar",
+    "remove": "Quitar {{name}}",
+    "removeTitle": "¿Quitar {{name}}?",
+    "removeDescription": "Se eliminan sus archivos.",
+    "removeConfirm": "Quitar",
+    "rolledBack": "{{name}} revertido y fijado",
+    "outcome": {
+      "current": "{{name}} está al día",
+      "updated": "{{name}} actualizado",
+      "held": "La actualización de {{name}} te espera",
+      "pinned": "{{name}} está fijado",
+      "failed": "No se pudo actualizar {{name}}"
+    }
   }
 }

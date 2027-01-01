@@ -28,18 +28,7 @@ ENGINE_SKILLS = {
 """The name prefixes of the app's skills that are for one engine, by the engine's id."""
 
 
-OWN_SKILLS = frozenset(
-    {
-        "animate-asset",
-        "build-game",
-        "change-asset",
-        "create-asset",
-        "design-game",
-        "finish-asset",
-        "lead-team",
-        "review-asset",
-    }
-)
+OWN_SKILLS = frozenset({"apollo-assets", "build-game", "design-game", "lead-team"})
 """The app's skills that are always listed in full. The rest of the app's are a library, listed
 by name, and `about` searches them."""
 
