@@ -4,6 +4,8 @@ import type * as React from "react"
 import type { Family } from "@workspace/flow/node-wheel"
 import type { Shortcuts } from "@workspace/flow/shortcuts"
 
+import type { EditorExtensions } from "@workspace/flow-editor/extensions"
+
 export type NodeIcons = Record<
   string,
   React.ComponentType<{ className?: string }>
@@ -25,6 +27,8 @@ export type EditorHost = {
       main: File
     ) => Promise<{ type: string; params: Record<string, unknown> } | null>
   }
+  /** What the app adds to the editor, such as for installed plugins. */
+  extensions?: EditorExtensions
   done: (title: string) => void
   failed: (error: unknown) => void
 }

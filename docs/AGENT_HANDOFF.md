@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, node editor additions
+
+Branch `feat/editor-plugin-extensions`: plugin web code adds node menu entries, toolbar buttons,
+node bodies, setting fields and event listeners to the workflow editor (`docs/PLUGIN_SDK.md`,
+"In the workflow editor"). `flow-editor` declares them (`src/extensions.ts`, `EditorHost.extensions`)
+and knows nothing of plugins; `apps/web/components/studio/editor-extensions.tsx` fills them from
+the template's extension points. Still to do in 5a: plugin translations, watching tool calls; then
+phases 6 and 7.
+
 ## 2027-01-01: restructure, phase 5a, plugins, node editor additions (template part)
 
 In the template (branch `feat/plugin-extensions`): a plugin's web code can `extend(point, item)`, and
@@ -692,6 +701,7 @@ update. Apollo's own pages need the slots added when it does.
 - `market._check_model` covers every downloaded `.gltf` and `.glb`. A new source that writes a model
   file itself must call it.
 - Not looked at: models returned by remote generation providers, which also go to Blender.
+
 ## 2026-12-29: every built-in as a starting point (branch `feat/workflow-starting-points`)
 
 - A version is typed as text in the run dialog (`v0001`); there is no picker yet.
@@ -872,6 +882,7 @@ update. Apollo's own pages need the slots added when it does.
   `fill`, so the path was appended to the home folder. The box is read-only until it arrives.
 - A second flake in the same spec: toasts have the `dialog` role, so the gate approval now waits
   for the confirmation dialog only.
+
 ## 2026-12-28: tasks start themselves and are reviewed (branch `feat/self-starting-tasks`)
 
 - `studio/autopilot.py`, the Reviewer role, `api/chat.start_reply`; see `GAME_STUDIO.md`, "Tasks
@@ -887,6 +898,7 @@ update. Apollo's own pages need the slots added when it does.
   Unreal game, clicking the switch in a browser, two people.
 - Known limit: an agent that asks before every write needs the person there. Template file
   `api/chat.py` changed; not ported to `prometheus-shadcn`.
+
 ## 2026-12-28: user guide (branch `docs/user-guide`)
 
 - `docs/USER_GUIDE.md` with pictures in `docs/images/guide/`, taken from a throwaway server with a
@@ -1149,6 +1161,7 @@ update. Apollo's own pages need the slots added when it does.
 - Checked on macOS: server and pipeline tests, web checks, Godot 4.7.2 tests on a new game, the
   Overview and Build pages in headless Chromium. Not verified: an agent using criteria, the
   criteria edit form by hand, simulate and export results, a large game, Windows, Linux.
+
 ## 2026-12-28: each Fab licence accepted at approval (branch `feat/fab-licence-per-asset`)
 
 - Owner's decision: no one-off Fab acceptance. Approving a `download` shows that listing's licence
@@ -1355,6 +1368,7 @@ use old paths (`backend/`, `app/`, `lib/server/`).
 - Real run on macOS (FLUX.2 Klein 4B, one chest, `crate-front-view-52bf97`): the model is solid where
   the concept-as-front one was broken. Open: the drawn back repeats the front, and the drawn side
   keeps the front's width, so the chest came out nearly square with a latch on several faces.
+
 ## 2026-12-27: agents build with scripts, Blender MCP removed (branch `feat/blender-build-scripts`)
 
 - `run_build_script` runs an agent's script in a background Blender and keeps it in the asset's
@@ -2106,6 +2120,7 @@ a `python -m tools provider install <id>` job (live log on its job page), implem
 - D5 run CLI: `python -m tools asset run <id> --pipeline character-3d --param path=<mesh.glb>
   [--param target_height_m=1.8 --param max_triangles=5000]`.
 - Plan first: `python -m tools pipeline plan character-3d --param path=<mesh.glb> --json`.
+
 ## Session 17 (2026-12-20): preview.png blank bug fixed
 
 - **Known issue: `preview.png` was always blank.** `BlenderThumbnail` (`backend/tools/core/blender.py`,
@@ -2145,6 +2160,7 @@ wall time, session steps by tool, subagent calls, context tokens, files changed,
 Totals table across sessions. Copy this block for each session:
 
 ```
+
 ## Session N (YYYY-MM-DD): one-line summary
 
 | Metric | Value |

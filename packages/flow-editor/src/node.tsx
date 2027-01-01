@@ -22,13 +22,17 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { EditorContext } from "@workspace/flow-editor/editor-context"
+import {
+  extensionNode,
+  ExtensionsContext,
+} from "@workspace/flow-editor/extensions"
 import type { NodeIcons, RunState } from "@workspace/flow-editor/host"
 import { colour, tintOf } from "@workspace/flow-editor/kinds"
 import { outputType, setMode } from "@workspace/flow-editor/model/edit"
 import type { GraphNode, NodeKind } from "@workspace/flow-editor/model/workflow"
 import { NodeActions } from "@workspace/flow-editor/node-actions"
 import { NodeOptions } from "@workspace/flow-editor/node-options"
-import { NodeSettings } from "@workspace/flow-editor/node-settings"
+import { NodeSettings, withParam } from "@workspace/flow-editor/node-settings"
 import { NodeTitle } from "@workspace/flow-editor/node-title"
 import { NoteNode } from "@workspace/flow-editor/note-node"
 
@@ -70,13 +74,16 @@ export function EditorCard({
   const { icons, onRunTo, renderRun } = React.useContext(CanvasContext)
   const editor = React.useContext(EditorContext)
   const measure = useUpdateNodeInternals()
+  const bodies = React.useContext(ExtensionsContext).bodies.filter(
+    (b) => b.type === node.type
+  )
   const [folded, setFolded] = React.useState<boolean>()
   const params = Object.keys(kind?.params ?? {})
   const shown = !!editor && params.length > 0 && !(folded ?? !editor.settings)
   const wanted = Object.keys(inputs).join()
   React.useEffect(
     () => measure(id),
-    [measure, id, wanted, shown, selected, node.params]
+    [measure, id, wanted, shown, selected, node.params, bodies.length]
   )
   const outputs = kind?.outputs ?? {}
   const tint = tintOf(outputs, inputs)
@@ -199,6 +206,19 @@ export function EditorCard({
       <NodePorts inputs={ports(listed)} outputs={ports(outputs)} />
       {/* Above the settings: a decision that is waited for stays in view. */}
       {run ? renderRun?.(run, !!selected) : null}
+      {editor && bodies.length ? (
+        <div className="nodrag cursor-default border-t p-3">
+          {bodies.map((body) => (
+            <React.Fragment key={body.key}>
+              {body.render(
+                extensionNode(node, (name, value) =>
+                  editor.commit((g) => withParam(g, node, name, value))
+                )
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      ) : null}
       {shown ? (
         <div className="nodrag grid cursor-default gap-2 border-t p-3">
           <NodeSettings

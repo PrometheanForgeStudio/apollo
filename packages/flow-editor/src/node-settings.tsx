@@ -13,6 +13,20 @@ import { Setting } from "@workspace/flow-editor/setting"
 
 export type Commit = (next: (graph: Graph) => Graph) => void
 
+/** The graph with one setting of a node set, or unset with `undefined`. */
+export function withParam(
+  graph: Graph,
+  node: GraphNode,
+  name: string,
+  value: unknown
+): Graph {
+  const input = inputOf(node.params?.[name])
+  if (input !== null) return setDefault(graph, input, value)
+  const params = { ...node.params, [name]: value }
+  if (value === undefined) delete params[name]
+  return change(graph, node.id, { params })
+}
+
 /** Every setting of a node, and what changing one does to the graph. */
 export function NodeSettings({
   graph,
@@ -60,13 +74,7 @@ export function NodeSettings({
         node={node}
         name={name}
         param={param}
-        onChange={(value) => {
-          const input = inputOf(node.params?.[name])
-          if (input !== null) return commit((g) => setDefault(g, input, value))
-          const params = { ...node.params, [name]: value }
-          if (value === undefined) delete params[name]
-          commit((g) => change(g, node.id, { params }))
-        }}
+        onChange={(value) => commit((g) => withParam(g, node, name, value))}
         onAsk={(asked) => commit((g) => (asked ? ask : keep)(g, node.id, name))}
         onShare={(input) =>
           commit((g) =>
