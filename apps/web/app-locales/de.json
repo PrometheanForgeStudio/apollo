@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} Messungen",
       "fromCache": "Aus {{version}} übernommen, unverändert",
       "keptFrom": "Aus {{version}} behalten",
-      "waitingForYou": "Wartet auf Ihre Freigabe oder Antwort.",
-      "openChat": "Chat öffnen",
       "readFirst": "Erst unter Stufen lesen",
       "nodeActions": "Aktionen für {{stage}}",
       "runNode": "Diesen Knoten erneut ausführen",
@@ -1105,12 +1103,6 @@
       "library": "Die Assets in meiner Bibliothek vergleichen",
       "breakDown": "Die nächste große Aufgabe auf dem Board in kleinere aufteilen",
       "blockers": "Was ist auf dem Board blockiert oder wartet?"
-    },
-    "actions": {
-      "view": "{{asset}} {{version}} ansehen"
-    },
-    "context": {
-      "page": "Seite: {{name}}"
     }
   }
 }

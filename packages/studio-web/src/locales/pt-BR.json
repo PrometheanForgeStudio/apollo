@@ -337,5 +337,15 @@
     "fullManifest": "Manifesto completo",
     "deleteTitle": "Excluir {{name}}?",
     "deleted": "Excluído"
+  },
+  "actions": {
+    "view": "Ver {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Página: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Aguardando sua aprovação ou resposta.",
+    "openChat": "Abrir o chat"
   }
 }

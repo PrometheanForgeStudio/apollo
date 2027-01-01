@@ -7,12 +7,17 @@ import { errorMessage, getCsrfToken } from "@workspace/api-client"
 import { keepFresh, topicsFor } from "@workspace/studio-web/live"
 
 const q = encodeURIComponent
+let prefix = "studio"
 let projectKey = "studio.project"
 
 /** Called once, before anything is drawn: the app's own name for what this tab keeps. */
 export function configureStudio(app: { storagePrefix: string }) {
-  projectKey = `${app.storagePrefix}.project`
+  prefix = app.storagePrefix
+  projectKey = `${prefix}.project`
 }
+
+/** A key of this app's in the browser's storage. */
+export const storageKey = (name: string) => `${prefix}.${name}`
 
 /** The project this tab works on. Unset, the server uses the one opened last. */
 export const currentProject = () =>

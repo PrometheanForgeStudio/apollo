@@ -15,8 +15,7 @@ import { isWatching, openChat } from "@workspace/assistant/chat-store"
 
 import { ProjectSwitcher as StudioSwitcher } from "@workspace/studio-web/projects/project-switcher"
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { useStudio } from "@workspace/studio-web/api"
-import { NOTIFY_KEY } from "@/lib/studio/notify"
+import { storageKey, useStudio } from "@workspace/studio-web/api"
 import { onReply } from "@workspace/studio-web/live"
 import type { Gate, Run } from "@/lib/studio/types"
 import { failed } from "@workspace/studio-web/ui"
@@ -54,7 +53,7 @@ export function Notifier() {
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- only the browser knows
     setEnabled(
-      localStorage.getItem(NOTIFY_KEY) === "on" &&
+      localStorage.getItem(storageKey("notify")) === "on" &&
         window.Notification?.permission === "granted"
     )
   }, [])
@@ -152,7 +151,7 @@ export function Notifier() {
           : await window.Notification?.requestPermission()
         if (!enabled && permission !== "granted")
           return failed(new Error(t("header.blocked")))
-        localStorage.setItem(NOTIFY_KEY, enabled ? "off" : "on")
+        localStorage.setItem(storageKey("notify"), enabled ? "off" : "on")
         setEnabled(!enabled)
       }}
     >

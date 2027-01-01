@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} माप",
       "fromCache": "{{version}} से, बिना बदलाव",
       "keptFrom": "{{version}} से रखा गया",
-      "waitingForYou": "आपकी मंज़ूरी या जवाब का इंतज़ार है।",
-      "openChat": "चैट खोलें",
       "readFirst": "पहले चरणों में पढ़ें",
       "nodeActions": "{{stage}} की क्रियाएँ",
       "runNode": "यह नोड फिर चलाएँ",
@@ -1105,12 +1103,6 @@
       "library": "मेरे लाइब्रेरी के एसेट की तुलना करें",
       "breakDown": "बोर्ड के अगले बड़े कार्य को छोटे कार्यों में बाँटें",
       "blockers": "बोर्ड पर क्या अटका है या प्रतीक्षा में है?"
-    },
-    "actions": {
-      "view": "{{asset}} {{version}} देखें"
-    },
-    "context": {
-      "page": "पेज: {{name}}"
     }
   }
 }

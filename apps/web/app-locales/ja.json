@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} 測定",
       "fromCache": "{{version}} から（変更なし）",
       "keptFrom": "{{version}} から引き継ぎ",
-      "waitingForYou": "承認または回答を待っています。",
-      "openChat": "チャットを開く",
       "readFirst": "先に「ステージ」で確認",
       "nodeActions": "{{stage}} の操作",
       "runNode": "このノードを再実行",
@@ -1105,12 +1103,6 @@
       "library": "自分のライブラリのアセットを比較",
       "breakDown": "ボードの次の大きなタスクを小さなタスクに分割して",
       "blockers": "ボードでブロックされている、または待機中のものは？"
-    },
-    "actions": {
-      "view": "{{asset}} {{version}} を表示"
-    },
-    "context": {
-      "page": "ページ: {{name}}"
     }
   }
 }

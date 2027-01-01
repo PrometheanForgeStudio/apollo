@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} 次测量",
       "fromCache": "来自 {{version}}，未变",
       "keptFrom": "沿用 {{version}}",
-      "waitingForYou": "正在等待你的批准或回复。",
-      "openChat": "打开对话",
       "readFirst": "先在“阶段”中查看",
       "nodeActions": "{{stage}} 的操作",
       "runNode": "重新运行此节点",
@@ -1105,12 +1103,6 @@
       "library": "比较我库中的资产",
       "breakDown": "把看板上下一个大任务拆分成更小的任务",
       "blockers": "看板上有哪些任务受阻或在等待？"
-    },
-    "actions": {
-      "view": "查看 {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "页面：{{name}}"
     }
   }
 }

@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} pengukuran",
       "fromCache": "Dari {{version}}, tidak berubah",
       "keptFrom": "Dipertahankan dari {{version}}",
-      "waitingForYou": "Menunggu persetujuan atau jawaban Anda.",
-      "openChat": "Buka obrolan",
       "readFirst": "Baca dulu di Tahap",
       "nodeActions": "Tindakan untuk {{stage}}",
       "runNode": "Jalankan node ini lagi",
@@ -1105,12 +1103,6 @@
       "library": "Bandingkan Aset di Perpustakaan Saya",
       "breakDown": "Pecah tugas besar berikutnya di papan menjadi tugas yang lebih kecil",
       "blockers": "Apa yang terhambat atau menunggu di papan?"
-    },
-    "actions": {
-      "view": "Lihat {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Halaman: {{name}}"
     }
   }
 }

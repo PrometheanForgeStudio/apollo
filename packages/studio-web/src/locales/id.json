@@ -337,5 +337,15 @@
     "fullManifest": "Manifes Lengkap",
     "deleteTitle": "Hapus {{name}}?",
     "deleted": "Dihapus"
+  },
+  "actions": {
+    "view": "Lihat {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Halaman: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Menunggu persetujuan atau jawaban Anda.",
+    "openChat": "Buka obrolan"
   }
 }

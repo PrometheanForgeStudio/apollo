@@ -337,5 +337,15 @@
     "fullManifest": "Tam Manifest",
     "deleteTitle": "{{name}}'yi Silmek İstiyor Musunuz?",
     "deleted": "Silindi"
+  },
+  "actions": {
+    "view": "{{asset}} {{version}}'yi görüntüle"
+  },
+  "context": {
+    "page": "Sayfa: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Onayınız veya yanıtınız bekleniyor.",
+    "openChat": "Sohbeti aç"
   }
 }

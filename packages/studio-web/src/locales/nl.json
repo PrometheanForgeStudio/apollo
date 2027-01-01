@@ -337,5 +337,15 @@
     "fullManifest": "Volledig manifest",
     "deleteTitle": "{{name}} verwijderen?",
     "deleted": "Verwijderd"
+  },
+  "actions": {
+    "view": "{{asset}} {{version}} bekijken"
+  },
+  "context": {
+    "page": "Pagina: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Wacht op je goedkeuring of antwoord.",
+    "openChat": "Chat openen"
   }
 }

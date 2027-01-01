@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} pomiary",
       "fromCache": "Z {{version}}, bez zmian",
       "keptFrom": "Zachowane z {{version}}",
-      "waitingForYou": "Czeka na Twoją zgodę lub odpowiedź.",
-      "openChat": "Otwórz czat",
       "readFirst": "Najpierw przeczytaj w Etapach",
       "nodeActions": "Akcje dla {{stage}}",
       "runNode": "Uruchom ten węzeł ponownie",
@@ -1105,12 +1103,6 @@
       "library": "Porównaj zasoby w mojej bibliotece",
       "breakDown": "Podziel następne duże zadanie na tablicy na mniejsze",
       "blockers": "Co na tablicy jest zablokowane lub czeka?"
-    },
-    "actions": {
-      "view": "Zobacz {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Strona: {{name}}"
     }
   }
 }

@@ -7,7 +7,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import type { Approval, PlanRow, StageState } from "@/lib/studio/types"
 import { cn } from "@workspace/ui/lib/utils"
 import { ApprovalChip, CopiedFrom, STAGE_ICON } from "./stage-state"
-import { WaitingForYou } from "./waiting-for-you"
+import { WaitingForYou } from "@workspace/studio-web/chat/waiting-for-you"
 
 const duration = (seconds: number) =>
   seconds < 90 ? `${seconds}s` : `${Math.round(seconds / 60)} min`

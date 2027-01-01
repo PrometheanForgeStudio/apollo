@@ -337,5 +337,15 @@
     "fullManifest": "पूर्ण मैनिफेस्ट",
     "deleteTitle": "{{name}} हटाएं?",
     "deleted": "हटा दिया गया"
+  },
+  "actions": {
+    "view": "{{asset}} {{version}} देखें"
+  },
+  "context": {
+    "page": "पेज: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "आपकी मंज़ूरी या जवाब का इंतज़ार है।",
+    "openChat": "चैट खोलें"
   }
 }

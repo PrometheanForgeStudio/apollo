@@ -4,22 +4,24 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 
 import { useAuth } from "@workspace/app-shell/auth-provider"
-import { apiUrl, assetHref, currentProject, studio } from "@workspace/studio-web/api"
-import { NOTIFY_KEY } from "@/lib/studio/notify"
+import {
+  apiUrl,
+  assetHref,
+  currentProject,
+  storageKey,
+  studio,
+} from "@workspace/studio-web/api"
 import { tell, tellReply, type Reply } from "@workspace/studio-web/live"
-import { TAB, page, report } from "@/lib/studio/page-link"
+import { TAB, page, report } from "@workspace/studio-web/page/state"
 
 type Command = { id: number; kind: string; args: Record<string, unknown> }
-
-/** Where this tab's count of ended chat replies stands, so none is missed or told twice. */
-const REPLIES = "apollo.replies"
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /**
  * The page's one stream from the server. Lets agents see and drive this tab: says what it shows
  * and carries out what they ask (nothing it does changes a file; the worst it can do is turn the
- * view). Also passes on what changed, so data is loaded again (lib/studio/live).
+ * view). Also passes on what changed, so data is loaded again (live.ts).
  */
 export function PageLink() {
   const router = useRouter()
@@ -28,6 +30,8 @@ export function PageLink() {
 
   React.useEffect(() => {
     if (!admin) return
+    // Where this tab's count of ended chat replies stands, so none is missed or told twice.
+    const REPLIES = storageKey("replies")
     async function handle({ kind, args }: Command) {
       if (kind === "open") {
         const asset = String(args.asset)
@@ -71,7 +75,7 @@ export function PageLink() {
     let retry: ReturnType<typeof setTimeout> | undefined
     let keeper = false
     let release: (() => void) | undefined
-    const keeps = () => keeper && localStorage.getItem(NOTIFY_KEY) === "on"
+    const keeps = () => keeper && localStorage.getItem(storageKey("notify")) === "on"
     const disconnect = () => {
       source?.close()
       source = null
@@ -132,7 +136,7 @@ export function PageLink() {
     const abort = new AbortController()
     navigator.locks
       ?.request(
-        `apollo.stream.${currentProject() ?? ""}`,
+        storageKey(`stream.${currentProject() ?? ""}`),
         { signal: abort.signal },
         () =>
           new Promise<void>((done) => {

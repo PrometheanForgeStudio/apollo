@@ -337,5 +337,15 @@
     "fullManifest": "フルマニフェスト",
     "deleteTitle": "{{name}} を削除しますか？",
     "deleted": "削除済み"
+  },
+  "actions": {
+    "view": "{{asset}} {{version}} を表示"
+  },
+  "context": {
+    "page": "ページ: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "承認または回答を待っています。",
+    "openChat": "チャットを開く"
   }
 }

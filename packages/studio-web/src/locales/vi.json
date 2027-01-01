@@ -337,5 +337,15 @@
     "fullManifest": "Manifes đầy đủ",
     "deleteTitle": "Xóa {{name}}?",
     "deleted": "Đã xóa"
+  },
+  "actions": {
+    "view": "Xem {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Trang: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Đang chờ bạn phê duyệt hoặc trả lời.",
+    "openChat": "Mở cuộc trò chuyện"
   }
 }

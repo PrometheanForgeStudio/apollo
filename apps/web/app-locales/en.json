@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} measurements",
       "fromCache": "From {{version}}, unchanged",
       "keptFrom": "Kept from {{version}}",
-      "waitingForYou": "Waiting for your approval or answer.",
-      "openChat": "Open the chat",
       "readFirst": "Read it in Stages first",
       "nodeActions": "Actions for {{stage}}",
       "runNode": "Run this node again",
@@ -1105,12 +1103,6 @@
       "make": "Make a wooden crate prop",
       "latest": "Show me my newest asset",
       "library": "Compare the assets in my library"
-    },
-    "actions": {
-      "view": "View {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Page: {{name}}"
     }
   }
 }

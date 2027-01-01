@@ -24,7 +24,7 @@ import {
 } from "@/components/dashboard/overview-cards"
 import { DropModel } from "@/components/studio/drop-model"
 import { Notifier, ProjectSwitcher } from "@/components/studio/header"
-import { PageLink } from "@/components/studio/page-link"
+import { PageLink } from "@workspace/studio-web/page/page-link"
 import { PreviewPanel, PreviewToggle } from "@/components/studio/live-preview"
 
 import type { Feature } from "@workspace/app-shell/features"

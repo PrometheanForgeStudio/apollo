@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} medições",
       "fromCache": "De {{version}}, sem alterações",
       "keptFrom": "Mantido de {{version}}",
-      "waitingForYou": "Aguardando sua aprovação ou resposta.",
-      "openChat": "Abrir o chat",
       "readFirst": "Leia antes em Etapas",
       "nodeActions": "Ações de {{stage}}",
       "runNode": "Executar este nó novamente",
@@ -1105,12 +1103,6 @@
       "library": "Comparar os ativos da minha biblioteca",
       "breakDown": "Divida a próxima tarefa grande do quadro em tarefas menores",
       "blockers": "O que está bloqueado ou esperando no quadro?"
-    },
-    "actions": {
-      "view": "Ver {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Página: {{name}}"
     }
   }
 }

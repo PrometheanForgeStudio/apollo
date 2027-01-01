@@ -1,5 +1,16 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, studio web, chat and the page link
+
+- `packages/studio-web` now holds what the studio adds to the chat (`chat/`: the versions a reply
+  made, the files the agent draws, `@` workflows and assets, the link to a waiting step's chat) and
+  the link that lets agents see and drive a tab (`page/`).
+- `configureStudio`'s prefix now names the browser keys (`storageKey`); Apollo's are unchanged.
+- The app passes in its name and what an empty chat offers. The Design page (the game's design
+  document, `prometheus/studio/design.py`) and starting a task on a branch stay in the app.
+- Not moved, and not named in the plan: the live preview panel, phone preview, the notifier and
+  the chat's side panel.
+
 ## 2027-01-01: restructure, phase 5, studio web, asset library
 
 - `packages/studio-web/src/assets/` now holds the library page with its grid, table, filters and
