@@ -267,7 +267,7 @@ written answer first.
 6. A listing its seller closed to AI (`isAiForbidden`), or whose flag is missing, is never brought
    in.
 
-Built (`packages/muse/src/muse/market.py`, source `fab`): search and download of **free glTF** listings, not
+Built (`muse/market.py`, source `fab`): search and download of **free glTF** listings, not
 mature ones. The download waits for a person, who sees that listing's licence and the Fab EULA;
 approving it accepts them. There is no one-off acceptance for all of Fab. Search and details were checked against the live service. **No file
 has been downloaded**, because that states a licence was accepted.

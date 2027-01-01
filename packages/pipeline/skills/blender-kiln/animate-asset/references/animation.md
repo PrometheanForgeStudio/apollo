@@ -1,7 +1,7 @@
 # Animation
 
 Adapted from blender-kiln (MIT). The preset clips and retarget are from image-to-3dlab
-(Apache-2.0); see `packages/muse/src/muse/kiln/NOTICE`.
+(Apache-2.0); see `muse/kiln/NOTICE` in the muse repository.
 
 A rig needs a joint at every bend (`references/rig-pipeline.md` § Hand-built). Two generators
 tried on a one-bone-per-leg rig both gave unusable motion.
