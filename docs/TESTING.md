@@ -22,7 +22,8 @@ Mocks prove the contract and the engine. **They never count as evidence that a r
 
 ```bash
 pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
-cd apps/server && uv run ruff check . ../../packages/engine-server ../../packages/studio-server && uv run pytest -q
+python3 scripts/engine.py   # the engine's checkout, for tests
+cd apps/server && uv run ruff check . ../../packages/studio-server && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
 ```
 
@@ -61,7 +62,7 @@ phone preview, updates, and Windows (the specs that need the stand-in Godot skip
 The web app has no unit tests; the template's ESLint configuration has no rules, so `typecheck`
 and `build` are what check it.
 
-Integration tests run automatically when `blender`/`godot` are found (see `packages/hephaestus/src/hephaestus/locate.py`;
+Integration tests run automatically when `blender`/`godot` are found (see `hephaestus/locate.py` in the engine's repository;
 override with `APOLLO_BLENDER`, `APOLLO_GODOT`) and are skipped with a reason otherwise.
 
 ## 3. Fixtures

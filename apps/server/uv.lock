@@ -114,7 +114,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "pillow" },
-    { name = "promethean-hephaestus-server" },
     { name = "promethean-muse-studio-server" },
     { name = "prometheus-assistant" },
     { name = "prometheus-automation" },
@@ -132,7 +131,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "pillow", specifier = ">=12.3" },
-    { name = "promethean-hephaestus-server", editable = "../../packages/engine-server" },
     { name = "promethean-muse-studio-server", editable = "../../packages/studio-server" },
     { name = "prometheus-assistant", editable = "packages/assistant" },
     { name = "prometheus-automation", editable = "packages/automation" },
@@ -1439,22 +1437,10 @@ wheels = [
 ]
 
 [[package]]
-name = "promethean-hephaestus-server"
-version = "0.1.0"
-source = { editable = "../../packages/engine-server" }
-dependencies = [
-    { name = "prometheus-platform" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "prometheus-platform" }]
-
-[[package]]
 name = "promethean-muse-studio-server"
 version = "0.1.0"
 source = { editable = "../../packages/studio-server" }
 dependencies = [
-    { name = "promethean-hephaestus-server" },
     { name = "prometheus-assistant" },
     { name = "prometheus-platform" },
     { name = "pyyaml" },
@@ -1463,7 +1449,6 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "promethean-hephaestus-server", editable = "../../packages/engine-server" },
     { name = "prometheus-assistant" },
     { name = "prometheus-platform" },
     { name = "pyyaml", specifier = ">=6" },

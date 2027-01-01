@@ -22,6 +22,8 @@ export const PYTHON = path.join(
   "apps/server/.venv",
   windows ? "Scripts/python.exe" : "bin/python"
 )
+/** The engine, run from its checkout (`python3 scripts/engine.py`) so no test needs the network. */
+const ENGINE = process.env.APOLLO_ENGINE || path.join(REPO, ".engine/hephaestus")
 export const AGENT = path.join(FIXTURES, "agent.py")
 
 /** A program found on PATH, or in the variable Apollo itself reads. */
@@ -53,6 +55,7 @@ export async function startApollo({
   for (const [needed, how] of [
     [path.join(WEB, "index.html"), "pnpm build"],
     [PYTHON, "cd apps/server && uv sync"],
+    [path.join(ENGINE, "plugin.json"), "python3 scripts/engine.py"],
   ] as const)
     if (!existsSync(needed)) throw new Error(`${needed} is missing: run \`${how}\` first`)
 
@@ -93,7 +96,10 @@ export async function startApollo({
       APOLLO_WEB_DIR: WEB,
       APOLLO_PORT: String(port),
       PYTHONDONTWRITEBYTECODE: "1",
+      APOLLO_BUNDLED_PLUGINS: "false",
       ...settings,
+      // A test's own development plugins come on top of the engine.
+      APOLLO_DEV_PLUGINS: [ENGINE, settings.APOLLO_DEV_PLUGINS].filter(Boolean).join(path.delimiter),
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: !windows,

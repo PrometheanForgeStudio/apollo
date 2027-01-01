@@ -11,6 +11,9 @@ apps/web/out/
 *.tsbuildinfo
 next-env.d.ts
 
+# the engine's checkout (scripts/engine.py)
+/.engine/
+
 # local data and secrets
 .env*.local
 .env

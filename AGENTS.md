@@ -33,12 +33,12 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 2. **Cross-platform.** Windows, Linux and macOS; any hardware (CUDA, ROCm, Metal, DirectML/Vulkan, CPU).
    Use `pathlib`, argv lists (never `shell=True` or `/bin/sh -c`), `tools.core.procs` for subprocesses,
    `tools.core.locate` to find programs. Declare provider OS/accelerator support honestly.
-3. **Stdlib-only Python core** (`packages/hephaestus`, `muse`, `apollo`, `pipeline`). Heavy dependencies live in providers' own environments.
+3. **Stdlib-only Python core** (the engine, `packages/muse`, `apollo`, `pipeline`). Heavy dependencies live in providers' own environments.
 4. **Licences.** The game is commercial and sold in the EU. A model whose weights are non-commercial,
    or whose licence excludes a territory, is offered with a warning that the person using Apollo has to
-   approve (owner, 2026-12-26; `packages/hephaestus/src/hephaestus/optin.py`). Never approve one for them, never make such a
+   approve (owner, 2026-12-26; `hephaestus/optin.py`, in the engine's repository). Never approve one for them, never make such a
    model a default, never install or run it without that approval, and keep its output marked. The
-   known ones are in `packages/hephaestus/src/hephaestus/lib/licences.py`.
+   known ones are in `hephaestus/lib/licences.py` there.
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.
@@ -80,9 +80,9 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 
 ```bash
 pnpm lint && pnpm check:i18n && pnpm typecheck && pnpm build
-cd apps/server && uv run ruff check . ../../packages/engine-server ../../packages/studio-server && uv run pytest -q
+python3 scripts/engine.py   # the engine's checkout, for the tests below
+cd apps/server && uv run ruff check . ../../packages/studio-server && uv run pytest -q
 cd packages/pipeline && python3 -m unittest discover -s tools/tests -t .
-cd packages/hephaestus && python3 -m unittest discover -s tests -t .
 cd packages/muse && python3 -m unittest discover -s tests -t .
 ```
 

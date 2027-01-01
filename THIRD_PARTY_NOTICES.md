@@ -98,9 +98,10 @@ Version 2.0 (the same text as Apollo's `LICENSE`):
   `patch_sf3d_mps_queue.py`, `bootstrap_sf3d.py` and `sf3d_backend.py`.
 - `packages/muse/src/muse/blender_helpers/`: the Blender helper scripts and the modules they import,
   unchanged, with its LICENSE and NOTICE beside them.
-- `packages/hephaestus/src/hephaestus/lib/addon_manifest.py`: `addons.py` (list-label wording changed);
-  `packages/hephaestus/src/hephaestus/addons.py`: adapted from `addon_install.py`.
-- `packages/muse/src/muse/models/hunyuan/install_linux.py`, `packages/hephaestus/src/hephaestus/gpu.py`, `models/hunyuan/cuda.txt` and
+- The engine (https://github.com/PrometheanForgeStudio/hephaestus), which the Apollo image carries:
+  `hephaestus/lib/addon_manifest.py`: `addons.py` (list-label wording changed);
+  `hephaestus/addons.py`: adapted from `addon_install.py`; `hephaestus/gpu.py`: from `host.py`.
+- `packages/muse/src/muse/models/hunyuan/install_linux.py`, `models/hunyuan/cuda.txt` and
   `models/hunyuan/generate_official.py`: `bootstrap_hunyuan_cuda.py`, `bootstrap_hunyuan_rocm.py`,
   `patch_hunyuan_rocm.py`, `hunyuan_cuda_generate.py`, `host.py`; `models/sf3d/install.py` also
   `patch_sf3d_linux.py` and `bootstrap_sf3d_rocm.py`.

@@ -4,8 +4,6 @@ template as packages (ADR 0013). The studio plugs in through `features/studio.py
 import ast
 from pathlib import Path
 
-import pytest
-
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "prometheus"
 
 
@@ -31,17 +29,14 @@ def test_only_the_feature_imports_the_studio():
     assert wrong == []
 
 
-@pytest.mark.parametrize("package", ["engine-server", "studio-server"])
-def test_the_shared_packages_know_nothing_of_apollo(package: str):
-    """Each takes what it needs through its `host`, so it can move out."""
-    source = SOURCE.parents[3] / "packages" / package / "src"
+def test_the_shared_package_knows_nothing_of_apollo():
+    """It takes what it needs through its `host`, so it can move out."""
+    source = SOURCE.parents[3] / "packages" / "studio-server" / "src"
     files = list(source.rglob("*.py"))
-    # The engine is below the studio, so never imports it either.
-    above = ["prometheus.studio", *(["muse_studio"] if package == "engine-server" else [])]
     wrong = [
         str(path.relative_to(source))
         for path in files
         for name in _imports(path)
-        if any(f"{name}.".startswith(f"{module}.") for module in above)
+        if f"{name}.".startswith("prometheus.studio.")
     ]
     assert files and wrong == []

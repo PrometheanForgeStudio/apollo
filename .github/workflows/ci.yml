@@ -57,7 +57,9 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run ruff check . ../../packages/engine-server ../../packages/studio-server
+      # The engine, at the version the app ships with.
+      - run: python3 ../../scripts/engine.py
+      - run: uv run ruff check . ../../packages/studio-server
       - run: uv run pytest -q
 
   server-windows:
@@ -74,6 +76,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
+      - run: python ../../scripts/engine.py
       - run: uv run pytest -q
 
   e2e:
@@ -95,6 +98,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked
         working-directory: apps/server
+      - run: python3 scripts/engine.py
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg # for the sound specs
       # Specs and steps that need Blender or Godot skip here.
@@ -124,9 +128,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install Pillow
-      # The engine and `muse` are tested with only what is below them (ADR 0013).
-      - run: python -m unittest discover -s tests -t .
-        working-directory: packages/hephaestus
+      - run: python scripts/engine.py
+      # `muse` is tested with only what is below it (ADR 0013).
       - run: python -m unittest discover -s tests -t .
         working-directory: packages/muse
       - run: python -m unittest discover -s tools/tests -t .

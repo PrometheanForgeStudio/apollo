@@ -22,7 +22,7 @@ FastAPI server                                            apps/server
    │    projects.py  assets/  api/   library and its routes
    │    task_list.py  team.py  autopilot.py  page.py
    │
-   │  hephaestus_server (packages/engine-server), set up by studio/engine_host.py:
+   │  hephaestus_server (the engine plugin), set up by studio/engine_host.py:
    │    runs.py       durable runs, the heavy queue, logs
    │    commands.py / asset_runs.py   argument building and checks
    │    workflows.py  workflow files     api/   their routes
@@ -136,7 +136,7 @@ the package stage carries `marks="exported"`.
 
 ### Approval gates (human-in-the-loop)
 
-A stage can declare `approval="before"` or `approval="after"` (defined in `packages/hephaestus/src/hephaestus/approvals.py`,
+A stage can declare `approval="before"` or `approval="after"` (defined in `hephaestus/approvals.py` in the engine's repository,
 states `pending / approved / rejected`, recorded under `approvals` in `version.json`):
 
 - `before`: the run pauses with status `awaiting-approval` (exit 0, not a failure) before the stage starts;

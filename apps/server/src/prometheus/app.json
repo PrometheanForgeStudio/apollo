@@ -11,5 +11,12 @@
     "onboarding",
     "external_agents",
     "studio"
+  ],
+  "plugins": [
+    {
+      "address": "https://github.com/PrometheanForgeStudio/hephaestus",
+      "ref": "v0.1.0",
+      "hash": "ae7965e6784b1d90f2612b1b9b7b02d0688afa19b2e0852d85cea102e7437872"
+    }
   ]
 }

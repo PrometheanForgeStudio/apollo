@@ -19,6 +19,18 @@ pnpm dev   # both: web on http://localhost:3000, API on :8420
 
 The first visit creates the admin account. Open your game's folder with the project button in the header.
 
+The engine is a plugin, [hephaestus](https://github.com/PrometheanForgeStudio/hephaestus), which the
+app installs on its first start. Tests, and the command line before that first start, use a checkout
+of the same version:
+
+```bash
+python3 scripts/engine.py    # clones the tag pinned in app.json into .engine/
+```
+
+`APOLLO_ENGINE=<folder>` uses a checkout of yours in their place. To run the app on it, start the
+server with `--plugin <folder>`. Paths in these docs that start with `hephaestus/` are in that
+repository.
+
 The pipeline on its own:
 
 ```bash
@@ -57,6 +69,9 @@ pipeline for commands that read the game repository.
 apps/web/            pages in app/(app), Apollo's components in components/studio, lib/studio
 apps/server/         src/prometheus (template) and src/prometheus/studio (Apollo); tests/
 packages/pipeline/   tools/ (python -m tools) and its tests
+packages/muse, apollo    what creative apps share; games
+packages/studio-server   projects, library, board, team
+scripts/engine.py    the engine's checkout, in .engine/
 packages/ui, api-client, eslint-config, typescript-config    template packages
 docs/                all documentation (start at docs/AGENT_HANDOFF.md)
 ```
@@ -78,7 +93,7 @@ Apollo's edits to template files are small: `features/{index,types}.ts`, `site-h
 ### Parallel agents
 Use git worktrees (`git worktree add ../apollo-<task> -b feat/<task>`) only when tasks touch
 disjoint areas (e.g. a new provider vs. a UI page). Ownership by directory: `packages/muse/src/muse/models/<x>/` (or `providers/<x>.py`)
-for provider work, `apps/web/app/(app)/assets` + `components/studio` for library UI, `packages/hephaestus/src/hephaestus/pipeline/`
+for provider work, `apps/web/app/(app)/assets` + `components/studio` for library UI, `hephaestus/pipeline/` in the engine's repository
 for the engine (single owner at a time).
 
 ## 6. Definition of done

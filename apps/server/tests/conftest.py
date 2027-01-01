@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -5,6 +6,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic_ai import Tool
 
+# Tests run on the pinned checkout of the engine (`scripts/engine.py`).
+from prometheus import engine_checkout  # noqa: F401
+
+# isort: split
 from prometheus import features
 from prometheus.config import Settings
 from prometheus.identity import APP
@@ -18,6 +23,8 @@ def default_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Whatever ignores the settings it is given lands here, never in real data."""
     path = tmp_path / "default-data"
     monkeypatch.setenv(f"{APP.env_prefix}DATA_DIR", str(path))
+    # No network: nothing the app ships with is fetched.
+    monkeypatch.setattr("prometheus.main.APP", replace(APP, plugins=[]))
     return path
 
 

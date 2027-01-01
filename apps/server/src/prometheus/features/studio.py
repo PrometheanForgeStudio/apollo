@@ -13,6 +13,10 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+# The engine is a plugin, loaded before this; without it, the pinned checkout.
+from prometheus import engine_checkout  # noqa: F401
+
+# isort: split
 from hephaestus_server.runs import RunStore
 from muse_studio import agent_nodes, autopilot, task_list, team
 from muse_studio.projects import ProjectStore
