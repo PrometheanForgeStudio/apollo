@@ -1,5 +1,13 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, node editor additions (template part)
+
+In the template (branch `feat/plugin-extensions`): a plugin's web code can `extend(point, item)`, and
+the app reads a point with `usePluginExtensions` and draws inside `PluginContained`. Next, after
+`update-app`: `flow-editor` takes node menu and toolbar entries, node bodies and setting widgets,
+and node events, handed to it by `components/studio/editor-host.ts` so it does not depend on the
+SDK. Sidebar tabs wait: the editor has no sidebar of its own yet (check before adding).
+
 ## 2027-01-01: restructure, phase 5a, Apollo takes plugin requirements
 
 Branch `chore/template-plugin-requirements`: `update-app` to template `2fc1cac` (no conflicts), and
