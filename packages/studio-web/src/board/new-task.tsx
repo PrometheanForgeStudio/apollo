@@ -16,8 +16,8 @@ import {
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
 import { Textarea } from "@workspace/ui/components/textarea"
-import type { Task, TeamRole } from "@/lib/studio/types"
-import { PRIORITIES } from "./columns"
+import type { Task, TeamRole } from "@workspace/studio-web/types/tasks"
+import { PRIORITIES } from "@workspace/studio-web/board/columns"
 
 export function NewTask({
   tasks,
@@ -30,7 +30,7 @@ export function NewTask({
   onClose: () => void
   add: (body: Record<string, string | string[]>) => Promise<boolean>
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [form, setForm] = React.useState({
     title: "",
     detail: "",

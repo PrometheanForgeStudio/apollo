@@ -6,9 +6,9 @@ import { BotIcon, GripVerticalIcon, UserIcon } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import { AutoState } from "@/components/studio/autopilot"
-import type { Task } from "@/lib/studio/types"
-import { AgentState, PriorityBadge } from "./task-state"
+import { AutoState } from "@workspace/studio-web/autopilot"
+import type { Task } from "@workspace/studio-web/types/tasks"
+import { AgentState, PriorityBadge } from "@workspace/studio-web/board/task-state"
 
 export function TaskCard({
   task,
@@ -24,7 +24,7 @@ export function TaskCard({
   open: () => void
   stop: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({ id: task.id })
   const subtasks = task.subtasks ?? []

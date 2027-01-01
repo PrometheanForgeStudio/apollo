@@ -1,3 +1,135 @@
 {
-  "failed": "Das hat nicht funktioniert"
+  "failed": "Das hat nicht funktioniert",
+  "overview": {
+    "noFolder": "Öffne einen Ordner, um eine Kurzbeschreibung und Aufgaben mit dem Spiel zu bewahren.",
+    "status": {
+      "todo": "Zu tun",
+      "doing": "Läuft",
+      "done": "Erledigt"
+    },
+    "statusOf": "Status von {{title}}",
+    "criteriaAdd": "Akzeptanzkriterien hinzufügen",
+    "criteriaEdit": "Kriterien bearbeiten",
+    "criteriaOf": "Akzeptanzkriterien von {{title}}",
+    "criteriaPlaceholder": "Was muss wahr sein, damit das funktioniert? Eine pro Zeile.",
+    "roleOf": "Wer {{title}} macht",
+    "noRole": "Keine Rolle",
+    "dependsOf": "Worauf {{title}} wartet",
+    "addDependency": "Warte auf…",
+    "removeDependency": "Auf {{title}} warten aufhören",
+    "waitsFor": "Warte auf {{title}}",
+    "after": "Nach {{title}}",
+    "blocked": "Gesperrt"
+  },
+  "build": {
+    "title": "Build"
+  },
+  "board": {
+    "title": "Board",
+    "description": "Die Aufgaben des Spiels, aus apollo/tasks.json.",
+    "columns": {
+      "backlog": "Backlog",
+      "progress": "In Arbeit",
+      "agent": "Agent läuft",
+      "review": "Prüfung",
+      "done": "Erledigt"
+    },
+    "empty": "Nichts hier",
+    "new": "Neue Aufgabe",
+    "taskTitle": "Titel",
+    "detail": "Beschreibung",
+    "priority": "Priorität",
+    "noPriority": "Keine Priorität",
+    "priorities": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "assignee": "Person",
+    "search": "Aufgaben suchen (⌘K oder Strg+K)",
+    "all": "Alle",
+    "roles": "Nach Rolle filtern",
+    "anyPriority": "Jede Priorität",
+    "anyone": "Alle Personen",
+    "drag": "{{title}} verschieben",
+    "open_task": "{{title}} öffnen",
+    "create": "Erstellen",
+    "agent": {
+      "running": "Arbeitet",
+      "waiting": "Wartet auf dich",
+      "failed": "Antwort fehlgeschlagen",
+      "replied": "Bereit zur Prüfung"
+    },
+    "steps": "{{done}} von {{total}} Planschritten",
+    "stop": "Agent stoppen",
+    "subtaskCount": "{{done}}/{{total}} Unteraufgaben",
+    "criteriaCount_one": "{{count}} Kriterium",
+    "criteriaCount_other": "{{count}} Kriterien",
+    "noteCount_one": "{{count}} Notiz",
+    "noteCount_other": "{{count}} Notizen",
+    "assetCount_one": "{{count}} Asset",
+    "assetCount_other": "{{count}} Assets",
+    "startTitle": "Einen Agenten auf diese Aufgabe ansetzen?",
+    "startDescription": "Erstellt einen Branch des Spiels und sendet die Aufgabe an das Standardmodell des Assistenten. Ein reines Modell kann keine Dateien bearbeiten: Wähle dafür einen Agenten wie Claude Code als Standard.",
+    "start": "Agent starten",
+    "started": "Der Agent hat die Aufgabe",
+    "refused": {
+      "waits": "Diese Aufgabe wartet auf andere, die noch nicht erledigt sind",
+      "blocked": "Ihr Branch ist zu oft durch die Tests gefallen: Öffne die Prüfung und lass die Agenten es erneut versuchen",
+      "running": "Ihr Agent arbeitet noch daran: Stoppe ihn zuerst",
+      "branch": "Sie hat einen Branch: Verwirf ihn in der Prüfung, um sie zurückzuschieben",
+      "merge": "Sie hat einen Branch: Fusioniere ihn in der Prüfung",
+      "review": "Nur fertige Arbeit eines Agenten landet in der Prüfung",
+      "replied": "Ihr Agent hat schon geantwortet: Sende ihm aus der Aufgabe eine weitere Nachricht"
+    },
+    "tabs": {
+      "details": "Details",
+      "assets": "Verknüpfte Assets",
+      "agent": "Agent"
+    },
+    "subtasks": "Unteraufgaben",
+    "newSubtask": "Neue Unteraufgabe",
+    "removeSubtask": "{{title}} entfernen",
+    "criteria": "Akzeptanzkriterien",
+    "notes": "Notizen aus dem Spielen",
+    "linkAsset": "Asset verknüpfen…",
+    "unlink": "Verknüpfung mit {{name}} lösen",
+    "noAssets": "Keine Assets verknüpft.",
+    "missingAsset": "{{id}} (nicht in der Bibliothek)",
+    "noAgent": "Noch kein Agent wurde mit dieser Aufgabe beauftragt.",
+    "activity": "Letzte Werkzeugaufrufe",
+    "noActivity": "Noch keine Werkzeugaufrufe.",
+    "chat": "Chat öffnen",
+    "review": "Prüfen und fusionieren",
+    "prompt": "Sag dem Agenten, was er ändern soll",
+    "send": "Senden",
+    "sent": "Gesendet",
+    "failed": "Der Server hat abgelehnt",
+    "delete": "Aufgabe löschen",
+    "deleteTitle": "Diese Aufgabe löschen?",
+    "deleteDescription": "Sie wird aus apollo/tasks.json entfernt."
+  },
+  "auto": {
+    "switch": "Bereite Aufgaben von selbst starten",
+    "help": "Eine nach der anderen, jede auf eigenem Branch und von einem zweiten Agenten geprüft. Aktionen und Fusion gibst weiterhin du frei. Kostet Modellaufrufe.",
+    "said": "Was gesagt wurde",
+    "waiting": "Wartet in seinem Chat auf dich",
+    "stage": {
+      "building": "Wird gebaut",
+      "reviewing": "Wird geprüft",
+      "ready": "Vom Prüfer freigegeben: du bist dran",
+      "stopped": "Gestoppt"
+    },
+    "reason": {
+      "no_changes": "Gestoppt: Der Agent hat nichts geändert",
+      "tests_blocked": "Gestoppt: Die Tests schlagen weiter fehl",
+      "stopped_by_you": "Gestoppt: Du hast die Antwort angehalten",
+      "interrupted": "Gestoppt: Die Antwort wurde abgebrochen",
+      "reply_failed": "Gestoppt: Die Antwort ist fehlgeschlagen",
+      "no_verdict": "Gestoppt: Der Prüfer hat kein Urteil abgegeben",
+      "reviewer_changed": "Gestoppt: Der Prüfer hat Dateien geändert",
+      "rounds": "Gestoppt: Der Prüfer lehnt sie weiterhin ab",
+      "discarded": "Branch verworfen"
+    }
+  }
 }

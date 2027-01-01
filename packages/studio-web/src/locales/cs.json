@@ -1,3 +1,141 @@
 {
-  "failed": "Toto nefungovalo"
+  "failed": "Toto nefungovalo",
+  "overview": {
+    "noFolder": "Otevřete složku pro uložení popisu a úkolů hry.",
+    "status": {
+      "todo": "K provedení",
+      "doing": "Probíhá",
+      "done": "Hotovo"
+    },
+    "statusOf": "Stav {{title}}",
+    "criteriaAdd": "Přidat kritéria přijetí",
+    "criteriaEdit": "Upravit kritéria",
+    "criteriaOf": "Kritéria přijetí {{title}}",
+    "criteriaPlaceholder": "Co musí být pravda, aby to fungovalo? Jedna na řádek.",
+    "roleOf": "Kdo je zodpovědný za {{title}}",
+    "noRole": "Žádná role",
+    "dependsOf": "Na čem {{title}} čeká",
+    "addDependency": "Čekat…",
+    "removeDependency": "Přestat čekat na {{title}}",
+    "waitsFor": "Čeká na {{title}}",
+    "after": "Po {{title}}",
+    "blocked": "Blokováno"
+  },
+  "build": {
+    "title": "Sestavení"
+  },
+  "board": {
+    "title": "Nástěnka",
+    "description": "Úkoly hry z apollo/tasks.json.",
+    "columns": {
+      "backlog": "Backlog",
+      "progress": "Rozpracované",
+      "agent": "Agent pracuje",
+      "review": "Kontrola",
+      "done": "Hotovo"
+    },
+    "empty": "Nic tu není",
+    "new": "Nový úkol",
+    "taskTitle": "Název",
+    "detail": "Popis",
+    "priority": "Priorita",
+    "noPriority": "Bez priority",
+    "priorities": {
+      "low": "Nízká",
+      "medium": "Střední",
+      "high": "Vysoká"
+    },
+    "assignee": "Osoba",
+    "search": "Hledat úkoly (⌘K nebo Ctrl+K)",
+    "all": "Vše",
+    "roles": "Filtrovat podle role",
+    "anyPriority": "Jakákoli priorita",
+    "anyone": "Kdokoli",
+    "drag": "Přesunout {{title}}",
+    "open_task": "Otevřít {{title}}",
+    "create": "Vytvořit",
+    "agent": {
+      "running": "Pracuje",
+      "waiting": "Čeká na vás",
+      "failed": "Odpověď selhala",
+      "replied": "Připraveno ke kontrole"
+    },
+    "steps": "{{done}} z {{total}} kroků plánu",
+    "stop": "Zastavit agenta",
+    "subtaskCount": "{{done}}/{{total}} dílčích úkolů",
+    "criteriaCount_one": "{{count}} kritérium",
+    "criteriaCount_other": "{{count}} kritérií",
+    "noteCount_one": "{{count}} poznámka",
+    "noteCount_other": "{{count}} poznámek",
+    "assetCount_one": "{{count}} aktivum",
+    "assetCount_other": "{{count}} aktiv",
+    "startTitle": "Spustit na tomto úkolu agenta?",
+    "startDescription": "Vytvoří větev hry a pošle úkol výchozímu modelu asistenta. Samotný model nemůže upravovat soubory: pokud má, zvolte jako výchozího agenta, například Claude Code.",
+    "start": "Spustit agenta",
+    "started": "Agent má úkol",
+    "refused": {
+      "waits": "Tento úkol čeká na jiné, které nejsou hotové",
+      "blocked": "Jeho větev příliš často neprošla testy: otevřete kontrolu a nechte agenty zkusit to znovu",
+      "running": "Agent na něm stále pracuje: nejprve ho zastavte",
+      "branch": "Má větev: zahoďte ji v kontrole, abyste úkol vrátili",
+      "merge": "Má větev: slučte ji z kontroly",
+      "review": "Do Kontroly se dostane jen dokončená práce agenta",
+      "replied": "Agent už odpověděl: pošlete mu z úkolu další zprávu"
+    },
+    "tabs": {
+      "details": "Podrobnosti",
+      "assets": "Propojená aktiva",
+      "agent": "Agent"
+    },
+    "subtasks": "Dílčí úkoly",
+    "newSubtask": "Nový dílčí úkol",
+    "removeSubtask": "Odebrat {{title}}",
+    "criteria": "Kritéria přijetí",
+    "notes": "Poznámky z hraní",
+    "linkAsset": "Propojit aktivum…",
+    "unlink": "Odpojit {{name}}",
+    "noAssets": "Žádná propojená aktiva.",
+    "missingAsset": "{{id}} (není v knihovně)",
+    "noAgent": "Na tomto úkolu zatím nebyl požádán pracovat žádný agent.",
+    "activity": "Poslední volání nástrojů",
+    "noActivity": "Zatím žádná volání nástrojů.",
+    "chat": "Otevřít chat",
+    "review": "Zkontrolovat a sloučit",
+    "prompt": "Napište agentovi, co změnit",
+    "send": "Odeslat",
+    "sent": "Odesláno",
+    "failed": "Server to odmítl",
+    "delete": "Smazat úkol",
+    "deleteTitle": "Smazat tento úkol?",
+    "deleteDescription": "Bude odstraněn z apollo/tasks.json.",
+    "criteriaCount_few": "{{count}} kritéria",
+    "criteriaCount_many": "{{count}} kritéria",
+    "noteCount_few": "{{count}} poznámky",
+    "noteCount_many": "{{count}} poznámky",
+    "assetCount_few": "{{count}} aktiva",
+    "assetCount_many": "{{count}} aktiva"
+  },
+  "auto": {
+    "switch": "Spouštět připravené úkoly samočinně",
+    "help": "Po jednom, každý na vlastní větvi a zkontrolovaný druhým agentem. Akce a sloučení stále schvalujete vy. Spotřebovává volání modelu.",
+    "said": "Co zaznělo",
+    "waiting": "Čeká na vás ve svém chatu",
+    "stage": {
+      "building": "Vytváří se",
+      "reviewing": "Kontroluje se",
+      "ready": "Kontrolor schválil: jste na řadě",
+      "stopped": "Zastaveno"
+    },
+    "reason": {
+      "no_changes": "Zastaveno: agent nic nezměnil",
+      "tests_blocked": "Zastaveno: testy stále selhávají",
+      "stopped_by_you": "Zastaveno: zastavili jste odpověď",
+      "interrupted": "Zastaveno: odpověď byla přerušena",
+      "reply_failed": "Zastaveno: odpověď selhala",
+      "no_verdict": "Zastaveno: kontrolor nevydal verdikt",
+      "reviewer_changed": "Zastaveno: kontrolor změnil soubory",
+      "rounds": "Zastaveno: kontrolor to stále odmítá",
+      "discarded": "Větev zahozena"
+    }
+  }
 }

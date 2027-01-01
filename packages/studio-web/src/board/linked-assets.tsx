@@ -10,13 +10,15 @@ import {
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
 import { Muted } from "@workspace/studio-web/ui"
-import { useStudio } from "@workspace/studio-web/api"
-import type { AssetSummary, Task } from "@/lib/studio/types"
-import type { Change } from "./types"
+import { assetHref, useStudio } from "@workspace/studio-web/api"
+import type { Task } from "@workspace/studio-web/types/tasks"
+import type { Change } from "@workspace/studio-web/board/types"
 
 export function LinkedAssets({ task, change }: { task: Task; change: Change }) {
-  const { t } = useTranslation("studio")
-  const { data } = useStudio<{ assets: AssetSummary[] }>("/assets")
+  const { t } = useTranslation("studioWeb")
+  const { data } = useStudio<{
+    assets: { id: string; name: string; category: string }[]
+  }>("/assets")
   const linked = task.assets ?? []
   const library = data?.assets ?? []
   return (
@@ -29,7 +31,7 @@ export function LinkedAssets({ task, change }: { task: Task; change: Change }) {
             {asset ? (
               <Link
                 className="min-w-0 flex-1 break-words underline"
-                href={`/assets/view/?id=${encodeURIComponent(id)}`}
+                href={assetHref(id)}
               >
                 {name}
               </Link>

@@ -1,3 +1,135 @@
 {
-  "failed": "Dit is niet gelukt"
+  "failed": "Dit is niet gelukt",
+  "overview": {
+    "noFolder": "Open een map om een korte beschrijving en taken met uw spel te bewaren.",
+    "status": {
+      "todo": "Te doen",
+      "doing": "Actief",
+      "done": "Gedaan"
+    },
+    "statusOf": "Status van {{title}}",
+    "criteriaAdd": "Acceptatiecriteria toevoegen",
+    "criteriaEdit": "Criteria bewerken",
+    "criteriaOf": "Acceptatiecriteria van {{title}}",
+    "criteriaPlaceholder": "Wat moet waar zijn om dit te laten werken? Eén per regel.",
+    "roleOf": "Wie {{title}} uitvoert",
+    "noRole": "Geen rol",
+    "dependsOf": "Waarop {{title}} wacht",
+    "addDependency": "Wachten op…",
+    "removeDependency": "Ophouden met wachten op {{title}}",
+    "waitsFor": "Wacht op {{title}}",
+    "after": "Na {{title}}",
+    "blocked": "Geblokkeerd"
+  },
+  "build": {
+    "title": "Build"
+  },
+  "board": {
+    "title": "Bord",
+    "description": "De taken van het spel, uit apollo/tasks.json.",
+    "columns": {
+      "backlog": "Backlog",
+      "progress": "Bezig",
+      "agent": "Agent actief",
+      "review": "Beoordeling",
+      "done": "Klaar"
+    },
+    "empty": "Niets hier",
+    "new": "Nieuwe taak",
+    "taskTitle": "Titel",
+    "detail": "Beschrijving",
+    "priority": "Prioriteit",
+    "noPriority": "Geen prioriteit",
+    "priorities": {
+      "low": "Laag",
+      "medium": "Gemiddeld",
+      "high": "Hoog"
+    },
+    "assignee": "Persoon",
+    "search": "Taken zoeken (⌘K of Ctrl+K)",
+    "all": "Alle",
+    "roles": "Filteren op rol",
+    "anyPriority": "Elke prioriteit",
+    "anyone": "Iedereen",
+    "drag": "{{title}} verplaatsen",
+    "open_task": "{{title}} openen",
+    "create": "Aanmaken",
+    "agent": {
+      "running": "Aan het werk",
+      "waiting": "Wacht op jou",
+      "failed": "Antwoord mislukt",
+      "replied": "Klaar voor beoordeling"
+    },
+    "steps": "{{done}} van {{total}} planstappen",
+    "stop": "Agent stoppen",
+    "subtaskCount": "{{done}}/{{total}} subtaken",
+    "criteriaCount_one": "{{count}} criterium",
+    "criteriaCount_other": "{{count}} criteria",
+    "noteCount_one": "{{count}} notitie",
+    "noteCount_other": "{{count}} notities",
+    "assetCount_one": "{{count}} asset",
+    "assetCount_other": "{{count}} assets",
+    "startTitle": "Een agent op deze taak zetten?",
+    "startDescription": "Maakt een tak van het spel en stuurt de taak naar het standaardmodel van de assistent. Een gewoon model kan geen bestanden bewerken: kies als standaard een agent zoals Claude Code als dat wel moet.",
+    "start": "Agent starten",
+    "started": "De agent heeft de taak",
+    "refused": {
+      "waits": "Deze taak wacht op andere die nog niet klaar zijn",
+      "blocked": "De tak is te vaak voor de tests gezakt: open de beoordeling en laat agents het opnieuw proberen",
+      "running": "De agent werkt er nog aan: stop die eerst",
+      "branch": "De taak heeft een tak: verwerp die vanuit de beoordeling om de taak terug te zetten",
+      "merge": "De taak heeft een tak: voeg die samen vanuit de beoordeling",
+      "review": "Alleen afgerond werk van een agent komt in Beoordeling",
+      "replied": "De agent heeft al geantwoord: stuur vanuit de taak een nieuw bericht"
+    },
+    "tabs": {
+      "details": "Details",
+      "assets": "Gekoppelde assets",
+      "agent": "Agent"
+    },
+    "subtasks": "Subtaken",
+    "newSubtask": "Nieuwe subtaak",
+    "removeSubtask": "{{title}} verwijderen",
+    "criteria": "Acceptatiecriteria",
+    "notes": "Notities uit het spelen",
+    "linkAsset": "Een asset koppelen…",
+    "unlink": "{{name}} ontkoppelen",
+    "noAssets": "Geen assets gekoppeld.",
+    "missingAsset": "{{id}} (niet in de bibliotheek)",
+    "noAgent": "Er is nog geen agent gevraagd aan deze taak te werken.",
+    "activity": "Laatste toolaanroepen",
+    "noActivity": "Nog geen toolaanroepen.",
+    "chat": "Chat openen",
+    "review": "Beoordelen en samenvoegen",
+    "prompt": "Zeg de agent wat er moet veranderen",
+    "send": "Versturen",
+    "sent": "Verstuurd",
+    "failed": "De server weigerde",
+    "delete": "Taak verwijderen",
+    "deleteTitle": "Deze taak verwijderen?",
+    "deleteDescription": "Ze wordt uit apollo/tasks.json verwijderd."
+  },
+  "auto": {
+    "switch": "Klare taken vanzelf starten",
+    "help": "Eén tegelijk, elk op een eigen tak en beoordeeld door een tweede agent. Jij keurt nog steeds acties goed en voegt samen. Kost modelaanroepen.",
+    "said": "Wat er is gezegd",
+    "waiting": "Wacht op jou in de chat",
+    "stage": {
+      "building": "Wordt gebouwd",
+      "reviewing": "Wordt beoordeeld",
+      "ready": "Goedgekeurd door de beoordelaar: jouw beurt",
+      "stopped": "Gestopt"
+    },
+    "reason": {
+      "no_changes": "Gestopt: de agent heeft niets veranderd",
+      "tests_blocked": "Gestopt: de tests blijven mislukken",
+      "stopped_by_you": "Gestopt: je hebt het antwoord gestopt",
+      "interrupted": "Gestopt: het antwoord is afgebroken",
+      "reply_failed": "Gestopt: het antwoord is mislukt",
+      "no_verdict": "Gestopt: de beoordelaar gaf geen oordeel",
+      "reviewer_changed": "Gestopt: de beoordelaar heeft bestanden gewijzigd",
+      "rounds": "Gestopt: de beoordelaar wijst het nog steeds af",
+      "discarded": "Tak verworpen"
+    }
+  }
 }

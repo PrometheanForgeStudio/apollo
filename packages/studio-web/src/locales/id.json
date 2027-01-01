@@ -1,3 +1,135 @@
 {
-  "failed": "Ini tidak berhasil"
+  "failed": "Ini tidak berhasil",
+  "overview": {
+    "noFolder": "Buka folder untuk menyimpan deskripsi dan tugas game.",
+    "status": {
+      "todo": "Belum Selesai",
+      "doing": "Sedang Berlangsung",
+      "done": "Selesai"
+    },
+    "statusOf": "Status {{title}}",
+    "criteriaAdd": "Tambahkan Kriteria Penerimaan",
+    "criteriaEdit": "Edit Kriteria",
+    "criteriaOf": "Kriteria Penerimaan {{title}}",
+    "criteriaPlaceholder": "Apa yang harus benar agar ini bekerja? Satu per baris.",
+    "roleOf": "Siapa yang bertanggung jawab atas {{title}}",
+    "noRole": "Tanpa Peran",
+    "dependsOf": "{{title}} menunggu apa",
+    "addDependency": "Tunggu…",
+    "removeDependency": "Berhenti menunggu {{title}}",
+    "waitsFor": "Menunggu {{title}}",
+    "after": "Setelah {{title}}",
+    "blocked": "Diblokir"
+  },
+  "build": {
+    "title": "Build"
+  },
+  "board": {
+    "title": "Papan",
+    "description": "Tugas game, dari apollo/tasks.json.",
+    "columns": {
+      "backlog": "Backlog",
+      "progress": "Sedang dikerjakan",
+      "agent": "Agen berjalan",
+      "review": "Tinjauan",
+      "done": "Selesai"
+    },
+    "empty": "Tidak ada apa-apa",
+    "new": "Tugas baru",
+    "taskTitle": "Judul",
+    "detail": "Deskripsi",
+    "priority": "Prioritas",
+    "noPriority": "Tanpa prioritas",
+    "priorities": {
+      "low": "Rendah",
+      "medium": "Sedang",
+      "high": "Tinggi"
+    },
+    "assignee": "Orang",
+    "search": "Cari tugas (⌘K atau Ctrl+K)",
+    "all": "Semua",
+    "roles": "Saring menurut peran",
+    "anyPriority": "Prioritas apa pun",
+    "anyone": "Siapa saja",
+    "drag": "Pindahkan {{title}}",
+    "open_task": "Buka {{title}}",
+    "create": "Buat",
+    "agent": {
+      "running": "Bekerja",
+      "waiting": "Menunggu Anda",
+      "failed": "Balasan gagal",
+      "replied": "Siap ditinjau"
+    },
+    "steps": "{{done}} dari {{total}} langkah rencana",
+    "stop": "Hentikan agen",
+    "subtaskCount": "{{done}}/{{total}} subtugas",
+    "criteriaCount_one": "{{count}} kriteria",
+    "criteriaCount_other": "{{count}} kriteria",
+    "noteCount_one": "{{count}} catatan",
+    "noteCount_other": "{{count}} catatan",
+    "assetCount_one": "{{count}} aset",
+    "assetCount_other": "{{count}} aset",
+    "startTitle": "Jalankan agen untuk tugas ini?",
+    "startDescription": "Membuat cabang game dan mengirim tugas ke model bawaan asisten. Model biasa tidak bisa mengedit berkas: pilih agen seperti Claude Code sebagai bawaan jika perlu.",
+    "start": "Jalankan agen",
+    "started": "Agen sudah menerima tugas",
+    "refused": {
+      "waits": "Tugas ini menunggu tugas lain yang belum selesai",
+      "blocked": "Cabangnya terlalu sering gagal tes: buka tinjauan dan biarkan agen mencoba lagi",
+      "running": "Agennya masih mengerjakannya: hentikan dulu",
+      "branch": "Tugas ini punya cabang: buang dari tinjauan untuk memindahkannya kembali",
+      "merge": "Tugas ini punya cabang: gabungkan dari tinjauan",
+      "review": "Hanya pekerjaan agen yang sudah selesai yang masuk Tinjauan",
+      "replied": "Agennya sudah membalas: kirim pesan lain dari tugas"
+    },
+    "tabs": {
+      "details": "Rincian",
+      "assets": "Aset tertaut",
+      "agent": "Agen"
+    },
+    "subtasks": "Subtugas",
+    "newSubtask": "Subtugas baru",
+    "removeSubtask": "Hapus {{title}}",
+    "criteria": "Kriteria penerimaan",
+    "notes": "Catatan dari permainan",
+    "linkAsset": "Tautkan aset…",
+    "unlink": "Lepas tautan {{name}}",
+    "noAssets": "Tidak ada aset tertaut.",
+    "missingAsset": "{{id}} (tidak ada di pustaka)",
+    "noAgent": "Belum ada agen yang diminta mengerjakan tugas ini.",
+    "activity": "Panggilan alat terbaru",
+    "noActivity": "Belum ada panggilan alat.",
+    "chat": "Buka obrolan",
+    "review": "Tinjau dan gabungkan",
+    "prompt": "Beri tahu agen apa yang harus diubah",
+    "send": "Kirim",
+    "sent": "Terkirim",
+    "failed": "Server menolak",
+    "delete": "Hapus tugas",
+    "deleteTitle": "Hapus tugas ini?",
+    "deleteDescription": "Tugas dihapus dari apollo/tasks.json."
+  },
+  "auto": {
+    "switch": "Mulai tugas yang siap secara otomatis",
+    "help": "Satu per satu, masing-masing di cabangnya sendiri dan ditinjau agen kedua. Anda tetap menyetujui tindakan dan penggabungan. Memakai panggilan model.",
+    "said": "Yang dikatakan",
+    "waiting": "Menunggu Anda di obrolannya",
+    "stage": {
+      "building": "Sedang dibuat",
+      "reviewing": "Sedang ditinjau",
+      "ready": "Disetujui peninjau: giliran Anda",
+      "stopped": "Dihentikan"
+    },
+    "reason": {
+      "no_changes": "Dihentikan: agen tidak mengubah apa pun",
+      "tests_blocked": "Dihentikan: tesnya terus gagal",
+      "stopped_by_you": "Dihentikan: Anda menghentikan balasan",
+      "interrupted": "Dihentikan: balasan terputus",
+      "reply_failed": "Dihentikan: balasan gagal",
+      "no_verdict": "Dihentikan: peninjau tidak memberi putusan",
+      "reviewer_changed": "Dihentikan: peninjau mengubah berkas",
+      "rounds": "Dihentikan: peninjau masih menolaknya",
+      "discarded": "Cabang dibuang"
+    }
+  }
 }

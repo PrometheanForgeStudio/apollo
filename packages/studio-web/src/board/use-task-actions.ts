@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next"
 
-import { api, errorMessage } from "@workspace/api-client"
+import { errorMessage } from "@workspace/api-client"
+import { api } from "@workspace/assistant/api"
 import { failed } from "@workspace/studio-web/ui"
 import { studio } from "@workspace/studio-web/api"
-import type { Task } from "@/lib/studio/types"
+import type { Task } from "@workspace/studio-web/types/tasks"
 
 export function useTaskActions(reload: () => void) {
-  const { t } = useTranslation(["studio", "common"])
+  const { t } = useTranslation(["studioWeb", "common"])
 
   const change = async (path: string, method: string, body?: unknown) => {
     try {

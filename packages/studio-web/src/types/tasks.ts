@@ -78,3 +78,15 @@ export type TeamRole = {
   /** From the game's own apollo/team folder. */
   own: boolean
 }
+
+/** Whether ready tasks start by themselves, and what keeps them from it. */
+export type Autopilot = { on: boolean; problem: string }
+
+/** What `/board` answers: the open project's tasks and what the board needs around them. */
+export type BoardData = {
+  /** Null when no folder is open. */
+  folder: string | null
+  brief: string
+  tasks: Task[]
+  autopilot?: Autopilot
+}

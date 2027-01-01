@@ -18,6 +18,9 @@
       ],
       "@workspace/i18n": [
         "../i18n/src/index.ts"
+      ],
+      "@workspace/assistant/*": [
+        "../assistant/src/*"
       ]
     },
     "resolveJsonModule": true

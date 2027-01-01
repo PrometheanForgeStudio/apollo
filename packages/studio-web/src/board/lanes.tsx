@@ -8,10 +8,10 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import type { Task } from "@/lib/studio/types"
-import { COLUMNS, columnOf, rank, under } from "./columns"
-import { Lane } from "./lane"
-import { TaskCard } from "./task-card"
+import type { Task } from "@workspace/studio-web/types/tasks"
+import { COLUMNS, columnOf, rank, under } from "@workspace/studio-web/board/columns"
+import { Lane } from "@workspace/studio-web/board/lane"
+import { TaskCard } from "@workspace/studio-web/board/task-card"
 
 export function Lanes({
   tasks,

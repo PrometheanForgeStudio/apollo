@@ -5,23 +5,25 @@ import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { AgentState } from "@/components/studio/board/task-state"
+import { AgentState } from "@workspace/studio-web/board/task-state"
 import { Muted } from "@workspace/studio-web/ui"
-import type { Task } from "@/lib/studio/types"
-import { useCalls } from "./use-calls"
+import type { Task } from "@workspace/studio-web/types/tasks"
+import { useCalls } from "@workspace/studio-web/board/use-calls"
 
 export function AgentTab({
   task,
   start,
   stop,
   send,
+  reviewHref,
 }: {
   task: Task
   start: () => void
   stop: () => void
   send: (text: string) => Promise<boolean>
+  reviewHref: (build: string) => string
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [text, setText] = React.useState("")
   const agent = task.agent
   const running = agent?.state === "running"
@@ -35,7 +37,7 @@ export function AgentTab({
       variant="outline"
       nativeButton={false}
       render={
-        <Link href={`/build/?id=${task.build}`}>{t("board.review")}</Link>
+        <Link href={reviewHref(task.build)}>{t("board.review")}</Link>
       }
     />
   ) : null

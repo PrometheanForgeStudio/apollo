@@ -1064,19 +1064,7 @@
         "done": "Hoàn thành"
       },
       "statusOf": "Trạng thái {{title}}",
-      "remove": "Xóa {{title}}",
-      "criteriaAdd": "Thêm tiêu chí chấp nhận",
-      "criteriaEdit": "Chỉnh sửa tiêu chí",
-      "criteriaOf": "Tiêu chí chấp nhận của {{title}}",
-      "criteriaPlaceholder": "Gì phải đúng để điều này hoạt động? Một dòng một điều.",
-      "roleOf": "Ai chịu trách nhiệm cho {{title}}",
-      "noRole": "Không có vai trò",
-      "dependsOf": "{{title}} đang chờ gì",
-      "addDependency": "Chờ…",
-      "removeDependency": "Dừng chờ {{title}}",
-      "waitsFor": "Đang chờ {{title}}",
-      "after": "Sau {{title}}",
-      "blocked": "Đã chặn"
+      "remove": "Xóa {{title}}"
     },
     "build": {
       "title": "Xây dựng",
@@ -1202,113 +1190,7 @@
       "confirmAction": "Chạy"
     },
     "board": {
-      "open": "Mở bảng",
-      "title": "Bảng",
-      "description": "Các nhiệm vụ của trò chơi, từ apollo/tasks.json.",
-      "columns": {
-        "backlog": "Tồn đọng",
-        "progress": "Đang làm",
-        "agent": "Tác nhân đang chạy",
-        "review": "Đánh giá",
-        "done": "Hoàn thành"
-      },
-      "empty": "Không có gì ở đây",
-      "new": "Nhiệm vụ mới",
-      "taskTitle": "Tiêu đề",
-      "detail": "Mô tả",
-      "priority": "Độ ưu tiên",
-      "noPriority": "Không ưu tiên",
-      "priorities": {
-        "low": "Thấp",
-        "medium": "Trung bình",
-        "high": "Cao"
-      },
-      "assignee": "Người thực hiện",
-      "search": "Tìm nhiệm vụ (⌘K hoặc Ctrl+K)",
-      "all": "Tất cả",
-      "roles": "Lọc theo vai trò",
-      "anyPriority": "Mọi độ ưu tiên",
-      "anyone": "Bất kỳ ai",
-      "drag": "Di chuyển {{title}}",
-      "open_task": "Mở {{title}}",
-      "create": "Tạo",
-      "agent": {
-        "running": "Đang làm việc",
-        "waiting": "Đang chờ bạn",
-        "failed": "Trả lời thất bại",
-        "replied": "Sẵn sàng đánh giá"
-      },
-      "steps": "{{done}}/{{total}} bước kế hoạch",
-      "stop": "Dừng tác nhân",
-      "subtaskCount": "{{done}}/{{total}} nhiệm vụ con",
-      "criteriaCount_one": "{{count}} tiêu chí",
-      "criteriaCount_other": "{{count}} tiêu chí",
-      "noteCount_one": "{{count}} ghi chú",
-      "noteCount_other": "{{count}} ghi chú",
-      "assetCount_one": "{{count}} tài sản",
-      "assetCount_other": "{{count}} tài sản",
-      "startTitle": "Cho một tác nhân làm nhiệm vụ này?",
-      "startDescription": "Tạo một nhánh của trò chơi và gửi nhiệm vụ đến mô hình mặc định của trợ lý. Mô hình thông thường không sửa được tệp: nếu cần, hãy chọn một tác nhân như Claude Code làm mặc định.",
-      "start": "Khởi động tác nhân",
-      "started": "Tác nhân đã nhận nhiệm vụ",
-      "refused": {
-        "waits": "Nhiệm vụ này đang chờ các nhiệm vụ khác chưa xong",
-        "blocked": "Nhánh của nó trượt kiểm thử quá nhiều lần: mở phần đánh giá và cho tác nhân thử lại",
-        "running": "Tác nhân vẫn đang làm: hãy dừng nó trước",
-        "branch": "Nhiệm vụ có nhánh: bỏ nhánh trong phần đánh giá để chuyển lại",
-        "merge": "Nhiệm vụ có nhánh: hợp nhất từ phần đánh giá",
-        "review": "Chỉ công việc đã xong của tác nhân mới vào Đánh giá",
-        "replied": "Tác nhân đã trả lời: gửi tin nhắn khác từ nhiệm vụ"
-      },
-      "tabs": {
-        "details": "Chi tiết",
-        "assets": "Tài sản liên kết",
-        "agent": "Tác nhân"
-      },
-      "subtasks": "Nhiệm vụ con",
-      "newSubtask": "Nhiệm vụ con mới",
-      "removeSubtask": "Xóa {{title}}",
-      "criteria": "Tiêu chí chấp nhận",
-      "notes": "Ghi chú khi chơi",
-      "linkAsset": "Liên kết tài sản…",
-      "unlink": "Bỏ liên kết {{name}}",
-      "noAssets": "Chưa liên kết tài sản nào.",
-      "missingAsset": "{{id}} (không có trong thư viện)",
-      "noAgent": "Chưa có tác nhân nào được yêu cầu làm nhiệm vụ này.",
-      "activity": "Lệnh gọi công cụ gần nhất",
-      "noActivity": "Chưa có lệnh gọi công cụ nào.",
-      "chat": "Mở trò chuyện",
-      "review": "Đánh giá và hợp nhất",
-      "prompt": "Cho tác nhân biết cần đổi gì",
-      "send": "Gửi",
-      "sent": "Đã gửi",
-      "failed": "Máy chủ đã từ chối",
-      "delete": "Xóa nhiệm vụ",
-      "deleteTitle": "Xóa nhiệm vụ này?",
-      "deleteDescription": "Nhiệm vụ sẽ bị xóa khỏi apollo/tasks.json."
-    },
-    "auto": {
-      "switch": "Tự động bắt đầu nhiệm vụ đã sẵn sàng",
-      "help": "Mỗi lần một nhiệm vụ, trên nhánh riêng và được tác nhân thứ hai đánh giá. Bạn vẫn là người duyệt thao tác và hợp nhất. Tốn lượt gọi mô hình.",
-      "said": "Nội dung đã trao đổi",
-      "waiting": "Đang chờ bạn trong cuộc trò chuyện",
-      "stage": {
-        "building": "Đang thực hiện",
-        "reviewing": "Đang đánh giá",
-        "ready": "Người đánh giá đã duyệt: đến lượt bạn",
-        "stopped": "Đã dừng"
-      },
-      "reason": {
-        "no_changes": "Đã dừng: tác nhân không thay đổi gì",
-        "tests_blocked": "Đã dừng: kiểm thử vẫn thất bại",
-        "stopped_by_you": "Đã dừng: bạn đã dừng câu trả lời",
-        "interrupted": "Đã dừng: câu trả lời bị ngắt",
-        "reply_failed": "Đã dừng: trả lời thất bại",
-        "no_verdict": "Đã dừng: người đánh giá không đưa ra kết luận",
-        "reviewer_changed": "Đã dừng: người đánh giá đã sửa tệp",
-        "rounds": "Đã dừng: người đánh giá vẫn từ chối",
-        "discarded": "Đã bỏ nhánh"
-      }
+      "open": "Mở bảng"
     },
     "workflows": {
       "heading": "Quy trình",

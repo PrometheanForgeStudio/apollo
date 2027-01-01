@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, studio web, board and autopilot (branch `feat/studio-board`)
+
+- The task board, task sheet, autopilot switch and the team and criteria editors are in
+  `packages/studio-web` (`board/`, `autopilot`, `task-editors`, `types/tasks`).
+- Starting a task and reviewing its branch stay in the app, since branches are Apollo's
+  (`studio/branches.py`): `app/(app)/board/page.tsx` passes `start` and `reviewHref` to `Board`.
+- The dashboard's task card (`overview-cards.tsx`) and `build-button.tsx` stayed, using those parts.
+- The package calls chat routes with `@workspace/assistant/api`, not the app's generated types.
+
 ## 2027-01-01: restructure, phase 5, studio web, first part (branch `feat/studio-web`)
 
 - `packages/studio-web` holds the studio client (`api`), live refresh (`live`), the page context for

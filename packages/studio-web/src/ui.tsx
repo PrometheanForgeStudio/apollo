@@ -83,7 +83,7 @@ export function Confirm({
   onClose: () => void
   children?: React.ReactNode
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [busy, setBusy] = React.useState(false)
   async function confirm() {
     setBusy(true)

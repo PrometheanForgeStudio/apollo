@@ -1,3 +1,135 @@
 {
-  "failed": "Bu çalışmadı"
+  "failed": "Bu çalışmadı",
+  "overview": {
+    "noFolder": "Oyununuzla açıklama ve görevleri saklamak için bir klasör açın.",
+    "status": {
+      "todo": "Yapılacak",
+      "doing": "Yapılıyor",
+      "done": "Tamamlandı"
+    },
+    "statusOf": "{{title}} Durumu",
+    "criteriaAdd": "Kabul Kriterleri Ekle",
+    "criteriaEdit": "Kriterleri Düzenle",
+    "criteriaOf": "{{title}} Kabul Kriterleri",
+    "criteriaPlaceholder": "Bunun çalışması için ne doğru olmalı? Bir satırda biri.",
+    "roleOf": "{{title}}'yi Kim Yapar",
+    "noRole": "Rol yok",
+    "dependsOf": "{{title}}'nin Beklediği",
+    "addDependency": "…Bekleyin",
+    "removeDependency": "{{title}}'i Beklemeden Durun",
+    "waitsFor": "{{title}}'i Bekliyor",
+    "after": "{{title}} Sonra",
+    "blocked": "Engellendi"
+  },
+  "build": {
+    "title": "Derleme"
+  },
+  "board": {
+    "title": "Pano",
+    "description": "Oyunun görevleri, apollo/tasks.json dosyasından.",
+    "columns": {
+      "backlog": "Bekleyenler",
+      "progress": "Devam ediyor",
+      "agent": "Ajan çalışıyor",
+      "review": "İnceleme",
+      "done": "Tamamlandı"
+    },
+    "empty": "Burada bir şey yok",
+    "new": "Yeni görev",
+    "taskTitle": "Başlık",
+    "detail": "Açıklama",
+    "priority": "Öncelik",
+    "noPriority": "Öncelik yok",
+    "priorities": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
+    },
+    "assignee": "Kişi",
+    "search": "Görev ara (⌘K veya Ctrl+K)",
+    "all": "Tümü",
+    "roles": "Role göre filtrele",
+    "anyPriority": "Tüm öncelikler",
+    "anyone": "Herkes",
+    "drag": "{{title}} görevini taşı",
+    "open_task": "{{title}} görevini aç",
+    "create": "Oluştur",
+    "agent": {
+      "running": "Çalışıyor",
+      "waiting": "Seni bekliyor",
+      "failed": "Yanıt başarısız",
+      "replied": "İncelemeye hazır"
+    },
+    "steps": "{{total}} plan adımından {{done}} tanesi",
+    "stop": "Ajanı durdur",
+    "subtaskCount": "{{done}}/{{total}} alt görev",
+    "criteriaCount_one": "{{count}} kriter",
+    "criteriaCount_other": "{{count}} kriter",
+    "noteCount_one": "{{count}} not",
+    "noteCount_other": "{{count}} not",
+    "assetCount_one": "{{count}} varlık",
+    "assetCount_other": "{{count}} varlık",
+    "startTitle": "Bu görev için bir ajan başlatılsın mı?",
+    "startDescription": "Oyunun bir dalını oluşturur ve görevi asistanın varsayılan modeline gönderir. Düz bir model dosya düzenleyemez: düzenlemesi gerekiyorsa varsayılan olarak Claude Code gibi bir ajan seç.",
+    "start": "Ajanı başlat",
+    "started": "Görev ajanda",
+    "refused": {
+      "waits": "Bu görev, henüz bitmemiş başka görevleri bekliyor",
+      "blocked": "Dalı testlerden çok fazla kez kaldı: incelemeyi aç ve ajanların yeniden denemesine izin ver",
+      "running": "Ajanı hâlâ üzerinde çalışıyor: önce onu durdur",
+      "branch": "Bir dalı var: geri taşımak için incelemeden dalı at",
+      "merge": "Bir dalı var: incelemeden birleştir",
+      "review": "İncelemeye yalnızca ajanın bitirdiği iş gelir",
+      "replied": "Ajanı zaten yanıtladı: görevden ona yeni bir mesaj gönder"
+    },
+    "tabs": {
+      "details": "Ayrıntılar",
+      "assets": "Bağlı varlıklar",
+      "agent": "Ajan"
+    },
+    "subtasks": "Alt görevler",
+    "newSubtask": "Yeni alt görev",
+    "removeSubtask": "{{title}} öğesini kaldır",
+    "criteria": "Kabul kriterleri",
+    "notes": "Oynanıştan notlar",
+    "linkAsset": "Varlık bağla…",
+    "unlink": "{{name}} bağlantısını kaldır",
+    "noAssets": "Bağlı varlık yok.",
+    "missingAsset": "{{id}} (kitaplıkta yok)",
+    "noAgent": "Bu görevde çalışması için henüz hiçbir ajan istenmedi.",
+    "activity": "Son araç çağrıları",
+    "noActivity": "Henüz araç çağrısı yok.",
+    "chat": "Sohbeti aç",
+    "review": "İncele ve birleştir",
+    "prompt": "Ajana neyi değiştireceğini söyle",
+    "send": "Gönder",
+    "sent": "Gönderildi",
+    "failed": "Sunucu reddetti",
+    "delete": "Görevi sil",
+    "deleteTitle": "Bu görev silinsin mi?",
+    "deleteDescription": "apollo/tasks.json dosyasından kaldırılır."
+  },
+  "auto": {
+    "switch": "Hazır görevleri kendiliğinden başlat",
+    "help": "Teker teker, her biri kendi dalında ve ikinci bir ajan tarafından incelenerek. Eylemleri ve birleştirmeyi yine sen onaylarsın. Model çağrısı harcar.",
+    "said": "Neler söylendi",
+    "waiting": "Sohbetinde seni bekliyor",
+    "stage": {
+      "building": "Yapılıyor",
+      "reviewing": "İnceleniyor",
+      "ready": "İnceleyen onayladı: sıra sende",
+      "stopped": "Durduruldu"
+    },
+    "reason": {
+      "no_changes": "Durduruldu: ajan hiçbir şeyi değiştirmedi",
+      "tests_blocked": "Durduruldu: testler başarısız olmaya devam ediyor",
+      "stopped_by_you": "Durduruldu: yanıtı sen durdurdun",
+      "interrupted": "Durduruldu: yanıt yarıda kesildi",
+      "reply_failed": "Durduruldu: yanıt başarısız oldu",
+      "no_verdict": "Durduruldu: inceleyen karar vermedi",
+      "reviewer_changed": "Durduruldu: inceleyen dosyaları değiştirdi",
+      "rounds": "Durduruldu: inceleyen hâlâ reddediyor",
+      "discarded": "Dal atıldı"
+    }
+  }
 }

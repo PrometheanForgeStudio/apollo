@@ -1,3 +1,138 @@
 {
-  "failed": "Acesta nu a funcționat"
+  "failed": "Acesta nu a funcționat",
+  "overview": {
+    "noFolder": "Deschide un dosar pentru a salva descrierea și sarcini joc.",
+    "status": {
+      "todo": "De Făcut",
+      "doing": "În Desfasurare",
+      "done": "Finalizat"
+    },
+    "statusOf": "Status {{title}}",
+    "criteriaAdd": "Adaugă Criterii Acceptare",
+    "criteriaEdit": "Editează Criterii",
+    "criteriaOf": "Criterii Acceptare {{title}}",
+    "criteriaPlaceholder": "Ce trebuie să fie adevărat ca acest lucru să funcționeze? Una pe linie.",
+    "roleOf": "Cine este responsabil pentru {{title}}",
+    "noRole": "Fără Rol",
+    "dependsOf": "{{title}} așteaptă ce",
+    "addDependency": "Așteaptă…",
+    "removeDependency": "Opreste așteptarea {{title}}",
+    "waitsFor": "Așteaptă {{title}}",
+    "after": "După {{title}}",
+    "blocked": "Blocat"
+  },
+  "build": {
+    "title": "Construcție"
+  },
+  "board": {
+    "title": "Panou",
+    "description": "Sarcinile jocului, din apollo/tasks.json.",
+    "columns": {
+      "backlog": "Backlog",
+      "progress": "În lucru",
+      "agent": "Agent în execuție",
+      "review": "Revizuire",
+      "done": "Finalizat"
+    },
+    "empty": "Nimic aici",
+    "new": "Sarcină nouă",
+    "taskTitle": "Titlu",
+    "detail": "Descriere",
+    "priority": "Prioritate",
+    "noPriority": "Fără prioritate",
+    "priorities": {
+      "low": "Mică",
+      "medium": "Medie",
+      "high": "Mare"
+    },
+    "assignee": "Persoană",
+    "search": "Caută sarcini (⌘K sau Ctrl+K)",
+    "all": "Toate",
+    "roles": "Filtrează după rol",
+    "anyPriority": "Orice prioritate",
+    "anyone": "Oricine",
+    "drag": "Mută {{title}}",
+    "open_task": "Deschide {{title}}",
+    "create": "Creează",
+    "agent": {
+      "running": "Lucrează",
+      "waiting": "Te așteaptă",
+      "failed": "Răspuns eșuat",
+      "replied": "Gata de revizuire"
+    },
+    "steps": "{{done}} din {{total}} pași ai planului",
+    "stop": "Oprește agentul",
+    "subtaskCount": "{{done}}/{{total}} subsarcini",
+    "criteriaCount_one": "{{count}} criteriu",
+    "criteriaCount_other": "{{count}} de criterii",
+    "noteCount_one": "{{count}} notă",
+    "noteCount_other": "{{count}} de note",
+    "assetCount_one": "{{count}} activ",
+    "assetCount_other": "{{count}} de active",
+    "startTitle": "Pornești un agent pentru această sarcină?",
+    "startDescription": "Creează o ramură a jocului și trimite sarcina modelului implicit al asistentului. Un model simplu nu poate edita fișiere: dacă trebuie, alege ca implicit un agent precum Claude Code.",
+    "start": "Pornește agentul",
+    "started": "Agentul are sarcina",
+    "refused": {
+      "waits": "Această sarcină așteaptă altele care nu sunt finalizate",
+      "blocked": "Ramura ei a picat testele de prea multe ori: deschide revizuirea și lasă agenții să încerce din nou",
+      "running": "Agentul încă lucrează la ea: oprește-l mai întâi",
+      "branch": "Are o ramură: renunță la ea din revizuire ca să o muți înapoi",
+      "merge": "Are o ramură: îmbin-o din revizuire",
+      "review": "Doar munca terminată de un agent ajunge la Revizuire",
+      "replied": "Agentul a răspuns deja: trimite-i alt mesaj din sarcină"
+    },
+    "tabs": {
+      "details": "Detalii",
+      "assets": "Active asociate",
+      "agent": "Agent"
+    },
+    "subtasks": "Subsarcini",
+    "newSubtask": "Subsarcină nouă",
+    "removeSubtask": "Elimină {{title}}",
+    "criteria": "Criterii de acceptare",
+    "notes": "Note din joc",
+    "linkAsset": "Asociază un activ…",
+    "unlink": "Disociază {{name}}",
+    "noAssets": "Niciun activ asociat.",
+    "missingAsset": "{{id}} (nu este în bibliotecă)",
+    "noAgent": "Niciunui agent nu i s-a cerut să lucreze la această sarcină.",
+    "activity": "Ultimele apeluri de unelte",
+    "noActivity": "Încă niciun apel de unealtă.",
+    "chat": "Deschide conversația",
+    "review": "Revizuiește și îmbină",
+    "prompt": "Spune-i agentului ce să schimbe",
+    "send": "Trimite",
+    "sent": "Trimis",
+    "failed": "Serverul a refuzat",
+    "delete": "Șterge sarcina",
+    "deleteTitle": "Ștergi această sarcină?",
+    "deleteDescription": "Este eliminată din apollo/tasks.json.",
+    "criteriaCount_few": "{{count}} criterii",
+    "noteCount_few": "{{count}} note",
+    "assetCount_few": "{{count}} active"
+  },
+  "auto": {
+    "switch": "Pornește singure sarcinile pregătite",
+    "help": "Pe rând, fiecare pe ramura ei și revizuită de un al doilea agent. Tu aprobi în continuare acțiunile și îmbinarea. Consumă apeluri la model.",
+    "said": "Ce s-a spus",
+    "waiting": "Te așteaptă în conversația ei",
+    "stage": {
+      "building": "În construcție",
+      "reviewing": "În revizuire",
+      "ready": "Aprobată de revizor: e rândul tău",
+      "stopped": "Oprită"
+    },
+    "reason": {
+      "no_changes": "Oprită: agentul nu a schimbat nimic",
+      "tests_blocked": "Oprită: testele tot pică",
+      "stopped_by_you": "Oprită: ai oprit răspunsul",
+      "interrupted": "Oprită: răspunsul a fost întrerupt",
+      "reply_failed": "Oprită: răspunsul a eșuat",
+      "no_verdict": "Oprită: revizorul nu a dat un verdict",
+      "reviewer_changed": "Oprită: revizorul a modificat fișiere",
+      "rounds": "Oprită: revizorul încă o refuză",
+      "discarded": "Ramură abandonată"
+    }
+  }
 }
