@@ -1,5 +1,20 @@
 # Agent handoff
 
+## 2027-01-01: where the restructure stands
+
+- Done and merged: `hephaestus` and `muse` are plugins Apollo ships (#31, #33); `create-app --plugin`
+  in the template (prometheus-shadcn #67). Apollo has not taken #67 yet (`update-app`).
+- Open: the web code of both plugins is still in Apollo (`packages/flow-editor`, `packages/studio-web`,
+  studio pages, about 23,000 lines). The Runs page needs `studio-web`, the run view and the app's
+  translations, so a plugin page cannot move alone: either the app shares `studio-web` with plugin
+  scripts (`web.shared`) until it moves too, or web code stays in packages. Owner to decide.
+- Then: `dionysus` (needs the studio pages, and its own `host.configure` for both plugins), and
+  Apollo's games part as a plugin with installers (owner's decision).
+- Small: `muse` still names Apollo in places; `muse_studio` lost its boundary test in the move; the
+  skill-folder change is not in the template.
+- Server tests now have their own home. Something still touches the `~/apollo/engines` folder's
+  time during a run; no file was seen to stay.
+
 ## 2027-01-01: muse is a plugin (branch `feat/muse-plugin`)
 
 - `packages/muse` and `packages/studio-server` are gone: they are the `muse` plugin (v0.1.0), which
