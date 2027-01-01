@@ -52,6 +52,8 @@ class Host:
     """The folder inside a workspace's folder that holds what the app keeps about it."""
     workflow_schema: str
     asset_schema_prefix: str
+    run_ended: Callable[[Path, dict], None] = lambda data_dir, run: None
+    """Told, once, of each run of a data directory that has ended. It returns at once."""
 
 
 _host: Host | None = None

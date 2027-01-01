@@ -18,6 +18,7 @@ import json
 import shutil
 from pathlib import Path
 
+from hephaestus import app_plugins
 from hephaestus import profile
 from hephaestus.approvals import APPROVED, approval_state
 from hephaestus.storage import sha256
@@ -34,6 +35,9 @@ def _code() -> str:
         root = Path(next(iter(import_module(name).__path__)))
         for path in sorted(root.rglob("*.py")):
             digest.update(f"{name}/{path.relative_to(root).as_posix()}".encode() + b"\0" + path.read_bytes())
+    for plugin in app_plugins.approved():  # their providers are pipeline code too
+        if plugin.folder("models"):
+            digest.update(f"{plugin.name}\0{plugin.hash}".encode())
     return digest.hexdigest()
 
 

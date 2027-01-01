@@ -2,6 +2,35 @@
 
 Read `docs/INTEGRATION_CONTRACT.md` first. Status: **[in progress]**.
 
+## 0. Nodes, models and workflows from an installed plugin
+
+An installed plugin (`docs/PLUGINS.md`: a Git repository, approved by a person) can also add to
+the engine. Its `plugin.json` names folders of its own:
+
+```json
+"engine": { "nodes": "nodes", "models": "models", "workflows": "workflows" }
+```
+
+- **`nodes`**: a folder of node packs, as in `~/apollo/nodes/` (`docs/PIPELINES.md`). They need no
+  approval of their own: approving the plugin approved these files. A pack of yours with the same
+  name comes first.
+- **`models`**: a Python package. Its `__init__.py` names `PROVIDERS` (§2), and for the Downloads
+  tab `ROWS` and `RECIPES`, as a model's `component.py` does. Import your own modules relatively.
+  The rules of §3 hold; licences that need approval still ask.
+- **`workflows`**: `*.json` files, each a workflow (`nodes`, `inputs`) with `label`, `category`
+  and `description`. They show among the templates as `<plugin>-<file>`.
+
+Only a plugin whose files are exactly those approved, with the plugins it needs, is used. A model
+runs in the engine's process with your permissions; a node pack runs in its own, as always.
+The engine looks in `APOLLO_PLUGIN_DIR`, which Apollo sets to `<data>/plugins`.
+[`examples/engine-plugin`](examples/engine-plugin) is a whole one.
+
+Finished runs are events for a plugin's server part: `@plugin.on("run.*")` hears
+`run.completed`, `run.failed`, `run.cancelled` and `run.lost`, whose target is the run's title: the
+command it ran.
+
+Not yet: a plugin's own additions to the node editor, and its Python packages.
+
 ## 1. Built-in or plugin?
 
 - **Built-in** (a model or anything installed: its own folder in `packages/muse/src/muse/models/`, with
@@ -9,8 +38,9 @@ Read `docs/INTEGRATION_CONTRACT.md` first. Status: **[in progress]**.
   want (Blender, Godot, ComfyUI, pixal3d.cpp). Reviewed with the rest of the code. A module there
   lists its classes in `PROVIDERS` and is found by itself; when several providers can do a stage, the
   lowest `order` gets it.
-- **Plugin**: anything else, including private studio tools. Loaded only when listed in
-  `APOLLO_PLUGINS`, because plugin code runs with your permissions.
+- **Plugin**: anything else, including private studio tools. Install it in Settings → Plugins
+  (§0), or, for a module already on this machine, list it in `APOLLO_PLUGINS`. Either way it
+  runs with your permissions.
 
 ## 2. Minimal provider
 

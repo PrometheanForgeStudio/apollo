@@ -1,5 +1,15 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, the engine part
+
+Branch `feat/plugin-engine`: a plugin's `engine` section adds node packs, model providers with
+their Downloads rows, and workflow templates (`docs/PLUGIN_SDK.md` §0, example in
+`docs/examples/engine-plugin`). The engine reads approved plugins itself
+(`hephaestus/app_plugins.py`), from `APOLLO_PLUGIN_DIR`, which the studio sets. Ended runs are
+`run.*` events. Still to do in 5a: a plugin's node editor additions, installing what a plugin
+needs and its Python packages, plugin translations, watching tool calls. The approval dialog
+does not yet say that a plugin has engine code (a template change).
+
 ## 2027-01-01: restructure, phase 5a, Apollo takes the plugin work
 
 Branch `chore/template-plugins`: `update-app` to template `b8648e2`. Apollo now has Settings →

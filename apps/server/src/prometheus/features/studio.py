@@ -19,6 +19,7 @@ from muse_studio.projects import ProjectStore
 from prometheus import workspace
 from prometheus.features import Feature
 from prometheus.studio import api, builds, play
+from prometheus.studio.engine_host import watch_runs
 from prometheus.studio.tools import TOOLS, skills_root
 from prometheus.tooling import Specialist
 
@@ -49,6 +50,10 @@ def _find_installed_agents() -> None:
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     data_dir = app.state.settings.data_dir
     _find_installed_agents()
+    # The engine's processes read plugins' nodes, models and workflows from here.
+    plugin_dir, before = "APOLLO_PLUGIN_DIR", os.environ.get("APOLLO_PLUGIN_DIR")
+    os.environ[plugin_dir] = before or str(data_dir / "plugins")
+    watch_runs(data_dir, app.state.db.engine)
 
     def game_repo() -> Path | None:
         repo = ProjectStore(data_dir).active().repo_root
@@ -69,6 +74,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await task
     workspace.set_agent_root(data_dir, None)
     workspace.set_chat_root(data_dir, None)
+    watch_runs(data_dir, None)
+    if before is None:
+        os.environ.pop(plugin_dir, None)
 
 
 def _specialists(data_dir: Path) -> list[Specialist]:

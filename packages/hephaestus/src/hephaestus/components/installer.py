@@ -20,7 +20,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from pkgutil import iter_modules
 
-from hephaestus import optin, profile
+from hephaestus import app_plugins, optin, profile
 from hephaestus.components import system
 from hephaestus.components.model import Component, Recipe
 from hephaestus.components.python_env import PYTHON, missing_python
@@ -48,7 +48,7 @@ def _listing() -> list:
             module = import_module(name)
             if hasattr(module, "ROWS"):
                 found.append(module)
-    return found
+    return found + app_plugins.listing()
 
 
 def recipes() -> dict[str, Recipe]:
