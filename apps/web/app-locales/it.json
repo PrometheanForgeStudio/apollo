@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} misurazioni",
       "fromCache": "Da {{version}}, invariato",
       "keptFrom": "Mantenuto da {{version}}",
-      "waitingForYou": "In attesa della tua approvazione o risposta.",
-      "openChat": "Apri la chat",
       "readFirst": "Prima leggi in Fasi",
       "nodeActions": "Azioni per {{stage}}",
       "runNode": "Riesegui questo nodo",
@@ -1105,12 +1103,6 @@
       "library": "Confronta gli asset nella mia libreria",
       "breakDown": "Suddividi il prossimo grande compito della bacheca in compiti più piccoli",
       "blockers": "Cosa è bloccato o in attesa sulla bacheca?"
-    },
-    "actions": {
-      "view": "Vedi {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Pagina: {{name}}"
     }
   }
 }

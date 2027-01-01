@@ -343,5 +343,15 @@
     "fullManifest": "Повний маніфест",
     "deleteTitle": "Видалити {{name}}?",
     "deleted": "Видалено"
+  },
+  "actions": {
+    "view": "Переглянути {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Сторінка: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Очікує на ваше схвалення або відповідь.",
+    "openChat": "Відкрити чат"
   }
 }

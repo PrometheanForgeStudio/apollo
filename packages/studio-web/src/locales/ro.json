@@ -340,5 +340,15 @@
     "fullManifest": "Manifest Complet",
     "deleteTitle": "Șterge {{name}}?",
     "deleted": "Șters"
+  },
+  "actions": {
+    "view": "Vezi {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Pagină: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Așteaptă aprobarea sau răspunsul dvs.",
+    "openChat": "Deschide conversația"
   }
 }

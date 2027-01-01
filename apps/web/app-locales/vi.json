@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} phép đo",
       "fromCache": "Từ {{version}}, không đổi",
       "keptFrom": "Giữ từ {{version}}",
-      "waitingForYou": "Đang chờ bạn phê duyệt hoặc trả lời.",
-      "openChat": "Mở cuộc trò chuyện",
       "readFirst": "Đọc trước ở mục Các bước",
       "nodeActions": "Thao tác cho {{stage}}",
       "runNode": "Chạy lại nút này",
@@ -1105,12 +1103,6 @@
       "library": "So sánh tài sản trong thư viện của tôi",
       "breakDown": "Chia nhiệm vụ lớn tiếp theo trên bảng thành các nhiệm vụ nhỏ hơn",
       "blockers": "Những gì đang bị chặn hoặc đang chờ trên bảng?"
-    },
-    "actions": {
-      "view": "Xem {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Trang: {{name}}"
     }
   }
 }

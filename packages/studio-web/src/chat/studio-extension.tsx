@@ -24,7 +24,7 @@ import { VersionFile, VersionFiles } from "@workspace/studio-web/files/version-f
 import { FileGrid } from "@workspace/studio-web/files/file-preview"
 import { useStudio, versionUrl } from "@workspace/studio-web/api"
 import { usePublishedContext } from "@workspace/studio-web/page-context"
-import type { AssetSummary } from "@/lib/studio/types"
+import type { AssetSummary } from "@workspace/studio-web/types/assets"
 
 type Version = { asset: string; version: string }
 
@@ -46,7 +46,7 @@ function versionsOf(parts: ChatPart[]) {
 
 /** To look at what a reply made, from the chat. */
 function Versions({ parts }: { parts: ChatPart[] }) {
-  const { t } = useTranslation("assistant")
+  const { t } = useTranslation("studioWeb")
   const [viewing, setViewing] = React.useState<Version | null>(null)
   const versions = versionsOf(parts)
   if (!versions.length) return null
@@ -80,21 +80,9 @@ function Versions({ parts }: { parts: ChatPart[] }) {
   )
 }
 
-/** What an empty chat offers to do. */
-function useSuggestions() {
-  const { t } = useTranslation("assistant")
-  return [
-    t("suggestions.make"),
-    t("suggestions.latest"),
-    t("suggestions.library"),
-    t("suggestions.breakDown"),
-    t("suggestions.blockers"),
-  ]
-}
-
 /** The page on screen, and the workflows and assets `@` can name. */
-function useChatContext(): ChatContext {
-  const { t } = useTranslation("assistant")
+function useChatContext(appName: string): ChatContext {
+  const { t } = useTranslation("studioWeb")
   const pathname = usePathname()
   const published = usePublishedContext()
   const { data: workflows } = useStudio<{
@@ -110,7 +98,7 @@ function useChatContext(): ChatContext {
       // The address is read when sent: it may have a query the path doesn't.
       attach: async () => ({
         name: `@page${pathname}`,
-        text: `The person is on the page ${window.location.pathname}${window.location.search} of Apollo's web app. get_selection says more about what they see.`,
+        text: `The person is on the page ${window.location.pathname}${window.location.search} of ${appName}'s web app. get_selection says more about what they see.`,
       }),
     },
     references: [
@@ -142,10 +130,18 @@ const galleryOf = (files: unknown) =>
     }
   })
 
-export const studioAssistant: AssistantExtension = {
+/**
+ * What the studio adds to the template's chat: the versions a reply made, the files the agent
+ * draws, and `@` names for the project's workflows and assets. Make it once, outside a component.
+ */
+export const studioAssistant = (app: {
+  name: string
+  /** What an empty chat offers to do. */
+  useSuggestions: () => string[]
+}): AssistantExtension => ({
   ReplyExtras: Versions,
-  useSuggestions,
-  useChatContext,
+  useSuggestions: app.useSuggestions,
+  useChatContext: () => useChatContext(app.name),
   renderFile: (block) =>
     block.type === "gallery" ? (
       <FileGrid
@@ -165,4 +161,4 @@ export const studioAssistant: AssistantExtension = {
         path={text(block.path)}
       />
     ),
-}
+})

@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} mätningar",
       "fromCache": "Från {{version}}, oförändrat",
       "keptFrom": "Behållet från {{version}}",
-      "waitingForYou": "Väntar på ditt godkännande eller svar.",
-      "openChat": "Öppna chatten",
       "readFirst": "Läs först under Steg",
       "nodeActions": "Åtgärder för {{stage}}",
       "runNode": "Kör den här noden igen",
@@ -1105,12 +1103,6 @@
       "library": "Jämför tillgångar i mitt bibliotek",
       "breakDown": "Dela upp nästa stora uppgift på tavlan i mindre uppgifter",
       "blockers": "Vad är blockerat eller väntar på tavlan?"
-    },
-    "actions": {
-      "view": "Visa {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Sida: {{name}}"
     }
   }
 }

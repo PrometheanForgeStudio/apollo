@@ -337,5 +337,15 @@
     "fullManifest": "Vollständiges Manifest",
     "deleteTitle": "{{name}} löschen?",
     "deleted": "Gelöscht"
+  },
+  "actions": {
+    "view": "{{asset}} {{version}} ansehen"
+  },
+  "context": {
+    "page": "Seite: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Wartet auf Ihre Freigabe oder Antwort.",
+    "openChat": "Chat öffnen"
   }
 }

@@ -7,7 +7,7 @@ import type {
   Pin,
 } from "@workspace/viewer/glb-view"
 import type { Draft } from "@workspace/studio-web/types/reviews"
-import { page, report as tellPage } from "@/lib/studio/page-link"
+import { page, report as tellPage } from "@workspace/studio-web/page/state"
 import type { AssetDetail, Note } from "@/lib/studio/types"
 import { spherical } from "./utils"
 

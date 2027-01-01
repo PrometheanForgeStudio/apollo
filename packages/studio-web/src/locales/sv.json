@@ -337,5 +337,15 @@
     "fullManifest": "Fullständigt manifest",
     "deleteTitle": "Ta bort {{name}}?",
     "deleted": "Borttagen"
+  },
+  "actions": {
+    "view": "Visa {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Sida: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Väntar på ditt godkännande eller svar.",
+    "openChat": "Öppna chatten"
   }
 }

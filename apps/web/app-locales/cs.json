@@ -423,8 +423,6 @@
       "measurements_other": "{{count} měření",
       "fromCache": "Z {{version}}, beze změny",
       "keptFrom": "Ponecháno z {{version}}",
-      "waitingForYou": "Čeká na vaše schválení nebo odpověď.",
-      "openChat": "Otevřít chat",
       "readFirst": "Nejdřív přečíst v Krocích",
       "nodeActions": "Akce pro {{stage}}",
       "runNode": "Spustit tento uzel znovu",
@@ -1105,12 +1103,6 @@
       "library": "Porovnat assety v mé knihovně",
       "breakDown": "Rozděl další velký úkol na nástěnce na menší",
       "blockers": "Co je na nástěnce blokované nebo čeká?"
-    },
-    "actions": {
-      "view": "Zobrazit {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Stránka: {{name}}"
     }
   }
 }

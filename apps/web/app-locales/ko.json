@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} 측정",
       "fromCache": "{{version}}에서 가져옴, 변경 없음",
       "keptFrom": "{{version}}에서 유지",
-      "waitingForYou": "승인 또는 답변을 기다리고 있습니다.",
-      "openChat": "채팅 열기",
       "readFirst": "먼저 단계에서 읽기",
       "nodeActions": "{{stage}} 작업",
       "runNode": "이 노드 다시 실행",
@@ -1105,12 +1103,6 @@
       "library": "내 라이브러리의 애셋 비교",
       "breakDown": "보드의 다음 큰 작업을 더 작은 작업으로 나눠 줘",
       "blockers": "보드에서 막혔거나 대기 중인 것은?"
-    },
-    "actions": {
-      "view": "{{asset}} {{version}} 보기"
-    },
-    "context": {
-      "page": "페이지: {{name}}"
     }
   }
 }

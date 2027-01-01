@@ -337,5 +337,15 @@
     "fullManifest": "전체 매니페스트",
     "deleteTitle": "{{name}}을(를) 삭제하시겠습니까?",
     "deleted": "삭제됨"
+  },
+  "actions": {
+    "view": "{{asset}} {{version}} 보기"
+  },
+  "context": {
+    "page": "페이지: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "승인 또는 답변을 기다리고 있습니다.",
+    "openChat": "채팅 열기"
   }
 }

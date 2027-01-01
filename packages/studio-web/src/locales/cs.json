@@ -343,5 +343,15 @@
     "fullManifest": "Úplný manifest",
     "deleteTitle": "Odstranit {{name}}?",
     "deleted": "Odstraněno"
+  },
+  "actions": {
+    "view": "Zobrazit {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Stránka: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Čeká na vaše schválení nebo odpověď.",
+    "openChat": "Otevřít chat"
   }
 }

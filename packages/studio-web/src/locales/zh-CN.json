@@ -337,5 +337,15 @@
     "fullManifest": "完整清单",
     "deleteTitle": "删除 {{name}} 吗？",
     "deleted": "已删除"
+  },
+  "actions": {
+    "view": "查看 {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "页面：{{name}}"
+  },
+  "panels": {
+    "waitingForYou": "正在等待你的批准或回复。",
+    "openChat": "打开对话"
   }
 }

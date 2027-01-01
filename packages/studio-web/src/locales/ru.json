@@ -343,5 +343,15 @@
     "fullManifest": "Полный манифест",
     "deleteTitle": "Удалить {{name}}?",
     "deleted": "Удалено"
+  },
+  "actions": {
+    "view": "Посмотреть {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Страница: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Ожидает вашего одобрения или ответа.",
+    "openChat": "Открыть чат"
   }
 }

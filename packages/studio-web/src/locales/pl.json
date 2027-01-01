@@ -343,5 +343,15 @@
     "fullManifest": "Pełny manifest",
     "deleteTitle": "Usunąć {{name}}?",
     "deleted": "Usunięte"
+  },
+  "actions": {
+    "view": "Zobacz {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "Strona: {{name}}"
+  },
+  "panels": {
+    "waitingForYou": "Czeka na Twoją zgodę lub odpowiedź.",
+    "openChat": "Otwórz czat"
   }
 }

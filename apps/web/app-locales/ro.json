@@ -423,8 +423,6 @@
       "measurements_other": "{{count} măsurări",
       "fromCache": "Din {{version}}, neschimbat",
       "keptFrom": "Păstrat din {{version}}",
-      "waitingForYou": "Așteaptă aprobarea sau răspunsul dvs.",
-      "openChat": "Deschide conversația",
       "readFirst": "Citește întâi în Pași",
       "nodeActions": "Acțiuni pentru {{stage}}",
       "runNode": "Rulează din nou acest nod",
@@ -1105,12 +1103,6 @@
       "library": "Compară Active în Biblioteca Mea",
       "breakDown": "Împarte următoarea sarcină mare de pe panou în sarcini mai mici",
       "blockers": "Ce este blocat sau în așteptare pe panou?"
-    },
-    "actions": {
-      "view": "Vezi {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Pagină: {{name}}"
     }
   }
 }

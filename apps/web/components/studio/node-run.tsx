@@ -14,7 +14,7 @@ import { fileKind, GlbView } from "@workspace/studio-web/files/file-preview"
 import { DecideButtons } from "./gates"
 import { RunProgress, useLog } from "./run-view"
 import { CopiedFrom } from "./stage-state"
-import { WaitingForYou } from "./waiting-for-you"
+import { WaitingForYou } from "@workspace/studio-web/chat/waiting-for-you"
 import type { NodeRun } from "./workflow-run"
 
 /** What the run being shown made of a node, and what can be done about it. */

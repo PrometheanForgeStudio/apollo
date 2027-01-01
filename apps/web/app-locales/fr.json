@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} mesures",
       "fromCache": "Repris de {{version}}, inchangé",
       "keptFrom": "Conservé de {{version}}",
-      "waitingForYou": "En attente de votre approbation ou réponse.",
-      "openChat": "Ouvrir la discussion",
       "readFirst": "À lire d’abord dans Étapes",
       "nodeActions": "Actions pour {{stage}}",
       "runNode": "Relancer ce nœud",
@@ -1105,12 +1103,6 @@
       "library": "Comparer les actifs de ma bibliothèque",
       "breakDown": "Découper la prochaine grosse tâche du tableau en tâches plus petites",
       "blockers": "Qu'est-ce qui est bloqué ou en attente sur le tableau ?"
-    },
-    "actions": {
-      "view": "Voir {{asset}} {{version}}"
-    },
-    "context": {
-      "page": "Page : {{name}}"
     }
   }
 }

@@ -423,8 +423,6 @@
       "measurements_other": "{{count}} metingen",
       "fromCache": "Uit {{version}}, ongewijzigd",
       "keptFrom": "Behouden uit {{version}}",
-      "waitingForYou": "Wacht op je goedkeuring of antwoord.",
-      "openChat": "Chat openen",
       "readFirst": "Eerst lezen bij Fasen",
       "nodeActions": "Acties voor {{stage}}",
       "runNode": "Dit knooppunt opnieuw uitvoeren",
@@ -1105,12 +1103,6 @@
       "library": "De assets in mijn bibliotheek vergelijken",
       "breakDown": "Splits de volgende grote taak op het bord in kleinere taken",
       "blockers": "Wat is geblokkeerd of wacht op het bord?"
-    },
-    "actions": {
-      "view": "{{asset}} {{version}} bekijken"
-    },
-    "context": {
-      "page": "Pagina: {{name}}"
     }
   }
 }

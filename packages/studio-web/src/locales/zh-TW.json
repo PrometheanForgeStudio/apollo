@@ -337,5 +337,15 @@
     "fullManifest": "完整清單",
     "deleteTitle": "刪除 {{name}} 嗎？",
     "deleted": "已刪除"
+  },
+  "actions": {
+    "view": "檢視 {{asset}} {{version}}"
+  },
+  "context": {
+    "page": "頁面：{{name}}"
+  },
+  "panels": {
+    "waitingForYou": "正在等待你的核准或回覆。",
+    "openChat": "開啟對話"
   }
 }

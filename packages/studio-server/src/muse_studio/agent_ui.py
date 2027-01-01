@@ -1,6 +1,6 @@
 """What the studio adds to the interface an agent draws in the chat: its files are this project's
 asset files, named by id, and its guidance is about the library. The tool itself is the template's
-(prometheus.assistant.interface); the web app draws the files (components/studio/agent-ui.tsx).
+(prometheus.assistant.interface); studio-web draws the files (chat/studio-extension.tsx).
 """
 
 from pydantic_ai import ModelRetry

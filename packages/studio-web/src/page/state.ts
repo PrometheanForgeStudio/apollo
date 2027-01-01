@@ -1,4 +1,4 @@
-/** What this tab shows, for the agents that look at it (see components/studio/page-link.tsx). */
+/** What this tab shows, for the agents that look at it (see page-link.tsx). */
 
 import type { Controller, Hit } from "@workspace/viewer/glb-view"
 import { studio } from "@workspace/studio-web/api"
