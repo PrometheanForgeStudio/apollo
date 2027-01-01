@@ -2,7 +2,7 @@
 
 Status: **[in progress]**, 2027-01-01.
 
-Built (uncommitted): on `feat/catalog`, the catalog core with skills, MCP and plugin kinds, update
+Built: on `feat/catalog`, the catalog core with skills, MCP and plugin kinds, update
 review, page and `catalog` command, export of skills, `run_skill_script` (no sandbox), the bundled
 library skills moved out, skill sets for roles and `agent.run`, two skill workflows. On
 `feat/unirig`, §5.1 (never run: no NVIDIA machine). On `feat/blender-mcp`, §4.3 (no live session).
