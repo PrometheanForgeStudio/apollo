@@ -39,10 +39,13 @@ def own_skills(data_dir: Path) -> Path:
 
 
 def skill_folders(data_dir: Path, app_roots: Sequence[Path]) -> dict[str, tuple[Path, bool]]:
-    """Every skill by name, with whether it is the admin's own. The app's win."""
+    """Every skill by name, with whether it is the admin's own. The app's win.
+
+    The app may group its skills in folders, one level deep. The admin's are not grouped."""
     found: dict[str, tuple[Path, bool]] = {}
     for root, own in [*((r, False) for r in app_roots), (own_skills(data_dir), True)]:
-        for skill in sorted(root.glob("*/SKILL.md")):
+        grouped = [] if own else root.glob("*/*/SKILL.md")
+        for skill in sorted([*root.glob("*/SKILL.md"), *grouped]):
             if SKILL_NAME.fullmatch(skill.parent.name):
                 found.setdefault(skill.parent.name, (skill.parent, own))
     return found

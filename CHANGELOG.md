@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: skills grouped by where they came from
+
+- Apollo's skills are in `apollo/`, `blender-kiln/` and `gamedev/` under
+  `packages/pipeline/skills/`. Their names and what agents see are unchanged.
+
 ## Unreleased: the asset library is part of the studio package
 
 - The asset library, reviews, notes, files and preview are in `packages/studio-server`. Nothing
