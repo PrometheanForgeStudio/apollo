@@ -1,4 +1,4 @@
-import type { AssetSummary } from "@/lib/studio/types"
+import type { AssetSummary } from "@workspace/studio-web/types/assets"
 
 export type Filter =
   | "all"

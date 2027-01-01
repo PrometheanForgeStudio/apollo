@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { StatusBadge } from "@/components/studio/badges"
+import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { Muted, Problem } from "@workspace/studio-web/ui"
 import { useStudio } from "@workspace/studio-web/api"
 import type { Integration } from "@/lib/studio/types"

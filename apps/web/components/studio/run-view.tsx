@@ -20,7 +20,7 @@ import { formatDuration } from "@workspace/app-shell/lib/format"
 import { apiUrl, runHref, studio, useStudio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
 import { parseServerTime } from "@workspace/app-shell/lib/time"
-import { StatusBadge } from "./badges"
+import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { Confirm, Muted, Problem, done, failed } from "@workspace/studio-web/ui"
 import { FileGrid, repoFile } from "@workspace/studio-web/files/file-preview"
 

@@ -9,27 +9,29 @@ import {
   LevelBadge,
   LicenceBadge,
   StatusBadge,
-} from "@/components/studio/badges"
+} from "@workspace/studio-web/assets/badges"
 import { ModelThumbnail, fileKind } from "@workspace/studio-web/files/file-preview"
-import { PublishButton } from "@/components/studio/publish-button"
 import { assetHref, versionUrl } from "@workspace/studio-web/api"
-import type { AssetSummary } from "@/lib/studio/types"
-import { statusOf } from "./filters"
+import type { AssetSummary } from "@workspace/studio-web/types/assets"
+import { statusOf } from "@workspace/studio-web/assets/filters"
+import type { Publish } from "@workspace/studio-web/assets/publish"
 
 export function AssetGrid({
   assets,
   chosen,
   toggle,
   publishTo,
+  publish,
   reload,
 }: {
   assets: AssetSummary[]
   chosen: string[]
   toggle: (id: string, on: boolean) => void
   publishTo: string | null | undefined
+  publish?: Publish
   reload: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {assets.map((a) => {
@@ -90,15 +92,10 @@ export function AssetGrid({
                   <StatusBadge status={statusOf(a)} />
                 ) : null}
               </div>
-              {publishTo && a.packaged ? (
+              {publishTo && publish && a.packaged ? (
                 // Above the card's own link, which covers it.
                 <div className="relative z-10">
-                  <PublishButton
-                    asset={a.id}
-                    version={a.packaged}
-                    published={a.published}
-                    onPublished={reload}
-                  />
+                  {publish(a, reload)}
                 </div>
               ) : null}
             </CardContent>

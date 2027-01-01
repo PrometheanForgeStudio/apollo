@@ -15,11 +15,11 @@ import {
   LevelBadge,
   LicenceBadge,
   StatusBadge,
-} from "@/components/studio/badges"
-import { PublishButton } from "@/components/studio/publish-button"
+} from "@workspace/studio-web/assets/badges"
 import { assetHref } from "@workspace/studio-web/api"
-import type { AssetSummary } from "@/lib/studio/types"
-import { statusOf } from "./filters"
+import type { AssetSummary } from "@workspace/studio-web/types/assets"
+import { statusOf } from "@workspace/studio-web/assets/filters"
+import type { Publish } from "@workspace/studio-web/assets/publish"
 
 export function AssetTable({
   assets,
@@ -27,6 +27,8 @@ export function AssetTable({
   toggle,
   setSelected,
   publishTo,
+  publish,
+  publishColumn,
   reload,
 }: {
   assets: AssetSummary[]
@@ -34,9 +36,11 @@ export function AssetTable({
   toggle: (id: string, on: boolean) => void
   setSelected: (ids: string[]) => void
   publishTo: string | null | undefined
+  publish?: Publish
+  publishColumn: string
   reload: () => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <Table>
       <TableHeader>
@@ -55,7 +59,7 @@ export function AssetTable({
           <TableHead>{t("assetsPage.level")}</TableHead>
           <TableHead>{t("assetsPage.licence")}</TableHead>
           <TableHead>{t("assetsPage.status")}</TableHead>
-          {publishTo ? <TableHead>{t("assetsPage.game")}</TableHead> : null}
+          {publishTo ? <TableHead>{publishColumn}</TableHead> : null}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -90,14 +94,7 @@ export function AssetTable({
             </TableCell>
             {publishTo ? (
               <TableCell>
-                {a.packaged ? (
-                  <PublishButton
-                    asset={a.id}
-                    version={a.packaged}
-                    published={a.published}
-                    onPublished={reload}
-                  />
-                ) : null}
+                {publish && a.packaged ? publish(a, reload) : null}
               </TableCell>
             ) : null}
           </TableRow>

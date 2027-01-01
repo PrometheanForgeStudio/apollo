@@ -9,7 +9,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { useStudioFile, versionUrl } from "@workspace/studio-web/api"
 import type { Artifact, Run, ValidationReport } from "@/lib/studio/types"
-import { StatusBadge } from "./badges"
+import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { fileKind, GlbView } from "@workspace/studio-web/files/file-preview"
 import { DecideButtons } from "./gates"
 import { RunProgress, useLog } from "./run-view"

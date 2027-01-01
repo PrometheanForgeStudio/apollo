@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next"
 import { RotateCcw } from "lucide-react"
-import { StatusBadge } from "@/components/studio/badges"
+import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { Badge } from "@workspace/ui/components/badge"
 import type { Approval, PlanRow, StageState } from "@/lib/studio/types"
 import { cn } from "@workspace/ui/lib/utils"

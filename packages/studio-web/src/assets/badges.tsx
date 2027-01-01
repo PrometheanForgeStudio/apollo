@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 
-import type { AssessmentLevel, Classification, Level } from "@/lib/studio/types"
+import type { Classification, Level } from "@workspace/studio-web/types/assets"
 
 export const TONE = {
   ok: "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
@@ -15,7 +15,7 @@ export const TONE = {
 } as const
 type Tone = keyof typeof TONE
 
-function Toned({
+export function Toned({
   tone,
   title,
   children,
@@ -45,7 +45,7 @@ const LEVELS = {
 } as const satisfies Record<Level, readonly [string, Tone]>
 
 export function LevelBadge({ level }: { level: Level }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [key, tone] = LEVELS[level] ?? LEVELS.draft
   return (
     <Toned tone={tone} title={t(`${key}Hint`)}>
@@ -68,28 +68,13 @@ export function LicenceBadge({
 }: {
   classification: Classification | null | undefined
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   const [key, tone] = LICENCES[classification ?? "unknown"] ?? LICENCES.unknown
   return (
     <Toned tone={tone} title={t(`${key}Hint`)}>
       {t(key)}
     </Toned>
   )
-}
-
-const FIT = {
-  suitable: ["badges.suitable", "ok"],
-  reduced: ["badges.reduced", "warn"],
-  "not-installed": ["badges.notInstalled", "muted"],
-  "other-machine": ["badges.otherMachine", "info"],
-  external: ["badges.external", "info"],
-  unsupported: ["badges.unsupported", "bad"],
-} as const satisfies Record<AssessmentLevel, readonly [string, Tone]>
-
-export function FitBadge({ level }: { level: AssessmentLevel }) {
-  const { t } = useTranslation("studio")
-  const [key, tone] = FIT[level] ?? FIT["not-installed"]
-  return <Toned tone={tone}>{t(key)}</Toned>
 }
 
 const STATUS: Record<string, Tone> = {
