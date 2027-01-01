@@ -58,7 +58,10 @@ def list_plugins(
 ) -> list[plugins.InstalledPlugin]:
     host = request.app.state.plugin_host
     found = plugins.installed(config.data_dir)
-    return [p.model_copy(update={"error": host.error(p.name)}) for p in found]
+    return [
+        p.model_copy(update={"error": host.error(p.name), "restart": host.restart_needed(p)})
+        for p in found
+    ]
 
 
 @router.get("/web", operation_id="listPluginWeb")

@@ -3949,6 +3949,11 @@ export interface components {
             state: "approved" | "changed";
             /** Error */
             error?: string | null;
+            /**
+             * Restart
+             * @default false
+             */
+            restart: boolean;
         };
         /** IntegrationIn */
         IntegrationIn: {
@@ -4443,6 +4448,16 @@ export interface components {
         PluginServer: {
             /** Package */
             package: string;
+            /**
+             * Startup
+             * @default false
+             */
+            startup: boolean;
+            /**
+             * Imports
+             * @default []
+             */
+            imports: string[];
         };
         /** PluginSource */
         PluginSource: {

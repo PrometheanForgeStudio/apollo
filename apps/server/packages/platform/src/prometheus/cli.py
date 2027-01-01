@@ -28,6 +28,18 @@ def _parser() -> argparse.ArgumentParser:
         "--data-dir", type=Path, help=f"folder for the database ({APP.env_prefix}DATA_DIR)"
     )
     serve.add_argument("--reload", action="store_true", help="restart on code changes")
+    serve.add_argument(
+        "--plugin",
+        action="append",
+        type=Path,
+        metavar="FOLDER",
+        help=f"run a plugin being written, from its folder ({APP.env_prefix}DEV_PLUGINS)",
+    )
+    pin = commands.add_parser(
+        "pin-plugin", help="print what app.json says to ship with a plugin, after reading it"
+    )
+    pin.add_argument("address", help="its Git repository")
+    pin.add_argument("ref", help="a tag or a commit")
     reset = commands.add_parser(
         "reset-password", help="set a user's password, for when nobody can sign in"
     )
@@ -47,7 +59,8 @@ def _openapi(output: Path | None) -> int:
     # Building the app migrates a database: give it a throwaway one.
     with tempfile.TemporaryDirectory() as data_dir:
         # Every feature: the typed client must cover the ones this app has off, too.
-        app = create_app(Settings(data_dir=Path(data_dir)), enabled=features.available())
+        settings = Settings(data_dir=Path(data_dir), bundled_plugins=False)
+        app = create_app(settings, enabled=features.available())
         spec = app.openapi()
         app.state.db.engine.dispose()
     # A fixed version, so a release bump doesn't make the generated client stale.
@@ -110,12 +123,30 @@ def _reset_password(username: str, data_dir: Path | None) -> int:
     return 0
 
 
+def _pin_plugin(address: str, ref: str) -> int:
+    from prometheus import plugins
+
+    with tempfile.TemporaryDirectory() as data_dir:
+        try:
+            plan = plugins.inspect(Path(data_dir), address, ref)
+        except plugins.PluginError as error:
+            print(error, file=sys.stderr)
+            return 1
+    print(json.dumps({"address": address, "ref": ref, "hash": plan.hash}))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "openapi":
         return _openapi(args.output)
     if args.command == "reset-password":
         return _reset_password(args.username, args.data_dir)
+    if args.command == "pin-plugin":
+        return _pin_plugin(args.address, args.ref)
+    if args.plugin:
+        folders = os.pathsep.join(str(folder.resolve()) for folder in args.plugin)
+        os.environ[f"{APP.env_prefix}DEV_PLUGINS"] = folders
     # The app is built by uvicorn, in a child process with --reload: the environment is
     # what reaches it.
     for name in ("host", "port", "data_dir"):

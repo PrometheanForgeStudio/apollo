@@ -1,6 +1,16 @@
 /** Asks the server which plugins have web code, and runs their scripts. */
-import { list, settle, type PluginWeb } from "@workspace/plugin-sdk/registry"
+import {
+  getState,
+  list,
+  settle,
+  subscribe,
+  type PluginWeb,
+} from "@workspace/plugin-sdk/registry"
 import { SDK } from "@workspace/plugin-sdk/sdk"
+import { syncText } from "@workspace/plugin-sdk/text"
+
+// Subscribed before any component, so a plugin's strings are there when it is drawn.
+subscribe(() => syncText(getState().registered))
 
 /** How long a page that a plugin replaces waits for it. */
 const PATIENCE_MS = 10_000

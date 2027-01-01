@@ -6,7 +6,8 @@
  *
  * A plugin imports as the app does (`react`, `@workspace/ui/components/...`), and gets the
  * app's own copies from `window.PluginSDK`, with `register` and the rest from
- * `@workspace/plugin-sdk`. Every CSS rule is scoped to the plugin.
+ * `@workspace/plugin-sdk`. `plugin-sdk/shared.json` lists what else the app shares. Every CSS
+ * rule is scoped to the plugin.
  *
  * Commit what it writes: the app installs a plugin's files and builds nothing.
  */
@@ -22,20 +23,10 @@ import selectorParser from "postcss-selector-parser"
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..")
 const UI = path.join(ROOT, "packages/ui")
 
-/** The components `window.PluginSDK.components` has (see plugin-sdk's sdk.ts). */
-const COMPONENTS = [
-  "badge",
-  "button",
-  "card",
-  "dialog",
-  "input",
-  "label",
-  "spinner",
-  "switch",
-  "table",
-  "tabs",
-  "textarea",
-]
+/** The modules the app shares, which a script asks it for by name. */
+const SHARED = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "packages/plugin-sdk/src/shared.json"), "utf8")
+)
 
 const FROM_APP = {
   react: "window.PluginSDK.React",
@@ -43,27 +34,28 @@ const FROM_APP = {
   "react-dom": "window.PluginSDK.ReactDOM",
   "@workspace/plugin-sdk": "window.PluginSDK",
   "@workspace/ui/components/toast": "{ toast: window.PluginSDK.toast }",
-  ...Object.fromEntries(
-    COMPONENTS.map((name) => [
-      `@workspace/ui/components/${name}`,
-      "window.PluginSDK.components",
-    ])
-  ),
 }
 
-const fromApp = {
-  name: "from-app",
-  setup(build) {
-    const shared = /^(react|react\/jsx-runtime|react-dom|@workspace\/.*)$/
-    build.onResolve({ filter: shared }, (args) =>
-      args.path in FROM_APP
-        ? { path: args.path, namespace: "app" }
-        : { errors: [{ text: `The app does not share ${args.path}` }] }
-    )
-    build.onLoad({ filter: /.*/, namespace: "app" }, (args) => ({
-      contents: `module.exports = ${FROM_APP[args.path]}`,
-    }))
-  },
+/** `more` is what the manifest's `web.shared` names: what apps and other plugins share. */
+function fromApp(more) {
+  const shared = new Set([...SHARED, ...more])
+  return {
+    name: "from-app",
+    setup(build) {
+      build.onResolve({ filter: /.*/ }, (args) => {
+        if (args.path in FROM_APP || shared.has(args.path))
+          return { path: args.path, namespace: "app" }
+        if (/^@workspace\//.test(args.path))
+          return { errors: [{ text: `The app does not share ${args.path}` }] }
+      })
+      build.onLoad({ filter: /.*/, namespace: "app" }, (args) => ({
+        contents: `module.exports = ${
+          FROM_APP[args.path] ??
+          `window.PluginSDK.require(${JSON.stringify(args.path)})`
+        }`,
+      }))
+    },
+  }
 }
 
 /** `.a::before` -> `.a:where([data-plugin="x"], [data-plugin="x"] *)::before`. */
@@ -139,7 +131,7 @@ async function styles(folder, name) {
 export async function buildPlugin(folder) {
   folder = path.resolve(folder)
   const manifest = path.join(folder, "plugin.json")
-  const { name } = JSON.parse(fs.readFileSync(manifest, "utf8"))
+  const { name, web } = JSON.parse(fs.readFileSync(manifest, "utf8"))
   if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(name ?? ""))
     throw new Error(`${manifest} needs a name`)
   const entry = ["tsx", "ts", "jsx", "js"]
@@ -156,7 +148,7 @@ export async function buildPlugin(folder) {
     define: { "process.env.NODE_ENV": '"production"' },
     // For the icons, when the plugin has not installed its own.
     nodePaths: [path.join(UI, "node_modules")],
-    plugins: [fromApp],
+    plugins: [fromApp(web?.shared ?? [])],
     logLevel: "silent",
   })
   fs.writeFileSync(path.join(folder, "web/index.css"), await styles(folder, name))

@@ -65,6 +65,7 @@ function Part({ part }: { part: Omit<Plan, "hash" | "also" | "missing"> }) {
         <p>{t("plugins.licence", { licence: part.licence })}</p>
       ) : null}
       {part.server ? <p>{t("plugins.server")}</p> : null}
+      {part.server?.startup ? <p>{t("plugins.restart")}</p> : null}
       {part.other?.length ? (
         <p>{t("plugins.other", { parts: part.other.join(", ") })}</p>
       ) : null}
@@ -144,6 +145,9 @@ export function PluginsSettings() {
         type: "success",
         title: t("plugins.installed", { name: asked.plan.title }),
       })
+    // What is part of the app stays until it starts again, and a removed one is not listed.
+    else if (asked.what === "remove" && asked.plugin.server?.startup)
+      toast.add({ type: "info", title: t("plugins.restart") })
     await Promise.all([load(), refreshPlugins()])
   }
 
@@ -203,6 +207,9 @@ export function PluginsSettings() {
                   <Badge variant="secondary">{plugin.version}</Badge>
                   {plugin.state === "changed" ? (
                     <Badge variant="destructive">{t("plugins.changed")}</Badge>
+                  ) : null}
+                  {plugin.restart ? (
+                    <Badge variant="outline">{t("plugins.restart")}</Badge>
                   ) : null}
                 </ItemTitle>
                 <ItemDescription className="break-all">

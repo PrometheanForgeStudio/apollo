@@ -17,7 +17,8 @@ from sqlalchemy import Engine
 @dataclass(frozen=True)
 class Event:
     name: str
-    """An audit action such as "user.create", or "job.succeeded" and "job.failed"."""
+    """An audit action such as "user.create", "job.succeeded" and "job.failed", or "tool.call"
+    and "tool.stopped", whose target is the tool."""
     target: str | None = None
     """What it was done to; for a job, its title."""
     username: str | None = None

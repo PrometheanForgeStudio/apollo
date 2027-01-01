@@ -12767,6 +12767,11 @@
               }
             ],
             "title": "Error"
+          },
+          "restart": {
+            "type": "boolean",
+            "title": "Restart",
+            "default": false
           }
         },
         "type": "object",
@@ -14128,6 +14133,21 @@
             "type": "string",
             "pattern": "^[a-z_][a-z0-9_]{0,63}$",
             "title": "Package"
+          },
+          "startup": {
+            "type": "boolean",
+            "title": "Startup",
+            "default": false
+          },
+          "imports": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z_][a-z0-9_]{0,63}$"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Imports",
+            "default": []
           }
         },
         "type": "object",

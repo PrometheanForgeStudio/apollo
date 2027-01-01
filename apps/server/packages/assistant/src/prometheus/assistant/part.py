@@ -32,7 +32,7 @@ def setup(app: FastAPI, ids: Sequence[str]) -> None:
         """The app's tools and the plugins'; again whenever a plugin comes or goes."""
         host = app.state.plugin_host
         tools = list({tool.name: tool for tool in (*offered, *host.tools())}.values())
-        app.state.tools = [*tools, search_tool(tuple(tools))]
+        app.state.tools = [*map(host.watched, tools), search_tool(tuple(tools))]
 
     offer()
     app.state.plugin_host.changed.append(offer)
