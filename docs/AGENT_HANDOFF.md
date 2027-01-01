@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 2027-01-01: catalogs, UniRig and Blender MCP after muse moved out
+
+- `muse` halves: muse#4 (skills on roles and `agent.run`), muse#2 (UniRig), muse#3 (Blender MCP).
+- Apollo halves: #34, #35, #37. #34 and #37 fail CI until a `muse` release has those, and its
+  pin in `app.json` is moved on the branch. #35 passes but needs the pin too before its command works.
+- Test a branch against a `muse` branch with `APOLLO_MUSE=<its worktree>`.
+
 ## 2027-01-01: where the restructure stands
 
 - Done and merged: `hephaestus` and `muse` are plugins Apollo ships (#31, #33); `create-app --plugin`
