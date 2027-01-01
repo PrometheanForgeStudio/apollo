@@ -216,6 +216,10 @@
     "broken": "{{name}} nemohl toto zobrazit.",
     "noPage": "Taková stránka pluginu neexistuje.",
     "server": "Obsahuje kód, který běží na serveru.",
-    "serverFailed": "Jeho serverová část se nespustila: {{error}}"
+    "serverFailed": "Jeho serverová část se nespustila: {{error}}",
+    "also": "Nainstaluje také:",
+    "licence": "Licence: {{licence}}",
+    "other": "Má také části pro balíčky aplikace: {{parts}}",
+    "python": "Stáhne a nainstaluje balíčky Pythonu: {{packages}}"
   }
 }

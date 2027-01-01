@@ -40,6 +40,7 @@ def run(request: dict) -> dict:
     api = types.ModuleType("apollo")
     api.Node = Node
     sys.modules["apollo"] = api
+    sys.path += request.get("paths", [])  # what installed plugins brought; Python's own win
     out = Path(request["out"]).resolve()
     values: dict[str, list] = {}
     files: dict[str, str] = {}

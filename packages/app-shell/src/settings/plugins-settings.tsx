@@ -44,6 +44,40 @@ import { toast } from "@workspace/ui/components/toast"
 type Installed = Schemas["InstalledPlugin"]
 type Plan = Schemas["PluginPlan"]
 
+/** What one plugin of an install is and brings. */
+function Part({ part }: { part: Omit<Plan, "hash" | "also" | "missing"> }) {
+  const { t } = useTranslation("settings")
+  const python = part.python?.requirements ?? []
+  return (
+    <>
+      {part.description ? <p>{part.description}</p> : null}
+      <p className="text-muted-foreground">
+        {part.address} · {part.ref}
+      </p>
+      <p className="text-muted-foreground">
+        {t("plugins.details", {
+          files: part.files,
+          size: formatBytes(part.bytes),
+          commit: part.commit.slice(0, 12),
+        })}
+      </p>
+      {part.licence ? (
+        <p>{t("plugins.licence", { licence: part.licence })}</p>
+      ) : null}
+      {part.server ? <p>{t("plugins.server")}</p> : null}
+      {part.other?.length ? (
+        <p>{t("plugins.other", { parts: part.other.join(", ") })}</p>
+      ) : null}
+      {python.length ? (
+        <p>{t("plugins.python", { packages: python.join(", ") })}</p>
+      ) : null}
+      {part.installed_version ? (
+        <p>{t("plugins.update", { version: part.installed_version })}</p>
+      ) : null}
+    </>
+  )
+}
+
 /** What waits for a yes. */
 type Asked =
   | { what: "install"; plan: Plan }
@@ -226,25 +260,20 @@ export function PluginsSettings() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {asked?.what === "install" ? (
-            <div className="flex flex-col gap-2 text-sm break-all">
-              {asked.plan.description ? <p>{asked.plan.description}</p> : null}
-              <p className="text-muted-foreground">
-                {asked.plan.address} · {asked.plan.ref}
-              </p>
-              <p className="text-muted-foreground">
-                {t("plugins.details", {
-                  files: asked.plan.files,
-                  size: formatBytes(asked.plan.bytes),
-                  commit: asked.plan.commit.slice(0, 12),
-                })}
-              </p>
-              {asked.plan.server ? <p>{t("plugins.server")}</p> : null}
-              {asked.plan.installed_version ? (
-                <p>
-                  {t("plugins.update", {
-                    version: asked.plan.installed_version,
-                  })}
-                </p>
+            <div className="flex max-h-[50svh] flex-col gap-3 overflow-y-auto text-sm wrap-anywhere">
+              <Part part={asked.plan} />
+              {asked.plan.also?.length ? (
+                <>
+                  <p className="font-medium">{t("plugins.also")}</p>
+                  {asked.plan.also.map((part) => (
+                    <div key={part.name} className="flex flex-col gap-2 border-l-2 pl-3">
+                      <p className="font-medium">
+                        {part.title} {part.version}
+                      </p>
+                      <Part part={part} />
+                    </div>
+                  ))}
+                </>
               ) : null}
               {missing.length ? (
                 <p className="text-destructive">

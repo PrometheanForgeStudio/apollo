@@ -212,6 +212,10 @@
     "broken": "{{name}} não conseguiu mostrar isto.",
     "noPage": "Essa página de plugin não existe.",
     "server": "Inclui código que é executado no servidor.",
-    "serverFailed": "A parte do servidor não arrancou: {{error}}"
+    "serverFailed": "A parte do servidor não arrancou: {{error}}",
+    "also": "Também instala:",
+    "licence": "Licença: {{licence}}",
+    "other": "Também tem partes para os pacotes da aplicação: {{parts}}",
+    "python": "Transfere e instala pacotes Python: {{packages}}"
   }
 }

@@ -1,5 +1,11 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, Apollo takes plugin requirements
+
+Branch `chore/template-plugin-requirements`: `update-app` to template `2fc1cac` (no conflicts), and
+the engine puts an approved plugin's `<data>/plugin-packages/<name>` on its path. Still to do in 5a:
+node editor additions, plugin translations, watching tool calls; then phases 6 and 7.
+
 ## 2027-01-01: restructure, phase 5a, plugins, what they need
 
 In the template (branch `feat/plugin-requirements`): installing a plugin also fetches the plugins it

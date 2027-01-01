@@ -212,6 +212,10 @@
     "broken": "{{name}}에서 이 내용을 표시하지 못했습니다.",
     "noPage": "해당 플러그인 페이지가 없습니다.",
     "server": "서버에서 실행되는 코드가 포함되어 있습니다.",
-    "serverFailed": "서버 부분이 시작되지 않았습니다: {{error}}"
+    "serverFailed": "서버 부분이 시작되지 않았습니다: {{error}}",
+    "also": "함께 설치되는 항목:",
+    "licence": "라이선스: {{licence}}",
+    "other": "앱 패키지용 부분도 있습니다: {{parts}}",
+    "python": "Python 패키지를 내려받아 설치합니다: {{packages}}"
   }
 }

@@ -212,6 +212,10 @@
     "broken": "{{name}} 无法显示此内容。",
     "noPage": "没有这个插件页面。",
     "server": "包含在服务器上运行的代码。",
-    "serverFailed": "其服务器部分未能启动：{{error}}"
+    "serverFailed": "其服务器部分未能启动：{{error}}",
+    "also": "同时安装：",
+    "licence": "许可证：{{licence}}",
+    "other": "还包含供应用软件包使用的部分：{{parts}}",
+    "python": "下载并安装 Python 包：{{packages}}"
   }
 }

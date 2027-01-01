@@ -212,6 +212,10 @@
     "broken": "{{name}} bunu gösteremedi.",
     "noPage": "Böyle bir eklenti sayfası yok.",
     "server": "Sunucuda çalışan kod içerir.",
-    "serverFailed": "Sunucu bölümü başlamadı: {{error}}"
+    "serverFailed": "Sunucu bölümü başlamadı: {{error}}",
+    "also": "Ayrıca şunları yükler:",
+    "licence": "Lisans: {{licence}}",
+    "other": "Uygulamanın paketleri için bölümleri de var: {{parts}}",
+    "python": "Python paketlerini indirip yükler: {{packages}}"
   }
 }

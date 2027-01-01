@@ -212,6 +212,10 @@
     "broken": "{{name}} tidak dapat menampilkan ini.",
     "noPage": "Halaman plugin itu tidak ada.",
     "server": "Berisi kode yang berjalan di server.",
-    "serverFailed": "Bagian servernya tidak berjalan: {{error}}"
+    "serverFailed": "Bagian servernya tidak berjalan: {{error}}",
+    "also": "Juga memasang:",
+    "licence": "Lisensi: {{licence}}",
+    "other": "Juga memiliki bagian untuk paket aplikasi: {{parts}}",
+    "python": "Mengunduh dan memasang paket Python: {{packages}}"
   }
 }
