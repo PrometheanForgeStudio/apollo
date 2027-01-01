@@ -1,7 +1,7 @@
 import * as React from "react"
 
 import { studio } from "@/lib/studio/api"
-import type { Graph } from "@/lib/studio/workflow"
+import type { Graph } from "@workspace/flow-editor/model/workflow"
 import type { Plan } from "./types"
 
 /** What running the graph would do, asked again once the changes pause. */

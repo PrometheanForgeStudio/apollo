@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@workspace/i18n"
 
+import editorEn from "@workspace/flow-editor/locales/en.json"
 import en from "./en.json"
 import fr from "./fr.json"
 import de from "./de.json"
@@ -27,31 +28,106 @@ import ro from "./ro.json"
  * This app's own strings; the template leaves them empty, so taking a template update never
  * conflicts here. See README.md in this folder.
  */
-export const appEnglish = en
+export const appEnglish = { ...en, flowEditor: editorEn }
+
+type Strings = Promise<{ default: Record<string, object> }>
+
+/** This app's strings in one language, with those of the editor package. */
+const withEditor =
+  (app: () => Strings, editor: () => Promise<{ default: object }>) =>
+  async () => ({
+    default: {
+      ...(await app()).default,
+      flowEditor: (await editor()).default,
+    },
+  })
 
 /** The other languages this app has strings for, e.g. `de: () => import("./de.json")`. */
 export const appLoaders: Partial<
   Record<LanguageCode, () => Promise<{ default: Record<string, object> }>>
 > = {
-  fr: () => import("./fr.json"),
-  de: () => import("./de.json"),
-  es: () => import("./es.json"),
-  "pt-PT": () => import("./pt-PT.json"),
-  "pt-BR": () => import("./pt-BR.json"),
-  ko: () => import("./ko.json"),
-  it: () => import("./it.json"),
-  nl: () => import("./nl.json"),
-  pl: () => import("./pl.json"),
-  ru: () => import("./ru.json"),
-  uk: () => import("./uk.json"),
-  tr: () => import("./tr.json"),
-  ja: () => import("./ja.json"),
-  "zh-CN": () => import("./zh-CN.json"),
-  "zh-TW": () => import("./zh-TW.json"),
-  hi: () => import("./hi.json"),
-  id: () => import("./id.json"),
-  vi: () => import("./vi.json"),
-  sv: () => import("./sv.json"),
-  cs: () => import("./cs.json"),
-  ro: () => import("./ro.json"),
+  fr: withEditor(
+    () => import("./fr.json"),
+    () => import("@workspace/flow-editor/locales/fr.json")
+  ),
+  de: withEditor(
+    () => import("./de.json"),
+    () => import("@workspace/flow-editor/locales/de.json")
+  ),
+  es: withEditor(
+    () => import("./es.json"),
+    () => import("@workspace/flow-editor/locales/es.json")
+  ),
+  "pt-PT": withEditor(
+    () => import("./pt-PT.json"),
+    () => import("@workspace/flow-editor/locales/pt-PT.json")
+  ),
+  "pt-BR": withEditor(
+    () => import("./pt-BR.json"),
+    () => import("@workspace/flow-editor/locales/pt-BR.json")
+  ),
+  ko: withEditor(
+    () => import("./ko.json"),
+    () => import("@workspace/flow-editor/locales/ko.json")
+  ),
+  it: withEditor(
+    () => import("./it.json"),
+    () => import("@workspace/flow-editor/locales/it.json")
+  ),
+  nl: withEditor(
+    () => import("./nl.json"),
+    () => import("@workspace/flow-editor/locales/nl.json")
+  ),
+  pl: withEditor(
+    () => import("./pl.json"),
+    () => import("@workspace/flow-editor/locales/pl.json")
+  ),
+  ru: withEditor(
+    () => import("./ru.json"),
+    () => import("@workspace/flow-editor/locales/ru.json")
+  ),
+  uk: withEditor(
+    () => import("./uk.json"),
+    () => import("@workspace/flow-editor/locales/uk.json")
+  ),
+  tr: withEditor(
+    () => import("./tr.json"),
+    () => import("@workspace/flow-editor/locales/tr.json")
+  ),
+  ja: withEditor(
+    () => import("./ja.json"),
+    () => import("@workspace/flow-editor/locales/ja.json")
+  ),
+  "zh-CN": withEditor(
+    () => import("./zh-CN.json"),
+    () => import("@workspace/flow-editor/locales/zh-CN.json")
+  ),
+  "zh-TW": withEditor(
+    () => import("./zh-TW.json"),
+    () => import("@workspace/flow-editor/locales/zh-TW.json")
+  ),
+  hi: withEditor(
+    () => import("./hi.json"),
+    () => import("@workspace/flow-editor/locales/hi.json")
+  ),
+  id: withEditor(
+    () => import("./id.json"),
+    () => import("@workspace/flow-editor/locales/id.json")
+  ),
+  vi: withEditor(
+    () => import("./vi.json"),
+    () => import("@workspace/flow-editor/locales/vi.json")
+  ),
+  sv: withEditor(
+    () => import("./sv.json"),
+    () => import("@workspace/flow-editor/locales/sv.json")
+  ),
+  cs: withEditor(
+    () => import("./cs.json"),
+    () => import("@workspace/flow-editor/locales/cs.json")
+  ),
+  ro: withEditor(
+    () => import("./ro.json"),
+    () => import("@workspace/flow-editor/locales/ro.json")
+  ),
 }

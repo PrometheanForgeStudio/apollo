@@ -7,10 +7,11 @@ import { Confirm, done, Muted, Problem } from "@/components/studio/common"
 import { FileDialog } from "@/components/studio/file-preview"
 import { DecideDialog } from "@/components/studio/gates"
 import { RunView } from "@/components/studio/run-view"
-import { useHistory } from "@/components/studio/editor/use-history"
-import { WorkflowEditor } from "@/components/studio/workflow-editor"
+import { useGraphHistory } from "@workspace/flow-editor/use-graph-history"
+import { WorkflowEditor } from "@workspace/flow-editor/editor"
+import { EDITOR_HOST } from "@/components/studio/editor-host"
+import { NodeRunPanel } from "@/components/studio/node-run"
 import { WorkflowBatch } from "@/components/studio/workflow-batch"
-import { CanvasContext } from "@/components/studio/workflow-node"
 import { studio, useStudio } from "@/lib/studio/api"
 import { usePageContext } from "@/lib/studio/page-context"
 import type { AssetSummary } from "@/lib/studio/types"
@@ -20,8 +21,8 @@ import {
   inputOf,
   type Graph,
   type NodeKinds,
-} from "@/lib/studio/workflow"
-import { withSubgraphs } from "@/lib/studio/subgraphs"
+} from "@workspace/flow-editor/model/workflow"
+import { withSubgraphs } from "@workspace/flow-editor/model/subgraphs"
 import { SaveConflict } from "@/components/studio/workflow-page/save-conflict"
 import { RunConfirm } from "@/components/studio/workflow-page/run-confirm"
 import { SaveStandardConfirm } from "@/components/studio/workflow-page/save-standard-confirm"
@@ -48,7 +49,7 @@ function Editing({
   revision: string
 }) {
   const { t } = useTranslation("studio")
-  const history = useHistory(initial)
+  const history = useGraphHistory(initial)
   const { graph } = history
   const {
     address,
@@ -146,36 +147,41 @@ function Editing({
       ) : last.loaded && !last.version ? (
         <Muted>{t("workflows.noRun")}</Muted>
       ) : null}
-      <CanvasContext.Provider
-        value={{
-          onRunTo: runnable
+      <WorkflowEditor
+        history={history}
+        kinds={kinds}
+        host={EDITOR_HOST}
+        runs={runs}
+        renderRun={(made, selected) => (
+          <NodeRunPanel
+            run={made}
+            selected={selected}
+            live={
+              live?.run.status === "running"
+                ? { run: live.run, onStop: () => setStopping(true) }
+                : undefined
+            }
+          />
+        )}
+        onRunTo={
+          runnable
             ? (node) => {
                 setUntil(node)
                 setAsset(shown)
                 setRunning(true)
               }
-            : undefined,
-          live:
-            live?.run.status === "running"
-              ? { run: live.run, onStop: () => setStopping(true) }
-              : undefined,
-        }}
-      >
-        <WorkflowEditor
-          history={history}
-          kinds={kinds}
-          runs={runs}
-          onRun={
-            runnable
-              ? () => {
-                  setUntil("")
-                  setAsset(shown)
-                  setRunning(true)
-                }
-              : undefined
-          }
-        />
-      </CanvasContext.Provider>
+            : undefined
+        }
+        onRun={
+          runnable
+            ? () => {
+                setUntil("")
+                setAsset(shown)
+                setRunning(true)
+              }
+            : undefined
+        }
+      />
       <Confirm
         open={stopping}
         title={t("runView.stopTitle")}

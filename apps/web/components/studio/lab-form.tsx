@@ -13,7 +13,7 @@ import { failed, Problem } from "@/components/studio/common"
 import { assetHref, runHref, studio, useStudio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
 import { uploadModel } from "@/lib/studio/upload"
-import { allNodes, type Graph, layoutTemplate } from "@/lib/studio/workflow"
+import { allNodes, type Graph, layoutTemplate } from "@workspace/flow-editor/model/workflow"
 
 export type LabTemplate = {
   id: string

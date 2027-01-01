@@ -6,7 +6,7 @@ import { done, failed } from "@/components/studio/common"
 import type { Meant } from "@/components/studio/meant"
 import { studio } from "@/lib/studio/api"
 import type { Run } from "@/lib/studio/types"
-import { layoutTemplate, type Graph, type NodeKinds } from "@/lib/studio/workflow"
+import { layoutTemplate, type Graph, type NodeKinds } from "@workspace/flow-editor/model/workflow"
 import type { Choosing } from "./types"
 import { filled } from "./workflow-inputs"
 

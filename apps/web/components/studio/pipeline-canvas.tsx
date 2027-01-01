@@ -1,8 +1,8 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
-import { Background, Controls, ReactFlow } from "@xyflow/react"
-import "@xyflow/react/dist/style.css"
+import { Controls } from "@xyflow/react"
+import { FlowCanvas } from "@workspace/flow/canvas"
 import type {
   Approval,
   Artifact,
@@ -80,7 +80,7 @@ export function PipelineCanvas({
       aria-label={t("assetViewPage.canvasLabel")}
       className="h-[70vh] overflow-hidden rounded-lg border"
     >
-      <ReactFlow
+      <FlowCanvas
         nodes={nodes}
         edges={edges}
         nodeTypes={NODE_TYPES}
@@ -89,14 +89,12 @@ export function PipelineCanvas({
         nodesFocusable={false}
         edgesFocusable={false}
         elementsSelectable={false}
-        fitView
+        deleteKeyCode={null}
         // Small enough to see the shape, large enough to read; the rest is a drag away.
         fitViewOptions={{ minZoom: 0.6, maxZoom: 1 }}
-        minZoom={0.2}
       >
-        <Background />
         <Controls showInteractive={false} />
-      </ReactFlow>
+      </FlowCanvas>
     </div>
   )
 }

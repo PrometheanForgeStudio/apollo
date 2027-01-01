@@ -13,7 +13,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { Choice } from "@/components/studio/common"
 import { FileField } from "@/components/studio/param-form"
 import type { AssetDetail } from "@/lib/studio/types"
-import { type Graph, type NodeKinds } from "@/lib/studio/workflow"
+import { type Graph, type NodeKinds } from "@workspace/flow-editor/model/workflow"
 import { takenBy } from "./workflow-inputs"
 
 export function InputsCard({

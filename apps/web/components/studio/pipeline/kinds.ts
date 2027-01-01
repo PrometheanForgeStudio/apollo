@@ -1,15 +1,7 @@
+import { COLOUR, type Kind } from "@workspace/flow-editor/kinds"
 import type { Artifact } from "@/lib/studio/types"
 
-/** What a connection carries, and its colour. The labels on the ports say the same without it. */
-export const COLOUR = {
-  mesh: "#8b5cf6",
-  image: "#f59e0b",
-  report: "#94a3b8",
-  data: "#0ea5e9",
-  audio: "#10b981",
-  other: "#a8a29e",
-}
-export type Kind = keyof typeof COLOUR
+export { COLOUR, type Kind }
 
 /** For a stage that has not run: what its port or the artifact it reads is called. */
 const NAMED: Record<string, Kind> = {

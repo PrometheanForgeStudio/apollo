@@ -210,6 +210,12 @@ importers:
       '@workspace/chat':
         specifier: workspace:*
         version: link:../../packages/chat
+      '@workspace/flow':
+        specifier: workspace:*
+        version: link:../../packages/flow
+      '@workspace/flow-editor':
+        specifier: workspace:*
+        version: link:../../packages/flow-editor
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -481,6 +487,55 @@ importers:
 
   packages/flow:
     dependencies:
+      '@workspace/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@xyflow/react':
+        specifier: ^13.1.0
+        version: 13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      lucide-react:
+        specifier: ^1.92.0
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: ^18.0.3
+        version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)
+    devDependencies:
+      '@types/react':
+        specifier: ^19
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.4)
+      '@workspace/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      eslint:
+        specifier: ^10
+        version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/flow-editor:
+    dependencies:
+      '@workspace/assistant':
+        specifier: workspace:*
+        version: link:../assistant
+      '@workspace/chat':
+        specifier: workspace:*
+        version: link:../chat
+      '@workspace/flow':
+        specifier: workspace:*
+        version: link:../flow
       '@workspace/ui':
         specifier: workspace:*
         version: link:../ui

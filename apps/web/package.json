@@ -19,6 +19,8 @@
     "@workspace/app-shell": "workspace:*",
     "@workspace/assistant": "workspace:*",
     "@workspace/chat": "workspace:*",
+    "@workspace/flow": "workspace:*",
+    "@workspace/flow-editor": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/ui": "workspace:*",
     "@workspace/viewer": "workspace:*",

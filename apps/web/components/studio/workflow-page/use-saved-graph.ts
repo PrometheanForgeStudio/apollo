@@ -2,9 +2,9 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 
 import { done, failed } from "@/components/studio/common"
-import type { useHistory } from "@/components/studio/editor/use-history"
+import type { useGraphHistory } from "@workspace/flow-editor/use-graph-history"
 import { studio, StudioError, useStudio } from "@/lib/studio/api"
-import { arrange, type Graph } from "@/lib/studio/workflow"
+import { arrange, type Graph } from "@workspace/flow-editor/model/workflow"
 
 /** The edited graph against the saved file: what is unsaved, what is wrong, saving and exporting. */
 type SavedFile = {
@@ -25,7 +25,7 @@ export function useSavedGraph({
   revision: string
   first: string | null
   own: string
-  history: ReturnType<typeof useHistory>
+  history: ReturnType<typeof useGraphHistory>
 }) {
   const { t } = useTranslation("studio")
   const { graph } = history

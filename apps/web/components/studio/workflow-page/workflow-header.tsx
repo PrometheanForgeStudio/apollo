@@ -14,7 +14,7 @@ import { openAssistant } from "@/components/assistant/panel"
 import { useAuth } from "@workspace/app-shell/auth-provider"
 import { PageTitle } from "@/components/studio/common"
 import { assetHref } from "@/lib/studio/api"
-import { type Graph } from "@/lib/studio/workflow"
+import { type Graph } from "@workspace/flow-editor/model/workflow"
 
 export function WorkflowHeader({
   graph,
