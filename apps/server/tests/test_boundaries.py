@@ -27,16 +27,3 @@ def test_only_the_feature_imports_the_studio():
         and any(f"{name}.".startswith("prometheus.studio.") for name in _imports(path))
     ]
     assert wrong == []
-
-
-def test_the_shared_package_knows_nothing_of_apollo():
-    """It takes what it needs through its `host`, so it can move out."""
-    source = SOURCE.parents[3] / "packages" / "studio-server" / "src"
-    files = list(source.rglob("*.py"))
-    wrong = [
-        str(path.relative_to(source))
-        for path in files
-        for name in _imports(path)
-        if f"{name}.".startswith("prometheus.studio.")
-    ]
-    assert files and wrong == []

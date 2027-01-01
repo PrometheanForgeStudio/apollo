@@ -1,5 +1,14 @@
 # Agent handoff
 
+## 2027-01-01: muse is a plugin (branch `feat/muse-plugin`)
+
+- `packages/muse` and `packages/studio-server` are gone: they are the `muse` plugin (v0.1.0), which
+  needs `hephaestus` (now pinned at v0.1.1).
+- `scripts/plugins.py` replaces `scripts/engine.py` (checkouts in `.plugins/`), and
+  `prometheus/plugin_checkouts.py` replaces `engine_checkout.py`.
+- Web code of both plugins is still here (`packages/flow-editor`, `packages/studio-web`, studio pages).
+- Next: `create-app`, `update-app` and `dionysus`.
+
 ## 2027-01-01: the engine is a plugin (branch `feat/engine-plugin`)
 
 - `packages/hephaestus` and `packages/engine-server` are gone: they are the `hephaestus` plugin
