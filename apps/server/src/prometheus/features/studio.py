@@ -22,7 +22,7 @@ from muse_studio import agent_nodes, autopilot, task_list, team
 from muse_studio.projects import ProjectStore
 from prometheus import workspace
 from prometheus.features import Feature
-from prometheus.studio import api, builds, play
+from prometheus.studio import api, blender_mcp, builds, play
 from prometheus.studio.engine_host import watch_runs
 from prometheus.studio.tools import TOOLS, skills_root
 from prometheus.tooling import Specialist
@@ -58,6 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     plugin_dir, before = "APOLLO_PLUGIN_DIR", os.environ.get("APOLLO_PLUGIN_DIR")
     os.environ[plugin_dir] = before or str(data_dir / "plugins")
     watch_runs(data_dir, app.state.db.engine)
+    blender_mcp.watch(data_dir, app.state.db.engine)
 
     def game_repo() -> Path | None:
         repo = ProjectStore(data_dir).active().repo_root
@@ -79,6 +80,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     workspace.set_agent_root(data_dir, None)
     workspace.set_chat_root(data_dir, None)
     watch_runs(data_dir, None)
+    blender_mcp.watch(data_dir, None)
     if before is None:
         os.environ.pop(plugin_dir, None)
 
@@ -115,6 +117,7 @@ feature = Feature(
     tools=TOOLS,
     lifespan=lifespan,
     skills=skills_root,
+    local_mcp=blender_mcp.local_mcp,
     specialists=_specialists,
     briefing=_briefing,
 )

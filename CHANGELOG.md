@@ -7,6 +7,13 @@
   this update, which needs the network once. A container image carries a copy and starts without it.
 - Working from a checkout: run `python3 scripts/engine.py` before tests or the command line.
 
+## Unreleased: Blender MCP, for skills that need it
+
+- The official Blender Lab MCP server is back on the Downloads tab. Apollo's assistant and the
+  agents it runs get it only while a switched-on skill names its tools in `allowed-tools`, with
+  `open_blender` to start Blender. Its code runs without approval or sandbox (ADR 0014).
+  `run_build_script` stays the default.
+
 ## Unreleased: a rebuilt model no longer has stray open edges
 
 - Reducing a rebuilt mesh could fold a tiny loose piece flat and leave single triangles hanging.

@@ -518,6 +518,7 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     changing = {n for n, t in by_name.items() if t.requires_approval}
     proposing = {
         "create_asset",
+        "open_blender",
         "get_market_model",
         "add_note",
         "reply_to_note",

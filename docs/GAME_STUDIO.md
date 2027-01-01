@@ -20,7 +20,7 @@ Checked 2026-12-27. Much of this arrived after the plan was first written.
 | Already there | What it means for the phases |
 |---|---|
 | External agents in the chat get Apollo's tools that change things, behind the Approve card, and the admin's MCP servers and skills | Phase 2 does not need a new tool bridge. godot-mcp can be an admin MCP server |
-| Agents model with `run_build_script` in a background Blender, without a card; Blender MCP is removed (ADR 0011) | Do not bring back Blender MCP or a viewport picture |
+| Agents model with `run_build_script` in a background Blender, without a card; Blender MCP only for skills that need it (ADR 0014) | Keep `run_build_script` the default; no viewport picture |
 | Chat page, side panel, chats on an asset, questions from agents, live preview, change events (`muse_studio/changes.py`) | Phases 2 and 3 show agent work and run results with these, not new views or polling |
 | Pinned notes with pictures on models, and the change they start (`change-3d`) | Phase 3's notes on screenshots extend these |
 | Concept and views approved before a model is made; front view drawn; New asset starts in the assistant | Asset flow stays as it is |
@@ -379,8 +379,8 @@ The Unreal fixes (1 to 4 above) do not depend on phases 2 to 4 and can be pulled
 - **Reference machine has 16 GB.** An Unreal editor beside a model run will not fit; Apollo's
   heavy queue should count an open editor. Not measured.
 - **No authentication** on Epic's local server: any local process can drive the editor.
-- **Blender:** agents build with scripts Apollo runs in a background Blender (ADR 0011). No
-  Blender MCP server is used.
+- **Blender:** agents build with scripts Apollo runs in a background Blender (ADR 0011). The
+  Blender MCP server is offered only while a skill that needs it is on (ADR 0014).
 
 ## Decided by the owner (2026-12-26)
 

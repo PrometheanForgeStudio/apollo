@@ -40,6 +40,7 @@ TOOL_GROUPS = {
         "create_asset",
         "propose_run",
         "run_build_script",
+        "open_blender",
         "search_polyhaven",
         "get_polyhaven",
     ),

@@ -15,6 +15,7 @@ Alternatives. Superseded records stay, marked `Superseded by NNNN`.
 | [0008](0008-project-folders-and-agent-scripts.md) | A project is a folder; agents may script Blender to make and change models | Accepted |
 | [0009](0009-apollo-becomes-a-game-studio.md) | Apollo becomes a game studio; Godot, Unreal, three.js, Unity | Accepted |
 | [0010](0010-agents-may-use-blender-mcp.md) | Agents make and change models through Blender MCP, without approval | Replaced by 0011 |
-| [0011](0011-agents-build-with-scripts-run-by-apollo.md) | Agents build models with scripts Apollo runs in a background Blender | Accepted |
+| [0011](0011-agents-build-with-scripts-run-by-apollo.md) | Agents build models with scripts Apollo runs in a background Blender | Accepted, changed by 0014 |
 | [0012](0012-agent-pages-run-in-a-sandbox.md) | A page the agent writes may run in a sandbox; WebRTC is not stopped | Accepted |
 | [0013](0013-split-into-projects-by-logic.md) | Split into template, engine, shared and app projects | Accepted |
+| [0014](0014-blender-mcp-for-skills-that-need-it.md) | Blender MCP is offered only while a skill that needs it is on | Accepted |
