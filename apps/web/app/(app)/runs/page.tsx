@@ -17,7 +17,7 @@ import {
 
 import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { Muted, PageTitle, Problem } from "@workspace/studio-web/ui"
-import { RunProgress, elapsed } from "@/components/studio/run-view"
+import { RunProgress, elapsed } from "@workspace/studio-web/runs/progress"
 import { currentLocale } from "@/lib/i18n"
 import { runHref, useStudio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
