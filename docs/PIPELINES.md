@@ -1,7 +1,7 @@
 # Pipelines
 
 A pipeline is an explicit, ordered DAG of stages with declared inputs, outputs and dependencies.
-Code: `packages/hephaestus/src/hephaestus/pipeline/` **[designed]**, definitions in `packages/muse/src/muse/pipelines/`.
+Code: `hephaestus/pipeline/` **[designed]**, definitions in `packages/muse/src/muse/pipelines/`.
 
 ## 1. Stage contract
 
@@ -57,7 +57,7 @@ which is a fresh record (revisions are new versions, never overwrites).
 ### Progress and time estimates
 
 While the Studio runs a pipeline, the run writes `progress.json` into its job folder about once a
-second (`packages/hephaestus/src/hephaestus/progress.py`); the server shows it and never guesses its own. It holds the stage
+second (`hephaestus/progress.py`); the server shows it and never guesses its own. It holds the stage
 and how many the run has, what the tool's log says (`Provider.progress`: Pixal3D and TRELLIS.2 parts
 and steps, FLUX sampler steps) and an estimate.
 
@@ -589,7 +589,7 @@ toolbar.
 
 **Reuse.** A node a tool runs is taken from an earlier version of the asset when nothing that goes
 into it changed: the tool, its version and licences, Apollo's pipeline code, the settings, and each
-input's content and licence (`packages/hephaestus/src/hephaestus/stage_cache.py`). Importing a file, checks and packaging
+input's content and licence (`hephaestus/stage_cache.py`). Importing a file, checks and packaging
 always run. A node without a `seed` keeps the seed of the workflow's last version, so a repeat gives
 the same result. Model weights and a tool's settings outside Apollo are not seen: use `--node` or
 `--no-cache`.
@@ -632,7 +632,7 @@ class Picture(apollo.Node):
 - `IMAGE`, `MASK`, `MESH`, `AUDIO` and `VIDEO` are files: a node is given a path and returns one, and
   a version keeps it. Any other type stays in memory.
 - Nodes that hand each other a value in memory, and any custom node between them, run as one stage in
-  one worker process (`packages/hephaestus/src/hephaestus/nodes/`). It is reused as a whole, and a node in it cannot have an
+  one worker process (`hephaestus/nodes/`). It is reused as a whole, and a node in it cannot have an
   approval gate.
 - A pack runs only after a person approved its exact files (**Workflows** page, or
   `nodes list` then `nodes approve <pack> --hash <hash>`).
@@ -674,7 +674,7 @@ While that chat waits for an approval or an answer, the app keeps `agent-<node>.
 run's folder. The version's stage then has `waiting.chat`, which the editor and the asset page
 link to.
 
-`answer` sets the shape of the reply (`packages/hephaestus/src/hephaestus/agent_answer.py`):
+`answer` sets the shape of the reply (`hephaestus/agent_answer.py`):
 
 - `text` (the usual): whatever it replies.
 - `choice`: one line of `choices`. `text` gives it as written there, whatever the case or quoting

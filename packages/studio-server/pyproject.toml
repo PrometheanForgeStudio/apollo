@@ -4,10 +4,10 @@ version = "0.1.0"
 description = "A production studio's server side: projects, asset library, task board and agent team."
 license = "Apache-2.0"
 requires-python = ">=3.12"
+# And the engine, `hephaestus` and `hephaestus_server`, which is a plugin.
 dependencies = [
     "prometheus-platform",
     "prometheus-assistant",
-    "promethean-hephaestus-server",
     "pyyaml>=6",
     "watchfiles>=1.3",
 ]
@@ -18,6 +18,3 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/muse_studio"]
-
-[tool.uv.sources]
-promethean-hephaestus-server = { path = "../engine-server", editable = true }

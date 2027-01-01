@@ -32,7 +32,7 @@ def named(path: Path) -> set[str]:
 class ProjectBoundaries(unittest.TestCase):
     def test_imports_point_down(self):
         upward, seen = [], 0
-        for own in ("hephaestus", "muse", "apollo_games"):
+        for own in ("muse", "apollo_games"):  # the engine has its own repository
             for path in sorted((PACKAGES / own.removesuffix("_games") / "src").rglob("*.py")):
                 seen += 1
                 upward += [f"{path.relative_to(PACKAGES).as_posix()} -> {module}" for module in sorted(named(path))

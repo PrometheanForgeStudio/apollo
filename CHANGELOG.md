@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: the engine is a plugin
+
+- The engine is no longer part of this repository. Apollo installs
+  [hephaestus](https://github.com/PrometheanForgeStudio/hephaestus) v0.1.0 on its first start after
+  this update, which needs the network once. A container image carries a copy and starts without it.
+- Working from a checkout: run `python3 scripts/engine.py` before tests or the command line.
+
 ## Unreleased: a rebuilt model no longer has stray open edges
 
 - Reducing a rebuilt mesh could fold a tiny loose piece flat and leave single triangles hanging.

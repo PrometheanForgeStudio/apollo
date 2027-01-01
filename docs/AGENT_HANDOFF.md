@@ -1,5 +1,17 @@
 # Agent handoff
 
+## 2027-01-01: the engine is a plugin (branch `feat/engine-plugin`)
+
+- `packages/hephaestus` and `packages/engine-server` are gone: they are the `hephaestus` plugin
+  (v0.1.0), pinned in `app.json` and installed on first start.
+- `scripts/engine.py` clones the pinned tag into `.engine/` (git-ignored). `prometheus/engine_checkout.py`
+  puts it on the path only when no plugin has brought the engine. Server tests, muse tests and CI use
+  it; browser tests run it as a development plugin. `APOLLO_ENGINE=<folder>` points at your own.
+- To change the engine: a pull request in its repository, a new tag, then the pin
+  (`apollo pin-plugin <address> <ref>` prints it).
+- Next: `muse`, then `create-app`, `update-app` and `dionysus`. The workflow editor's web side is
+  still in `packages/flow-editor`.
+
 ## 2027-01-01: restructure, traditional plugins in place
 
 Branch `feat/restructure-finish`: `update-app` to template `6590451` (plugins draw new pages, are

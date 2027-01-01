@@ -9,7 +9,7 @@ Needs [uv](https://docs.astral.sh/uv/). From `apps/server`:
 ```sh
 uv sync                 # create .venv from uv.lock
 uv run pytest -q
-uv run ruff check . ../../packages/engine-server ../../packages/studio-server
+uv run ruff check . ../../packages/studio-server
 uv run apollo serve --data-dir ../../.dev-data/dev --reload
 ```
 

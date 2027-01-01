@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "The game studio's part: game engines, templates and game tooling."
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = ["promethean-hephaestus", "promethean-muse"]
+# And the engine, `hephaestus`, which is a plugin.
+dependencies = ["promethean-muse"]
 
 [build-system]
 requires = ["hatchling"]
@@ -14,5 +15,4 @@ build-backend = "hatchling.build"
 packages = ["src/apollo_games"]
 
 [tool.uv.sources]
-promethean-hephaestus = { path = "../hephaestus", editable = true }
 promethean-muse = { path = "../muse", editable = true }
