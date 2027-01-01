@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import import_module
 from pkgutil import iter_modules
 
-from hephaestus import profile
+from hephaestus import app_plugins, profile
 from hephaestus.providers.contract import KINDS, Provider
 
 
@@ -71,4 +71,5 @@ def default_registry() -> Registry:
     for provider in builtin_providers():
         reg.register(provider)
     load_plugins(reg)
+    app_plugins.register_providers(reg)
     return reg

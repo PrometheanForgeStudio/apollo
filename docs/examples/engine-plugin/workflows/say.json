@@ -1,0 +1,12 @@
+{
+  "label": "Picture of some words",
+  "category": "other",
+  "description": "A grey pixel for each word, from the example plugin's nodes.",
+  "nodes": [
+    { "id": "text", "type": "custom.words.Text", "params": { "text": "one two three" } },
+    { "id": "picture", "type": "custom.words.Picture", "params": {} }
+  ],
+  "edges": [
+    { "source": "text", "sourcePort": "words", "target": "picture", "targetPort": "words" }
+  ]
+}

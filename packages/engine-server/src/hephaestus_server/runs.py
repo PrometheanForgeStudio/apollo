@@ -87,10 +87,13 @@ class RunStore:
                 if run["status"] == "lost":
                     self._recover(run)
                 self._write(run)
+                if run["status"] != "cancelled":  # told when it was cancelled
+                    host().run_ended(self.data_dir, run)
             elif run["status"] == "running" and not _job_alive(run, folder):
                 run["status"], run["ended_at"] = "lost", _now()
                 self._recover(run)
                 self._write(run)
+                host().run_ended(self.data_dir, run)
             return run
 
     def _recover(self, run: dict) -> None:
@@ -201,6 +204,7 @@ class RunStore:
                 log.write(f"Could not start: {exc}\n")
             run["status"], run["ended_at"], run["exit_code"] = "failed", _now(), 127
             self._write(run)
+            host().run_ended(self.data_dir, run)
             return
         _children[run["id"]] = child
         run.update(status="running", pid=child.pid, started_at=_now())
@@ -230,6 +234,7 @@ class RunStore:
                         os.killpg(run["pid"], signal.SIGTERM)  # the wrapper and all it started
             run["status"], run["ended_at"] = "cancelled", _now()
             self._write(run)
+            host().run_ended(self.data_dir, run)
             return run
 
     def tick(self) -> None:

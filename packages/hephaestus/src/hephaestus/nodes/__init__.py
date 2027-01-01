@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from hephaestus import app_plugins
 from hephaestus.profile import env as app_env, home as app_home, name as app_name
 from hephaestus.trust import approved as approved_hash, forget, record
 from hephaestus.licensing import LicenceRecord
@@ -68,7 +69,8 @@ def folders(project: Path | None) -> list[Path]:
     found = [Path(override).expanduser() if override else app_home() / "nodes"]
     if project:
         found.append(project / app_name() / "nodes")
-    return found
+    # Last: the person's own pack keeps its name over a plugin's.
+    return found + app_plugins.node_folders()
 
 
 def files_of(folder: Path) -> list[tuple[str, bytes]]:
@@ -226,7 +228,15 @@ def scan(project: Path | None) -> list[Pack]:
 # --- approval --------------------------------------------------------------------------------
 
 def approved(pack: Pack) -> bool:
-    return approved_hash(pack.path, pack.hash)
+    """Approved by itself, or with the plugin it came in."""
+    if approved_hash(pack.path, pack.hash):
+        return True
+    if pack.path.parent not in app_plugins.node_folders():
+        return False
+    try:
+        return app_plugins.approves(pack.path, files_of(pack.path))
+    except (OSError, ValueError):
+        return False
 
 
 def approve(pack: Pack, seen: str) -> None:

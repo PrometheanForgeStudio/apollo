@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from muse.workflow import writing
+from hephaestus import app_plugins
 from hephaestus import profile, workflow
 from muse import quality
 from muse.pipelines import REDUCES, get
@@ -109,7 +110,9 @@ TEMPLATES = {t.id: t for t in (
              "Trim your sound, level it and export it.", {"source": "import"},
              {"audio": ("sound.wav", "path")}),
     *(Template(name, "", category, title, description, graph=graph)
-      for name, (category, title, description, graph) in profile.current().templates().items()),
+      # A plugin's are named after it, and never take a built-in one's place.
+      for name, (category, title, description, graph)
+      in {**app_plugins.templates(), **profile.current().templates()}.items()),
 )}
 
 
