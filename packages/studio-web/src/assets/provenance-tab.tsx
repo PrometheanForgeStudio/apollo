@@ -18,17 +18,17 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { TabsContent } from "@workspace/ui/components/tabs"
-import { LicenceBadge } from "@/components/studio/badges"
-import type { VersionRecord } from "@/lib/studio/types"
+import { LicenceBadge } from "@workspace/studio-web/assets/badges"
+import type { VersionManifest } from "@workspace/studio-web/types/assets"
 
 export function ProvenanceTab({
   rec,
   onOpenFile,
 }: {
-  rec: VersionRecord
+  rec: VersionManifest
   onOpenFile: (path: string) => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <TabsContent value="provenance" className="grid gap-4 pt-2">
       <Card>

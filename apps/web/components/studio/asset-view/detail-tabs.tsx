@@ -17,7 +17,7 @@ import { useModelFacts } from "@/components/studio/version-facts"
 import type { AssetDetail, Note, VersionRecord } from "@/lib/studio/types"
 import { CompareTab } from "./compare-tab"
 import { ExportTab } from "./export-tab"
-import { ProvenanceTab } from "./provenance-tab"
+import { ProvenanceTab } from "@workspace/studio-web/assets/provenance-tab"
 import { ValidationTab } from "./validation-tab"
 import type { mainGlb } from "./utils"
 

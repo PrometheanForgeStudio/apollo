@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next"
 import { DownloadIcon } from "lucide-react"
-import { LicenceBadge } from "@/components/studio/badges"
+import { LicenceBadge } from "@workspace/studio-web/assets/badges"
 import { Muted } from "@workspace/studio-web/ui"
 import type { Outputs } from "./use-outputs"
 

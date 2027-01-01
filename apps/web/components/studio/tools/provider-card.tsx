@@ -12,7 +12,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
-import { FitBadge, LicenceBadge } from "@/components/studio/badges"
+import { LicenceBadge } from "@workspace/studio-web/assets/badges"
+import { FitBadge } from "@/components/studio/fit-badge"
 import type {
   Classification,
   LicenceRecord,

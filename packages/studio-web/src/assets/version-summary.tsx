@@ -5,19 +5,23 @@ import {
   LevelBadge,
   LicenceBadge,
   StatusBadge,
-} from "@/components/studio/badges"
+} from "@workspace/studio-web/assets/badges"
+import { parseServerTime } from "@workspace/app-shell/lib/time"
+import { currentLocale } from "@workspace/i18n"
 import { Problem } from "@workspace/studio-web/ui"
-import type { VersionRecord } from "@/lib/studio/types"
-import { when } from "./utils"
+import type { VersionManifest } from "@workspace/studio-web/types/assets"
+
+const when = (time: string) =>
+  parseServerTime(time).toLocaleString(currentLocale())
 
 export function VersionSummary({
   rec,
   status,
 }: {
-  rec: VersionRecord
+  rec: VersionManifest
   status: string
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 text-sm">

@@ -7,8 +7,8 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 import { Choice } from "@workspace/studio-web/ui"
-import type { AssetSummary } from "@/lib/studio/types"
-import { FILTERS, type Filter } from "./filters"
+import type { AssetSummary } from "@workspace/studio-web/types/assets"
+import { FILTERS, type Filter } from "@workspace/studio-web/assets/filters"
 
 export function AssetToolbar({
   searched,
@@ -32,7 +32,7 @@ export function AssetToolbar({
   view: string
   setView: (view: string) => void
 }) {
-  const { t } = useTranslation("studio")
+  const { t } = useTranslation("studioWeb")
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Input

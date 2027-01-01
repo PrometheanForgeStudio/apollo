@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 
-import { StatusBadge } from "@/components/studio/badges"
+import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { Muted, PageTitle, Problem } from "@workspace/studio-web/ui"
 import { RunProgress, elapsed } from "@/components/studio/run-view"
 import { currentLocale } from "@/lib/i18n"

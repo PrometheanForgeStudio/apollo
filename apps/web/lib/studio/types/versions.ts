@@ -1,40 +1,23 @@
 import type { LicenceSummary } from "./licences"
 import type { PlanRow } from "./pipelines"
-export type { NoteState, Note, Approval, Gate } from "@workspace/studio-web/types/reviews"
+import type {
+  Artifact,
+  Level,
+  VersionStatus,
+} from "@workspace/studio-web/types/assets"
 import type { Approval } from "@workspace/studio-web/types/reviews"
 
-export type Level =
-  | "draft"
-  | "generated"
-  | "processed"
-  | "validated"
-  | "engine-verified"
-  | "exported"
-export type VersionStatus =
-  | "planned"
-  | "running"
-  | "completed"
-  | "failed"
-  | "cancelled"
-  | "interrupted"
-  | "awaiting-approval"
-  | "rejected"
-
-export type Artifact = {
-  name: string
-  kind: string
-  path: string
-  sha256: string
-  bytes: number
-  stage: string
-  provider: string
-  provider_version: string | null
-  model: string | null
-  seed: number | null
-  parents: string[]
-  licence: LicenceSummary
-  created_at: string
-}
+export type {
+  Level,
+  VersionStatus,
+  Artifact,
+} from "@workspace/studio-web/types/assets"
+export type {
+  NoteState,
+  Note,
+  Approval,
+  Gate,
+} from "@workspace/studio-web/types/reviews"
 
 export type StageState = {
   /** The chat an agent step waits in for a person, while it does. */

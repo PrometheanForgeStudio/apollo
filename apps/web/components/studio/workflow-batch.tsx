@@ -30,7 +30,7 @@ import { assetHref, studio, useStudio } from "@workspace/studio-web/api"
 import { CATEGORIES, ENGINES } from "@/lib/studio/asset-kinds"
 import type { AssetDetail, Run } from "@/lib/studio/types"
 import type { Graph } from "@workspace/flow-editor/model/workflow"
-import { StatusBadge } from "./badges"
+import { StatusBadge } from "@workspace/studio-web/assets/badges"
 import { Choice } from "@workspace/studio-web/ui"
 
 type Row = {

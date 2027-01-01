@@ -19,7 +19,7 @@ import { RunView } from "@/components/studio/run-view"
 import { useStudio, versionUrl } from "@workspace/studio-web/api"
 import type { Note, PlanRow } from "@/lib/studio/types"
 import { AssetHeader } from "@/components/studio/asset-view/asset-header"
-import { DeleteConfirm } from "@/components/studio/asset-view/delete-confirm"
+import { DeleteConfirm } from "@workspace/studio-web/assets/delete-confirm"
 import { DetailTabs } from "@/components/studio/asset-view/detail-tabs"
 import { ResultCard } from "@/components/studio/asset-view/result-card"
 import { RunFromConfirm } from "@/components/studio/asset-view/run-from-confirm"
@@ -28,8 +28,8 @@ import { useAssetVersions } from "@/components/studio/asset-view/use-asset-versi
 import { useModelViewer } from "@/components/studio/asset-view/use-model-viewer"
 import { useVersionActions } from "@/components/studio/asset-view/use-version-actions"
 import { mainGlb } from "@/components/studio/asset-view/utils"
-import { VersionList } from "@/components/studio/asset-view/version-list"
-import { VersionSummary } from "@/components/studio/asset-view/version-summary"
+import { VersionList } from "@workspace/studio-web/assets/version-list"
+import { VersionSummary } from "@workspace/studio-web/assets/version-summary"
 import { WorkflowTab } from "@/components/studio/asset-view/workflow-tab"
 
 function Asset({ id }: { id: string }) {
@@ -275,6 +275,7 @@ function Asset({ id }: { id: string }) {
         id={id}
         asset={asset}
         open={deleting}
+        description={t("assetViewPage.deleteDescription", { id: asset.id })}
         onClose={() => setDeleting(false)}
       />
     </div>

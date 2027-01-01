@@ -1,5 +1,19 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5, studio web, asset library
+
+- `packages/studio-web/src/assets/` now holds the library page with its grid, table, filters and
+  toolbar, the level, licence and status badges, and the version list, version summary, provenance
+  tab and delete confirm of the asset page. Types are in `types/assets.ts`.
+- The app passes in the publish button, its ways to bring assets in, and the words that speak of
+  the game. How a provider fits the machine (`fit-badge.tsx`) stays in the app.
+- The asset page itself stays in the app: its result, 3D viewer, stages and export are about models.
+- Two badge hints (`engineVerifiedHint`, `nonCommercialHint`) still speak of a game. Give them
+  generic words when a second app is made.
+- Left for `studio-web` in the plan (§3.3): agent-drawn pages and conversations (only the asset's
+  chat has moved). Plugin slots and replaceable pages are not built: the app passes its parts in
+  as props.
+
 ## 2027-01-01: restructure, phase 5, studio web, projects, files and history
 
 - `packages/studio-web` now holds the file viewer and version files (`files/`, with `files.css`),
