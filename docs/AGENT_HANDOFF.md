@@ -1,5 +1,15 @@
 # Agent handoff
 
+## 2027-01-01: restructure, phase 5a, plugins, tools and events
+
+In the template (branch `feat/plugin-tools`): a plugin's `register` can give the assistant tools
+(`plugin.tool`) and react to events (`plugin.on`): audit log actions and finished jobs. Server
+parts now load when the app starts. Still to do: watching or stopping a tool call, slash
+commands and skills, jobs, CLI commands, database tables; the engine part (nodes, models,
+workflows, run events); installing requirements and Python packages; plugin translations; Apollo
+taking the template update (its run and project events go to plugins through the audit log or
+`prometheus.events.emit`).
+
 ## 2027-01-01: restructure, phase 5a, plugins, server routes
 
 In the template (branch `feat/plugin-server`): a plugin's `server.package` with
