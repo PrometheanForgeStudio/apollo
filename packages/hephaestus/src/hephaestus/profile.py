@@ -33,6 +33,7 @@ class Profile:
     code_packages: tuple[str, ...] = ()  # changing their code ends the reuse of stage results
     project_config: Path | None = None  # the game or project settings read when a folder has none
     node_catalogs: tuple[str, ...] = ()  # modules whose `NODE_TYPES` the app's workflows can use
+    env_file: Path | None = None  # KEY=VALUE settings read when the environment has none
 
 
 _module = _name = ""

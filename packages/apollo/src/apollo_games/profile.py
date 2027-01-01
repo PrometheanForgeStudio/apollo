@@ -90,5 +90,6 @@ PROFILE = Profile(
     launch_folder=Path(__file__).resolve().parents[3] / "pipeline",
     code_packages=("hephaestus", "muse", "apollo_games"),
     project_config=Path(__file__).resolve().parents[3] / "pipeline" / "tools" / "config" / "project.json",
+    env_file=Path(__file__).resolve().parents[4] / ".env.local",  # the file Next.js also reads
     templates=templates,
 )

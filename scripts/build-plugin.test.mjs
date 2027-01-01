@@ -51,7 +51,38 @@ test("a plugin gets the app's React and only its own classes", async () => {
   assert.ok(!css.includes(".flex"), "none of the app's classes")
 })
 
+test("the app's own modules are asked for by name", async () => {
+  const folder = folderWith(`
+    import Link from "next/link"
+    import { useShell } from "@workspace/app-shell/shell"
+    import { voices } from "@acme/voices"
+    console.log(Link, useShell, voices)
+  `)
+  fs.writeFileSync(
+    path.join(folder, "plugin.json"),
+    '{"name":"x","web":{"shared":["@acme/voices"]}}'
+  )
+  await buildPlugin(folder)
+  const js = fs.readFileSync(path.join(folder, "web/index.js"), "utf8")
+  for (const name of ["next/link", "@workspace/app-shell/shell", "@acme/voices"])
+    assert.ok(js.includes(`PluginSDK.require("${name}")`), name)
+  assert.ok(js.length < 5000, "none of them is in it")
+})
+
 test("what the app does not share is refused", async () => {
-  const folder = folderWith('import "@workspace/ui/components/sidebar"')
+  const folder = folderWith('import "@workspace/app-shell/app-sidebar"')
   await assert.rejects(buildPlugin(folder), /does not share/)
+})
+
+test("the app shares what the build kit thinks it does", () => {
+  const root = new URL("../packages/", import.meta.url)
+  const read = (file) => fs.readFileSync(new URL(file, root), "utf8")
+  const names = JSON.parse(read("plugin-sdk/src/shared.json"))
+  const app = read("app-shell/src/shared-modules.ts")
+  assert.deepEqual(
+    [...app.matchAll(/^  "([^"]+)": /gm)].map((found) => found[1]),
+    names
+  )
+  for (const name of names)
+    assert.ok(app.includes(`from "${name}"`), `${name} is imported`)
 })

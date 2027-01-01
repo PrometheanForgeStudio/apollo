@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     # Data directory holding the SQLite database and settings file.
     data_dir: Path = Path(f"~/.local/share/{APP.slug}").expanduser()
 
+    # Folders of plugins being written, taken as they are at each start (`serve --plugin`).
+    # Several are separated as in PATH.
+    dev_plugins: str = ""
+
+    # Whether to install what app.json ships with. Off where nothing is to be fetched.
+    bundled_plugins: bool = True
+
     # SQLite database file (relative to data_dir).
     database_file: str = f"{APP.slug}.db"
 

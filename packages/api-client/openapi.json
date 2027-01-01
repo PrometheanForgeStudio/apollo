@@ -327,6 +327,26 @@
         }
       }
     },
+    "/api/system/restart": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Restart Server",
+        "description": "Starts the app again, for what only a start takes in. Jobs that run are stopped.",
+        "operationId": "restartServer",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "tags": [
@@ -12767,6 +12787,11 @@
               }
             ],
             "title": "Error"
+          },
+          "restart": {
+            "type": "boolean",
+            "title": "Restart",
+            "default": false
           }
         },
         "type": "object",
@@ -14128,6 +14153,21 @@
             "type": "string",
             "pattern": "^[a-z_][a-z0-9_]{0,63}$",
             "title": "Package"
+          },
+          "startup": {
+            "type": "boolean",
+            "title": "Startup",
+            "default": false
+          },
+          "imports": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z_][a-z0-9_]{0,63}$"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Imports",
+            "default": []
           }
         },
         "type": "object",

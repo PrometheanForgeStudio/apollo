@@ -1,5 +1,13 @@
 # Agent handoff
 
+## 2027-01-01: restructure, traditional plugins in place
+
+Branch `feat/restructure-finish`: `update-app` to template `6590451` (plugins draw new pages, are
+parts of the app, ship with it; `before_tool`; plugin translations). The example engine plugin has a
+web side and an e2e spec. Decided: `hephaestus` and `muse` become plugins loaded at runtime
+(`docs/PLAN_RESTRUCTURE.md` §3.7). Next: move `hephaestus` out, then `muse`, then `create-app`,
+`update-app` and `dionysus`.
+
 ## 2027-01-01: open edges after a mesh rebuild
 
 - Fixed: decimating the rebuilt skin could flatten a tiny loose piece, and `validate()` then left a

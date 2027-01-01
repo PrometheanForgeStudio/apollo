@@ -1,6 +1,6 @@
 # Plan: split Apollo into reusable projects
 
-State on 2026-12-31, at `d8a4f3c`. **Accepted by the owner; phases 0, 1 and 2 done; phase 3 done; phase 4 done.** `hephaestus`, `muse` and `dionysus` were created on
+State on 2026-12-31, at `d8a4f3c`. **Accepted by the owner; phases 0 to 5a done (5a on 2027-01-01).** `hephaestus`, `muse` and `dionysus` were created on
 2026-12-31, public and empty, set up like `apollo`.
 
 ## 1. Goal
@@ -239,6 +239,20 @@ which fixes problem 3. The engine gets an **app profile** (name, data folder, en
 schema prefix) injected by the app, so `apollo.asset/1`, `APOLLO_*` and `~/apollo` stay exactly as
 they are for Apollo.
 
+### 3.7 Plugins at runtime, not dependencies
+
+Decided by the owner, 2027-01-01: `hephaestus` and `muse` are **traditional plugins**, installed and
+loaded while the app runs, neither Git submodules nor package dependencies. An experiment moved the
+Runs page out into a plugin at its own address; what it needed is now in the template:
+
+- the app's modules shared with plugin scripts by name, so a page is not bundled with a second copy;
+- new addresses drawn by plugins, answered by the server and reached without a reload;
+- `server.startup`: a plugin that is a whole part of the app (routes under `/api`, tools,
+  lifespan), its packages imported by their own names; changing it takes a restart;
+- `plugins` in `app.json`, installed on first start, and `serve --plugin <folder>` while writing one.
+
+Database migrations of a plugin are not built: neither project has tables.
+
 ## 5. Order of work
 
 Boundaries are made and proven inside the existing repositories first. Code moves out last, because
@@ -253,7 +267,7 @@ a change across repositories costs several pull requests and a release.
 | 4. Server adapter and studio | generic routes and run store into `engine-server`; then `studio-server` with the two protocols of §3.3 | Apollo's OpenAPI is unchanged |
 | 5. Web packages | `app-shell`; `flow` in the template, then `flow-editor` on it with slots (problem 7); `studio-web`; assistant types (problem 6) | browser tests pass; the template draws the shell from packages |
 | 5a. Plugins | the manifest, install and approval, and the loaders of §3.6; `APOLLO_PLUGINS` keeps working | an example plugin adds a node, a model, a workflow and a page, fills a slot, replaces a page and reacts to a run, installed into a running app with no app code changed |
-| 6. Extract | create `hephaestus`, then `muse`, with history; tag releases; Apollo depends on them | a clean checkout of each builds without its neighbours |
+| 6. Extract | create `hephaestus`, then `muse`, each by a squash-merged pull request (owner, 2027-01-01: history stays in Apollo); each a plugin (§3.7); tag releases; Apollo ships them | a clean checkout of each builds without its neighbours, and the app runs with them installed as plugins |
 | 7. Proof | update `create-app` and `update-app`; create `dionysus` as a minimal video app | it is the template plus plugins: it makes a project, runs one video workflow and reviews the result, with no game package installed and no code copied |
 
 Each phase is several small squash-merged pull requests; `main` stays releasable. Splitting the
@@ -262,8 +276,8 @@ large modules happens when its package is moved, not as one sweep.
 ## 6. Sharing code between projects
 
 - Template packages are copied into each app and updated with `update-app`, as today.
-- `hephaestus` and `muse` are dependencies pinned to a Git tag. uv supports a subdirectory of a
-  repository; pnpm supports `#<ref>&path:`.
+- `hephaestus` and `muse` are plugins (§3.7), not package dependencies or submodules: an app
+  names them in `app.json`, pinned by the hash of their files.
 - **Tried (ADR 0013):** uv resolves workspace siblings from a Git tag. pnpm does not resolve
   `workspace:*` there, so the JavaScript packages of `hephaestus` and `muse` name template packages,
   and each other, as peer dependencies that the app provides. A Next.js build is not tried yet.

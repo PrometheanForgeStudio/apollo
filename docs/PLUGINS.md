@@ -38,9 +38,11 @@ with the engine, is read by the app's own packages.
   (`name==1.2.3`). See below.
 - `licence`: shown before approval.
 - `web.script`: a file of the plugin that the app runs in the browser.
-- `web.replaces`: the built-in pages it takes the place of, each ending in `/`. The plugins page
-  and the plugin page route cannot be taken.
+- `web.replaces`: the addresses it draws, each ending in `/`: built-in pages it takes the place
+  of, and new ones. The plugins page and the plugin page route cannot be taken.
+- `web.shared`: modules its script imports from an app or from another plugin (see below).
 - `server.package`: a folder of the plugin holding a Python package (see below).
+- `server.startup`, `server.imports`: for a plugin that is a part of the app (see below).
 - Other keys are allowed: each reader takes its own sections.
 
 ## Approval
@@ -86,20 +88,26 @@ register("hello", (plugin) => {
   plugin.menu({ page: "main", title: "Hello" }) // `icon` and `adminOnly` are optional
   plugin.slot("dashboard", Hello) // also "header", "page.top", "page.bottom"
   plugin.replace("/settings/users/", Hello) // only if listed in `web.replaces`
+  plugin.menu({ path: "/settings/users/", title: "People" }) // an entry for such an address
   plugin.extend("editor.node.menu", { title: "Hello" }) // a point the app names, see below
 })
 ```
 
-- **Shared with the app**, not bundled: `react`, `react-dom`, `@workspace/plugin-sdk` and the
-  `@workspace/ui/components` for badge, button, card, dialog, input, label, spinner, switch,
-  table, tabs, textarea and toast. Other `@workspace` imports are refused. `lucide-react` icons
-  and your own dependencies are bundled.
+- **Shared with the app**, not bundled: `react`, `react-dom`, `@workspace/plugin-sdk`, and
+  what [`shared.json`](../packages/plugin-sdk/src/shared.json) lists: `next/link`,
+  `next/navigation`, `react-i18next`, the API client, the app shell's hooks and helpers and most
+  `@workspace/ui/components`. Other `@workspace` imports are refused. `lucide-react` icons and
+  your own dependencies are bundled.
+- **Sharing more:** an app or a plugin gives its own modules to the plugins that load after it
+  with `window.PluginSDK.share(name, module)`. A script that imports one names it in
+  `web.shared`; a plugin that shares it is in `requires`. A module the app does not share stops
+  the script that asks for it.
 - `@workspace/plugin-sdk` also has `fetch` (the app's API, as the signed-in person),
   `useLanguage()` and `usePluginName()`.
 - **Styles:** Tailwind classes work, with the app's colours, radius and fonts, in light and dark.
   Every rule is scoped to the plugin, so `.hidden` or `body` in one cannot restyle the app.
-  Dialogs keep the plugin's styles; for a portal of your own, put
-  `data-plugin={usePluginName()}` on what it draws.
+  Dialogs, menus and other pop-ups of the shared components keep the plugin's styles; for a
+  portal of your own, put `data-plugin={usePluginName()}` on what it draws.
 - A class of yours also applies to app components you use, and can win over one of their
   responsive classes (`flex` over `sm:hidden`).
 - `register` takes the manifest's `name`. If the function given to it throws, nothing of the
@@ -109,6 +117,13 @@ register("hello", (plugin) => {
   a point nothing reads does nothing. In the app, `usePluginExtensions(point)` lists them with
   their plugin; draw a plugin's component inside `PluginContained`, and catch what its functions
   throw.
+- **Translations:** `plugin.translations({ en: {...}, de: {...} })` gives your strings by
+  language (a JSON file each, imported, works too). `useText()` is your `t`: `t("ask")`,
+  `t("greet", { name })`. A page or menu title that your strings have as a top-level key is
+  translated; any other is shown as written. What a language lacks falls back to `en`. The title
+  and description in `plugin.json` are not translated.
+- **New addresses:** the server sends a page of the app with your component in it. Links to one
+  stay in the app.
 - The server serves a file only while it is the one that was approved. A plugin loads after those
   it needs, and not at all without them.
 - Installing and removing take effect at once in that tab; other tabs on their next reload.
@@ -117,7 +132,7 @@ register("hello", (plugin) => {
 Without a build, a script can use the same things from `window.PluginSDK`
 ([`sdk.ts`](../packages/plugin-sdk/src/sdk.ts)).
 
-Not yet: a plugin's own translations, and types for editors outside the template.
+Not yet: types for editors outside the template.
 
 ## Server code
 
@@ -177,11 +192,84 @@ whose tool has a taken name does not load. Start names with the plugin's.
 ```
 
 Events are the audit log's actions (`user.create`, `plugins.install`, ...) and `job.succeeded`
-or `job.failed`, whose target is the job's title. The pattern may use `*`. A listener runs
+or `job.failed`, whose target is the job's title, and `tool.call` or `tool.stopped`, whose target
+is the tool. The pattern may use `*`. A listener runs
 after the fact on the plugin's own thread, so it cannot stop anything; one that raises is logged.
 
-Not yet: watching or stopping a tool call, slash commands and skills, background jobs, CLI
+### Tool calls
+
+```python
+    @plugin.before_tool("delete_*")
+    def keep(call: ToolCall) -> str | None:
+        if call.args.get("name") == "main":
+            return "main is kept"
+        return None
+```
+
+The function runs before a call of one of the app's or a plugin's tools, from the chat, its
+helpers or an agent connected over MCP, after any approval. `call` has `tool`, `args` (a copy) and
+`username`. Text returned stops the call and the assistant is told why; one that raises stops it
+too. The assistant's own built-in helpers (memory, plans, delegation), tools of outside MCP
+servers, and API routes an MCP token with full control calls directly are not asked about.
+
+Not yet: slash commands and skills, background jobs, CLI
 commands, websockets, routes without a sign-in, and database tables.
+
+## A part of the app
+
+With `"server": { "package": "notes", "startup": true }` the plugin is loaded as the app starts
+and may be a whole feature of it, like one in `prometheus.features`:
+
+```python
+from prometheus.plugin_api import Feature, ServerPlugin
+
+def register(plugin: ServerPlugin) -> None:
+    plugin.feature = Feature(routers=(router,), tools=(...), lifespan=running, setup=prepare)
+```
+
+Its routes keep their own addresses under `/api`, beside the app's, which they cannot take over.
+Installing, updating or removing it takes a restart of the app. The plugins page says so and,
+where the app was started with `serve`, has a button for it.
+
+`server.imports` lists more folders of the plugin that are Python packages. They and `package`
+are then imported by their own names (`import notes_engine`), from the approved files alone. A
+name Python already has is refused. A process the plugin starts itself does not check files:
+give it `plugin.root` for its path.
+
+A command line, or a job the app starts, is another process, which imports nothing of a plugin
+until it asks to:
+
+```python
+from prometheus import plugin_paths
+
+plugin_paths.add()  # then: import notes_engine
+```
+
+It needs only the standard library. In a job the app starts, it adds the plugins the app loaded;
+run by hand, the ones in the data folder whose files are as approved. A process started with
+`python -I` still has to call it.
+
+## Writing one
+
+```bash
+prometheus serve --plugin ../my-plugin    # repeat for more; or PROMETHEUS_DEV_PLUGINS
+```
+
+Takes the folder as it is at each start, installed and approved, with no tag to make. It runs
+with the app's rights: name only your own. It stays installed until removed. With `--reload` the
+app also starts again when a file of that folder changes.
+
+## Shipping plugins with an app
+
+`plugins` in `app.json` lists what the app installs itself as it first starts:
+
+```bash
+prometheus pin-plugin https://github.com/owner/notes v1.0.0   # prints the entry
+```
+
+Each is pinned by the hash of its files, so what is installed is what was read. A new `ref`
+updates it on the next start; one that someone removed stays removed until then. A plugin that
+could not be fetched is tried again at the next start.
 
 ## Python packages
 

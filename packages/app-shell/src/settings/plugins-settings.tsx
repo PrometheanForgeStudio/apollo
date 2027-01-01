@@ -65,6 +65,7 @@ function Part({ part }: { part: Omit<Plan, "hash" | "also" | "missing"> }) {
         <p>{t("plugins.licence", { licence: part.licence })}</p>
       ) : null}
       {part.server ? <p>{t("plugins.server")}</p> : null}
+      {part.server?.startup ? <p>{t("plugins.restart")}</p> : null}
       {part.other?.length ? (
         <p>{t("plugins.other", { parts: part.other.join(", ") })}</p>
       ) : null}
@@ -90,6 +91,9 @@ export function PluginsSettings() {
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const [looking, setLooking] = React.useState(false)
   const [asked, setAsked] = React.useState<Asked | null>(null)
+  // A removed part of the app is not listed, and still runs until the app starts again.
+  const [removed, setRemoved] = React.useState(false)
+  const [restarting, setRestarting] = React.useState(false)
 
   const load = React.useCallback(async () => {
     const { data, error } = await api.GET("/api/plugins")
@@ -109,6 +113,23 @@ export function PluginsSettings() {
       title: t("plugins.failed"),
       description: errorMessage(error, ""),
     })
+
+  async function restart() {
+    setRestarting(true)
+    const { error } = await api.POST("/api/system/restart")
+    if (error) {
+      setRestarting(false)
+      return failed(error)
+    }
+    // Time for the server to stop answering, then wait for it to answer again.
+    for (let tries = 0; tries < 60; tries++) {
+      await new Promise((done) => setTimeout(done, 1500))
+      const back = await fetch("/api/auth/status").catch(() => null)
+      if (back?.ok) return window.location.reload()
+    }
+    setRestarting(false)
+    failed(null)
+  }
 
   async function look(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -144,6 +165,9 @@ export function PluginsSettings() {
         type: "success",
         title: t("plugins.installed", { name: asked.plan.title }),
       })
+    // What is part of the app stays until it starts again, and a removed one is not listed.
+    else if (asked.what === "remove" && asked.plugin.server?.startup)
+      setRemoved(true)
     await Promise.all([load(), refreshPlugins()])
   }
 
@@ -188,6 +212,21 @@ export function PluginsSettings() {
           </Button>
         </form>
 
+        {removed || plugins?.some((plugin) => plugin.restart) ? (
+          <Item variant="muted">
+            <ItemContent>
+              <ItemTitle>{t("plugins.restart")}</ItemTitle>
+              <ItemDescription>{t("plugins.restartStops")}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button size="sm" disabled={restarting} onClick={() => void restart()}>
+                {restarting ? <Spinner data-icon="inline-start" /> : null}
+                {t("plugins.restartNow")}
+              </Button>
+            </ItemActions>
+          </Item>
+        ) : null}
+
         {loadError ? (
           <p className="text-sm text-destructive">{loadError}</p>
         ) : !plugins ? (
@@ -203,6 +242,9 @@ export function PluginsSettings() {
                   <Badge variant="secondary">{plugin.version}</Badge>
                   {plugin.state === "changed" ? (
                     <Badge variant="destructive">{t("plugins.changed")}</Badge>
+                  ) : null}
+                  {plugin.restart ? (
+                    <Badge variant="outline">{t("plugins.restart")}</Badge>
                   ) : null}
                 </ItemTitle>
                 <ItemDescription className="break-all">

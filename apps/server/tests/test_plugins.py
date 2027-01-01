@@ -1,15 +1,25 @@
+import asyncio
 import json
+import os
 import subprocess
+import sys
 import time
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from conftest import ADMIN, add_user
 from fastapi.testclient import TestClient
+from pydantic_ai import Agent, FunctionToolset, RunContext
+from pydantic_ai.models.test import TestModel
+from pydantic_ai.usage import RunUsage
 
+from prometheus import plugin_paths, plugins, restart
 from prometheus.config import Settings
+from prometheus.identity import APP
 from prometheus.main import create_app
+from prometheus.tooling import ToolContext
 
 
 def git(repo: Path, *args: str) -> None:
@@ -139,6 +149,28 @@ def test_web_files_are_served_only_as_approved(admin: TestClient, tmp_path: Path
     (tmp_path / "data" / "plugins" / "page" / "web" / "index.js").write_text("// other")
     assert admin.get("/api/plugins/web").json() == []
     assert admin.get("/api/plugins/page/files/web/index.js").status_code == 404
+
+
+def test_an_address_a_plugin_draws_is_not_missing(tmp_path: Path) -> None:
+    web = tmp_path / "web-app"
+    web.mkdir()
+    (web / "index.html").write_text("home")
+    (web / "404.html").write_text("not found")
+    (web / "p" / "at").mkdir(parents=True)
+    (web / "p" / "at" / "index.html").write_text("plugin's page")
+    app = create_app(Settings(data_dir=tmp_path / "data", web_dir=web))
+    repo = tmp_path / "page"
+    publish_web(repo, replaces=["/runs/"])
+    with TestClient(app) as client:
+        res = client.post("/api/auth/setup", json=ADMIN)
+        client.headers["X-CSRF-Token"] = res.json()["csrf_token"]
+        assert client.get("/runs/").status_code == 404
+        assert add(client, repo).status_code == 204
+        for address in ("/runs/", "/runs"):
+            answer = client.get(address)
+            assert (answer.status_code, answer.text) == (200, "plugin's page"), address
+        assert client.get("/other/").status_code == 404
+        assert client.get("/").text == "home"
 
 
 def test_web_plugins_load_after_what_they_need(admin: TestClient, tmp_path: Path) -> None:
@@ -453,3 +485,201 @@ def test_python_packages_come_with_the_plugin(
     assert (installed_to / "plugin_word.py").is_file()
     assert admin.delete("/api/plugins/needy").status_code == 204
     assert not installed_to.exists()
+
+
+GUARD = """
+def register(plugin):
+    @plugin.tool
+    def hello_echo(word: str) -> str:
+        return word
+
+    @plugin.before_tool("hello_*")
+    def guard(call):
+        if call.args["word"] == "broken":
+            raise RuntimeError("no")
+        return "not that word" if call.args["word"] == "stop" else None
+
+    @plugin.on("tool.*")
+    def heard(event):
+        with open(plugin.data_dir / "events", "a") as out:
+            out.write(f"{event.name} {event.target}\\n")
+"""
+
+
+def test_a_plugin_watches_and_stops_tool_calls(admin: TestClient, tmp_path: Path) -> None:
+    repo = tmp_path / "hello"
+    publish_server(repo, GUARD)
+    assert add(admin, repo).status_code == 204
+    (echo,) = [tool for tool in admin.app.state.tools if tool.name == "hello_echo"]
+    context = ToolContext(admin.app.state.db.engine, 1, "admin", tmp_path)
+
+    def call(word: str) -> str:
+        run = RunContext(deps=context, model=TestModel(), usage=RunUsage())
+        return asyncio.run(echo.function_schema.call({"word": word}, run))
+
+    assert call("fine") == "fine"
+    assert call("stop") == "The call was stopped: not that word (plugin hello)"
+    assert "could not check it" in call("broken")
+    events = tmp_path / "data" / "plugin-data" / "hello" / "events"
+    assert heard(events, "tool.stopped hello_echo\n")
+    assert events.read_text().startswith("tool.call hello_echo\n")
+    # The chat's own way to it: an agent running the tool.
+    events.unlink()
+    agent = Agent(TestModel(call_tools=["hello_echo"]), deps_type=ToolContext)
+    agent.run_sync("go", deps=context, toolsets=[FunctionToolset([echo])])
+    assert heard(events, "tool.call hello_echo\n")
+    assert admin.delete("/api/plugins/hello").status_code == 204
+
+
+PART = """
+from fastapi import APIRouter
+
+from prometheus.plugin_api import Feature, ServerPlugin
+
+from engine_of_part import WORD
+
+router = APIRouter(prefix="/part", tags=["part"])
+
+
+@router.get("/word")
+def word() -> str:
+    return WORD
+
+
+def register(plugin: ServerPlugin) -> None:
+    plugin.feature = Feature(routers=(router,))
+"""
+
+
+def publish_part(repo: Path, tag: str = "v1", word: str = "one", **server: object) -> None:
+    for package, code in (("part_of_app", PART), ("engine_of_part", f"WORD = {word!r}\n")):
+        (repo / package).mkdir(parents=True, exist_ok=True)
+        (repo / package / "__init__.py").write_text(code)
+    server = {"package": "part_of_app", "imports": ["engine_of_part"], "startup": True, **server}
+    publish(repo, tag, server=server)
+
+
+def signed_in(client: TestClient) -> TestClient:
+    res = client.post("/api/auth/setup", json=ADMIN)
+    if res.status_code != 201:
+        res = client.post("/api/auth/login", json=ADMIN)
+    client.headers["X-CSRF-Token"] = res.json()["csrf_token"]
+    return client
+
+
+def test_a_plugin_can_be_a_part_of_the_app(tmp_path: Path) -> None:
+    settings = Settings(data_dir=tmp_path / "data")
+    repo = tmp_path / "part"
+    publish_part(repo)
+    with TestClient(create_app(settings)) as client:
+        signed_in(client)
+        assert add(client, repo).status_code == 204
+        [installed] = client.get("/api/plugins").json()
+        assert (installed["restart"], installed["error"]) == (True, None)
+        assert client.get("/api/part/word").status_code == 404
+
+    with TestClient(create_app(settings)) as client:
+        signed_in(client)
+        assert client.get("/api/plugins").json()[0]["restart"] is False
+        assert client.get("/api/part/word").json() == "one"
+        client.cookies.clear()
+        assert client.get("/api/part/word").status_code == 401
+
+        signed_in(client)
+        publish_part(repo, "v2", word="two")
+        assert add(client, repo, "v2").status_code == 204
+        assert client.get("/api/plugins").json()[0]["restart"] is True
+        assert client.get("/api/part/word").json() == "one"  # until it starts again
+    assert "engine_of_part" not in sys.modules
+
+
+def test_a_part_of_the_app_takes_no_name_that_is_taken(tmp_path: Path) -> None:
+    settings = Settings(data_dir=tmp_path / "data")
+    repo = tmp_path / "part"
+    (repo / "json").mkdir(parents=True)
+    (repo / "json" / "__init__.py").write_text("")
+    publish_part(repo, imports=["json"])
+    with TestClient(create_app(settings)) as client:
+        add(signed_in(client), repo)
+    with TestClient(create_app(settings)) as client:
+        [installed] = signed_in(client).get("/api/plugins").json()
+        assert "json" in installed["error"]
+
+
+def test_what_the_app_ships_with_is_installed_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path
+) -> None:
+    pinned = plugins.inspect(tmp_path / "elsewhere", str(repo), "v1").hash
+    entry = {"address": str(repo), "ref": "v1", "hash": "0" * 64}
+    monkeypatch.setattr("prometheus.main.APP", replace(APP, plugins=[entry]))
+    settings = Settings(data_dir=tmp_path / "data")
+    create_app(settings)
+    assert plugins.installed(settings.data_dir) == []  # not the files it was made with
+    entry["hash"] = pinned
+    create_app(settings)
+    assert [p.name for p in plugins.installed(settings.data_dir)] == ["hello"]
+    plugins.remove(settings.data_dir, "hello")
+    create_app(settings)
+    assert plugins.installed(settings.data_dir) == []  # what someone removed stays removed
+
+
+def test_a_plugin_being_written_is_run_from_its_folder(tmp_path: Path) -> None:
+    folder = tmp_path / "part"
+    publish_part(folder)
+    settings = Settings(data_dir=tmp_path / "data", dev_plugins=str(folder))
+    with TestClient(create_app(settings)) as client:
+        assert signed_in(client).get("/api/part/word").json() == "one"
+    (folder / "engine_of_part" / "__init__.py").write_text("WORD = 'edited'")
+    with TestClient(create_app(settings)) as client:
+        assert signed_in(client).get("/api/part/word").json() == "edited"
+
+
+def test_another_process_can_import_what_a_part_of_the_app_brings(tmp_path: Path) -> None:
+    folder = tmp_path / "part"
+    publish_part(folder)
+    data = tmp_path / "data"
+    script = "from prometheus import plugin_paths; plugin_paths.add(); import engine_of_part as e"
+    script += "; print(e.WORD)"
+
+    def run(env: dict[str, str]) -> str:
+        done = subprocess.run(
+            [sys.executable, "-c", script],
+            env={**env, f"{APP.env_prefix}DATA_DIR": str(data)},
+            capture_output=True,
+            text=True,
+        )
+        return done.stdout.strip()
+
+    clean = {k: v for k, v in os.environ.items() if k != plugin_paths.ENV}
+    with TestClient(create_app(Settings(data_dir=data, dev_plugins=str(folder)))) as client:
+        assert run(dict(os.environ)) == "one"  # started by the app
+        assert run(clean) == "one"  # by hand
+        # Nothing written beside the plugin's files, which would have turned it off.
+        assert signed_in(client).get("/api/plugins").json()[0]["state"] == "approved"
+    assert plugin_paths.ENV not in os.environ
+    (data / "plugins" / "part" / "engine_of_part" / "__init__.py").write_text("WORD = 'changed'")
+    assert run(clean) == ""  # only files as they were approved
+
+
+def test_an_admin_restarts_the_app(admin: TestClient) -> None:
+    assert admin.post("/api/system/restart").status_code == 409  # nothing here to start again
+    stopped = []
+    restart.on_request(lambda: stopped.append(True))
+    try:
+        assert add_user(admin, "alice").post("/api/system/restart").status_code == 403
+        assert admin.post("/api/system/restart").status_code == 202
+        assert stopped == [True]
+    finally:
+        restart.on_request(None)
+
+
+def test_a_missing_shipped_plugin_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    entry = {"address": str(tmp_path / "gone"), "ref": "v1", "hash": "0" * 64}
+    monkeypatch.setattr("prometheus.main.APP", replace(APP, plugins=[entry]))
+
+    def needs_it(ids: object) -> list:
+        raise ModuleNotFoundError("No module named 'engine'")
+
+    monkeypatch.setattr("prometheus.main.features.load", needs_it)
+    with pytest.raises(RuntimeError, match="gone"):
+        create_app(Settings(data_dir=tmp_path / "data"))

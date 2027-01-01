@@ -1,7 +1,7 @@
 import * as React from "react"
 import { SparklesIcon } from "lucide-react"
 
-import { fetch, register } from "@workspace/plugin-sdk"
+import { fetch, register, useText } from "@workspace/plugin-sdk"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import {
@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/dialog"
 
 function Hello() {
+  const t = useText()
   const [said, setSaid] = React.useState("")
   async function greet() {
     const response = await fetch("/api/plugins/hello/greet", { method: "POST" })
@@ -23,7 +24,7 @@ function Hello() {
     <div className="flex flex-col items-start gap-4">
       <p className="hello-banner rounded-lg p-4 text-lg font-semibold">Hello</p>
       <Button variant="outline" onClick={() => void greet()}>
-        Ask the server
+        {t("ask")}
       </Button>
       <p>{said}</p>
       <Dialog>
@@ -40,6 +41,10 @@ function Hello() {
 }
 
 register("hello", (plugin) => {
+  plugin.translations({
+    en: { ask: "Ask the server", Hello: "Hello" },
+    de: { ask: "Server fragen", Hello: "Hallo" },
+  })
   plugin.page("main", { title: "Hello", component: Hello })
   plugin.menu({ page: "main", title: "Hello" })
   plugin.slot("dashboard", () => (

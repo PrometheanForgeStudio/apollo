@@ -35,11 +35,19 @@ function Entries({ isAdmin }: { isAdmin: boolean }) {
                 <SidebarMenuButton
                   tooltip={entry.title}
                   isActive={
-                    onPluginPage &&
-                    search.get("plugin") === entry.plugin &&
-                    search.get("page") === entry.page
+                    entry.path
+                      ? pathname.replace(/\/?$/, "/") === entry.path
+                      : onPluginPage &&
+                        search.get("plugin") === entry.plugin &&
+                        search.get("page") === entry.page
                   }
-                  render={<Link href={entry.url} />}
+                  // Next has nothing to fetch ahead for an address a plugin draws.
+                  render={
+                    <Link
+                      href={entry.url}
+                      prefetch={entry.path ? false : undefined}
+                    />
+                  }
                 >
                   <Icon />
                   <span>{entry.title}</span>

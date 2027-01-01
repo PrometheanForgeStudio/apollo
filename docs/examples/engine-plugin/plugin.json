@@ -2,8 +2,9 @@
   "name": "words",
   "title": "Words",
   "version": "1.0.0",
-  "description": "An example engine plugin: a node, a model, a workflow and a listener.",
+  "description": "An example engine plugin: a node, a model, a workflow, a page and a listener.",
   "sdk": 1,
   "engine": { "nodes": "nodes", "models": "models", "workflows": "workflows" },
-  "server": { "package": "server" }
+  "server": { "package": "server" },
+  "web": { "script": "web/index.js", "style": "web/index.css", "replaces": ["/quick-tasks/"] }
 }

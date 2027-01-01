@@ -189,6 +189,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/system/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restart Server
+         * @description Starts the app again, for what only a start takes in. Jobs that run are stopped.
+         */
+        post: operations["restartServer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -3949,6 +3969,11 @@ export interface components {
             state: "approved" | "changed";
             /** Error */
             error?: string | null;
+            /**
+             * Restart
+             * @default false
+             */
+            restart: boolean;
         };
         /** IntegrationIn */
         IntegrationIn: {
@@ -4443,6 +4468,16 @@ export interface components {
         PluginServer: {
             /** Package */
             package: string;
+            /**
+             * Startup
+             * @default false
+             */
+            startup: boolean;
+            /**
+             * Imports
+             * @default []
+             */
+            imports: string[];
         };
         /** PluginSource */
         PluginSource: {
@@ -5300,6 +5335,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Version"];
+                };
+            };
+        };
+    };
+    restartServer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import prometheus
@@ -20,6 +20,8 @@ class AppIdentity:
     """GitHub "owner/name", for the help link and update checks."""
     features: list[str]
     """The optional features that are on (see prometheus.features)."""
+    plugins: list[dict[str, str]] = field(default_factory=list)
+    """The plugins it ships with: `{address, ref, hash}` (see prometheus.plugins.bundled)."""
 
     @property
     def env_prefix(self) -> str:

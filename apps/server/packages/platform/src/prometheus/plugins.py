@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import shutil
@@ -42,6 +43,8 @@ PYTHON_PIN = r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?==[A-Za-z0-9.+!
 WEB_PATH = r"^/(?:[a-z0-9-]+/)*$"
 # Where a plugin is removed, and where plugin pages are shown: no plugin takes these.
 KEPT_PAGES = {"/settings/plugins/", "/p/"}
+
+log = logging.getLogger(__name__)
 
 _lock = threading.Lock()
 
@@ -76,6 +79,14 @@ class PluginServer(BaseModel):
 
     package: str = Field(pattern=r"^[a-z_][a-z0-9_]{0,63}$")
     """A folder of the plugin holding a Python package with `register(plugin)`."""
+    startup: bool = False
+    """Loaded as the app starts, as one of its own parts: `register` may give it a `Feature`,
+    and a change takes a restart."""
+    imports: list[Annotated[str, Field(pattern=r"^[a-z_][a-z0-9_]{0,63}$")]] = Field(
+        default=[], max_length=20
+    )
+    """More folders of Python packages, which with `package` are imported by their own names.
+    Only for a plugin loaded at startup."""
 
 
 class PluginPython(BaseModel):
@@ -111,6 +122,8 @@ class InstalledPlugin(PluginManifest):
     state: Literal["approved", "changed"]
     error: str | None = None
     """Why its server part did not start."""
+    restart: bool = False
+    """The app has to start again to run its server part as it is now."""
 
 
 class PluginWebEntry(PluginWeb):
@@ -238,6 +251,12 @@ def _manifest(root: Path) -> PluginManifest:
             raise PluginError(f"{MANIFEST}: web.replaces: {min(taken)} cannot be replaced")
     if (server := manifest.server) and not (root / server.package / "__init__.py").is_file():
         raise PluginError(f"{MANIFEST}: server.package: {server.package} has no __init__.py")
+    if server and server.imports:
+        if not server.startup:
+            raise PluginError(f"{MANIFEST}: server.imports: only with server.startup")
+        for package in server.imports:
+            if not (root / package / "__init__.py").is_file():
+                raise PluginError(f"{MANIFEST}: server.imports: {package} has no __init__.py")
     return manifest
 
 
@@ -605,12 +624,70 @@ def remove(data_dir: Path, name: str) -> None:
     with _lock:
         _known(data_dir, name)
         users = [
-            p.title
-            for p in installed(data_dir)
-            if any(need.name == name for need in p.requires)
+            p.title for p in installed(data_dir) if any(need.name == name for need in p.requires)
         ]
         if users:
             raise PluginError(f"{', '.join(users)} needs it")
         _remove(folder(data_dir) / name)
         _remove(packages(data_dir, name))
         (folder(data_dir) / f"{name}.json").unlink()
+
+
+LEFT_OUT = shutil.ignore_patterns(".git", "node_modules", "__pycache__", ".venv")
+
+
+def link(data_dir: Path, source: Path) -> str:
+    """For whoever is writing a plugin: takes it from a folder as it is now, approved, with no
+    tag to make. Only what starts the server names the folder. Returns the plugin's name."""
+    source = source.expanduser().resolve()
+    with _lock:
+        staging = folder(data_dir) / ".staging"
+        _remove(staging)
+        shutil.copytree(source, staging / "files", ignore=LEFT_OUT, symlinks=True)
+        manifest = _manifest(staging / "files")
+        name = manifest.name
+        before = _records(data_dir).get(name)
+        python = before and PluginManifest.model_validate(before["manifest"]).python
+        if manifest.python != python:
+            _install_python(manifest, staging / "packages")
+            _put_packages(data_dir, name, staging / "packages")
+        target = folder(data_dir) / name
+        _remove(target)
+        (staging / "files").rename(target)
+        _record(data_dir, manifest, target, {"address": str(source), "ref": "dev", "commit": ""})
+        _remove(staging)
+        return name
+
+
+def bundled(data_dir: Path, wanted: list[dict[str, str]]) -> list[str]:
+    """Installs what the app ships with (`plugins` in app.json), each pinned by the hash of its
+    files. Once for each `ref`: a plugin someone removes stays removed until the app ships
+    another one. Returns why any was not installed."""
+    state = data_dir / "plugins-bundled.json"
+    try:
+        done = json.loads(state.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        done = {}
+    failed = []
+    for entry in wanted:
+        address, ref = entry["address"], entry["ref"]
+        if done.get(address) == ref:
+            continue
+        try:
+            plan = inspect(data_dir, address, ref)
+            if plan.hash != entry["hash"]:
+                raise PluginError("Its files are not the ones the app was made with")
+            newer = plan.installed_version and _numbers(plan.installed_version) > _numbers(
+                plan.version
+            )
+            if not newer:
+                install(data_dir, plan.hash)
+        except (PluginError, OSError) as exc:
+            # Tried again at the next start.
+            log.exception("The bundled plugin at %s was not installed", address)
+            failed.append(f"{address} ({ref}): {exc}")
+            continue
+        done[address] = ref
+        data_dir.mkdir(parents=True, exist_ok=True)
+        state.write_text(json.dumps(done, indent=2), encoding="utf-8")
+    return failed

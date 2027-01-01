@@ -1,5 +1,6 @@
 """A run's steps inside the pipeline's sandbox."""
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -29,7 +30,14 @@ def wrap(
     tmp.mkdir(exist_ok=True)
     access.write += [access.home, tmp]  # the last is what sandbox.py makes the temporary folder
     settings = pipeline_settings()
-    script = settings.pipeline_dir.parent / "hephaestus" / "src" / "hephaestus" / "sandbox.py"
+    # Found where this process has it, a plugin's folder among them, else in the repository.
+    found = importlib.util.find_spec("hephaestus")
+    engine_code = (
+        Path(found.origin).parent
+        if found and found.origin
+        else settings.pipeline_dir.parent / "hephaestus" / "src" / "hephaestus"
+    )
+    script = engine_code / "sandbox.py"
     wrap = [settings.python, "-I", str(script)]
     if access.window:
         wrap.append("--window")

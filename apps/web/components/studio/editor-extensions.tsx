@@ -9,6 +9,7 @@ import type { EditorExtensions } from "@workspace/flow-editor/extensions"
 import {
   PluginContained,
   usePluginExtensions,
+  usePluginTitles,
 } from "@workspace/plugin-sdk/host"
 import { failed } from "@workspace/studio-web/ui"
 
@@ -66,11 +67,12 @@ export function useEditorExtensions(): EditorExtensions {
   const bodies = usePoint("editor.node.body", BODY)
   const widgets = usePoint("editor.node.widget", WIDGET)
   const listeners = usePoint("editor.events", LISTENER)
+  const translated = usePluginTitles()
   return React.useMemo(
     () => ({
       nodeMenu: menu.map(({ plugin, item, key }) => ({
         key,
-        title: item.title as string,
+        title: translated(plugin, item.title as string),
         icon: item.icon as Icon | undefined,
         types: Array.isArray(item.types) ? (item.types as string[]) : undefined,
         run: (node) =>
@@ -78,7 +80,7 @@ export function useEditorExtensions(): EditorExtensions {
       })),
       toolbar: toolbar.map(({ plugin, item, key }) => ({
         key,
-        title: item.title as string,
+        title: translated(plugin, item.title as string),
         icon: item.icon as Icon | undefined,
         run: (graph) =>
           guarded(plugin, () =>
@@ -102,6 +104,6 @@ export function useEditorExtensions(): EditorExtensions {
             )
         : undefined,
     }),
-    [menu, toolbar, bodies, widgets, listeners]
+    [menu, toolbar, bodies, widgets, listeners, translated]
   )
 }

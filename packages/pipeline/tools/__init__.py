@@ -19,6 +19,13 @@ from pathlib import Path
 _PACKAGES = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_PACKAGES / name / "src") for name in ("hephaestus", "muse", "apollo")]
 
+# What plugins bring (the engine, once it is one). `prometheus`, which finds them, is the
+# server's; at the end of the path, so that nothing here is replaced.
+sys.path += [str(_PACKAGES.parent / "apps/server" / src) for src in ("packages/platform/src", "src")]
+from prometheus import plugin_paths  # noqa: E402
+
+plugin_paths.add()
+
 from tools._alias import install  # noqa: E402
 
 install()

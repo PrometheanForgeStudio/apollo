@@ -10,6 +10,7 @@ import { FeatureGate } from "@workspace/app-shell/feature-gate"
 import { OnboardingRedirect } from "@workspace/app-shell/onboarding/onboarding-redirect"
 import { SiteHeader } from "@workspace/app-shell/site-header"
 import { useShell } from "@workspace/app-shell/shell"
+import "@workspace/app-shell/shared-modules"
 import {
   PluginLoader,
   PluginSlot,

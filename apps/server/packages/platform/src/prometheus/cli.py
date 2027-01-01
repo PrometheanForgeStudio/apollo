@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import getpass
 import json
 import os
@@ -14,6 +15,7 @@ from pathlib import Path
 import uvicorn
 
 import prometheus
+from prometheus import restart
 from prometheus.config import Settings
 from prometheus.identity import APP
 
@@ -28,6 +30,18 @@ def _parser() -> argparse.ArgumentParser:
         "--data-dir", type=Path, help=f"folder for the database ({APP.env_prefix}DATA_DIR)"
     )
     serve.add_argument("--reload", action="store_true", help="restart on code changes")
+    serve.add_argument(
+        "--plugin",
+        action="append",
+        type=Path,
+        metavar="FOLDER",
+        help=f"run a plugin being written, from its folder ({APP.env_prefix}DEV_PLUGINS)",
+    )
+    pin = commands.add_parser(
+        "pin-plugin", help="print what app.json says to ship with a plugin, after reading it"
+    )
+    pin.add_argument("address", help="its Git repository")
+    pin.add_argument("ref", help="a tag or a commit")
     reset = commands.add_parser(
         "reset-password", help="set a user's password, for when nobody can sign in"
     )
@@ -47,7 +61,8 @@ def _openapi(output: Path | None) -> int:
     # Building the app migrates a database: give it a throwaway one.
     with tempfile.TemporaryDirectory() as data_dir:
         # Every feature: the typed client must cover the ones this app has off, too.
-        app = create_app(Settings(data_dir=Path(data_dir)), enabled=features.available())
+        settings = Settings(data_dir=Path(data_dir), bundled_plugins=False)
+        app = create_app(settings, enabled=features.available())
         spec = app.openapi()
         app.state.db.engine.dispose()
     # A fixed version, so a release bump doesn't make the generated client stale.
@@ -110,12 +125,30 @@ def _reset_password(username: str, data_dir: Path | None) -> int:
     return 0
 
 
+def _pin_plugin(address: str, ref: str) -> int:
+    from prometheus import plugins
+
+    with tempfile.TemporaryDirectory() as data_dir:
+        try:
+            plan = plugins.inspect(Path(data_dir), address, ref)
+        except plugins.PluginError as error:
+            print(error, file=sys.stderr)
+            return 1
+    print(json.dumps({"address": address, "ref": ref, "hash": plan.hash}))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "openapi":
         return _openapi(args.output)
     if args.command == "reset-password":
         return _reset_password(args.username, args.data_dir)
+    if args.command == "pin-plugin":
+        return _pin_plugin(args.address, args.ref)
+    if args.plugin:
+        folders = os.pathsep.join(str(folder.resolve()) for folder in args.plugin)
+        os.environ[f"{APP.env_prefix}DEV_PLUGINS"] = folders
     # The app is built by uvicorn, in a child process with --reload: the environment is
     # what reaches it.
     for name in ("host", "port", "data_dir"):
@@ -123,16 +156,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         if value is not None:
             os.environ[f"{APP.env_prefix}{name.upper()}"] = str(value)
     settings = Settings()
-    uvicorn.run(
-        "prometheus.main:create_app",
+    options: dict = dict(
+        app="prometheus.main:create_app",
         factory=True,
         host=settings.host,
         port=settings.port,
         # An open event stream would otherwise hold up shutdown until its job ends.
         timeout_graceful_shutdown=5,
-        reload=args.reload,
-        reload_dirs=list(prometheus.__path__) if args.reload else None,
     )
+    if args.reload:
+        # A plugin being written is taken anew with the app's own code, web files too.
+        plugins = [folder for folder in settings.dev_plugins.split(os.pathsep) if folder]
+        uvicorn.run(
+            **options,
+            reload=True,
+            reload_dirs=[*prometheus.__path__, *plugins],
+            reload_includes=["*.py", "*.js", "*.css", "*.json"],
+        )
+    else:
+        server = uvicorn.Server(uvicorn.Config(**options))
+        restart.on_request(lambda: setattr(server, "should_exit", True))
+        with contextlib.suppress(KeyboardInterrupt):
+            server.run()
+        restart.again(sys.argv[1:] if argv is None else argv)
+        restart.on_request(None)
+        if not server.started:
+            return 3  # as uvicorn.run does
     return 0
 
 

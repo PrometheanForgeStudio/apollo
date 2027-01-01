@@ -23,7 +23,8 @@ the engine. Its `plugin.json` names folders of its own:
 Only a plugin whose files are exactly those approved, with the plugins it needs, is used. A model
 runs in the engine's process with your permissions; a node pack runs in its own, as always.
 The engine looks in `APOLLO_PLUGIN_DIR`, which Apollo sets to `<data>/plugins`.
-[`examples/engine-plugin`](examples/engine-plugin) is a whole one.
+[`examples/engine-plugin`](examples/engine-plugin) is a whole one, with a page, a dashboard card
+and a replaced page too; build its web code first (`pnpm build-plugin docs/examples/engine-plugin`).
 
 Finished runs are events for a plugin's server part: `@plugin.on("run.*")` hears
 `run.completed`, `run.failed`, `run.cancelled` and `run.lost`, whose target is the run's title: the
@@ -52,7 +53,8 @@ A plugin's web code (`docs/PLUGINS.md`, Web code) adds to the editor with
 like any other: it can be undone, and the graph is checked. An event is `{ type: "added" | "removed",
 node }`, `{ type: "connected", source, sourcePort, target, targetPort }` or `{ type: "run", node,
 status }`; an undo says them too. What a function or component throws is shown and stays with the
-plugin. An item that lacks something is left out, with a message in the browser's console.
+plugin. An item that lacks something is left out, with a message in the browser's console. A
+`title` is translated like a page's (`docs/PLUGINS.md`, Translations).
 
 Not yet: sidebar tabs (the editor has no sidebar), entries in the canvas's own right-click menu
 (it opens the node wheel; use a toolbar button), and hearing about node types being defined.

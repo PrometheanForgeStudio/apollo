@@ -24,6 +24,8 @@ import { toast } from "@workspace/ui/components/toast"
 
 import { PluginDialogContent, usePluginName } from "@workspace/plugin-sdk/name"
 import { register } from "@workspace/plugin-sdk/registry"
+import { requireShared, share } from "@workspace/plugin-sdk/shared"
+import { useText } from "@workspace/plugin-sdk/text"
 
 /** The app's language, such as "pt-BR". */
 function useLanguage(): string {
@@ -60,8 +62,11 @@ export const SDK = {
   toast,
   useLanguage,
   usePluginName,
+  useText,
   fetch: apiFetch,
   register,
+  share,
+  require: requireShared,
 }
 
 export type PluginSDK = typeof SDK
