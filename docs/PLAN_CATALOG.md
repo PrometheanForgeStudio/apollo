@@ -303,6 +303,12 @@ Limits of an agent step:
 - Apollo checks the outputs' types; a result is a new version marked `generated`.
 - After an update, an action whose skill changed is marked untested until it has run again.
 
+Built (2027-01-02): an action is a project workflow `action-<name>`, which the assistant writes with
+`create_action` after a person approves, and Quick tasks shows it as a form. Inputs are text and
+files; outputs are the first file of each kind. Not built: its own palette node, several files of
+one kind, script-only actions, and marking an action untested after its skill changed. A run whose
+agent wrote no file of the kind asked for still completes, with no result (that needs muse).
+
 ### 7.1 Limits this removes
 
 | Limit | Fix |

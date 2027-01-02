@@ -23,8 +23,24 @@ export default function LabsPage() {
   const { data, error } = useStudio<{ templates: LabTemplate[] }>(
     "/workflow-templates"
   )
+  const saved = useStudio<{ workflows: { id: string; label: string }[] }>(
+    "/workflows"
+  )
   const [open, setOpen] = React.useState<LabTemplate | null>(null)
-  const labs = (data?.templates ?? []).filter((x) => x.id.startsWith("guided-"))
+  // The project's actions, made from skills, then the guided templates.
+  const actions = (saved.data?.workflows ?? [])
+    .filter((x) => x.id.startsWith("action-"))
+    .map((x) => ({
+      id: x.id,
+      category: "other",
+      title: x.label,
+      description: t("labs.action"),
+      from: `/workflows/${x.id}`,
+    }))
+  const labs: LabTemplate[] = [
+    ...actions,
+    ...(data?.templates ?? []).filter((x) => x.id.startsWith("guided-")),
+  ]
 
   if (open)
     return (
@@ -48,7 +64,7 @@ export default function LabsPage() {
         title={t("labs.heading")}
         description={t("labs.description")}
       />
-      <Problem error={error} />
+      <Problem error={error ?? saved.error} />
       {data && !labs.length ? <Muted>{t("labs.none")}</Muted> : null}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {labs.map((lab) => (
@@ -68,6 +84,7 @@ export default function LabsPage() {
           </Card>
         ))}
       </div>
+      <Muted>{t("labs.ask")}</Muted>
       <Muted>
         <Link href="/workflows/" className="underline">
           {t("labs.graphs")}

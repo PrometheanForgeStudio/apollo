@@ -104,6 +104,14 @@ web side and an e2e spec. Decided: `hephaestus` and `muse` become plugins loaded
 - Quads were tried and dropped: on two real Pixal3D meshes QuadriFlow cut off parts (up to 6 cm on
   an 0.87 m crate), and QuadWild (ReQuad 0.11.3) could not get near a 20k-triangle budget.
 
+## 2027-01-02: actions (branch `feat/skill-actions`)
+
+An action is a skill with a form: `studio/actions.py` builds the workflow `action-<name>` (string
+and file nodes into one `agent.run`), the chat tool `create_action` saves it after approval, and
+Quick tasks lists those workflows with the guided form. No muse or hephaestus change. Open: see
+PLAN_CATALOG §7. Tried once with omp on Kilo free: it made a valid action through `create_action`;
+another action was then run with that model and its JSON file became the version's main file.
+
 ## 2027-01-01: skills grouped by source (branch `refactor/skills-by-source`)
 
 `packages/pipeline/skills/` has `apollo/`, `blender-kiln/` and `gamedev/`, each with its skills and

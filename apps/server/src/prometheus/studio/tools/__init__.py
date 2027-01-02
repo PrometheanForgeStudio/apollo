@@ -67,6 +67,7 @@ from prometheus.studio.tools.sources import (
     search_polyhaven,
 )
 from prometheus.studio.tools.workflows import (
+    create_action,
     edit_workflow,
     list_workflows,
     read_workflow,
@@ -111,6 +112,7 @@ _EVERY_TOOL = (
     Tool(edit_workflow, requires_approval=True),
     Tool(save_workflow, requires_approval=True),
     Tool(run_workflow, requires_approval=True),
+    Tool(create_action, requires_approval=True),
     Tool(list_pipelines),
     Tool(plan_pipeline),
     Tool(list_providers),

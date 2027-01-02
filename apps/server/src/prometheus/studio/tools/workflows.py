@@ -11,7 +11,9 @@ from hephaestus_server import workflows
 from hephaestus_server.process import PipelineError
 from hephaestus_server.runs import RunStore
 from muse_studio.agent_context import active_project, audit_call
+from prometheus.studio import actions
 from prometheus.studio.tools.common import refused
+from prometheus.studio.tools.skills import skill_names
 from prometheus.tooling import ToolContext
 
 
@@ -167,6 +169,44 @@ def save_workflow(
     if bool(workflow_id) == bool(asset_id):
         raise ModelRetry("Give workflow_id or asset_id, one of them")
     return _save(ctx, graph, workflow_id, asset_id, revision, new)
+
+
+def create_action(
+    ctx: RunContext[ToolContext],
+    name: str,
+    title: str,
+    skill: str,
+    instruction: str,
+    inputs: list[actions.ActionInput],
+    outputs: list[actions.Output],
+    replace: bool = False,
+) -> dict:
+    """Turn a skill into an action: a form on Quick tasks, and a workflow that can be edited,
+    chained and run. Read the skill with read_skill first, and ask only for what it needs.
+
+    Args:
+        name: Lower case letters, digits and hyphens. The workflow is `action-<name>`.
+        title: What the person sees.
+        skill: From list_skills.
+        instruction: What the agent step does with the skill and the inputs.
+        inputs: What the person is asked for. A file is always required.
+        outputs: What it makes. Only the first file of each kind is kept.
+        replace: Write over the action of this name.
+    """
+    if skill not in skill_names(ctx):
+        raise ModelRetry("No such skill; see list_skills")
+    project = active_project(ctx)
+    workflow_id = f"{actions.PREFIX}{name}"
+    try:
+        made = actions.graph(title, skill, instruction, inputs, outputs) | {"id": workflow_id}
+        if found := workflows.problem(project, made):
+            raise ModelRetry(found)
+        saved = {entry["id"] for entry in workflows.listing(project)}
+        over = replace and workflow_id in saved
+        revision = workflows.read(project, workflow_id)["revision"] if over else ""
+    except (ValueError, PipelineError) as exc:
+        raise refused(exc) from None
+    return _save(ctx, made, workflow_id, "", revision, new=not over)
 
 
 def run_workflow(

@@ -1093,7 +1093,9 @@
       "starting": "Starting…",
       "started": "It has started. Some steps wait for your approval on the run page.",
       "watch": "Watch the run",
-      "result": "Open the result"
+      "result": "Open the result",
+      "action": "An action made from a skill.",
+      "ask": "Ask the assistant to make an action from a skill, and it appears here."
     }
   },
   "assistant": {

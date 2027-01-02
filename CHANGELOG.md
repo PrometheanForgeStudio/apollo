@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: actions, skills with a form
+
+- Ask the assistant to make an action from a skill: you approve it, and it is on Quick tasks as a
+  form with text fields and file pickers. Making an asset from it runs one agent step that reads the
+  skill.
+- An action is an ordinary project workflow (`action-<name>`), so it opens in the editor, chains
+  with other nodes and runs from the chat like any other.
+
 ## Unreleased: one skill per job
 
 - Settings → Catalog: tag skills with the jobs they do (by hand, or from a model's proposal) and,
