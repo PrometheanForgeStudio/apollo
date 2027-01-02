@@ -299,6 +299,12 @@
     "jobsOf": "Uppgifter för {{name}}",
     "jobsHelp": "Separera uppgifter med kommatecken, till exempel texturing, rigging.",
     "off": "Av",
-    "loadFailed": "Det gick inte att läsa in skills"
+    "loadFailed": "Det gick inte att läsa in skills",
+    "scope": "Val för",
+    "everywhere": "Allt",
+    "sameAsEverywhere": "Samma som för allt",
+    "compare": "Jämför",
+    "compareName": "Jämför skills för {{job}}",
+    "noConflicts": "Modellen hittade inga motsägelser. Den kan missa några."
   }
 }

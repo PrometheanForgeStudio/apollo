@@ -21,6 +21,7 @@ from hephaestus_server.runs import RunStore
 from muse_studio import agent_nodes, autopilot, task_list, team
 from muse_studio.projects import ProjectStore
 from prometheus import workspace
+from prometheus.assistant import skill_jobs
 from prometheus.features import Feature
 from prometheus.studio import api, blender_mcp, builds, play
 from prometheus.studio.engine_host import watch_runs
@@ -68,6 +69,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     workspace.set_agent_root(data_dir, game_repo)
     # A task's chat works on the task's own branch.
     workspace.set_chat_root(data_dir, lambda chat: builds.chat_root(data_dir, chat))
+    # Which skill does a job can differ by project.
+    skill_jobs.set_scopes(
+        data_dir,
+        lambda: {p.name: p.title for p in ProjectStore(data_dir).all()[1]},
+        lambda: ProjectStore(data_dir).active().name,
+    )
     ticking = asyncio.create_task(_schedule(RunStore(data_dir)))
     working = asyncio.create_task(autopilot.run(app))
     answering = asyncio.create_task(agent_nodes.AgentNodes(app).run())
@@ -79,6 +86,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await task
     workspace.set_agent_root(data_dir, None)
     workspace.set_chat_root(data_dir, None)
+    skill_jobs.set_scopes(data_dir, None)
     watch_runs(data_dir, None)
     blender_mcp.watch(data_dir, None)
     if before is None:

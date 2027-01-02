@@ -299,6 +299,12 @@
     "jobsOf": "Taken van {{name}}",
     "jobsHelp": "Scheid taken met komma’s, zoals texturing, rigging.",
     "off": "Uit",
-    "loadFailed": "Kan de skills niet laden"
+    "loadFailed": "Kan de skills niet laden",
+    "scope": "Keuze voor",
+    "everywhere": "Alles",
+    "sameAsEverywhere": "Zoals voor alles",
+    "compare": "Vergelijken",
+    "compareName": "Skills voor {{job}} vergelijken",
+    "noConflicts": "Het model vond geen tegenstrijdigheden. Het kan er missen."
   }
 }

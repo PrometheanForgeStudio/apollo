@@ -303,6 +303,12 @@
     "jobsOf": "Zadania umiejętności {{name}}",
     "jobsHelp": "Oddziel zadania przecinkami, np. texturing, rigging.",
     "off": "Wyłączona",
-    "loadFailed": "Nie udało się wczytać umiejętności"
+    "loadFailed": "Nie udało się wczytać umiejętności",
+    "scope": "Wybór dla",
+    "everywhere": "Wszystko",
+    "sameAsEverywhere": "Tak jak dla wszystkiego",
+    "compare": "Porównaj",
+    "compareName": "Porównaj umiejętności do {{job}}",
+    "noConflicts": "Model nie znalazł sprzeczności. Może jakieś przeoczyć."
   }
 }

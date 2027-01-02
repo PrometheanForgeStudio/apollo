@@ -301,6 +301,12 @@
     "jobsOf": "Sarcinile pentru {{name}}",
     "jobsHelp": "Separați sarcinile prin virgule, de exemplu texturing, rigging.",
     "off": "Dezactivat",
-    "loadFailed": "Skill-urile nu au putut fi încărcate"
+    "loadFailed": "Skill-urile nu au putut fi încărcate",
+    "scope": "Alegere pentru",
+    "everywhere": "Tot",
+    "sameAsEverywhere": "Ca pentru tot",
+    "compare": "Compară",
+    "compareName": "Compară skill-urile pentru {{job}}",
+    "noConflicts": "Modelul nu a găsit contradicții. Îi pot scăpa unele."
   }
 }

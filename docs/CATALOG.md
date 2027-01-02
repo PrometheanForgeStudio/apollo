@@ -26,8 +26,13 @@ Settings → Catalog. Each skill can be tagged with the jobs it does, by hand or
 proposal that an admin saves. Where two switched-on skills share a job, the admin may choose one.
 Agents are then not shown a skill that lost every job it has, and one that lost some is listed with
 `use_instead`. `read_skill` still gives any switched-on skill by name, so a role or a workflow that
-names one gets it. One choice holds for everyone: there is none per project or role yet. Nothing
-looks for skills whose instructions contradict each other.
+names one gets it. An app with projects, or the like, can keep a choice for each
+(`skill_jobs.set_scopes`), which goes before the choice for all. "Compare" asks the model where the
+instructions of one job's skills contradict each other; it only reports, and can miss some.
+
+Proposals and comparisons use the review model, else the default one. Either may be an external
+agent: it is asked in an empty folder, without the app's tools, with every permission denied. An
+agent set up to act without asking still can.
 
 ## Adding by API
 

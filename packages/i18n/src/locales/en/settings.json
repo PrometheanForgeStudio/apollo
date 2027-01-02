@@ -303,6 +303,12 @@
     "jobsOf": "Jobs of {{name}}",
     "jobsHelp": "Separate jobs with commas, such as texturing, rigging.",
     "off": "Off",
-    "loadFailed": "Couldn't load the skills"
+    "loadFailed": "Couldn't load the skills",
+    "scope": "Choice for",
+    "everywhere": "Everything",
+    "sameAsEverywhere": "Same as for everything",
+    "compare": "Compare",
+    "compareName": "Compare the skills for {{job}}",
+    "noConflicts": "The model found no contradictions. It can miss some."
   }
 }

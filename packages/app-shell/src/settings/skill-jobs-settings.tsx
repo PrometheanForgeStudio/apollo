@@ -47,6 +47,9 @@ export function SkillJobsSettings() {
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const [proposed, setProposed] = React.useState<Proposed | null>(null)
   const [busy, setBusy] = React.useState(false)
+  // Which the choices shown are for; empty is all of them.
+  const [scope, setScope] = React.useState("")
+  const [compared, setCompared] = React.useState<Record<string, string[]>>({})
 
   const load = React.useCallback(async () => {
     const { data, error } = await api.GET("/api/ai/skill-jobs")
@@ -70,7 +73,7 @@ export function SkillJobsSettings() {
   async function prefer(job: string, skill: string) {
     setBusy(true)
     const { error } = await api.PUT("/api/ai/skill-jobs/preferred", {
-      body: { job, skill },
+      body: { job, skill, scope },
     })
     if (error) failed(error)
     await load()
@@ -90,6 +93,16 @@ export function SkillJobsSettings() {
     const { error } = await tag(name, jobs)
     if (error) failed(error)
     await load()
+    setBusy(false)
+  }
+
+  async function compare(job: string) {
+    setBusy(true)
+    const { data, error } = await api.POST("/api/ai/skill-jobs/compare", {
+      body: { job },
+    })
+    if (data) setCompared((before) => ({ ...before, [job]: data }))
+    else failed(error)
     setBusy(false)
   }
 
@@ -138,24 +151,48 @@ export function SkillJobsSettings() {
           <Skeleton className="h-16 w-full" />
         ) : (
           <>
+            {Object.keys(found.scopes).length ? (
+              <Field>
+                <FieldLabel htmlFor="skill-scope">
+                  {t("skillJobs.scope")}
+                </FieldLabel>
+                <NativeSelect
+                  id="skill-scope"
+                  value={scope}
+                  onChange={(e) => setScope(e.target.value)}
+                >
+                  <NativeSelectOption value="">
+                    {t("skillJobs.everywhere")}
+                  </NativeSelectOption>
+                  {Object.entries(found.scopes).map(([id, label]) => (
+                    <NativeSelectOption key={id} value={id}>
+                      {label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
+            ) : null}
+
             {!found.jobs.length ? (
               <p className="text-sm text-muted-foreground">
                 {t("skillJobs.none")}
               </p>
             ) : (
-              found.jobs.map(({ job, skills, preferred }) => (
+              found.jobs.map(({ job, skills, preferred, scoped }) => (
                 <Field key={job}>
                   <FieldLabel htmlFor={`job-${job}`}>
                     {t("skillJobs.choose", { job })}
                   </FieldLabel>
                   <NativeSelect
                     id={`job-${job}`}
-                    value={preferred}
+                    value={scope ? (scoped[scope] ?? "") : preferred}
                     disabled={busy}
                     onChange={(e) => void prefer(job, e.target.value)}
                   >
                     <NativeSelectOption value="">
-                      {t("skillJobs.noChoice")}
+                      {scope
+                        ? t("skillJobs.sameAsEverywhere")
+                        : t("skillJobs.noChoice")}
                     </NativeSelectOption>
                     {skills.map((name) => (
                       <NativeSelectOption key={name} value={name}>
@@ -163,6 +200,29 @@ export function SkillJobsSettings() {
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    aria-label={t("skillJobs.compareName", { job })}
+                    disabled={busy}
+                    onClick={() => void compare(job)}
+                  >
+                    {t("skillJobs.compare")}
+                  </Button>
+                  {compared[job] ? (
+                    compared[job].length ? (
+                      <ul className="list-disc pl-5 text-sm wrap-anywhere">
+                        {compared[job].map((found) => (
+                          <li key={found}>{found}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        {t("skillJobs.noConflicts")}
+                      </p>
+                    )
+                  ) : null}
                 </Field>
               ))
             )}

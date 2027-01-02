@@ -780,7 +780,7 @@ def test_engine_skills_follow_the_projects_engine(app, tmp_path: Path, monkeypat
         deps=ToolContext(app.state.db.engine, 1, "admin", app.state.settings.data_dir)
     )
     by_name = {t.name: t.function for t in TOOLS}
-    project = SimpleNamespace(repo_root=tmp_path)
+    project = SimpleNamespace(name="game", repo_root=tmp_path)
     monkeypatch.setattr(skill_tools, "active_project", lambda _: project)
     # The library is what a person adds from the catalog.
     library = tmp_path / "library"
@@ -1121,7 +1121,7 @@ def test_a_comfyui_workflow_is_approved_by_a_person_for_the_file_they_saw(
     assert not admin.post("/api/studio/comfy-workflows/castle/revoke").json()["approved"]
 
 
-def test_a_skill_passed_over_for_a_job_is_not_listed(app, tmp_path: Path) -> None:
+def test_a_skill_passed_over_for_a_job_is_not_listed(app, admin: TestClient) -> None:
     data_dir = app.state.settings.data_dir
     ctx = SimpleNamespace(deps=ToolContext(app.state.db.engine, 1, "admin", data_dir))
     by_name = {t.name: t.function for t in TOOLS}
@@ -1139,3 +1139,8 @@ def test_a_skill_passed_over_for_a_job_is_not_listed(app, tmp_path: Path) -> Non
     skill_jobs.tag(data_dir, "bake", ["texturing", "lighting"])
     listed = {s["name"]: s for s in by_name["list_skills"](ctx)}
     assert listed["bake"]["use_instead"] == {"texturing": "paint"}
+    # The project being worked on may choose another.
+    [project] = admin.get("/api/ai/skill-jobs").json()["scopes"]
+    skill_jobs.prefer(data_dir, "texturing", "bake", project)
+    listed = {s["name"]: s for s in by_name["list_skills"](ctx)}
+    assert "bake" in listed and "paint" not in listed

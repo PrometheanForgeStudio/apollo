@@ -299,6 +299,12 @@
     "jobsOf": "{{name}}의 작업",
     "jobsHelp": "texturing, rigging처럼 쉼표로 구분하세요.",
     "off": "꺼짐",
-    "loadFailed": "스킬을 불러올 수 없습니다"
+    "loadFailed": "스킬을 불러올 수 없습니다",
+    "scope": "선택 대상",
+    "everywhere": "전체",
+    "sameAsEverywhere": "전체와 동일",
+    "compare": "비교",
+    "compareName": "{{job}} 스킬 비교",
+    "noConflicts": "모델이 모순을 찾지 못했습니다. 놓칠 수 있습니다."
   }
 }

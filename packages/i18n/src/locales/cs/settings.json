@@ -303,6 +303,12 @@
     "jobsOf": "Úkoly dovednosti {{name}}",
     "jobsHelp": "Úkoly oddělte čárkami, například texturing, rigging.",
     "off": "Vypnuto",
-    "loadFailed": "Dovednosti se nepodařilo načíst"
+    "loadFailed": "Dovednosti se nepodařilo načíst",
+    "scope": "Volba pro",
+    "everywhere": "Vše",
+    "sameAsEverywhere": "Stejně jako pro vše",
+    "compare": "Porovnat",
+    "compareName": "Porovnat dovednosti pro {{job}}",
+    "noConflicts": "Model nenašel žádné rozpory. Může nějaké přehlédnout."
   }
 }

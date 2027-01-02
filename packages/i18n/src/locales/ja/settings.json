@@ -299,6 +299,12 @@
     "jobsOf": "{{name}} の仕事",
     "jobsHelp": "texturing, rigging のようにカンマで区切ります。",
     "off": "オフ",
-    "loadFailed": "スキルを読み込めませんでした"
+    "loadFailed": "スキルを読み込めませんでした",
+    "scope": "選択の対象",
+    "everywhere": "すべて",
+    "sameAsEverywhere": "すべての場合と同じ",
+    "compare": "比較",
+    "compareName": "{{job}} のスキルを比較",
+    "noConflicts": "矛盾は見つかりませんでした。見落とす場合があります。"
   }
 }

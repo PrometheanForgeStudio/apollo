@@ -299,6 +299,12 @@
     "jobsOf": "{{name}} 的工作",
     "jobsHelp": "用逗号分隔，例如 texturing, rigging。",
     "off": "已关闭",
-    "loadFailed": "无法加载技能"
+    "loadFailed": "无法加载技能",
+    "scope": "选择范围",
+    "everywhere": "全部",
+    "sameAsEverywhere": "与全部相同",
+    "compare": "比较",
+    "compareName": "比较 {{job}} 的技能",
+    "noConflicts": "模型未发现矛盾，但可能有遗漏。"
   }
 }

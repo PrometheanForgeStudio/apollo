@@ -91,8 +91,9 @@ def list_skills(ctx: RunContext[ToolContext], about: str = "") -> list:
         if skill[1] or not name.startswith(hidden)
     }
     # Among these, so a choice made for another engine's skill hides nothing here.
-    lost = skill_jobs.passed_over(ctx.deps.data_dir, usable)
-    unlisted = skill_jobs.unlisted(ctx.deps.data_dir, usable)
+    project = active_project(ctx).name
+    lost = skill_jobs.passed_over(ctx.deps.data_dir, usable, project)
+    unlisted = skill_jobs.unlisted(ctx.deps.data_dir, usable, project)
     found = [(n, folder, own) for n, (folder, own) in usable.items() if n not in unlisted]
     words = set(re.findall(r"[a-z0-9]+", about.lower())) - STOP_WORDS
     if words:

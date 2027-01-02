@@ -301,6 +301,12 @@
     "jobsOf": "Trabajos de {{name}}",
     "jobsHelp": "Separa los trabajos con comas, como texturing, rigging.",
     "off": "Desactivada",
-    "loadFailed": "No se pudieron cargar las skills"
+    "loadFailed": "No se pudieron cargar las skills",
+    "scope": "Elección para",
+    "everywhere": "Todo",
+    "sameAsEverywhere": "Igual que para todo",
+    "compare": "Comparar",
+    "compareName": "Comparar las skills para {{job}}",
+    "noConflicts": "El modelo no encontró contradicciones. Puede pasar alguna por alto."
   }
 }

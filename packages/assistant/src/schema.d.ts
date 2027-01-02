@@ -352,6 +352,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/skill-jobs/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Skill Job
+         * @description Where the skills of one job contradict each other, as a model reads them (admins only).
+         */
+        post: operations["compareSkillJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/skill-jobs/preferred": {
         parameters: {
             query?: never;
@@ -982,6 +1002,11 @@ export interface components {
             job: string;
             /** Skill */
             skill: string;
+            /**
+             * Scope
+             * @default
+             */
+            scope: string;
         };
         /** ProviderField */
         ProviderField: {
@@ -1109,6 +1134,15 @@ export interface components {
             skills: string[];
             /** Preferred */
             preferred: string;
+            /** Scoped */
+            scoped: {
+                [key: string]: string;
+            };
+        };
+        /** SharedJobName */
+        SharedJobName: {
+            /** Job */
+            job: string;
         };
         /** SkillDetail */
         SkillDetail: {
@@ -1136,6 +1170,10 @@ export interface components {
             skills: components["schemas"]["JobSkill"][];
             /** Jobs */
             jobs: components["schemas"]["SharedJob"][];
+            /** Scopes */
+            scopes: {
+                [key: string]: string;
+            };
         };
         /** SkillOut */
         SkillOut: {
@@ -1925,6 +1963,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: string[];
                     };
+                };
+            };
+        };
+    };
+    compareSkillJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedJobName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

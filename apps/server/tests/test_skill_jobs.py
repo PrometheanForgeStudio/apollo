@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai.models.test import TestModel
 
-from prometheus.assistant import job_suggestions, skill_jobs
+from prometheus.assistant import job_questions, skill_jobs
 from prometheus.assistant.skills import skill_tools
 
 
@@ -34,7 +34,9 @@ def test_two_skills_for_one_job_and_the_chosen_one_wins(admin: TestClient) -> No
     tag(admin, "bake", "texturing", "lighting")
     tag(admin, "rig", "rigging")
     said = admin.get("/api/ai/skill-jobs").json()
-    assert said["jobs"] == [{"job": "texturing", "skills": ["bake", "paint"], "preferred": ""}]
+    assert said["jobs"] == [
+        {"job": "texturing", "skills": ["bake", "paint"], "preferred": "", "scoped": {}}
+    ]
 
     assert prefer(admin, "texturing", "rig") == 409
     assert prefer(admin, "texturing", "paint") == 204
@@ -61,7 +63,7 @@ def test_suggestions_need_a_model_and_are_not_saved(
 ) -> None:
     write(admin, "paint")
     assert admin.post("/api/ai/skill-jobs/suggest").status_code == 409
-    monkeypatch.setattr(job_suggestions, "suggest", lambda app, described: {"paint": ["texturing"]})
+    monkeypatch.setattr(job_questions, "suggest", lambda app, described: {"paint": ["texturing"]})
     assert admin.post("/api/ai/skill-jobs/suggest").json() == {"paint": ["texturing"]}
     assert skill_jobs.load(data(admin)).jobs == {}
 
@@ -90,8 +92,61 @@ def test_a_models_proposal_is_cleaned_and_kept_to_real_skills(
         {"skill": "paint", "jobs": ["Texturing", "texturing", "Bake Maps!"]},
         {"skill": "made-up", "jobs": ["x"]},
     ]
-    stand_in = TestModel(custom_output_args=said)
+    stand_in = TestModel(custom_output_args={"skills": said})
     monkeypatch.setattr("prometheus.api.chat.build_model", lambda *_: ("m", stand_in))
     write(admin, "paint")
     found = admin.post("/api/ai/skill-jobs/suggest")
     assert found.json() == {"paint": ["texturing", "bake-maps"]}, found.text
+
+
+def test_a_project_can_choose_another(admin: TestClient) -> None:
+    for name in ("paint", "bake"):
+        write(admin, name)
+        tag(admin, name, "texturing")
+    skill_jobs.set_scopes(data(admin), lambda: {"cars": "Cars"}, lambda: "cars")
+    try:
+        assert prefer(admin, "texturing", "paint") == 204
+        body = {"job": "texturing", "skill": "bake", "scope": "cars"}
+        assert admin.put("/api/ai/skill-jobs/preferred", json=body).status_code == 204
+        elsewhere = body | {"scope": "no"}
+        assert admin.put("/api/ai/skill-jobs/preferred", json=elsewhere).status_code == 409
+        said = admin.get("/api/ai/skill-jobs").json()
+        assert said["scopes"] == {"cars": "Cars"}
+        assert said["jobs"][0]["scoped"] == {"cars": "bake"}
+        names = ["paint", "bake"]
+        assert skill_jobs.unlisted(data(admin), names) == {"paint"}
+        assert skill_jobs.unlisted(data(admin), names, "") == {"bake"}
+        # Gone from the project's choice, the choice for all holds again.
+        assert skill_jobs.unlisted(data(admin), ["paint"]) == set()
+        admin.put("/api/ai/skill-jobs/preferred", json=body | {"skill": ""})
+        assert skill_jobs.unlisted(data(admin), names) == {"bake"}
+    finally:
+        skill_jobs.set_scopes(data(admin), None)
+
+
+def test_an_external_agent_answers_in_json(
+    admin: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write(admin, "paint")
+    write(admin, "bake")
+    tag(admin, "paint", "texturing")
+    tag(admin, "bake", "texturing")
+    asked: list[str] = []
+
+    async def ask_once(command: str, model: str, prompt: str) -> str:
+        asked.append(prompt)
+        # A free model repeated what it was shown before answering, which has brackets too.
+        shape = '{"found": ["an example"]}'
+        answer = '{"found": ["paint saves over the file, bake keeps versions."]}'
+        return f"{shape}\n```json\n{answer}\n```"
+
+    monkeypatch.setattr("prometheus.assistant.external.ask_once", ask_once)
+    agent = SimpleNamespace(command="omp acp", model="default")
+    monkeypatch.setattr("prometheus.api.chat.build_agent", lambda *_: agent)
+    body = {"kind": "ollama", "name": "x", "values": {"base_url": "http://localhost:11434"}}
+    provider = admin.post("/api/ai/providers", json=body).json()["id"]
+    admin.put("/api/settings/ai", json={"default_model": {"provider_id": provider, "model": "m"}})
+    found = admin.post("/api/ai/skill-jobs/compare", json={"job": "texturing"})
+    assert found.json() == ["paint saves over the file, bake keeps versions."], found.text
+    assert "do it" in asked[0]
+    assert admin.post("/api/ai/skill-jobs/compare", json={"job": "rigging"}).status_code == 409

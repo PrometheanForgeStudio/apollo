@@ -299,6 +299,12 @@
     "jobsOf": "Aufgaben von {{name}}",
     "jobsHelp": "Aufgaben mit Kommas trennen, etwa texturing, rigging.",
     "off": "Aus",
-    "loadFailed": "Skills konnten nicht geladen werden"
+    "loadFailed": "Skills konnten nicht geladen werden",
+    "scope": "Wahl für",
+    "everywhere": "Alles",
+    "sameAsEverywhere": "Wie für alles",
+    "compare": "Vergleichen",
+    "compareName": "Skills für {{job}} vergleichen",
+    "noConflicts": "Das Modell fand keine Widersprüche. Es kann welche übersehen."
   }
 }

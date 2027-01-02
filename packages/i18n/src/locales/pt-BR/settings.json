@@ -299,6 +299,12 @@
     "jobsOf": "Trabalhos de {{name}}",
     "jobsHelp": "Separe os trabalhos com vírgulas, como texturing, rigging.",
     "off": "Desativada",
-    "loadFailed": "Não foi possível carregar as skills"
+    "loadFailed": "Não foi possível carregar as skills",
+    "scope": "Escolha para",
+    "everywhere": "Tudo",
+    "sameAsEverywhere": "Igual a tudo",
+    "compare": "Comparar",
+    "compareName": "Comparar as skills para {{job}}",
+    "noConflicts": "O modelo não encontrou contradições. Ele pode deixar passar alguma."
   }
 }

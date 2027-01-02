@@ -4,7 +4,7 @@ name still works, so a role or a workflow that names one gets it."""
 
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -18,6 +18,34 @@ class Jobs(BaseModel):
     """The jobs of each tagged skill, by the skill's name."""
     preferred: dict[str, str] = {}
     """The skill chosen for a job."""
+    scoped: dict[str, dict[str, str]] = {}
+    """The same for one scope, such as a project, which goes before the choice for all."""
+
+
+_scopes: dict[Path, tuple[Callable[[], dict[str, str]], Callable[[], str]]] = {}
+
+
+def set_scopes(
+    data_dir: Path,
+    choices: Callable[[], dict[str, str]] | None,
+    current: Callable[[], str] = lambda: "",
+) -> None:
+    """Let an app with projects, or the like, keep a choice for each. `choices` is the label of
+    each by its id, `current` the id of the one being worked on."""
+    if choices is None:
+        _scopes.pop(data_dir, None)
+    else:
+        _scopes[data_dir] = (choices, current)
+
+
+def scopes(data_dir: Path) -> dict[str, str]:
+    found = _scopes.get(data_dir)
+    return found[0]() if found else {}
+
+
+def current_scope(data_dir: Path) -> str:
+    found = _scopes.get(data_dir)
+    return found[1]() if found else ""
 
 
 def _path(data_dir: Path) -> Path:
@@ -51,28 +79,43 @@ def tag(data_dir: Path, skill: str, names: Iterable[str]) -> None:
         jobs.jobs[skill] = found
     else:
         jobs.jobs.pop(skill, None)
-    jobs.preferred = {j: s for j, s in jobs.preferred.items() if s != skill or j in found}
+
+    def still(chosen: dict[str, str]) -> dict[str, str]:
+        return {j: s for j, s in chosen.items() if s != skill or j in found}
+
+    jobs.preferred = still(jobs.preferred)
+    jobs.scoped = {scope: still(chosen) for scope, chosen in jobs.scoped.items()}
     _save(data_dir, jobs)
 
 
-def prefer(data_dir: Path, job: str, skill: str) -> None:
-    """Chooses the skill for a job; an empty name takes the choice back."""
+def prefer(data_dir: Path, job: str, skill: str, scope: str = "") -> None:
+    """Chooses the skill for a job, for all or for one scope; an empty name takes it back."""
     jobs = load(data_dir)
-    if not skill:
-        jobs.preferred.pop(job, None)
-    elif job not in jobs.jobs.get(skill, []):
+    if skill and job not in jobs.jobs.get(skill, []):
         raise ValueError("That skill does not do that job")
+    if scope and skill and scope not in scopes(data_dir):
+        raise ValueError("There is no such project")
+    chosen = jobs.scoped.setdefault(scope, {}) if scope else jobs.preferred
+    if skill:
+        chosen[job] = skill
     else:
-        jobs.preferred[job] = skill
+        chosen.pop(job, None)
+    jobs.scoped = {name: choices for name, choices in jobs.scoped.items() if choices}
     _save(data_dir, jobs)
 
 
-def passed_over(data_dir: Path, available: Iterable[str]) -> dict[str, dict[str, str]]:
+def passed_over(
+    data_dir: Path, available: Iterable[str], scope: str | None = None
+) -> dict[str, dict[str, str]]:
     """For each available skill, the jobs it does that another one was chosen for, with that
-    one's name. A choice counts only while the chosen skill is available."""
+    one's name. A choice counts only while the chosen skill is available. `scope` is the
+    current one unless given."""
     jobs = load(data_dir)
     here = set(available)
-    chosen = {j: s for j, s in jobs.preferred.items() if s in here}
+    scope = current_scope(data_dir) if scope is None else scope
+    chosen: dict[str, str] = {}
+    for choices in (jobs.preferred, jobs.scoped.get(scope, {})):
+        chosen |= {j: s for j, s in choices.items() if s in here}
     found = {
         skill: {job: chosen[job] for job in mine if chosen.get(job, skill) != skill}
         for skill, mine in jobs.jobs.items()
@@ -81,7 +124,8 @@ def passed_over(data_dir: Path, available: Iterable[str]) -> dict[str, dict[str,
     return {skill: lost for skill, lost in found.items() if lost}
 
 
-def unlisted(data_dir: Path, available: Iterable[str]) -> set[str]:
+def unlisted(data_dir: Path, available: Iterable[str], scope: str | None = None) -> set[str]:
     """The skills another was chosen over for every job they do."""
     jobs = load(data_dir).jobs
-    return {s for s, lost in passed_over(data_dir, available).items() if len(lost) == len(jobs[s])}
+    lost_by = passed_over(data_dir, available, scope)
+    return {s for s, lost in lost_by.items() if len(lost) == len(jobs[s])}

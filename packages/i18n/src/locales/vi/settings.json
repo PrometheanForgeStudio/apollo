@@ -299,6 +299,12 @@
     "jobsOf": "Công việc của {{name}}",
     "jobsHelp": "Phân tách bằng dấu phẩy, ví dụ texturing, rigging.",
     "off": "Tắt",
-    "loadFailed": "Không tải được skill"
+    "loadFailed": "Không tải được skill",
+    "scope": "Lựa chọn cho",
+    "everywhere": "Tất cả",
+    "sameAsEverywhere": "Giống như cho tất cả",
+    "compare": "So sánh",
+    "compareName": "So sánh các skill cho {{job}}",
+    "noConflicts": "Mô hình không thấy mâu thuẫn. Nó có thể bỏ sót."
   }
 }

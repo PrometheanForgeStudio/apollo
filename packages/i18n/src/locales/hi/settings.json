@@ -299,6 +299,12 @@
     "jobsOf": "{{name}} के काम",
     "jobsHelp": "कामों को अल्पविराम से अलग करें, जैसे texturing, rigging।",
     "off": "बंद",
-    "loadFailed": "स्किल लोड नहीं हो सकीं"
+    "loadFailed": "स्किल लोड नहीं हो सकीं",
+    "scope": "चयन किसके लिए",
+    "everywhere": "सब कुछ",
+    "sameAsEverywhere": "सब कुछ वाले जैसा",
+    "compare": "तुलना करें",
+    "compareName": "{{job}} की स्किल की तुलना करें",
+    "noConflicts": "मॉडल को कोई विरोधाभास नहीं मिला। कुछ छूट सकते हैं।"
   }
 }

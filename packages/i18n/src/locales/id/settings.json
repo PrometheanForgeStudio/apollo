@@ -299,6 +299,12 @@
     "jobsOf": "Pekerjaan {{name}}",
     "jobsHelp": "Pisahkan pekerjaan dengan koma, misalnya texturing, rigging.",
     "off": "Nonaktif",
-    "loadFailed": "Tidak dapat memuat skill"
+    "loadFailed": "Tidak dapat memuat skill",
+    "scope": "Pilihan untuk",
+    "everywhere": "Semua",
+    "sameAsEverywhere": "Sama seperti untuk semua",
+    "compare": "Bandingkan",
+    "compareName": "Bandingkan skill untuk {{job}}",
+    "noConflicts": "Model tidak menemukan pertentangan. Bisa saja ada yang terlewat."
   }
 }

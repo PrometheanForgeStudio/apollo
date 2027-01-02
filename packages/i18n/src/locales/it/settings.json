@@ -301,6 +301,12 @@
     "jobsOf": "Lavori di {{name}}",
     "jobsHelp": "Separa i lavori con virgole, per esempio texturing, rigging.",
     "off": "Disattivata",
-    "loadFailed": "Impossibile caricare le skill"
+    "loadFailed": "Impossibile caricare le skill",
+    "scope": "Scelta per",
+    "everywhere": "Tutto",
+    "sameAsEverywhere": "Come per tutto",
+    "compare": "Confronta",
+    "compareName": "Confronta le skill per {{job}}",
+    "noConflicts": "Il modello non ha trovato contraddizioni. Potrebbe tralasciarne."
   }
 }

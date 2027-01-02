@@ -299,6 +299,12 @@
     "jobsOf": "{{name}} işleri",
     "jobsHelp": "İşleri virgülle ayırın, örneğin texturing, rigging.",
     "off": "Kapalı",
-    "loadFailed": "Beceriler yüklenemedi"
+    "loadFailed": "Beceriler yüklenemedi",
+    "scope": "Seçim kapsamı",
+    "everywhere": "Tümü",
+    "sameAsEverywhere": "Tümü ile aynı",
+    "compare": "Karşılaştır",
+    "compareName": "{{job}} becerilerini karşılaştır",
+    "noConflicts": "Model çelişki bulmadı. Bazılarını gözden kaçırabilir."
   }
 }

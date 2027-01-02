@@ -2211,6 +2211,52 @@
         }
       }
     },
+    "/api/ai/skill-jobs/compare": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Compare Skill Job",
+        "description": "Where the skills of one job contradict each other, as a model reads them (admins only).",
+        "operationId": "compareSkillJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedJobName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Compareskilljob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/skill-jobs/preferred": {
       "put": {
         "tags": [
@@ -15197,6 +15243,12 @@
             "type": "string",
             "maxLength": 64,
             "title": "Skill"
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Scope",
+            "default": ""
           }
         },
         "type": "object",
@@ -15802,15 +15854,37 @@
           "preferred": {
             "type": "string",
             "title": "Preferred"
+          },
+          "scoped": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Scoped"
           }
         },
         "type": "object",
         "required": [
           "job",
           "skills",
-          "preferred"
+          "preferred",
+          "scoped"
         ],
         "title": "SharedJob"
+      },
+      "SharedJobName": {
+        "properties": {
+          "job": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Job"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job"
+        ],
+        "title": "SharedJobName"
       },
       "ShotNote": {
         "properties": {
@@ -15929,12 +16003,20 @@
             },
             "type": "array",
             "title": "Jobs"
+          },
+          "scopes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Scopes"
           }
         },
         "type": "object",
         "required": [
           "skills",
-          "jobs"
+          "jobs",
+          "scopes"
         ],
         "title": "SkillJobs"
       },

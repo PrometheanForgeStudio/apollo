@@ -3,6 +3,7 @@
 import json
 import shutil
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
@@ -13,7 +14,8 @@ from sqlmodel import Session, col, select
 
 from prometheus import audit
 from prometheus.api.ai_settings import load_ai_settings
-from prometheus.assistant import job_suggestions, knowledge, skill_jobs
+from prometheus.assistant import job_questions, knowledge, skill_jobs
+from prometheus.assistant.providers import ProviderError
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.db.models import AiNote
 
@@ -121,12 +123,16 @@ class SharedJob(BaseModel):
     """The switched-on skills that do it."""
     preferred: str
     """Empty while none is chosen."""
+    scoped: dict[str, str]
+    """The skill chosen for a scope, by the scope's id."""
 
 
 class SkillJobs(BaseModel):
     skills: list[JobSkill]
     jobs: list[SharedJob]
     """The jobs more than one switched-on skill does."""
+    scopes: dict[str, str]
+    """What a choice can be made for besides all, such as projects: label by id."""
 
 
 class JobTags(BaseModel):
@@ -137,6 +143,32 @@ class Preferred(BaseModel):
     job: str = Field(pattern=skill_jobs.JOB)
     skill: str = Field(max_length=64)
     """Empty takes the choice back."""
+    scope: str = Field(default="", max_length=200)
+    """Empty: for all."""
+
+
+class SharedJobName(BaseModel):
+    job: str = Field(pattern=skill_jobs.JOB)
+
+
+def _enabled_skills(request: Request) -> dict[str, Path]:
+    with Session(request.app.state.db.engine) as db:
+        disabled = load_ai_settings(db).disabled_skills
+    return {
+        name: folder
+        for name, (folder, _own) in sorted(_folders(request).items())
+        if name not in disabled
+    }
+
+
+def _asked[T](ask: Callable[[], T | None]) -> T:
+    try:
+        found = ask()
+    except ProviderError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    if found is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Set a default or review model first")
+    return found
 
 
 @router.get("/skill-jobs", operation_id="listSkillJobs")
@@ -164,30 +196,40 @@ def list_skill_jobs(request: Request, _me: AdminUser, db: DbSession) -> SkillJob
             job=job,
             skills=names,
             preferred=kept.preferred.get(job, "") if kept.preferred.get(job) in names else "",
+            scoped={
+                scope: chosen[job]
+                for scope, chosen in kept.scoped.items()
+                if chosen.get(job) in names
+            },
         )
         for job, names in sorted(doing.items())
         if len(names) > 1
     ]
-    return SkillJobs(skills=skills, jobs=shared)
+    return SkillJobs(skills=skills, jobs=shared, scopes=skill_jobs.scopes(data_dir))
 
 
 @router.post("/skill-jobs/suggest", operation_id="suggestSkillJobs")
 def suggest_skill_jobs(request: Request, _me: AdminUser) -> dict[str, list[str]]:
     """Jobs a model proposes for the switched-on skills. Nothing is saved (admins only)."""
-    with Session(request.app.state.db.engine) as db:
-        disabled = load_ai_settings(db).disabled_skills
     described = {
         name: knowledge.read_skill_file(folder)[0]
-        for name, (folder, _own) in sorted(_folders(request).items())
-        if name not in disabled
+        for name, folder in _enabled_skills(request).items()
     }
-    found = job_suggestions.suggest(request.app, described)
-    if found is None:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            "Set a default or review model that is not an external agent first",
-        )
-    return found
+    return _asked(lambda: job_questions.suggest(request.app, described))
+
+
+@router.post("/skill-jobs/compare", operation_id="compareSkillJob")
+def compare_skill_job(body: SharedJobName, request: Request, _me: AdminUser) -> list[str]:
+    """Where the skills of one job contradict each other, as a model reads them (admins only)."""
+    kept = skill_jobs.load(request.app.state.settings.data_dir)
+    instructions = {
+        name: knowledge.read_skill_file(folder)[1]
+        for name, folder in _enabled_skills(request).items()
+        if body.job in kept.jobs.get(name, [])
+    }
+    if len(instructions) < 2:
+        raise HTTPException(status.HTTP_409_CONFLICT, "No two skills do that job")
+    return _asked(lambda: job_questions.compare(request.app, instructions))
 
 
 @router.put(
@@ -198,7 +240,8 @@ def suggest_skill_jobs(request: Request, _me: AdminUser) -> dict[str, list[str]]
 def prefer_skill(body: Preferred, request: Request, me: AdminUser, db: DbSession) -> None:
     """Choose the skill agents use for a job (admins only)."""
     try:
-        skill_jobs.prefer(request.app.state.settings.data_dir, body.job, body.skill)
+        data_dir = request.app.state.settings.data_dir
+        skill_jobs.prefer(data_dir, body.job, body.skill, body.scope)
     except ValueError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     audit.record(db, me.user.username, "assistant.skill.prefer", f"{body.job}={body.skill}")
