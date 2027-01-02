@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 
 from muse.models.pixel_engine import install
-from muse_studio.projects import ProjectStore
+from muse_server.projects import ProjectStore
 from prometheus.studio.names import HOME
 from prometheus.tooling import LocalMcp
 

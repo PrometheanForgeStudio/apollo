@@ -6,11 +6,9 @@
   built: the template's loader, `build-plugin` and `prometheus check-plugin`; hephaestus 0.2.0 and
   muse 0.7.0 in the layout, with `muse_studio` renamed `muse_server`; Apollo's copy of the loader,
   imports and pins.
-- Release order: template, hephaestus (tag `v0.2.0`), muse (tag `v0.7.0`), then Apollo, after #43
-  (pixel-engine), which has the `node_types.json` line muse 0.6.0 needs. The pins' hashes are of the
-  commits before release: check them with the template's `pin-plugin` once tagged.
-- The plugins' CI checks out the template's branch commit, for `check-plugin`: move `ref`
-  in their `ci.yml` to the merged one before merging them.
+- The template (#71), hephaestus (#3) and muse (#10) are merged. Left: tag hephaestus `v0.2.0` and
+  muse `v0.7.0`, check the pins with the template's `pin-plugin`, then merge Apollo #45.
+- The template's Windows tests fail on `test_sources.py` (#70), not on this change.
 
 ## 2027-01-02: one skill per job (branch `feat/skill-jobs`)
 
