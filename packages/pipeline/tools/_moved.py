@@ -301,6 +301,7 @@ MOVED = {
     "tools.core.pipelines.web": "muse.pipelines.web",
     "tools.core.pixal3d_setup": "muse.models.pixal3d.install",
     "tools.core.pixal3d_shape_patch": "muse.models.pixal3d.shape_patch",
+    "tools.core.pixel_engine_setup": "muse.models.pixel_engine.install",
     "tools.core.plugins": "hephaestus.plugins",
     "tools.core.polyhaven": "muse.polyhaven",
     "tools.core.procs": "hephaestus.procs",
