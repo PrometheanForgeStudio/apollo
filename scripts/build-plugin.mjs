@@ -1,8 +1,8 @@
 /**
  * Builds a plugin's web code: `pnpm build-plugin <plugin folder>`.
  *
- *   src/index.tsx   (or .ts, .jsx, .js)  ->  web/index.js
- *   src/styles.css  (optional) and the classes used in src/  ->  web/index.css
+ *   web/src/index.tsx   (or .ts, .jsx, .js)  ->  web/dist/index.js
+ *   web/src/styles.css  (optional) and the classes used in web/src/  ->  web/dist/index.css
  *
  * A plugin imports as the app does (`react`, `@workspace/ui/components/...`), and gets the
  * app's own copies from `window.PluginSDK`, with `register` and the rest from
@@ -109,7 +109,7 @@ export function scope(name) {
 }
 
 async function styles(folder, name) {
-  const own = path.join(folder, "src/styles.css")
+  const own = path.join(folder, "web/src/styles.css")
   const url = (file) => JSON.stringify(file.split(path.sep).join("/"))
   const input = [
     // The app's tokens to build with, none of its CSS: it is already on the page.
@@ -118,7 +118,7 @@ async function styles(folder, name) {
     '@reference "tw-animate-css";',
     '@reference "shadcn/tailwind.css";',
     '@reference "./theme.css";',
-    `@source ${url(path.join(folder, "src"))};`,
+    `@source ${url(path.join(folder, "web/src"))};`,
     fs.existsSync(own) ? `@import ${url(own)};` : "",
   ].join("\n")
   const result = await postcss([
@@ -135,12 +135,12 @@ export async function buildPlugin(folder) {
   if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(name ?? ""))
     throw new Error(`${manifest} needs a name`)
   const entry = ["tsx", "ts", "jsx", "js"]
-    .map((ext) => path.join(folder, `src/index.${ext}`))
+    .map((ext) => path.join(folder, `web/src/index.${ext}`))
     .find((file) => fs.existsSync(file))
-  if (!entry) throw new Error(`There is no src/index.tsx in ${folder}`)
+  if (!entry) throw new Error(`There is no web/src/index.tsx in ${folder}`)
   await esbuild.build({
     entryPoints: [entry],
-    outfile: path.join(folder, "web/index.js"),
+    outfile: path.join(folder, "web/dist/index.js"),
     bundle: true,
     format: "iife",
     jsx: "automatic",
@@ -151,7 +151,7 @@ export async function buildPlugin(folder) {
     plugins: [fromApp(web?.shared ?? [])],
     logLevel: "silent",
   })
-  fs.writeFileSync(path.join(folder, "web/index.css"), await styles(folder, name))
+  fs.writeFileSync(path.join(folder, "web/dist/index.css"), await styles(folder, name))
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -162,5 +162,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
   await buildPlugin(path.resolve(process.env.INIT_CWD ?? "", folder))
-  console.log("Built web/index.js and web/index.css")
+  console.log("Built web/dist/index.js and web/dist/index.css")
 }

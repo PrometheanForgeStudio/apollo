@@ -7,9 +7,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 from pydantic_ai import BinaryContent, ModelRetry, RunContext
 
-from muse_studio import task_list
-from muse_studio.agent_context import active_project, audit_call
-from muse_studio.projects import ProjectStore
+from muse_server import task_list
+from muse_server.agent_context import active_project, audit_call
+from muse_server.projects import ProjectStore
 from prometheus.studio import builds, play
 from prometheus.studio.game_tools.board import REFUSALS
 from prometheus.tooling import ToolContext

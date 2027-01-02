@@ -3,8 +3,8 @@ and a task is checked by the tests Apollo ran (see `builds` and `play`)."""
 
 from pathlib import Path
 
-from muse_studio import task_list
-from muse_studio.projects import Project
+from muse_server import task_list
+from muse_server.projects import Project
 from prometheus.studio import builds, overview, play
 
 NOTE_CHARS = 4000

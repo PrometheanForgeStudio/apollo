@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from muse_studio.host import Host, configure
+from muse_server.host import Host, configure
 from prometheus.identity import APP
 from prometheus.studio.branches import Branches, Tests
 from prometheus.studio.names import HOME

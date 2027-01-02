@@ -8,9 +8,9 @@ from fastapi.testclient import TestClient
 from test_assistant import Script, decide, new_chat, read, script, send, set_ai  # noqa: F401
 from test_builds import game, identity, task_build, tasks  # noqa: F401 - fixtures
 
-from muse_studio import team
-from muse_studio.host import host
-from muse_studio.projects import Project
+from muse_server import team
+from muse_server.host import host
+from muse_server.projects import Project
 from prometheus.studio import builds
 
 

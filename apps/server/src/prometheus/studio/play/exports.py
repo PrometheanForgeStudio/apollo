@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from muse_studio.projects import Project
+from muse_server.projects import Project
 from prometheus.studio.play import engines
 from prometheus.studio.play.engines.base import Engine
 from prometheus.studio.play.model import PlayError

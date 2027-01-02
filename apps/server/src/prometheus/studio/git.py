@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from muse_studio.work import WorkError
+from muse_server.work import WorkError
 
 TIMEOUT = 120
 

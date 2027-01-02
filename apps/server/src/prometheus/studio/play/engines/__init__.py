@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from hephaestus_server.process import run_json
-from muse_studio.projects import Project
+from muse_server.projects import Project
 from prometheus.studio.play.engines.base import Engine
 from prometheus.studio.play.engines.bevy import Bevy
 from prometheus.studio.play.engines.defold import Defold

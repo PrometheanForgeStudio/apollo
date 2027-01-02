@@ -10,7 +10,7 @@ from pydantic_ai import ModelRetry, RunContext
 from hephaestus_server import workflows
 from hephaestus_server.process import PipelineError
 from hephaestus_server.runs import RunStore
-from muse_studio.agent_context import active_project, audit_call
+from muse_server.agent_context import active_project, audit_call
 from prometheus.studio import actions
 from prometheus.studio.tools.common import refused
 from prometheus.studio.tools.skills import skill_names

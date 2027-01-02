@@ -4,7 +4,7 @@ from pathlib import Path
 
 from sqlmodel import Session, SQLModel, create_engine
 
-from muse_studio import conversations
+from muse_server import conversations
 from prometheus.db.models import AiConversation
 
 

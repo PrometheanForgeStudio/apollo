@@ -7,7 +7,7 @@ they are committed with the game and any agent can read them.
 import re
 from pathlib import Path
 
-from muse_studio.projects import Project, ProjectError
+from muse_server.projects import Project, ProjectError
 from prometheus.studio.names import HOME
 
 PAGE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")

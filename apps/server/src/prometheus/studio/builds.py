@@ -17,8 +17,8 @@ import threading
 import uuid
 from pathlib import Path
 
-from muse_studio import task_list
-from muse_studio.projects import Project
+from muse_server import task_list
+from muse_server.projects import Project
 from prometheus.studio.git import BuildError, git_line, run_git
 from prometheus.studio.names import HOME
 

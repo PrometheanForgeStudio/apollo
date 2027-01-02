@@ -3,9 +3,14 @@
 ## 2027-01-02: a standard for plugin repositories
 
 - `docs/PLUGIN_STANDARD.md` in the template: `server/` and `web/src`, `web/dist`, like an app. Agreed,
-  not loadable yet. Next: the template's loader, `build-plugin` and `prometheus check-plugin`, then
-  each plugin's move, then the pins. Muse's unmerged branches should land before its folders move.
-- Not decided: renaming `muse_studio` to `muse_server`.
+  built: the template's loader, `build-plugin` and `prometheus check-plugin`; hephaestus 0.2.0 and
+  muse 0.7.0 in the layout, with `muse_studio` renamed `muse_server`; Apollo's copy of the loader,
+  imports and pins.
+- Release order: template, hephaestus (tag `v0.2.0`), muse (tag `v0.7.0`), then Apollo, after #43
+  (pixel-engine), which has the `node_types.json` line muse 0.6.0 needs. The pins' hashes are of the
+  commits before release: check them with the template's `pin-plugin` once tagged.
+- The plugins' CI still checks out the old template commit, which has no `check-plugin`: move `ref`
+  in their `ci.yml` to the merged one.
 
 ## 2027-01-02: one skill per job (branch `feat/skill-jobs`)
 

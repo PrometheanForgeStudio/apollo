@@ -30,7 +30,7 @@ python3 scripts/plugins.py    # clones the tags pinned in app.json into .plugins
 
 `APOLLO_ENGINE=<folder>` and `APOLLO_MUSE=<folder>` use checkouts of yours in their place. To run
 the app on them, start the server with `--plugin <folder>`. Paths in these docs that start with
-`hephaestus/`, `muse/` or `muse_studio/` are in those repositories.
+`hephaestus/`, `muse/` or `muse_server/` are in those repositories.
 
 The pipeline on its own:
 

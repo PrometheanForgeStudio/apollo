@@ -4,7 +4,7 @@ import shutil
 import threading
 from pathlib import Path
 
-from muse_studio.projects import Project
+from muse_server.projects import Project
 from prometheus.studio import builds
 from prometheus.studio.play import engines, exports, sandbox
 from prometheus.studio.play.consent import unattended

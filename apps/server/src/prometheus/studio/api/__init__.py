@@ -6,8 +6,8 @@ One module for each area, each with its own router.
 from fastapi import APIRouter
 
 from hephaestus_server.api import providers, runs, workflows
-from muse_studio import agent_nodes
-from muse_studio.api import (
+from muse_server import agent_nodes
+from muse_server.api import (
     asset_checks,
     asset_details,
     asset_outputs,

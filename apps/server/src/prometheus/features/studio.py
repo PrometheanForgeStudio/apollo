@@ -18,8 +18,8 @@ from prometheus import plugin_checkouts  # noqa: F401
 
 # isort: split
 from hephaestus_server.runs import RunStore
-from muse_studio import agent_nodes, autopilot, task_list, team
-from muse_studio.projects import ProjectStore
+from muse_server import agent_nodes, autopilot, task_list, team
+from muse_server.projects import ProjectStore
 from prometheus import workspace
 from prometheus.assistant import skill_jobs
 from prometheus.features import Feature

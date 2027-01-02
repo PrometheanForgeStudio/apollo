@@ -5,7 +5,7 @@ from pathlib import Path
 from sqlalchemy import Engine
 
 from hephaestus_server.host import Host, configure
-from muse_studio.projects import ProjectStore
+from muse_server.projects import ProjectStore
 from prometheus import events
 from prometheus.studio import market_keys
 from prometheus.studio.env import pipeline_settings

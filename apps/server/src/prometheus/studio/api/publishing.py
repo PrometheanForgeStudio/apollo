@@ -8,9 +8,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from hephaestus_server.process import run_json
-from muse_studio import assets
-from muse_studio.api.asset_checks import CopyIn, FinishesIn
-from muse_studio.api.assets import VersionIn
+from muse_server import assets
+from muse_server.api.asset_checks import CopyIn, FinishesIn
+from muse_server.api.assets import VersionIn
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.studio.api.common import Active, Runs, StudioRoute, absolute_folder

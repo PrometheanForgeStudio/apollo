@@ -30,9 +30,9 @@ test("every rule is of the plugin alone", async () => {
 
 const folderWith = (source) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-"))
-  fs.mkdirSync(path.join(folder, "src"))
+  fs.mkdirSync(path.join(folder, "web/src"), { recursive: true })
   fs.writeFileSync(path.join(folder, "plugin.json"), '{"name":"x"}')
-  fs.writeFileSync(path.join(folder, "src/index.tsx"), source)
+  fs.writeFileSync(path.join(folder, "web/src/index.tsx"), source)
   return folder
 }
 
@@ -43,8 +43,8 @@ test("a plugin gets the app's React and only its own classes", async () => {
     register("x", (p) => p.slot("header", () => <Button className="rotate-3">Go</Button>))
   `)
   await buildPlugin(folder)
-  const js = fs.readFileSync(path.join(folder, "web/index.js"), "utf8")
-  const css = fs.readFileSync(path.join(folder, "web/index.css"), "utf8")
+  const js = fs.readFileSync(path.join(folder, "web/dist/index.js"), "utf8")
+  const css = fs.readFileSync(path.join(folder, "web/dist/index.css"), "utf8")
   assert.match(js, /window\.PluginSDK\.jsxRuntime/)
   assert.ok(js.length < 5000, "React is not in it")
   assert.ok(css.includes(".rotate-3:where("))
@@ -63,7 +63,7 @@ test("the app's own modules are asked for by name", async () => {
     '{"name":"x","web":{"shared":["@acme/voices"]}}'
   )
   await buildPlugin(folder)
-  const js = fs.readFileSync(path.join(folder, "web/index.js"), "utf8")
+  const js = fs.readFileSync(path.join(folder, "web/dist/index.js"), "utf8")
   for (const name of ["next/link", "@workspace/app-shell/shell", "@acme/voices"])
     assert.ok(js.includes(`PluginSDK.require("${name}")`), name)
   assert.ok(js.length < 5000, "none of them is in it")

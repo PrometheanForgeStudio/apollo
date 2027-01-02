@@ -17,8 +17,8 @@ from test_mcp_server import names, rpc, token
 from hephaestus_server import asset_runs, commands, workflows
 from hephaestus_server.run_log import parse_progress
 from hephaestus_server.runs import RunStore
-from muse_studio import agent_ui, assets
-from muse_studio.projects import ProjectStore
+from muse_server import agent_ui, assets
+from muse_server.projects import ProjectStore
 from prometheus import catalog
 from prometheus.assistant import chat, skill_jobs
 from prometheus.features import studio

@@ -23,9 +23,13 @@ ENV = f"{APP.env_prefix}PLUGIN_PATH"
 
 
 def folders(root: Path, data_dir: Path, name: str) -> list[str]:
-    """What goes on the path for one plugin: its files, and the Python packages it needs."""
+    """What goes on the path for one plugin: where its code is, and the Python packages it
+    needs."""
+    server = root / "server"
+    # With an `__init__.py` it is a package itself, as in plugins from before the standard.
+    code = server if server.is_dir() and not (server / "__init__.py").is_file() else root
     packages = data_dir / "plugin-packages" / name
-    return [str(root), *([str(packages)] if packages.is_dir() else [])]
+    return [str(code), *([str(packages)] if packages.is_dir() else [])]
 
 
 def _as_approved(root: Path, files: dict[str, str]) -> bool:

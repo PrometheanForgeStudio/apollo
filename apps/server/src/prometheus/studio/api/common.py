@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from muse_studio.api.common import (
+from muse_server.api.common import (
     FILE_HEADERS,
     Active,
     Category,
@@ -18,7 +18,7 @@ from muse_studio.api.common import (
     file_response,
     require_person,
 )
-from muse_studio.projects import ProjectStore
+from muse_server.projects import ProjectStore
 
 __all__ = [
     "FILE_HEADERS",

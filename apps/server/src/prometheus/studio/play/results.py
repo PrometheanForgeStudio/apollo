@@ -5,8 +5,8 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
-from muse_studio import task_list
-from muse_studio.projects import Project
+from muse_server import task_list
+from muse_server.projects import Project
 from prometheus.studio import builds
 from prometheus.studio.play.model import Run
 

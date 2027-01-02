@@ -42,6 +42,19 @@ def _parser() -> argparse.ArgumentParser:
     )
     pin.add_argument("address", help="its Git repository")
     pin.add_argument("ref", help="a tag or a commit")
+    check = commands.add_parser(
+        "check-plugin", help="hold a plugin to docs/PLUGIN_STANDARD.md and load it"
+    )
+    check.add_argument("folder", type=Path)
+    check.add_argument(
+        "--with",
+        dest="needed",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="FOLDER",
+        help="a plugin it needs; those they need come first",
+    )
     reset = commands.add_parser(
         "reset-password", help="set a user's password, for when nobody can sign in"
     )
@@ -139,6 +152,22 @@ def _pin_plugin(address: str, ref: str) -> int:
     return 0
 
 
+def _check_plugin(folder: Path, needed: list[Path]) -> int:
+    from prometheus import plugin_check, plugins
+
+    try:
+        # Loading is tried even when the layout is off: both are worth hearing at once.
+        problems = plugin_check.layout(folder)
+        problems += plugin_check.load([*needed, folder])
+    except plugins.PluginError as error:
+        problems = [str(error)]
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if not problems:
+        print("The plugin follows the standard and loads.")
+    return 1 if problems else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "catalog":
@@ -147,6 +176,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _openapi(args.output)
     if args.command == "reset-password":
         return _reset_password(args.username, args.data_dir)
+    if args.command == "check-plugin":
+        return _check_plugin(args.folder.resolve(), [each.resolve() for each in args.needed])
     if args.command == "pin-plugin":
         return _pin_plugin(args.address, args.ref)
     if args.plugin:

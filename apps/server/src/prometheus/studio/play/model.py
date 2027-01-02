@@ -5,7 +5,7 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from muse_studio.projects import Project
+from muse_server.projects import Project
 from prometheus.studio.names import HOME
 
 Step = tuple[list[str], float | None]

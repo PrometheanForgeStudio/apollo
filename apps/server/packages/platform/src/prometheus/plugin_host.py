@@ -340,10 +340,11 @@ class PluginHost:
                     self._load(need.name, needed, seen | {need.name}, at_start=True)
             else:
                 self.get(need.name, seen)
+        root = plugins.folder(self.data_dir) / name
         loaded = self._loaded[name] = _Loaded(hash=record["hash"], startup=plugin.server.startup)
         if plugin.server.startup:
             packages = [plugin.server.package, *plugin.server.imports]
-            names = {package: package for package in packages}
+            names = {package: plugins.package_folder(root, package) for package in packages}
             taken = [n for n in names if n in sys.modules or importlib.util.find_spec(n)]
             if taken:
                 loaded.error = f"Python already has a package called {taken[0]}"
@@ -352,13 +353,13 @@ class PluginHost:
         else:
             # Its own names for each host: an app never gets what another one imported.
             module = f"prometheus_plugin_{name.replace('-', '_')}_{id(self):x}"
-            names = {module: plugin.server.package}
+            names = {module: plugins.package_folder(root, plugin.server.package)}
         # Its packages come after the app's own, which they never replace.
         wanted = str(plugins.packages(self.data_dir, name))
         if plugin.python and wanted not in sys.path and Path(wanted).is_dir():
             sys.path.append(wanted)
             importlib.invalidate_caches()
-        loaded.finder = _Approved(names, plugins.folder(self.data_dir) / name, record["files"])
+        loaded.finder = _Approved(names, root, record["files"])
         sys.meta_path.insert(0, loaded.finder)
         done: dict[str, tuple[ASGIApp, ServerPlugin] | BaseException] = {}
         # A thread of its own, so that code which never returns is given up on.

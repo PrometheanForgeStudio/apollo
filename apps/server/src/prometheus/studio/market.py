@@ -6,8 +6,8 @@ from pathlib import Path
 from hephaestus_server.asset_runs import start_run
 from hephaestus_server.process import run_json
 from hephaestus_server.runs import RunStore
-from muse_studio.assets import check, create
-from muse_studio.projects import Project
+from muse_server.assets import check, create
+from muse_server.projects import Project
 from prometheus.studio import market_keys
 
 MARKET_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")

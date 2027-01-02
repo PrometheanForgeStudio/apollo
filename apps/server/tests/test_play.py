@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
 
-from muse_studio import task_list
+from muse_server import task_list
 from prometheus.mcp_server import offered_tools
 from prometheus.studio import builds, game_tools, play
 from prometheus.studio.play import drive, engines, logs, results, sandbox, session

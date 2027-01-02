@@ -7,9 +7,9 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
 
-from muse_studio import assets_folder, library_import
-from muse_studio import projects as project_store
-from muse_studio.projects import Project
+from muse_server import assets_folder, library_import
+from muse_server import projects as project_store
+from muse_server.projects import Project
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.studio import overview
