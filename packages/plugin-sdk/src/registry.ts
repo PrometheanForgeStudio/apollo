@@ -19,6 +19,9 @@ export type PluginMenuDef = {
   title: string
   icon?: ComponentType<{ className?: string }>
   adminOnly?: boolean
+  /** With `path`: the sidebar group it joins, after the app's own entries there. One of the
+   * app's areas (`@workspace/app-shell/features`); otherwise it is listed under Plugins. */
+  area?: string
 }
 
 /** What a plugin is handed to register with. */

@@ -5,7 +5,6 @@ import {
   BookOpenIcon,
   FolderTreeIcon,
   GamepadIcon,
-  ListChecksIcon,
   PackageIcon,
   PlayIcon,
   SquareKanbanIcon,
@@ -79,13 +78,6 @@ export const studio: Feature = {
       area: "activity",
       url: "/reviews/",
       icon: ClipboardCheckIcon,
-      adminOnly: true,
-    },
-    {
-      titleKey: "runs",
-      area: "activity",
-      url: "/runs/",
-      icon: ListChecksIcon,
       adminOnly: true,
     },
     {

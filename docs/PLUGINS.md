@@ -89,6 +89,7 @@ register("hello", (plugin) => {
   plugin.slot("dashboard", Hello) // also "header", "page.top", "page.bottom"
   plugin.replace("/settings/users/", Hello) // only if listed in `web.replaces`
   plugin.menu({ path: "/settings/users/", title: "People" }) // an entry for such an address
+  // With `area`, such an entry joins that group of the app's sidebar; it also titles the page.
   plugin.extend("editor.node.menu", { title: "Hello" }) // a point the app names, see below
 })
 ```
