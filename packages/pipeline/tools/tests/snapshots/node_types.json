@@ -1755,6 +1755,20 @@
   ],
   "required": []
  },
+ "image.pixel_script": {
+  "inputs": [
+   "code",
+   "image"
+  ],
+  "many": [],
+  "outputs": [
+   "image"
+  ],
+  "params": [
+   "script"
+  ],
+  "required": []
+ },
  "image.pixelize": {
   "inputs": [
    "image"

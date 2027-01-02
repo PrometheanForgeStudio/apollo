@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic_ai import ModelRetry
 
 from prometheus.assistant import external, knowledge
-from prometheus.studio import blender_mcp
+from prometheus.studio import blender_mcp, pixel_engine
 from prometheus.studio.tools import TOOLS
 from prometheus.tooling import LocalMcp, ToolContext
 
@@ -105,3 +105,29 @@ def test_the_server_is_offered_only_while_a_skill_needs_it(
     assert admin.put("/api/settings/ai", json=settings).is_success
     assert blender_mcp.local_mcp(data_dir) == []
     assert tool.prepare(ctx, tool.tool_def) is None
+
+
+def _pixel(monkeypatch, repo, installed: bool = True) -> list[LocalMcp]:
+    found = {"installed": installed, "command": "/x/pixel-engine", "tools": ["run_script"]}
+    monkeypatch.setattr(pixel_engine.install, "status", lambda: found)
+    store = lambda data: SimpleNamespace(active=lambda: SimpleNamespace(repo_root=repo))  # noqa: E731
+    monkeypatch.setattr(pixel_engine, "ProjectStore", store)
+    return pixel_engine.local_mcp(repo)
+
+
+def test_pixel_engine_is_offered_confined_to_the_drop_folder(monkeypatch, tmp_path) -> None:
+    [server] = _pixel(monkeypatch, tmp_path)
+    folder = tmp_path / "apollo" / "incoming"
+    assert folder.is_dir()
+    assert server.args == ("mcp", "--allow", str(folder))
+    assert str(folder) in server.note
+    assert _pixel(monkeypatch, tmp_path, installed=False) == []
+    assert _pixel(monkeypatch, None) == []
+
+
+def test_pixel_engine_is_not_offered_when_the_drop_folder_leads_out(monkeypatch, tmp_path) -> None:
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    (repo / "apollo").mkdir(parents=True)
+    outside.mkdir()
+    (repo / "apollo" / "incoming").symlink_to(outside, target_is_directory=True)
+    assert _pixel(monkeypatch, repo) == []
