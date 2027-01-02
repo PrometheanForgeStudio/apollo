@@ -69,6 +69,7 @@ my-plugin/
 
 ```bash
 pnpm build-plugin ../my-plugin   # writes web/index.js and web/index.css; commit them
+pnpm check-plugin ../my-plugin   # type-checks src/ with the app's settings
 ```
 
 [`examples/hello-plugin`](examples/hello-plugin) is a whole one.

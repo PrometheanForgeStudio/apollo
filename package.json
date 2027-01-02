@@ -16,7 +16,8 @@
     "gen:api": "cd apps/server && uv run apollo openapi --output ../../packages/api-client/openapi.json && cd ../.. && pnpm --filter @workspace/api-client generate",
     "test:e2e": "pnpm build && pnpm --filter web test:e2e",
     "test:e2e:report": "pnpm --filter web test:e2e:report",
-    "build-plugin": "node scripts/build-plugin.mjs"
+    "build-plugin": "node scripts/build-plugin.mjs",
+    "check-plugin": "node scripts/check-plugin.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
