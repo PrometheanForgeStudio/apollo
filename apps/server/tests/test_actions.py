@@ -10,7 +10,7 @@ from test_assistant import Script, decide, events, new_chat, parts, script, send
 from test_builds import game, identity  # noqa: F401 - fixtures
 from test_studio import finished, new_asset, scratch  # noqa: F401 - fixtures
 
-from muse_studio import agent_nodes
+from muse_server import agent_nodes
 from prometheus.studio import actions
 
 PNG = base64.b64decode(
