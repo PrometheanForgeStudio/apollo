@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 2027-01-02: one skill per job (branch `feat/skill-jobs`)
+
+- `prometheus.assistant.skill_jobs`, copied from the template (`../worktrees/shadcn-skill-jobs`, same
+  branch name): commit that first. Apollo's own `list_skills` applies it too.
+- A choice can differ by project (`skill_jobs.set_scopes`, in `features/studio.py`); not by role.
+- Proposals and comparisons may use an external agent (`external.ask_once`).
+
 ## 2027-01-02: Files and Reviews are muse's pages
 
 - What a moved page needs from the app is passed in `studio-web/page-options`, set in

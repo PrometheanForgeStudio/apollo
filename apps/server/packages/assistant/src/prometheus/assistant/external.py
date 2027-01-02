@@ -18,6 +18,7 @@ import re
 import shlex
 import shutil
 import signal
+import tempfile
 import time
 import uuid
 from collections.abc import AsyncIterator, Callable, Sequence
@@ -263,6 +264,42 @@ class _Silent:
 
     async def request_permission(self, **_: Any) -> schema.RequestPermissionResponse:
         return schema.RequestPermissionResponse(outcome=schema.DeniedOutcome(outcome="cancelled"))
+
+
+class _Listener(_Silent):
+    """Keeps what the agent answers. Anything it asks permission for is denied."""
+
+    def __init__(self) -> None:
+        self.said: list[str] = []
+
+    async def session_update(self, session_id: str, update: Any, **_: Any) -> None:
+        if update.session_update == "agent_message_chunk" and update.content.type == "text":
+            self.said.append(update.content.text)
+
+
+ASK_TIMEOUT = 300
+
+
+async def ask_once(command: str, model: str, prompt: str) -> str:
+    """One answer from an agent: in an empty folder, with none of this app's tools, and every
+    permission denied. An agent set up to act without asking still can. Raises ProviderError."""
+    listener = _Listener()
+    with tempfile.TemporaryDirectory() as folder:
+        async with (
+            _connect(command, Path(folder), listener) as (connection, _),
+            asyncio.timeout(ASK_TIMEOUT),
+        ):
+            session = await connection.new_session(cwd=folder, mcp_servers=[])
+            option = _model_option(session.config_options)
+            if model != DEFAULT_MODEL and option and model in _values(option):
+                await connection.set_config_option(
+                    session_id=session.session_id, config_id=option.id, value=model
+                )
+            await connection.prompt(
+                session_id=session.session_id,
+                prompt=[schema.TextContentBlock(type="text", text=prompt)],
+            )
+    return "".join(listener.said)
 
 
 _listed: dict[str, tuple[float, list[str]]] = {}

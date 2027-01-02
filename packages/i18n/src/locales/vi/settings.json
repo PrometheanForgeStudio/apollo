@@ -281,5 +281,30 @@
       "pinned": "{{name}} đang được ghim",
       "failed": "Không cập nhật được {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skill làm cùng một việc",
+    "description": "Chọn skill mà tác nhân dùng cho một công việc. Các skill khác không được hiển thị cho việc đó. Vai trò hoặc quy trình gọi tên một skill vẫn dùng được nó.",
+    "none": "Không có hai skill đang bật nào trùng công việc.",
+    "noChoice": "Không chọn: tác nhân thấy tất cả",
+    "choose": "Skill cho {{job}}",
+    "suggest": "Gợi ý công việc",
+    "suggestHelp": "Một mô hình đọc mô tả skill và đề xuất công việc của chúng. Không có gì thay đổi cho đến khi bạn lưu.",
+    "suggested": "Công việc được đề xuất",
+    "nothing": "Mô hình không đề xuất công việc mới.",
+    "save": "Lưu",
+    "discard": "Bỏ",
+    "saved": "Đã lưu công việc",
+    "each": "Công việc của từng skill: {{total}}",
+    "jobsOf": "Công việc của {{name}}",
+    "jobsHelp": "Phân tách bằng dấu phẩy, ví dụ texturing, rigging.",
+    "off": "Tắt",
+    "loadFailed": "Không tải được skill",
+    "scope": "Lựa chọn cho",
+    "everywhere": "Tất cả",
+    "sameAsEverywhere": "Giống như cho tất cả",
+    "compare": "So sánh",
+    "compareName": "So sánh các skill cho {{job}}",
+    "noConflicts": "Mô hình không thấy mâu thuẫn. Nó có thể bỏ sót."
   }
 }
