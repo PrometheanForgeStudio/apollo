@@ -18,10 +18,11 @@ FILES = {
     "video": ("file.video", "video"),
     "mesh": ("file.mesh", "mesh"),
 }
+# In this order the first one asked for is the result.
 MADE = {
-    "image": "a .png, .jpg or .webp picture",
     "mesh": "a .glb model",
     "audio": "a .wav, .ogg or .mp3 sound",
+    "image": "a .png, .jpg or .webp picture",
     "script": "a .py script",
     "json": "a .json file",
 }
@@ -106,10 +107,14 @@ def graph(
             "position": {"x": max(len(texts), len(files), 1) * 320, "y": 100},
         }
     )
-    return {
+    made = {
         "schema": "apollo.workflow/1",
         "label": title,
         "inputs": declared,
         "nodes": nodes,
         "edges": edges,
     }
+    # The agent step is a preview node: unsaid, an input file or its reply would be the result.
+    if main := next((kind for kind in MADE if kind in outputs and kind != "text"), None):
+        made["main"] = f"agent:{main}"
+    return made

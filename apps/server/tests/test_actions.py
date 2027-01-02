@@ -1,5 +1,9 @@
 """Actions: a skill with a form, kept as a project workflow."""
 
+import base64
+import json
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from test_assistant import Script, decide, events, new_chat, parts, script, send, set_ai  # noqa: F401
@@ -8,6 +12,10 @@ from test_studio import finished, new_asset, scratch  # noqa: F401 - fixtures
 
 from muse_studio import agent_nodes
 from prometheus.studio import actions
+
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNg+M/wHwAEAQH/RNcbLQAAAABJRU5ErkJggg=="
+)
 
 
 def an_input(name: str, kind: str = "text", default: str | None = None) -> actions.ActionInput:
@@ -81,3 +89,45 @@ def test_the_assistant_makes_an_action_and_it_runs(
     told = str(script.requests[-1][-1].parts[-1].content)
     assert "Subject: a red crate" in told and "Style: flat colours" in told
     assert "read these skills with read_skill: apollo-assets" in told
+
+
+@pytest.mark.parametrize("writes", [True, False])
+def test_what_an_action_makes_is_the_result(
+    admin: TestClient,
+    game,  # noqa: F811
+    script: Script,  # noqa: F811
+    monkeypatch,
+    writes: bool,
+) -> None:
+    monkeypatch.setattr(agent_nodes, "EVERY", 0.05)
+    answer = agent_nodes.AgentNodes._answer
+
+    def and_draw(self, request, reply) -> None:
+        if writes:
+            out = Path(json.loads(request.read_text("utf-8"))["out"])
+            (out / "result.png").write_bytes(PNG)
+        answer(self, request, reply)
+
+    monkeypatch.setattr(agent_nodes.AgentNodes, "_answer", and_draw)
+    local = {"kind": "ollama", "name": "Local", "values": {"base_url": "http://127.0.0.1:1"}}
+    provider = admin.post("/api/ai/providers", json=local).json()["id"]
+    set_ai(admin, default_model={"provider_id": provider, "model": "m"})
+    script.steps = ["Drawn."]
+    inputs = [an_input("reference", "picture")]
+    made = actions.graph("Draw it", "apollo-assets", "Draw.", inputs, ["image"])
+    body = {"workflow": made | {"id": "action-draw"}, "new": True}
+    assert admin.put("/api/studio/workflows/action-draw", json=body).is_success
+    asset = new_asset(admin)
+    picture = Path(game) / "reference.png"
+    picture.write_bytes(PNG)
+    body = {"asset_id": asset, "inputs": {"reference": str(picture)}}
+    run = admin.post("/api/studio/workflows/action-draw/run", json=body)
+    assert run.is_success, run.text
+    done = finished(admin, run.json()["id"])
+    assert done["status"] == "completed", done
+
+    version = admin.get(f"/api/studio/assets/{asset}").json()["versions_detail"][-1]
+    record = admin.get(f"/api/studio/assets/{asset}/versions/{version['version']}").json()
+    assert record["main_artifact"] == "agent:image"
+    if writes:
+        assert record["artifacts"]["agent:image"]["stage"] == "agent"
