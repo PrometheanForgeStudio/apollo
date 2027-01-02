@@ -59,6 +59,10 @@ def _skill_folders(ctx: RunContext[ToolContext]) -> dict[str, tuple[Path, bool]]
     return {name: skill for name, skill in found.items() if name not in off}
 
 
+def skill_names(ctx: RunContext[ToolContext]) -> set[str]:
+    return set(_skill_folders(ctx))
+
+
 def _entry(name: str, folder: Path) -> dict:
     files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md"))
     return {"name": name, "description": knowledge.read_skill_file(folder)[0], "files": files}

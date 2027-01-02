@@ -20,6 +20,8 @@ export type LabTemplate = {
   category: string
   title: string
   description: string
+  /** Where its graph is read from, when it is not a template. */
+  from?: string
 }
 
 /** What the file picker offers for a node that reads a file. */
@@ -43,7 +45,7 @@ function fileOf(graph: Graph, input: string): string | undefined {
 export function LabForm({ template }: { template: LabTemplate }) {
   const { t } = useTranslation("studio")
   const { data, error } = useStudio<{ workflow: Graph }>(
-    `/workflow-templates/${template.id}`
+    template.from ?? `/workflow-templates/${template.id}`
   )
   const [name, setName] = React.useState(template.title)
   const [texts, setTexts] = React.useState<Record<string, string>>({})

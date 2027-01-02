@@ -540,7 +540,7 @@ def test_tools_that_change_things_need_approval_and_work(app, admin: TestClient)
     }
     # Running a pipeline or the game and publishing are never offered outside the chat.
     chat_only = {"run_pipeline", "publish_asset", "start_game", "simulate_game", "export_game"}
-    chat_only |= {"run_command", "edit_workflow", "save_workflow", "run_workflow"}
+    chat_only |= {"run_command", "edit_workflow", "save_workflow", "run_workflow", "create_action"}
     chat_only |= {"install_packages", "run_editor_script", "get_polyhaven"}
     assert changing == proposing | chat_only
     assert {n for n, t in by_name.items() if (t.metadata or {}).get("proposes")} == proposing | {
