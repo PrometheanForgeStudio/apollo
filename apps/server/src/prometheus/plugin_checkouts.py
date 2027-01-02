@@ -15,5 +15,7 @@ _CHECKOUTS = Path(__file__).resolve().parents[4] / ".plugins"
 for _package, _variable in (("hephaestus", "APOLLO_ENGINE"), ("muse", "APOLLO_MUSE")):
     if not find_spec(_package):
         _folder = Path(os.environ.get(_variable) or _CHECKOUTS / _package)
+        if (_folder / "server").is_dir():  # a checkout from before the standard has no server/
+            _folder /= "server"
         if _folder.is_dir():
             sys.path.append(str(_folder.resolve()))

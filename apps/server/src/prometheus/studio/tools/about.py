@@ -2,9 +2,9 @@
 
 from pydantic_ai import ModelRetry, RunContext
 
-from muse_studio import team
-from muse_studio.agent_context import active_project
-from muse_studio.projects import ProjectStore
+from muse_server import team
+from muse_server.agent_context import active_project
+from muse_server.projects import ProjectStore
 from prometheus.tooling import ToolContext
 
 

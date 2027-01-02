@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
 
-from muse_studio import task_list
+from muse_server import task_list
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.db.models import AiConversation

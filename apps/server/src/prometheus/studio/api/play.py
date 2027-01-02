@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from muse_studio import task_list
+from muse_server import task_list
 from prometheus import audit
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.studio import builds, play

@@ -8,9 +8,9 @@ from copy import copy
 
 from pydantic_ai import Tool
 
-from muse_studio.agent_context import PROPOSES
-from muse_studio.agent_ui import UI_TOOLS
-from muse_studio.page_tools import PAGE_TOOLS
+from muse_server.agent_context import PROPOSES
+from muse_server.agent_ui import UI_TOOLS
+from muse_server.page_tools import PAGE_TOOLS
 from prometheus.studio.game_tools import GAME_TOOLS
 from prometheus.studio.tools.about import list_team, read_role, studio_project
 from prometheus.studio.tools.library import (

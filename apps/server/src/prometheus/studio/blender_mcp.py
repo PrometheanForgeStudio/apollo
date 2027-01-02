@@ -12,7 +12,7 @@ from sqlalchemy import Engine
 from sqlmodel import Session
 
 from hephaestus_server.process import PipelineError, run_json
-from muse_studio.projects import ProjectStore
+from muse_server.projects import ProjectStore
 from prometheus.api.ai_settings import load_ai_settings
 from prometheus.assistant import knowledge
 from prometheus.studio.tools.skills import skills_root

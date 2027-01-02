@@ -7,7 +7,7 @@ from conftest import add_user
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from muse_studio import team
+from muse_server import team
 from prometheus import catalog, cli
 from prometheus.assistant import integrations, knowledge
 

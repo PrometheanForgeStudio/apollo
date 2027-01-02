@@ -3,7 +3,7 @@ import urllib.request
 
 import pytest
 
-from muse_studio import phone, qr
+from muse_server import phone, qr
 
 
 def get(url: str, **headers: str):

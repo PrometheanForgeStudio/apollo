@@ -665,7 +665,7 @@ that kind, by name, that the agent wrote into the step's folder. A wired output 
 make fails the step that needs it. Only an agent can write files; a plain model replies with text.
 
 The pipeline writes a request into the run's job folder and the app answers it
-(`muse_studio/agent_nodes.py`), so agent nodes run from the app, not the command line. Each step is a chat
+(`muse_server/agent_nodes.py`), so agent nodes run from the app, not the command line. Each step is a chat
 called "Workflow step: <node>": what changes something waits for approval there. A run that waits
 holds the heavy queue. The node sends its prompt and context to the chosen model and does not ask
 for `--allow-remote`: choosing the model is the consent.

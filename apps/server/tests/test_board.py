@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from muse_studio import activity, task_list
-from muse_studio.projects import Project, ProjectError
+from muse_server import activity, task_list
+from muse_server.projects import Project, ProjectError
 from prometheus.assistant.turns import Turn
 from prometheus.db.models import AiConversation
 

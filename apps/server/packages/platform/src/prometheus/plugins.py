@@ -76,7 +76,7 @@ class PluginServer(BaseModel):
     """The manifest's `server`: what the app's process runs. See prometheus.plugin_host."""
 
     package: str = Field(pattern=r"^[a-z_][a-z0-9_]{0,63}$")
-    """A folder of the plugin holding a Python package with `register(plugin)`."""
+    """A Python package with `register(plugin)`, in the plugin's `server/` folder."""
     startup: bool = False
     """Loaded as the app starts, as one of its own parts: `register` may give it a `Feature`,
     and a change takes a restart."""
@@ -169,7 +169,14 @@ def _digest(root: Path) -> tuple[str, dict[str, str], int]:
     return sources.digest(root, "plugin", MAX_FILES, MAX_BYTES)
 
 
-def _manifest(root: Path) -> PluginManifest:
+def package_folder(root: Path, package: str) -> str:
+    """Where a plugin's Python package is, from its root: in `server/`, or at the root, where
+    plugins from before docs/PLUGIN_STANDARD.md have it."""
+    inside = f"server/{package}"
+    return inside if (root / inside / "__init__.py").is_file() else package
+
+
+def read_manifest(root: Path) -> PluginManifest:
     try:
         manifest = PluginManifest.model_validate_json((root / MANIFEST).read_bytes())
     except FileNotFoundError as exc:
@@ -188,13 +195,17 @@ def _manifest(root: Path) -> PluginManifest:
                 raise PluginError(f"{MANIFEST}: web.{key}: {path} is not a file of it")
         if taken := KEPT_PAGES.intersection(web.replaces):
             raise PluginError(f"{MANIFEST}: web.replaces: {min(taken)} cannot be replaced")
-    if (server := manifest.server) and not (root / server.package / "__init__.py").is_file():
+
+    def absent(package: str) -> bool:
+        return not (root / package_folder(root, package) / "__init__.py").is_file()
+
+    if (server := manifest.server) and absent(server.package):
         raise PluginError(f"{MANIFEST}: server.package: {server.package} has no __init__.py")
     if server and server.imports:
         if not server.startup:
             raise PluginError(f"{MANIFEST}: server.imports: only with server.startup")
         for package in server.imports:
-            if not (root / package / "__init__.py").is_file():
+            if absent(package):
                 raise PluginError(f"{MANIFEST}: server.imports: {package} has no __init__.py")
     return manifest
 
@@ -221,7 +232,7 @@ def installed(data_dir: Path) -> list[InstalledPlugin]:
         root = folder(data_dir) / name
         try:
             digest = _digest(root)[0]
-            manifest = _manifest(root)
+            manifest = read_manifest(root)
         except (PluginError, OSError):
             digest, manifest = "", None
         # The manifest of changed files is not to be believed, so what was approved is shown.
@@ -271,7 +282,7 @@ def _stage(staging: Path, number: int, address: str, ref: str) -> _Staged:
     place = staging / str(number)
     place.mkdir()
     commit = _fetch(address, ref, place / "files")
-    manifest = _manifest(place / "files")
+    manifest = read_manifest(place / "files")
     digest, files, size = _digest(place / "files")
     source = {"address": address, "ref": ref, "commit": commit}
     (place / "source.json").write_text(json.dumps(source), encoding="utf-8")
@@ -375,7 +386,7 @@ def _staged(staging: Path) -> list[_Staged]:
     for place in sorted(staging.iterdir(), key=lambda p: int(p.name)) if staging.is_dir() else []:
         digest, files, size = _digest(place / "files")
         source = json.loads((place / "source.json").read_text(encoding="utf-8"))
-        manifest = _manifest(place / "files")
+        manifest = read_manifest(place / "files")
         out.append(_Staged(manifest, digest, len(files), size, source, place))
     return out
 
@@ -546,7 +557,7 @@ def approve(data_dir: Path, name: str, digest: str) -> None:
     with _lock:
         record = _known(data_dir, name)
         root = folder(data_dir) / name
-        manifest = _manifest(root)
+        manifest = read_manifest(root)
         if _digest(root)[0] != digest or manifest.name != name:
             raise PluginError("The files changed again: look at the plugin once more")
         if manifest.python != PluginManifest.model_validate(record["manifest"]).python:
@@ -583,7 +594,7 @@ def link(data_dir: Path, source: Path) -> str:
         staging = folder(data_dir) / ".staging"
         sources.remove(staging)
         shutil.copytree(source, staging / "files", ignore=LEFT_OUT, symlinks=True)
-        manifest = _manifest(staging / "files")
+        manifest = read_manifest(staging / "files")
         name = manifest.name
         before = _records(data_dir).get(name)
         python = before and PluginManifest.model_validate(before["manifest"]).python

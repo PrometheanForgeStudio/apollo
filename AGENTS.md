@@ -26,6 +26,12 @@ the area you touch: `docs/ARCHITECTURE.md`, `docs/INTEGRATION_CONTRACT.md`, `doc
 
 Never commit on `main`: work on a feature branch and merge through a pull request.
 
+## Plugins
+
+`hephaestus` and `muse` follow the [plugin standard](https://github.com/PrometheanForgeStudio/prometheus-shadcn/blob/main/docs/PLUGIN_STANDARD.md): layout, names and releases. Read it
+before changing either, and their own `AGENTS.md`. Their paths below (`server/...`) are in their
+repositories.
+
 ## Constitution (non-negotiable)
 
 1. **Truth over appearance.** Never claim a feature, test result, benchmark, API capability or
@@ -36,9 +42,9 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 3. **Stdlib-only Python core** (the plugins, `packages/apollo`, `pipeline`). Heavy dependencies live in providers' own environments.
 4. **Licences.** The game is commercial and sold in the EU. A model whose weights are non-commercial,
    or whose licence excludes a territory, is offered with a warning that the person using Apollo has to
-   approve (owner, 2026-12-26; `hephaestus/optin.py`, in the engine's repository). Never approve one for them, never make such a
+   approve (owner, 2026-12-26; `server/hephaestus/optin.py`, in the engine's repository). Never approve one for them, never make such a
    model a default, never install or run it without that approval, and keep its output marked. The
-   known ones are in `hephaestus/lib/licences.py` there.
+   known ones are in `server/hephaestus/lib/licences.py` there.
 5. **Ask first** before: downloads of models or large packages, paid/remote services, writing into a
    game repository, destructive migrations, system-level changes. Never auto-run downloaded install scripts.
 6. **Never overwrite** user changes or earlier asset versions. Revisions are new versions.
@@ -57,18 +63,18 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 - The engine (`hephaestus`) imports neither `muse` nor games, and `muse` no games. What the engine
   needs from the app, it asks the profile (`apollo_games/profile.py`); tests enforce this.
 - New capability → provider following `docs/PLUGIN_SDK.md`: a model or anything with an install gets
-  its own folder in `muse/models/`; a plain tool a module in `muse/providers/`.
-- New workflow node → one module in `muse/workflow/catalog/<family>/` and its line in the catalog's
+  its own folder in `server/muse/models/`; a plain tool a module in `server/muse/providers/`.
+- New workflow node → one module in `server/muse/workflow/catalog/<family>/` and its line in the catalog's
   `__init__.py` (a game node: in `workflow/game_catalog.py`). What sets it apart goes in its `NodeType` (flags, hooks), never as its name in the compiler.
-- New engine-internal step → a module in `muse/pipelines/steps/`; new built-in pipeline → one in
+- New engine-internal step → a module in `server/muse/pipelines/steps/`; new built-in pipeline → one in
   `pipelines/builtin/`, listed in `pipelines/registry.py`.
 - New `apollo` command → a module with `NAME`, `ORDER`, `add` and `run`, found by itself: the engine's
-  in `hephaestus/cli/`, media and asset ones in `muse/cli/`.
+  in `server/hephaestus/cli/`, media and asset ones in `server/muse/cli/`.
 - New studio route → the area's module in `apps/server/src/prometheus/studio/api/`; a new area has its
   own router, listed in that package's `_AREAS`.
 - A new Downloads tab row → `ROWS` and `RECIPES` in the model folder's `component.py` (a program on the
   machine: `TOOLS` in that project's `components/tools.py`). A new check or output format → a function
-  in `muse/outputs/`.
+  in `server/muse/outputs/`.
 - One concern per module. Split a module that has grown a second one.
 - New CLI command → it appears in the UI automatically (schema); add a page only when needed.
 - Apollo's server code is `apps/server/src/prometheus/studio`, its web code `apps/web/**/studio*` and the

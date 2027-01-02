@@ -8,8 +8,8 @@ from hephaestus_server import commands
 from hephaestus_server.process import PipelineError, run_json
 from hephaestus_server.run_log import tail
 from hephaestus_server.runs import RunStore
-from muse_studio import assets
-from muse_studio.agent_context import active_project, audit_call
+from muse_server import assets
+from muse_server.agent_context import active_project, audit_call
 from prometheus.studio import agent_commands
 from prometheus.studio.tools.common import refused
 from prometheus.tooling import ToolContext

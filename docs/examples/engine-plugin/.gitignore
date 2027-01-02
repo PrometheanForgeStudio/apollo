@@ -1,3 +1,3 @@
 # Built output is left out here only because this sits inside the template.
-# A plugin in its own repository commits web/: the app installs files and builds nothing.
-web/
+# A plugin in its own repository commits web/dist/: the app installs files and builds nothing.
+web/dist/

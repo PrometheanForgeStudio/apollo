@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "An example plugin: a page, a dashboard card, its own styles and a server route.",
   "sdk": 1,
-  "web": { "script": "web/index.js", "style": "web/index.css" },
-  "server": { "package": "server" }
+  "licence": "Apache-2.0",
+  "web": { "script": "web/dist/index.js", "style": "web/dist/index.css" },
+  "server": { "package": "hello_server" }
 }

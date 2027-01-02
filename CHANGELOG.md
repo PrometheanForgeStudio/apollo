@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: a standard for plugin repositories
+
+- Plugins keep their code in `server/` and `web/`. Apollo installs hephaestus v0.2.0 and muse v0.7.0
+  on its first start after this update, which needs the network once and a restart.
+- `muse_studio` is now `muse_server`. Your own code that imports it changes with it.
+
 ## Unreleased: actions, skills with a form
 
 - Ask the assistant to make an action from a skill: you approve it, and it is on Quick tasks as a

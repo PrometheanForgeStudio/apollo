@@ -2,7 +2,7 @@
  * Type-checks a plugin's web code as the app's own: `pnpm check-plugin <plugin folder>`.
  * `build-plugin` only bundles it, so a wrong type would ship.
  *
- * The app's compiler reads a copy of `src/` inside `apps/web`, where the plugin's
+ * The app's compiler reads a copy of `web/src/` inside `apps/web`, where the plugin's
  * imports resolve as they do once the app runs it.
  */
 import { spawnSync } from "node:child_process"
@@ -19,7 +19,7 @@ if (!folder) {
   process.exit(1)
 }
 // `pnpm` runs here: a folder is meant from where it was typed.
-const source = path.resolve(process.env.INIT_CWD ?? "", folder, "src")
+const source = path.resolve(process.env.INIT_CWD ?? "", folder, "web/src")
 if (!fs.existsSync(source)) {
   console.error(`There is no ${source}`)
   process.exit(1)

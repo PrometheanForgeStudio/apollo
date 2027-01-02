@@ -15,13 +15,13 @@
   "plugins": [
     {
       "address": "https://github.com/PrometheanForgeStudio/hephaestus",
-      "ref": "v0.1.1",
-      "hash": "a03d3b88a6068ca788dd53c0a29bc11ba25cbdf33d672fb4d09e0904df80d026"
+      "ref": "v0.2.0",
+      "hash": "87540fdf180395abe7f260425dc543b49d89fef18f55e7b266e4ea670e314e4a"
     },
     {
       "address": "https://github.com/PrometheanForgeStudio/muse",
-      "ref": "v0.6.0",
-      "hash": "7248edacde84ea709bd9cde6a3cbd6abc96a2eee02e8965525d9ef395fcaad4c"
+      "ref": "v0.7.0",
+      "hash": "029141618fd357d7d557ffc16c1fde1ea7e9db71880dedd6d574060584e46749"
     }
   ],
   "catalog": [
