@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: plugins add their own menu entries
+
+- The Runs entry in the sidebar now comes from the muse plugin (v0.4.0). It looks the same.
+- A plugin's menu entry can join the Activity group and title its page.
+
 ## Unreleased: the Runs page comes from muse
 
 - The Runs page is now part of the muse plugin (v0.2.0). It looks the same.

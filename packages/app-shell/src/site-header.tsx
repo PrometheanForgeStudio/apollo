@@ -7,19 +7,26 @@ import { useTranslation } from "react-i18next"
 import { useShell } from "@workspace/app-shell/shell"
 import { APP } from "@workspace/app-shell/app"
 import { useNav } from "@workspace/app-shell/nav"
-import { PluginSlot, usePluginPageTitle } from "@workspace/plugin-sdk/host"
+import { under } from "@workspace/app-shell/plugin-nav"
+import {
+  PluginSlot,
+  usePluginMenu,
+  usePluginPageTitle,
+} from "@workspace/plugin-sdk/host"
 import { Separator } from "@workspace/ui/components/separator"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 
-/** A plugin's page is titled by the plugin. */
-function Title({ fallback }: { fallback: string }) {
+/** A plugin's page is titled by the plugin, and an address it draws by its menu entry. */
+function Title({ known }: { known: string | null }) {
   const search = useSearchParams()
   const pathname = usePathname()
   const title = usePluginPageTitle(
     search.get("plugin") ?? "",
     search.get("page") ?? ""
   )
-  return (pathname.replace(/\/$/, "") === "/p" && title) || fallback
+  const entry = usePluginMenu().find((e) => e.path && under(e.path, pathname))
+  if (pathname.replace(/\/$/, "") === "/p" && title) return title
+  return known ?? entry?.title ?? APP.name
 }
 
 export function SiteHeader() {
@@ -35,7 +42,7 @@ export function SiteHeader() {
         <Separator orientation="vertical" className="mx-2 h-4 data-vertical:self-auto" />
         <h1 className="font-heading text-base font-bold">
           <React.Suspense>
-            <Title fallback={titleKey ? t(titleKey) : APP.name} />
+            <Title known={titleKey ? t(titleKey) : null} />
           </React.Suspense>
         </h1>
         <div className="ml-auto flex items-center gap-2">

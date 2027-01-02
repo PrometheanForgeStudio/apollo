@@ -1,5 +1,10 @@
 # Agent handoff
 
+## 2027-01-02: plugins add their menu entries
+
+- `muse` v0.4.0 (pinned) adds the Runs entry; Apollo's own is gone. A page that moves takes its menu
+  entry with it (`plugin.menu`, `area` for the Activity group; template prometheus-shadcn#68).
+
 ## 2027-01-01: catalogs, UniRig and Blender MCP after muse moved out
 
 - The `muse` halves are released as v0.3.0 (muse#4, #2, #3), which `app.json` pins.

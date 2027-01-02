@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { PuzzleIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { AREAS } from "@workspace/app-shell/features"
 import { usePluginMenu } from "@workspace/plugin-sdk/host"
 import {
   SidebarGroup,
@@ -16,11 +17,23 @@ import {
   SidebarMenuItem,
 } from "@workspace/ui/components/sidebar"
 
+/** Whether an entry joins one of the app's groups instead of the plugins' own. */
+export const inAppArea = (entry: { path?: string; area?: string }) =>
+  !!entry.path && (AREAS as readonly string[]).includes(entry.area ?? "")
+
+/** Whether `pathname` is the address or one below it. */
+export const under = (address: string, pathname: string) => {
+  const at = pathname.replace(/\/?$/, "/")
+  return address === "/" ? at === "/" : at.startsWith(address)
+}
+
 function Entries({ isAdmin }: { isAdmin: boolean }) {
   const { t } = useTranslation("settings")
   const pathname = usePathname()
   const search = useSearchParams()
-  const entries = usePluginMenu().filter((e) => isAdmin || !e.adminOnly)
+  const entries = usePluginMenu().filter(
+    (e) => (isAdmin || !e.adminOnly) && !inAppArea(e)
+  )
   if (!entries.length) return null
   const onPluginPage = pathname.replace(/\/$/, "") === "/p"
   return (

@@ -45,6 +45,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain
           items={navMain.filter((item) => !item.adminOnly || user.is_admin)}
+          isAdmin={user.is_admin}
         />
         <PluginNav isAdmin={user.is_admin} />
         <NavSecondary items={navSecondary} className="mt-auto" />
