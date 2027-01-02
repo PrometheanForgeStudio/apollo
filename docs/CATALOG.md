@@ -20,6 +20,15 @@ replaces copies it made. MCP servers are not exported.
 
 An app suggests items with `catalog` in `app.json`: `{kind, address, ref, name, title, off}`.
 
+## Skills that do the same job
+
+Settings → Catalog. Each skill can be tagged with the jobs it does, by hand or from a model's
+proposal that an admin saves. Where two switched-on skills share a job, the admin may choose one.
+Agents are then not shown a skill that lost every job it has, and one that lost some is listed with
+`use_instead`. `read_skill` still gives any switched-on skill by name, so a role or a workflow that
+names one gets it. One choice holds for everyone: there is none per project or role yet. Nothing
+looks for skills whose instructions contradict each other.
+
 ## Adding by API
 
 1. `POST /api/catalog/inspect` with `kind`, `address` and, if you like, `ref` (a branch, tag or

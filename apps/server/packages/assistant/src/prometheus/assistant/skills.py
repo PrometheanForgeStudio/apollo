@@ -15,7 +15,7 @@ from sqlmodel import Session
 
 from prometheus import catalog, processes
 from prometheus.api.ai_settings import load_ai_settings
-from prometheus.assistant import knowledge
+from prometheus.assistant import knowledge, skill_jobs
 from prometheus.tooling import ToolContext
 
 RUNNERS = {
@@ -40,13 +40,19 @@ def skill_tools(app_roots: Sequence[Path]) -> tuple[Tool, ...]:
 
     def list_skills(ctx: RunContext[ToolContext]) -> list[dict]:
         """How to do things in this app: read the skill that fits a task before you start it."""
+        found = folders(ctx)
+        lost = skill_jobs.passed_over(ctx.deps.data_dir, found)
+        unlisted = skill_jobs.unlisted(ctx.deps.data_dir, found)
         return [
             {
                 "name": name,
                 "description": knowledge.read_skill_file(folder)[0],
                 "files": sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md")),
+                # Another skill was chosen for some of what this one does.
+                **({"use_instead": lost[name]} if name in lost else {}),
             }
-            for name, (folder, _own) in sorted(folders(ctx).items())
+            for name, (folder, _own) in sorted(found.items())
+            if name not in unlisted
         ]
 
     def read_skill(ctx: RunContext[ToolContext], name: str, path: str = "SKILL.md") -> str:

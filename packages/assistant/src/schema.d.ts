@@ -312,6 +312,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/skill-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Skill Jobs
+         * @description What each skill does, and where two do the same (admins only).
+         */
+        get: operations["listSkillJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/skill-jobs/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Skill Jobs
+         * @description Jobs a model proposes for the switched-on skills. Nothing is saved (admins only).
+         */
+        post: operations["suggestSkillJobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/skill-jobs/preferred": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Prefer Skill
+         * @description Choose the skill agents use for a job (admins only).
+         */
+        put: operations["preferSkill"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/skill-jobs/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tag Skill
+         * @description Say what a skill does (admins only).
+         */
+        put: operations["tagSkillJobs"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/notes": {
         parameters: {
             query?: never;
@@ -823,6 +903,22 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /** JobSkill */
+        JobSkill: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Jobs */
+            jobs: string[];
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** JobTags */
+        JobTags: {
+            /** Jobs */
+            jobs: string[];
+        };
         /** MessageIn */
         MessageIn: {
             /** Text */
@@ -879,6 +975,13 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "in_progress" | "completed" | "cancelled" | "blocked";
+        };
+        /** Preferred */
+        Preferred: {
+            /** Job */
+            job: string;
+            /** Skill */
+            skill: string;
         };
         /** ProviderField */
         ProviderField: {
@@ -998,6 +1101,15 @@ export interface components {
             /** Keep */
             keep: number;
         };
+        /** SharedJob */
+        SharedJob: {
+            /** Job */
+            job: string;
+            /** Skills */
+            skills: string[];
+            /** Preferred */
+            preferred: string;
+        };
         /** SkillDetail */
         SkillDetail: {
             /** Name */
@@ -1017,6 +1129,13 @@ export interface components {
             description: string;
             /** Instructions */
             instructions: string;
+        };
+        /** SkillJobs */
+        SkillJobs: {
+            /** Skills */
+            skills: components["schemas"]["JobSkill"][];
+            /** Jobs */
+            jobs: components["schemas"]["SharedJob"][];
         };
         /** SkillOut */
         SkillOut: {
@@ -1749,6 +1868,112 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listSkillJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillJobs"];
+                };
+            };
+        };
+    };
+    suggestSkillJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string[];
+                    };
+                };
+            };
+        };
+    };
+    preferSkill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preferred"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tagSkillJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobTags"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

@@ -281,5 +281,24 @@
       "pinned": "{{name}} 已固定",
       "failed": "無法更新 {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "做同一件事的技能",
+    "description": "選擇代理在某項工作中使用哪個技能。該工作不會向它們列出其他技能。依名稱指定技能的角色或工作流程仍可使用它。",
+    "none": "沒有兩個已啟用的技能做同一項工作。",
+    "noChoice": "不選擇：代理可以看到全部",
+    "choose": "{{job}} 使用的技能",
+    "suggest": "建議工作",
+    "suggestHelp": "模型讀取技能描述並建議它們的工作。儲存之前不會有任何變更。",
+    "suggested": "建議的工作",
+    "nothing": "模型沒有建議新的工作。",
+    "save": "儲存",
+    "discard": "捨棄",
+    "saved": "工作已儲存",
+    "each": "各技能的工作：{{total}}",
+    "jobsOf": "{{name}} 的工作",
+    "jobsHelp": "以逗號分隔，例如 texturing, rigging。",
+    "off": "已關閉",
+    "loadFailed": "無法載入技能"
   }
 }

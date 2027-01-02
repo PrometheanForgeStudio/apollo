@@ -281,5 +281,24 @@
       "pinned": "{{name}} est épinglé",
       "failed": "Impossible de mettre à jour {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skills pour le même travail",
+    "description": "Choisissez la skill que les agents utilisent pour un travail. Les autres ne leur sont pas proposées pour celui-ci. Un rôle ou un workflow qui nomme une skill l’obtient quand même.",
+    "none": "Aucun travail n’est partagé par deux skills activées.",
+    "noChoice": "Aucun choix : les agents les voient toutes",
+    "choose": "Skill pour {{job}}",
+    "suggest": "Suggérer des travaux",
+    "suggestHelp": "Un modèle lit les descriptions des skills et propose leurs travaux. Rien ne change avant l’enregistrement.",
+    "suggested": "Travaux proposés",
+    "nothing": "Le modèle n’a proposé aucun nouveau travail.",
+    "save": "Enregistrer",
+    "discard": "Ignorer",
+    "saved": "Travaux enregistrés",
+    "each": "Travaux de chaque skill : {{total}}",
+    "jobsOf": "Travaux de {{name}}",
+    "jobsHelp": "Séparez les travaux par des virgules, par exemple texturing, rigging.",
+    "off": "Désactivée",
+    "loadFailed": "Impossible de charger les skills"
   }
 }

@@ -2,17 +2,18 @@
 
 import json
 import shutil
+from collections import defaultdict
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi import Path as PathParam
 from pydantic import BaseModel, Field
-from sqlmodel import col, select
+from sqlmodel import Session, col, select
 
 from prometheus import audit
 from prometheus.api.ai_settings import load_ai_settings
-from prometheus.assistant import knowledge
+from prometheus.assistant import job_suggestions, knowledge, skill_jobs
 from prometheus.auth.deps import AdminUser, DbSession
 from prometheus.db.models import AiNote
 
@@ -105,6 +106,117 @@ def delete_skill(name: SkillName, request: Request, me: AdminUser, db: DbSession
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such skill of yours")
     shutil.rmtree(found[0])
     audit.record(db, me.user.username, "assistant.skill.delete", name)
+
+
+class JobSkill(BaseModel):
+    name: str
+    description: str
+    jobs: list[str]
+    enabled: bool
+
+
+class SharedJob(BaseModel):
+    job: str
+    skills: list[str]
+    """The switched-on skills that do it."""
+    preferred: str
+    """Empty while none is chosen."""
+
+
+class SkillJobs(BaseModel):
+    skills: list[JobSkill]
+    jobs: list[SharedJob]
+    """The jobs more than one switched-on skill does."""
+
+
+class JobTags(BaseModel):
+    jobs: list[str] = Field(max_length=skill_jobs.MAX_JOBS)
+
+
+class Preferred(BaseModel):
+    job: str = Field(pattern=skill_jobs.JOB)
+    skill: str = Field(max_length=64)
+    """Empty takes the choice back."""
+
+
+@router.get("/skill-jobs", operation_id="listSkillJobs")
+def list_skill_jobs(request: Request, _me: AdminUser, db: DbSession) -> SkillJobs:
+    """What each skill does, and where two do the same (admins only)."""
+    data_dir = request.app.state.settings.data_dir
+    disabled = load_ai_settings(db).disabled_skills
+    kept = skill_jobs.load(data_dir)
+    skills = [
+        JobSkill(
+            name=name,
+            description=knowledge.read_skill_file(folder)[0],
+            jobs=kept.jobs.get(name, []),
+            enabled=name not in disabled,
+        )
+        for name, (folder, _own) in sorted(_folders(request).items())
+    ]
+    doing: defaultdict[str, list[str]] = defaultdict(list)
+    for skill in skills:
+        if skill.enabled:
+            for job in skill.jobs:
+                doing[job].append(skill.name)
+    shared = [
+        SharedJob(
+            job=job,
+            skills=names,
+            preferred=kept.preferred.get(job, "") if kept.preferred.get(job) in names else "",
+        )
+        for job, names in sorted(doing.items())
+        if len(names) > 1
+    ]
+    return SkillJobs(skills=skills, jobs=shared)
+
+
+@router.post("/skill-jobs/suggest", operation_id="suggestSkillJobs")
+def suggest_skill_jobs(request: Request, _me: AdminUser) -> dict[str, list[str]]:
+    """Jobs a model proposes for the switched-on skills. Nothing is saved (admins only)."""
+    with Session(request.app.state.db.engine) as db:
+        disabled = load_ai_settings(db).disabled_skills
+    described = {
+        name: knowledge.read_skill_file(folder)[0]
+        for name, (folder, _own) in sorted(_folders(request).items())
+        if name not in disabled
+    }
+    found = job_suggestions.suggest(request.app, described)
+    if found is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Set a default or review model that is not an external agent first",
+        )
+    return found
+
+
+@router.put(
+    "/skill-jobs/preferred",
+    operation_id="preferSkill",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def prefer_skill(body: Preferred, request: Request, me: AdminUser, db: DbSession) -> None:
+    """Choose the skill agents use for a job (admins only)."""
+    try:
+        skill_jobs.prefer(request.app.state.settings.data_dir, body.job, body.skill)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    audit.record(db, me.user.username, "assistant.skill.prefer", f"{body.job}={body.skill}")
+
+
+@router.put(
+    "/skill-jobs/{name}",
+    operation_id="tagSkillJobs",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def tag_skill(
+    name: SkillName, body: JobTags, request: Request, me: AdminUser, db: DbSession
+) -> None:
+    """Say what a skill does (admins only)."""
+    if name not in _folders(request):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such skill")
+    skill_jobs.tag(request.app.state.settings.data_dir, name, body.jobs)
+    audit.record(db, me.user.username, "assistant.skill.jobs", name)
 
 
 @router.get("/notes", operation_id="listAiNotes")

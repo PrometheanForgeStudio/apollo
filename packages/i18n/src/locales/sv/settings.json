@@ -281,5 +281,24 @@
       "pinned": "{{name}} är låst",
       "failed": "Det gick inte att uppdatera {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skills för samma uppgift",
+    "description": "Välj vilken skill agenterna använder för en uppgift. De andra visas inte för dem för den. En roll eller ett arbetsflöde som namnger en skill får den ändå.",
+    "none": "Inga två påslagna skills delar en uppgift.",
+    "noChoice": "Inget val: agenterna ser alla",
+    "choose": "Skill för {{job}}",
+    "suggest": "Föreslå uppgifter",
+    "suggestHelp": "En modell läser beskrivningarna och föreslår deras uppgifter. Inget ändras förrän du sparar.",
+    "suggested": "Föreslagna uppgifter",
+    "nothing": "Modellen föreslog inga nya uppgifter.",
+    "save": "Spara",
+    "discard": "Släng",
+    "saved": "Uppgifterna sparades",
+    "each": "Uppgifter per skill: {{total}}",
+    "jobsOf": "Uppgifter för {{name}}",
+    "jobsHelp": "Separera uppgifter med kommatecken, till exempel texturing, rigging.",
+    "off": "Av",
+    "loadFailed": "Det gick inte att läsa in skills"
   }
 }

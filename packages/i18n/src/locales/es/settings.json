@@ -283,5 +283,24 @@
       "pinned": "{{name}} está fijado",
       "failed": "No se pudo actualizar {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skills para el mismo trabajo",
+    "description": "Elige qué skill usan los agentes para un trabajo. Las demás no se les muestran para él. Un rol o flujo de trabajo que nombre una skill la recibe igualmente.",
+    "none": "No hay dos skills activadas que compartan un trabajo.",
+    "noChoice": "Sin elegir: los agentes ven todas",
+    "choose": "Skill para {{job}}",
+    "suggest": "Sugerir trabajos",
+    "suggestHelp": "Un modelo lee las descripciones de las skills y propone sus trabajos. Nada cambia hasta que guardes.",
+    "suggested": "Trabajos propuestos",
+    "nothing": "El modelo no propuso trabajos nuevos.",
+    "save": "Guardar",
+    "discard": "Descartar",
+    "saved": "Trabajos guardados",
+    "each": "Trabajos de cada skill: {{total}}",
+    "jobsOf": "Trabajos de {{name}}",
+    "jobsHelp": "Separa los trabajos con comas, como texturing, rigging.",
+    "off": "Desactivada",
+    "loadFailed": "No se pudieron cargar las skills"
   }
 }

@@ -283,5 +283,24 @@
       "pinned": "{{name}} este fixat",
       "failed": "{{name}} nu a putut fi actualizat"
     }
+  },
+  "skillJobs": {
+    "title": "Skill-uri pentru aceeași sarcină",
+    "description": "Alegeți ce skill folosesc agenții pentru o sarcină. Celelalte nu le sunt afișate pentru ea. Un rol sau un flux de lucru care numește un skill îl primește în continuare.",
+    "none": "Nu există două skill-uri active cu aceeași sarcină.",
+    "noChoice": "Fără alegere: agenții le văd pe toate",
+    "choose": "Skill pentru {{job}}",
+    "suggest": "Sugerează sarcini",
+    "suggestHelp": "Un model citește descrierile skill-urilor și le propune sarcinile. Nimic nu se schimbă până nu salvați.",
+    "suggested": "Sarcini propuse",
+    "nothing": "Modelul nu a propus sarcini noi.",
+    "save": "Salvează",
+    "discard": "Renunță",
+    "saved": "Sarcini salvate",
+    "each": "Sarcinile fiecărui skill: {{total}}",
+    "jobsOf": "Sarcinile pentru {{name}}",
+    "jobsHelp": "Separați sarcinile prin virgule, de exemplu texturing, rigging.",
+    "off": "Dezactivat",
+    "loadFailed": "Skill-urile nu au putut fi încărcate"
   }
 }

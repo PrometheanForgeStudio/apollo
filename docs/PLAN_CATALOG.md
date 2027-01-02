@@ -7,7 +7,9 @@ review, page and `catalog` command, export of skills, `run_skill_script` (no san
 library skills moved out, skill sets for roles and `agent.run`, two skill workflows. On
 `feat/unirig`, §5.1 (never run: no NVIDIA machine). On `feat/blender-mcp`, §4.3 (no live session).
 
-Not built: conflicts beyond names (§6.2); actions with typed inputs and many outputs (§7); the other
+Built since: one preferred skill per job (§6.2), for everyone.
+
+Not built: choices per project, role or node, and finding contradicting instructions (§6.2); actions with typed inputs and many outputs (§7); the other
 catalogs (add-ons, node packs, workflows, roles, game templates) and moving plugins onto the core;
 MCP Registry search; per-reply flags (§3.5); export of MCP servers; Material Maker; GeoMeshy as a
 program; the VFX ports; a fork job (no fork is needed yet). Facts about other projects come from

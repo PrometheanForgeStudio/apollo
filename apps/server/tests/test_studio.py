@@ -20,7 +20,7 @@ from hephaestus_server.runs import RunStore
 from muse_studio import agent_ui, assets
 from muse_studio.projects import ProjectStore
 from prometheus import catalog
-from prometheus.assistant import chat
+from prometheus.assistant import chat, skill_jobs
 from prometheus.features import studio
 from prometheus.mcp_server import offered_tools, temporary_token
 from prometheus.studio import agent_commands
@@ -1119,3 +1119,23 @@ def test_a_comfyui_workflow_is_approved_by_a_person_for_the_file_they_saw(
     body = {"command": ["comfy", "approve"], "values": {"name": "castle", "hash": listed["hash"]}}
     assert admin.post("/api/studio/commands", json=body).status_code >= 400
     assert not admin.post("/api/studio/comfy-workflows/castle/revoke").json()["approved"]
+
+
+def test_a_skill_passed_over_for_a_job_is_not_listed(app, tmp_path: Path) -> None:
+    data_dir = app.state.settings.data_dir
+    ctx = SimpleNamespace(deps=ToolContext(app.state.db.engine, 1, "admin", data_dir))
+    by_name = {t.name: t.function for t in TOOLS}
+    for name in ("paint", "bake"):
+        folder = data_dir / "assistant" / "skills" / name
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text(f"About {name}")
+        skill_jobs.tag(data_dir, name, ["texturing"])
+    skill_jobs.tag(data_dir, "apollo-assets", ["texturing"])
+    skill_jobs.prefer(data_dir, "texturing", "paint")
+    listed = {s["name"]: s for s in by_name["list_skills"](ctx)}
+    assert "paint" in listed and not {"bake", "apollo-assets"} & set(listed)
+    assert by_name["read_skill"](ctx, "bake") == "About bake"
+    # One that does something else too stays, and says which to use.
+    skill_jobs.tag(data_dir, "bake", ["texturing", "lighting"])
+    listed = {s["name"]: s for s in by_name["list_skills"](ctx)}
+    assert listed["bake"]["use_instead"] == {"texturing": "paint"}

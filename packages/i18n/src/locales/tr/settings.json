@@ -281,5 +281,24 @@
       "pinned": "{{name}} sabitlenmiş",
       "failed": "{{name}} güncellenemedi"
     }
+  },
+  "skillJobs": {
+    "title": "Aynı işi yapan beceriler",
+    "description": "Aracıların bir iş için hangi beceriyi kullanacağını seçin. Diğerleri o iş için onlara gösterilmez. Bir beceriyi adıyla belirten rol veya iş akışı onu yine alır.",
+    "none": "Açık becerilerden hiçbir ikisi aynı işi yapmıyor.",
+    "noChoice": "Seçim yok: aracılar hepsini görür",
+    "choose": "{{job}} için beceri",
+    "suggest": "İş öner",
+    "suggestHelp": "Bir model beceri açıklamalarını okuyup işlerini önerir. Kaydedene kadar hiçbir şey değişmez.",
+    "suggested": "Önerilen işler",
+    "nothing": "Model yeni bir iş önermedi.",
+    "save": "Kaydet",
+    "discard": "Vazgeç",
+    "saved": "İşler kaydedildi",
+    "each": "Her becerinin işleri: {{total}}",
+    "jobsOf": "{{name}} işleri",
+    "jobsHelp": "İşleri virgülle ayırın, örneğin texturing, rigging.",
+    "off": "Kapalı",
+    "loadFailed": "Beceriler yüklenemedi"
   }
 }

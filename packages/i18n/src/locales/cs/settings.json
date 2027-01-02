@@ -285,5 +285,24 @@
       "pinned": "{{name}} je připnuto",
       "failed": "{{name}} se nepodařilo aktualizovat"
     }
+  },
+  "skillJobs": {
+    "title": "Dovednosti pro stejný úkol",
+    "description": "Vyberte, kterou dovednost mají agenti pro daný úkol použít. Ostatní se jim pro něj nenabízejí. Role nebo pracovní postup, který dovednost jmenuje, ji stále dostane.",
+    "none": "Žádné dvě zapnuté dovednosti nemají společný úkol.",
+    "noChoice": "Bez volby: agenti vidí všechny",
+    "choose": "Dovednost pro {{job}}",
+    "suggest": "Navrhnout úkoly",
+    "suggestHelp": "Model přečte popisy dovedností a navrhne jejich úkoly. Dokud návrh neuložíte, nic se nezmění.",
+    "suggested": "Navržené úkoly",
+    "nothing": "Model nenavrhl žádné nové úkoly.",
+    "save": "Uložit",
+    "discard": "Zahodit",
+    "saved": "Úkoly uloženy",
+    "each": "Úkoly jednotlivých dovedností: {{total}}",
+    "jobsOf": "Úkoly dovednosti {{name}}",
+    "jobsHelp": "Úkoly oddělte čárkami, například texturing, rigging.",
+    "off": "Vypnuto",
+    "loadFailed": "Dovednosti se nepodařilo načíst"
   }
 }

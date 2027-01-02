@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: one skill per job
+
+- Settings → Catalog: tag skills with the jobs they do (by hand, or from a model's proposal) and,
+  where two share a job, choose the one agents are shown.
+
 ## Unreleased: Files and Reviews come from muse
 
 - The Files and Reviews pages and their sidebar entries are part of the muse plugin (v0.5.0). They

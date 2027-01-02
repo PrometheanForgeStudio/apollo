@@ -2160,6 +2160,139 @@
         }
       }
     },
+    "/api/ai/skill-jobs": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "List Skill Jobs",
+        "description": "What each skill does, and where two do the same (admins only).",
+        "operationId": "listSkillJobs",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillJobs"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/skill-jobs/suggest": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Suggest Skill Jobs",
+        "description": "Jobs a model proposes for the switched-on skills. Nothing is saved (admins only).",
+        "operationId": "suggestSkillJobs",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "type": "object",
+                  "title": "Response Suggestskilljobs"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/skill-jobs/preferred": {
+      "put": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Prefer Skill",
+        "description": "Choose the skill agents use for a job (admins only).",
+        "operationId": "preferSkill",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferred"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/skill-jobs/{name}": {
+      "put": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Tag Skill",
+        "description": "Say what a skill does (admins only).",
+        "operationId": "tagSkillJobs",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobTags"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/notes": {
       "get": {
         "tags": [
@@ -13755,6 +13888,54 @@
         ],
         "title": "JobProgress"
       },
+      "JobSkill": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "jobs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Jobs"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "jobs",
+          "enabled"
+        ],
+        "title": "JobSkill"
+      },
+      "JobTags": {
+        "properties": {
+          "jobs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobs"
+        ],
+        "title": "JobTags"
+      },
       "MarketKeyIn": {
         "properties": {
           "key": {
@@ -15005,6 +15186,26 @@
         "title": "PluginWebEntry",
         "description": "What the app needs to load a plugin."
       },
+      "Preferred": {
+        "properties": {
+          "job": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Job"
+          },
+          "skill": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Skill"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job",
+          "skill"
+        ],
+        "title": "Preferred"
+      },
       "ProjectionIn": {
         "properties": {
           "azimuth": {
@@ -15585,6 +15786,32 @@
         ],
         "title": "SetupRequest"
       },
+      "SharedJob": {
+        "properties": {
+          "job": {
+            "type": "string",
+            "title": "Job"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "preferred": {
+            "type": "string",
+            "title": "Preferred"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job",
+          "skills",
+          "preferred"
+        ],
+        "title": "SharedJob"
+      },
       "ShotNote": {
         "properties": {
           "shot": {
@@ -15686,6 +15913,30 @@
           "instructions"
         ],
         "title": "SkillIn"
+      },
+      "SkillJobs": {
+        "properties": {
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/JobSkill"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/SharedJob"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skills",
+          "jobs"
+        ],
+        "title": "SkillJobs"
       },
       "SkillOut": {
         "properties": {

@@ -285,5 +285,24 @@
       "pinned": "{{name}} is pinned",
       "failed": "Couldn't update {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skills that do the same job",
+    "description": "Choose which skill agents use for a job. The others are not listed to them for it. A role or workflow that names a skill still gets it.",
+    "none": "No two switched-on skills share a job.",
+    "noChoice": "No choice: agents see all of them",
+    "choose": "Skill for {{job}}",
+    "suggest": "Suggest jobs",
+    "suggestHelp": "A model reads the skills' descriptions and proposes their jobs. Nothing changes until you save.",
+    "suggested": "Proposed jobs",
+    "nothing": "The model proposed no new jobs.",
+    "save": "Save these",
+    "discard": "Discard",
+    "saved": "Jobs saved",
+    "each": "Jobs of each skill: {{total}}",
+    "jobsOf": "Jobs of {{name}}",
+    "jobsHelp": "Separate jobs with commas, such as texturing, rigging.",
+    "off": "Off",
+    "loadFailed": "Couldn't load the skills"
   }
 }
