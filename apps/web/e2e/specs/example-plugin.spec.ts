@@ -13,7 +13,7 @@ import { expect, test } from "../support/test"
 test("the example plugin adds to a running app", async ({ page, apollo }) => {
   const plugin = path.join(apollo.home, "words")
   fs.cpSync(path.join(REPO, "docs/examples/engine-plugin"), plugin, { recursive: true })
-  fs.rmSync(path.join(plugin, "web"), { recursive: true, force: true })
+  fs.rmSync(path.join(plugin, "web/dist"), { recursive: true, force: true })
   execFileSync(process.execPath, [path.join(REPO, "scripts/build-plugin.mjs"), plugin], { cwd: REPO })
   const git = (...args: string[]) =>
     execFileSync("git", ["-C", plugin, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], {

@@ -5,6 +5,6 @@
   "description": "An example engine plugin: a node, a model, a workflow, a page and a listener.",
   "sdk": 1,
   "engine": { "nodes": "nodes", "models": "models", "workflows": "workflows" },
-  "server": { "package": "server" },
-  "web": { "script": "web/index.js", "style": "web/index.css", "replaces": ["/quick-tasks/"] }
+  "server": { "package": "words_server" },
+  "web": { "script": "web/dist/index.js", "style": "web/dist/index.css", "replaces": ["/quick-tasks/"] }
 }
