@@ -6,8 +6,9 @@
   built: the template's loader, `build-plugin` and `prometheus check-plugin`; hephaestus 0.2.0 and
   muse 0.7.0 in the layout, with `muse_studio` renamed `muse_server`; Apollo's copy of the loader,
   imports and pins.
-- The template (#71), hephaestus (#3) and muse (#10) are merged. Left: tag hephaestus `v0.2.0` and
-  muse `v0.7.0`, check the pins with the template's `pin-plugin`, then merge Apollo #45.
+- The template (#71), hephaestus (#3) and muse (#10) are merged. hephaestus
+  `v0.2.0` and muse `v0.7.0` are tagged and pinned here. Left: merge Apollo #45. Muse #11 was open and
+  predates the layout.
 - The template's Windows tests fail on `test_sources.py` (#70), not on this change.
 
 ## 2027-01-02: one skill per job (branch `feat/skill-jobs`)

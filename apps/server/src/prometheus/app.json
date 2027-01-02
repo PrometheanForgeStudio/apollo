@@ -16,12 +16,12 @@
     {
       "address": "https://github.com/PrometheanForgeStudio/hephaestus",
       "ref": "v0.2.0",
-      "hash": "96f6fa4f143b6ba7421e6b08176a8b6bcd702654da265c88b661fe518205ae20"
+      "hash": "87540fdf180395abe7f260425dc543b49d89fef18f55e7b266e4ea670e314e4a"
     },
     {
       "address": "https://github.com/PrometheanForgeStudio/muse",
       "ref": "v0.7.0",
-      "hash": "e67e72b06a22363cdfe0b17a809ad54c469d5eadadd6a2767427ab1bab8a2bcc"
+      "hash": "029141618fd357d7d557ffc16c1fde1ea7e9db71880dedd6d574060584e46749"
     }
   ],
   "catalog": [
