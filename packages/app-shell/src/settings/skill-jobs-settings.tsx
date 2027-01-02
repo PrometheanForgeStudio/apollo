@@ -125,17 +125,20 @@ export function SkillJobsSettings() {
 
   async function save(proposed: Proposed) {
     setBusy(true)
+    let refused = false
     for (const [name, jobs] of Object.entries(proposed)) {
       const { error } = await tag(name, jobs)
       if (error) {
         failed(error)
+        refused = true
         break
       }
     }
-    setProposed(null)
+    // On a failure the proposals stay, to be saved again without asking the model.
+    if (!refused) setProposed(null)
     await load()
     setBusy(false)
-    toast.add({ type: "success", title: t("skillJobs.saved") })
+    if (!refused) toast.add({ type: "success", title: t("skillJobs.saved") })
   }
 
   return (
