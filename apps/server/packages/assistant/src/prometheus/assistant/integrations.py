@@ -137,7 +137,7 @@ async def local_toolsets(servers: list[LocalMcp]) -> tuple[list[AbstractToolset]
     failed: list[str] = []
     for server in servers:
         try:
-            client = StdioTransport(server.command, [], keep_alive=False)
+            client = StdioTransport(server.command, list(server.args), keep_alive=False)
             toolset = MCPToolset(client, id=server.name)
             async with toolset:
                 await toolset.list_tools()

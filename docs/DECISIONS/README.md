@@ -19,3 +19,4 @@ Alternatives. Superseded records stay, marked `Superseded by NNNN`.
 | [0012](0012-agent-pages-run-in-a-sandbox.md) | A page the agent writes may run in a sandbox; WebRTC is not stopped | Accepted |
 | [0013](0013-split-into-projects-by-logic.md) | Split into template, engine, shared and app projects | Accepted |
 | [0014](0014-blender-mcp-for-skills-that-need-it.md) | Blender MCP is offered only while a skill that needs it is on | Accepted |
+| [0015](0015-pixel-engine-for-pixel-art.md) | pixel-engine, for pixel art drawn by scripts | Accepted |

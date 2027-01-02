@@ -14,6 +14,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Core → providers | argv lists only (`tools.core.procs`), never `shell=True`; each run writes in its own stage folder | in progress |
 | Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts and, unapproved, agents' build scripts (ADR 0011), which run sandboxed on macOS (below) | in progress |
 | Blender MCP | only while a switched-on skill needs it: code runs in the person's open Blender, **not sandboxed and not approved** (below, ADR 0014) | built |
+| pixel-engine | offered while installed, without approval; its scripts read and write only `apollo/incoming/` or a workflow step's folder, by pixel-engine's own check (ADR 0015) | built |
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Custom node packs | found in `apollo/nodes/` and listed without running their code. A person approves a pack's files by hash (web app; not an agent tool or MCP), a change asks again, and the run uses a copy checked against that hash. **Not sandboxed**: an approved node has the person's rights and can read any file, so the web app's file limits do not hold for it. An agent with a shell could write the approvals file, as it could any of the person's files | built |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |

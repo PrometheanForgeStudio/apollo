@@ -446,7 +446,7 @@ class Reply:
                     servers = [
                         *servers,
                         schema.McpServerStdio(
-                            name=server.name, command=server.command, args=[], env=[]
+                            name=server.name, command=server.command, args=list(server.args), env=[]
                         ),
                     ]
                     offered.append((server.name, server.tools))

@@ -23,10 +23,10 @@ from muse_studio.projects import ProjectStore
 from prometheus import workspace
 from prometheus.assistant import skill_jobs
 from prometheus.features import Feature
-from prometheus.studio import api, blender_mcp, builds, play
+from prometheus.studio import api, blender_mcp, builds, pixel_engine, play
 from prometheus.studio.engine_host import watch_runs
 from prometheus.studio.tools import TOOLS, skills_root
-from prometheus.tooling import Specialist
+from prometheus.tooling import LocalMcp, Specialist
 
 log = logging.getLogger(__name__)
 
@@ -102,6 +102,10 @@ def _specialists(data_dir: Path) -> list[Specialist]:
     ]
 
 
+def _local_mcp(data_dir: Path) -> list[LocalMcp]:
+    return [*blender_mcp.local_mcp(data_dir), *pixel_engine.local_mcp(data_dir)]
+
+
 def _briefing(data_dir: Path, conversation_id: str) -> str:
     """A task's chat works as the task's role, and a review chat as the reviewer."""
     project = ProjectStore(data_dir).active()
@@ -125,7 +129,7 @@ feature = Feature(
     tools=TOOLS,
     lifespan=lifespan,
     skills=skills_root,
-    local_mcp=blender_mcp.local_mcp,
+    local_mcp=_local_mcp,
     specialists=_specialists,
     briefing=_briefing,
 )

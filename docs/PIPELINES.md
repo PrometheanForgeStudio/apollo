@@ -437,7 +437,7 @@ a file or prompt into an input that defaults to the one it was exported with.
 
 Node types: `file.picture`, `file.mesh`, `image.generate`, `image.remove-background`,
 `mesh.from-image`, `mesh.refine`, `mesh.coarse`, `image.draw-normal-map`, `mesh.paint-from-photo`, `mesh.procedural`, `mesh.inspect`, `mesh.process`,
-`mesh.preview`, `check.prop`, `engine.export`. For 2D: `image.pixelize`, `image.part`,
+`mesh.preview`, `check.prop`, `engine.export`. For 2D: `image.pixelize`, `image.pixel_script` (a script drawn by pixel-engine), `image.part`,
 `image.place-parts`, `image.sprites`, `image.tiles`, `image.material`, `version.picture`,
 `version.part`, `preview.picture`, `check.sprites`, `check.tileset`, `check.material`,
 `godot.load-resource`, `check.godot-resource`, `export.sprites`, `export.surface`. For audio:

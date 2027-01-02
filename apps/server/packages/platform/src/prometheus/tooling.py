@@ -62,6 +62,8 @@ class LocalMcp:
     """By name, so that an agent's requests to use them can be told from others."""
     note: str = ""
     """What the assistant is told about them."""
+    args: tuple[str, ...] = ()
+    """What the command is started with."""
 
 
 def preapproved(tool: Tool, context: ToolContext) -> bool:
