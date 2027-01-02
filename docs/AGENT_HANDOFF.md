@@ -104,6 +104,23 @@ web side and an e2e spec. Decided: `hephaestus` and `muse` become plugins loaded
 - Quads were tried and dropped: on two real Pixal3D meshes QuadriFlow cut off parts (up to 6 cm on
   an 0.87 m crate), and QuadWild (ReQuad 0.11.3) could not get near a 20k-triangle budget.
 
+## 2027-01-02: catalog work, what is left
+
+Merged: the catalogs, UniRig, Blender MCP, one skill per job (#44) and actions (#46). To do, none
+of it started:
+
+- **Actions** (`studio/actions.py`, `create_action`, PLAN_CATALOG §7): a palette node per action;
+  several outputs of one kind; script-only actions with no agent; marking an action untested after
+  its skill changed. A run whose agent wrote no file of the kind asked for completes with no result
+  (needs a muse change). Only a JSON output has been run with a real agent, not a picture or model.
+- **Never proven:** UniRig on an NVIDIA card; Blender Kiln beyond a plain cube; the per-project
+  selector and Compare button of Settings → Catalog in a browser; the skill-job translations, by a
+  native speaker.
+- **Template:** `.template.json` has not moved past prometheus-shadcn#66, so `update-app` has not
+  taken #69.
+- **#45** (hephaestus 0.2.0, muse 0.7.0, `server/` and `web/`) conflicts with main since #44 and
+  #46. It belongs to another session.
+
 ## 2027-01-02: actions (branch `feat/skill-actions`)
 
 An action is a skill with a form: `studio/actions.py` builds the workflow `action-<name>` (string
