@@ -9,8 +9,8 @@
 - Release order: template, hephaestus (tag `v0.2.0`), muse (tag `v0.7.0`), then Apollo, after #43
   (pixel-engine), which has the `node_types.json` line muse 0.6.0 needs. The pins' hashes are of the
   commits before release: check them with the template's `pin-plugin` once tagged.
-- The plugins' CI still checks out the old template commit, which has no `check-plugin`: move `ref`
-  in their `ci.yml` to the merged one.
+- The plugins' CI checks out the template's branch commit, for `check-plugin`: move `ref`
+  in their `ci.yml` to the merged one before merging them.
 
 ## 2027-01-02: one skill per job (branch `feat/skill-jobs`)
 
