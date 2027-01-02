@@ -1,6 +1,6 @@
 # 0011: Agents build models with scripts that Apollo runs in a background Blender
 
-Status: Accepted (owner, 2026-12-27). Replaces 0010.
+Status: Accepted (owner, 2026-12-27). Replaces 0010. Changed by [0014](0014-blender-mcp-for-skills-that-need-it.md).
 
 ## Context
 

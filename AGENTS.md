@@ -45,7 +45,8 @@ Never commit on `main`: work on a feature branch and merge through a pull reques
 7. **Deterministic stages.** Agents may plan; asset processing runs through explicit, tested pipeline stages.
    Two exceptions, for making and changing a model, each ending as a new version: a script from the web
    app's own buttons is saved and approved first (ADR 0008); an agent's `run_build_script` is saved and
-   run by Apollo in a background Blender without approval (ADR 0011). No Blender MCP.
+   run by Apollo in a background Blender without approval (ADR 0011). Blender MCP is offered only while a switched-on skill needs it;
+   its code runs unapproved and unsandboxed (ADR 0014).
 8. **Game code** (ADR 0009). An agent works on a Git branch of the game project, never its main branch;
    the person reviews the diff and merges. Apollo does not merge or push on its own. A folder that is
    not a Git repository gets no agent code changes. The first run of a changed branch asks first.

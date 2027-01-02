@@ -5,6 +5,7 @@
 _TOOLS_PAGE = "A person does this on the Models & tools page."
 _PIPELINE = "Use run_pipeline or propose_run, which check what a pipeline is given."
 NOT_FOR_AGENTS = {
+    "blender-mcp": "Use the open_blender tool.",
     "component accept": _TOOLS_PAGE,
     "component revoke": _TOOLS_PAGE,
     "component install": _TOOLS_PAGE,

@@ -29,7 +29,13 @@ from prometheus.studio.tools.library import (
     show_asset,
     update_asset,
 )
-from prometheus.studio.tools.making import add_finishes, project_photo, run_build_script
+from prometheus.studio.tools.making import (
+    add_finishes,
+    only_when_needed,
+    open_blender,
+    project_photo,
+    run_build_script,
+)
 from prometheus.studio.tools.pipelines import (
     list_commands,
     list_pipelines,
@@ -128,6 +134,7 @@ _EVERY_TOOL = (
     Tool(search_market),
     # No Approve card (ADR 0011). It runs code, so only who may propose gets it.
     Tool(run_build_script, metadata={"proposes": True, "changes": True}),
+    Tool(open_blender, requires_approval=True, metadata=PROPOSES, prepare=only_when_needed),
     *(
         Tool(f, requires_approval=True, metadata=PROPOSES)
         for f in (
