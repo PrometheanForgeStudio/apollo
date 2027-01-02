@@ -281,5 +281,30 @@
       "pinned": "{{name}} is vastgezet",
       "failed": "{{name}} kon niet worden bijgewerkt"
     }
+  },
+  "skillJobs": {
+    "title": "Skills voor hetzelfde werk",
+    "description": "Kies welke skill agents voor een taak gebruiken. De andere krijgen ze daarvoor niet te zien. Een rol of workflow die een skill noemt, krijgt die nog steeds.",
+    "none": "Geen twee ingeschakelde skills delen een taak.",
+    "noChoice": "Geen keuze: agents zien ze allemaal",
+    "choose": "Skill voor {{job}}",
+    "suggest": "Taken voorstellen",
+    "suggestHelp": "Een model leest de beschrijvingen van de skills en stelt hun taken voor. Er verandert niets tot u opslaat.",
+    "suggested": "Voorgestelde taken",
+    "nothing": "Het model stelde geen nieuwe taken voor.",
+    "save": "Opslaan",
+    "discard": "Verwerpen",
+    "saved": "Taken opgeslagen",
+    "each": "Taken per skill: {{total}}",
+    "jobsOf": "Taken van {{name}}",
+    "jobsHelp": "Scheid taken met komma’s, zoals texturing, rigging.",
+    "off": "Uit",
+    "loadFailed": "Kan de skills niet laden",
+    "scope": "Keuze voor",
+    "everywhere": "Alles",
+    "sameAsEverywhere": "Zoals voor alles",
+    "compare": "Vergelijken",
+    "compareName": "Skills voor {{job}} vergelijken",
+    "noConflicts": "Het model vond geen tegenstrijdigheden. Het kan er missen."
   }
 }

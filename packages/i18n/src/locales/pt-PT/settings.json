@@ -281,5 +281,30 @@
       "pinned": "{{name}} está fixado",
       "failed": "Não foi possível atualizar {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skills para o mesmo trabalho",
+    "description": "Escolha a skill que os agentes usam num trabalho. As outras não lhes são mostradas para esse trabalho. Uma função ou fluxo de trabalho que indique uma skill continua a recebê-la.",
+    "none": "Não há duas skills ativas com o mesmo trabalho.",
+    "noChoice": "Sem escolha: os agentes veem todas",
+    "choose": "Skill para {{job}}",
+    "suggest": "Sugerir trabalhos",
+    "suggestHelp": "Um modelo lê as descrições das skills e propõe os respetivos trabalhos. Nada muda até guardar.",
+    "suggested": "Trabalhos propostos",
+    "nothing": "O modelo não propôs trabalhos novos.",
+    "save": "Guardar",
+    "discard": "Rejeitar",
+    "saved": "Trabalhos guardados",
+    "each": "Trabalhos de cada skill: {{total}}",
+    "jobsOf": "Trabalhos de {{name}}",
+    "jobsHelp": "Separe os trabalhos com vírgulas, como texturing, rigging.",
+    "off": "Desativada",
+    "loadFailed": "Não foi possível carregar as skills",
+    "scope": "Escolha para",
+    "everywhere": "Tudo",
+    "sameAsEverywhere": "Igual a tudo",
+    "compare": "Comparar",
+    "compareName": "Comparar as skills para {{job}}",
+    "noConflicts": "O modelo não encontrou contradições. Pode deixar passar alguma."
   }
 }

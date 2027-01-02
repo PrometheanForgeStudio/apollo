@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 2027-01-02: one skill per job (branch `feat/skill-jobs`)
+
+- `prometheus.assistant.skill_jobs`, copied from the template (`../worktrees/shadcn-skill-jobs`, same
+  branch name): commit that first. Apollo's own `list_skills` applies it too.
+- A choice can differ by project (`skill_jobs.set_scopes`, in `features/studio.py`); not by role.
+- Proposals and comparisons may use an external agent (`external.ask_once`).
+
 ## 2027-01-02: Files and Reviews are muse's pages
 
 - What a moved page needs from the app is passed in `studio-web/page-options`, set in
@@ -103,7 +110,7 @@ An action is a skill with a form: `studio/actions.py` builds the workflow `actio
 and file nodes into one `agent.run`), the chat tool `create_action` saves it after approval, and
 Quick tasks lists those workflows with the guided form. No muse or hephaestus change. Open: see
 PLAN_CATALOG §7. Tried once with omp on Kilo free: it made a valid action through `create_action`;
-the action was not then run with a real model.
+another action was then run with that model and its JSON file became the version's main file.
 
 ## 2027-01-01: skills grouped by source (branch `refactor/skills-by-source`)
 

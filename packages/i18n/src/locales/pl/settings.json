@@ -285,5 +285,30 @@
       "pinned": "{{name}} jest przypięte",
       "failed": "Nie udało się zaktualizować {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Umiejętności do tego samego zadania",
+    "description": "Wybierz, której umiejętności agenci używają do danego zadania. Pozostałe nie są im dla niego pokazywane. Rola lub przepływ pracy wskazujące umiejętność nadal ją otrzymują.",
+    "none": "Żadne dwie włączone umiejętności nie mają wspólnego zadania.",
+    "noChoice": "Bez wyboru: agenci widzą wszystkie",
+    "choose": "Umiejętność do {{job}}",
+    "suggest": "Zaproponuj zadania",
+    "suggestHelp": "Model czyta opisy umiejętności i proponuje ich zadania. Nic się nie zmienia, dopóki nie zapiszesz.",
+    "suggested": "Proponowane zadania",
+    "nothing": "Model nie zaproponował nowych zadań.",
+    "save": "Zapisz",
+    "discard": "Odrzuć",
+    "saved": "Zadania zapisane",
+    "each": "Zadania każdej umiejętności: {{total}}",
+    "jobsOf": "Zadania umiejętności {{name}}",
+    "jobsHelp": "Oddziel zadania przecinkami, np. texturing, rigging.",
+    "off": "Wyłączona",
+    "loadFailed": "Nie udało się wczytać umiejętności",
+    "scope": "Wybór dla",
+    "everywhere": "Wszystko",
+    "sameAsEverywhere": "Tak jak dla wszystkiego",
+    "compare": "Porównaj",
+    "compareName": "Porównaj umiejętności do {{job}}",
+    "noConflicts": "Model nie znalazł sprzeczności. Może jakieś przeoczyć."
   }
 }

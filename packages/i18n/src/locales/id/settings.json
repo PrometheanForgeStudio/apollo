@@ -281,5 +281,30 @@
       "pinned": "{{name}} disematkan",
       "failed": "Tidak dapat memperbarui {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "Skill untuk pekerjaan yang sama",
+    "description": "Pilih skill yang dipakai agen untuk suatu pekerjaan. Yang lain tidak ditampilkan kepada mereka untuk pekerjaan itu. Peran atau alur kerja yang menyebut sebuah skill tetap mendapatkannya.",
+    "none": "Tidak ada dua skill aktif dengan pekerjaan yang sama.",
+    "noChoice": "Tanpa pilihan: agen melihat semuanya",
+    "choose": "Skill untuk {{job}}",
+    "suggest": "Sarankan pekerjaan",
+    "suggestHelp": "Sebuah model membaca deskripsi skill dan mengusulkan pekerjaannya. Tidak ada yang berubah sampai Anda menyimpan.",
+    "suggested": "Pekerjaan yang diusulkan",
+    "nothing": "Model tidak mengusulkan pekerjaan baru.",
+    "save": "Simpan",
+    "discard": "Buang",
+    "saved": "Pekerjaan disimpan",
+    "each": "Pekerjaan tiap skill: {{total}}",
+    "jobsOf": "Pekerjaan {{name}}",
+    "jobsHelp": "Pisahkan pekerjaan dengan koma, misalnya texturing, rigging.",
+    "off": "Nonaktif",
+    "loadFailed": "Tidak dapat memuat skill",
+    "scope": "Pilihan untuk",
+    "everywhere": "Semua",
+    "sameAsEverywhere": "Sama seperti untuk semua",
+    "compare": "Bandingkan",
+    "compareName": "Bandingkan skill untuk {{job}}",
+    "noConflicts": "Model tidak menemukan pertentangan. Bisa saja ada yang terlewat."
   }
 }

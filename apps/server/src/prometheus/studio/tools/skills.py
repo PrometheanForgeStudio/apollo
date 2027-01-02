@@ -8,7 +8,7 @@ from sqlmodel import Session
 
 from muse_studio.agent_context import active_project
 from prometheus.api.ai_settings import load_ai_settings
-from prometheus.assistant import knowledge
+from prometheus.assistant import knowledge, skill_jobs
 from prometheus.studio.env import pipeline_settings
 from prometheus.studio.play import engines
 from prometheus.tooling import ToolContext
@@ -63,9 +63,11 @@ def skill_names(ctx: RunContext[ToolContext]) -> set[str]:
     return set(_skill_folders(ctx))
 
 
-def _entry(name: str, folder: Path) -> dict:
+def _entry(name: str, folder: Path, lost: dict[str, dict[str, str]]) -> dict:
     files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md"))
-    return {"name": name, "description": knowledge.read_skill_file(folder)[0], "files": files}
+    entry = {"name": name, "description": knowledge.read_skill_file(folder)[0], "files": files}
+    # Another skill was chosen for some of what this one does.
+    return {**entry, "use_instead": lost[name]} if name in lost else entry
 
 
 def _score(words: set[str], entry: dict) -> int:
@@ -87,18 +89,25 @@ def list_skills(ctx: RunContext[ToolContext], about: str = "") -> list:
             matches only, with their descriptions and files.
     """
     hidden = _other_engines(ctx)
-    found = [
-        (name, folder, own)
-        for name, (folder, own) in sorted(_skill_folders(ctx).items())
-        if own or not name.startswith(hidden)
-    ]
+    usable = {
+        name: skill
+        for name, skill in sorted(_skill_folders(ctx).items())
+        if skill[1] or not name.startswith(hidden)
+    }
+    # Among these, so a choice made for another engine's skill hides nothing here.
+    project = active_project(ctx).name
+    lost = skill_jobs.passed_over(ctx.deps.data_dir, usable, project)
+    unlisted = skill_jobs.unlisted(ctx.deps.data_dir, usable, project)
+    found = [(n, folder, own) for n, (folder, own) in usable.items() if n not in unlisted]
     words = set(re.findall(r"[a-z0-9]+", about.lower())) - STOP_WORDS
     if words:
-        scored = [(_score(words, e), e) for e in (_entry(n, f) for n, f, _ in found)]
+        scored = [(_score(words, e), e) for e in (_entry(n, f, lost) for n, f, _ in found)]
         best = sorted((s for s in scored if s[0]), key=lambda s: -s[0])
         return [entry for _, entry in best[:MATCHES]]
     return [
-        _entry(name, folder) if own or name in OWN_SKILLS else {"name": name}
+        _entry(name, folder, lost)
+        if own or name in OWN_SKILLS or name in lost
+        else {"name": name}
         for name, folder, own in found
     ]
 

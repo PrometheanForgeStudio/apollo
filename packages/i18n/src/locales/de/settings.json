@@ -281,5 +281,30 @@
       "pinned": "{{name}} ist fixiert",
       "failed": "{{name}} konnte nicht aktualisiert werden"
     }
+  },
+  "skillJobs": {
+    "title": "Skills für dieselbe Aufgabe",
+    "description": "Wählen Sie, welchen Skill Agenten für eine Aufgabe verwenden. Die anderen werden ihnen dafür nicht angezeigt. Eine Rolle oder ein Workflow, der einen Skill nennt, bekommt ihn trotzdem.",
+    "none": "Keine zwei aktiven Skills teilen sich eine Aufgabe.",
+    "noChoice": "Keine Wahl: Agenten sehen alle",
+    "choose": "Skill für {{job}}",
+    "suggest": "Aufgaben vorschlagen",
+    "suggestHelp": "Ein Modell liest die Beschreibungen der Skills und schlägt ihre Aufgaben vor. Erst beim Speichern ändert sich etwas.",
+    "suggested": "Vorgeschlagene Aufgaben",
+    "nothing": "Das Modell hat keine neuen Aufgaben vorgeschlagen.",
+    "save": "Speichern",
+    "discard": "Verwerfen",
+    "saved": "Aufgaben gespeichert",
+    "each": "Aufgaben je Skill: {{total}}",
+    "jobsOf": "Aufgaben von {{name}}",
+    "jobsHelp": "Aufgaben mit Kommas trennen, etwa texturing, rigging.",
+    "off": "Aus",
+    "loadFailed": "Skills konnten nicht geladen werden",
+    "scope": "Wahl für",
+    "everywhere": "Alles",
+    "sameAsEverywhere": "Wie für alles",
+    "compare": "Vergleichen",
+    "compareName": "Skills für {{job}} vergleichen",
+    "noConflicts": "Das Modell fand keine Widersprüche. Es kann welche übersehen."
   }
 }

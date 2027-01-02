@@ -281,5 +281,30 @@
       "pinned": "{{name}} 已固定",
       "failed": "无法更新 {{name}}"
     }
+  },
+  "skillJobs": {
+    "title": "做同一件事的技能",
+    "description": "选择代理在某项工作中使用哪个技能。该工作不会向它们列出其他技能。按名称指定技能的角色或工作流仍可使用它。",
+    "none": "没有两个已启用的技能做同一项工作。",
+    "noChoice": "不选择：代理可以看到全部",
+    "choose": "{{job}} 使用的技能",
+    "suggest": "建议工作",
+    "suggestHelp": "模型读取技能描述并建议它们的工作。保存之前不会有任何更改。",
+    "suggested": "建议的工作",
+    "nothing": "模型没有建议新的工作。",
+    "save": "保存",
+    "discard": "丢弃",
+    "saved": "工作已保存",
+    "each": "各技能的工作：{{total}}",
+    "jobsOf": "{{name}} 的工作",
+    "jobsHelp": "用逗号分隔，例如 texturing, rigging。",
+    "off": "已关闭",
+    "loadFailed": "无法加载技能",
+    "scope": "选择范围",
+    "everywhere": "全部",
+    "sameAsEverywhere": "与全部相同",
+    "compare": "比较",
+    "compareName": "比较 {{job}} 的技能",
+    "noConflicts": "模型未发现矛盾，但可能有遗漏。"
   }
 }

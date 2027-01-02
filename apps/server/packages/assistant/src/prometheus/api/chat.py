@@ -29,7 +29,15 @@ from sqlmodel import Session
 from prometheus import audit
 from prometheus.ai_secrets import unseal
 from prometheus.api.ai_settings import AiSettings, ModelRef, load_ai_settings
-from prometheus.assistant import chat, external, history, integrations, knowledge, providers
+from prometheus.assistant import (
+    chat,
+    external,
+    history,
+    integrations,
+    knowledge,
+    providers,
+    skill_jobs,
+)
 from prometheus.assistant.turns import Turns
 from prometheus.auth.deps import AdminUser, CurrentUser, DbSession
 from prometheus.crypto import SecretBox
@@ -252,6 +260,14 @@ def _specialists(request: Request) -> list[Specialist]:
     ]
 
 
+def _unlisted_skills(request: Request, disabled: list[str]) -> list[str]:
+    """The skills not to list: the switched off, and those another was chosen over."""
+    data_dir = request.app.state.settings.data_dir
+    roots = [f.skills() for f in request.app.state.features if f.skills]
+    on = [name for name in knowledge.skill_folders(data_dir, roots) if name not in disabled]
+    return [*disabled, *skill_jobs.unlisted(data_dir, on)]
+
+
 def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation) -> chat.Request:
     """Everything a reply needs. Fails here, before the stream, if no model is set."""
     if _turns(request).running(row.id):
@@ -349,7 +365,7 @@ def _request(request: Request, db: Session, me: CurrentUser, row: AiConversation
         spent=row.cost_usd,
         spend_limit=limit,
         instructions=settings.instructions,
-        disabled_skills=settings.disabled_skills,
+        disabled_skills=_unlisted_skills(request, settings.disabled_skills),
     )
 
 
