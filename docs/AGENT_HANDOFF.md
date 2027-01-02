@@ -27,7 +27,7 @@
 - First page done: `/runs/` is drawn by `muse` v0.2.0 (`src/index.tsx` there, built `web/` committed).
 - For the next page: share what it imports in `apps/web/lib/plugin-modules.ts`; move the page into
   `muse/src/`, list the modules in its `web.shared` and the address in `web.replaces`; build with
-  `pnpm build-plugin <muse checkout>`; tag `muse`; pin it here (use the template's `pin-plugin`:
+  `pnpm check-plugin <muse checkout>` (types) and `pnpm build-plugin <muse checkout>`; tag `muse`; pin it here (use the template's `pin-plugin`:
   Apollo's copy of it is older and gives a wrong hash for a plugin that needs another) and remove
   Apollo's page. `APOLLO_MUSE=<checkout>` tries it before tagging.
 - `studio-web` moves to `muse` after the last page. Translations are still Apollo's.
