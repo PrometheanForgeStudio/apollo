@@ -1,6 +1,4 @@
 import {
-  CpuIcon,
-  FlaskConicalIcon,
   BookOpenIcon,
   GamepadIcon,
   PackageIcon,
@@ -62,20 +60,6 @@ export const studio: Feature = {
       area: "assets",
       url: "/workflows/",
       icon: WorkflowIcon,
-      adminOnly: true,
-    },
-    {
-      titleKey: "labs",
-      area: "assets",
-      url: "/quick-tasks/",
-      icon: FlaskConicalIcon,
-      adminOnly: true,
-    },
-    {
-      titleKey: "tools",
-      area: "tools",
-      url: "/tools/",
-      icon: CpuIcon,
       adminOnly: true,
     },
   ],

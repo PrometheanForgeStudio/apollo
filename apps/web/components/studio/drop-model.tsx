@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@workspace/app-shell/auth-provider"
 import { assetHref, studio } from "@workspace/studio-web/api"
 import type { Run } from "@/lib/studio/types"
-import { MODEL_FILE, uploadModel } from "@/lib/studio/upload"
+import { MODEL_FILE, uploadModel } from "@workspace/studio-web/upload"
 import { done, failed } from "@workspace/studio-web/ui"
 
 /** A model file dropped anywhere becomes a new asset. The file is copied, never moved. */

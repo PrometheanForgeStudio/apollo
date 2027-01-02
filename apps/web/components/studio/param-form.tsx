@@ -10,7 +10,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { uploadModel } from "@/lib/studio/upload"
+import { uploadModel } from "@workspace/studio-web/upload"
 import type { ParamSpec } from "@/lib/studio/types"
 import { Choice, failed } from "@workspace/studio-web/ui"
 

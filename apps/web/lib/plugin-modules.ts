@@ -5,6 +5,8 @@
  */
 import { share } from "@workspace/plugin-sdk/shared"
 import * as Api from "@workspace/studio-web/api"
+import * as Graph from "@workspace/flow-editor/model/workflow"
+import * as Upload from "@workspace/studio-web/upload"
 import * as Badges from "@workspace/studio-web/assets/badges"
 import * as Files from "@workspace/studio-web/files/files-page"
 import * as PageOptions from "@workspace/studio-web/page-options"
@@ -27,6 +29,8 @@ PageOptions.setPageOptions({
 })
 
 share("@workspace/studio-web/api", Api)
+share("@workspace/flow-editor/model/workflow", Graph)
+share("@workspace/studio-web/upload", Upload)
 share("@workspace/studio-web/assets/badges", Badges)
 share("@workspace/studio-web/files/files-page", Files)
 share("@workspace/studio-web/page-options", PageOptions)

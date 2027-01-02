@@ -1,4 +1,4 @@
-import type { LicenceRecord } from "./licences"
+import type { LicenceRecord } from "@workspace/studio-web/types/assets"
 
 export type AssessmentLevel =
   | "suitable"

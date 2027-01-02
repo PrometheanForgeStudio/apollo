@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 2027-01-02: Quick tasks and Models & tools are muse's, code and all
+
+- Their components left `apps/web`. Machine types and `uploadMedia` moved to `studio-web`
+  (`types/machine`, `upload`) for both sides; `flow-editor`'s workflow model is shared.
+- Their strings are still in the app's `studio` translations.
+- `muse` 0.6.0 (pixel-engine, released by other work) came in between: the pin jumps past it.
+
 ## 2027-01-02: Files and Reviews are muse's pages
 
 - What a moved page needs from the app is passed in `studio-web/page-options`, set in

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: Quick tasks and Models & tools come from muse
+
+- Both pages and their sidebar entries are part of the muse plugin (v0.7.0). They look the same.
+
 ## Unreleased: Files and Reviews come from muse
 
 - The Files and Reviews pages and their sidebar entries are part of the muse plugin (v0.5.0). They

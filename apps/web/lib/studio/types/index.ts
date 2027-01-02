@@ -3,7 +3,7 @@
 export type * from "./assets"
 export type * from "./game"
 export type * from "./licences"
-export type * from "./machine"
+export type * from "@workspace/studio-web/types/machine"
 export type * from "./pipelines"
 export type * from "./projects"
 export type * from "@workspace/studio-web/types/tasks"

@@ -1,5 +1,5 @@
 import type { LicenceRecord } from "./licences"
-import type { AssessmentLevel } from "./machine"
+import type { AssessmentLevel } from "@workspace/studio-web/types/machine"
 import type { Level } from "./versions"
 
 export type ParamSpec = {
