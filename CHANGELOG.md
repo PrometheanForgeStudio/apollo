@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: Files and Reviews come from muse
+
+- The Files and Reviews pages and their sidebar entries are part of the muse plugin (v0.5.0). They
+  look the same.
+- Fixed: after a Blender step, the app could take muse for changed, so that its pages went away and it
+  did not load at the next start.
+
 ## Unreleased: plugins add their own menu entries
 
 - The Runs entry in the sidebar now comes from the muse plugin (v0.4.0). It looks the same.

@@ -1,5 +1,15 @@
 # Agent handoff
 
+## 2027-01-02: Files and Reviews are muse's pages
+
+- What a moved page needs from the app is passed in `studio-web/page-options`, set in
+  `apps/web/lib/plugin-modules.ts` (Files' folders, what a download's approval shows).
+- A plugin's menu entry comes after the app's own in its group, so Board (first of Build) needs an
+  order before it can move.
+- Anything Blender runs from a plugin must set `sys.dont_write_bytecode` before it imports its
+  neighbours: a cache in an installed plugin turns the plugin off (muse has a test for it).
+- A development plugin (`APOLLO_MUSE`) is copied at start, so the browser tests see an unreleased one.
+
 ## 2027-01-02: plugins add their menu entries
 
 - `muse` v0.4.0 (pinned) adds the Runs entry; Apollo's own is gone. A page that moves takes its menu
