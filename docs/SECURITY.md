@@ -13,6 +13,7 @@ custom node, plugin, third-party script and agent-written file may be hostile.
 | Server → files | `muse_studio/files.py` confines reads to the readable folders, following links first; files are served sandboxed | built |
 | Core → providers | argv lists only (`tools.core.procs`), never `shell=True`; each run writes in its own stage folder | in progress |
 | Blender | `--factory-startup` (no user add-ons or startup scripts), `-b` headless, only Apollo's scripts and, unapproved, agents' build scripts (ADR 0011), which run sandboxed on macOS (below) | in progress |
+| Blender MCP | only while a switched-on skill needs it: code runs in the person's open Blender, **not sandboxed and not approved** (below, ADR 0014) | built |
 | Plugins | never auto-discovered; only `module:Class` entries in `APOLLO_PLUGINS` are imported | in progress |
 | Custom node packs | found in `apollo/nodes/` and listed without running their code. A person approves a pack's files by hash (web app; not an agent tool or MCP), a change asks again, and the run uses a copy checked against that hash. **Not sandboxed**: an approved node has the person's rights and can read any file, so the web app's file limits do not hold for it. An agent with a shell could write the approvals file, as it could any of the person's files | built |
 | Remote providers | `remote=True` providers never run without per-run opt-in; UI shows what is uploaded and what it costs | designed |
@@ -60,6 +61,19 @@ Still open:
   only what they ask permission for is shown.
 - A build script can read the whole project folder, and what it prints goes to the model.
 - No limit on CPU, memory or disk beyond a time limit.
+
+### Blender MCP (ADR 0014)
+
+The Blender Lab server is downloaded only when a person asks (pinned commit; its Python packages
+come from PyPI unpinned). Apollo's assistant and ACP agents get it only while a switched-on skill
+names a `mcp__blender__` or `mcp__Blender__` tool in `allowed-tools`.
+
+- Code sent through it runs at once, **unsandboxed and unapproved**, on every OS, with the person's
+  rights and network, and Apollo keeps no copy. The macOS sandbox above does not apply.
+- Any switched-on skill, an admin's own or a downloaded one, turns it on for every chat, the task
+  and team chats Apollo runs included. Switching the skill off takes it away from the next reply.
+- The add-on listens on 127.0.0.1:9876 without authentication: while Blender serves, any program
+  on the computer can run code in it. Closing Blender ends that; switching skills off does not.
 
 ## 2. Credentials
 

@@ -1,13 +1,15 @@
-"""Changing a model itself: build scripts, finishes, the picture's detail."""
+"""Changing a model itself: build scripts, finishes, the picture's detail, opening Blender."""
 
 from typing import Any
 
-from pydantic_ai import RunContext
+from pydantic_ai import ModelRetry, RunContext
+from pydantic_ai.tools import ToolDefinition
 
-from hephaestus_server.process import PipelineError
+from hephaestus_server.process import PipelineError, run_json
 from hephaestus_server.runs import RunStore
 from muse_studio import assets
 from muse_studio.agent_context import active_project, audit_call
+from prometheus.studio import blender_mcp
 from prometheus.studio.tools.common import picture, refused
 from prometheus.tooling import ToolContext
 
@@ -43,6 +45,28 @@ def run_build_script(
     audit_call(ctx, "studio.asset.script", asset_id)
     pictures = out.pop("images")
     return [out, *(picture(p) for p in pictures)]
+
+
+def open_blender(ctx: RunContext[ToolContext]) -> dict:
+    """Open Blender with the Blender MCP server running, on the computer Apollo runs on. Only for
+    a skill that works through your Blender MCP tools: call it when they get no answer. Does
+    nothing when one is already open and serving. Otherwise use run_build_script.
+    """
+    if not blender_mcp.needed(ctx.deps.data_dir, ctx.deps.engine):
+        raise ModelRetry("No switched-on skill needs Blender MCP: use run_build_script.")
+    try:
+        out = run_json(active_project(ctx), "blender-mcp", "open", timeout=120)
+    except (ValueError, PipelineError) as exc:
+        raise refused(exc) from None
+    audit_call(ctx, "studio.blender.open", "blender")
+    return out
+
+
+def only_when_needed(
+    ctx: RunContext[ToolContext], tool: ToolDefinition
+) -> ToolDefinition | None:
+    """Keeps open_blender out of the assistant's sight while no skill needs it."""
+    return tool if blender_mcp.needed(ctx.deps.data_dir, ctx.deps.engine) else None
 
 
 def add_finishes(

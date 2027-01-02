@@ -151,7 +151,7 @@ def create_batch(
 ) -> dict:
     """Several assets with one look: creates an asset for each item and keeps the list, so that the
     work can be followed and resumed. Nothing is built. Then make each in the open Blender
-    (Blender MCP) and import it with its asset_id, one after another.
+    and import it with its asset_id, one after another.
 
     Args:
         title: Names the batch.
