@@ -3,8 +3,15 @@
 ## Unreleased: pixel art drawn by scripts
 
 - [pixel-engine](https://github.com/2080online/pixel-engine) is a download on Models & tools
-  (muse v0.5.0). While installed, agents have its tools, confined to `apollo/incoming/` (ADR 0015).
+  (muse v0.6.0). While installed, agents have its tools, confined to `apollo/incoming/` (ADR 0015).
 - A "Draw pixel art with a script" workflow node, and two workflows: from a script, and by an agent.
+
+## Unreleased: Files and Reviews come from muse
+
+- The Files and Reviews pages and their sidebar entries are part of the muse plugin (v0.5.0). They
+  look the same.
+- Fixed: after a Blender step, the app could take muse for changed, so that its pages went away and it
+  did not load at the next start.
 
 ## Unreleased: plugins add their own menu entries
 
