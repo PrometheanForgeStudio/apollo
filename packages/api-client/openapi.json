@@ -907,6 +907,337 @@
         }
       }
     },
+    "/api/catalog": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List Items",
+        "operationId": "listCatalog",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Item"
+                  },
+                  "type": "array",
+                  "title": "Response Listcatalog"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Install Item",
+        "operationId": "installCatalogItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/suggested": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List Suggestions",
+        "description": "What this app suggests. Adding one is the same as adding any other.",
+        "operationId": "listCatalogSuggestions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogSuggestion"
+                  },
+                  "type": "array",
+                  "title": "Response Listcatalogsuggestions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/inspect": {
+      "post": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Inspect Item",
+        "description": "Fetches an item to one side, to be read before it is installed.",
+        "operationId": "inspectCatalogItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogSource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/{kind}/{name}/update": {
+      "post": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Update Item",
+        "operationId": "updateCatalogItem",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/{kind}/{name}/rollback": {
+      "post": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Rollback Item",
+        "operationId": "rollbackCatalogItem",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/{kind}/{name}": {
+      "patch": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Configure Item",
+        "operationId": "configureCatalogItem",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Remove Item",
+        "operationId": "removeCatalogItem",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/ai": {
       "get": {
         "tags": [
@@ -11658,6 +11989,146 @@
         ],
         "title": "CapabilityManifest"
       },
+      "CatalogApproval": {
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hash"
+        ],
+        "title": "CatalogApproval"
+      },
+      "CatalogOutcome": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "current",
+              "updated",
+              "held",
+              "pinned",
+              "failed"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "title": "CatalogOutcome"
+      },
+      "CatalogSettings": {
+        "properties": {
+          "pinned": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned"
+          },
+          "off": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off"
+          }
+        },
+        "type": "object",
+        "title": "CatalogSettings"
+      },
+      "CatalogSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Kind"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Address"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Ref",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Name",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "address"
+        ],
+        "title": "CatalogSource"
+      },
+      "CatalogSuggestion": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": ""
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "off": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Off",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "address",
+          "title"
+        ],
+        "title": "CatalogSuggestion"
+      },
       "ChatMessage": {
         "properties": {
           "role": {
@@ -12573,6 +13044,46 @@
         ],
         "title": "DisclosureIn"
       },
+      "Entry": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "skill",
+              "mcp",
+              "left-out"
+            ],
+            "title": "Type",
+            "default": "skill"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "Entry",
+        "description": "One thing of an item: a skill of a repository of skills, say."
+      },
       "FeedbackIn": {
         "properties": {
           "turn": {
@@ -12679,6 +13190,30 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Held": {
+        "properties": {
+          "commit": {
+            "type": "string",
+            "title": "Commit"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "commit",
+          "ref",
+          "why"
+        ],
+        "title": "Held",
+        "description": "An update that waits for a person."
       },
       "InstalledPlugin": {
         "properties": {
@@ -13003,6 +13538,114 @@
           "type"
         ],
         "title": "IntegrationTransport"
+      },
+      "Item": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "off": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Off"
+          },
+          "pinned": {
+            "type": "boolean",
+            "title": "Pinned"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "changed"
+            ],
+            "title": "State"
+          },
+          "previous_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Commit"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed",
+            "default": true
+          },
+          "held": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Held"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "address",
+          "ref",
+          "commit",
+          "licence",
+          "entries",
+          "off",
+          "pinned",
+          "state",
+          "previous_commit",
+          "held",
+          "error"
+        ],
+        "title": "Item"
       },
       "JobOut": {
         "properties": {
@@ -13758,6 +14401,80 @@
           "data"
         ],
         "title": "Picture"
+      },
+      "Plan": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "files": {
+            "type": "integer",
+            "title": "Files"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "installed_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installed Commit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "address",
+          "ref",
+          "commit",
+          "licence",
+          "entries",
+          "files",
+          "bytes",
+          "hash",
+          "installed_commit"
+        ],
+        "title": "Plan",
+        "description": "What installing would add, to be read before it is done."
       },
       "PlanIn": {
         "properties": {

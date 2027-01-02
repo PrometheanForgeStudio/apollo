@@ -14,20 +14,18 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
-import re
 import shutil
-import stat
 import subprocess
 import sys
 import threading
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, ValidationError
+
+from prometheus import sources
 
 SDK = 1
 """The version of what a plugin is written against."""
@@ -49,8 +47,8 @@ log = logging.getLogger(__name__)
 _lock = threading.Lock()
 
 
-class PluginError(ValueError):
-    """Why something could not be done, in words for the person."""
+PluginError = sources.SourceError
+"""Why something could not be done, in words for the person."""
 
 
 class PluginRequirement(BaseModel):
@@ -162,72 +160,13 @@ def folder(data_dir: Path) -> Path:
     return data_dir / "plugins"
 
 
-def _writable(function: Callable[[str], None], path: str, _error: object) -> None:
-    os.chmod(path, stat.S_IWRITE)  # Windows leaves Git's objects read-only
-    function(path)
-
-
-def _remove(path: Path) -> None:
-    if path.exists():
-        shutil.rmtree(path, onexc=_writable)
-
-
-def _git(*args: str, cwd: Path) -> str:
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "https:ssh:file"}
-    try:
-        done = subprocess.run(
-            # No links: a plugin's files are only the ones in its folder.
-            ["git", "-c", "core.symlinks=false", "-c", "core.autocrlf=false", *args],
-            cwd=cwd,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=600,
-        )
-    except FileNotFoundError as exc:
-        raise PluginError("Git is not installed on the server") from exc
-    except subprocess.TimeoutExpired as exc:
-        raise PluginError("Git took too long") from exc
-    if done.returncode:
-        raise PluginError(f"Git: {done.stderr.strip()[-300:]}")
-    return done.stdout.strip()
-
-
 def _fetch(address: str, ref: str, into: Path) -> str:
-    """The files of `ref` in `into`, without Git's own folder. Returns the commit."""
-    if address.startswith("-") or ref.startswith("-"):
-        raise PluginError("That is not a repository address")
-    _git("clone", "--quiet", "--no-checkout", "--", address, str(into), cwd=into.parent)
-    # A branch moves, so only a tag or a whole commit will do.
-    wanted = ref if re.fullmatch(r"[0-9a-f]{40}", ref) else f"refs/tags/{ref}"
-    try:
-        commit = _git("rev-parse", "--verify", "--quiet", f"{wanted}^{{commit}}", cwd=into)
-    except PluginError as exc:
-        raise PluginError(f"{ref} is not a tag or a commit of that repository") from exc
-    _git("checkout", "--quiet", "--detach", commit, cwd=into)
-    _remove(into / ".git")
-    return commit
+    """The files of `ref` in `into`. Returns the commit."""
+    return sources.fetch(address, ref, into)[0]
 
 
 def _digest(root: Path) -> tuple[str, dict[str, str], int]:
-    """(hash, each file's hash, bytes) of everything under `root`."""
-    entries = sorted(
-        (path.relative_to(root).as_posix(), path) for path in root.rglob("*") if not path.is_dir()
-    )
-    if len(entries) > MAX_FILES:
-        raise PluginError(f"A plugin may hold {MAX_FILES} files at most")
-    whole, size, each = hashlib.sha256(), 0, {}
-    for name, path in entries:
-        if path.is_symlink() or not path.is_file():
-            raise PluginError(f"{name} is not a plain file")
-        size += path.stat().st_size
-        if size > MAX_BYTES:
-            raise PluginError(f"A plugin may be {MAX_BYTES // 1024 // 1024} MB at most")
-        with path.open("rb") as file:
-            content = hashlib.file_digest(file, "sha256").hexdigest()
-        each[name] = content
-        whole.update(f"{name}\0{content}\n".encode())
-    return whole.hexdigest(), each, size
+    return sources.digest(root, "plugin", MAX_FILES, MAX_BYTES)
 
 
 def _manifest(root: Path) -> PluginManifest:
@@ -376,7 +315,7 @@ def _gather(data_dir: Path, staging: Path, root: _Staged) -> tuple[list[_Staged]
                 f"and {need.address} gave {got.name} {got.version}"
             )
         if staged:
-            _remove(staged.folder)  # `install` takes all that is staged
+            sources.remove(staged.folder)  # `install` takes all that is staged
         chosen[got.name] = found
         waiting += [(got, more) for more in got.requires]
     # What is replaced must still do for the installed plugins that need it.
@@ -418,7 +357,7 @@ def inspect(data_dir: Path, address: str, ref: str) -> PluginPlan:
     takes it from there."""
     with _lock:
         staging = folder(data_dir) / ".staging"
-        _remove(staging)  # one at a time; what was never approved is not kept
+        sources.remove(staging)  # one at a time; what was never approved is not kept
         staging.mkdir(parents=True)
         root = _stage(staging, 0, address, ref)
         staged, missing = _gather(data_dir, staging, root)
@@ -474,7 +413,7 @@ def packages(data_dir: Path, name: str) -> Path:
 
 def _put_packages(data_dir: Path, name: str, built: Path) -> None:
     target = packages(data_dir, name)
-    _remove(target)
+    sources.remove(target)
     if built.is_dir():
         target.parent.mkdir(parents=True, exist_ok=True)
         built.rename(target)
@@ -520,11 +459,11 @@ def install(data_dir: Path, digest: str) -> list[str]:
         for item in staged:
             name = item.manifest.name
             target = folder(data_dir) / name
-            _remove(target)
+            sources.remove(target)
             (item.folder / "files").rename(target)
             _put_packages(data_dir, name, item.folder / "packages")
             _record(data_dir, item.manifest, target, item.source)
-        _remove(staging)
+        sources.remove(staging)
         return [s.manifest.name for s in staged]
 
 
@@ -612,10 +551,10 @@ def approve(data_dir: Path, name: str, digest: str) -> None:
             raise PluginError("The files changed again: look at the plugin once more")
         if manifest.python != PluginManifest.model_validate(record["manifest"]).python:
             staging = folder(data_dir) / ".staging"
-            _remove(staging)
+            sources.remove(staging)
             _install_python(manifest, staging / "packages")
             _put_packages(data_dir, name, staging / "packages")
-            _remove(staging)
+            sources.remove(staging)
         _record(data_dir, manifest, root, record)
 
 
@@ -628,8 +567,8 @@ def remove(data_dir: Path, name: str) -> None:
         ]
         if users:
             raise PluginError(f"{', '.join(users)} needs it")
-        _remove(folder(data_dir) / name)
-        _remove(packages(data_dir, name))
+        sources.remove(folder(data_dir) / name)
+        sources.remove(packages(data_dir, name))
         (folder(data_dir) / f"{name}.json").unlink()
 
 
@@ -642,7 +581,7 @@ def link(data_dir: Path, source: Path) -> str:
     source = source.expanduser().resolve()
     with _lock:
         staging = folder(data_dir) / ".staging"
-        _remove(staging)
+        sources.remove(staging)
         shutil.copytree(source, staging / "files", ignore=LEFT_OUT, symlinks=True)
         manifest = _manifest(staging / "files")
         name = manifest.name
@@ -652,10 +591,10 @@ def link(data_dir: Path, source: Path) -> str:
             _install_python(manifest, staging / "packages")
             _put_packages(data_dir, name, staging / "packages")
         target = folder(data_dir) / name
-        _remove(target)
+        sources.remove(target)
         (staging / "files").rename(target)
         _record(data_dir, manifest, target, {"address": str(source), "ref": "dev", "commit": ""})
-        _remove(staging)
+        sources.remove(staging)
         return name
 
 

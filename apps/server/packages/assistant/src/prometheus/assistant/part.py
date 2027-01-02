@@ -7,7 +7,9 @@ from collections.abc import AsyncIterator, Sequence
 from fastapi import FastAPI
 from sqlmodel import Session
 
+from prometheus import catalog
 from prometheus.ai_secrets import encrypt_plaintext_secrets
+from prometheus.assistant import catalog_plugins, catalog_review, catalog_skills
 from prometheus.assistant.external import Asks
 from prometheus.assistant.interface import ui_tools
 from prometheus.assistant.skills import skill_tools
@@ -37,6 +39,7 @@ def setup(app: FastAPI, ids: Sequence[str]) -> None:
     offer()
     app.state.plugin_host.changed.append(offer)
     app.state.asks = Asks()
+    catalog.set_review(app.state.settings.data_dir, catalog_review.review(app))
 
 
 @contextlib.asynccontextmanager
@@ -46,4 +49,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await app.state.turns.shutdown()
 
 
+catalog.register(catalog_skills.KIND)
+catalog.register(catalog_plugins.MCP)
+catalog.register(catalog_plugins.PLUGINS)
 part = Feature(setup=setup, lifespan=lifespan)

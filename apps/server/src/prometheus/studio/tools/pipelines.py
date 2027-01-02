@@ -44,7 +44,7 @@ def _no_scripts(pipeline: str) -> None:
     if pipeline in ("change-3d", "create-3d"):
         raise ModelRetry(
             "Agents make and change models with run_build_script, then import the result with "
-            "import_project_model (see read_skill change-asset)."
+            "import_project_model (see read_skill apollo-assets)."
         )
 
 

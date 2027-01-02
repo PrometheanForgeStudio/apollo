@@ -75,8 +75,8 @@ function parse(text: string) {
 const ask = (batch: Batch, only?: Item) =>
   `/assistant/?ask=${encodeURIComponent(
     only
-      ? `Make the asset ${only.asset_id} (${only.name}) of the batch ${batch.id}. Read the batch with get_batch and the create-asset skill first.`
-      : `Work through the batch ${batch.id}: read it with get_batch and the create-asset skill, then make each asset that is not done, one after another, in Blender with run_build_script.`
+      ? `Make the asset ${only.asset_id} (${only.name}) of the batch ${batch.id}. Read the batch with get_batch and the apollo-assets skill first.`
+      : `Work through the batch ${batch.id}: read it with get_batch and the apollo-assets skill, then make each asset that is not done, one after another, in Blender with run_build_script.`
   )}`
 
 export default function BatchPage() {

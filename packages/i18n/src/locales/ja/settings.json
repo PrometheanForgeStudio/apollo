@@ -125,7 +125,8 @@
     "automation": "自動化",
     "onboarding": "セットアップガイド",
     "agent": "エージェント",
-    "plugins": "プラグイン"
+    "plugins": "プラグイン",
+    "catalog": "カタログ"
   },
   "audit": {
     "title": "監査ログ",
@@ -221,5 +222,64 @@
     "licence": "ライセンス: {{licence}}",
     "other": "アプリのパッケージ向けの部分もあります: {{parts}}",
     "python": "Python パッケージをダウンロードしてインストールします: {{packages}}"
+  },
+  "catalog": {
+    "title": "カタログ",
+    "description": "Git リポジトリまたはフォルダーから、スキル、MCP サーバー、プラグインを追加します。インストールした項目は自動で更新されます(アプリの起動後まもなく、その後は毎日)。そのまま保つにはピン留めします。",
+    "warning": "更新により、新しいファイルが誰にも読まれないまま使われます。スキルは、処理を実行できるエージェントへの指示です。信頼できるものだけをインストールしてください。",
+    "kind": "種類",
+    "kinds": {
+      "skills": "スキル",
+      "plugins": "プラグイン",
+      "mcp": "MCP サーバー"
+    },
+    "address": "Git アドレスまたはフォルダー",
+    "ref": "ブランチ、タグ、コミット(任意)",
+    "name": "名前(任意)",
+    "look": "確認",
+    "suggested": "おすすめ",
+    "fill": "入力",
+    "fillName": "{{name}} を入力",
+    "empty": "インストールされたものはありません。",
+    "loadFailed": "カタログを読み込めませんでした",
+    "failed": "うまくいきませんでした",
+    "install": "インストール",
+    "installTitle": "{{name}} をインストールしますか?",
+    "installed": "{{name}} をインストールしました",
+    "details": "ファイル: {{files}} · {{size}} · コミット {{commit}}",
+    "licence": "ライセンス: {{licence}}",
+    "unknown": "不明",
+    "replaces": "コミット {{commit}} を置き換えます",
+    "types": {
+      "skill": "スキル",
+      "mcp": "MCP サーバー",
+      "left-out": "対象外: 使用しません"
+    },
+    "contents": "内容: {{total}}",
+    "use": "{{name}} を使う",
+    "off": "オフになります",
+    "changed": "ファイルが変更されたため使用しません",
+    "pinned": "ピン留め",
+    "reviewed": "レビュー済み",
+    "notReviewed": "未レビュー",
+    "held": "更新が確認を待っています: {{why}}",
+    "lookHeld": "更新を確認",
+    "updateError": "前回の更新に失敗しました: {{error}}",
+    "update": "今すぐ更新",
+    "rollback": "元に戻す",
+    "pin": "ピン留め",
+    "unpin": "ピン留めを解除",
+    "remove": "{{name}} を削除",
+    "removeTitle": "{{name}} を削除しますか?",
+    "removeDescription": "ファイルは削除されます。",
+    "removeConfirm": "削除",
+    "rolledBack": "{{name}} を元に戻してピン留めしました",
+    "outcome": {
+      "current": "{{name}} は最新です",
+      "updated": "{{name}} を更新しました",
+      "held": "{{name}} の更新が確認を待っています",
+      "pinned": "{{name}} はピン留めされています",
+      "failed": "{{name}} を更新できませんでした"
+    }
   }
 }

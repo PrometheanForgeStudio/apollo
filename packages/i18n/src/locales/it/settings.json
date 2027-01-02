@@ -127,7 +127,8 @@
     "automation": "Automazione",
     "onboarding": "Guida alla configurazione",
     "agent": "Agente",
-    "plugins": "Plugin"
+    "plugins": "Plugin",
+    "catalog": "Catalogo"
   },
   "audit": {
     "title": "Registro di audit",
@@ -223,5 +224,64 @@
     "licence": "Licenza: {{licence}}",
     "other": "Ha anche parti per i pacchetti dell'app: {{parts}}",
     "python": "Scarica e installa pacchetti Python: {{packages}}"
+  },
+  "catalog": {
+    "title": "Catalogo",
+    "description": "Aggiungi skill, server MCP e plugin da un repository Git o da una cartella. Gli elementi installati si aggiornano da soli: poco dopo l’avvio dell’app e poi ogni giorno. Blocca un elemento per tenerlo com’è.",
+    "warning": "Gli aggiornamenti mettono in uso nuovi file senza che nessuno li legga. Una skill è un insieme di istruzioni per un agente che può eseguire cose. Installa solo ciò di cui ti fidi.",
+    "kind": "Tipo",
+    "kinds": {
+      "skills": "Skill",
+      "plugins": "Plugin",
+      "mcp": "Server MCP"
+    },
+    "address": "Indirizzo Git o cartella",
+    "ref": "Branch, tag o commit (facoltativo)",
+    "name": "Nome (facoltativo)",
+    "look": "Esamina",
+    "suggested": "Suggeriti",
+    "fill": "Compila",
+    "fillName": "Compila {{name}}",
+    "empty": "Niente di installato.",
+    "loadFailed": "Impossibile caricare il catalogo",
+    "failed": "Non ha funzionato",
+    "install": "Installa",
+    "installTitle": "Installare {{name}}?",
+    "installed": "{{name}} installato",
+    "details": "File: {{files}} · {{size}} · commit {{commit}}",
+    "licence": "Licenza: {{licence}}",
+    "unknown": "sconosciuta",
+    "replaces": "Sostituisce il commit {{commit}}",
+    "types": {
+      "skill": "Skill",
+      "mcp": "Server MCP",
+      "left-out": "Escluso: non usato"
+    },
+    "contents": "Contenuto: {{total}}",
+    "use": "Usa {{name}}",
+    "off": "Sarà disattivato",
+    "changed": "File modificati: non in uso",
+    "pinned": "Bloccato",
+    "reviewed": "Revisionato",
+    "notReviewed": "Non revisionato",
+    "held": "Un aggiornamento ti aspetta: {{why}}",
+    "lookHeld": "Esamina aggiornamento",
+    "updateError": "L’ultimo aggiornamento è fallito: {{error}}",
+    "update": "Aggiorna ora",
+    "rollback": "Ripristina",
+    "pin": "Blocca",
+    "unpin": "Sblocca",
+    "remove": "Rimuovi {{name}}",
+    "removeTitle": "Rimuovere {{name}}?",
+    "removeDescription": "I suoi file vengono eliminati.",
+    "removeConfirm": "Rimuovi",
+    "rolledBack": "{{name}} ripristinato e bloccato",
+    "outcome": {
+      "current": "{{name}} è aggiornato",
+      "updated": "{{name}} aggiornato",
+      "held": "L’aggiornamento di {{name}} ti aspetta",
+      "pinned": "{{name}} è bloccato",
+      "failed": "Impossibile aggiornare {{name}}"
+    }
   }
 }

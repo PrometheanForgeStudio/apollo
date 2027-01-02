@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: the Runs page comes from muse
+
+- The Runs page is now part of the muse plugin (v0.2.0). It looks the same.
+
 ## Unreleased: muse is a plugin
 
 - Media, 3D and the studio's server side are no longer part of this repository. Apollo installs
@@ -20,6 +24,21 @@
   agents it runs get it only while a switched-on skill names its tools in `allowed-tools`, with
   `open_blender` to start Blender. Its code runs without approval or sandbox (ADR 0014).
   `run_build_script` stays the default.
+
+## Unreleased: UniRig, a second auto-rig for NVIDIA cards (unproven)
+
+- `provider.rig=unirig` wherever `skintokens` works, with the same bone names, motions and engine
+  export. SkinTokens stays the default. Download it on Models & tools: Linux with an NVIDIA card,
+  8 GB. It has not been run on an NVIDIA card yet; the licence of its training data is unchecked.
+
+## Unreleased: catalogs for skills, MCP servers and plugins
+
+- Catalogs (Settings → Catalog, `apollo catalog`): skills, MCP servers and agent plugins added from
+  a Git address or folder, updated daily with a model's review of what changed.
+- The game-development and asset skills are no longer bundled: add them in Settings → Catalog.
+  Apollo keeps `apollo-assets`, `build-game`, `design-game` and `lead-team`.
+- Roles and the `agent.run` node can name skills to read first.
+
 
 ## Unreleased: a rebuilt model no longer has stray open edges
 
