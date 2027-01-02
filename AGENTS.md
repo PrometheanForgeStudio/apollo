@@ -26,6 +26,12 @@ the area you touch: `docs/ARCHITECTURE.md`, `docs/INTEGRATION_CONTRACT.md`, `doc
 
 Never commit on `main`: work on a feature branch and merge through a pull request.
 
+## Plugins
+
+`hephaestus` and `muse` follow the [plugin standard](https://github.com/PrometheanForgeStudio/prometheus-shadcn/blob/main/docs/PLUGIN_STANDARD.md): layout, names and releases. Read it
+before changing either, and their own `AGENTS.md`. Its layout cannot be loaded yet, so do not move
+folders to it as part of other work.
+
 ## Constitution (non-negotiable)
 
 1. **Truth over appearance.** Never claim a feature, test result, benchmark, API capability or

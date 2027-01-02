@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 2027-01-02: a standard for plugin repositories
+
+- `docs/PLUGIN_STANDARD.md` in the template: `server/` and `web/src`, `web/dist`, like an app. Agreed,
+  not loadable yet. Next: the template's loader, `build-plugin` and `prometheus check-plugin`, then
+  each plugin's move, then the pins. Muse's unmerged branches should land before its folders move.
+- Not decided: renaming `muse_studio` to `muse_server`.
+
 ## 2027-01-02: one skill per job (branch `feat/skill-jobs`)
 
 - `prometheus.assistant.skill_jobs`, copied from the template (`../worktrees/shadcn-skill-jobs`, same

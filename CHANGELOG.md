@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: a standard for plugin repositories
+
+- Agent instructions point to the template's plugin standard. Nothing changes in the app.
+
 ## Unreleased: actions, skills with a form
 
 - Ask the assistant to make an action from a skill: you approve it, and it is on Quick tasks as a
